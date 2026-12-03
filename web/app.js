@@ -228,12 +228,15 @@ async function refreshStatus() {
       const option = new Option(state.lang === "ar" ? "شغّل Ollama وثبّت موديلًا" : "Start Ollama and install a model", "");
       modelSelect.add(option);
     } else {
-      data.models.forEach(item => modelSelect.add(new Option(item.name, item.name)));
-      if (data.recommendation) modelSelect.value = data.models.some(m => m.name === current) ? current : data.recommendation;
+      if (data.freeCloud?.enabled && !data.models.some(m=>m.name!=="openrouter/free")) modelSelect.add(new Option(state.lang==="ar"?"اختر محركًا":"Choose an engine",""));
+      data.models.forEach(item => modelSelect.add(new Option(item.name==="openrouter/free" ? (state.lang==="ar"?"سحابي مجاني (خارجي)":"Free cloud (external)") : item.name, item.name)));
+      if (current && data.models.some(m => m.name === current)) modelSelect.value=current;
+      else if (data.recommendation) modelSelect.value=data.recommendation;
     }
     $("model-note").textContent = data.recommendation ?
       (state.lang === "ar" ? "اقتراح حسب الذاكرة: " : "Memory-based suggestion: ") + data.recommendation :
       (state.lang === "ar" ? "توصية الحجم تقريبية فقط." : "Model fit is only an estimate.");
+    if (data.freeCloud?.enabled) $("model-note").textContent += (state.lang==="ar"?" | المتبقي من السحابي: ":" | Free cloud remaining: ") + data.freeCloud.remaining + "/" + data.freeCloud.dailyLimit;
     document.documentElement.style.setProperty("--accent", data.settings.accent || "#72d9d1");
     document.title = data.settings.appName || "Abshdy AI";
     if (state.user?.role === "owner") $("admin-tab").hidden = false;
@@ -860,6 +863,10 @@ $("send-form").addEventListener("submit", async event => {
   const text = $("prompt").value.trim();
   const file = state.image;
   if (!text && !file) return;
+  const selectedModel = $("model").value;
+  const cloudConsent = selectedModel === "openrouter/free";
+  if (cloudConsent && file) { alert(state.lang==="ar"?"الصور تظل محلية؛ اختر محركًا محليًا.":"Images stay local; select a local model."); return; }
+  if (cloudConsent && !confirm(state.lang==="ar"?"سيُرسل نص رسالتك الحالية فقط إلى OpenRouter. لا ترسل معلومات حساسة. موافق؟":"Only this message will be sent to OpenRouter. Do not send sensitive data. Continue?")) return;
   state.busy = true;
   state.controller = new AbortController();
   updateSendButton();
@@ -889,7 +896,8 @@ $("send-form").addEventListener("submit", async event => {
     const body = {
       content: text,
       mode: $("mode").value,
-      model: $("model").value,
+      model: selectedModel,
+      ...(cloudConsent ? {cloudConsent:true} : {}),
       clientMessageId,
       ...(image ? { image } : {})
     };
