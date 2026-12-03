@@ -18,6 +18,9 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
+import com.google.ai.edge.litertlm.ConversationConfig
+import com.google.ai.edge.litertlm.Message
+import com.google.ai.edge.litertlm.Contents
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -216,7 +219,7 @@ class LocalChatActivity : Activity() {
     private fun generate() {
         val text=question.text.toString().trim()
         if(busy || text.isBlank() || !model.isFile)return
-        // Initial preview is deliberately single-turn. Visible transcript is stored locally.
+        val context = LocalContext.recent(history)
         history.add("user" to text); persist(); render()
         question.text.clear()
         setBusy(true,"جارٍ تشغيل النموذج على الجهاز…")
@@ -226,9 +229,15 @@ class LocalChatActivity : Activity() {
                     try { it.initialize() } catch(e:Exception){ it.close(); throw e }
                     engine=it
                 }
-                val answer=active.createConversation().use { c -> c.sendMessage(text).toString().trim().take(6000) }
+                val config = ConversationConfig(
+                    systemInstruction = Contents.of("You are Abshdy, a helpful local assistant. Answer in the user's language, including Egyptian Arabic or English. Do not invent facts."),
+                    initialMessages = context.map { (role, value) ->
+                        if (role == "user") Message.user(value) else Message.model(value)
+                    }
+                )
+                val answer=active.createConversation(config).use { c -> c.sendMessage(text).toString().trim().take(6000) }
                 require(answer.isNotBlank())
-                finishWork("اكتمل الرد محليًا (نصي، طلب مستقل).") {
+                finishWork("اكتمل الرد محليًا مع سياق المحادثة الأخيرة.") {
                     history.add("assistant" to answer); while(history.size>40)history.removeAt(0)
                     persist(); render()
                 }
