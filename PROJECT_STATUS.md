@@ -74,6 +74,9 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 - Patch 010: bilingual context-limit notice and explicit continue-in-new-chat action; keeps the project, copies up to 16 latest messages/12,000 characters, and leaves the original unchanged. 20 tests pass. `patches/DETAILED_PLAN.md` records the detailed scope and acceptance checks for all 120 work items.
 - Patch 011: safe V1 backup restore drill with path traversal rejection, byte comparison, and temporary-folder cleanup. 21 tests pass; independent V1 restore now succeeds.
 
+- Patch 012: image upload boundary regression and source repair; 22 Node tests passed.
+- Patch 013: real Tesseract Arabic/English fixture verification passed on four synthetic printed samples, all with zero character errors. See `patches/PATCH-013.md`.
+
 ## Next patch
 
-Patch 013: continue image validation and real OCR fixture evaluation where dependencies permit, after reconciling verified Patch 012 with develop. Android preview, continuous conversations and 3D editing remain owner priorities.
+Patch 014: unify image validation before chat and OCR processing. Owner priority: APK build and handwriting/prescription OCR training and 5,000-image held-out evaluation, as specified in `patches/HANDWRITING_OCR_PLAN.md`. Acquisition, training and the large benchmark remain open.
