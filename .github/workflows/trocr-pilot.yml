@@ -1,0 +1,32 @@
+name: Specialized handwriting model comparison
+on:
+  push:
+    branches: [chatgpt/patch-013-b]
+    paths:
+      - '.github/workflows/trocr-pilot.yml'
+      - 'scripts/trocr-line.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng
+      - run: pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0 torchvision==0.21.0
+      - run: pip install transformers==4.49.0 pillow huggingface_hub safetensors
+      - name: Download pinned model weights and processor (no remote code)
+        run: |
+          python -c 'from huggingface_hub import snapshot_download; snapshot_download("David-Magdy/TR_OCR_LARGE", revision="55471ef3eed65f0688e034c502bfc889734b0b6a", local_dir="/tmp/abshdy-trocr", allow_patterns=["*.json","*.txt","*.safetensors"])'
+      - name: Compare baseline with bilingual model
+        env:
+          ABSHDY_TROCR_MODEL_DIR: /tmp/abshdy-trocr
+        run: node scripts/pilot-saqr.mjs --compare
