@@ -1,0 +1,54 @@
+name: Abshdy Android preview
+on:
+  push:
+    branches: [chatgpt/android-preview]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm test
+      - run: npm run verify:backup
+      - run: node --check server.mjs && node --check web/app.js
+  android-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
+          cache-disabled: true
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
+      - name: Build test APK
+        run: gradle -p android :app:assembleDebug --no-daemon
+      - name: Verify debug APK signature
+        run: |
+          test -s android/app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify android/app/build/outputs/apk/debug/app-debug.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk Abshdy-Android-Preview.apk
+          sha256sum Abshdy-Android-Preview.apk > Abshdy-Android-Preview.apk.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Abshdy-Android-Preview
+          path: |
+            Abshdy-Android-Preview.apk
+            Abshdy-Android-Preview.apk.sha256
+          if-no-files-found: error
+          retention-days: 7
