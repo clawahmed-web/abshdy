@@ -36,7 +36,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 22. [x] Scrypt password hashing and timing-safe verification.
 23. [x] HttpOnly, SameSite session cookie.
 24. [x] Same-origin write guard and security headers.
-25. [ ] CSRF, rate-limit, brute-force and session-expiry tests.
+25. [~] Same-origin writes and per-address login throttling are tested; broader brute-force controls and session-expiry tests remain open.
 26. [ ] Multi-user accounts and role-based access.
 27. [ ] Password change and recovery.
 28. [~] Add global/project owner rules and a scoped file library with rule editing/deletion and file removal; administrator audit log remains open.
@@ -136,8 +136,8 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
 ## Testing, docs, packaging, and sync (101–120)
 
-101. [x] Node API syntax and integration tests; patches 001–007 passed.
-102. [x] Owner setup/login/logout tests.
+101. [x] Node API syntax and integration tests; patches 001–008 passed.
+102. [x] Owner setup/login/logout and repeated-failure throttling tests.
 103. [x] Conversation persistence/restart test.
 104. [x] Provider-approval and secret redaction tests.
 105. [~] Image validation and non-persistence tests; MIME rejection and non-retention pass, oversized boundary still needs a test.
@@ -148,7 +148,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 110. [ ] Android build/test report.
 111. [x] README and AGENTS instructions.
 112. [x] Changelog and project status.
-113. [~] Notes for patches 001–007 complete; notes for later patches remain.
+113. [~] Notes for patches 001–008 complete; notes for later patches remain.
 114. [ ] Verify 120 checklist statuses against tests.
 115. [x] Inspect remote first; preserve existing main and create develop from its baseline.
 116. [x] Preserve the existing README and add project files without replacing remote content.
@@ -166,3 +166,4 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 - PATCH-005.md — project chats, related-chat recall, scoped rules, and file library pass API integration checks; browser review and document extraction remain open.
 - PATCH-006.md — local OCR route and review-before-send control pass mocked integration checks; real Tesseract and Arabic/English accuracy remain open.
 - PATCH-007.md — editing/deleting project library rules and deleting stored files with cleanup pass API integration tests.
+- PATCH-008.md — repeated sign-in failures are throttled by source address; distributed rate limits remain open.

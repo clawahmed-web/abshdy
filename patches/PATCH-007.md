@@ -30,4 +30,4 @@ State: complete; recorded as its own fast-forward commit on remote develop after
 
 ## Next
 
-Patch 008: evaluate Arabic/English OCR fixtures with a real local Tesseract installation and record accuracy.
+Patch 008: add per-source-address sign-in throttling and a repeated-failure test. OCR fixture evaluation remains open until Tesseract is available.

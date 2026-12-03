@@ -60,6 +60,14 @@
 - Patch 007 passed 17 Node integration tests and JavaScript syntax checks.
 - Uploaded as its own develop commit after Patch 006; main remains unchanged.
 
+## Patch 008 — Sign-in throttling
+
+- Added an in-memory per-source-address sign-in limit: eight failed attempts in a ten-minute window, followed by HTTP 429 and a Retry-After header.
+- Clears the failure bucket after a successful login and bounds the number of tracked addresses.
+- Added integration coverage proving the ninth attempt is blocked and the retry delay is reported.
+- Patch 008 passed 18 Node integration tests and JavaScript syntax checks.
+- Uploaded as its own develop commit after Patch 007; main remains unchanged.
+
 ## Prior version
 
 - backups/Abshdy_V1_prototype.zip is the preserved V1 baseline and is not modified by V120.

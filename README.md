@@ -64,6 +64,7 @@ The worker processes text inference only. It does not execute code or run databa
 - Conversation records are stored locally in data/store.json. Back this directory up securely. Device tokens and the encryption key are also local-only and must never be committed or included in release archives.
 - Paid OpenAI-compatible services are off by default. Enabling one requires the owner approval phrase and explicit HTTPS endpoint, model, and key entry.
 - Accounts are single-owner in this build. Team roles, password reset, production account recovery, and enterprise identity are not implemented.
+- Sign-in blocks the source address after eight failed password attempts for ten minutes. The counter is held in process memory and resets when the server restarts.
 - Library files are stored outside Git under the ignored data/library directory. Automatic file retrieval only scans common text and source-code types, the first 64 KB of each of the 40 newest eligible files, and adds up to four matching excerpts. Images can use the optional OCR action; PDFs and office documents remain downloadable but need later document extraction work.
 - Earlier-chat retrieval is limited to the same project; chats without a project do not share conversation context with project chats. Only matching excerpts from up to five earlier messages are supplied to the model per request.
 

@@ -574,3 +574,19 @@ test("edits and removes only the owner's library rules and files", async () => {
   const library = await request("/api/library?projectId=" + project.id);
   assert.equal((await library.json()).rules.some(item => item.id === rule.id), false);
 });
+
+test("limits repeated password failures from one address", async () => {
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const response = await fetch(baseUrl + "/api/auth/login", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: ownerPassword + "-wrong" })
+    });
+    assert.equal(response.status, 401);
+  }
+  const blocked = await fetch(baseUrl + "/api/auth/login", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password: ownerPassword })
+  });
+  assert.equal(blocked.status, 429);
+  assert.ok(Number(blocked.headers.get("retry-after")) > 0);
+});

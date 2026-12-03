@@ -561,6 +561,9 @@ function runSandbox(language, source) {
 function makeApp(options = {}) {
   const dataDir = options.dataDir || process.env.ABSHDY_DATA_DIR || path.join(HERE, "data");
   const sessions = new Map();
+  const loginFailures = new Map();
+  const loginFailureLimit = options.loginFailureLimit || 8;
+  const loginWindowMs = options.loginWindowMs || 10 * 60 * 1000;
   const handler = async (req, res, runtime) => {
     const requestUrl = new URL(req.url, "http://" + (req.headers.host || "localhost"));
     const pathname = decodeURIComponent(requestUrl.pathname);
@@ -634,12 +637,32 @@ function makeApp(options = {}) {
     if (method === "POST" && pathname === "/api/auth/login") {
       const user = runtime.store.users[0];
       if (!user) return json(res, 409, { error: "Create the owner account first." });
+      const address = req.socket.remoteAddress || "unknown";
+      const now = Date.now();
+      let failures = loginFailures.get(address);
+      if (failures && failures.resetAt <= now) {
+        loginFailures.delete(address);
+        failures = null;
+      }
+      if (failures?.count >= loginFailureLimit) {
+        const retryAfter = Math.max(1, Math.ceil((failures.resetAt - now) / 1000));
+        return json(res, 429, { error: "Too many sign-in attempts. Try again later." }, { "Retry-After": String(retryAfter) });
+      }
       const salt = Buffer.from(user.salt, "base64");
       const candidate = await PASSWORD_SCRYPT(String(body.password || ""), salt);
       const expected = Buffer.from(user.passwordHash, "base64");
       if (candidate.length !== expected.length || !crypto.timingSafeEqual(candidate, expected)) {
+        failures = failures || { count: 0, resetAt: now + loginWindowMs };
+        failures.count += 1;
+        loginFailures.set(address, failures);
+        if (loginFailures.size > 1000) {
+          for (const [key, value] of loginFailures) {
+            if (value.resetAt <= now || loginFailures.size > 1000) loginFailures.delete(key);
+          }
+        }
         return json(res, 401, { error: "Password did not match." });
       }
+      loginFailures.delete(address);
       const token = crypto.randomBytes(32).toString("base64url");
       sessions.set(token, user.id);
       return json(res, 200, { user: { id: user.id, name: user.name, role: user.role } },
