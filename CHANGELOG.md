@@ -106,3 +106,9 @@
 - Repaired previously truncated server and web client code using intact Patch 009 ranges; preserved available Patch 010 continuation logic.
 - GitHub Actions run 47103760633: 22/22 tests and V1 restore passed; Android APK build was blocked by absent SDK tools and setup was subsequently added.
 - Verified on `chatgpt/patch-012`; pending develop reconciliation and real model/browser/Android verification.
+
+## Patch 013 — Bilingual OCR verification
+
+- Four synthetic Arabic/English printed fixtures tested with real Tesseract; zero character errors on these samples. 22 Node tests passed in run 47104800279.
+- Fixed Android preview SDK package selection; APK build not yet verified.
+- Documented owner priority for 5,000 distinct handwriting/prescription evaluation images; training and acquisition pending.
