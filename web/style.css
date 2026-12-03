@@ -217,8 +217,10 @@ h2 { font-size: 17px; margin-bottom: 16px; }
 }
 .library-entry { display: grid; gap: 4px; border: 1px solid #27364a; border-radius: 9px; padding: 10px; overflow-wrap: anywhere; }
 .library-entry a, .library-entry button { color: var(--accent); }
+.library-entry .danger-button { color: #f2a4a8; }
 .library-entry small { color: #8999af; }
 .library-entry p { margin: 0; color: #c4d0df; white-space: pre-wrap; }
+.library-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .save-rule-button { justify-self: start; font-size: 10px; opacity: 0.75; }
 @media (max-width: 700px) {
   .library-grid { grid-template-columns: 1fr; }

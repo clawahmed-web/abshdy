@@ -4,7 +4,7 @@ Last reviewed: 2026-12-03
 
 ## Current release state
 
-**Patches 001–006 are complete and recorded as separate commits on the remote develop branch; V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The project directory had no existing Git metadata, so its local history began independently; the remote repository's existing main history was inspected and preserved.
+**Patches 001–007 are complete and recorded as separate commits on the remote develop branch; V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The project directory had no existing Git metadata, so its local history began independently; the remote repository's existing main history was inspected and preserved.
 
 ## Verified local environment
 
@@ -13,8 +13,8 @@ Last reviewed: 2026-12-03
 - Docker, Android SDK/ADB, and Gradle: not found in the execution environment.
 - Ollama: not found in the execution environment.
 - Android project files were authored but could not be built or run here.
-- Repository: https://github.com/clawahmed-web/abshdy. Existing remote main was inspected and preserved at its original baseline. develop was created from that baseline; Patches 001–006 were uploaded one at a time as separate fast-forward commits.
-- Remote Patch 001: a4e884c94a151eae0814510596a94d215e22a210. Patch 002: c00defecaeb620dfb212a4095eb7df364966f26d. Patch 003: 94c3b98921815d5ae2d65b6cbc60187c4c30652b. Patches 004–006 are later separate commits on develop. Do not merge to main until a release review.
+- Repository: https://github.com/clawahmed-web/abshdy. Existing remote main was inspected and preserved at its original baseline. develop was created from that baseline; Patches 001–007 were uploaded one at a time as separate fast-forward commits.
+- Remote Patch 001: a4e884c94a151eae0814510596a94d215e22a210. Patch 002: c00defecaeb620dfb212a4095eb7df364966f26d. Patch 003: 94c3b98921815d5ae2d65b6cbc60187c4c30652b. Patches 004–007 are later separate commits on develop. Do not merge to main until a release review.
 
 ## Feature status
 
@@ -24,7 +24,7 @@ Last reviewed: 2026-12-03
 | Local chat | Implemented, integration unverified | Node adapter targets local Ollama; no Ollama runtime/model was available. |
 | Persistent conversations | Implemented, tested | Owner session, rename/delete API, and data/store.json persistence; restart recovery test passes. |
 | Same-owner cross-device sync | Partial | Visible chat polls the shared server every 15 seconds; two owner sessions see the same data. Multiple accounts and role isolation are not implemented. |
-| Project chats and shared library | Partial, API-tested | Project chats can retrieve matching messages from earlier chats in the same project. Owner rules can be global or project-specific. Files are stored outside Git, downloadable, and searchable for text/code; automatic retrieval scans the 40 newest eligible files and does not extract PDF, office, or image content. Browser review remains open. |
+| Project chats and shared library | Partial, API-tested | Project chats can retrieve matching messages from earlier chats in the same project. Owner rules can be global or project-specific and are editable/deletable. Files are stored outside Git, downloadable, searchable for text/code, and deletable with local binary cleanup; automatic retrieval scans the 40 newest eligible files and does not extract PDF or office content. Browser review remains open. |
 | Programming and DBA | Partial | Mode-specific prompts exist; there is no database connection or DBA execution. |
 | Image understanding/OCR | Partial | Image forwarding to a local vision model is implemented. An optional local Tesseract adapter is integration-tested with a mock process; the real engine and Arabic/English accuracy are unverified because Tesseract is unavailable here. |
 | Image-to-3D | Not started | Reference image preview only; no reconstruction model. |
@@ -36,7 +36,7 @@ Last reviewed: 2026-12-03
 | Paid services | Implemented with explicit approval gate, unverified | Off by default; enabling requires owner phrase, HTTPS endpoint, model and key. No paid call was made. |
 | Android app | Source only | WebView wrapper and network policy exist; APK build/device QA are not available in this environment. |
 | Chat streaming | Implemented, integration-tested with a mock Ollama endpoint | Local Ollama and paid-provider streaming still need live verification; browser controls need visual QA. |
-| GitHub synchronization | Incremental sync active | develop has separate commits for Patches 001–006. Continue uploading and verifying one successful patch at a time; preserve main until release review. |
+| GitHub synchronization | Incremental sync active | develop has separate commits for Patches 001–007. Continue uploading and verifying one successful patch at a time; preserve main until release review. |
 
 ## Patch test results
 
@@ -46,6 +46,7 @@ Last reviewed: 2026-12-03
 - Patch 004 — npm test: PASS — 14 tests, 14 passed, 0 failed. node --check passed for server.mjs, web/app.js, workers/enroll.mjs, and workers/ollama-worker.mjs.
 - Patch 005 — npm test: PASS — 15 tests, 15 passed, 0 failed. node --check passed for server.mjs, web/app.js, workers/enroll.mjs, and workers/ollama-worker.mjs.
 - Patch 006 — npm test: PASS — 16 tests, 16 passed, 0 failed. node --check passed for server.mjs, web/app.js, web/service-worker.js, workers/enroll.mjs, and workers/ollama-worker.mjs.
+- Patch 007 — npm test: PASS — 17 tests, 17 passed, 0 failed. node --check passed for server.mjs, web/app.js, web/service-worker.js, workers/enroll.mjs, and workers/ollama-worker.mjs.
 - The first npm test command used a Windows shell glob that Node 20 did not expand; package.json was corrected to name the test file explicitly before the passing run.
 - Not tested: real Ollama inference, real Tesseract OCR or OCR accuracy, Docker execution, browser visual/responsive QA, Android build/device QA, remote HTTPS/TLS behavior, and real multi-device worker operation.
 
@@ -57,7 +58,8 @@ Last reviewed: 2026-12-03
 - Patch 004: same-owner multi-session conversation sync. 14 tests pass; uploaded as its own commit after Patch 003. Multi-account isolation remains open.
 - Patch 005: project workspaces, same-project chat recall, and global/project rules and file library. 15 tests pass; uploaded as its own commit after Patch 004. Browser review and OCR/document extraction remain open.
 - Patch 006: optional local Tesseract OCR, prompt review flow, image validation, timeout, output cap, and temporary-file cleanup. 16 tests pass using a mock engine; Tesseract itself is not installed.
+- Patch 007: add/edit/delete for owner library rules and delete for library files with binary cleanup. 17 tests pass; OCR accuracy and browser review remain open.
 
 ## Next patch
 
-Patch 007: evaluate Arabic/English OCR fixtures with a real local Tesseract installation and document results; the current environment has no Tesseract binary.
+Patch 008: evaluate Arabic/English OCR fixtures with a real local Tesseract installation and document results; the current environment has no Tesseract binary.

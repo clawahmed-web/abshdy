@@ -538,3 +538,39 @@ test("runs local OCR safely and removes its temporary image", async () => {
     ]);
   }
 });
+
+test("edits and removes only the owner's library rules and files", async () => {
+  const projectResponse = await jsonRequest("/api/projects", "POST", { name: "Library controls" });
+  const project = (await projectResponse.json()).project;
+  const ruleResponse = await jsonRequest("/api/library/rules", "POST", {
+    content: "Use the first project title.", projectId: null
+  });
+  const rule = (await ruleResponse.json()).rule;
+  const updatedResponse = await jsonRequest("/api/library/rules/" + rule.id, "PATCH", {
+    content: "Use the project title from its settings.", projectId: project.id
+  });
+  assert.equal(updatedResponse.status, 200);
+  const updated = (await updatedResponse.json()).rule;
+  assert.equal(updated.content, "Use the project title from its settings.");
+  assert.equal(updated.projectId, project.id);
+
+  const fileResponse = await jsonRequest("/api/library/files", "POST", {
+    name: "remove-me.md", mimeType: "text/markdown",
+    data: Buffer.from("temporary library entry").toString("base64"), projectId: project.id
+  });
+  const file = (await fileResponse.json()).file;
+  const diskPath = path.join(dataDir, "library", file.id + ".bin");
+  assert.equal((await access(diskPath).then(() => true)), true);
+  const forbidden = await request("/api/library/files/" + file.id, { method: "DELETE" }, false);
+  assert.equal(forbidden.status, 401);
+  const deletedFile = await request("/api/library/files/" + file.id, { method: "DELETE" });
+  assert.equal(deletedFile.status, 200);
+  await assert.rejects(access(diskPath));
+  const missingFile = await request("/api/library/files/" + file.id);
+  assert.equal(missingFile.status, 404);
+
+  const deletedRule = await request("/api/library/rules/" + rule.id, { method: "DELETE" });
+  assert.equal(deletedRule.status, 200);
+  const library = await request("/api/library?projectId=" + project.id);
+  assert.equal((await library.json()).rules.some(item => item.id === rule.id), false);
+});

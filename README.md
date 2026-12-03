@@ -46,7 +46,7 @@ The worker processes text inference only. It does not execute code or run databa
 - Streaming replies with stop and retry controls; cancelled turns can resume under the same conversation message without duplicating the user prompt.
 - Owner login, server-side saved conversations, and basic appearance settings. The web client checks for updates every 15 seconds while the chat is visible, so sessions on the same server and owner account can pick up changes.
 - Project workspaces keep related chats together. New chats inherit the selected project, and relevant messages from earlier chats in that project can be added to the model context.
-- A shared library stores owner rules globally or for one project, plus files that can be downloaded later. Rules apply automatically; matching text or code excerpts from the 40 newest eligible files (up to 64 KB each) can be added to chat context. Each upload is limited to 8 MB.
+- A shared library stores owner rules globally or for one project, plus files that can be downloaded later. Rules and files can be edited or removed; matching text or code excerpts from the 40 newest eligible files (up to 64 KB each) can be added to chat context. Each upload is limited to 8 MB.
 - Hardware profile from CPU and RAM, plus NVIDIA VRAM when nvidia-smi is available. The model-size suggestion is advisory.
 - Editable box, sphere, and cylinder meshes with pointer rotation and OBJ export.
 - Optional Docker-based JavaScript/Python runner. It is disabled by default and only starts after explicit owner approval and local sandbox images are available.

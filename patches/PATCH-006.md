@@ -31,4 +31,4 @@ State: complete; recorded as its own fast-forward commit on remote develop after
 
 ## Next
 
-Patch 007: evaluate Arabic/English OCR fixtures with a real local Tesseract installation and record accuracy.
+Patch 007: improve the shared library with rule editing/deletion and file removal. OCR fixture evaluation is still open until a local Tesseract engine is available.

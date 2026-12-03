@@ -52,6 +52,14 @@
 - Patch 006 passed 16 Node integration tests and JavaScript syntax checks. The real Tesseract engine and Arabic/English accuracy were not tested because Tesseract is not installed here.
 - Uploaded as its own develop commit after Patch 005; main remains unchanged.
 
+## Patch 007 — Library maintenance
+
+- Added authenticated rule editing, scope updates, and deletion, plus file deletion with local binary cleanup.
+- Added bilingual edit/delete controls with a confirmation step before removing saved files or rules.
+- Added integration coverage for rule updates, scope changes, owner authorization, file removal, and missing-file behavior.
+- Patch 007 passed 17 Node integration tests and JavaScript syntax checks.
+- Uploaded as its own develop commit after Patch 006; main remains unchanged.
+
 ## Prior version
 
 - backups/Abshdy_V1_prototype.zip is the preserved V1 baseline and is not modified by V120.

@@ -17,6 +17,8 @@ const words = {
     libraryFiles: "الملفات", scope: "النطاق", globalScope: "عام لكل المشاريع",
     projectScopeOption: "المشروع الحالي", chooseFile: "اختر ملفًا (حتى 8 ميجابايت)",
     uploadFile: "حفظ الملف في المكتبة", rules: "القواعد المحفوظة",
+    editRule: "تعديل", deleteRule: "حذف القاعدة", deleteFile: "حذف الملف",
+    editRulePrompt: "عدّل نص القاعدة", confirmDeleteRule: "حذف هذه القاعدة؟", confirmDeleteFile: "حذف هذا الملف نهائيًا؟",
     ruleText: "نص القاعدة", saveRule: "حفظ القاعدة", searchLibrary: "ابحث في الملفات والمحادثات",
     searchPhrase: "عبارة البحث", search: "بحث",
     fileSearchNote: "كل الملفات محفوظة للتنزيل؛ البحث التلقائي يفحص النصوص والشفرة فقط في أحدث 40 ملفًا، حتى 64 كيلوبايت من كل ملف.",
@@ -62,6 +64,8 @@ const words = {
     libraryFiles: "Files", scope: "Scope", globalScope: "All projects",
     projectScopeOption: "Current project", chooseFile: "Choose a file (up to 8 MB)",
     uploadFile: "Save file to library", rules: "Saved rules",
+    editRule: "Edit", deleteRule: "Delete rule", deleteFile: "Delete file",
+    editRulePrompt: "Edit rule text", confirmDeleteRule: "Delete this rule?", confirmDeleteFile: "Permanently delete this file?",
     ruleText: "Rule text", saveRule: "Save rule", searchLibrary: "Search files and conversations",
     searchPhrase: "Search phrase", search: "Search",
     fileSearchNote: "All files are available to download. Automatic retrieval scans text and source code in the 40 newest files, up to 64 KB per file.",
@@ -310,7 +314,12 @@ async function loadLibrary() {
     link.textContent = file.name;
     const detail = document.createElement("small");
     detail.textContent = scopeLabel(file.projectId) + " · " + Math.ceil(file.size / 1024) + " KB";
-    entry.append(link, detail);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "quiet danger-button";
+    remove.textContent = t("deleteFile");
+    remove.addEventListener("click", () => deleteLibraryFile(file).catch(error => alert(error.message)));
+    entry.append(link, detail, remove);
     files.append(entry);
   });
   const rules = $("library-rules");
@@ -322,9 +331,43 @@ async function loadLibrary() {
     content.textContent = rule.content;
     const detail = document.createElement("small");
     detail.textContent = scopeLabel(rule.projectId);
-    entry.append(content, detail);
+    const actions = document.createElement("div");
+    actions.className = "library-actions";
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.className = "quiet";
+    edit.textContent = t("editRule");
+    edit.addEventListener("click", () => editLibraryRule(rule).catch(error => alert(error.message)));
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "quiet danger-button";
+    remove.textContent = t("deleteRule");
+    remove.addEventListener("click", () => deleteLibraryRule(rule).catch(error => alert(error.message)));
+    actions.append(edit, remove);
+    entry.append(content, detail, actions);
     rules.append(entry);
   });
+}
+
+async function editLibraryRule(rule) {
+  const content = window.prompt(t("editRulePrompt"), rule.content);
+  if (content === null || !content.trim()) return;
+  await api("/api/library/rules/" + encodeURIComponent(rule.id), {
+    method: "PATCH", body: JSON.stringify({ content: content.trim() })
+  });
+  await loadLibrary();
+}
+
+async function deleteLibraryRule(rule) {
+  if (!window.confirm(t("confirmDeleteRule"))) return;
+  await api("/api/library/rules/" + encodeURIComponent(rule.id), { method: "DELETE" });
+  await loadLibrary();
+}
+
+async function deleteLibraryFile(file) {
+  if (!window.confirm(t("confirmDeleteFile") + " · " + file.name)) return;
+  await api("/api/library/files/" + encodeURIComponent(file.id), { method: "DELETE" });
+  await loadLibrary();
 }
 
 async function changeProjectScope(value) {

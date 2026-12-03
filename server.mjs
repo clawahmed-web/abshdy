@@ -790,6 +790,36 @@ function makeApp(options = {}) {
       await runtime.save();
       return json(res, 201, { rule });
     }
+    const libraryRuleRoute = pathname.match(/^\/api\/library\/rules\/([0-9a-f-]{36})$/i);
+    if (libraryRuleRoute) {
+      const rule = runtime.store.rules.find(item => item.id === libraryRuleRoute[1] && item.userId === user.id);
+      if (!rule) return json(res, 404, { error: "Library rule not found." });
+      if (method === "PATCH") {
+        const hasContent = Object.hasOwn(body, "content");
+        const hasProject = Object.hasOwn(body, "projectId");
+        if (!hasContent && !hasProject) return json(res, 400, { error: "Provide rule text or project scope to update." });
+        if (hasContent) {
+          const content = String(body.content || "").trim();
+          if (!content || content.length > 4000) return json(res, 400, { error: "A rule must contain 1–4,000 characters." });
+          rule.content = content;
+        }
+        if (hasProject) {
+          const projectId = body.projectId ? String(body.projectId) : null;
+          if (projectId && !runtime.store.projects.some(item => item.id === projectId && item.userId === user.id)) {
+            return json(res, 404, { error: "Project not found." });
+          }
+          rule.projectId = projectId;
+        }
+        rule.updatedAt = new Date().toISOString();
+        await runtime.save();
+        return json(res, 200, { rule });
+      }
+      if (method === "DELETE") {
+        runtime.store.rules = runtime.store.rules.filter(item => item.id !== rule.id);
+        await runtime.save();
+        return json(res, 200, { ok: true });
+      }
+    }
     if (method === "POST" && pathname === "/api/library/files") {
       const name = String(body.name || "").split(/[\\/]/).pop()
         .replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 160);
@@ -826,6 +856,21 @@ function makeApp(options = {}) {
       return json(res, 201, { file });
     }
     const libraryFileRoute = pathname.match(/^\/api\/library\/files\/([0-9a-f-]{36})$/i);
+    if (method === "DELETE" && libraryFileRoute) {
+      const file = runtime.store.libraryFiles.find(item => item.id === libraryFileRoute[1] && item.userId === user.id);
+      if (!file) return json(res, 404, { error: "Library file not found." });
+      const previousFiles = runtime.store.libraryFiles;
+      runtime.store.libraryFiles = previousFiles.filter(item => item.id !== file.id);
+      try {
+        await runtime.save();
+        await fs.rm(path.join(runtime.libraryDir, file.id + ".bin"), { force: true });
+      } catch (error) {
+        runtime.store.libraryFiles = previousFiles;
+        await runtime.save().catch(() => {});
+        throw error;
+      }
+      return json(res, 200, { ok: true });
+    }
     if (method === "GET" && libraryFileRoute) {
       const file = runtime.store.libraryFiles.find(item => item.id === libraryFileRoute[1] && item.userId === user.id);
       if (!file) return json(res, 404, { error: "Library file not found." });
