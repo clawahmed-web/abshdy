@@ -1,0 +1,21 @@
+name: Real handwriting pilot
+on:
+  push:
+    branches: [chatgpt/patch-013-b]
+    paths:
+      - 'scripts/pilot-saqr.mjs'
+      - '.github/workflows/handwriting-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  arabic-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng
+      - run: node scripts/pilot-saqr.mjs
