@@ -260,23 +260,23 @@ class LocalChatActivity : Activity() {
             }.show()
     }
     private fun readImage(uri:Uri):ByteArray {
-        require(contentResolver.getType(uri) in setOf("image/jpeg","image/png","image/webp"))
+        require(LocalImageLimits.acceptsMime(contentResolver.getType(uri)))
         val bytes=contentResolver.openInputStream(uri)?.use { input ->
             val out=ByteArrayOutputStream()
             val chunk=ByteArray(65536)
             while(true) {
                 if(disposed) throw IllegalStateException()
                 val n=input.read(chunk); if(n<0)break
-                require(out.size()+n<=8*1024*1024)
+                require(out.size()+n<=LocalImageLimits.MAX_BYTES)
                 out.write(chunk,0,n)
             }
             out.toByteArray()
         } ?: throw IllegalArgumentException()
         val options=BitmapFactory.Options().apply { inJustDecodeBounds=true }
         BitmapFactory.decodeByteArray(bytes,0,bytes.size,options)
-        require(options.outMimeType in setOf("image/jpeg","image/png","image/webp"))
-        require(options.outWidth in 1..4096 && options.outHeight in 1..4096)
-        require(options.outWidth.toLong()*options.outHeight<=12_000_000L)
+        require(LocalImageLimits.acceptsBytes(bytes.size))
+        require(LocalImageLimits.acceptsMime(options.outMimeType))
+        require(LocalImageLimits.acceptsDimensions(options.outWidth,options.outHeight))
         return bytes
     }
     private fun analyzeImage(uri:Uri,ocr:Boolean) {
