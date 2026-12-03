@@ -84,11 +84,14 @@ The worker processes text inference only. It does not execute code or run databa
 
 ~~~sh
 npm test
+npm run package
 node --check server.mjs
 node --check web/app.js
 node --check workers/enroll.mjs
 node --check workers/ollama-worker.mjs
 ~~~
+
+`npm run package` reruns the integration and syntax checks, rejects likely secrets and local runtime files, and writes a timestamped ZIP beside the project in `../deliverables/`. The ZIP contains the preserved V1 archive, a per-file SHA-256 manifest, and the check report; a `.sha256` sidecar covers the complete ZIP. Android builds, live model inference, browser visual review, and restoration drills are not covered by this packaging command.
 
 ## Safe GitHub handoff
 

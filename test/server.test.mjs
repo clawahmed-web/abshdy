@@ -5,6 +5,7 @@ import { access, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { startServer } from "../server.mjs";
+import { collectPackageFiles, createZipArchive, crc32, findPotentialSecret, listZipEntryNames, readZipEntries } from "../scripts/package.mjs";
 
 let app;
 let baseUrl;
@@ -590,3 +591,56 @@ test("limits repeated password failures from one address", async () => {
   assert.equal(blocked.status, 429);
   assert.ok(Number(blocked.headers.get("retry-after")) > 0);
 });
+
+test("builds a valid UTF-8 ZIP and omits secret and runtime paths", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "abshdy-package-test-"));
+  try {
+    await Promise.all([
+      writeFile(path.join(root, "README.md"), "Abshdy archive test"),
+      writeFile(path.join(root, ".env"), "API_KEY=should-not-ship"),
+      writeFile(path.join(root, ".env.example"), "API_KEY=replace-me"),
+      fsMkdir(path.join(root, "data")),
+      fsMkdir(path.join(root, "node_modules", "sample")),
+      fsMkdir(path.join(root, "backups"))
+    ]);
+    await Promise.all([
+      writeFile(path.join(root, "data", "store.json"), "{\"private\":true}"),
+      writeFile(path.join(root, "node_modules", "sample", "index.js"), "not included"),
+      writeFile(path.join(root, "backups", "Abshdy_V1_prototype.zip"), Buffer.from([0x50, 0x4b, 0x03, 0x04]))
+    ]);
+    const files = await collectPackageFiles(root);
+    const names = files.map(file => file.name);
+    assert.deepEqual(names, [".env.example", "README.md", "backups/Abshdy_V1_prototype.zip"]);
+    assert.equal(findPotentialSecret("API_KEY: " + "A".repeat(32)), true);
+    assert.equal(findPotentialSecret('API_KEY: "https://provider.example/v1"'), false);
+    assert.equal(findPotentialSecret('API_KEY: "LongSecretTestInMiddleOnly1234567890"'), true);
+
+    const contents = [
+      { name: "README.md", data: Buffer.from("Abshdy archive test") },
+      { name: "ملف.txt", data: Buffer.from("نص عربي") }
+    ];
+    const zip = createZipArchive(contents);
+    assert.deepEqual(listZipEntryNames(zip), contents.map(entry => entry.name));
+    const extractedEntries = readZipEntries(zip);
+    assert.equal(extractedEntries.get("ملف.txt").toString("utf8"), "نص عربي");
+    const nameLength = zip.readUInt16LE(26);
+    const dataOffset = 30 + nameLength + zip.readUInt16LE(28);
+    const compressedSize = zip.readUInt32LE(18);
+    const compressed = zip.subarray(dataOffset, dataOffset + compressedSize);
+    const { inflateRawSync } = await import("node:zlib");
+    const extracted = inflateRawSync(compressed);
+    assert.equal(extracted.toString("utf8"), "Abshdy archive test");
+    assert.equal(zip.readUInt32LE(14), crc32(extracted));
+    const corrupted = Buffer.from(zip);
+    corrupted[dataOffset] ^= 0xff;
+    assert.throws(() => readZipEntries(corrupted));
+  } finally {
+    const fs = await import("node:fs/promises");
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
+async function fsMkdir(directory) {
+  const fs = await import("node:fs/promises");
+  return fs.mkdir(directory, { recursive: true });
+}

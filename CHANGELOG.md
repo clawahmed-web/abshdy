@@ -68,6 +68,15 @@
 - Patch 008 passed 18 Node integration tests and JavaScript syntax checks.
 - Uploaded as its own develop commit after Patch 007; main remains unchanged.
 
+## Patch 009 — Cumulative checkpoint packaging
+
+- Added a dependency-free ZIP package command that leaves its timestamped output and SHA-256 sidecar outside the source tree.
+- The package excludes local runtime data, credentials, model/build outputs, and common key files; it preserves the original V1 ZIP byte-for-byte.
+- Added an embedded SHA-256 file manifest and test report. The packager extracts every ZIP entry in memory, checks size and CRC, and verifies each manifest hash before writing the archive.
+- Added archive tests for UTF-8 paths, extraction, corruption detection, secret filtering, and runtime-file exclusions.
+- Patch 009 passed 19 Node integration tests and six JavaScript syntax checks. Android builds, real model inference, browser visual QA, and a backup restore drill remain open.
+- Uploaded as its own fast-forward commit to develop after the previous patch; main remains unchanged.
+
 ## Prior version
 
 - backups/Abshdy_V1_prototype.zip is the preserved V1 baseline and is not modified by V120.

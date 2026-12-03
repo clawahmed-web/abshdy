@@ -28,4 +28,4 @@ State: complete; recorded as its own fast-forward commit on remote develop after
 
 ## Next
 
-Patch 009: evaluate Arabic/English OCR fixtures with a real local Tesseract installation and record accuracy.
+Patch 009: package the cumulative source with a test report, SHA-256 manifest, and archive checksum. Real Tesseract fixture evaluation remains open for a later patch because Tesseract is not installed here.
