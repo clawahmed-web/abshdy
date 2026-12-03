@@ -1,4 +1,4 @@
-const CACHE = "abshdy-v120-shell-v2";
+const CACHE = "abshdy-v120-shell-v3";
 const SHELL = ["/", "/style.css", "/app.js", "/manifest.json"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));

@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const state = {
   lang: "ar", view: "chat", mode: "chat", user: null,
-  conversations: [], currentId: null, currentUpdatedAt: null, image: null,
+  conversations: [], projects: [], currentProjectId: "all", currentId: null, currentUpdatedAt: null, image: null,
   hardware: null, busy: false, controller: null, retryPending: false, lastRequest: null,
   mesh: { rx: -0.25, ry: 0.52, rz: 0.35, dragging: false }
 };
@@ -10,6 +10,18 @@ const words = {
   ar: {
     cancel: "إيقاف", retry: "إعادة المحاولة",
     stopped: "تم إيقاف الرد. اضغط إعادة المحاولة لإرساله مرة أخرى.",
+    projectScope: "المشروع", allProjects: "كل المشاريع", noProject: "بدون مشروع",
+    createProject: "مشروع جديد", projectNamePrompt: "اسم المشروع الجديد",
+    projectCreated: "تم إنشاء المشروع", library: "المكتبة",
+    libraryTitle: "مكتبة الملفات والقواعد", libraryIntro: "اربط الملفات والقواعد بكل المشاريع أو بمشروع محدد.",
+    libraryFiles: "الملفات", scope: "النطاق", globalScope: "عام لكل المشاريع",
+    projectScopeOption: "المشروع الحالي", chooseFile: "اختر ملفًا (حتى 8 ميجابايت)",
+    uploadFile: "حفظ الملف في المكتبة", rules: "القواعد المحفوظة",
+    ruleText: "نص القاعدة", saveRule: "حفظ القاعدة", searchLibrary: "ابحث في الملفات والمحادثات",
+    searchPhrase: "عبارة البحث", search: "بحث",
+    fileSearchNote: "كل الملفات محفوظة للتنزيل؛ البحث التلقائي يفحص النصوص والشفرة فقط في أحدث 40 ملفًا، حتى 64 كيلوبايت من كل ملف.",
+    projectLabel: "مشروع", globalLabel: "عام", ruleSaved: "تم حفظ القاعدة.",
+    fileSaved: "تم حفظ الملف.", noSearchResults: "لا توجد نتائج مطابقة.",
     newChat: "محادثة جديدة", recent: "المحادثات الأخيرة", signOut: "تسجيل الخروج",
     searchChat: "ابحث في المحادثات", renameChat: "إعادة تسمية",
     exportChat: "تصدير المحادثة", deleteChat: "حذف المحادثة",
@@ -41,6 +53,18 @@ const words = {
   en: {
     cancel: "Stop", retry: "Retry",
     stopped: "Response stopped. Press Retry to send it again.",
+    projectScope: "Project", allProjects: "All projects", noProject: "No project",
+    createProject: "New project", projectNamePrompt: "Name the new project",
+    projectCreated: "Project created", library: "Library",
+    libraryTitle: "Files and rules library", libraryIntro: "Share files and rules globally or keep them in one project.",
+    libraryFiles: "Files", scope: "Scope", globalScope: "All projects",
+    projectScopeOption: "Current project", chooseFile: "Choose a file (up to 8 MB)",
+    uploadFile: "Save file to library", rules: "Saved rules",
+    ruleText: "Rule text", saveRule: "Save rule", searchLibrary: "Search files and conversations",
+    searchPhrase: "Search phrase", search: "Search",
+    fileSearchNote: "All files are available to download. Automatic retrieval scans text and source code in the 40 newest files, up to 64 KB per file.",
+    projectLabel: "Project", globalLabel: "Global", ruleSaved: "Rule saved.",
+    fileSaved: "File saved.", noSearchResults: "No matching results.",
     newChat: "New chat", recent: "Recent conversations", signOut: "Sign out",
     searchChat: "Search conversations", renameChat: "Rename",
     exportChat: "Export chat", deleteChat: "Delete chat",
@@ -157,6 +181,7 @@ $("auth-form").addEventListener("submit", async event => {
     $("auth-password").value = "";
     setNotice("auth-notice", "");
     await initializeAuth();
+    await loadProjects();
     await loadConversations();
     await refreshStatus();
   } catch (error) {
@@ -204,7 +229,8 @@ async function refreshStatus() {
 
 async function loadConversations() {
   if (!state.user) return;
-  const data = await api("/api/conversations");
+  const projectFilter = encodeURIComponent(state.currentProjectId || "all");
+  const data = await api("/api/conversations?projectId=" + projectFilter);
   state.conversations = data.conversations;
   const list = $("conversation-list");
   list.replaceChildren();
@@ -221,6 +247,144 @@ async function loadConversations() {
   updateConversationActions();
 }
 
+function renderProjectOptions() {
+  const select = $("project-select");
+  select.replaceChildren(new Option(t("allProjects"), "all"), new Option(t("noProject"), "none"),
+    ...state.projects.map(project => new Option(project.name, project.id)));
+  if (state.currentProjectId !== "all" && state.currentProjectId !== "none" &&
+      !state.projects.some(project => project.id === state.currentProjectId)) state.currentProjectId = "all";
+  select.value = state.currentProjectId;
+  renderLibraryScopeOptions();
+}
+
+function renderLibraryScopeOptions() {
+  ["library-scope", "rule-scope"].forEach(id => {
+    const select = $(id);
+    if (!select) return;
+    const previous = select.value;
+    select.replaceChildren(new Option(t("globalScope"), "global"),
+      ...state.projects.map(project => new Option(project.name, project.id)));
+    const preferred = previous || (state.currentProjectId !== "all" && state.currentProjectId !== "none" ?
+      state.currentProjectId : "global");
+    select.value = [...select.options].some(option => option.value === preferred) ? preferred : "global";
+  });
+}
+
+async function loadProjects() {
+  if (!state.user) return;
+  const data = await api("/api/projects");
+  state.projects = data.projects;
+  renderProjectOptions();
+}
+
+function scopeLabel(projectId) {
+  return projectId ? state.projects.find(project => project.id === projectId)?.name || t("projectLabel") : t("globalLabel");
+}
+
+async function saveRuleText(content) {
+  const projectId = state.currentProjectId !== "all" && state.currentProjectId !== "none" ?
+    state.currentProjectId : null;
+  await api("/api/library/rules", {
+    method: "POST", body: JSON.stringify({ content, projectId })
+  });
+  alert(t("ruleSaved") + " · " + scopeLabel(projectId));
+  if (state.view === "library") await loadLibrary();
+}
+
+async function loadLibrary() {
+  if (!state.user) return;
+  renderLibraryScopeOptions();
+  const scope = encodeURIComponent($("library-scope").value || "global");
+  const data = await api("/api/library?projectId=" + scope);
+  const files = $("library-files");
+  files.replaceChildren();
+  data.files.forEach(file => {
+    const entry = document.createElement("div");
+    entry.className = "library-entry";
+    const link = document.createElement("a");
+    link.href = "/api/library/files/" + encodeURIComponent(file.id);
+    link.textContent = file.name;
+    const detail = document.createElement("small");
+    detail.textContent = scopeLabel(file.projectId) + " · " + Math.ceil(file.size / 1024) + " KB";
+    entry.append(link, detail);
+    files.append(entry);
+  });
+  const rules = $("library-rules");
+  rules.replaceChildren();
+  data.rules.forEach(rule => {
+    const entry = document.createElement("div");
+    entry.className = "library-entry";
+    const content = document.createElement("p");
+    content.textContent = rule.content;
+    const detail = document.createElement("small");
+    detail.textContent = scopeLabel(rule.projectId);
+    entry.append(content, detail);
+    rules.append(entry);
+  });
+}
+
+async function changeProjectScope(value) {
+  state.currentProjectId = value;
+  if (state.currentId && value !== "all") {
+    const projectId = value === "none" ? null : value;
+    const data = await api("/api/conversations/" + encodeURIComponent(state.currentId), {
+      method: "PATCH", body: JSON.stringify({ projectId })
+    });
+    state.currentUpdatedAt = data.conversation.updatedAt;
+  }
+  await loadConversations();
+  renderProjectOptions();
+}
+
+async function searchLibrary(query) {
+  const scope = encodeURIComponent(state.currentProjectId || "all");
+  const data = await api("/api/search?q=" + encodeURIComponent(query) + "&projectId=" + scope);
+  const results = $("library-results");
+  results.replaceChildren();
+  for (const rule of data.rules) {
+    const entry = document.createElement("div");
+    entry.className = "library-entry";
+    const text = document.createElement("p");
+    text.textContent = rule.content;
+    const detail = document.createElement("small");
+    detail.textContent = t("rules") + " · " + scopeLabel(rule.projectId);
+    entry.append(text, detail);
+    results.append(entry);
+  }
+  for (const file of data.files) {
+    const entry = document.createElement("div");
+    entry.className = "library-entry";
+    const link = document.createElement("a");
+    link.href = "/api/library/files/" + encodeURIComponent(file.id);
+    link.textContent = file.name;
+    const excerpt = document.createElement("p");
+    excerpt.textContent = file.excerpt;
+    entry.append(link, excerpt);
+    results.append(entry);
+  }
+  for (const hit of data.conversations) {
+    const entry = document.createElement("div");
+    entry.className = "library-entry";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = hit.title + " · " + hit.role;
+    button.addEventListener("click", async () => {
+      selectView("chat");
+      await openConversation(hit.conversationId);
+    });
+    const excerpt = document.createElement("p");
+    excerpt.textContent = hit.excerpt;
+    entry.append(button, excerpt);
+    results.append(entry);
+  }
+  if (!data.files.length && !data.rules.length && !data.conversations.length) {
+    const empty = document.createElement("p");
+    empty.className = "small-note";
+    empty.textContent = t("noSearchResults");
+    results.append(empty);
+  }
+}
+
 function updateConversationActions() {
   const disabled = !state.currentId;
   ["rename-current", "export-current", "delete-current"].forEach(id => { $(id).disabled = disabled; });
@@ -230,6 +394,8 @@ async function openConversation(id) {
   const data = await api("/api/conversations/" + encodeURIComponent(id));
   state.currentId = id;
   state.currentUpdatedAt = data.conversation.updatedAt;
+  state.currentProjectId = data.conversation.projectId || "none";
+  renderProjectOptions();
   renderMessages(data.conversation.messages);
   updateConversationActions();
   await loadConversations();
@@ -288,6 +454,14 @@ function renderMessages(messages) {
     content.dir = "auto";
     content.textContent = item.content;
     bubble.append(role, content);
+    if (item.role === "user" && item.content) {
+      const saveRule = document.createElement("button");
+      saveRule.className = "quiet save-rule-button";
+      saveRule.type = "button";
+      saveRule.textContent = t("saveRule");
+      saveRule.addEventListener("click", () => saveRuleText(item.content).catch(error => alert(error.message)));
+      bubble.append(saveRule);
+    }
     if (item.attachment) {
       const attachment = document.createElement("span");
       attachment.className = "attachment-chip";
@@ -313,6 +487,14 @@ function appendLiveMessage(role, value, attachmentName) {
   content.dir = "auto";
   content.textContent = value;
   bubble.append(roleLabel, content);
+  if (role === "user" && value) {
+    const saveRule = document.createElement("button");
+    saveRule.className = "quiet save-rule-button";
+    saveRule.type = "button";
+    saveRule.textContent = t("saveRule");
+    saveRule.addEventListener("click", () => saveRuleText(value).catch(error => alert(error.message)));
+    bubble.append(saveRule);
+  }
   if (attachmentName) {
     const attachment = document.createElement("span");
     attachment.className = "attachment-chip";
@@ -370,15 +552,85 @@ async function streamMessage(url, body, signal, onDelta) {
 }
 
 async function startConversation() {
+  const body = { title: state.lang === "ar" ? "محادثة جديدة" : "New conversation" };
+  if (state.currentProjectId !== "all" && state.currentProjectId !== "none") {
+    body.projectId = state.currentProjectId;
+  }
   const data = await api("/api/conversations", {
-    method: "POST", body: JSON.stringify({ title: state.lang === "ar" ? "محادثة جديدة" : "New conversation" })
+    method: "POST", body: JSON.stringify(body)
   });
   state.currentId = data.conversation.id;
   state.currentUpdatedAt = data.conversation.updatedAt;
+  state.currentProjectId = data.conversation.projectId || "none";
+  renderProjectOptions();
   renderMessages([]);
   updateConversationActions();
   await loadConversations();
 }
+
+$("project-select").addEventListener("change", () => {
+  changeProjectScope($("project-select").value).catch(error => alert(error.message));
+});
+$("create-project").addEventListener("click", async () => {
+  const name = window.prompt(t("projectNamePrompt"));
+  if (!name || !name.trim()) return;
+  try {
+    const data = await api("/api/projects", { method: "POST", body: JSON.stringify({ name }) });
+    await loadProjects();
+    state.currentProjectId = data.project.id;
+    renderProjectOptions();
+    if (state.currentId) {
+      const updated = await api("/api/conversations/" + encodeURIComponent(state.currentId), {
+        method: "PATCH", body: JSON.stringify({ projectId: data.project.id })
+      });
+      state.currentUpdatedAt = updated.conversation.updatedAt;
+    }
+    await loadConversations();
+  } catch (error) { alert(error.message); }
+});
+$("library-scope").addEventListener("change", () => loadLibrary().catch(error => alert(error.message)));
+$("save-rule").addEventListener("click", async () => {
+  const content = $("rule-content").value.trim();
+  if (!content) return;
+  const scope = $("rule-scope").value;
+  try {
+    await api("/api/library/rules", {
+      method: "POST",
+      body: JSON.stringify({ content, projectId: scope === "global" ? null : scope })
+    });
+    $("library-scope").value = scope;
+    $("rule-content").value = "";
+    await loadLibrary();
+    alert(t("ruleSaved"));
+  } catch (error) { alert(error.message); }
+});
+$("upload-library-file").addEventListener("click", async () => {
+  const file = $("library-file-input").files[0];
+  if (!file) return;
+  if (file.size > 8 * 1024 * 1024) {
+    alert(state.lang === "ar" ? "الملف أكبر من 8 ميجابايت." : "File exceeds 8 MB.");
+    return;
+  }
+  const scope = $("library-scope").value;
+  try {
+    const data = await readImage(file);
+    await api("/api/library/files", {
+      method: "POST",
+      body: JSON.stringify({
+        name: file.name, mimeType: file.type || "application/octet-stream",
+        data, projectId: scope === "global" ? null : scope
+      })
+    });
+    $("library-file-input").value = "";
+    await loadLibrary();
+    alert(t("fileSaved"));
+  } catch (error) { alert(error.message); }
+});
+$("library-search-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  try { await searchLibrary($("library-query").value.trim()); }
+  catch (error) { alert(error.message); }
+});
 
 $("new-chat").addEventListener("click", () => startConversation().catch(error => alert(error.message)));
 $("conversation-search").addEventListener("input", () => loadConversations().catch(() => {}));
@@ -530,9 +782,10 @@ $("send-form").addEventListener("submit", async event => {
 function selectView(view) {
   state.view = view;
   document.querySelectorAll(".module").forEach(button => button.classList.toggle("active", button.dataset.view === view));
-  ["chat", "studio", "sandbox", "admin"].forEach(name => {
+  ["chat", "library", "studio", "sandbox", "admin"].forEach(name => {
     $("view-" + name).hidden = name !== view;
   });
+  if (view === "library") loadLibrary().catch(error => alert(error.message));
   if (view === "studio") drawMesh();
   if (view === "admin") loadAdminSettings().catch(error => setNotice("admin-notice", error.message, true));
 }
@@ -870,6 +1123,7 @@ async function boot() {
     await refreshStatus();
     const authenticated = await initializeAuth();
     if (authenticated) {
+      await loadProjects();
       await loadConversations();
       await loadAdminSettings().catch(() => {});
     }

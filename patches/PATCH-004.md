@@ -27,4 +27,4 @@ State: complete; included in its own develop commit after Patch 003
 
 ## Next
 
-Patch 005: add an optional standalone local OCR adapter with safe input handling and focused tests.
+Patch 005: add project-linked chats, same-project chat recall, and global/project rules and file library.

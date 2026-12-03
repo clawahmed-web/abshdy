@@ -378,3 +378,105 @@ test("shares saved conversations across owner sessions while keeping guests out"
   const guestList = await fetch(baseUrl + "/api/conversations");
   assert.equal(guestList.status, 401);
 });
+
+test("scopes projects, rules, and library files while retrieving related project chats", async () => {
+  const previousUrl = process.env.OLLAMA_URL;
+  process.env.OLLAMA_URL = "http://127.0.0.1:1";
+  let upstreamBody;
+  const mock = createServer((req, res) => {
+    const chunks = [];
+    req.on("data", chunk => chunks.push(chunk));
+    req.on("end", () => {
+      upstreamBody = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+      res.writeHead(200, { "Content-Type": "application/x-ndjson" });
+      res.end(JSON.stringify({ message: { content: "I found the saved project detail." }, done: true }) + "\n");
+    });
+  });
+  let mockStarted = false;
+  try {
+    const atlasResponse = await jsonRequest("/api/projects", "POST", { name: "Atlas" });
+    assert.equal(atlasResponse.status, 201);
+    const atlas = (await atlasResponse.json()).project;
+    const otherResponse = await jsonRequest("/api/projects", "POST", { name: "Borealis" });
+    const other = (await otherResponse.json()).project;
+
+    const globalRule = await jsonRequest("/api/library/rules", "POST", {
+      content: "Keep saved answers concise.", projectId: null
+    });
+    assert.equal(globalRule.status, 201);
+    const projectRule = await jsonRequest("/api/library/rules", "POST", {
+      content: "Atlas uses Falcon as the release codename.", projectId: atlas.id
+    });
+    assert.equal(projectRule.status, 201);
+    await jsonRequest("/api/library/rules", "POST", {
+      content: "Borealis is confidential and uses the Lynx codename.", projectId: other.id
+    });
+
+    const fileText = "Atlas release notes: Falcon is planned for June 12.";
+    const uploaded = await jsonRequest("/api/library/files", "POST", {
+      name: "docs/atlas-notes.md", mimeType: "text/markdown",
+      data: Buffer.from(fileText).toString("base64"), projectId: atlas.id
+    });
+    assert.equal(uploaded.status, 201);
+    const file = (await uploaded.json()).file;
+    assert.equal(file.name, "atlas-notes.md");
+    assert.equal(file.projectId, atlas.id);
+    const disk = await readFile(path.join(dataDir, "store.json"), "utf8");
+    assert.equal(disk.includes(fileText), false);
+
+    const older = await jsonRequest("/api/conversations", "POST", {
+      title: "Atlas discussion", projectId: atlas.id
+    });
+    const olderId = (await older.json()).conversation.id;
+    const atlasList = await request("/api/conversations?projectId=" + atlas.id);
+    assert.ok((await atlasList.json()).conversations.some(item => item.id === olderId));
+    const otherProjectList = await request("/api/conversations?projectId=" + other.id);
+    assert.equal((await otherProjectList.json()).conversations.some(item => item.id === olderId), false);
+    const oldTurn = await jsonRequest("/api/conversations/" + olderId + "/messages", "POST", {
+      content: "The Falcon release date is June 12.", mode: "chat", model: "missing-model"
+    });
+    assert.equal(oldTurn.status, 502);
+
+    await new Promise(resolve => mock.listen(0, "127.0.0.1", resolve));
+    mockStarted = true;
+    process.env.OLLAMA_URL = "http://127.0.0.1:" + mock.address().port;
+    const current = await jsonRequest("/api/conversations", "POST", {
+      title: "Current Atlas chat", projectId: atlas.id
+    });
+    const currentId = (await current.json()).conversation.id;
+    const stream = await jsonRequest("/api/conversations/" + currentId + "/messages/stream", "POST", {
+      content: "What did I say about the Falcon release in Atlas?",
+      mode: "chat", model: "mock", clientMessageId: "33333333-3333-4333-8333-333333333333"
+    });
+    assert.equal(stream.status, 200);
+    assert.match(await stream.text(), /I found the saved project detail/);
+    const systemContext = upstreamBody.messages[0].content;
+    assert.match(systemContext, /Keep saved answers concise/);
+    assert.match(systemContext, /Atlas uses Falcon/);
+    assert.match(systemContext, /Falcon is planned for June 12/);
+    assert.match(systemContext, /The Falcon release date is June 12/);
+    assert.doesNotMatch(systemContext, /Borealis is confidential/);
+    assert.doesNotMatch(systemContext, /Lynx codename/);
+
+    const search = await request("/api/search?q=Falcon%20release&projectId=" + atlas.id);
+    const hits = await search.json();
+    assert.ok(hits.files.some(item => item.id === file.id));
+    assert.ok(hits.conversations.some(item => item.conversationId === olderId));
+    assert.ok(hits.rules.some(item => item.projectId === atlas.id));
+
+    const library = await request("/api/library?projectId=" + atlas.id);
+    const visible = await library.json();
+    assert.ok(visible.files.some(item => item.id === file.id));
+    assert.ok(visible.rules.some(item => item.projectId === null));
+    assert.ok(visible.rules.some(item => item.projectId === atlas.id));
+    assert.equal(visible.rules.some(item => item.projectId === other.id), false);
+    const download = await request("/api/library/files/" + file.id);
+    assert.equal(download.status, 200);
+    assert.equal(await download.text(), fileText);
+    const anonymous = await request("/api/library", {}, false);
+    assert.equal(anonymous.status, 401);
+  } finally {
+    process.env.OLLAMA_URL = previousUrl;
+    if (mockStarted) await new Promise(resolve => mock.close(resolve));
+  }
+});

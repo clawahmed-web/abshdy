@@ -28,6 +28,11 @@
     <aside class="sidebar">
       <div class="side-brand"><span class="brand-mark small">A</span><span><b>ABSHDY</b><small>AI WORKSPACE</small></span></div>
       <button class="new-chat" id="new-chat">＋ <span data-i18n="newChat">محادثة جديدة</span></button>
+      <div class="project-picker">
+        <label for="project-select" data-i18n="projectScope">المشروع</label>
+        <select id="project-select"></select>
+        <button class="quiet" id="create-project" type="button" data-i18n="createProject">مشروع جديد</button>
+      </div>
       <input class="sidebar-search" id="conversation-search" type="search" data-i18n-placeholder="searchChat" placeholder="ابحث في المحادثات">
       <div class="side-label" data-i18n="recent">المحادثات الأخيرة</div>
       <div class="conversation-list" id="conversation-list"></div>
@@ -49,6 +54,7 @@
 
       <nav class="module-nav" aria-label="Modules">
         <button class="module active" data-view="chat"><span>◉</span><span data-i18n="chat">الشات</span></button>
+        <button class="module" data-view="library"><span>▤</span><span data-i18n="library">المكتبة</span></button>
         <button class="module" data-view="studio"><span>⬡</span><span data-i18n="studio">استوديو 3D</span></button>
         <button class="module" data-view="sandbox"><span>⌘</span><span data-i18n="sandbox">تنفيذ معزول</span></button>
         <button class="module admin-module" data-view="admin" id="admin-tab" hidden><span>⚙</span><span data-i18n="admin">الإدارة</span></button>
@@ -88,6 +94,35 @@
             <button class="send-button primary" id="send-button" type="submit"><span data-i18n="send">إرسال</span><span>↑</span></button>
           </div>
         </form>
+      </section>
+
+      <section class="view library-view" id="view-library" hidden>
+        <div class="section-heading"><div><p class="eyebrow" data-i18n="library">المكتبة</p><h1 data-i18n="libraryTitle">مكتبة الملفات والقواعد</h1><p data-i18n="libraryIntro">اربط الملفات والقواعد بكل المشاريع أو بمشروع محدد.</p></div></div>
+        <div class="library-grid">
+          <section class="runner-card">
+            <h2 data-i18n="libraryFiles">الملفات</h2>
+            <label><span data-i18n="scope">النطاق</span><select id="library-scope"></select></label>
+            <label class="upload-label"><span data-i18n="chooseFile">اختر ملفًا (حتى 8 ميجابايت)</span><input id="library-file-input" type="file"></label>
+            <button class="primary" id="upload-library-file" type="button" data-i18n="uploadFile">حفظ الملف في المكتبة</button>
+            <div class="device-list" id="library-files"></div>
+          </section>
+          <section class="runner-card">
+            <h2 data-i18n="rules">القواعد المحفوظة</h2>
+            <label><span data-i18n="scope">النطاق</span><select id="rule-scope"></select></label>
+            <label><span data-i18n="ruleText">نص القاعدة</span><textarea id="rule-content" maxlength="4000" rows="5"></textarea></label>
+            <button class="primary" id="save-rule" type="button" data-i18n="saveRule">حفظ القاعدة</button>
+            <div class="device-list" id="library-rules"></div>
+          </section>
+        </div>
+        <section class="runner-card library-search-card">
+          <h2 data-i18n="searchLibrary">ابحث في الملفات والمحادثات</h2>
+          <form id="library-search-form">
+            <label><span data-i18n="searchPhrase">عبارة البحث</span><input id="library-query" maxlength="200" type="search"></label>
+            <button class="primary" type="submit" data-i18n="search">بحث</button>
+          </form>
+          <div class="device-list" id="library-results"></div>
+          <p class="small-note" data-i18n="fileSearchNote">كل الملفات تُحفظ للتنزيل؛ البحث التلقائي داخل الملفات يدعم النصوص والشفرة فقط.</p>
+        </section>
       </section>
 
       <section class="view studio-view" id="view-studio" hidden>

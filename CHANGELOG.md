@@ -33,6 +33,16 @@
 - This is same-owner synchronization; multiple accounts and role-based account isolation remain unimplemented.
 - Uploaded as its own develop commit after Patch 003; main remains unchanged.
 
+## Patch 005 — Project chats and shared library
+
+- Added project workspaces that group conversations and let new chats inherit the selected project.
+- Added project-scoped prior-chat retrieval, with relevant earlier messages supplied as reference context in new requests.
+- Added global and project-specific owner rules, plus file upload, download, search, and matching text/source excerpts in chat context.
+- Library files stay in ignored local runtime storage; uploads are limited to 8 MB. Automatic retrieval scans the 40 newest eligible text/code files (first 64 KB each) and includes up to four matching excerpts.
+- Added integration coverage for project filters, global/project rule scopes, file persistence/download, matching prior-chat recall, and exclusion of another project's content.
+- Patch 005 passed 15 Node integration tests and JavaScript syntax checks. Browser visual review, OCR/document extraction, and multi-account isolation remain open.
+- Uploaded as its own develop commit after Patch 004; main remains unchanged.
+
 ## Prior version
 
 - backups/Abshdy_V1_prototype.zip is the preserved V1 baseline and is not modified by V120.

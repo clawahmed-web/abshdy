@@ -4,7 +4,7 @@ Last reviewed: 2026-12-03
 
 ## Current release state
 
-**Patches 001–004 are complete and recorded as separate commits on the remote develop branch; V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The project directory had no existing Git metadata, so its local history began independently; the remote repository's existing main history was inspected and preserved.
+**Patches 001–005 are complete and recorded as separate commits on the remote develop branch; V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The project directory had no existing Git metadata, so its local history began independently; the remote repository's existing main history was inspected and preserved.
 
 ## Verified local environment
 
@@ -14,7 +14,7 @@ Last reviewed: 2026-12-03
 - Ollama: not found in the execution environment.
 - Android project files were authored but could not be built or run here.
 - Repository: https://github.com/clawahmed-web/abshdy. Existing remote main was inspected and preserved at its original baseline. develop was created from that baseline; Patches 001–004 were uploaded one at a time as separate fast-forward commits.
-- Remote Patch 001: a4e884c94a151eae0814510596a94d215e22a210. Patch 002: c00defecaeb620dfb212a4095eb7df364966f26d. Patch 003: 94c3b98921815d5ae2d65b6cbc60187c4c30652b. Patch 004 is the latest separate commit on develop. Do not merge to main until a release review.
+- Remote Patch 001: a4e884c94a151eae0814510596a94d215e22a210. Patch 002: c00defecaeb620dfb212a4095eb7df364966f26d. Patch 003: 94c3b98921815d5ae2d65b6cbc60187c4c30652b. Patches 004 and 005 are later separate commits on develop. Do not merge to main until a release review.
 
 ## Feature status
 
@@ -24,6 +24,7 @@ Last reviewed: 2026-12-03
 | Local chat | Implemented, integration unverified | Node adapter targets local Ollama; no Ollama runtime/model was available. |
 | Persistent conversations | Implemented, tested | Owner session, rename/delete API, and data/store.json persistence; restart recovery test passes. |
 | Same-owner cross-device sync | Partial | Visible chat polls the shared server every 15 seconds; two owner sessions see the same data. Multiple accounts and role isolation are not implemented. |
+| Project chats and shared library | Partial, API-tested | Project chats can retrieve matching messages from earlier chats in the same project. Owner rules can be global or project-specific. Files are stored outside Git, downloadable, and searchable for text/code; automatic retrieval scans the 40 newest eligible files and does not extract PDF, office, or image content. Browser review remains open. |
 | Programming and DBA | Partial | Mode-specific prompts exist; there is no database connection or DBA execution. |
 | Image understanding/OCR | Partial | Image forwarding to a local vision model is implemented; model/OCR output is unverified. |
 | Image-to-3D | Not started | Reference image preview only; no reconstruction model. |
@@ -43,6 +44,7 @@ Last reviewed: 2026-12-03
 - Patch 002 — npm test: PASS — 11 tests, 11 passed, 0 failed. node --check passed for server.mjs and web/app.js.
 - Patch 003 — npm test: PASS — 13 tests, 13 passed, 0 failed. node --check passed for server.mjs, web/app.js, workers/enroll.mjs, and workers/ollama-worker.mjs.
 - Patch 004 — npm test: PASS — 14 tests, 14 passed, 0 failed. node --check passed for server.mjs, web/app.js, workers/enroll.mjs, and workers/ollama-worker.mjs.
+- Patch 005 — npm test: PASS — 15 tests, 15 passed, 0 failed. node --check passed for server.mjs, web/app.js, workers/enroll.mjs, and workers/ollama-worker.mjs.
 - The first npm test command used a Windows shell glob that Node 20 did not expand; package.json was corrected to name the test file explicitly before the passing run.
 - Not tested: real Ollama inference, Docker execution, browser visual/responsive QA, Android build/device QA, remote HTTPS/TLS behavior, and real multi-device worker operation.
 
@@ -52,7 +54,8 @@ Last reviewed: 2026-12-03
 - Patch 002: conversation rename/search/delete/export. 11 tests pass; uploaded to remote develop as c00defecaeb620dfb212a4095eb7df364966f26d.
 - Patch 003: streaming, cancellation, partial persistence, and idempotent retry. 13 tests pass; uploaded as its own commit after Patch 002.
 - Patch 004: same-owner multi-session conversation sync. 14 tests pass; uploaded as its own commit after Patch 003. Multi-account isolation remains open.
+- Patch 005: project workspaces, same-project chat recall, and global/project rules and file library. 15 tests pass; uploaded as its own commit after Patch 004. Browser review and OCR/document extraction remain open.
 
 ## Next patch
 
-Patch 005: add an optional standalone local OCR adapter with safe input handling and focused tests. Before each upload, confirm the branch head is still the expected previous patch and verify the new commit after the fast-forward update.
+Patch 006: add an optional local OCR adapter with safe input handling and focused tests. Before each upload, confirm the branch head is still the expected previous patch and verify the new commit after the fast-forward update.
