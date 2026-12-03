@@ -99,3 +99,10 @@
 ## Prior version
 
 - backups/Abshdy_V1_prototype.zip is the preserved V1 baseline and is not modified by V120.
+
+## Patch 012 — Image size boundary and source repair
+
+- Added exact 8 MiB acceptance and 8 MiB + 1 byte rejection regression checks for both chat routes and OCR, with mock providers and no image persistence.
+- Repaired previously truncated server and web client code using intact Patch 009 ranges; preserved available Patch 010 continuation logic.
+- GitHub Actions run 47103760633: 22/22 tests and V1 restore passed; Android APK build was blocked by absent SDK tools and setup was subsequently added.
+- Verified on `chatgpt/patch-012`; pending develop reconciliation and real model/browser/Android verification.
