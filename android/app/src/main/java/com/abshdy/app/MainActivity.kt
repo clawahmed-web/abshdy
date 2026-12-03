@@ -22,6 +22,12 @@ import android.view.Gravity
 import android.text.InputType
 import android.graphics.drawable.GradientDrawable
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Process
+import android.provider.DocumentsContract
+import android.provider.OpenableColumns
+import android.webkit.ValueCallback
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.net.Uri
@@ -31,6 +37,11 @@ class MainActivity : Activity() {
     private lateinit var endpoint: EditText
     private lateinit var connectionStatus: TextView
     private var activeOrigin: Uri? = null
+    private var fileRequest: ValueCallback<Array<Uri>>? = null
+    private var fileRequestOrigin: Uri? = null
+    private var fileRequestTypes: List<String> = emptyList()
+    private val filePickerCode = 701
+    private val maxUploadBytes = 8L * 1024 * 1024
     private val preferences by lazy { getSharedPreferences("abshdy", Context.MODE_PRIVATE) }
     private val dark = Color.rgb(12, 17, 28)
     private val emulator: Boolean
@@ -112,7 +123,37 @@ class MainActivity : Activity() {
             settings.allowFileAccess = false
             settings.allowContentAccess = false
             settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            webChromeClient = WebChromeClient()
+            webChromeClient = object : WebChromeClient() {
+                @Suppress("DEPRECATION")
+                override fun onShowFileChooser(view: WebView?, callback: ValueCallback<Array<Uri>>?, params: FileChooserParams?): Boolean {
+                    if (callback == null) return false
+                    val origin = activeOrigin
+                    val page = view?.url?.let(Uri::parse)
+                    if (origin == null || page == null || !sameOrigin(page, origin) ||
+                        params?.mode != FileChooserParams.MODE_OPEN || fileRequest != null) {
+                        callback.onReceiveValue(null)
+                        return true
+                    }
+                    val types = params.acceptTypes.flatMap { it.split(",") }.map { it.trim().lowercase() }
+                        .filter { it.matches(Regex("[a-z0-9.+-]+/[a-z0-9.+*-]+")) }.distinct()
+                    val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = if (types.size == 1) types.first() else "*/*"
+                        if (types.size > 1) putExtra(Intent.EXTRA_MIME_TYPES, types.toTypedArray())
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    fileRequest = callback
+                    fileRequestOrigin = origin
+                    fileRequestTypes = types
+                    try {
+                        startActivityForResult(picker, filePickerCode)
+                    } catch (_: Exception) {
+                        finishFileRequest(null)
+                        Toast.makeText(this@MainActivity, "No file picker available / لا يوجد منتقي ملفات", Toast.LENGTH_LONG).show()
+                    }
+                    return true
+                }
+            }
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                     val target = request?.url ?: return true
@@ -157,6 +198,56 @@ class MainActivity : Activity() {
         if (initial.isNotBlank()) connect()
     }
 
+    private fun finishFileRequest(uris: Array<Uri>?) {
+        val callback = fileRequest
+        fileRequest = null
+        fileRequestOrigin = null
+        fileRequestTypes = emptyList()
+        callback?.onReceiveValue(uris)
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != filePickerCode || fileRequest == null) return
+        val uri = data?.data
+        val origin = fileRequestOrigin
+        val page = webView.url?.let(Uri::parse)
+        if (resultCode != RESULT_OK || uri == null || origin == null || page == null ||
+            activeOrigin?.let { sameOrigin(it, origin) } != true || !sameOrigin(page, origin)) {
+            finishFileRequest(null)
+            return
+        }
+        val accepted = runCatching {
+            if (uri.scheme != "content" || !DocumentsContract.isDocumentUri(this, uri) ||
+                checkUriPermission(uri, Process.myPid(), Process.myUid(), Intent.FLAG_GRANT_READ_URI_PERMISSION) != PackageManager.PERMISSION_GRANTED) {
+                return@runCatching false
+            }
+            val mime = contentResolver.getType(uri)?.lowercase()
+            if (fileRequestTypes.isNotEmpty() && (mime == null || fileRequestTypes.none {
+                it == mime || (it.endsWith("/*") && mime.startsWith(it.substringBefore("/") + "/"))
+            })) return@runCatching false
+            contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
+                val col = cursor.getColumnIndex(OpenableColumns.SIZE)
+                if (cursor.moveToFirst() && col >= 0 && !cursor.isNull(col)) {
+                    val size = cursor.getLong(col)
+                    if (size <= 0L || size > maxUploadBytes) return@runCatching false
+                }
+            }
+            true
+        }.getOrDefault(false)
+        if (!accepted) {
+            Toast.makeText(this, "Select a supported file up to 8 MiB / اختر ملفًا مدعومًا حتى ٨ ميجابايت", Toast.LENGTH_LONG).show()
+        }
+        finishFileRequest(if (accepted) arrayOf(uri) else null)
+    }
+
+    override fun onDestroy() {
+        finishFileRequest(null)
+        if (::webView.isInitialized) webView.destroy()
+        super.onDestroy()
+    }
+
     private fun effectivePort(uri: Uri): Int = if (uri.port >= 0) uri.port else if (uri.scheme == "https") 443 else 80
 
     private fun sameOrigin(a: Uri, b: Uri): Boolean =
@@ -174,6 +265,7 @@ class MainActivity : Activity() {
             return
         }
         val url = uri.toString()
+        finishFileRequest(null)
         activeOrigin = uri
         preferences.edit().putString("endpoint", url).apply()
         val keyboard = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
