@@ -2,6 +2,10 @@
 
 Last reviewed: 2026-12-03
 
+## ChatGPT continuation checkpoint (2026-12-03)
+
+Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restore passed in [GitHub Actions run 47103760633](https://github.com/clawahmed-web/abshdy/actions/runs/47103760633). Corrupted source ranges introduced in Patch 010 were reconstructed using intact Patch 009 code while retaining the available continuation changes. Remote `develop` has not yet been reconciled. Android SDK setup was added after the first build failed; APK and device verification remain pending. Live model/OCR/browser verification remains open.
+
 ## Current release state
 
 **Patches 001–011 are complete and recorded as separate commits on the remote develop branch; V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The project directory had no existing Git metadata, so its local history began independently; the remote repository's existing main history was inspected and preserved.
@@ -72,4 +76,4 @@ Last reviewed: 2026-12-03
 
 ## Next patch
 
-Patch 012: add exact image-size boundary tests and confirm oversized image uploads are rejected before OCR or storage. Arabic/English OCR fixture evaluation remains deferred because Tesseract is unavailable.
+Patch 013: continue image validation and real OCR fixture evaluation where dependencies permit, after reconciling verified Patch 012 with develop. Android preview, continuous conversations and 3D editing remain owner priorities.
