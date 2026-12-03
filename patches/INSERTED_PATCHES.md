@@ -14,3 +14,12 @@ Inserted scope: 013-A Android testable preview (build, install, connection valid
 - Reworked Android connection layout with safe window insets, stacked full-width 52dp controls, keyboard Go handling, visible connection errors, and no emulator default on real phones. HTTPS is required on physical devices; no SSL bypass. Navigation restricted to selected scheme/host/port. Build and device retest pending.
 - Bluetooth connection is not implemented in the present wrapper. Any future Bluetooth connection control must use the same safe layout; transport design and permission handling remain separate unverified work.
 - Hosted HTTPS server and a real model are still prerequisites for usable AI. Do not mark 013-A complete until actual mobile connection and features are tested. Original Patch 014 remains next after inserted work.
+
+## Final add-on — PATCH-120-A (after original 120)
+
+Owner instruction: leave all 120 original patches in their existing order. Put the expanded language and speech scope at the very end, as a separate PATCH-120-A; do not count it as one of the original 120. Keep the earlier 013-B handwriting/prescription baseline and 5,000-image requirement, but reserve expanded dialect-aware OCR and speech work for 120-A.
+
+- OCR: recognize printed and handwritten Arabic (including Egyptian colloquial Arabic and connected/cursive handwriting), English cursive, Arabic diacritics including shadda, and difficult legible handwriting. Retain literal transcription alongside optional interpreted/normalized text; flag uncertainty rather than guessing. Preserve Arabic/English mixed text and numbers. Prescription transcription must require human verification.
+- Speech-to-text: Egyptian Arabic, Modern Standard Arabic, English and representative regional Arabic dialects (Levantine, Gulf, Iraqi, Maghrebi, Sudanese); evaluate separately including code-switching, noisy recordings and different speakers. Distinguish recognition from understanding/translation. No claimed coverage before testing.
+- Add accessible Android/web recording and file upload, permissions, review/edit before sending, explicit retention/delete controls; prefer local free models. Use consented/licensed audio, speaker-disjoint test sets, and report WER/CER per dialect. No paid services without approval.
+- This final add-on is not implemented or verified yet.
