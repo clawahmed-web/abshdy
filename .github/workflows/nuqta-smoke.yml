@@ -1,0 +1,39 @@
+name: Nuqta internal OCR real smoke test
+on:
+  push:
+    branches: [chatgpt/patch-013-c-ocr]
+    paths:
+      - '.github/workflows/nuqta-smoke.yml'
+      - 'scripts/verify-nuqta.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  real-local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OLLAMA_HOST: 127.0.0.1:11434
+      OLLAMA_NO_CLOUD: '1'
+      ABSHDY_OCR_FALLBACK: 'off'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng
+      - name: Install official local Ollama runtime
+        run: |
+          curl -fsSL https://ollama.com/install.sh -o /tmp/ollama-install.sh
+          sh /tmp/ollama-install.sh
+          if ! curl -fsS http://127.0.0.1:11434/api/version; then
+            nohup ollama serve >/tmp/ollama-local.log 2>&1 &
+          fi
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:11434/api/version; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Download local OCR model
+        run: ollama pull hf.co/SalahALHaismawi/Nuqta-Arabic-OCR-0.8B-GGUF:Q4_K_M
+      - run: node scripts/verify-nuqta.mjs
