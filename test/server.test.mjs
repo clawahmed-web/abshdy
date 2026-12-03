@@ -740,3 +740,101 @@ async function fsMkdir(directory) {
   const fs = await import("node:fs/promises");
   return fs.mkdir(directory, { recursive: true });
 }
+
+test("enforces the exact 8 MiB image boundary before OCR, model requests or persistence", async () => {
+  const fs = await import("node:fs/promises");
+  const root = await mkdtemp(path.join(os.tmpdir(), "abshdy-image-boundary-"));
+  const receipt = path.join(root, "ocr-input.txt");
+  const command = path.join(root, "mock-ocr.mjs");
+  const dataPath = path.join(root, "data");
+  const limit = 8 * 1024 * 1024;
+  const pngHeader = Buffer.from("89504e470d0a1a0a", "hex");
+  // Synthetic signature fixtures: these test size gates, not image decoding.
+  const imageAt = size => {
+    const bytes = Buffer.alloc(size, 0x61);
+    pngHeader.copy(bytes);
+    return { mimeType: "image/png", name: "boundary.png", data: bytes.toString("base64") };
+  };
+  const atLimit = imageAt(limit), aboveLimit = imageAt(limit + 1);
+  const priorUrl = process.env.OLLAMA_URL;
+  let boundaryApp;
+  const seen = [];
+  const mock = createServer(async (req, res) => {
+    try {
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+      const image = body.messages.flatMap(message => message.images || []).at(-1);
+      seen.push(image ? Buffer.from(image, "base64").length : null);
+      const reply = { message: { content: "boundary accepted" }, done: true };
+      res.writeHead(200, { "Content-Type": body.stream ? "application/x-ndjson" : "application/json" });
+      res.end(JSON.stringify(reply) + "\n");
+    } catch {
+      res.writeHead(500).end();
+    }
+  });
+  try {
+    await writeFile(command, [
+      'import { stat, appendFile } from "node:fs/promises";',
+      'const size = (await stat(process.argv[3])).size;',
+      'await appendFile(process.argv[2], String(size) + "\\n");',
+      'process.stdout.write("OCR boundary accepted");'
+    ].join("\n"));
+    await new Promise(resolve => mock.listen(0, "127.0.0.1", resolve));
+    process.env.OLLAMA_URL = "http://127.0.0.1:" + mock.address().port;
+    boundaryApp = await startServer({ dataDir: dataPath, host: "127.0.0.1", port: 0,
+      tesseractCommand: process.execPath, tesseractArgs: [command, receipt] });
+    const base = "http://127.0.0.1:" + boundaryApp.address.port;
+    let session = "";
+    const post = (url, body) => fetch(base + url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(session ? { Cookie: session } : {}) },
+      body: JSON.stringify(body)
+    });
+    const setup = await post("/api/auth/setup", { name: "Boundary test owner", password: ownerPassword });
+    assert.equal(setup.status, 201);
+    session = setup.headers.get("set-cookie").split(";")[0];
+    const created = await post("/api/conversations", { title: "Image boundary" });
+    assert.equal(created.status, 201);
+    const id = (await created.json()).conversation.id;
+    const route = "/api/conversations/" + id + "/messages";
+    const input = image => ({ content: "Image size test", mode: "vision", model: "test-model", image });
+    const store = () => readFile(path.join(dataPath, "store.json"), "utf8");
+    const baseline = await store();
+
+    for (const endpoint of [route, route + "/stream"]) {
+      const denied = await post(endpoint, input(aboveLimit));
+      assert.equal(denied.status, 413, endpoint);
+      await denied.text();
+    }
+    const ocrDenied = await post("/api/ocr", aboveLimit);
+    assert.equal(ocrDenied.status, 413);
+    await ocrDenied.text();
+    assert.deepEqual(seen, []);
+    await assert.rejects(access(receipt));
+    assert.equal(await store(), baseline, "rejected images must not change persisted data");
+
+    const accepted = await post(route, input(atLimit));
+    assert.equal(accepted.status, 200);
+    assert.equal((await accepted.json()).message.content, "boundary accepted");
+    const streamed = await post(route + "/stream", input(atLimit));
+    assert.equal(streamed.status, 200);
+    const frames = (await streamed.text()).split("\n\n").filter(frame => frame.startsWith("data: "));
+    assert.equal(JSON.parse(frames.at(-1).slice(6)).type, "done");
+    assert.deepEqual(seen, [limit, limit]);
+
+    const ocrAccepted = await post("/api/ocr", atLimit);
+    assert.equal(ocrAccepted.status, 200);
+    assert.equal((await ocrAccepted.json()).text, "OCR boundary accepted");
+    assert.equal(await readFile(receipt, "utf8"), String(limit) + "\n");
+    const saved = await store();
+    assert.equal(saved.includes(atLimit.data), false);
+    assert.equal(saved.includes(aboveLimit.data), false);
+  } finally {
+    if (priorUrl === undefined) delete process.env.OLLAMA_URL;
+    else process.env.OLLAMA_URL = priorUrl;
+    if (boundaryApp?.server.listening) await new Promise(resolve => boundaryApp.server.close(resolve));
+    if (mock.listening) await new Promise(resolve => mock.close(resolve));
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
