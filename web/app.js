@@ -839,7 +839,11 @@ $("ocr-image-button").addEventListener("click", async () => {
     }
     prompt.value = [existing, heading, result.text.slice(0, room)].filter(Boolean).join("\n\n");
     prompt.focus();
-    alert(t("ocrReady"));
+    const engine = result.engine === "nuqta" ? "Nuqta" : "Tesseract";
+    const note = state.lang === "ar"
+      ? "المحرك: " + engine + (result.fallbackReason ? "\nمحرك Nuqta غير متاح؛ تم استخدام المحرك الاحتياطي." : "") + "\nراجع النص المستخرج قبل استخدامه، خصوصًا الروشتات والأرقام والجرعات."
+      : "Engine: " + engine + (result.fallbackReason ? "\nNuqta unavailable; fallback engine used." : "") + "\nReview the extracted text before using it, especially prescriptions, numbers and doses.";
+    alert(t("ocrReady") + "\n" + note);
   } catch (error) { alert(error.message); }
   finally {
     button.disabled = !state.image;
