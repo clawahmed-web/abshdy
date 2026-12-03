@@ -349,3 +349,32 @@ test("cancels upstream generation and retries into the same conversation turn", 
     await new Promise(resolve => mock.close(resolve));
   }
 });
+
+test("shares saved conversations across owner sessions while keeping guests out", async () => {
+  const secondLogin = await fetch(baseUrl + "/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password: ownerPassword })
+  });
+  assert.equal(secondLogin.status, 200);
+  const secondCookie = secondLogin.headers.get("set-cookie").split(";")[0];
+
+  const secondSessionList = await fetch(baseUrl + "/api/conversations", {
+    headers: { Cookie: secondCookie }
+  });
+  const secondSessionItems = (await secondSessionList.json()).conversations;
+  assert.ok(secondSessionItems.some(item => item.id === conversationId));
+
+  const createdFromSecondSession = await fetch(baseUrl + "/api/conversations", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: secondCookie },
+    body: JSON.stringify({ title: "Second device" })
+  });
+  const newConversationId = (await createdFromSecondSession.json()).conversation.id;
+  const firstSessionList = await request("/api/conversations");
+  const firstSessionItems = (await firstSessionList.json()).conversations;
+  assert.ok(firstSessionItems.some(item => item.id === newConversationId));
+
+  const guestList = await fetch(baseUrl + "/api/conversations");
+  assert.equal(guestList.status, 401);
+});

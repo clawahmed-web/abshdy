@@ -29,4 +29,4 @@ State: complete; included in its own develop commit after Patch 002
 
 ## Next
 
-Patch 004: implement cross-device conversation sync and account-isolation tests, with focused verification.
+Patch 005: add an optional standalone local OCR adapter with safe input handling and focused tests.

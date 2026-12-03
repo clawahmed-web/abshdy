@@ -28,7 +28,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 17. [~] Rename, search and Markdown export added; archive and browser QA remain.
 18. [~] New conversation and delete API tested; visual UI verification remains.
 19. [x] Streaming replies with stop, partial persistence, retry, and idempotency tests.
-20. [ ] Cross-device conversation sync with account isolation tests.
+20. [~] Same-owner multi-session sync and guest denial are tested; multi-account isolation waits for multi-user authentication.
 
 ## Authentication and security (021–030)
 
@@ -136,7 +136,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
 ## Testing, docs, packaging, and sync (101–120)
 
-101. [x] Node API syntax and integration tests; patches 001–003 passed.
+101. [x] Node API syntax and integration tests; patches 001–004 passed.
 102. [x] Owner setup/login/logout tests.
 103. [x] Conversation persistence/restart test.
 104. [x] Provider-approval and secret redaction tests.
@@ -148,7 +148,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 110. [ ] Android build/test report.
 111. [x] README and AGENTS instructions.
 112. [x] Changelog and project status.
-113. [~] Notes for patches 001–003 complete; notes for later patches remain.
+113. [~] Notes for patches 001–004 complete; notes for later patches remain.
 114. [ ] Verify 120 checklist statuses against tests.
 115. [x] Inspect remote first; preserve existing main and create develop from its baseline.
 116. [x] Preserve the existing README and add project files without replacing remote content.
@@ -162,3 +162,4 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 - PATCH-001.md — passed local Node integration and syntax checks; see limitations in the note.
 - PATCH-002.md — rename/delete API tests pass; sidebar search/export need browser verification.
 - PATCH-003.md — streaming, cancellation and retry tests pass; live model/browser checks remain open.
+- PATCH-004.md — same-owner cross-session sync is tested; multi-account isolation remains open.

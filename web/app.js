@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const state = {
   lang: "ar", view: "chat", mode: "chat", user: null,
-  conversations: [], currentId: null, image: null,
+  conversations: [], currentId: null, currentUpdatedAt: null, image: null,
   hardware: null, busy: false, controller: null, retryPending: false, lastRequest: null,
   mesh: { rx: -0.25, ry: 0.52, rz: 0.35, dragging: false }
 };
@@ -229,10 +229,40 @@ function updateConversationActions() {
 async function openConversation(id) {
   const data = await api("/api/conversations/" + encodeURIComponent(id));
   state.currentId = id;
+  state.currentUpdatedAt = data.conversation.updatedAt;
   renderMessages(data.conversation.messages);
   updateConversationActions();
   await loadConversations();
 }
+
+async function syncCurrentConversation() {
+  const id = state.currentId;
+  if (state.busy || state.view !== "chat" || document.visibilityState !== "visible") return;
+  try {
+    if (!id) {
+      await loadConversations();
+      return;
+    }
+    const data = await api("/api/conversations/" + encodeURIComponent(id));
+    if (state.currentId !== id || data.conversation.updatedAt === state.currentUpdatedAt) return;
+    state.currentUpdatedAt = data.conversation.updatedAt;
+    renderMessages(data.conversation.messages);
+    await loadConversations();
+  } catch (error) {
+    if (error.status === 404 && state.currentId === id) {
+      state.currentId = null;
+      state.currentUpdatedAt = null;
+      renderMessages([]);
+      updateConversationActions();
+      await loadConversations();
+    }
+  }
+}
+
+window.setInterval(() => { void syncCurrentConversation(); }, 15000);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") void syncCurrentConversation();
+});
 
 function renderMessages(messages) {
   const container = $("messages");
@@ -344,6 +374,7 @@ async function startConversation() {
     method: "POST", body: JSON.stringify({ title: state.lang === "ar" ? "محادثة جديدة" : "New conversation" })
   });
   state.currentId = data.conversation.id;
+  state.currentUpdatedAt = data.conversation.updatedAt;
   renderMessages([]);
   updateConversationActions();
   await loadConversations();
@@ -463,6 +494,7 @@ $("send-form").addEventListener("submit", async event => {
       delta => { liveAssistant.textContent += delta; }
     );
     const latest = await api("/api/conversations/" + encodeURIComponent(state.currentId));
+    state.currentUpdatedAt = latest.conversation.updatedAt;
     renderMessages(latest.conversation.messages);
     $("prompt").value = "";
     $("image-input").value = "";
@@ -476,8 +508,11 @@ $("send-form").addEventListener("submit", async event => {
     state.retryPending = true;
     if (state.currentId) {
       const latest = await api("/api/conversations/" + encodeURIComponent(state.currentId)).catch(() => null);
-      if (latest && (error.name !== "AbortError" || !liveAssistant?.textContent)) {
-        renderMessages(latest.conversation.messages);
+      if (latest) {
+        state.currentUpdatedAt = latest.conversation.updatedAt;
+        if (error.name !== "AbortError" || !liveAssistant?.textContent) {
+          renderMessages(latest.conversation.messages);
+        }
       }
     }
     const errorNode = document.createElement("div");

@@ -24,6 +24,15 @@
 - Patch 003 passed 13 Node integration tests and source syntax checks. Real Ollama inference, paid-provider streaming, and browser visual review remain open.
 - Uploaded as its own develop commit after Patch 002; main remains unchanged.
 
+## Patch 004 — Same-owner conversation sync
+
+- Added visible-chat polling every 15 seconds and a refresh when the tab becomes visible.
+- Bumped the PWA shell cache so the updated chat client replaces the earlier offline copy.
+- Added coverage proving two separately authenticated owner sessions share saved conversations while unauthenticated visitors remain blocked.
+- Patch 004 passed 14 Node integration tests and JavaScript syntax checks.
+- This is same-owner synchronization; multiple accounts and role-based account isolation remain unimplemented.
+- Uploaded as its own develop commit after Patch 003; main remains unchanged.
+
 ## Prior version
 
 - backups/Abshdy_V1_prototype.zip is the preserved V1 baseline and is not modified by V120.

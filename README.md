@@ -43,7 +43,7 @@ The worker processes text inference only. It does not execute code or run databa
 - Arabic and English interface; chat prompts request natural Egyptian Arabic where appropriate.
 - Local Ollama chat, coding/DBA guidance, and image input for a compatible vision model.
 - Streaming replies with stop and retry controls; cancelled turns can resume under the same conversation message without duplicating the user prompt.
-- Owner login, server-side saved conversations, and basic appearance settings.
+- Owner login, server-side saved conversations, and basic appearance settings. The web client checks for updates every 15 seconds while the chat is visible, so sessions on the same server and owner account can pick up changes.
 - Hardware profile from CPU and RAM, plus NVIDIA VRAM when nvidia-smi is available. The model-size suggestion is advisory.
 - Editable box, sphere, and cylinder meshes with pointer rotation and OBJ export.
 - Optional Docker-based JavaScript/Python runner. It is disabled by default and only starts after explicit owner approval and local sandbox images are available.
