@@ -608,6 +608,14 @@ function makeApp(options = {}) {
         item.id === conversationRoute[1] && item.userId === user.id);
       if (!conversation) return json(res, 404, { error: "Conversation not found." });
       if (method === "GET") return json(res, 200, { conversation });
+      if (method === "PATCH") {
+        const title = String(body.title || "").trim();
+        if (!title || title.length > 80) return json(res, 400, { error: "Title must be 1–80 characters." });
+        conversation.title = title;
+        conversation.updatedAt = new Date().toISOString();
+        await runtime.save();
+        return json(res, 200, { conversation });
+      }
       if (method === "DELETE") {
         runtime.store.conversations = runtime.store.conversations.filter(item => item.id !== conversation.id);
         await runtime.save();

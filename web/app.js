@@ -8,6 +8,8 @@ const state = {
 const words = {
   ar: {
     newChat: "محادثة جديدة", recent: "المحادثات الأخيرة", signOut: "تسجيل الخروج",
+    searchChat: "ابحث في المحادثات", renameChat: "إعادة تسمية",
+    exportChat: "تصدير المحادثة", deleteChat: "حذف المحادثة",
     chat: "الشات", studio: "استوديو 3D", sandbox: "تنفيذ معزول", admin: "الإدارة",
     assistant: "مساعدك المحلي", welcome: "أهلاً، أبدأ من هنا", model: "الموديل المحلي",
     empty: "اكتب سؤالك بالعربي أو بالإنجليزي.", localNote: "يُحفظ سجل المحادثات على هذا الخادم المحلي.",
@@ -35,6 +37,8 @@ const words = {
   },
   en: {
     newChat: "New chat", recent: "Recent conversations", signOut: "Sign out",
+    searchChat: "Search conversations", renameChat: "Rename",
+    exportChat: "Export chat", deleteChat: "Delete chat",
     chat: "Chat", studio: "3D Studio", sandbox: "Sandbox", admin: "Admin",
     assistant: "Your local assistant", welcome: "Welcome, start here", model: "Local model",
     empty: "Ask in Arabic or English.", localNote: "Conversation history is stored on this local server.",
@@ -190,7 +194,8 @@ async function loadConversations() {
   state.conversations = data.conversations;
   const list = $("conversation-list");
   list.replaceChildren();
-  state.conversations.forEach(item => {
+  const search = $("conversation-search").value.trim().toLocaleLowerCase();
+  state.conversations.filter(item => !search || item.title.toLocaleLowerCase().includes(search)).forEach(item => {
     const button = document.createElement("button");
     button.className = "conversation-item" + (item.id === state.currentId ? " active" : "");
     button.type = "button";
@@ -199,12 +204,19 @@ async function loadConversations() {
     button.onclick = () => openConversation(item.id);
     list.append(button);
   });
+  updateConversationActions();
+}
+
+function updateConversationActions() {
+  const disabled = !state.currentId;
+  ["rename-current", "export-current", "delete-current"].forEach(id => { $(id).disabled = disabled; });
 }
 
 async function openConversation(id) {
   const data = await api("/api/conversations/" + encodeURIComponent(id));
   state.currentId = id;
   renderMessages(data.conversation.messages);
+  updateConversationActions();
   await loadConversations();
 }
 
@@ -249,10 +261,52 @@ async function startConversation() {
   });
   state.currentId = data.conversation.id;
   renderMessages([]);
+  updateConversationActions();
   await loadConversations();
 }
 
 $("new-chat").addEventListener("click", () => startConversation().catch(error => alert(error.message)));
+$("conversation-search").addEventListener("input", () => loadConversations().catch(() => {}));
+$("rename-current").addEventListener("click", async () => {
+  const conversation = state.conversations.find(item => item.id === state.currentId);
+  const currentTitle = conversation?.title || "";
+  const nextTitle = window.prompt(state.lang === "ar" ? "اسم المحادثة الجديد" : "New conversation title", currentTitle);
+  if (nextTitle === null || !nextTitle.trim()) return;
+  try {
+    await api("/api/conversations/" + encodeURIComponent(state.currentId), {
+      method: "PATCH", body: JSON.stringify({ title: nextTitle.trim() })
+    });
+    await loadConversations();
+  } catch (error) { alert(error.message); }
+});
+$("delete-current").addEventListener("click", async () => {
+  const approved = window.confirm(state.lang === "ar" ? "حذف هذه المحادثة نهائيًا؟" : "Delete this conversation permanently?");
+  if (!approved) return;
+  try {
+    await api("/api/conversations/" + encodeURIComponent(state.currentId), { method: "DELETE" });
+    state.currentId = null;
+    renderMessages([]);
+    updateConversationActions();
+    await loadConversations();
+  } catch (error) { alert(error.message); }
+});
+$("export-current").addEventListener("click", async () => {
+  try {
+    const data = await api("/api/conversations/" + encodeURIComponent(state.currentId));
+    const conversation = data.conversation;
+    const lines = ["# " + conversation.title, ""];
+    conversation.messages.forEach(message => {
+      lines.push("## " + (message.role === "user" ? "User" : "Abshdy"), "", message.content, "");
+      if (message.attachment) lines.push("Attachment: " + message.attachment.name, "");
+    });
+    const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = (conversation.title || "abshdy-chat").replace(/[\\/:*?"<>|]/g, "-").slice(0, 64) + ".md";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+  } catch (error) { alert(error.message); }
+});
 $("image-input").addEventListener("change", () => {
   const file = $("image-input").files[0];
   if (!file) { state.image = null; $("file-name").textContent = ""; return; }

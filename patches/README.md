@@ -12,8 +12,8 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 4. [~] Add responsive web shell.
 5. [~] Add bilingual Arabic/English interface.
 6. [x] Add resumable patch notes and truthful status reporting.
-7. [ ] Establish safe main and develop remote branches after inspection.
-8. [ ] Add commit/push automation or documented per-patch Git workflow.
+7. [x] Inspect existing remote and establish a safe main/develop branch setup (main existed; develop was created from it).
+8. [~] Document per-patch Git workflow; automatic commit/push tooling remains open.
 9. [ ] Add release archive verification and SHA-256 manifest.
 10. [ ] Verify backup restore and cumulative archive contents.
 
@@ -25,8 +25,8 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 14. [~] English system prompt and language toggle.
 15. [~] Local Ollama chat adapter.
 16. [x] Server-side conversation persistence.
-17. [ ] Conversation rename, search, archive, and export.
-18. [~] New conversation and delete controls.
+17. [~] Rename, search and Markdown export added; archive and browser QA remain.
+18. [~] New conversation and delete API tested; visual UI verification remains.
 19. [ ] Streaming replies, cancel, and retry.
 20. [ ] Cross-device conversation sync with account isolation tests.
 
@@ -136,7 +136,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
 ## Testing, docs, packaging, and sync (101–120)
 
-101. [x] Node API syntax and integration tests.
+101. [x] Node API syntax and integration tests; patches 001–002 passed.
 102. [x] Owner setup/login/logout tests.
 103. [x] Conversation persistence/restart test.
 104. [x] Provider-approval and secret redaction tests.
@@ -148,11 +148,11 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 110. [ ] Android build/test report.
 111. [x] README and AGENTS instructions.
 112. [x] Changelog and project status.
-113. [~] Patch 001 note complete; notes for later patches remain.
+113. [~] Notes for patches 001–002 complete; notes for later patches remain.
 114. [ ] Verify 120 checklist statuses against tests.
-115. [ ] Create main and develop only after inspecting remote state.
-116. [ ] Reconcile existing repository files without overwriting.
-117. [ ] Push each verified patch to develop.
+115. [x] Inspect remote first; preserve existing main and create develop from its baseline.
+116. [x] Preserve the existing README and add project files without replacing remote content.
+117. [~] Upload each verified patch to develop as a separate commit; continue through patch 120.
 118. [ ] Review and merge the completed release to main.
 119. [ ] Build cumulative archive and test-results report.
 120. [ ] Final archive, backup, branch, and integrity verification.
@@ -160,3 +160,4 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 ## Completed patch notes
 
 - PATCH-001.md — passed local Node integration and syntax checks; see limitations in the note.
+- PATCH-002.md — rename/delete API tests pass; sidebar search/export need browser verification.

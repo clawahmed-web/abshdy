@@ -99,6 +99,20 @@ test("keeps owner settings behind an authenticated session", async () => {
   assert.equal(response.status, 401);
 });
 
+test("renames and deletes only the selected conversation", async () => {
+  const created = await jsonRequest("/api/conversations", "POST", { title: "Temporary" });
+  const id = (await created.json()).conversation.id;
+  const renamed = await jsonRequest("/api/conversations/" + id, "PATCH", { title: "Renamed task" });
+  assert.equal(renamed.status, 200);
+  assert.equal((await renamed.json()).conversation.title, "Renamed task");
+  const invalid = await jsonRequest("/api/conversations/" + id, "PATCH", { title: " " });
+  assert.equal(invalid.status, 400);
+  const deleted = await request("/api/conversations/" + id, { method: "DELETE" });
+  assert.equal(deleted.status, 200);
+  const missing = await request("/api/conversations/" + id);
+  assert.equal(missing.status, 404);
+});
+
 test("persists conversations and does not store uploaded image bytes", async () => {
   const created = await jsonRequest("/api/conversations", "POST", { title: "Vision test" });
   assert.equal(created.status, 201);

@@ -4,7 +4,7 @@ Last reviewed: 2026-12-03
 
 ## Current release state
 
-**Patch 001 is complete locally; V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. This project directory had no existing Git metadata.
+**Patches 001–002 are complete and recorded as separate commits on the remote develop branch; V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The project directory had no existing Git metadata, so its local history began independently; the remote repository's existing main history was inspected and preserved.
 
 ## Verified local environment
 
@@ -13,7 +13,8 @@ Last reviewed: 2026-12-03
 - Docker, Android SDK/ADB, and Gradle: not found in the execution environment.
 - Ollama: not found in the execution environment.
 - Android project files were authored but could not be built or run here.
-- GitHub account login is clawahmed-web, but the GitHub App installation list was empty. The supplied repository request returned 404, so its branches and files have not yet been inspected. No GitHub files or refs have been changed.
+- Repository: https://github.com/clawahmed-web/abshdy. Existing remote main was inspected and preserved at its original baseline. develop was created from that baseline; Patch 001 and Patch 002 were uploaded one at a time as separate fast-forward commits.
+- Remote Patch 001: a4e884c94a151eae0814510596a94d215e22a210. Patch 002 is the next commit on develop. Do not merge to main until a release review.
 
 ## Feature status
 
@@ -21,7 +22,7 @@ Last reviewed: 2026-12-03
 |---|---|---|
 | Responsive website | Implemented, pending browser verification | Arabic/English shell, chat, settings and modules are in web/. |
 | Local chat | Implemented, integration unverified | Node adapter targets local Ollama; no Ollama runtime/model was available. |
-| Persistent conversations | Implemented, tests pending | Owner session and data/store.json persistence are in server.mjs. |
+| Persistent conversations | Implemented, tested | Owner session, rename/delete API, and data/store.json persistence; restart recovery test passes. |
 | Programming and DBA | Partial | Mode-specific prompts exist; there is no database connection or DBA execution. |
 | Image understanding/OCR | Partial | Image forwarding to a local vision model is implemented; model/OCR output is unverified. |
 | Image-to-3D | Not started | Reference image preview only; no reconstruction model. |
@@ -32,22 +33,20 @@ Last reviewed: 2026-12-03
 | Admin/account controls | Partial | Single owner, scrypt password, sessions, appearance and optional provider controls; no team roles or account recovery. |
 | Paid services | Implemented with explicit approval gate, unverified | Off by default; enabling requires owner phrase, HTTPS endpoint, model and key. No paid call was made. |
 | Android app | Source only | WebView wrapper and network policy exist; APK build/device QA are not available in this environment. |
-| GitHub synchronization | Blocked on repository access | Install the GitHub connector app for clawahmed-web and grant it abshdy; then inspect branches/files before the first write. |
+| GitHub synchronization | Incremental sync active | develop has separate commits for Patches 001–002. Continue uploading and verifying one successful patch at a time; preserve main until release review. |
 
-## Patch 001 test results
+## Patch test results
 
-- npm test: PASS — 10 tests, 10 passed, 0 failed.
-- node --check server.mjs: PASS.
-- node --check web/app.js: PASS.
-- node --check workers/enroll.mjs: PASS.
-- node --check workers/ollama-worker.mjs: PASS.
+- Patch 001 — npm test: PASS — 10 tests, 10 passed, 0 failed. node --check passed for server.mjs, web/app.js, workers/enroll.mjs, and workers/ollama-worker.mjs.
+- Patch 002 — npm test: PASS — 11 tests, 11 passed, 0 failed. node --check passed for server.mjs and web/app.js.
 - The first npm test command used a Windows shell glob that Node 20 did not expand; package.json was corrected to name the test file explicitly before the passing run.
 - Not tested: real Ollama inference, Docker execution, browser visual/responsive QA, Android build/device QA, remote HTTPS/TLS behavior, and real multi-device worker operation.
 
 ## Patch history
 
-- Patch 001: local-first foundation, docs, and 120-item status ledger. Committed locally on main and develop; GitHub push is pending repository access.
+- Patch 001: local-first foundation, docs, and 120-item status ledger. Uploaded to remote develop as a4e884c94a151eae0814510596a94d215e22a210; remote main unchanged.
+- Patch 002: conversation rename/search/delete/export. 11 tests pass; uploaded as the next separate commit on remote develop.
 
 ## Next patch
 
-Patch 002: complete conversation management controls (rename/delete/search/export) and add focused tests. Before remote synchronization, install the GitHub connector app on clawahmed-web and grant access to abshdy so existing remote branches/files can be inspected.
+Patch 003: add streaming chat responses with cancellation and retry, with focused tests. Before each upload, confirm the branch head is still the expected previous patch and verify the new commit after the fast-forward update.

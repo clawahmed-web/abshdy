@@ -56,6 +56,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   text-align: start; background: #172637; border-color: #293c52; color: var(--accent);
   padding: 11px 12px; font-weight: 650;
 }
+.sidebar-search { width: 100%; background: #0c131e; border: 1px solid #253449; border-radius: 9px; padding: 8px 10px; color: var(--text); font-size: 12px; }
+.sidebar-search::placeholder { color: #697a91; }
 .new-chat:hover, .module:hover, .quiet:hover, .file-button:hover { background: #213149; }
 .side-label { color: #71839b; font-size: 11px; padding: 0 7px; }
 .conversation-list { display: grid; gap: 5px; overflow: auto; align-content: start; flex: 1; }
@@ -93,6 +95,10 @@ h2 { font-size: 17px; margin-bottom: 16px; }
 .model-row { gap: 10px; color: var(--muted); font-size: 12px; padding: 0 0 11px; }
 .model-row select { min-width: min(260px, 50vw); padding: 7px 10px; font-size: 12px; color: var(--text); }
 .model-note { color: #72839a; font-size: 11px; }
+.conversation-tools { display: flex; gap: 7px; flex-wrap: wrap; padding-bottom: 10px; }
+.conversation-tools .quiet { font-size: 11px; padding: 6px 9px; }
+.conversation-tools button:disabled { opacity: .4; cursor: default; }
+.danger-button { color: #f2a4a8; }
 .messages {
   flex: 1; min-height: 230px; max-height: calc(100vh - 400px); overflow: auto;
   padding: 20px 2px 18px; scroll-behavior: smooth;

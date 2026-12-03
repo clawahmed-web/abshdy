@@ -1,7 +1,7 @@
 # Patch 001 — Local-first foundation
 
 Date: 2026-12-03
-State: complete locally; GitHub push pending repository access
+State: complete; uploaded as the first project commit on remote develop
 
 ## Delivered
 
@@ -19,7 +19,7 @@ State: complete locally; GitHub push pending repository access
 - node --check workers/enroll.mjs: PASS.
 - node --check workers/ollama-worker.mjs: PASS.
 
-The integration suite exercised owner setup/login/logout, session cookie flags, origin rejection, persistent conversation recovery after server restart, image MIME rejection and non-retention, paid-provider approval and encryption, disabled sandbox behavior, one-use device enrollment, job claiming/result storage, and status response.
+The integration suite exercised owner setup/login/logout, session cookie flags, origin rejection, persistent conversation recovery after server restart, image MIME rejection and non-retention, paid-provider approval and encryption, disabled sandbox behavior, one-use device enrollment, job claiming/result storage, and status response. The initial local checkpoint had 10 passing tests; Patch 002 expanded the suite to 11.
 
 ## Still open
 
@@ -29,8 +29,8 @@ The integration suite exercised owner setup/login/logout, session cookie flags, 
 - Android SDK/Gradle were unavailable; no APK or device test was produced.
 - Remote HTTPS worker traffic was not integration-tested.
 - Image-to-3D, advanced mesh tools, streaming, conversation search/export, team accounts, OCR-specific evaluation, and production deployment remain incomplete.
-- GitHub repository access is unavailable until the GitHub app is installed on the owner account and granted access to this repository. The remote contents have not been read or modified.
+- The existing remote main branch was inspected and preserved. This patch was uploaded to develop as commit a4e884c94a151eae0814510596a94d215e22a210, with the repository's original commit as its parent.
 
 ## Next
 
-Patch 002: conversation management controls (rename/delete/search/export) and focused tests. Keep the current remote untouched until its branches and files can be inspected.
+Patch 002: conversation management controls (rename/delete/search/export) and focused tests; it is recorded separately after this commit on develop.

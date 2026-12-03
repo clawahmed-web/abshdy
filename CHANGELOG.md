@@ -1,13 +1,21 @@
 # Changelog
 
-## V120.0.0 — 2026-12-03 — Patch 001 complete locally
+## V120.0.0 — 2026-12-03 — Patch 001: local-first foundation
 
 - Recovered the supplied V1 archive into the cumulative workspace and kept the original ZIP unchanged in backups/.
 - Replaced the prototype's static-only flow with a Node.js 20, dependency-free API and responsive Arabic/English web interface.
 - Added local owner setup/login, server-side conversation storage, local Ollama chat and image forwarding, hardware profiling, owner settings, and optional paid-provider configuration with an approval phrase.
 - Added primitive mesh editing/OBJ export, an optional Docker-isolated runner, encrypted device-job payload storage, one-time device enrollment, and an Ollama worker script.
 - Added Android WebView wrapper source, PWA shell caching, baseline security headers, and secret/runtime-data ignore rules.
-- Added AGENTS.md, CHANGELOG.md, PROJECT_STATUS.md, and a 120-item progress ledger. Patch 001 passed 10 Node integration tests and source syntax checks. The remote push is pending GitHub repository access; V120 remains incomplete while items remain partial or not started.
+- Added AGENTS.md, CHANGELOG.md, PROJECT_STATUS.md, and a 120-item progress ledger. Patch 001 passed its 10-test local checkpoint and source syntax checks. It was later uploaded as its own commit to develop (a4e884c94a151eae0814510596a94d215e22a210) after inspecting the existing remote; main remains unchanged. V120 remains incomplete while items remain partial or not started.
+
+## Patch 002 — Conversation management
+
+- Added authenticated conversation rename and delete endpoints, sidebar search, and Markdown export controls.
+- Added tests for title validation, rename, deletion, and not-found behavior.
+- Patch 002 passed 11 Node integration tests and syntax checks for server.mjs and web/app.js.
+- Browser visual and accessibility review remain open.
+- Uploaded as a separate develop commit after Patch 001; main remains unchanged.
 
 ## Prior version
 
