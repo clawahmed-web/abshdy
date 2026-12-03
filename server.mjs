@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 17248)
-Total output lines: 1432
-
 import { createServer } from "node:http";
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -665,7 +662,246 @@ function makeApp(options = {}) {
     }
     if (method === "POST" && pathname === "/api/auth/setup") {
       if (!isLoopback(req.socket.remoteAddress)) return json(res, 403, { error: "Owner setup is allowed only from this device." });
-      if (runtime.store.users.length) return json(res, 409, { error: "Owner account has alr…3248 tokens truncated…).replace(/=+$/, "") !== encoded.replace(/=+$/, "")) {
+      if (runtime.store.users.length) return json(res, 409, { error: "Owner account has already been created." });
+      const name = String(body.name || "Owner").trim().slice(0, 60);
+      const password = String(body.password || "");
+      if (password.length < PASSWORD_MIN) return json(res, 400, { error: "Use a password with at least 12 characters." });
+      const salt = crypto.randomBytes(16);
+      const key = await PASSWORD_SCRYPT(password, salt);
+      const user = {
+        id: crypto.randomUUID(), name, role: "owner",
+        salt: salt.toString("base64"), passwordHash: key.toString("base64"),
+        createdAt: new Date().toISOString()
+      };
+      runtime.store.users.push(user);
+      await runtime.save();
+      const token = crypto.randomBytes(32).toString("base64url");
+      sessions.set(token, user.id);
+      return json(res, 201, { user: { id: user.id, name: user.name, role: user.role } },
+        { "Set-Cookie": cookieHeader(token, req) });
+    }
+    if (method === "POST" && pathname === "/api/auth/login") {
+      const user = runtime.store.users[0];
+      if (!user) return json(res, 409, { error: "Create the owner account first." });
+      const address = req.socket.remoteAddress || "unknown";
+      const now = Date.now();
+      let failures = loginFailures.get(address);
+      if (failures && failures.resetAt <= now) {
+        loginFailures.delete(address);
+        failures = null;
+      }
+      if (failures?.count >= loginFailureLimit) {
+        const retryAfter = Math.max(1, Math.ceil((failures.resetAt - now) / 1000));
+        return json(res, 429, { error: "Too many sign-in attempts. Try again later." }, { "Retry-After": String(retryAfter) });
+      }
+      const salt = Buffer.from(user.salt, "base64");
+      const candidate = await PASSWORD_SCRYPT(String(body.password || ""), salt);
+      const expected = Buffer.from(user.passwordHash, "base64");
+      if (candidate.length !== expected.length || !crypto.timingSafeEqual(candidate, expected)) {
+        failures = failures || { count: 0, resetAt: now + loginWindowMs };
+        failures.count += 1;
+        loginFailures.set(address, failures);
+        if (loginFailures.size > 1000) {
+          for (const [key, value] of loginFailures) {
+            if (value.resetAt <= now || loginFailures.size > 1000) loginFailures.delete(key);
+          }
+        }
+        return json(res, 401, { error: "Password did not match." });
+      }
+      loginFailures.delete(address);
+      const token = crypto.randomBytes(32).toString("base64url");
+      sessions.set(token, user.id);
+      return json(res, 200, { user: { id: user.id, name: user.name, role: user.role } },
+        { "Set-Cookie": cookieHeader(token, req) });
+    }
+    if (method === "POST" && pathname === "/api/auth/logout") {
+      const token = cookieValue(req, COOKIE_NAME);
+      sessions.delete(token);
+      return json(res, 200, { ok: true }, { "Set-Cookie": cookieHeader("", req, true) });
+    }
+
+    if (pathname.startsWith("/api/devices/")) {
+      if (!isLoopback(req.socket.remoteAddress) && !isSecure(req)) {
+        return json(res, 403, { error: "Remote devices require HTTPS." });
+      }
+      if (method === "POST" && pathname === "/api/devices/enroll") {
+        const inviteHash = crypto.createHash("sha256").update(String(body.invite || "")).digest("hex");
+        const invite = runtime.store.invites.find(item => item.tokenHash === inviteHash &&
+          item.expiresAt > Date.now() && !item.usedAt);
+        if (!invite) return json(res, 401, { error: "Enrollment invite is invalid or expired." });
+        invite.usedAt = Date.now();
+        const token = crypto.randomBytes(32).toString("base64url");
+        const device = {
+          id: crypto.randomUUID(),
+          name: String(body.name || "Abshdy worker").trim().slice(0, 60),
+          tokenHash: crypto.createHash("sha256").update(token).digest("hex"),
+          capabilities: Array.isArray(body.capabilities) ? body.capabilities.slice(0, 20).map(x => String(x).slice(0, 40)) : [],
+          createdAt: new Date().toISOString(),
+          lastSeen: new Date().toISOString(),
+          revokedAt: null
+        };
+        runtime.store.devices.push(device);
+        await runtime.save();
+        return json(res, 201, { deviceId: device.id, deviceToken: token });
+      }
+      const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+      const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+      const device = runtime.store.devices.find(item => {
+        if (item.revokedAt) return false;
+        const expected = Buffer.from(item.tokenHash, "hex");
+        const candidate = Buffer.from(tokenHash, "hex");
+        return expected.length === candidate.length && crypto.timingSafeEqual(expected, candidate);
+      });
+      if (!device) return json(res, 401, { error: "A valid device token is required." });
+      device.lastSeen = new Date().toISOString();
+      if (method === "POST" && pathname === "/api/devices/heartbeat") {
+        if (Array.isArray(body.capabilities)) {
+          device.capabilities = body.capabilities.slice(0, 20).map(x => String(x).slice(0, 40));
+        }
+        await runtime.save();
+        return json(res, 200, { ok: true, deviceId: device.id, serverTime: device.lastSeen });
+      }
+      if (method === "POST" && pathname === "/api/devices/next") {
+        const job = runtime.store.jobs.find(item => item.deviceId === device.id && item.status === "queued");
+        if (!job) {
+          await runtime.save();
+          return json(res, 200, { job: null, pollAfterMs: 3000 });
+        }
+        job.status = "running";
+        job.startedAt = new Date().toISOString();
+        await runtime.save();
+        return json(res, 200, { job: { id: job.id, payload: runtime.decrypt(job.payload) } });
+      }
+      const resultRoute = pathname.match(/^\/api\/devices\/jobs\/([0-9a-f-]+)\/result$/i);
+      if (method === "POST" && resultRoute) {
+        const job = runtime.store.jobs.find(item => item.id === resultRoute[1] && item.deviceId === device.id);
+        if (!job || job.status !== "running") return json(res, 404, { error: "Running job not found for this device." });
+        const output = String(body.output || "");
+        if (output.length > 50000) return json(res, 413, { error: "Job result exceeds 50,000 characters." });
+        job.result = runtime.encrypt({ output });
+        job.status = body.error ? "failed" : "completed";
+        job.error = body.error ? String(body.error).slice(0, 500) : null;
+        job.completedAt = new Date().toISOString();
+        await runtime.save();
+        return json(res, 200, { ok: true, status: job.status });
+      }
+      return json(res, 404, { error: "Device endpoint not found." });
+    }
+
+    const user = currentUser(req, sessions, runtime.store);
+    if (!user) return json(res, 401, { error: "Sign in to continue." });
+
+    if (method === "POST" && pathname === "/api/ocr") {
+      const mimeType = String(body.mimeType || "");
+      if (!ALLOWED_IMAGE_TYPES.has(mimeType)) return json(res, 415, { error: "Use a JPEG, PNG, or WebP image." });
+      const encoded = String(body.data || "");
+      if (!encoded || encoded.length > Math.ceil(MAX_IMAGE * 4 / 3) + 8) {
+        return json(res, 413, { error: "Image must be 8 MB or smaller." });
+      }
+      const bytes = Buffer.from(encoded, "base64");
+      if (!bytes.length || bytes.length > MAX_IMAGE || bytes.toString("base64").replace(/=+$/, "") !== encoded.replace(/=+$/, "")) {
+        return json(res, bytes.length > MAX_IMAGE ? 413 : 400, { error: "Image data is invalid or exceeds 8 MB." });
+      }
+      if (!matchesImageSignature(bytes, mimeType)) return json(res, 400, { error: "The image content does not match its file type." });
+      try {
+        const result = await recognizeImage(bytes, mimeType, options);
+        return json(res, 200, result, { "Cache-Control": "no-store" });
+      } catch (error) {
+        return json(res, error.status || 503, { error: error.message });
+      }
+    }
+
+    if (method === "GET" && pathname === "/api/projects") {
+      const projects = runtime.store.projects.filter(item => item.userId === user.id)
+        .sort((a, b) => a.name.localeCompare(b.name));
+      return json(res, 200, { projects });
+    }
+    if (method === "POST" && pathname === "/api/projects") {
+      const name = String(body.name || "").trim().replace(/\s+/g, " ").slice(0, 80);
+      if (!name) return json(res, 400, { error: "Project name must be 1–80 characters." });
+      if (runtime.store.projects.some(item => item.userId === user.id && item.name.toLowerCase() === name.toLowerCase())) {
+        return json(res, 409, { error: "A project with that name already exists." });
+      }
+      const project = { id: crypto.randomUUID(), userId: user.id, name, createdAt: new Date().toISOString() };
+      runtime.store.projects.push(project);
+      await runtime.save();
+      return json(res, 201, { project });
+    }
+    if (method === "GET" && pathname === "/api/library") {
+      const scope = requestUrl.searchParams.get("projectId") || "all";
+      if (scope !== "all" && scope !== "none" && scope !== "global" &&
+        !runtime.store.projects.some(item => item.id === scope && item.userId === user.id)) {
+        return json(res, 404, { error: "Project not found." });
+      }
+      const visible = item => item.userId === user.id && (
+        scope === "all" ||
+        (scope === "none" || scope === "global" ? item.projectId == null : item.projectId == null || item.projectId === scope)
+      );
+      const files = runtime.store.libraryFiles.filter(visible)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      const rules = runtime.store.rules.filter(visible)
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+      return json(res, 200, { files, rules });
+    }
+    if (method === "POST" && pathname === "/api/library/rules") {
+      const content = String(body.content || "").trim();
+      if (!content || content.length > 4000) return json(res, 400, { error: "A rule must contain 1–4,000 characters." });
+      const projectId = body.projectId ? String(body.projectId) : null;
+      if (projectId && !runtime.store.projects.some(item => item.id === projectId && item.userId === user.id)) {
+        return json(res, 404, { error: "Project not found." });
+      }
+      const now = new Date().toISOString();
+      const rule = {
+        id: crypto.randomUUID(), userId: user.id, projectId, content,
+        createdAt: now, updatedAt: now
+      };
+      runtime.store.rules.push(rule);
+      await runtime.save();
+      return json(res, 201, { rule });
+    }
+    const libraryRuleRoute = pathname.match(/^\/api\/library\/rules\/([0-9a-f-]{36})$/i);
+    if (libraryRuleRoute) {
+      const rule = runtime.store.rules.find(item => item.id === libraryRuleRoute[1] && item.userId === user.id);
+      if (!rule) return json(res, 404, { error: "Library rule not found." });
+      if (method === "PATCH") {
+        const hasContent = Object.hasOwn(body, "content");
+        const hasProject = Object.hasOwn(body, "projectId");
+        if (!hasContent && !hasProject) return json(res, 400, { error: "Provide rule text or project scope to update." });
+        if (hasContent) {
+          const content = String(body.content || "").trim();
+          if (!content || content.length > 4000) return json(res, 400, { error: "A rule must contain 1–4,000 characters." });
+          rule.content = content;
+        }
+        if (hasProject) {
+          const projectId = body.projectId ? String(body.projectId) : null;
+          if (projectId && !runtime.store.projects.some(item => item.id === projectId && item.userId === user.id)) {
+            return json(res, 404, { error: "Project not found." });
+          }
+          rule.projectId = projectId;
+        }
+        rule.updatedAt = new Date().toISOString();
+        await runtime.save();
+        return json(res, 200, { rule });
+      }
+      if (method === "DELETE") {
+        runtime.store.rules = runtime.store.rules.filter(item => item.id !== rule.id);
+        await runtime.save();
+        return json(res, 200, { ok: true });
+      }
+    }
+    if (method === "POST" && pathname === "/api/library/files") {
+      const name = String(body.name || "").split(/[\\/]/).pop()
+        .replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 160);
+      const mimeType = String(body.mimeType || "application/octet-stream").toLowerCase().slice(0, 100);
+      const encoded = String(body.data || "");
+      if (!name) return json(res, 400, { error: "Choose a file with a name." });
+      if (!/^[a-z0-9.+-]+\/[a-z0-9.+-]+$/.test(mimeType)) return json(res, 400, { error: "Invalid file type." });
+      if (!encoded || encoded.length > Math.ceil(MAX_LIBRARY_FILE * 4 / 3) + 8) {
+        return json(res, 413, { error: "Library files must be 8 MB or smaller." });
+      }
+      const bytes = Buffer.from(encoded, "base64");
+      if (!bytes.length || bytes.length > MAX_LIBRARY_FILE ||
+        bytes.toString("base64").replace(/=+$/, "") !== encoded.replace(/=+$/, "")) {
         return json(res, 413, { error: "Library files must be valid and 8 MB or smaller." });
       }
       const projectId = body.projectId ? String(body.projectId) : null;
