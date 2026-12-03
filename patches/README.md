@@ -140,7 +140,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 102. [x] Owner setup/login/logout and repeated-failure throttling tests.
 103. [x] Conversation persistence/restart test.
 104. [x] Provider-approval and secret redaction tests.
-105. [~] Image validation and non-persistence tests; MIME rejection and non-retention pass, oversized boundary still needs a test.
+105. [x] Exact size boundary, MIME rejection, no upstream invocation on oversized images, and non-persistence verified using mocks; real image/OCR accuracy remains separate.
 106. [x] Scheduler authorization/encryption tests.
 107. [~] Sandbox-disabled test passes; runtime/limit behavior still needs Docker.
 108. [ ] Frontend browser smoke tests.
@@ -170,3 +170,4 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 - PATCH-009.md — cumulative ZIP, embedded test report, SHA-256 file manifest, archive sidecar, and CRC/hash validation are implemented; backup restoration remains open.
 - PATCH-010.md — recognizable context-limit errors prompt a bilingual continuation action; the new same-project chat receives bounded recent messages while the original remains unchanged.
 - PATCH-011.md — safely restores the original V1 archive to a unique temporary folder, compares each extracted file, rejects traversal paths, and removes its own temporary output.
+- PATCH-012.md — exact image-size boundary coverage and source repair; 22/22 Node tests passed on the isolated ChatGPT branch; develop reconciliation remains open.
