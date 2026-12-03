@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 14698)
-Total output lines: 1298
-
 const $ = id => document.getElementById(id);
 const state = {
   lang: "ar", view: "chat", mode: "chat", user: null,
@@ -542,7 +539,75 @@ function renderMessages(messages, continuation = state.currentContinuation) {
       bubble.append(saveRule);
     }
     if (item.attachment) {
-      …698 tokens truncated…rror") {
+      const attachment = document.createElement("span");
+      attachment.className = "attachment-chip";
+      attachment.textContent = "▧ " + item.attachment.name;
+      bubble.append(attachment);
+    }
+    container.append(bubble);
+  }
+  container.scrollTop = container.scrollHeight;
+}
+
+function appendLiveMessage(role, value, attachmentName) {
+  const container = $("messages");
+  if (container.querySelector(".empty-state")) container.replaceChildren();
+  const bubble = document.createElement("article");
+  bubble.className = "message " + role;
+  const roleLabel = document.createElement("div");
+  roleLabel.className = "message-role";
+  roleLabel.textContent = role === "user" ? (state.lang === "ar" ? "أنت" : "You") :
+    (state.lang === "ar" ? "أبشدي" : "Abshdy");
+  const content = document.createElement("div");
+  content.className = "message-content";
+  content.dir = "auto";
+  content.textContent = value;
+  bubble.append(roleLabel, content);
+  if (role === "user" && value) {
+    const saveRule = document.createElement("button");
+    saveRule.className = "quiet save-rule-button";
+    saveRule.type = "button";
+    saveRule.textContent = t("saveRule");
+    saveRule.addEventListener("click", () => saveRuleText(value).catch(error => alert(error.message)));
+    bubble.append(saveRule);
+  }
+  if (attachmentName) {
+    const attachment = document.createElement("span");
+    attachment.className = "attachment-chip";
+    attachment.textContent = "▧ " + attachmentName;
+    bubble.append(attachment);
+  }
+  container.append(bubble);
+  container.scrollTop = container.scrollHeight;
+  return content;
+}
+
+async function streamMessage(url, body, signal, onDelta) {
+  const response = await fetch(url, {
+    method: "POST", credentials: "same-origin", signal,
+    headers: { "Content-Type": "application/json", "Accept": "text/event-stream" },
+    body: JSON.stringify(body)
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    const error = new Error(data.error || "Request failed (" + response.status + ")");
+    error.status = response.status;
+    error.contextLimit = Boolean(data.contextLimit);
+    throw error;
+  }
+  if (!response.body) throw new Error("Streaming is not available in this browser.");
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let finalMessage = null;
+  const handleFrame = frame => {
+    const dataLine = frame.split(/\r?\n/).find(line => line.startsWith("data:"));
+    if (!dataLine) return;
+    let data;
+    try { data = JSON.parse(dataLine.slice(5).trim()); } catch { return; }
+    if (data.type === "delta" && typeof data.text === "string") onDelta(data.text);
+    if (data.type === "done") finalMessage = data.message || null;
+    if (data.type === "error") {
       const error = new Error(data.error || "Model request failed.");
       error.contextLimit = Boolean(data.contextLimit);
       throw error;
