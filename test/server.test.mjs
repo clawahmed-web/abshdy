@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { startServer } from "../server.mjs";
 import { collectPackageFiles, createZipArchive, crc32, findPotentialSecret, listZipEntryNames, readZipEntries } from "../scripts/package.mjs";
+import { verifyBackupArchive } from "../scripts/restore-drill.mjs";
 
 let app;
 let baseUrl;
@@ -721,6 +722,18 @@ test("marks model context limits and continues recent history in a new project c
     process.env.OLLAMA_URL = previousUrl;
     await new Promise(resolve => mock.close(resolve));
   }
+});
+
+test("restores backup entries in a temporary folder and rejects traversal paths", async () => {
+  const backup = createZipArchive([
+    { name: "README.md", data: Buffer.from("preserved source") },
+    { name: "src/main.py", data: Buffer.from("print('restored')\n") }
+  ]);
+  const restored = await verifyBackupArchive(backup);
+  assert.deepEqual(restored, { archiveEntries: 2, restoredFiles: 2, restoredBytes: 34 });
+
+  const unsafe = createZipArchive([{ name: "../outside.txt", data: Buffer.from("blocked") }]);
+  await assert.rejects(verifyBackupArchive(unsafe), /unsafe archive path/i);
 });
 
 async function fsMkdir(directory) {

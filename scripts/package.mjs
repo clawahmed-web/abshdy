@@ -281,7 +281,7 @@ export async function buildPackage(options = {}) {
   const testSummary = parseTestSummary(testOutput);
   const syntaxFiles = [
     "server.mjs", "web/app.js", "web/service-worker.js",
-    "workers/enroll.mjs", "workers/ollama-worker.mjs", "scripts/package.mjs"
+    "workers/enroll.mjs", "workers/ollama-worker.mjs", "scripts/package.mjs", "scripts/restore-drill.mjs"
   ];
   for (const file of syntaxFiles) runNode(root, ["--check", file]);
   const checks = { command: "node --test test/server.test.mjs", ...testSummary, syntaxChecks: syntaxFiles };

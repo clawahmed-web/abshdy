@@ -9,6 +9,7 @@
     "dev": "node --watch server.mjs",
     "test": "node --test test/server.test.mjs",
     "package": "node scripts/package.mjs",
+    "verify:backup": "node scripts/restore-drill.mjs",
     "worker:enroll": "node workers/enroll.mjs",
     "worker": "node workers/ollama-worker.mjs"
   },

@@ -77,6 +77,7 @@ The worker processes text inference only. It does not execute code or run databa
 - android/ — Android Studio WebView wrapper source.
 - workers/ — one-time device enrollment and Ollama worker.
 - test/ — built-in Node.js integration tests.
+- scripts/restore-drill.mjs — isolated V1 backup restore verification.
 - patches/README.md — 120 actual work items with honest status.
 - patches/DETAILED_PLAN.md — detailed scope and acceptance checks for all 120 items.
 - PROJECT_STATUS.md — verified current status and known limits.
@@ -88,13 +89,16 @@ The worker processes text inference only. It does not execute code or run databa
 ~~~sh
 npm test
 npm run package
+npm run verify:backup
 node --check server.mjs
 node --check web/app.js
 node --check workers/enroll.mjs
 node --check workers/ollama-worker.mjs
 ~~~
 
-`npm run package` reruns the integration and syntax checks, rejects likely secrets and local runtime files, and writes a timestamped ZIP beside the project in `../deliverables/`. The ZIP contains the preserved V1 archive, a per-file SHA-256 manifest, and the check report; a `.sha256` sidecar covers the complete ZIP. Android builds, live model inference, browser visual review, and restoration drills are not covered by this packaging command.
+`npm run package` reruns the integration and syntax checks, rejects likely secrets and local runtime files, and writes a timestamped ZIP beside the project in `../deliverables/`. The ZIP contains the preserved V1 archive, a per-file SHA-256 manifest, and the check report; a `.sha256` sidecar covers the complete ZIP. Android builds, live model inference, and browser visual review are not covered by this packaging command.
+
+`npm run verify:backup` restores the original V1 ZIP into a unique temporary folder, compares every restored file with its archive entry, and removes only that temporary folder. It rejects archive paths that escape the restore folder.
 
 ## Safe GitHub handoff
 

@@ -87,6 +87,15 @@
 - Added patches/DETAILED_PLAN.md with detailed scope and acceptance checks for all 120 work items; statuses reflect the current evidence.
 - Uploaded as its own fast-forward commit to develop after Patch 009; main remains unchanged.
 
+## Patch 011 — Safe V1 backup restore drill
+
+- Added `npm run verify:backup`, which restores the preserved V1 ZIP into an isolated, uniquely named system-temporary folder.
+- The drill rejects absolute and traversal paths, writes files without overwriting, reads every file back and compares bytes, then removes only its verified temporary folder.
+- Added test coverage for restored file contents and path traversal rejection.
+- The real V1 archive restored 6 files (11,774 bytes) from 8 entries; cleanup completed. Its SHA-256 remained `7b4855ef4d55ad0375d42205ee771a17b1f335be0325795eab8e97527cd1c09a`.
+- Patch 011 passed 21 Node integration tests and seven JavaScript syntax checks. The final V120 release review remains open.
+- Uploaded as its own fast-forward commit to develop after Patch 010; main remains unchanged.
+
 ## Prior version
 
 - backups/Abshdy_V1_prototype.zip is the preserved V1 baseline and is not modified by V120.
