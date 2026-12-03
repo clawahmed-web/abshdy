@@ -1,5 +1,6 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
+import { createServer } from "node:http";
 import { mkdtemp, readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -232,4 +233,119 @@ test("saved conversations survive a server restart", async () => {
   const listed = await request("/api/conversations");
   const entries = (await listed.json()).conversations;
   assert.ok(entries.some(item => item.id === conversationId));
+});
+
+test("streams Ollama chunks and replays a completed client message without duplicating it", async () => {
+  const previousUrl = process.env.OLLAMA_URL;
+  let upstreamRequests = 0;
+  const mock = createServer((req, res) => {
+    req.resume();
+    upstreamRequests += 1;
+    res.writeHead(200, { "Content-Type": "application/x-ndjson" });
+    res.write(JSON.stringify({ message: { content: "Stream " }, done: false }) + "\n");
+    setTimeout(() => res.end(JSON.stringify({ message: { content: "works." }, done: true }) + "\n"), 15);
+  });
+  await new Promise(resolve => mock.listen(0, "127.0.0.1", resolve));
+  process.env.OLLAMA_URL = "http://127.0.0.1:" + mock.address().port;
+  const id = "11111111-1111-4111-8111-111111111111";
+  try {
+    const created = await jsonRequest("/api/conversations", "POST", { title: "Stream test" });
+    const conversation = (await created.json()).conversation;
+    const pathname = "/api/conversations/" + conversation.id + "/messages/stream";
+    const body = { content: "Please stream", mode: "chat", model: "test-model", clientMessageId: id };
+    const response = await jsonRequest(pathname, "POST", body);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-type"), /text\/event-stream/);
+    const frames = (await response.text()).split("\n\n").filter(frame => frame.startsWith("data: "));
+    const events = frames.map(frame => JSON.parse(frame.slice(6)));
+    assert.deepEqual(events.filter(event => event.type === "delta").map(event => event.text), ["Stream ", "works."]);
+    assert.equal(events.at(-1).type, "done");
+    const saved = await (await request("/api/conversations/" + conversation.id)).json();
+    assert.equal(saved.conversation.messages.filter(message => message.role === "user").length, 1);
+    assert.equal(saved.conversation.messages.at(-1).content, "Stream works.");
+    assert.equal(saved.conversation.messages.at(-1).replyTo, id);
+
+    const replay = await jsonRequest(pathname, "POST", body);
+    assert.equal(replay.status, 200);
+    assert.match(await replay.text(), /Stream works\./);
+    assert.equal(upstreamRequests, 1);
+  } finally {
+    process.env.OLLAMA_URL = previousUrl;
+    await new Promise(resolve => mock.close(resolve));
+  }
+});
+
+test("cancels upstream generation and retries into the same conversation turn", async () => {
+  const previousUrl = process.env.OLLAMA_URL;
+  let upstreamRequests = 0;
+  let upstreamClosedResolve;
+  const upstreamClosed = new Promise(resolve => { upstreamClosedResolve = resolve; });
+  const mock = createServer((req, res) => {
+    req.resume();
+    upstreamRequests += 1;
+    res.writeHead(200, { "Content-Type": "application/x-ndjson" });
+    if (upstreamRequests > 1) {
+      res.end(JSON.stringify({ message: { content: "recovered" }, done: true }) + "\n");
+      return;
+    }
+    res.write(JSON.stringify({ message: { content: "partial" }, done: false }) + "\n");
+    const timer = setInterval(() => {
+      if (!res.destroyed) res.write(JSON.stringify({ message: { content: " more" }, done: false }) + "\n");
+    }, 100);
+    res.on("close", () => {
+      clearInterval(timer);
+      upstreamClosedResolve(true);
+    });
+  });
+  await new Promise(resolve => mock.listen(0, "127.0.0.1", resolve));
+  process.env.OLLAMA_URL = "http://127.0.0.1:" + mock.address().port;
+  const id = "22222222-2222-4222-8222-222222222222";
+  try {
+    const created = await jsonRequest("/api/conversations", "POST", { title: "Cancel test" });
+    const conversation = (await created.json()).conversation;
+    const pathname = "/api/conversations/" + conversation.id + "/messages/stream";
+    const body = { content: "Cancel then retry", mode: "chat", model: "test-model", clientMessageId: id };
+    const controller = new AbortController();
+    const response = await request(pathname, {
+      method: "POST", signal: controller.signal,
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    });
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let received = "";
+    while (!received.includes('"type":"delta"')) {
+      const chunk = await reader.read();
+      assert.equal(chunk.done, false);
+      received += decoder.decode(chunk.value, { stream: true });
+    }
+    assert.match(received, /partial/);
+    controller.abort();
+    const stopped = await Promise.race([
+      upstreamClosed,
+      new Promise(resolve => setTimeout(() => resolve(false), 1500))
+    ]);
+    assert.equal(stopped, true, "client cancellation should stop the upstream request");
+
+    let saved;
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      saved = await (await request("/api/conversations/" + conversation.id)).json();
+      if (saved.conversation.messages.some(message => message.interrupted)) break;
+      await new Promise(resolve => setTimeout(resolve, 20));
+    }
+    assert.equal(saved.conversation.messages.filter(message => message.role === "user").length, 1);
+    assert.equal(saved.conversation.messages.at(-1).content, "partial");
+    assert.equal(saved.conversation.messages.at(-1).interrupted, true);
+
+    const retried = await jsonRequest(pathname, "POST", body);
+    assert.equal(retried.status, 200);
+    assert.match(await retried.text(), /recovered/);
+    saved = await (await request("/api/conversations/" + conversation.id)).json();
+    assert.equal(saved.conversation.messages.filter(message => message.role === "user").length, 1);
+    assert.equal(saved.conversation.messages.filter(message => message.role === "assistant").length, 1);
+    assert.equal(saved.conversation.messages.at(-1).content, "recovered");
+    assert.equal(saved.conversation.messages.at(-1).interrupted, undefined);
+  } finally {
+    process.env.OLLAMA_URL = previousUrl;
+    await new Promise(resolve => mock.close(resolve));
+  }
 });

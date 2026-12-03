@@ -17,6 +17,13 @@
 - Browser visual and accessibility review remain open.
 - Uploaded as a separate develop commit after Patch 001; main remains unchanged.
 
+## Patch 003 — Streaming chat
+
+- Added streamed local Ollama and OpenAI-compatible responses, a stop control, partial-response persistence, and retry with client-message idempotency.
+- Added integration coverage for streamed chunks, cancellation, retry, and completed-request replay without duplicate messages.
+- Patch 003 passed 13 Node integration tests and source syntax checks. Real Ollama inference, paid-provider streaming, and browser visual review remain open.
+- Uploaded as its own develop commit after Patch 002; main remains unchanged.
+
 ## Prior version
 
 - backups/Abshdy_V1_prototype.zip is the preserved V1 baseline and is not modified by V120.

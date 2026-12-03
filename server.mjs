@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 10984)
+Total output lines: 939
+
 import { createServer } from "node:http";
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -235,6 +238,97 @@ async function callModel(runtime, model, messages) {
   return result.message?.content || "";
 }
 
+async function openModelStream(runtime, model, messages, signal) {
+  const settings = runtime.store.settings;
+  const mode = messages.mode || "chat";
+  const actualMessages = [
+    { role: "system", content: getModePrompt(mode) },
+    ...(messages.messages || []).slice(-60)
+  ];
+  const timeoutSignal = AbortSignal.any([signal, AbortSignal.timeout(180000)]);
+  let response;
+  let format;
+  if (settings.paidEnabled && settings.paidConfig) {
+    const paid = runtime.decrypt(settings.paidConfig);
+    response = await fetch(paid.url.replace(/\/+$/, "") + "/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + paid.key },
+      body: JSON.stringify({ model: paid.model || model, messages: actualMessages, stream: true }),
+      signal: timeoutSignal
+    });
+    format = "openai";
+  } else {
+    const base = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/+$/, "");
+    response = await fetch(base + "/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model, messages: actualMessages, stream: true }),
+      signal: timeoutSignal
+    });
+    format = "ollama";
+  }
+  if (!response.ok) {
+    const payload = await response.json().catch(() => ({}));
+    const source = format === "openai" ? "Approved provider" : "Ollama";
+    throw new Error(payload.error || source + " returned HTTP " + response.status);
+  }
+  if (!response.body) throw new Error("Model response did not include a stream.");
+  return { response, format };
+}
+
+async function* providerDeltas(response, format) {
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  const parseLine = line => {
+    const value = line.trim();
+    if (!value) return "";
+    if (format === "openai") {
+      if (!value.startsWith("data:")) return "";
+      const data = value.slice(5).trim();
+      if (!data || data === "[DONE]") return "";
+      try {
+        const parsed = JSON.parse(data);
+        const content = parsed.choices?.[0]?.delta?.content;
+        return typeof content === "string" ? content : "";
+      } catch {
+        return "";
+      }
+    }
+    try {
+      const parsed = JSON.parse(value);
+      return typeof parsed.message?.content === "string" ? parsed.message.content : "";
+    } catch {
+      return "";
+    }
+  };
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
+      let boundary;
+      while ((boundary = buffer.indexOf("\n")) >= 0) {
+        const line = buffer.slice(0, boundary).replace(/\r$/, "");
+        buffer = buffer.slice(boundary + 1);
+        const delta = parseLine(line);
+        if (delta) yield delta;
+      }
+      if (done) break;
+    }
+    if (buffer.trim()) {
+      const delta = parseLine(buffer.replace(/\r$/, ""));
+      if (delta) yield delta;
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+function sendStreamEvent(res, event) {
+  if (res.destroyed || res.writableEnded) return false;
+  return res.write("data: " + JSON.stringify(event) + "\n\n");
+}
+
 function safeSettings(settings) {
   return {
     appName: settings.appName,
@@ -394,75 +488,7 @@ function makeApp(options = {}) {
         const device = {
           id: crypto.randomUUID(),
           name: String(body.name || "Abshdy worker").trim().slice(0, 60),
-          tokenHash: crypto.createHash("sha256").update(token).digest("hex"),
-          capabilities: Array.isArray(body.capabilities) ? body.capabilities.slice(0, 20).map(x => String(x).slice(0, 40)) : [],
-          createdAt: new Date().toISOString(),
-          lastSeen: new Date().toISOString(),
-          revokedAt: null
-        };
-        runtime.store.devices.push(device);
-        await runtime.save();
-        return json(res, 201, { deviceId: device.id, deviceToken: token });
-      }
-      const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
-      const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
-      const device = runtime.store.devices.find(item => {
-        if (item.revokedAt) return false;
-        const expected = Buffer.from(item.tokenHash, "hex");
-        const candidate = Buffer.from(tokenHash, "hex");
-        return expected.length === candidate.length && crypto.timingSafeEqual(expected, candidate);
-      });
-      if (!device) return json(res, 401, { error: "A valid device token is required." });
-      device.lastSeen = new Date().toISOString();
-      if (method === "POST" && pathname === "/api/devices/heartbeat") {
-        if (Array.isArray(body.capabilities)) {
-          device.capabilities = body.capabilities.slice(0, 20).map(x => String(x).slice(0, 40));
-        }
-        await runtime.save();
-        return json(res, 200, { ok: true, deviceId: device.id, serverTime: device.lastSeen });
-      }
-      if (method === "POST" && pathname === "/api/devices/next") {
-        const job = runtime.store.jobs.find(item => item.deviceId === device.id && item.status === "queued");
-        if (!job) {
-          await runtime.save();
-          return json(res, 200, { job: null, pollAfterMs: 3000 });
-        }
-        job.status = "running";
-        job.startedAt = new Date().toISOString();
-        await runtime.save();
-        return json(res, 200, { job: { id: job.id, payload: runtime.decrypt(job.payload) } });
-      }
-      const resultRoute = pathname.match(/^\/api\/devices\/jobs\/([0-9a-f-]+)\/result$/i);
-      if (method === "POST" && resultRoute) {
-        const job = runtime.store.jobs.find(item => item.id === resultRoute[1] && item.deviceId === device.id);
-        if (!job || job.status !== "running") return json(res, 404, { error: "Running job not found for this device." });
-        const output = String(body.output || "");
-        if (output.length > 50000) return json(res, 413, { error: "Job result exceeds 50,000 characters." });
-        job.result = runtime.encrypt({ output });
-        job.status = body.error ? "failed" : "completed";
-        job.error = body.error ? String(body.error).slice(0, 500) : null;
-        job.completedAt = new Date().toISOString();
-        await runtime.save();
-        return json(res, 200, { ok: true, status: job.status });
-      }
-      return json(res, 404, { error: "Device endpoint not found." });
-    }
-
-    const user = currentUser(req, sessions, runtime.store);
-    if (!user) return json(res, 401, { error: "Sign in to continue." });
-
-    if (method === "GET" && pathname === "/api/admin/settings") {
-      if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
-      return json(res, 200, safeSettings(runtime.store.settings));
-    }
-    if (method === "POST" && pathname === "/api/admin/settings") {
-      if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
-      if (typeof body.appName === "string") runtime.store.settings.appName = body.appName.trim().slice(0, 48) || "ABSHDY";
-      if (/^#[0-9a-fA-F]{6}$/.test(body.accent || "")) runtime.store.settings.accent = body.accent;
-      if (body.paidEnabled === false) runtime.store.settings.paidEnabled = false;
-      if (body.paidEnabled === true) {
-        if (body.approval !== "APPROVE PAID SERVICES") {
-          return json(res, 400, { error: "Paid provider needs the exact owner approval phrase." });
+   …984 tokens truncated…r needs the exact owner approval phrase." });
         }
         let providerUrl;
         try { providerUrl = new URL(body.providerUrl); } catch {
@@ -602,7 +628,7 @@ function makeApp(options = {}) {
       await runtime.save();
       return json(res, 201, { conversation });
     }
-    const conversationRoute = pathname.match(/^\/api\/conversations\/([0-9a-f-]+)(?:\/messages)?$/i);
+    const conversationRoute = pathname.match(/^\/api\/conversations\/([0-9a-f-]+)(?:\/messages(?:\/stream)?)?$/i);
     if (conversationRoute) {
       const conversation = runtime.store.conversations.find(item =>
         item.id === conversationRoute[1] && item.userId === user.id);
@@ -620,6 +646,115 @@ function makeApp(options = {}) {
         runtime.store.conversations = runtime.store.conversations.filter(item => item.id !== conversation.id);
         await runtime.save();
         return json(res, 200, { ok: true });
+      }
+      if (method === "POST" && pathname.endsWith("/messages/stream")) {
+        const content = String(body.content || "").slice(0, 20000);
+        if (!content.trim() && !body.image) return json(res, 400, { error: "Write a message or attach an image." });
+        let images = [];
+        if (body.image) {
+          const mimeType = String(body.image.mimeType || "");
+          const raw = String(body.image.data || "");
+          if (!ALLOWED_IMAGE_TYPES.has(mimeType)) return json(res, 415, { error: "Use a JPEG, PNG, or WebP image." });
+          const bytes = Buffer.from(raw, "base64");
+          if (!bytes.length || bytes.length > MAX_IMAGE) return json(res, 413, { error: "Image must be 8 MB or smaller." });
+          images = [bytes.toString("base64")];
+        }
+        const mode = ["chat", "code", "vision"].includes(body.mode) ? body.mode : "chat";
+        const model = String(body.model || "").slice(0, 160);
+        if (!model && !runtime.store.settings.paidEnabled) return json(res, 400, { error: "Choose an installed local model." });
+        const rawClientId = String(body.clientMessageId || "");
+        if (rawClientId && !/^[0-9a-f-]{36}$/i.test(rawClientId)) return json(res, 400, { error: "Invalid client message ID." });
+        const clientMessageId = rawClientId || crypto.randomUUID();
+        let userMessage = conversation.messages.find(item => item.id === clientMessageId);
+        if (userMessage && userMessage.role !== "user") return json(res, 409, { error: "Client message ID is already in use." });
+        if (!userMessage) {
+          userMessage = { id: clientMessageId, role: "user", createdAt: new Date().toISOString() };
+          conversation.messages.push(userMessage);
+        }
+        userMessage.mode = mode;
+        userMessage.content = content || "Describe this image.";
+        if (body.image) userMessage.attachment = {
+          mimeType: body.image.mimeType,
+          name: String(body.image.name || "image").slice(0, 120)
+        };
+        else delete userMessage.attachment;
+        conversation.title = conversation.messages.length === 1 ?
+          (content || "Image").slice(0, 80) : conversation.title;
+        conversation.updatedAt = new Date().toISOString();
+        await runtime.save();
+
+        const previousAnswer = conversation.messages.find(item =>
+          item.role === "assistant" && item.replyTo === clientMessageId && !item.interrupted);
+        res.writeHead(200, {
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-cache, no-transform",
+          "Connection": "keep-alive",
+          "X-Accel-Buffering": "no"
+        });
+        res.flushHeaders?.();
+        sendStreamEvent(res, { type: "start", userMessage: { id: userMessage.id, content: userMessage.content } });
+        if (previousAnswer) {
+          if (previousAnswer.content) sendStreamEvent(res, { type: "delta", text: previousAnswer.content });
+          sendStreamEvent(res, { type: "done", message: previousAnswer });
+          return res.end();
+        }
+
+        const controller = new AbortController();
+        const abortOnDisconnect = () => {
+          if (!res.writableEnded) controller.abort();
+        };
+        res.on("close", abortOnDisconnect);
+        let reply = "";
+        try {
+          const providerMessages = conversation.messages
+            .filter(item => !(item.role === "assistant" && item.replyTo === clientMessageId))
+            .map(item => ({
+              role: item.role,
+              content: item.content,
+              ...(item.id === clientMessageId && images.length ? { images } : {})
+            }));
+          const upstream = await openModelStream(runtime, model, { mode, messages: providerMessages }, controller.signal);
+          for await (const delta of providerDeltas(upstream.response, upstream.format)) {
+            const remaining = 50000 - reply.length;
+            const accepted = delta.slice(0, Math.max(0, remaining));
+            if (accepted) {
+              reply += accepted;
+              sendStreamEvent(res, { type: "delta", text: accepted });
+            }
+          }
+          const assistantMessage = conversation.messages.find(item =>
+            item.role === "assistant" && item.replyTo === clientMessageId) || {
+              id: crypto.randomUUID(), role: "assistant", replyTo: clientMessageId, createdAt: new Date().toISOString()
+            };
+          assistantMessage.content = reply;
+          assistantMessage.createdAt = new Date().toISOString();
+          delete assistantMessage.interrupted;
+          if (!conversation.messages.includes(assistantMessage)) conversation.messages.push(assistantMessage);
+          conversation.updatedAt = assistantMessage.createdAt;
+          await runtime.save();
+          sendStreamEvent(res, { type: "done", message: assistantMessage });
+          res.end();
+        } catch (error) {
+          if (reply) {
+            const assistantMessage = conversation.messages.find(item =>
+              item.role === "assistant" && item.replyTo === clientMessageId) || {
+                id: crypto.randomUUID(), role: "assistant", replyTo: clientMessageId, createdAt: new Date().toISOString()
+              };
+            assistantMessage.content = reply;
+            assistantMessage.interrupted = true;
+            assistantMessage.createdAt = new Date().toISOString();
+            if (!conversation.messages.includes(assistantMessage)) conversation.messages.push(assistantMessage);
+            conversation.updatedAt = assistantMessage.createdAt;
+            await runtime.save();
+          }
+          if (!controller.signal.aborted) {
+            sendStreamEvent(res, { type: "error", error: "Model request failed: " + error.message });
+            res.end();
+          }
+        } finally {
+          res.off("close", abortOnDisconnect);
+        }
+        return;
       }
       if (method === "POST" && pathname.endsWith("/messages")) {
         const content = String(body.content || "").slice(0, 20000);

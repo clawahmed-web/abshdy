@@ -21,7 +21,7 @@ State: complete; included in its own sequential develop commit after Patch 001
 
 - Browser visual and keyboard QA for search, prompts, delete confirmation, and download.
 - Conversation archiving is not implemented.
-- Browser visual and keyboard QA remain open; GitHub sync is active, with main preserved for a later release review.
+- Conversation archiving is not implemented. GitHub sync is active, with main preserved for a later release review.
 
 ## Next
 

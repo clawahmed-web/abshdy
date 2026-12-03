@@ -2,11 +2,14 @@ const $ = id => document.getElementById(id);
 const state = {
   lang: "ar", view: "chat", mode: "chat", user: null,
   conversations: [], currentId: null, image: null,
-  hardware: null, busy: false, mesh: { rx: -0.25, ry: 0.52, rz: 0.35, dragging: false }
+  hardware: null, busy: false, controller: null, retryPending: false, lastRequest: null,
+  mesh: { rx: -0.25, ry: 0.52, rz: 0.35, dragging: false }
 };
 
 const words = {
   ar: {
+    cancel: "إيقاف", retry: "إعادة المحاولة",
+    stopped: "تم إيقاف الرد. اضغط إعادة المحاولة لإرساله مرة أخرى.",
     newChat: "محادثة جديدة", recent: "المحادثات الأخيرة", signOut: "تسجيل الخروج",
     searchChat: "ابحث في المحادثات", renameChat: "إعادة تسمية",
     exportChat: "تصدير المحادثة", deleteChat: "حذف المحادثة",
@@ -36,6 +39,8 @@ const words = {
     footer: "نسخة محلية تجريبية · V120 foundation"
   },
   en: {
+    cancel: "Stop", retry: "Retry",
+    stopped: "Response stopped. Press Retry to send it again.",
     newChat: "New chat", recent: "Recent conversations", signOut: "Sign out",
     searchChat: "Search conversations", renameChat: "Rename",
     exportChat: "Export chat", deleteChat: "Delete chat",
@@ -78,6 +83,15 @@ function applyLanguage() {
     node.placeholder = t(node.dataset.i18nPlaceholder);
   });
   $("language-toggle").textContent = state.lang === "ar" ? "EN" : "عربي";
+  updateSendButton();
+}
+
+function updateSendButton() {
+  const button = $("send-button");
+  const label = button.querySelector("[data-i18n='send']");
+  if (label) label.textContent = state.busy ? t("cancel") : state.retryPending ? t("retry") : t("send");
+  button.disabled = false;
+  button.setAttribute("aria-label", state.busy ? t("cancel") : state.retryPending ? t("retry") : t("send"));
 }
 
 async function api(url, options = {}) {
@@ -255,6 +269,76 @@ function renderMessages(messages) {
   container.scrollTop = container.scrollHeight;
 }
 
+function appendLiveMessage(role, value, attachmentName) {
+  const container = $("messages");
+  if (container.querySelector(".empty-state")) container.replaceChildren();
+  const bubble = document.createElement("article");
+  bubble.className = "message " + role;
+  const roleLabel = document.createElement("div");
+  roleLabel.className = "message-role";
+  roleLabel.textContent = role === "user" ? (state.lang === "ar" ? "أنت" : "You") :
+    (state.lang === "ar" ? "أبشدي" : "Abshdy");
+  const content = document.createElement("div");
+  content.className = "message-content";
+  content.dir = "auto";
+  content.textContent = value;
+  bubble.append(roleLabel, content);
+  if (attachmentName) {
+    const attachment = document.createElement("span");
+    attachment.className = "attachment-chip";
+    attachment.textContent = "▧ " + attachmentName;
+    bubble.append(attachment);
+  }
+  container.append(bubble);
+  container.scrollTop = container.scrollHeight;
+  return content;
+}
+
+async function streamMessage(url, body, signal, onDelta) {
+  const response = await fetch(url, {
+    method: "POST", credentials: "same-origin", signal,
+    headers: { "Content-Type": "application/json", "Accept": "text/event-stream" },
+    body: JSON.stringify(body)
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    const error = new Error(data.error || "Request failed (" + response.status + ")");
+    error.status = response.status;
+    throw error;
+  }
+  if (!response.body) throw new Error("Streaming is not available in this browser.");
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let finalMessage = null;
+  const handleFrame = frame => {
+    const dataLine = frame.split(/\r?\n/).find(line => line.startsWith("data:"));
+    if (!dataLine) return;
+    let data;
+    try { data = JSON.parse(dataLine.slice(5).trim()); } catch { return; }
+    if (data.type === "delta" && typeof data.text === "string") onDelta(data.text);
+    if (data.type === "done") finalMessage = data.message || null;
+    if (data.type === "error") throw new Error(data.error || "Model request failed.");
+  };
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
+      let boundary;
+      while ((boundary = buffer.indexOf("\n\n")) >= 0) {
+        handleFrame(buffer.slice(0, boundary));
+        buffer = buffer.slice(boundary + 2);
+      }
+      if (done) break;
+    }
+    if (buffer.trim()) handleFrame(buffer);
+  } finally {
+    reader.releaseLock();
+  }
+  if (!finalMessage) throw new Error("The response ended before it was complete.");
+  return finalMessage;
+}
+
 async function startConversation() {
   const data = await api("/api/conversations", {
     method: "POST", body: JSON.stringify({ title: state.lang === "ar" ? "محادثة جديدة" : "New conversation" })
@@ -332,14 +416,34 @@ function readImage(file) {
 
 $("send-form").addEventListener("submit", async event => {
   event.preventDefault();
-  if (state.busy) return;
+  if (state.busy) {
+    state.controller?.abort();
+    return;
+  }
   const text = $("prompt").value.trim();
   const file = state.image;
   if (!text && !file) return;
   state.busy = true;
-  $("send-button").disabled = true;
+  state.controller = new AbortController();
+  updateSendButton();
+  let liveAssistant = null;
   try {
     if (!state.currentId) await startConversation();
+    const retry = state.retryPending && state.lastRequest &&
+      state.lastRequest.content === text && state.lastRequest.file === file &&
+      state.lastRequest.conversationId === state.currentId;
+    const clientMessageId = retry ? state.lastRequest.id : crypto.randomUUID();
+    state.lastRequest = { id: clientMessageId, content: text, file, conversationId: state.currentId };
+    state.retryPending = false;
+    document.querySelectorAll(".message-error").forEach(node => node.remove());
+    if (retry) {
+      const previousAssistant = [...$("messages").querySelectorAll(".message.assistant")].reverse()
+        .find(node => !node.classList.contains("message-error"));
+      if (previousAssistant) previousAssistant.remove();
+    } else {
+      appendLiveMessage("user", text || (state.lang === "ar" ? "صف هذه الصورة." : "Describe this image."), file?.name);
+    }
+    liveAssistant = appendLiveMessage("assistant", "");
     const image = file ? {
       mimeType: file.type,
       name: file.name,
@@ -349,31 +453,42 @@ $("send-form").addEventListener("submit", async event => {
       content: text,
       mode: $("mode").value,
       model: $("model").value,
+      clientMessageId,
       ...(image ? { image } : {})
     };
-    const data = await api("/api/conversations/" + encodeURIComponent(state.currentId) + "/messages", {
-      method: "POST", body: JSON.stringify(body)
-    });
+    await streamMessage(
+      "/api/conversations/" + encodeURIComponent(state.currentId) + "/messages/stream",
+      body,
+      state.controller.signal,
+      delta => { liveAssistant.textContent += delta; }
+    );
     const latest = await api("/api/conversations/" + encodeURIComponent(state.currentId));
     renderMessages(latest.conversation.messages);
     $("prompt").value = "";
     $("image-input").value = "";
     $("file-name").textContent = "";
     state.image = null;
+    state.lastRequest = null;
+    state.retryPending = false;
     await loadConversations();
     $("prompt").focus();
   } catch (error) {
-    if (error.status === 502 && state.currentId) {
+    state.retryPending = true;
+    if (state.currentId) {
       const latest = await api("/api/conversations/" + encodeURIComponent(state.currentId)).catch(() => null);
-      if (latest) renderMessages(latest.conversation.messages);
+      if (latest && (error.name !== "AbortError" || !liveAssistant?.textContent)) {
+        renderMessages(latest.conversation.messages);
+      }
     }
     const errorNode = document.createElement("div");
     errorNode.className = "message assistant message-error";
-    errorNode.textContent = (state.lang === "ar" ? "تعذّر إكمال الطلب: " : "Request failed: ") + error.message;
+    errorNode.textContent = error.name === "AbortError" ? t("stopped") :
+      (state.lang === "ar" ? "تعذّر إكمال الطلب: " : "Request failed: ") + error.message;
     $("messages").append(errorNode);
   } finally {
     state.busy = false;
-    $("send-button").disabled = false;
+    state.controller = null;
+    updateSendButton();
   }
 });
 

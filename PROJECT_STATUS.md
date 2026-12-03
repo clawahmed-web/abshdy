@@ -4,7 +4,7 @@ Last reviewed: 2026-12-03
 
 ## Current release state
 
-**Patches 001–002 are complete and recorded as separate commits on the remote develop branch; V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The project directory had no existing Git metadata, so its local history began independently; the remote repository's existing main history was inspected and preserved.
+**Patches 001–003 are complete and recorded as separate commits on the remote develop branch; V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The project directory had no existing Git metadata, so its local history began independently; the remote repository's existing main history was inspected and preserved.
 
 ## Verified local environment
 
@@ -13,8 +13,8 @@ Last reviewed: 2026-12-03
 - Docker, Android SDK/ADB, and Gradle: not found in the execution environment.
 - Ollama: not found in the execution environment.
 - Android project files were authored but could not be built or run here.
-- Repository: https://github.com/clawahmed-web/abshdy. Existing remote main was inspected and preserved at its original baseline. develop was created from that baseline; Patch 001 and Patch 002 were uploaded one at a time as separate fast-forward commits.
-- Remote Patch 001: a4e884c94a151eae0814510596a94d215e22a210. Patch 002 is the next commit on develop. Do not merge to main until a release review.
+- Repository: https://github.com/clawahmed-web/abshdy. Existing remote main was inspected and preserved at its original baseline. develop was created from that baseline; Patches 001–003 were uploaded one at a time as separate fast-forward commits.
+- Remote Patch 001: a4e884c94a151eae0814510596a94d215e22a210. Patch 002: c00defecaeb620dfb212a4095eb7df364966f26d. Patch 003 is the next separate commit on develop. Do not merge to main until a release review.
 
 ## Feature status
 
@@ -33,20 +33,23 @@ Last reviewed: 2026-12-03
 | Admin/account controls | Partial | Single owner, scrypt password, sessions, appearance and optional provider controls; no team roles or account recovery. |
 | Paid services | Implemented with explicit approval gate, unverified | Off by default; enabling requires owner phrase, HTTPS endpoint, model and key. No paid call was made. |
 | Android app | Source only | WebView wrapper and network policy exist; APK build/device QA are not available in this environment. |
-| GitHub synchronization | Incremental sync active | develop has separate commits for Patches 001–002. Continue uploading and verifying one successful patch at a time; preserve main until release review. |
+| Chat streaming | Implemented, integration-tested with a mock Ollama endpoint | Local Ollama and paid-provider streaming still need live verification; browser controls need visual QA. |
+| GitHub synchronization | Incremental sync active | develop has separate commits for Patches 001–003. Continue uploading and verifying one successful patch at a time; preserve main until release review. |
 
 ## Patch test results
 
 - Patch 001 — npm test: PASS — 10 tests, 10 passed, 0 failed. node --check passed for server.mjs, web/app.js, workers/enroll.mjs, and workers/ollama-worker.mjs.
 - Patch 002 — npm test: PASS — 11 tests, 11 passed, 0 failed. node --check passed for server.mjs and web/app.js.
+- Patch 003 — npm test: PASS — 13 tests, 13 passed, 0 failed. node --check passed for server.mjs, web/app.js, workers/enroll.mjs, and workers/ollama-worker.mjs.
 - The first npm test command used a Windows shell glob that Node 20 did not expand; package.json was corrected to name the test file explicitly before the passing run.
 - Not tested: real Ollama inference, Docker execution, browser visual/responsive QA, Android build/device QA, remote HTTPS/TLS behavior, and real multi-device worker operation.
 
 ## Patch history
 
 - Patch 001: local-first foundation, docs, and 120-item status ledger. Uploaded to remote develop as a4e884c94a151eae0814510596a94d215e22a210; remote main unchanged.
-- Patch 002: conversation rename/search/delete/export. 11 tests pass; uploaded as the next separate commit on remote develop.
+- Patch 002: conversation rename/search/delete/export. 11 tests pass; uploaded to remote develop as c00defecaeb620dfb212a4095eb7df364966f26d.
+- Patch 003: streaming, cancellation, partial persistence, and idempotent retry. 13 tests pass; uploaded as its own commit after Patch 002.
 
 ## Next patch
 
-Patch 003: add streaming chat responses with cancellation and retry, with focused tests. Before each upload, confirm the branch head is still the expected previous patch and verify the new commit after the fast-forward update.
+Patch 004: implement cross-device conversation sync and account-isolation tests, with focused verification. Before each upload, confirm the branch head is still the expected previous patch and verify the new commit after the fast-forward update.

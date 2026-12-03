@@ -1,6 +1,4 @@
-# abshdy
-
-## Abshdy AI V120 — cumulative project
+# Abshdy AI V120 — cumulative project
 
 This repository continues the supplied V1 prototype. The original archive is kept byte-for-byte at backups/Abshdy_V1_prototype.zip. This is a staged V120 foundation; the full 120-item scope is tracked in patches/README.md and is **not** claimed complete.
 
@@ -44,6 +42,7 @@ The worker processes text inference only. It does not execute code or run databa
 
 - Arabic and English interface; chat prompts request natural Egyptian Arabic where appropriate.
 - Local Ollama chat, coding/DBA guidance, and image input for a compatible vision model.
+- Streaming replies with stop and retry controls; cancelled turns can resume under the same conversation message without duplicating the user prompt.
 - Owner login, server-side saved conversations, and basic appearance settings.
 - Hardware profile from CPU and RAM, plus NVIDIA VRAM when nvidia-smi is available. The model-size suggestion is advisory.
 - Editable box, sphere, and cylinder meshes with pointer rotation and OBJ export.
