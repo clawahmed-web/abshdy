@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: abshdy-preview
+  group: abshdy-preview-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   node-tests:
