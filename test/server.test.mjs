@@ -1,7 +1,7 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { mkdtemp, readFile } from "node:fs/promises";
+import { access, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { startServer } from "../server.mjs";
@@ -478,5 +478,63 @@ test("scopes projects, rules, and library files while retrieving related project
   } finally {
     process.env.OLLAMA_URL = previousUrl;
     if (mockStarted) await new Promise(resolve => mock.close(resolve));
+  }
+});
+
+test("runs local OCR safely and removes its temporary image", async () => {
+  const mockDir = await mkdtemp(path.join(os.tmpdir(), "abshdy-ocr-test-"));
+  const ocrDataDir = await mkdtemp(path.join(os.tmpdir(), "abshdy-ocr-data-"));
+  const receiptPath = path.join(mockDir, "received-input.txt");
+  const mockCommand = path.join(mockDir, "mock-tesseract.mjs");
+  const mockApp = await startServer({
+    dataDir: ocrDataDir, host: "127.0.0.1", port: 0,
+    tesseractCommand: process.execPath,
+    tesseractArgs: [mockCommand, receiptPath]
+  });
+  const mockUrl = "http://127.0.0.1:" + mockApp.address.port;
+  try {
+    await writeFile(mockCommand, [
+      'import { readFile, writeFile } from "node:fs/promises";',
+      'const input = process.argv[3];',
+      'const bytes = await readFile(input);',
+      'await writeFile(process.argv[2], input);',
+      'if (process.argv[4] !== "-" || process.argv[5] !== "-l" || process.argv[6] !== "ara+eng") process.exit(3);',
+      'if (bytes.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") process.exit(2);',
+      'process.stdout.write("recognized Arabic and English text");'
+    ].join("\n"), { mode: 0o600 });
+    const setup = await fetch(mockUrl + "/api/auth/setup", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "OCR owner", password: ownerPassword })
+    });
+    assert.equal(setup.status, 201);
+    const cookie = setup.headers.get("set-cookie").split(";")[0];
+    const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/kL8AAAAASUVORK5CYII=";
+    const unauthorized = await fetch(mockUrl + "/api/ocr", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mimeType: "image/png", data: png })
+    });
+    assert.equal(unauthorized.status, 401);
+    const wrongType = await fetch(mockUrl + "/api/ocr", {
+      method: "POST", headers: { "Content-Type": "application/json", Cookie: cookie },
+      body: JSON.stringify({ mimeType: "image/png", data: Buffer.from("not a png").toString("base64") })
+    });
+    assert.equal(wrongType.status, 400);
+    const result = await fetch(mockUrl + "/api/ocr", {
+      method: "POST", headers: { "Content-Type": "application/json", Cookie: cookie },
+      body: JSON.stringify({ mimeType: "image/png", data: png })
+    });
+    assert.equal(result.status, 200);
+    assert.equal((await result.json()).text, "recognized Arabic and English text");
+    const temporaryInput = await readFile(receiptPath, "utf8");
+    await assert.rejects(access(temporaryInput));
+    const savedStore = await readFile(path.join(ocrDataDir, "store.json"), "utf8");
+    assert.equal(savedStore.includes(png), false);
+  } finally {
+    if (mockApp.server.listening) await new Promise(resolve => mockApp.server.close(resolve));
+    const fs = await import("node:fs/promises");
+    await Promise.all([
+      fs.rm(mockDir, { recursive: true, force: true }),
+      fs.rm(ocrDataDir, { recursive: true, force: true })
+    ]);
   }
 });

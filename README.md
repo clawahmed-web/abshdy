@@ -42,6 +42,7 @@ The worker processes text inference only. It does not execute code or run databa
 
 - Arabic and English interface; chat prompts request natural Egyptian Arabic where appropriate.
 - Local Ollama chat, coding/DBA guidance, and image input for a compatible vision model.
+- Optional local OCR for an attached JPEG, PNG, or WebP image. Extracted text is placed in the prompt for review before sending and is not saved as an image. Install Tesseract with Arabic and English language data to use it.
 - Streaming replies with stop and retry controls; cancelled turns can resume under the same conversation message without duplicating the user prompt.
 - Owner login, server-side saved conversations, and basic appearance settings. The web client checks for updates every 15 seconds while the chat is visible, so sessions on the same server and owner account can pick up changes.
 - Project workspaces keep related chats together. New chats inherit the selected project, and relevant messages from earlier chats in that project can be added to the model context.
@@ -56,14 +57,14 @@ The worker processes text inference only. It does not execute code or run databa
 
 - This is a local-first prototype, not a production hosted service. The server binds to loopback by default.
 - The Android project source is present, but no APK was built or device-tested in this environment.
-- Image understanding requires a locally installed vision-capable model. OCR quality depends on that model; this project does not provide a standalone OCR engine.
+- Image understanding requires a locally installed vision-capable model. Standalone OCR uses an optional local Tesseract installation; Tesseract is not installed in the current development environment, so real OCR quality and Arabic/English fixtures remain unverified.
 - Image-to-3D reconstruction and advanced mesh sculpting are not implemented. The 3D module edits primitive meshes and exports OBJ.
 - The Docker runner was not enabled or executed here because Docker is not installed. The runner supports JavaScript and Python only.
 - The remote worker enrollment and job APIs are implemented, but a device-to-server integration test and a real multi-device model run remain to be verified.
 - Conversation records are stored locally in data/store.json. Back this directory up securely. Device tokens and the encryption key are also local-only and must never be committed or included in release archives.
 - Paid OpenAI-compatible services are off by default. Enabling one requires the owner approval phrase and explicit HTTPS endpoint, model, and key entry.
 - Accounts are single-owner in this build. Team roles, password reset, production account recovery, and enterprise identity are not implemented.
-- Library files are stored outside Git under the ignored data/library directory. Automatic file retrieval only scans common text and source-code types, the first 64 KB of each of the 40 newest eligible files, and adds up to four matching excerpts. PDFs, office documents, and images remain downloadable but need later OCR/document extraction work.
+- Library files are stored outside Git under the ignored data/library directory. Automatic file retrieval only scans common text and source-code types, the first 64 KB of each of the 40 newest eligible files, and adds up to four matching excerpts. Images can use the optional OCR action; PDFs and office documents remain downloadable but need later document extraction work.
 - Earlier-chat retrieval is limited to the same project; chats without a project do not share conversation context with project chats. Only matching excerpts from up to five earlier messages are supplied to the model per request.
 
 ## Project files

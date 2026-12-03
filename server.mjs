@@ -4,7 +4,7 @@ import path from "node:path";
 import os from "node:os";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, "web");
@@ -16,6 +16,8 @@ const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_LIBRARY_FILE = 8 * 1024 * 1024;
 const MAX_LIBRARY_CONTEXT_FILES = 40;
 const MAX_LIBRARY_CONTEXT_BYTES = 64 * 1024;
+const MAX_OCR_OUTPUT = 16000;
+const OCR_TIMEOUT_MS = 30000;
 const SEARCH_STOP_WORDS = new Set([
   "the", "and", "for", "from", "with", "about", "what", "when", "where", "which", "that", "this",
   "have", "had", "was", "were", "does", "did", "can", "could", "would", "should", "please",
@@ -363,6 +365,77 @@ function isTextLibraryFile(file) {
       ".css", ".sh", ".ini"]).has(ext);
 }
 
+function matchesImageSignature(bytes, mimeType) {
+  if (mimeType === "image/jpeg") return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  if (mimeType === "image/png") return bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  if (mimeType === "image/webp") return bytes.length >= 12 && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP";
+  return false;
+}
+
+function runOcrProcess(command, args) {
+  return new Promise((resolve, reject) => {
+    let output = "";
+    let errorOutput = "";
+    let timedOut = false;
+    let tooMuchOutput = false;
+    const child = spawn(command, args, { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill();
+    }, OCR_TIMEOUT_MS);
+    child.stdout.on("data", chunk => {
+      if (output.length + chunk.length > MAX_OCR_OUTPUT * 4) {
+        tooMuchOutput = true;
+        child.kill();
+        return;
+      }
+      output += chunk.toString("utf8");
+    });
+    child.stderr.on("data", chunk => {
+      if (errorOutput.length < 8000) errorOutput += chunk.toString("utf8").slice(0, 8000 - errorOutput.length);
+    });
+    child.on("error", error => {
+      clearTimeout(timer);
+      if (error.code === "ENOENT") {
+        reject(Object.assign(new Error("Local OCR needs Tesseract and the Arabic/English language data installed."), { status: 503 }));
+      } else {
+        reject(Object.assign(new Error("Could not start the local OCR engine."), { status: 503 }));
+      }
+    });
+    child.on("close", code => {
+      clearTimeout(timer);
+      if (timedOut) return reject(Object.assign(new Error("OCR took too long. Try a smaller image."), { status: 504 }));
+      if (tooMuchOutput) return reject(Object.assign(new Error("OCR output exceeded the safe limit."), { status: 413 }));
+      if (code !== 0) {
+        const missingLanguage = /failed loading language|couldn't load any languages/i.test(errorOutput);
+        return reject(Object.assign(new Error(missingLanguage ?
+          "Install the requested Tesseract language data and try again." :
+          "OCR could not read this image. Try a different image."), { status: 422 }));
+      }
+      resolve(output.slice(0, MAX_OCR_OUTPUT).trim());
+    });
+  });
+}
+
+async function recognizeImage(bytes, mimeType, options) {
+  const extensions = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" };
+  const languages = String(options.ocrLanguages || process.env.TESSERACT_LANGS || "ara+eng");
+  if (!/^[a-z0-9_+-]{1,80}$/i.test(languages)) {
+    throw Object.assign(new Error("OCR language names contain unsupported characters."), { status: 400 });
+  }
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "abshdy-ocr-"));
+  const input = path.join(directory, "input" + extensions[mimeType]);
+  try {
+    await fs.writeFile(input, bytes, { flag: "wx", mode: 0o600 });
+    const command = options.tesseractCommand || process.env.TESSERACT_CMD || "tesseract";
+    const args = [...(options.tesseractArgs || []), input, "-", "-l", languages];
+    const text = await runOcrProcess(command, args);
+    return { text: text.slice(0, MAX_OCR_OUTPUT), languages };
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+}
+
 async function projectContext(runtime, userId, conversation, query) {
   const projectId = conversation?.projectId || null;
   const terms = searchTerms(query);
@@ -648,6 +721,26 @@ function makeApp(options = {}) {
 
     const user = currentUser(req, sessions, runtime.store);
     if (!user) return json(res, 401, { error: "Sign in to continue." });
+
+    if (method === "POST" && pathname === "/api/ocr") {
+      const mimeType = String(body.mimeType || "");
+      if (!ALLOWED_IMAGE_TYPES.has(mimeType)) return json(res, 415, { error: "Use a JPEG, PNG, or WebP image." });
+      const encoded = String(body.data || "");
+      if (!encoded || encoded.length > Math.ceil(MAX_IMAGE * 4 / 3) + 8) {
+        return json(res, 413, { error: "Image must be 8 MB or smaller." });
+      }
+      const bytes = Buffer.from(encoded, "base64");
+      if (!bytes.length || bytes.length > MAX_IMAGE || bytes.toString("base64").replace(/=+$/, "") !== encoded.replace(/=+$/, "")) {
+        return json(res, bytes.length > MAX_IMAGE ? 413 : 400, { error: "Image data is invalid or exceeds 8 MB." });
+      }
+      if (!matchesImageSignature(bytes, mimeType)) return json(res, 400, { error: "The image content does not match its file type." });
+      try {
+        const result = await recognizeImage(bytes, mimeType, options);
+        return json(res, 200, result, { "Cache-Control": "no-store" });
+      } catch (error) {
+        return json(res, error.status || 503, { error: error.message });
+      }
+    }
 
     if (method === "GET" && pathname === "/api/projects") {
       const projects = runtime.store.projects.filter(item => item.userId === user.id)

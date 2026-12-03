@@ -30,6 +30,8 @@ const words = {
     empty: "اكتب سؤالك بالعربي أو بالإنجليزي.", localNote: "يُحفظ سجل المحادثات على هذا الخادم المحلي.",
     placeholder: "اسأل أبشدي…", image: "صورة", privacy: "الصورة لا تُحفظ في سجل المحادثة.",
     send: "إرسال", studioTitle: "استوديو المجسمات",
+    extractText: "استخراج النص", ocrRunning: "جارٍ استخراج النص…",
+    ocrReady: "أُضيف النص المستخرج للمربع لتراجعه قبل الإرسال.", ocrNoText: "لم يظهر نص واضح في الصورة.",
     studioIntro: "أنشئ مجسمًا بسيطًا، حرّكه، وصدّره بصيغة OBJ.",
     dragHint: "اسحب لتدوير المجسم", shape: "الشكل", scaleX: "العرض", scaleY: "الارتفاع",
     scaleZ: "العمق", rotation: "الدوران", exportObj: "تصدير OBJ", imageRef: "صورة مرجعية",
@@ -73,6 +75,8 @@ const words = {
     empty: "Ask in Arabic or English.", localNote: "Conversation history is stored on this local server.",
     placeholder: "Ask Abshdy…", image: "Image", privacy: "Images are not saved in conversation history.",
     send: "Send", studioTitle: "3D Studio",
+    extractText: "Extract text", ocrRunning: "Extracting text…",
+    ocrReady: "Extracted text was added to the prompt for review.", ocrNoText: "No readable text was found.",
     studioIntro: "Create a simple mesh, rotate it, and export it as OBJ.",
     dragHint: "Drag to rotate the mesh", shape: "Shape", scaleX: "Width", scaleY: "Height",
     scaleZ: "Depth", rotation: "Rotation", exportObj: "Export OBJ", imageRef: "Reference image",
@@ -676,14 +680,21 @@ $("export-current").addEventListener("click", async () => {
 });
 $("image-input").addEventListener("change", () => {
   const file = $("image-input").files[0];
-  if (!file) { state.image = null; $("file-name").textContent = ""; return; }
+  if (!file) {
+    state.image = null;
+    $("file-name").textContent = "";
+    $("ocr-image-button").disabled = true;
+    return;
+  }
   if (file.size > 8 * 1024 * 1024) {
     $("image-input").value = "";
     state.image = null;
+    $("ocr-image-button").disabled = true;
     setNotice("admin-notice", state.lang === "ar" ? "حجم الصورة أكبر من 8 ميغابايت." : "Image exceeds 8 MB.", true);
     return;
   }
   state.image = file;
+  $("ocr-image-button").disabled = false;
   $("file-name").textContent = file.name;
   if ($("mode").value !== "vision") $("mode").value = "vision";
 });
@@ -696,6 +707,35 @@ function readImage(file) {
     reader.readAsDataURL(file);
   });
 }
+
+$("ocr-image-button").addEventListener("click", async () => {
+  if (!state.image) return;
+  const button = $("ocr-image-button");
+  button.disabled = true;
+  button.textContent = t("ocrRunning");
+  try {
+    const result = await api("/api/ocr", {
+      method: "POST",
+      body: JSON.stringify({ mimeType: state.image.type, data: await readImage(state.image) })
+    });
+    if (!result.text) { alert(t("ocrNoText")); return; }
+    const prompt = $("prompt");
+    const existing = prompt.value.trim();
+    const heading = state.lang === "ar" ? "النص المستخرج من الصورة:" : "Text extracted from image:";
+    const room = Math.max(0, 20000 - existing.length - heading.length - 4);
+    if (!room) {
+      alert(state.lang === "ar" ? "المربع ممتلئ. اختصر السؤال ثم أعد استخراج النص." : "The prompt is full. Shorten it and extract the text again.");
+      return;
+    }
+    prompt.value = [existing, heading, result.text.slice(0, room)].filter(Boolean).join("\n\n");
+    prompt.focus();
+    alert(t("ocrReady"));
+  } catch (error) { alert(error.message); }
+  finally {
+    button.disabled = !state.image;
+    button.textContent = t("extractText");
+  }
+});
 
 $("send-form").addEventListener("submit", async event => {
   event.preventDefault();
@@ -752,6 +792,7 @@ $("send-form").addEventListener("submit", async event => {
     $("image-input").value = "";
     $("file-name").textContent = "";
     state.image = null;
+    $("ocr-image-button").disabled = true;
     state.lastRequest = null;
     state.retryPending = false;
     await loadConversations();

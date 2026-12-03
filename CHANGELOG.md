@@ -43,6 +43,15 @@
 - Patch 005 passed 15 Node integration tests and JavaScript syntax checks. Browser visual review, OCR/document extraction, and multi-account isolation remain open.
 - Uploaded as its own develop commit after Patch 004; main remains unchanged.
 
+## Patch 006 — Local OCR
+
+- Added an authenticated OCR endpoint for JPEG, PNG, and WebP images, with MIME/signature checks, an 8 MB size limit, and language-name validation.
+- Runs optional local Tesseract with direct process arguments, a 30-second timeout, a bounded response, and temporary-file cleanup.
+- Added an image-chat control that places extracted text in the prompt for user review before it is sent or saved.
+- Added mocked-process integration coverage for OCR output, authorization, signature mismatch, and temporary image removal.
+- Patch 006 passed 16 Node integration tests and JavaScript syntax checks. The real Tesseract engine and Arabic/English accuracy were not tested because Tesseract is not installed here.
+- Uploaded as its own develop commit after Patch 005; main remains unchanged.
+
 ## Prior version
 
 - backups/Abshdy_V1_prototype.zip is the preserved V1 baseline and is not modified by V120.
