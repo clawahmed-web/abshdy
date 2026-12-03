@@ -29,4 +29,4 @@ State: complete after local checks; committed and synchronized as its own fast-f
 
 ## Next
 
-Patch 010: independently verify the checkpoint sidecar and compare the preserved V1 backup bytes/hash within the archive; document the restore review status.
+Patch 010: detect model context-limit errors and let the user continue from a bounded handoff in a new chat without changing the original conversation.

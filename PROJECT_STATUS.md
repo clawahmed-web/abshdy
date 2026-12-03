@@ -4,7 +4,7 @@ Last reviewed: 2026-12-03
 
 ## Current release state
 
-**Patches 001–009 are complete and recorded as separate commits on the remote develop branch; V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The project directory had no existing Git metadata, so its local history began independently; the remote repository's existing main history was inspected and preserved.
+**Patches 001–010 are complete and recorded as separate commits on the remote develop branch; V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The project directory had no existing Git metadata, so its local history began independently; the remote repository's existing main history was inspected and preserved.
 
 ## Verified local environment
 
@@ -13,7 +13,7 @@ Last reviewed: 2026-12-03
 - Docker, Android SDK/ADB, and Gradle: not found in the execution environment.
 - Ollama: not found in the execution environment.
 - Android project files were authored but could not be built or run here.
-- Repository: https://github.com/clawahmed-web/abshdy. Existing remote main was inspected and preserved at its original baseline. develop was created from that baseline; Patches 001–009 were uploaded one at a time as separate fast-forward commits.
+- Repository: https://github.com/clawahmed-web/abshdy. Existing remote main was inspected and preserved at its original baseline. develop was created from that baseline; Patches 001–010 were uploaded one at a time as separate fast-forward commits.
 - Remote Patch 001: a4e884c94a151eae0814510596a94d215e22a210. Patch 002: c00defecaeb620dfb212a4095eb7df364966f26d. Patch 003: 94c3b98921815d5ae2d65b6cbc60187c4c30652b. Patches 004–008 are later separate commits on develop. Do not merge to main until a release review.
 
 ## Feature status
@@ -25,6 +25,7 @@ Last reviewed: 2026-12-03
 | Persistent conversations | Implemented, tested | Owner session, rename/delete API, and data/store.json persistence; restart recovery test passes. |
 | Same-owner cross-device sync | Partial | Visible chat polls the shared server every 15 seconds; two owner sessions see the same data. Multiple accounts and role isolation are not implemented. |
 | Project chats and shared library | Partial, API-tested | Project chats can retrieve matching messages from earlier chats in the same project. Owner rules can be global or project-specific and are editable/deletable. Files are stored outside Git, downloadable, searchable for text/code, and deletable with local binary cleanup; automatic retrieval scans the 40 newest eligible files and does not extract PDF or office content. Browser review remains open. |
+| Context-limit continuation | Implemented, API-tested | Recognizable provider context-limit errors show a bilingual notice and an explicit action to continue in a new chat. The new chat keeps the project and copies the newest 16 messages / 12,000 characters with new IDs; the source remains unchanged. Provider wording and browser QA remain open; image bytes are not copied. |
 | Programming and DBA | Partial | Mode-specific prompts exist; there is no database connection or DBA execution. |
 | Image understanding/OCR | Partial | Image forwarding to a local vision model is implemented. An optional local Tesseract adapter is integration-tested with a mock process; the real engine and Arabic/English accuracy are unverified because Tesseract is unavailable here. |
 | Image-to-3D | Not started | Reference image preview only; no reconstruction model. |
@@ -36,8 +37,8 @@ Last reviewed: 2026-12-03
 | Paid services | Implemented with explicit approval gate, unverified | Off by default; enabling requires owner phrase, HTTPS endpoint, model and key. No paid call was made. |
 | Android app | Source only | WebView wrapper and network policy exist; APK build/device QA are not available in this environment. |
 | Chat streaming | Implemented, integration-tested with a mock Ollama endpoint | Local Ollama and paid-provider streaming still need live verification; browser controls need visual QA. |
-| GitHub synchronization | Incremental sync active | develop has separate commits for Patches 001–009. Continue uploading and verifying one successful patch at a time; preserve main until release review. |
-| Cumulative package | Implemented and verified | `npm run package` runs integration/syntax checks, excludes secrets/runtime data, embeds a per-file SHA-256 manifest and test report, validates extracted entry sizes/CRCs/hashes, and writes a whole-archive `.sha256` sidecar outside the source tree. Patch 009 checkpoint is available in `../deliverables/`. |
+| GitHub synchronization | Incremental sync active | develop has separate commits for Patches 001–010. Continue uploading and verifying one successful patch at a time; preserve main until release review. |
+| Cumulative package | Implemented and verified | `npm run package` uses the latest `PATCH-NNN.md` as the checkpoint number, runs integration/syntax checks, excludes secrets/runtime data, embeds a per-file SHA-256 manifest and test report, validates extracted entry sizes/CRCs/hashes, and writes a whole-archive `.sha256` sidecar outside the source tree. Patch 010 checkpoint is available in `../deliverables/`. |
 
 ## Patch test results
 
@@ -50,6 +51,7 @@ Last reviewed: 2026-12-03
 - Patch 007 — npm test: PASS — 17 tests, 17 passed, 0 failed. node --check passed for server.mjs, web/app.js, web/service-worker.js, workers/enroll.mjs, and workers/ollama-worker.mjs.
 - Patch 008 — npm test: PASS — 18 tests, 18 passed, 0 failed. node --check passed for server.mjs, web/app.js, web/service-worker.js, workers/enroll.mjs, and workers/ollama-worker.mjs.
 - Patch 009 — npm test: PASS — 19 tests, 19 passed, 0 failed. Package generation repeated the tests, passed six JavaScript syntax checks, extracted every ZIP item in memory, and verified the per-file manifest hashes and CRCs. The package sidecar and every file hash were independently checked; its V1 backup is byte-for-byte identical to the preserved source. A separate restore drill remains open.
+- Patch 010 — npm test: PASS — 20 tests, 20 passed, 0 failed. Added coverage for context-limit signaling, bounded handoff into a new same-project conversation, source preservation, and use of transferred history on the next model request. Six JavaScript syntax checks passed.
 - The first npm test command used a Windows shell glob that Node 20 did not expand; package.json was corrected to name the test file explicitly before the passing run.
 - Not tested: real Ollama inference, real Tesseract OCR or OCR accuracy, Docker execution, browser visual/responsive QA, Android build/device QA, remote HTTPS/TLS behavior, and real multi-device worker operation.
 
@@ -64,7 +66,8 @@ Last reviewed: 2026-12-03
 - Patch 007: add/edit/delete for owner library rules and delete for library files with binary cleanup. 17 tests pass; OCR accuracy and browser review remain open.
 - Patch 008: per-address login throttling for repeated password failures. 18 tests pass; rate limiting remains process-local.
 - Patch 009: cumulative ZIP checkpoint, embedded test report and SHA-256 manifest, full in-memory ZIP entry/hash validation, and whole-archive SHA-256 sidecar. 19 tests pass; the standalone V1 restore drill remains open.
+- Patch 010: bilingual context-limit notice and explicit continue-in-new-chat action; keeps the project, copies up to 16 latest messages/12,000 characters, and leaves the original unchanged. 20 tests pass. `patches/DETAILED_PLAN.md` records the detailed scope and acceptance checks for all 120 work items.
 
 ## Next patch
 
-Patch 010: verify the saved checkpoint against its sidecar and compare the V1 backup bytes/hash in the package. A separate restore drill remains open; OCR fixture evaluation also remains deferred because Tesseract is unavailable.
+Patch 011: perform an independent V1 backup restore drill and record the result. Arabic/English OCR fixture evaluation remains deferred because Tesseract is unavailable.

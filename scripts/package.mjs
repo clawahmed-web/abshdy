@@ -246,10 +246,10 @@ export function readZipEntries(zip) {
   return entries;
 }
 
-function manifestFor(entries, checks, createdAt) {
+function manifestFor(entries, checks, createdAt, checkpoint) {
   return {
     version: "120.0.0",
-    checkpoint: 9,
+    checkpoint,
     createdAt,
     files: entries.map(entry => ({
       path: entry.name,
@@ -269,6 +269,13 @@ export async function buildPackage(options = {}) {
   const root = path.resolve(options.root || PROJECT_ROOT);
   const outputDir = path.resolve(options.outputDir || path.join(root, "..", "deliverables"));
   if (isInside(root, outputDir)) throw new Error("Choose an output folder outside the project source.");
+  const patchFiles = await fs.readdir(path.join(root, "patches"));
+  const recordedPatches = patchFiles.map(name => name.match(/^PATCH-(\d{3})\.md$/i))
+    .filter(Boolean).map(match => Number(match[1]));
+  const checkpoint = Number(options.checkpoint ?? Math.max(0, ...recordedPatches));
+  if (!Number.isInteger(checkpoint) || checkpoint < 1 || checkpoint > 120) {
+    throw new Error("Checkpoint number must be between 1 and 120.");
+  }
 
   const testOutput = runNode(root, ["--test", "test/server.test.mjs"]);
   const testSummary = parseTestSummary(testOutput);
@@ -291,7 +298,7 @@ export async function buildPackage(options = {}) {
   const files = await collectPackageFiles(root);
   const entries = await readSourceFiles(files);
   entries.push({ name: "PACKAGE_TEST_RESULTS.md", data: Buffer.from(testReport) });
-  const manifest = manifestFor(entries, checks, new Date().toISOString());
+  const manifest = manifestFor(entries, checks, new Date().toISOString(), checkpoint);
   entries.push({ name: "PACKAGE_MANIFEST.json", data: Buffer.from(JSON.stringify(manifest, null, 2) + "\n") });
   const archive = createZipArchive(entries);
   const extracted = readZipEntries(archive);
@@ -310,13 +317,13 @@ export async function buildPackage(options = {}) {
 
   await fs.mkdir(outputDir, { recursive: true });
   const stamp = new Date().toISOString().replace(/[-:.]/g, "");
-  const fileName = "Abshdy_V120-checkpoint-009_" + stamp + ".zip";
+  const fileName = "Abshdy_V120-checkpoint-" + String(checkpoint).padStart(3, "0") + "_" + stamp + ".zip";
   const archivePath = path.join(outputDir, fileName);
   const digest = crypto.createHash("sha256").update(archive).digest("hex");
   const sidecarPath = archivePath + ".sha256";
   await fs.writeFile(archivePath, archive, { flag: "wx" });
   await fs.writeFile(sidecarPath, digest + "  " + fileName + "\n", { flag: "wx" });
-  return { archivePath, sidecarPath, digest, fileCount: entries.length, checks };
+  return { archivePath, sidecarPath, digest, checkpoint, fileCount: entries.length, checks };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

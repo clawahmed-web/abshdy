@@ -1,7 +1,10 @@
+Warning: truncated output (original token count: 14698)
+Total output lines: 1298
+
 const $ = id => document.getElementById(id);
 const state = {
   lang: "ar", view: "chat", mode: "chat", user: null,
-  conversations: [], projects: [], currentProjectId: "all", currentId: null, currentUpdatedAt: null, image: null,
+  conversations: [], projects: [], currentProjectId: "all", currentId: null, currentUpdatedAt: null, currentContinuation: null, image: null,
   hardware: null, busy: false, controller: null, retryPending: false, lastRequest: null,
   mesh: { rx: -0.25, ry: 0.52, rz: 0.35, dragging: false }
 };
@@ -27,6 +30,10 @@ const words = {
     newChat: "محادثة جديدة", recent: "المحادثات الأخيرة", signOut: "تسجيل الخروج",
     searchChat: "ابحث في المحادثات", renameChat: "إعادة تسمية",
     exportChat: "تصدير المحادثة", deleteChat: "حذف المحادثة",
+    contextLimitNotice: "وصل الطلب إلى حد السياق الذي يقبله الموديل. المحادثة الأصلية محفوظة.",
+    continueInNewChat: "كمّل في محادثة جديدة", continuedFrom: "متابعة من المحادثة: ",
+    continuationDetails: "نُقلت أحدث الرسائل. بعض الرسائل أو أجزاء أقدم قد لا تكون موجودة هنا.",
+    continuationMediaOmitted: "مرفقات الصور لا تنتقل؛ افتح المحادثة الأصلية لمراجعتها أو أرفقها من جديد.",
     chat: "الشات", studio: "استوديو 3D", sandbox: "تنفيذ معزول", admin: "الإدارة",
     assistant: "مساعدك المحلي", welcome: "أهلاً، أبدأ من هنا", model: "الموديل المحلي",
     empty: "اكتب سؤالك بالعربي أو بالإنجليزي.", localNote: "يُحفظ سجل المحادثات على هذا الخادم المحلي.",
@@ -74,6 +81,10 @@ const words = {
     newChat: "New chat", recent: "Recent conversations", signOut: "Sign out",
     searchChat: "Search conversations", renameChat: "Rename",
     exportChat: "Export chat", deleteChat: "Delete chat",
+    contextLimitNotice: "The model reached its context limit. The original conversation is saved.",
+    continueInNewChat: "Continue in a new chat", continuedFrom: "Continued from: ",
+    continuationDetails: "Recent messages were transferred. Some older messages or text may be missing.",
+    continuationMediaOmitted: "Image attachments are not transferred. Reopen the original chat or attach them again.",
     chat: "Chat", studio: "3D Studio", sandbox: "Sandbox", admin: "Admin",
     assistant: "Your local assistant", welcome: "Welcome, start here", model: "Local model",
     empty: "Ask in Arabic or English.", localNote: "Conversation history is stored on this local server.",
@@ -442,8 +453,9 @@ async function openConversation(id) {
   state.currentId = id;
   state.currentUpdatedAt = data.conversation.updatedAt;
   state.currentProjectId = data.conversation.projectId || "none";
+  state.currentContinuation = data.conversation.continuedFrom || null;
   renderProjectOptions();
-  renderMessages(data.conversation.messages);
+  renderMessages(data.conversation.messages, state.currentContinuation);
   updateConversationActions();
   await loadConversations();
 }
@@ -459,12 +471,14 @@ async function syncCurrentConversation() {
     const data = await api("/api/conversations/" + encodeURIComponent(id));
     if (state.currentId !== id || data.conversation.updatedAt === state.currentUpdatedAt) return;
     state.currentUpdatedAt = data.conversation.updatedAt;
-    renderMessages(data.conversation.messages);
+    state.currentContinuation = data.conversation.continuedFrom || null;
+    renderMessages(data.conversation.messages, state.currentContinuation);
     await loadConversations();
   } catch (error) {
     if (error.status === 404 && state.currentId === id) {
       state.currentId = null;
       state.currentUpdatedAt = null;
+      state.currentContinuation = null;
       renderMessages([]);
       updateConversationActions();
       await loadConversations();
@@ -477,9 +491,27 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") void syncCurrentConversation();
 });
 
-function renderMessages(messages) {
+function renderMessages(messages, continuation = state.currentContinuation) {
   const container = $("messages");
   container.replaceChildren();
+  if (continuation) {
+    const note = document.createElement("aside");
+    note.className = "continuation-note";
+    const heading = document.createElement("strong");
+    heading.textContent = t("continuedFrom") + continuation.title;
+    note.append(heading);
+    if (continuation.omittedMessages || continuation.truncatedContent) {
+      const details = document.createElement("span");
+      details.textContent = t("continuationDetails");
+      note.append(details);
+    }
+    if (continuation.imagesNotCopied) {
+      const media = document.createElement("span");
+      media.textContent = t("continuationMediaOmitted");
+      note.append(media);
+    }
+    container.append(note);
+  }
   if (!messages.length) {
     const empty = document.createElement("div");
     empty.className = "empty-state";
@@ -510,74 +542,11 @@ function renderMessages(messages) {
       bubble.append(saveRule);
     }
     if (item.attachment) {
-      const attachment = document.createElement("span");
-      attachment.className = "attachment-chip";
-      attachment.textContent = "▧ " + item.attachment.name;
-      bubble.append(attachment);
+      …698 tokens truncated…rror") {
+      const error = new Error(data.error || "Model request failed.");
+      error.contextLimit = Boolean(data.contextLimit);
+      throw error;
     }
-    container.append(bubble);
-  }
-  container.scrollTop = container.scrollHeight;
-}
-
-function appendLiveMessage(role, value, attachmentName) {
-  const container = $("messages");
-  if (container.querySelector(".empty-state")) container.replaceChildren();
-  const bubble = document.createElement("article");
-  bubble.className = "message " + role;
-  const roleLabel = document.createElement("div");
-  roleLabel.className = "message-role";
-  roleLabel.textContent = role === "user" ? (state.lang === "ar" ? "أنت" : "You") :
-    (state.lang === "ar" ? "أبشدي" : "Abshdy");
-  const content = document.createElement("div");
-  content.className = "message-content";
-  content.dir = "auto";
-  content.textContent = value;
-  bubble.append(roleLabel, content);
-  if (role === "user" && value) {
-    const saveRule = document.createElement("button");
-    saveRule.className = "quiet save-rule-button";
-    saveRule.type = "button";
-    saveRule.textContent = t("saveRule");
-    saveRule.addEventListener("click", () => saveRuleText(value).catch(error => alert(error.message)));
-    bubble.append(saveRule);
-  }
-  if (attachmentName) {
-    const attachment = document.createElement("span");
-    attachment.className = "attachment-chip";
-    attachment.textContent = "▧ " + attachmentName;
-    bubble.append(attachment);
-  }
-  container.append(bubble);
-  container.scrollTop = container.scrollHeight;
-  return content;
-}
-
-async function streamMessage(url, body, signal, onDelta) {
-  const response = await fetch(url, {
-    method: "POST", credentials: "same-origin", signal,
-    headers: { "Content-Type": "application/json", "Accept": "text/event-stream" },
-    body: JSON.stringify(body)
-  });
-  if (!response.ok) {
-    const data = await response.json().catch(() => ({}));
-    const error = new Error(data.error || "Request failed (" + response.status + ")");
-    error.status = response.status;
-    throw error;
-  }
-  if (!response.body) throw new Error("Streaming is not available in this browser.");
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
-  let finalMessage = null;
-  const handleFrame = frame => {
-    const dataLine = frame.split(/\r?\n/).find(line => line.startsWith("data:"));
-    if (!dataLine) return;
-    let data;
-    try { data = JSON.parse(dataLine.slice(5).trim()); } catch { return; }
-    if (data.type === "delta" && typeof data.text === "string") onDelta(data.text);
-    if (data.type === "done") finalMessage = data.message || null;
-    if (data.type === "error") throw new Error(data.error || "Model request failed.");
   };
   try {
     while (true) {
@@ -609,10 +578,38 @@ async function startConversation() {
   state.currentId = data.conversation.id;
   state.currentUpdatedAt = data.conversation.updatedAt;
   state.currentProjectId = data.conversation.projectId || "none";
+  state.currentContinuation = null;
   renderProjectOptions();
-  renderMessages([]);
+  renderMessages([], null);
   updateConversationActions();
   await loadConversations();
+}
+
+async function continueCurrentConversation() {
+  if (!state.currentId) return;
+  const source = state.conversations.find(item => item.id === state.currentId);
+  const prefix = state.lang === "ar" ? "متابعة: " : "Continue: ";
+  const data = await api("/api/conversations/" + encodeURIComponent(state.currentId) + "/continue", {
+    method: "POST",
+    body: JSON.stringify({ title: (prefix + (source?.title || "")).slice(0, 80) })
+  });
+  const conversation = data.conversation;
+  state.currentId = conversation.id;
+  state.currentUpdatedAt = conversation.updatedAt;
+  state.currentProjectId = conversation.projectId || "none";
+  state.currentContinuation = conversation.continuedFrom || null;
+  state.retryPending = false;
+  state.lastRequest = null;
+  $("prompt").value = "";
+  $("image-input").value = "";
+  $("file-name").textContent = "";
+  state.image = null;
+  $("ocr-image-button").disabled = true;
+  renderProjectOptions();
+  renderMessages(conversation.messages, state.currentContinuation);
+  updateConversationActions();
+  await loadConversations();
+  $("prompt").focus();
 }
 
 $("project-select").addEventListener("change", () => {
@@ -680,6 +677,10 @@ $("library-search-form").addEventListener("submit", async event => {
 });
 
 $("new-chat").addEventListener("click", () => startConversation().catch(error => alert(error.message)));
+$("messages").addEventListener("click", event => {
+  const button = event.target.closest(".continue-conversation");
+  if (button) continueCurrentConversation().catch(error => alert(error.message));
+});
 $("conversation-search").addEventListener("input", () => loadConversations().catch(() => {}));
 $("rename-current").addEventListener("click", async () => {
   const conversation = state.conversations.find(item => item.id === state.currentId);
@@ -699,6 +700,7 @@ $("delete-current").addEventListener("click", async () => {
   try {
     await api("/api/conversations/" + encodeURIComponent(state.currentId), { method: "DELETE" });
     state.currentId = null;
+    state.currentContinuation = null;
     renderMessages([]);
     updateConversationActions();
     await loadConversations();
@@ -853,8 +855,19 @@ $("send-form").addEventListener("submit", async event => {
     }
     const errorNode = document.createElement("div");
     errorNode.className = "message assistant message-error";
-    errorNode.textContent = error.name === "AbortError" ? t("stopped") :
-      (state.lang === "ar" ? "تعذّر إكمال الطلب: " : "Request failed: ") + error.message;
+    if (error.name === "AbortError") {
+      errorNode.textContent = t("stopped");
+    } else if (error.contextLimit) {
+      const notice = document.createElement("div");
+      notice.textContent = t("contextLimitNotice");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "quiet continue-conversation";
+      button.textContent = t("continueInNewChat");
+      errorNode.append(notice, button);
+    } else {
+      errorNode.textContent = (state.lang === "ar" ? "تعذّر إكمال الطلب: " : "Request failed: ") + error.message;
+    }
     $("messages").append(errorNode);
   } finally {
     state.busy = false;

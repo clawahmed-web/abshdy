@@ -640,6 +640,89 @@ test("builds a valid UTF-8 ZIP and omits secret and runtime paths", async () => 
   }
 });
 
+test("marks model context limits and continues recent history in a new project chat", async () => {
+  const previousUrl = process.env.OLLAMA_URL;
+  let requests = 0;
+  let continuationPayload;
+  const mock = createServer((req, res) => {
+    const chunks = [];
+    req.on("data", chunk => chunks.push(chunk));
+    req.on("end", () => {
+      requests += 1;
+      const payload = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+      if (requests === 1) {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ message: { content: "The deployment guide says Q-42." } }));
+        return;
+      }
+      if (requests === 2) {
+        res.writeHead(400, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: "input length exceeds the maximum context length" }));
+        return;
+      }
+      continuationPayload = payload;
+      res.writeHead(200, { "Content-Type": "application/x-ndjson" });
+      res.end(JSON.stringify({ message: { content: "Continuing from Q-42." }, done: true }) + "\n");
+    });
+  });
+  await new Promise(resolve => mock.listen(0, "127.0.0.1", resolve));
+  process.env.OLLAMA_URL = "http://127.0.0.1:" + mock.address().port;
+  try {
+    const projectResponse = await jsonRequest("/api/projects", "POST", { name: "Context continuation" });
+    const project = (await projectResponse.json()).project;
+    const created = await jsonRequest("/api/conversations", "POST", {
+      title: "Deployment notes", projectId: project.id
+    });
+    const sourceId = (await created.json()).conversation.id;
+    const firstTurn = await jsonRequest("/api/conversations/" + sourceId + "/messages", "POST", {
+      content: "Our deployment code is Q-42.", mode: "chat", model: "mock"
+    });
+    assert.equal(firstTurn.status, 200);
+    assert.equal((await firstTurn.json()).message.content, "The deployment guide says Q-42.");
+
+    const limited = await jsonRequest("/api/conversations/" + sourceId + "/messages/stream", "POST", {
+      content: "Continue with the next step.", mode: "chat", model: "mock",
+      clientMessageId: "44444444-4444-4444-8444-444444444444"
+    });
+    assert.equal(limited.status, 200);
+    const events = (await limited.text()).split("\n\n")
+      .filter(frame => frame.startsWith("data: "))
+      .map(frame => JSON.parse(frame.slice(6)));
+    assert.equal(events.find(event => event.type === "error")?.contextLimit, true);
+
+    const continuedResponse = await jsonRequest("/api/conversations/" + sourceId + "/continue", "POST", {
+      title: "Deployment notes — continuation"
+    });
+    assert.equal(continuedResponse.status, 201);
+    const continued = (await continuedResponse.json()).conversation;
+    assert.notEqual(continued.id, sourceId);
+    assert.equal(continued.projectId, project.id);
+    assert.equal(continued.continuedFrom.conversationId, sourceId);
+    assert.deepEqual(continued.messages.map(message => [message.role, message.content]), [
+      ["user", "Our deployment code is Q-42."],
+      ["assistant", "The deployment guide says Q-42."],
+      ["user", "Continue with the next step."]
+    ]);
+
+    const nextTurn = await jsonRequest("/api/conversations/" + continued.id + "/messages/stream", "POST", {
+      content: "Now explain how Q-42 should be rolled back.", mode: "chat", model: "mock",
+      clientMessageId: "55555555-5555-4555-8555-555555555555"
+    });
+    assert.equal(nextTurn.status, 200);
+    assert.match(await nextTurn.text(), /Continuing from Q-42/);
+    assert.ok(continuationPayload.messages.some(message => message.content === "Our deployment code is Q-42."));
+    assert.ok(continuationPayload.messages.some(message => message.content === "The deployment guide says Q-42."));
+    assert.ok(continuationPayload.messages.some(message => message.content === "Continue with the next step."));
+
+    const sourceAfter = (await (await request("/api/conversations/" + sourceId)).json()).conversation;
+    assert.equal(sourceAfter.messages.length, 3);
+    assert.equal(sourceAfter.continuedFrom, undefined);
+  } finally {
+    process.env.OLLAMA_URL = previousUrl;
+    await new Promise(resolve => mock.close(resolve));
+  }
+});
+
 async function fsMkdir(directory) {
   const fs = await import("node:fs/promises");
   return fs.mkdir(directory, { recursive: true });

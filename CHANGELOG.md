@@ -77,6 +77,16 @@
 - Patch 009 passed 19 Node integration tests and six JavaScript syntax checks. Android builds, real model inference, browser visual QA, and a backup restore drill remain open.
 - Uploaded as its own fast-forward commit to develop after the previous patch; main remains unchanged.
 
+## Patch 010 — Context-limit continuation
+
+- Added detection for recognizable model context-window/length errors and a bilingual notice that the original chat remains saved.
+- Added an explicit “Continue in a new chat” action that preserves the project and copies up to the latest 16 messages / 12,000 characters with new message IDs; the source conversation is left untouched.
+- Added a notice when older text was omitted or attached images were not transferred. Continued chats skip duplicate auto-retrieval from their immediate source chat.
+- Added integration coverage for context-limit signaling, creating the handoff conversation, project scope, preserving the source, and using transferred history on the next model request.
+- Patch 010 passed 20 Node integration tests and six JavaScript syntax checks. Provider-specific error wording and browser visual review remain open.
+- Added patches/DETAILED_PLAN.md with detailed scope and acceptance checks for all 120 work items; statuses reflect the current evidence.
+- Uploaded as its own fast-forward commit to develop after Patch 009; main remains unchanged.
+
 ## Prior version
 
 - backups/Abshdy_V1_prototype.zip is the preserved V1 baseline and is not modified by V120.

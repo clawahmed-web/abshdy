@@ -46,6 +46,7 @@ The worker processes text inference only. It does not execute code or run databa
 - Streaming replies with stop and retry controls; cancelled turns can resume under the same conversation message without duplicating the user prompt.
 - Owner login, server-side saved conversations, and basic appearance settings. The web client checks for updates every 15 seconds while the chat is visible, so sessions on the same server and owner account can pick up changes.
 - Project workspaces keep related chats together. New chats inherit the selected project, and relevant messages from earlier chats in that project can be added to the model context.
+- If the model reports that a chat exceeded its context limit, the app shows the limit and offers to continue in a new chat. It copies up to the latest 16 messages and 12,000 characters, keeps the same project, and leaves the original chat unchanged.
 - A shared library stores owner rules globally or for one project, plus files that can be downloaded later. Rules and files can be edited or removed; matching text or code excerpts from the 40 newest eligible files (up to 64 KB each) can be added to chat context. Each upload is limited to 8 MB.
 - Hardware profile from CPU and RAM, plus NVIDIA VRAM when nvidia-smi is available. The model-size suggestion is advisory.
 - Editable box, sphere, and cylinder meshes with pointer rotation and OBJ export.
@@ -67,6 +68,7 @@ The worker processes text inference only. It does not execute code or run databa
 - Sign-in blocks the source address after eight failed password attempts for ten minutes. The counter is held in process memory and resets when the server restarts.
 - Library files are stored outside Git under the ignored data/library directory. Automatic file retrieval only scans common text and source-code types, the first 64 KB of each of the 40 newest eligible files, and adds up to four matching excerpts. Images can use the optional OCR action; PDFs and office documents remain downloadable but need later document extraction work.
 - Earlier-chat retrieval is limited to the same project; chats without a project do not share conversation context with project chats. Only matching excerpts from up to five earlier messages are supplied to the model per request.
+- Context-limit continuation depends on the model provider returning a recognizable limit error. It transfers only recent text; attached image bytes are not retained or copied, and older messages may be left out when the handoff reaches its bound.
 
 ## Project files
 
@@ -76,6 +78,7 @@ The worker processes text inference only. It does not execute code or run databa
 - workers/ — one-time device enrollment and Ollama worker.
 - test/ — built-in Node.js integration tests.
 - patches/README.md — 120 actual work items with honest status.
+- patches/DETAILED_PLAN.md — detailed scope and acceptance checks for all 120 items.
 - PROJECT_STATUS.md — verified current status and known limits.
 - CHANGELOG.md — cumulative patch history.
 - AGENTS.md — contribution and safe-sync instructions.

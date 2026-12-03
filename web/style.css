@@ -112,6 +112,9 @@ h2 { font-size: 17px; margin-bottom: 16px; }
 .message-role { font-size: 10px; letter-spacing: .12em; color: var(--accent); margin-bottom: 5px; }
 .message-content { white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; }
 .message-error { color: #ffc1c2; border-color: #704248; }
+  .continuation-note { display: grid; gap: 5px; margin: 8px 0 16px; padding: 11px 13px; border: 1px solid #3e5967; border-radius: 12px; background: #152533; color: #c6d9e5; font-size: 12px; }
+  .continuation-note strong { color: var(--accent); }
+  .continue-conversation { margin-top: 9px; }
 .attachment-chip { color: #a8c4d8; font-size: 11px; display: block; margin-top: 7px; }
 .composer { background: #121a27; border: 1px solid #2a394c; border-radius: 16px; padding: 11px; box-shadow: 0 16px 40px #0002; }
 .composer textarea, .code-input {

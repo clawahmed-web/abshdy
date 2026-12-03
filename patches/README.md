@@ -28,7 +28,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 17. [~] Rename, search and Markdown export added; archive and browser QA remain.
 18. [~] New conversation and delete API tested; visual UI verification remains.
 19. [x] Streaming replies with stop, partial persistence, retry, and idempotency tests.
-20. [~] Same-owner sync and same-project retrieval across chats are tested; multi-account isolation waits for multi-user authentication.
+20. [~] Same-owner sync, same-project retrieval, and a bounded context-limit handoff into a new chat are tested; multi-account isolation and browser review remain open.
 
 ## Authentication and security (021–030)
 
@@ -136,7 +136,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
 ## Testing, docs, packaging, and sync (101–120)
 
-101. [x] Node API syntax and integration tests; patches 001–009 passed, including archive integrity coverage.
+101. [x] Node API syntax and integration tests; patches 001–010 passed, including archive integrity and continuation coverage.
 102. [x] Owner setup/login/logout and repeated-failure throttling tests.
 103. [x] Conversation persistence/restart test.
 104. [x] Provider-approval and secret redaction tests.
@@ -148,14 +148,14 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 110. [ ] Android build/test report.
 111. [x] README and AGENTS instructions.
 112. [x] Changelog and project status.
-113. [~] Notes for patches 001–009 complete; notes for later patches remain.
+113. [~] Notes for patches 001–010 complete; notes for later patches remain.
 114. [ ] Verify 120 checklist statuses against tests.
 115. [x] Inspect remote first; preserve existing main and create develop from its baseline.
 116. [x] Preserve the existing README and add project files without replacing remote content.
-117. [~] Upload each verified patch to develop as a separate commit; patches 001–009 are recorded separately, and work continues through patch 120.
+117. [~] Upload each verified patch to develop as a separate commit; patches 001–010 are recorded separately, and work continues through patch 120.
 118. [ ] Review and merge the completed release to main.
-119. [x] Build cumulative archive and test-results report; checkpoint 009 created and verified.
-120. [~] Checkpoint ZIP, SHA-256 manifest/sidecar, and preserved backup entry are verified; final V120 release and restore review remain.
+119. [x] Build cumulative archive and test-results report; checkpoint 010 created and verified.
+120. [~] Checkpoint ZIP, SHA-256 manifest/sidecar, and preserved backup entry are verified; the independent restore drill and final V120 release review remain.
 
 ## Completed patch notes
 
@@ -168,3 +168,4 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 - PATCH-007.md — editing/deleting project library rules and deleting stored files with cleanup pass API integration tests.
 - PATCH-008.md — repeated sign-in failures are throttled by source address; distributed rate limits remain open.
 - PATCH-009.md — cumulative ZIP, embedded test report, SHA-256 file manifest, archive sidecar, and CRC/hash validation are implemented; backup restoration remains open.
+- PATCH-010.md — recognizable context-limit errors prompt a bilingual continuation action; the new same-project chat receives bounded recent messages while the original remains unchanged.
