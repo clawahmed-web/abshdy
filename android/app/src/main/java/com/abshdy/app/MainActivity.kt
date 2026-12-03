@@ -18,6 +18,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import android.view.Gravity
 import android.text.InputType
 import android.graphics.drawable.GradientDrawable
