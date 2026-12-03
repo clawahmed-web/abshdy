@@ -1,0 +1,23 @@
+name: Patch 013 real OCR verification
+on:
+  push:
+    branches:
+      - chatgpt/patch-013
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - name: Install local OCR and fixture rendering dependencies
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng python3-pil fonts-dejavu-core libraqm0
+      - name: Real Arabic and English OCR fixture report
+        env:
+          PYTHON_FOR_OCR: /usr/bin/python3
+        run: node scripts/verify-ocr.mjs
