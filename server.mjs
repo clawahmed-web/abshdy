@@ -6,6 +6,7 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { spawn, spawnSync } from "node:child_process";
 import { recognizeLocalOcr } from "./lib/local-ocr.mjs";
+import { FREE_MODEL, freeCloudEnabled, cloudUsage, validateCloudRequest, openFreeCloud } from "./lib/free-cloud.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, "web");
@@ -273,6 +274,14 @@ async function callModel(runtime, model, messages) {
     { role: "system", content: getModePrompt(mode) + (messages.context || "") },
     ...(messages.messages || []).slice(-60)
   ];
+  if (model === FREE_MODEL) {
+    if (!freeCloudEnabled()) throw Object.assign(new Error("Free cloud is disabled."), {status:503});
+    const response = await openFreeCloud(runtime, [{role:"user",content:messages.cloudText}]);
+    const result = await response.json();
+    const content = result.choices?.[0]?.message?.content;
+    if (typeof content !== "string" || !content.trim()) throw new Error("Free cloud returned no text.");
+    return content;
+  }
   if (settings.paidEnabled && settings.paidConfig) {
     const paid = runtime.decrypt(settings.paidConfig);
     const response = await fetch(paid.url.replace(/\/+$/, "") + "/v1/chat/completions", {
@@ -307,7 +316,11 @@ async function openModelStream(runtime, model, messages, signal) {
   const timeoutSignal = AbortSignal.any([signal, AbortSignal.timeout(180000)]);
   let response;
   let format;
-  if (settings.paidEnabled && settings.paidConfig) {
+  if (model === FREE_MODEL) {
+    if (!freeCloudEnabled()) throw Object.assign(new Error("Free cloud is disabled."), {status:503});
+    response = await openFreeCloud(runtime, [{role:"user",content:messages.cloudText}], {stream:true,signal:timeoutSignal});
+    format = "openai";
+  } else if (settings.paidEnabled && settings.paidConfig) {
     const paid = runtime.decrypt(settings.paidConfig);
     response = await fetch(paid.url.replace(/\/+$/, "") + "/v1/chat/completions", {
       method: "POST",
@@ -646,12 +659,15 @@ function makeApp(options = {}) {
           modelError = error.message;
         }
       }
+      const freeCloud = freeCloudEnabled();
+      if (freeCloud) models.push({name: FREE_MODEL, sizeBytes:0});
       const budgetBytes = hardware.vramGb ? hardware.vramGb * 0.8 * 1024 ** 3 :
         hardware.totalRamGb * 0.35 * 1024 ** 3;
       const recommended = models.filter(x => x.sizeBytes > 0 && x.sizeBytes <= budgetBytes)
         .sort((a, b) => a.sizeBytes - b.sizeBytes)[0];
       return json(res, 200, {
-        online: modelOnline,
+        online: modelOnline || freeCloud,
+        freeCloud: {enabled:freeCloud, remaining:cloudUsage(runtime).remaining, dailyLimit:50},
         modelProvider: runtime.store.settings.paidEnabled ? "approved external provider" : "local Ollama",
         models,
         modelError,
@@ -1218,6 +1234,7 @@ function makeApp(options = {}) {
         const mode = ["chat", "code", "vision"].includes(body.mode) ? body.mode : "chat";
         const model = String(body.model || "").slice(0, 160);
         if (!model && !runtime.store.settings.paidEnabled) return json(res, 400, { error: "Choose an installed local model." });
+        validateCloudRequest(body, model);
         const rawClientId = String(body.clientMessageId || "");
         if (rawClientId && !/^[0-9a-f-]{36}$/i.test(rawClientId)) return json(res, 400, { error: "Invalid client message ID." });
         const clientMessageId = rawClientId || crypto.randomUUID();
@@ -1269,9 +1286,9 @@ function makeApp(options = {}) {
               content: item.content,
               ...(item.id === clientMessageId && images.length ? { images } : {})
             }));
-          const savedContext = await projectContext(runtime, user.id, conversation, content);
+          const savedContext = model === FREE_MODEL ? {context:""} : await projectContext(runtime, user.id, conversation, content);
           const upstream = await openModelStream(runtime, model, {
-            mode, messages: providerMessages, context: savedContext.context
+            mode, messages: providerMessages, context: savedContext.context, cloudText:content
           }, controller.signal);
           for await (const delta of providerDeltas(upstream.response, upstream.format)) {
             const remaining = 50000 - reply.length;
@@ -1333,6 +1350,7 @@ function makeApp(options = {}) {
         const mode = ["chat", "code", "vision"].includes(body.mode) ? body.mode : "chat";
         const model = String(body.model || "").slice(0, 160);
         if (!model && !runtime.store.settings.paidEnabled) return json(res, 400, { error: "Choose an installed local model." });
+        validateCloudRequest(body, model);
         conversation.messages.push({
           id: crypto.randomUUID(), role: "user", mode,
           content: content || "Describe this image.",
@@ -1348,9 +1366,9 @@ function makeApp(options = {}) {
             role: item.role, content: item.content,
             ...(item.id === conversation.messages[conversation.messages.length - 1].id && images.length ? { images } : {})
           }));
-          const savedContext = await projectContext(runtime, user.id, conversation, content);
+          const savedContext = model === FREE_MODEL ? {context:""} : await projectContext(runtime, user.id, conversation, content);
           const reply = await callModel(runtime, model, {
-            mode, messages: providerMessages, context: savedContext.context
+            mode, messages: providerMessages, context: savedContext.context, cloudText:content
           });
           const assistantMessage = {
             id: crypto.randomUUID(), role: "assistant",
