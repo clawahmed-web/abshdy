@@ -5,6 +5,7 @@ import os from "node:os";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { spawn, spawnSync } from "node:child_process";
+import { recognizeLocalOcr } from "./lib/local-ocr.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, "web");
@@ -463,6 +464,15 @@ function runOcrProcess(command, args) {
 }
 
 async function recognizeImage(bytes, mimeType, options) {
+  // Explicit Tesseract configuration preserves existing regression tests and printed-only installations.
+  let fallbackReason = null;
+  if (!options.tesseractCommand && !options.ocrLanguages && process.env.ABSHDY_OCR_ENGINE !== "tesseract") {
+    try { return await recognizeLocalOcr(bytes, options); }
+    catch (error) {
+      if (!error.unavailable || process.env.ABSHDY_OCR_FALLBACK === "off") throw error;
+      fallbackReason = error.message;
+    }
+  }
   const extensions = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" };
   const languages = String(options.ocrLanguages || process.env.TESSERACT_LANGS || "ara+eng");
   if (!/^[a-z0-9_+-]{1,80}$/i.test(languages)) {
@@ -475,7 +485,7 @@ async function recognizeImage(bytes, mimeType, options) {
     const command = options.tesseractCommand || process.env.TESSERACT_CMD || "tesseract";
     const args = [...(options.tesseractArgs || []), input, "-", "-l", languages];
     const text = await runOcrProcess(command, args);
-    return { text: text.slice(0, MAX_OCR_OUTPUT), languages };
+    return { text: text.slice(0, MAX_OCR_OUTPUT), languages, engine: "tesseract", requiresReview: true, ...(fallbackReason ? { fallbackReason } : {}) };
   } finally {
     await fs.rm(directory, { recursive: true, force: true });
   }
