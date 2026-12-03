@@ -105,3 +105,15 @@ node --check workers/ollama-worker.mjs
 Use develop for incremental patches and merge reviewed V120 milestones to main. Before syncing, inspect the repository and both branches, preserve all remote files, and never force-push. Each patch must add a patches/PATCH-NNN.md note, update the checklist, changelog, and project status, pass the applicable tests, and be committed before the next patch. Push each successful commit once the authenticated GitHub integration can read the target repository.
 
 Do not put .env, data/, local tokens, model files, API keys, passwords, APK outputs, or build caches in Git. See .gitignore.
+
+## Required cross-agent handoff (owner directive, 2026-12-03)
+
+GitHub develop is the single source of truth for ChatGPT and Codex. At the start and resumption of every session, fetch the latest remote head and read README.md, AGENTS.md, PROJECT_STATUS.md, CHANGELOG.md and the newest patch note. Review commits since the last checkpoint, reconcile local changes without destructive resets, and continue from the next unfinished patch. Recheck remote HEAD before every patch and push. Use non-forced fast-forward updates or a reviewed merge/PR when work overlaps; never overwrite another agent's work or reuse a patch number. On stopping for a limit or handoff, commit and push verified work and update exact test evidence, blockers and the next actionable patch. An instruction-only commit does not increment the completed patch count. Do not commit secrets, credentials or runtime conversation data.
+
+### Owner priorities for V120
+
+- 3D Studio: preserve and upgrade the wireframe into a real interactive 3D mesh viewer/editor with wireframe and solid views, orbit/pan/zoom, vertex/edge/face selection and editing, undo/redo, saved editable projects, imports and exports (OBJ, GLB, STL where feasible), and real local image-to-mesh generation when supported. Camera changes must not alter exported geometry. Test desktop and Android/mobile use. Do not claim reconstruction or advanced editing is complete until tested.
+- Continuous conversations: persist turns and in-progress state incrementally; synchronize sessions without duplication or loss; resume after restart, disconnect or context limits. Extend Patch 010 with linked conversation chains, rolling summaries, source references, project rules and explicit attachment handling. Preserve the original conversation and provide access to older context; do not claim unlimited context. Test reconnect, cancellation, concurrent sessions, authorization and isolation.
+- Continue the 120-patch plan, add these acceptance criteria to relevant items, and retain Web + Android only and local/free-first operation. No paid calls without explicit approval.
+
+This file is a persistent handoff, not a live messaging channel. A commit cannot wake a stopped Codex session; both agents must read the latest remote on resumption.
