@@ -59,11 +59,11 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 ## Image understanding and OCR (041–050)
 
 41. [~] JPEG/PNG/WebP upload validation.
-42. [~] 8 MB image limit.
+42. [x] 8 MiB image limit; exact-boundary rejection verified.
 43. [~] Forward image to local vision model.
 44. [ ] Test image comprehension with known fixtures.
 45. [~] Add optional local Tesseract OCR adapter with validation, timeout, output cap, and temp cleanup; real engine not installed here.
-46. [ ] Arabic/English OCR fixture evaluation.
+46. [~] Arabic/English OCR tested on four synthetic printed fixtures; 5,000-image handwriting/prescription benchmark pending.
 47. [ ] Image retention and deletion controls.
 48. [ ] Multiple-image and PDF page extraction.
 49. [ ] Accessible image preview and progress states.
@@ -171,3 +171,4 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 - PATCH-010.md — recognizable context-limit errors prompt a bilingual continuation action; the new same-project chat receives bounded recent messages while the original remains unchanged.
 - PATCH-011.md — safely restores the original V1 archive to a unique temporary folder, compares each extracted file, rejects traversal paths, and removes its own temporary output.
 - PATCH-012.md — exact image-size boundary coverage and source repair; 22/22 Node tests passed on the isolated ChatGPT branch; develop reconciliation remains open.
+- PATCH-013.md — 22 Node tests and four real Tesseract printed fixture checks passed. See HANDWRITING_OCR_PLAN.md for owner-requested extended benchmark.
