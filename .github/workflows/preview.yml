@@ -1,0 +1,45 @@
+name: V120 checks and Android preview
+on:
+  push:
+    branches:
+      - chatgpt/patch-012
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: abshdy-preview
+  cancel-in-progress: true
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: npm run verify:backup
+  android-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Install Android SDK platform
+        run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - name: Build debug APK
+        run: gradle --no-daemon -p android :app:assembleDebug
+      - name: Upload test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Abshdy-Android-preview
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
