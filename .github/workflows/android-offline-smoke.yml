@@ -1,0 +1,61 @@
+name: Android offline inference smoke
+on:
+  push:
+    branches: [chatgpt/patch-013-d-local-smoke]
+    paths:
+      - '.github/workflows/android-offline-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  device:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - run: gradle --no-daemon -p android :app:assembleDebug
+      - name: Check APK does not have Internet permission
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions android/app/build/outputs/apk/debug/app-debug.apk | tee /tmp/permissions.txt
+          if grep -q 'android.permission.INTERNET' /tmp/permissions.txt; then exit 1; fi
+      - name: Download public Apache-2.0 model and verify digest
+        run: |
+          curl --fail --location --retry 2 --max-time 360 'https://huggingface.co/litert-community/Qwen3-0.6B/resolve/dd97997/Qwen3-0.6B.litertlm' -o /tmp/qwen.litertlm
+          echo '555579ff2f4fd13379abe69c1c3ab5200f7338bc92471557f1d6614a6e5ab0b4  /tmp/qwen.litertlm' | sha256sum -c -
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Offline Android emulator test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          ram-size: 4096M
+          disk-size: 8192M
+          disable-animations: true
+          script: python3 scripts/android-offline-smoke.py
+      - name: Diagnostic logs on failure
+        if: failure()
+        run: adb logcat -d -t 3000 > /tmp/abshdy-logcat.txt || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: offline-smoke-diagnostics
+          path: /tmp/abshdy-logcat.txt
+          if-no-files-found: ignore
+          retention-days: 3
