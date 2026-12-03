@@ -1,0 +1,162 @@
+# V120 patch sequence — 120 items
+
+The 120 entries are focused completion items. Each actual patch commit adds a PATCH-NNN.md note describing verified work, checks, unfinished items, and the next ID. The list is a plan and progress ledger, not a claim that all 120 patches are done.
+
+Status key: [x] verified, [~] partial or pending verification, [ ] not started.
+
+## Recovery and release foundation (001–010)
+
+1. [x] Recover V1 baseline and preserve source archive.
+2. [x] Add versioned V120 project structure and run scripts.
+3. [x] Add dependency-free Node API and secure loopback default.
+4. [~] Add responsive web shell.
+5. [~] Add bilingual Arabic/English interface.
+6. [x] Add resumable patch notes and truthful status reporting.
+7. [ ] Establish safe main and develop remote branches after inspection.
+8. [ ] Add commit/push automation or documented per-patch Git workflow.
+9. [ ] Add release archive verification and SHA-256 manifest.
+10. [ ] Verify backup restore and cumulative archive contents.
+
+## Website, chat, and persistence (011–020)
+
+11. [~] Responsive desktop/mobile navigation.
+12. [~] Chat modes and local model picker.
+13. [~] Natural Egyptian Arabic system prompt.
+14. [~] English system prompt and language toggle.
+15. [~] Local Ollama chat adapter.
+16. [x] Server-side conversation persistence.
+17. [ ] Conversation rename, search, archive, and export.
+18. [~] New conversation and delete controls.
+19. [ ] Streaming replies, cancel, and retry.
+20. [ ] Cross-device conversation sync with account isolation tests.
+
+## Authentication and security (021–030)
+
+21. [~] One-time loopback owner setup.
+22. [x] Scrypt password hashing and timing-safe verification.
+23. [x] HttpOnly, SameSite session cookie.
+24. [x] Same-origin write guard and security headers.
+25. [ ] CSRF, rate-limit, brute-force and session-expiry tests.
+26. [ ] Multi-user accounts and role-based access.
+27. [ ] Password change and recovery.
+28. [ ] Audit log for administrator actions.
+29. [~] Ignore local secrets, runtime data, and build outputs.
+30. [ ] Independent security review and threat model.
+
+## Coding and DBA (031–040)
+
+31. [~] Multilingual coding assistant prompt.
+32. [~] SQL/DBA guidance prompt.
+33. [~] Explicit separation of generated code from executed code.
+34. [~] Optional JavaScript container runner.
+35. [~] Optional Python container runner.
+36. [ ] Verify Docker no-network, read-only, resource and timeout limits.
+37. [ ] Add SQL query lint/explain mode.
+38. [ ] Add database connection profiles with read-only defaults.
+39. [ ] Add query-plan and error analysis.
+40. [ ] Add execution logs, cancellation, and approval prompts.
+
+## Image understanding and OCR (041–050)
+
+41. [~] JPEG/PNG/WebP upload validation.
+42. [~] 8 MB image limit.
+43. [~] Forward image to local vision model.
+44. [ ] Test image comprehension with known fixtures.
+45. [ ] Add standalone OCR adapter.
+46. [ ] Arabic/English OCR fixture evaluation.
+47. [ ] Image retention and deletion controls.
+48. [ ] Multiple-image and PDF page extraction.
+49. [ ] Accessible image preview and progress states.
+50. [ ] Privacy/security review for uploaded media.
+
+## 3D Studio and image-to-mesh (051–060)
+
+51. [~] Box primitive editing.
+52. [~] Sphere primitive editing.
+53. [~] Cylinder primitive editing.
+54. [~] Pointer orbit and scale controls.
+55. [~] OBJ mesh export.
+56. [ ] Import OBJ/GLB and preserve materials.
+57. [ ] Mesh selection and transform gizmos.
+58. [ ] Undo/redo and project save/load.
+59. [ ] Local image-to-mesh model adapter.
+60. [ ] Validate generated meshes and export formats.
+
+## Hardware and model routing (061–070)
+
+61. [~] Detect CPU threads and system RAM.
+62. [~] Detect NVIDIA VRAM when available.
+63. [~] Low-end/balanced/high-memory profiles.
+64. [~] Advisory model-size recommendation.
+65. [ ] Benchmark model latency and memory use.
+66. [ ] Automatic model routing across local devices.
+67. [ ] Apple/AMD GPU and unified-memory detection.
+68. [ ] Model-download size and disk-space checks.
+69. [ ] User override and routing explanation.
+70. [ ] Test recommendations across low/high hardware fixtures.
+
+## Secure multi-device scheduler (071–080)
+
+71. [~] One-use expiring enrollment invitation.
+72. [x] Hashed device token at rest.
+73. [~] HTTPS requirement for remote workers.
+74. [x] Encrypted job payload/result storage.
+75. [x] Job queue, claim and result API.
+76. [~] Local Ollama worker client.
+77. [ ] Device heartbeat/reconnect integration tests.
+78. [ ] Multi-worker load, timeout, retry and cancellation.
+79. [ ] Worker identity rotation and revocation tests.
+80. [ ] Production TLS proxy and deployment review.
+
+## Admin and provider controls (081–090)
+
+81. [x] Owner-only settings API.
+82. [x] Owner-editable app name and accent.
+83. [x] Paid provider off by default.
+84. [x] Exact approval phrase before enabling paid calls.
+85. [x] Encrypt provider credentials locally.
+86. [ ] Usage/cost limits and request budget.
+87. [ ] Provider allowlist and endpoint SSRF protections.
+88. [ ] Model enable/disable and routing controls.
+89. [ ] Account/session/device admin dashboard.
+90. [ ] Admin audit history and export.
+
+## Android and web installability (091–100)
+
+91. [~] Android Studio WebView project source.
+92. [~] Configurable backend URL.
+93. [~] Restrict cleartext to emulator gateway.
+94. [ ] Gradle wrapper scripts and checksum.
+95. [ ] Build debug APK.
+96. [ ] Android emulator smoke test.
+97. [ ] Physical-device HTTPS test.
+98. [~] PWA manifest and shell cache.
+99. [ ] Offline/online behavior tests.
+100. [ ] Accessibility and small-screen QA.
+
+## Testing, docs, packaging, and sync (101–120)
+
+101. [x] Node API syntax and integration tests.
+102. [x] Owner setup/login/logout tests.
+103. [x] Conversation persistence/restart test.
+104. [x] Provider-approval and secret redaction tests.
+105. [~] Image validation and non-persistence tests; MIME rejection and non-retention pass, oversized boundary still needs a test.
+106. [x] Scheduler authorization/encryption tests.
+107. [~] Sandbox-disabled test passes; runtime/limit behavior still needs Docker.
+108. [ ] Frontend browser smoke tests.
+109. [ ] Arabic/English UI review.
+110. [ ] Android build/test report.
+111. [x] README and AGENTS instructions.
+112. [x] Changelog and project status.
+113. [~] Patch 001 note complete; notes for later patches remain.
+114. [ ] Verify 120 checklist statuses against tests.
+115. [ ] Create main and develop only after inspecting remote state.
+116. [ ] Reconcile existing repository files without overwriting.
+117. [ ] Push each verified patch to develop.
+118. [ ] Review and merge the completed release to main.
+119. [ ] Build cumulative archive and test-results report.
+120. [ ] Final archive, backup, branch, and integrity verification.
+
+## Completed patch notes
+
+- PATCH-001.md — passed local Node integration and syntax checks; see limitations in the note.

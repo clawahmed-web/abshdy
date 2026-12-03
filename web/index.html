@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <meta name="description" content="Abshdy AI: local-first Arabic and English assistant">
+  <title>Abshdy AI</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="auth-screen" id="auth-screen" hidden>
+    <section class="auth-card">
+      <div class="brand-mark">A</div>
+      <p class="eyebrow">ABSHDY AI · LOCAL FIRST</p>
+      <h1 id="auth-title">أهلاً بيك</h1>
+      <p id="auth-description">سجّل دخولك للوصول إلى محادثاتك المحفوظة.</p>
+      <form id="auth-form">
+        <label id="name-field" hidden>اسم المالك<input id="auth-name" autocomplete="name" maxlength="60"></label>
+        <label>كلمة المرور<input id="auth-password" type="password" autocomplete="current-password" minlength="12" required></label>
+        <button class="primary" id="auth-submit">دخول</button>
+      </form>
+      <p class="notice" id="auth-notice" role="status"></p>
+    </section>
+  </div>
+  <div class="app-shell" id="app-shell">
+    <aside class="sidebar">
+      <div class="side-brand"><span class="brand-mark small">A</span><span><b>ABSHDY</b><small>AI WORKSPACE</small></span></div>
+      <button class="new-chat" id="new-chat">＋ <span data-i18n="newChat">محادثة جديدة</span></button>
+      <div class="side-label" data-i18n="recent">المحادثات الأخيرة</div>
+      <div class="conversation-list" id="conversation-list"></div>
+      <div class="side-footer">
+        <div class="connection-dot"><span></span><span id="status">جارٍ الاتصال…</span></div>
+        <button class="quiet" id="sign-out" data-i18n="signOut">تسجيل الخروج</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="top-brand"><span class="brand-mark small">A</span><b>ABSHDY</b><span class="version-tag">V120 · LOCAL</span></div>
+        <div class="top-actions">
+          <span class="hardware-pill" id="hardware-pill">—</span>
+          <button class="quiet" id="language-toggle" aria-label="Switch language">EN</button>
+          <button class="quiet" id="refresh-status" aria-label="Refresh status">↻</button>
+        </div>
+      </header>
+
+      <nav class="module-nav" aria-label="Modules">
+        <button class="module active" data-view="chat"><span>◉</span><span data-i18n="chat">الشات</span></button>
+        <button class="module" data-view="studio"><span>⬡</span><span data-i18n="studio">استوديو 3D</span></button>
+        <button class="module" data-view="sandbox"><span>⌘</span><span data-i18n="sandbox">تنفيذ معزول</span></button>
+        <button class="module admin-module" data-view="admin" id="admin-tab" hidden><span>⚙</span><span data-i18n="admin">الإدارة</span></button>
+      </nav>
+
+      <section class="view chat-view" id="view-chat">
+        <div class="chat-heading">
+          <div><p class="eyebrow" data-i18n="assistant">مساعدك المحلي</p><h1 data-i18n="welcome">أهلاً، أبدأ من هنا</h1></div>
+          <select id="mode" aria-label="Chat mode">
+            <option value="chat">Chat · شات</option>
+            <option value="code">Code & DBA · برمجة وقواعد بيانات</option>
+            <option value="vision">Vision · تحليل الصور</option>
+          </select>
+        </div>
+        <div class="model-row">
+          <label for="model" data-i18n="model">الموديل المحلي</label>
+          <select id="model"></select>
+          <span class="model-note" id="model-note"></span>
+        </div>
+        <div class="messages" id="messages" aria-live="polite">
+          <div class="empty-state" id="empty-state"><div class="empty-orbit">✳</div><p data-i18n="empty">اكتب سؤالك بالعربي أو بالإنجليزي.</p><small data-i18n="localNote">يُحفظ سجل المحادثات على هذا الخادم المحلي.</small></div>
+        </div>
+        <form class="composer" id="send-form">
+          <textarea id="prompt" rows="2" maxlength="20000" dir="auto" placeholder="اسأل أبشدي…" data-i18n-placeholder="placeholder"></textarea>
+          <div class="composer-bottom">
+            <div class="composer-tools">
+              <label class="file-button" for="image-input" title="Attach an image">＋ <span data-i18n="image">صورة</span></label>
+              <input id="image-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+              <span class="file-name" id="file-name"></span>
+              <span class="privacy-note" data-i18n="privacy">الصورة لا تُحفظ في سجل المحادثة.</span>
+            </div>
+            <button class="send-button primary" id="send-button" type="submit"><span data-i18n="send">إرسال</span><span>↑</span></button>
+          </div>
+        </form>
+      </section>
+
+      <section class="view studio-view" id="view-studio" hidden>
+        <div class="section-heading"><div><p class="eyebrow">ABSHDY · 3D</p><h1 data-i18n="studioTitle">استوديو المجسمات</h1><p data-i18n="studioIntro">أنشئ مجسمًا بسيطًا، حرّكه، وصدّره بصيغة OBJ.</p></div></div>
+        <div class="studio-layout">
+          <div class="canvas-wrap"><canvas id="mesh-canvas" width="900" height="560" aria-label="3D mesh preview"></canvas><div class="canvas-hint" data-i18n="dragHint">اسحب لتدوير المجسم</div></div>
+          <div class="control-panel">
+            <label><span data-i18n="shape">الشكل</span><select id="shape"><option value="Box">Box</option><option value="Sphere">Sphere</option><option value="Cylinder">Cylinder</option></select></label>
+            <label><span data-i18n="scaleX">العرض</span><input id="scale-x" type="range" min="0.3" max="3" step="0.1" value="1"></label>
+            <label><span data-i18n="scaleY">الارتفاع</span><input id="scale-y" type="range" min="0.3" max="3" step="0.1" value="1"></label>
+            <label><span data-i18n="scaleZ">العمق</span><input id="scale-z" type="range" min="0.3" max="3" step="0.1" value="1"></label>
+            <label><span data-i18n="rotation">الدوران</span><input id="rotation" type="range" min="0" max="360" value="28"></label>
+            <button class="primary" id="export-obj" data-i18n="exportObj">تصدير OBJ</button>
+            <hr>
+            <label class="upload-label"><span data-i18n="imageRef">صورة مرجعية</span><input id="mesh-image" type="file" accept="image/jpeg,image/png,image/webp"></label>
+            <img id="mesh-reference" class="reference-image" alt="" hidden>
+            <p class="small-note" data-i18n="meshLimit">معاينة الصورة هنا للرجوع إليها فقط. التحويل الآلي من صورة إلى مجسم غير متاح في هذه النسخة.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="view sandbox-view" id="view-sandbox" hidden>
+        <div class="section-heading"><div><p class="eyebrow">ABSHDY · ISOLATED RUNNER</p><h1 data-i18n="sandboxTitle">تشغيل كود داخل حاوية معزولة</h1><p data-i18n="sandboxIntro">التشغيل اختياري ومغلق افتراضيًا؛ يتطلب Docker وصورة تشغيل محمّلة مسبقًا وموافقة المالك.</p></div></div>
+        <div class="runner-card">
+          <label><span data-i18n="language">اللغة</span><select id="run-language"><option value="javascript">JavaScript</option><option value="python">Python</option></select></label>
+          <textarea id="run-source" class="code-input" spellcheck="false" placeholder="console.log('Hello from Abshdy');"></textarea>
+          <button id="run-code" class="primary" data-i18n="runCode">تشغيل معزول</button>
+          <pre id="run-result" class="run-result" aria-live="polite"></pre>
+        </div>
+      </section>
+
+      <section class="view admin-view" id="view-admin" hidden>
+        <div class="section-heading"><div><p class="eyebrow">OWNER CONTROLS</p><h1 data-i18n="adminTitle">إعدادات المالك</h1><p data-i18n="adminIntro">الميزات المدفوعة وتنفيذ الكود مغلقة حتى موافقة المالك.</p></div></div>
+        <div class="settings-grid">
+          <form class="settings-card" id="appearance-form">
+            <h2 data-i18n="appearance">واجهة التطبيق</h2>
+            <label><span data-i18n="appName">اسم التطبيق</span><input id="app-name" maxlength="48"></label>
+            <label><span data-i18n="accent">لون التمييز</span><input id="accent" type="color"></label>
+            <button class="primary" data-i18n="save">حفظ الإعدادات</button>
+          </form>
+          <form class="settings-card" id="paid-form">
+            <h2 data-i18n="paidProvider">مزود مدفوع اختياري</h2>
+            <p class="small-note" data-i18n="paidNote">لا يُستخدم أي مزود مدفوع دون موافقة صريحة. المفتاح مشفّر محليًا ولا يظهر مرة أخرى.</p>
+            <label>HTTPS endpoint<input id="provider-url" type="url" placeholder="https://api.example.com"></label>
+            <label>Model<input id="provider-model" maxlength="100"></label>
+            <label>API key<input id="provider-key" type="password" autocomplete="new-password"></label>
+            <label><span data-i18n="approval">اكتب عبارة الموافقة لتفعيل الدفع</span><input id="paid-approval" autocomplete="off"></label>
+            <div class="inline-actions"><button class="primary" type="submit" data-i18n="enablePaid">تفعيل المزود المدفوع</button><button class="quiet" type="button" id="disable-paid" data-i18n="disable">إيقاف</button></div>
+          </form>
+          <form class="settings-card" id="sandbox-form">
+            <h2 data-i18n="sandboxControl">منفّذ الكود المعزول</h2>
+            <p class="small-note" id="sandbox-state"></p>
+            <label><span data-i18n="approvalSandbox">اكتب عبارة الموافقة للتفعيل</span><input id="sandbox-approval" autocomplete="off"></label>
+            <div class="inline-actions"><button class="primary" type="submit" data-i18n="enableSandbox">تفعيل Docker sandbox</button><button class="quiet" type="button" id="disable-sandbox" data-i18n="disable">إيقاف</button></div>
+          </form>
+          <section class="settings-card">
+            <h2 data-i18n="devices">الأجهزة والمهام</h2>
+            <p class="small-note" data-i18n="devicesLimit">سجّل جهازًا كعامل Ollama. الاتصالات من خارج هذا الجهاز تتطلب HTTPS.</p>
+            <button class="quiet" id="create-device-invite" type="button" data-i18n="deviceInvite">إنشاء رمز تسجيل لمرة واحدة</button>
+            <pre class="run-result" id="device-invite-output"></pre>
+            <div class="device-list" id="device-list"></div>
+            <form id="job-form">
+              <label><span data-i18n="device">الجهاز</span><select id="job-device"></select></label>
+              <label>Model<input id="job-model" maxlength="160" placeholder="qwen2.5:3b"></label>
+              <label><span data-i18n="jobPrompt">المهمة</span><textarea id="job-prompt" maxlength="20000" rows="3"></textarea></label>
+              <button class="primary" type="submit" data-i18n="sendJob">إرسال مهمة آمنة</button>
+            </form>
+            <div class="device-list" id="job-list"></div>
+          </section>
+        </div>
+        <p class="notice" id="admin-notice" role="status"></p>
+      </section>
+      <footer class="app-footer"><span id="footer-note" data-i18n="footer">نسخة محلية تجريبية · V120 foundation</span><span>© Abshdy</span></footer>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

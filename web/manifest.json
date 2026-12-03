@@ -1,0 +1,10 @@
+{
+  "name": "Abshdy AI V120",
+  "short_name": "Abshdy",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0c111c",
+  "theme_color": "#0c111c",
+  "description": "Local-first Arabic and English AI assistant"
+}

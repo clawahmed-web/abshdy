@@ -1,0 +1,678 @@
+const $ = id => document.getElementById(id);
+const state = {
+  lang: "ar", view: "chat", mode: "chat", user: null,
+  conversations: [], currentId: null, image: null,
+  hardware: null, busy: false, mesh: { rx: -0.25, ry: 0.52, rz: 0.35, dragging: false }
+};
+
+const words = {
+  ar: {
+    newChat: "محادثة جديدة", recent: "المحادثات الأخيرة", signOut: "تسجيل الخروج",
+    chat: "الشات", studio: "استوديو 3D", sandbox: "تنفيذ معزول", admin: "الإدارة",
+    assistant: "مساعدك المحلي", welcome: "أهلاً، أبدأ من هنا", model: "الموديل المحلي",
+    empty: "اكتب سؤالك بالعربي أو بالإنجليزي.", localNote: "يُحفظ سجل المحادثات على هذا الخادم المحلي.",
+    placeholder: "اسأل أبشدي…", image: "صورة", privacy: "الصورة لا تُحفظ في سجل المحادثة.",
+    send: "إرسال", studioTitle: "استوديو المجسمات",
+    studioIntro: "أنشئ مجسمًا بسيطًا، حرّكه، وصدّره بصيغة OBJ.",
+    dragHint: "اسحب لتدوير المجسم", shape: "الشكل", scaleX: "العرض", scaleY: "الارتفاع",
+    scaleZ: "العمق", rotation: "الدوران", exportObj: "تصدير OBJ", imageRef: "صورة مرجعية",
+    meshLimit: "معاينة الصورة هنا للرجوع إليها فقط. التحويل الآلي من صورة إلى مجسم غير متاح في هذه النسخة.",
+    sandboxTitle: "تشغيل كود داخل حاوية معزولة",
+    sandboxIntro: "التشغيل اختياري ومغلق افتراضيًا؛ يتطلب Docker وصورة تشغيل محمّلة مسبقًا وموافقة المالك.",
+    language: "اللغة", runCode: "تشغيل معزول", adminTitle: "إعدادات المالك",
+    adminIntro: "الميزات المدفوعة وتنفيذ الكود مغلقة حتى موافقة المالك.",
+    appearance: "واجهة التطبيق", appName: "اسم التطبيق", accent: "لون التمييز",
+    save: "حفظ الإعدادات", paidProvider: "مزود مدفوع اختياري",
+    paidNote: "لا يُستخدم أي مزود مدفوع دون موافقة صريحة. المفتاح مشفّر محليًا ولا يظهر مرة أخرى.",
+    approval: "اكتب عبارة الموافقة لتفعيل الدفع", enablePaid: "تفعيل المزود المدفوع",
+    disable: "إيقاف", sandboxControl: "منفّذ الكود المعزول",
+    approvalSandbox: "اكتب عبارة الموافقة للتفعيل", enableSandbox: "تفعيل Docker sandbox",
+    devices: "الأجهزة والمهام",
+    devicesLimit: "سجّل جهازًا كعامل Ollama. الاتصالات من خارج هذا الجهاز تتطلب HTTPS.",
+    deviceInvite: "إنشاء رمز تسجيل لمرة واحدة", device: "الجهاز", jobPrompt: "المهمة",
+    sendJob: "إرسال مهمة آمنة",
+    footer: "نسخة محلية تجريبية · V120 foundation"
+  },
+  en: {
+    newChat: "New chat", recent: "Recent conversations", signOut: "Sign out",
+    chat: "Chat", studio: "3D Studio", sandbox: "Sandbox", admin: "Admin",
+    assistant: "Your local assistant", welcome: "Welcome, start here", model: "Local model",
+    empty: "Ask in Arabic or English.", localNote: "Conversation history is stored on this local server.",
+    placeholder: "Ask Abshdy…", image: "Image", privacy: "Images are not saved in conversation history.",
+    send: "Send", studioTitle: "3D Studio",
+    studioIntro: "Create a simple mesh, rotate it, and export it as OBJ.",
+    dragHint: "Drag to rotate the mesh", shape: "Shape", scaleX: "Width", scaleY: "Height",
+    scaleZ: "Depth", rotation: "Rotation", exportObj: "Export OBJ", imageRef: "Reference image",
+    meshLimit: "The image preview is for reference only. Automatic image-to-mesh conversion is not available in this build.",
+    sandboxTitle: "Run code in an isolated container",
+    sandboxIntro: "Execution is optional and disabled by default. It needs Docker, a preloaded image, and owner approval.",
+    language: "Language", runCode: "Run in sandbox", adminTitle: "Owner settings",
+    adminIntro: "Paid services and code execution stay off until the owner approves them.",
+    appearance: "Appearance", appName: "App name", accent: "Accent color",
+    save: "Save settings", paidProvider: "Optional paid provider",
+    paidNote: "No paid provider runs without explicit approval. The API key is encrypted locally and never shown again.",
+    approval: "Enter the approval phrase to enable billing", enablePaid: "Enable paid provider",
+    disable: "Disable", sandboxControl: "Isolated code runner",
+    approvalSandbox: "Enter the approval phrase to enable", enableSandbox: "Enable Docker sandbox",
+    devices: "Devices and jobs",
+    devicesLimit: "Enroll a device as an Ollama worker. Connections from other devices require HTTPS.",
+    deviceInvite: "Create one-time enrollment invite", device: "Device", jobPrompt: "Task",
+    sendJob: "Queue secure task",
+    footer: "Local prototype · V120 foundation"
+  }
+};
+
+function t(key) { return words[state.lang][key] || key; }
+function applyLanguage() {
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach(node => {
+    const value = t(node.dataset.i18n);
+    if (value) node.textContent = value;
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(node => {
+    node.placeholder = t(node.dataset.i18nPlaceholder);
+  });
+  $("language-toggle").textContent = state.lang === "ar" ? "EN" : "عربي";
+}
+
+async function api(url, options = {}) {
+  const response = await fetch(url, {
+    credentials: "same-origin",
+    ...options,
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(data.error || "Request failed (" + response.status + ")");
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+
+function setNotice(id, message, isError = false) {
+  const node = $(id);
+  node.textContent = message;
+  node.style.color = isError ? "var(--danger)" : "var(--accent)";
+}
+
+function showAuth(setup) {
+  $("auth-screen").hidden = false;
+  $("app-shell").setAttribute("aria-hidden", "true");
+  $("auth-title").textContent = setup ? (state.lang === "ar" ? "أنشئ حساب المالك" : "Create the owner account") :
+    (state.lang === "ar" ? "أهلاً بيك" : "Welcome back");
+  $("auth-description").textContent = setup ?
+    (state.lang === "ar" ? "الحساب الأول هو حساب المالك. استخدم كلمة مرور قوية من 12 حرفًا أو أكثر." : "The first account is the owner. Use a strong password with at least 12 characters.") :
+    (state.lang === "ar" ? "سجّل دخولك للوصول إلى محادثاتك المحفوظة." : "Sign in to access saved conversations.");
+  $("name-field").hidden = !setup;
+  $("auth-password").autocomplete = setup ? "new-password" : "current-password";
+  $("auth-password").minLength = setup ? 12 : 1;
+  $("auth-submit").textContent = setup ? (state.lang === "ar" ? "إنشاء الحساب" : "Create account") :
+    (state.lang === "ar" ? "دخول" : "Sign in");
+  $("auth-form").dataset.setup = setup ? "true" : "false";
+}
+
+async function initializeAuth() {
+  const me = await api("/api/auth/me");
+  if (!me.authenticated) {
+    showAuth(me.setupRequired);
+    return false;
+  }
+  $("auth-screen").hidden = true;
+  $("app-shell").removeAttribute("aria-hidden");
+  state.user = me.user;
+  $("admin-tab").hidden = me.user.role !== "owner";
+  return true;
+}
+
+$("auth-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const setup = $("auth-form").dataset.setup === "true";
+  const body = { password: $("auth-password").value };
+  if (setup) body.name = $("auth-name").value || "Owner";
+  $("auth-submit").disabled = true;
+  try {
+    await api(setup ? "/api/auth/setup" : "/api/auth/login", {
+      method: "POST", body: JSON.stringify(body)
+    });
+    $("auth-password").value = "";
+    setNotice("auth-notice", "");
+    await initializeAuth();
+    await loadConversations();
+    await refreshStatus();
+  } catch (error) {
+    setNotice("auth-notice", error.message, true);
+  } finally {
+    $("auth-submit").disabled = false;
+  }
+});
+
+async function refreshStatus() {
+  try {
+    const data = await api("/api/status");
+    state.hardware = data.hardware;
+    const hardware = data.hardware;
+    $("hardware-pill").textContent =
+      hardware.profile + " · " + hardware.totalRamGb + " GB RAM" +
+      (hardware.vramGb ? " · " + hardware.vramGb + " GB VRAM" : "");
+    const dot = $("status").parentElement;
+    dot.classList.toggle("online", data.online);
+    dot.classList.toggle("error", !data.online);
+    $("status").textContent = data.online ?
+      (state.lang === "ar" ? "الموديل متصل" : "Model online") :
+      (state.lang === "ar" ? "Ollama غير متصل" : "Ollama offline");
+    const modelSelect = $("model");
+    const current = modelSelect.value;
+    modelSelect.replaceChildren();
+    if (!data.models.length) {
+      const option = new Option(state.lang === "ar" ? "شغّل Ollama وثبّت موديلًا" : "Start Ollama and install a model", "");
+      modelSelect.add(option);
+    } else {
+      data.models.forEach(item => modelSelect.add(new Option(item.name, item.name)));
+      if (data.recommendation) modelSelect.value = data.models.some(m => m.name === current) ? current : data.recommendation;
+    }
+    $("model-note").textContent = data.recommendation ?
+      (state.lang === "ar" ? "اقتراح حسب الذاكرة: " : "Memory-based suggestion: ") + data.recommendation :
+      (state.lang === "ar" ? "توصية الحجم تقريبية فقط." : "Model fit is only an estimate.");
+    document.documentElement.style.setProperty("--accent", data.settings.accent || "#72d9d1");
+    document.title = data.settings.appName || "Abshdy AI";
+    if (state.user?.role === "owner") $("admin-tab").hidden = false;
+  } catch (error) {
+    $("status").textContent = state.lang === "ar" ? "الخادم غير متصل" : "Server offline";
+    $("status").parentElement.classList.add("error");
+  }
+}
+
+async function loadConversations() {
+  if (!state.user) return;
+  const data = await api("/api/conversations");
+  state.conversations = data.conversations;
+  const list = $("conversation-list");
+  list.replaceChildren();
+  state.conversations.forEach(item => {
+    const button = document.createElement("button");
+    button.className = "conversation-item" + (item.id === state.currentId ? " active" : "");
+    button.type = "button";
+    button.title = item.title;
+    button.textContent = item.title || (state.lang === "ar" ? "محادثة جديدة" : "New conversation");
+    button.onclick = () => openConversation(item.id);
+    list.append(button);
+  });
+}
+
+async function openConversation(id) {
+  const data = await api("/api/conversations/" + encodeURIComponent(id));
+  state.currentId = id;
+  renderMessages(data.conversation.messages);
+  await loadConversations();
+}
+
+function renderMessages(messages) {
+  const container = $("messages");
+  container.replaceChildren();
+  if (!messages.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.innerHTML = '<div class="empty-orbit">✳</div><p></p><small></small>';
+    empty.querySelector("p").textContent = t("empty");
+    empty.querySelector("small").textContent = t("localNote");
+    container.append(empty);
+    return;
+  }
+  for (const item of messages) {
+    const bubble = document.createElement("article");
+    bubble.className = "message " + item.role;
+    const role = document.createElement("div");
+    role.className = "message-role";
+    role.textContent = item.role === "user" ? (state.lang === "ar" ? "أنت" : "You") :
+      (state.lang === "ar" ? "أبشدي" : "Abshdy");
+    const content = document.createElement("div");
+    content.className = "message-content";
+    content.dir = "auto";
+    content.textContent = item.content;
+    bubble.append(role, content);
+    if (item.attachment) {
+      const attachment = document.createElement("span");
+      attachment.className = "attachment-chip";
+      attachment.textContent = "▧ " + item.attachment.name;
+      bubble.append(attachment);
+    }
+    container.append(bubble);
+  }
+  container.scrollTop = container.scrollHeight;
+}
+
+async function startConversation() {
+  const data = await api("/api/conversations", {
+    method: "POST", body: JSON.stringify({ title: state.lang === "ar" ? "محادثة جديدة" : "New conversation" })
+  });
+  state.currentId = data.conversation.id;
+  renderMessages([]);
+  await loadConversations();
+}
+
+$("new-chat").addEventListener("click", () => startConversation().catch(error => alert(error.message)));
+$("image-input").addEventListener("change", () => {
+  const file = $("image-input").files[0];
+  if (!file) { state.image = null; $("file-name").textContent = ""; return; }
+  if (file.size > 8 * 1024 * 1024) {
+    $("image-input").value = "";
+    state.image = null;
+    setNotice("admin-notice", state.lang === "ar" ? "حجم الصورة أكبر من 8 ميغابايت." : "Image exceeds 8 MB.", true);
+    return;
+  }
+  state.image = file;
+  $("file-name").textContent = file.name;
+  if ($("mode").value !== "vision") $("mode").value = "vision";
+});
+
+function readImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1]);
+    reader.onerror = () => reject(new Error("Could not read image."));
+    reader.readAsDataURL(file);
+  });
+}
+
+$("send-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (state.busy) return;
+  const text = $("prompt").value.trim();
+  const file = state.image;
+  if (!text && !file) return;
+  state.busy = true;
+  $("send-button").disabled = true;
+  try {
+    if (!state.currentId) await startConversation();
+    const image = file ? {
+      mimeType: file.type,
+      name: file.name,
+      data: await readImage(file)
+    } : undefined;
+    const body = {
+      content: text,
+      mode: $("mode").value,
+      model: $("model").value,
+      ...(image ? { image } : {})
+    };
+    const data = await api("/api/conversations/" + encodeURIComponent(state.currentId) + "/messages", {
+      method: "POST", body: JSON.stringify(body)
+    });
+    const latest = await api("/api/conversations/" + encodeURIComponent(state.currentId));
+    renderMessages(latest.conversation.messages);
+    $("prompt").value = "";
+    $("image-input").value = "";
+    $("file-name").textContent = "";
+    state.image = null;
+    await loadConversations();
+    $("prompt").focus();
+  } catch (error) {
+    if (error.status === 502 && state.currentId) {
+      const latest = await api("/api/conversations/" + encodeURIComponent(state.currentId)).catch(() => null);
+      if (latest) renderMessages(latest.conversation.messages);
+    }
+    const errorNode = document.createElement("div");
+    errorNode.className = "message assistant message-error";
+    errorNode.textContent = (state.lang === "ar" ? "تعذّر إكمال الطلب: " : "Request failed: ") + error.message;
+    $("messages").append(errorNode);
+  } finally {
+    state.busy = false;
+    $("send-button").disabled = false;
+  }
+});
+
+function selectView(view) {
+  state.view = view;
+  document.querySelectorAll(".module").forEach(button => button.classList.toggle("active", button.dataset.view === view));
+  ["chat", "studio", "sandbox", "admin"].forEach(name => {
+    $("view-" + name).hidden = name !== view;
+  });
+  if (view === "studio") drawMesh();
+  if (view === "admin") loadAdminSettings().catch(error => setNotice("admin-notice", error.message, true));
+}
+document.querySelectorAll(".module").forEach(button => {
+  button.addEventListener("click", () => selectView(button.dataset.view));
+});
+$("mode").addEventListener("change", () => { state.mode = $("mode").value; });
+
+function meshGeometry() {
+  const shape = $("shape").value;
+  const vertices = [];
+  const faces = [];
+  if (shape === "Box") {
+    vertices.push(
+      [-1,-1,-1], [1,-1,-1], [1,1,-1], [-1,1,-1],
+      [-1,-1,1], [1,-1,1], [1,1,1], [-1,1,1]
+    );
+    faces.push([0,3,2,1], [4,5,6,7], [0,1,5,4], [3,7,6,2], [0,4,7,3], [1,2,6,5]);
+  } else if (shape === "Sphere") {
+    const rings = 13, columns = 24;
+    for (let row = 0; row < rings; row++) {
+      const latitude = Math.PI * row / (rings - 1);
+      for (let col = 0; col < columns; col++) {
+        const longitude = 2 * Math.PI * col / columns;
+        vertices.push([
+          Math.sin(latitude) * Math.cos(longitude),
+          Math.cos(latitude),
+          Math.sin(latitude) * Math.sin(longitude)
+        ]);
+      }
+    }
+    for (let row = 0; row < rings - 1; row++) {
+      for (let col = 0; col < columns; col++) {
+        const a = row * columns + col;
+        const b = row * columns + (col + 1) % columns;
+        const c = (row + 1) * columns + (col + 1) % columns;
+        const d = (row + 1) * columns + col;
+        faces.push([a, b, c], [a, c, d]);
+      }
+    }
+  } else {
+    const columns = 28;
+    for (let ring = 0; ring < 2; ring++) {
+      for (let col = 0; col < columns; col++) {
+        const angle = 2 * Math.PI * col / columns;
+        vertices.push([Math.cos(angle), ring === 0 ? -1 : 1, Math.sin(angle)]);
+      }
+    }
+    for (let col = 0; col < columns; col++) {
+      const next = (col + 1) % columns;
+      faces.push([col, next, columns + next, columns + col]);
+    }
+    faces.push(Array.from({ length: columns }, (_, i) => columns - 1 - i));
+    faces.push(Array.from({ length: columns }, (_, i) => columns + i));
+  }
+  const sx = Number($("scale-x").value), sy = Number($("scale-y").value), sz = Number($("scale-z").value);
+  const rz = Number($("rotation").value) * Math.PI / 180;
+  return {
+    vertices: vertices.map(([x0, y0, z0]) => {
+      let x = x0 * sx, y = y0 * sy, z = z0 * sz;
+      const x1 = x * Math.cos(state.mesh.rx) - y * Math.sin(state.mesh.rx);
+      const y1 = x * Math.sin(state.mesh.rx) + y * Math.cos(state.mesh.rx);
+      x = x1; y = y1;
+      const y2 = y * Math.cos(state.mesh.ry) - z * Math.sin(state.mesh.ry);
+      const z2 = y * Math.sin(state.mesh.ry) + z * Math.cos(state.mesh.ry);
+      y = y2; z = z2;
+      const x3 = x * Math.cos(rz) - y * Math.sin(rz);
+      const y3 = x * Math.sin(rz) + y * Math.cos(rz);
+      return [x3, y3, z];
+    }),
+    faces
+  };
+}
+
+function drawMesh() {
+  const canvas = $("mesh-canvas");
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width) return;
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.round(rect.width * ratio);
+  canvas.height = Math.round(rect.width * 0.62 * ratio);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(ratio, ratio);
+  const width = rect.width, height = rect.width * 0.62;
+  ctx.clearRect(0, 0, width, height);
+  ctx.strokeStyle = "#223246";
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 8; i++) {
+    const y = height * 0.57 + i * 15;
+    ctx.globalAlpha = Math.max(0.04, .18 - i * .018);
+    ctx.beginPath(); ctx.moveTo(width * .1, y); ctx.lineTo(width * .9, y); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  const mesh = meshGeometry();
+  const centerX = width / 2, centerY = height / 2;
+  const scale = Math.min(width, height) * .29;
+  const projected = mesh.vertices.map(([x, y, z]) => {
+    const distance = 4.7 - z;
+    const perspective = 3.4 / distance;
+    return [centerX + x * scale * perspective, centerY - y * scale * perspective, z];
+  });
+  const edges = new Set();
+  for (const face of mesh.faces) {
+    for (let i = 0; i < face.length; i++) {
+      const a = face[i], b = face[(i + 1) % face.length];
+      edges.add(Math.min(a, b) + ":" + Math.max(a, b));
+    }
+  }
+  const ordered = [...edges].map(edge => edge.split(":").map(Number))
+    .sort((a, b) => (projected[a[0]][2] + projected[a[1]][2]) - (projected[b[0]][2] + projected[b[1]][2]));
+  ctx.lineWidth = Math.max(1, width / 700);
+  for (const [a, b] of ordered) {
+    const depth = (projected[a][2] + projected[b][2]) / 2;
+    ctx.strokeStyle = depth > 0 ? "#83eee0" : "#517c8b";
+    ctx.globalAlpha = depth > 0 ? .95 : .5;
+    ctx.beginPath(); ctx.moveTo(projected[a][0], projected[a][1]); ctx.lineTo(projected[b][0], projected[b][1]); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "#94b5ca"; ctx.font = "11px system-ui";
+  ctx.fillText($("shape").value + " · " + mesh.vertices.length + " vertices", 14, height - 15);
+}
+
+["shape", "scale-x", "scale-y", "scale-z", "rotation"].forEach(id => {
+  $(id).addEventListener("input", drawMesh);
+});
+$("mesh-canvas").addEventListener("pointerdown", event => {
+  state.mesh.dragging = true;
+  state.mesh.lastX = event.clientX;
+  state.mesh.lastY = event.clientY;
+  $("mesh-canvas").setPointerCapture(event.pointerId);
+});
+$("mesh-canvas").addEventListener("pointermove", event => {
+  if (!state.mesh.dragging) return;
+  state.mesh.ry += (event.clientX - state.mesh.lastX) * .009;
+  state.mesh.rx += (event.clientY - state.mesh.lastY) * .009;
+  state.mesh.lastX = event.clientX;
+  state.mesh.lastY = event.clientY;
+  drawMesh();
+});
+$("mesh-canvas").addEventListener("pointerup", () => { state.mesh.dragging = false; });
+$("mesh-canvas").addEventListener("pointercancel", () => { state.mesh.dragging = false; });
+window.addEventListener("resize", drawMesh);
+
+$("export-obj").addEventListener("click", () => {
+  const { vertices, faces } = meshGeometry();
+  const vertexLines = vertices.map(v => "v " + v.map(n => n.toFixed(5)).join(" "));
+  const faceLines = faces.map(f => "f " + f.map(i => i + 1).join(" "));
+  const blob = new Blob(["# Abshdy editable primitive mesh\n" + vertexLines.join("\n") + "\n" + faceLines.join("\n") + "\n"], { type: "text/plain" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "abshdy-mesh.obj";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+});
+$("mesh-image").addEventListener("change", () => {
+  const file = $("mesh-image").files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    $("mesh-reference").src = String(reader.result);
+    $("mesh-reference").hidden = false;
+  };
+  reader.readAsDataURL(file);
+});
+
+$("run-code").addEventListener("click", async () => {
+  $("run-code").disabled = true;
+  $("run-result").textContent = state.lang === "ar" ? "جارٍ الإرسال إلى الحاوية المعزولة…" : "Sending to the isolated container…";
+  try {
+    const result = await api("/api/execute", {
+      method: "POST",
+      body: JSON.stringify({ language: $("run-language").value, source: $("run-source").value })
+    });
+    $("run-result").textContent = "exit " + result.exitCode + "\n" + result.stdout + result.stderr;
+  } catch (error) {
+    $("run-result").textContent = error.message;
+  } finally {
+    $("run-code").disabled = false;
+  }
+});
+
+async function loadAdminSettings() {
+  const settings = await api("/api/admin/settings");
+  $("app-name").value = settings.appName || "ABSHDY";
+  $("accent").value = settings.accent || "#72d9d1";
+  $("sandbox-state").textContent = settings.sandboxEnabled ?
+    (state.lang === "ar" ? "التنفيذ المعزول مفعّل." : "Sandbox execution is enabled.") :
+    (state.lang === "ar" ? "التنفيذ المعزول متوقف افتراضيًا." : "Sandbox execution is disabled by default.");
+  $("provider-key").value = "";
+  await Promise.all([loadDevices(), loadJobs()]);
+}
+
+async function loadDevices() {
+  const data = await api("/api/admin/devices");
+  const select = $("job-device");
+  const selected = select.value;
+  select.replaceChildren();
+  const active = data.devices.filter(device => !device.revoked);
+  if (!active.length) select.add(new Option(state.lang === "ar" ? "لا توجد أجهزة" : "No devices enrolled", ""));
+  active.forEach(device => select.add(new Option(
+    device.name + (device.online ? " · online" : " · offline"),
+    device.id
+  )));
+  if (active.some(device => device.id === selected)) select.value = selected;
+  const list = $("device-list");
+  list.replaceChildren();
+  active.forEach(device => {
+    const item = document.createElement("div");
+    item.className = "device-row";
+    const label = document.createElement("span");
+    label.textContent = device.name + " · " + (device.online ? "online" : "offline");
+    item.append(label);
+    list.append(item);
+  });
+}
+
+async function loadJobs() {
+  const data = await api("/api/admin/jobs");
+  const list = $("job-list");
+  list.replaceChildren();
+  data.jobs.slice(0, 8).forEach(job => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "job-row quiet";
+    button.textContent = job.status.toUpperCase() + " · " + job.id.slice(0, 8);
+    button.onclick = async () => {
+      try {
+        const detail = await api("/api/admin/jobs/" + encodeURIComponent(job.id));
+        const result = detail.job.result?.output || detail.job.error || detail.job.status;
+        $("device-invite-output").textContent = result;
+      } catch (error) { setNotice("admin-notice", error.message, true); }
+    };
+    list.append(button);
+  });
+}
+
+$("create-device-invite").addEventListener("click", async () => {
+  try {
+    const data = await api("/api/admin/device-invites", { method: "POST", body: "{}" });
+    $("device-invite-output").textContent = data.inviteToken + "\n" +
+      (state.lang === "ar" ? "صالح لمرة واحدة لمدة 10 دقائق. لا تشاركه علنًا." : "Single-use invite; expires in 10 minutes. Do not share it publicly.");
+  } catch (error) { setNotice("admin-notice", error.message, true); }
+});
+$("job-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  try {
+    const data = await api("/api/admin/jobs", {
+      method: "POST",
+      body: JSON.stringify({
+        deviceId: $("job-device").value,
+        model: $("job-model").value,
+        mode: "chat",
+        prompt: $("job-prompt").value
+      })
+    });
+    $("job-prompt").value = "";
+    setNotice("admin-notice", (state.lang === "ar" ? "تمت إضافة المهمة: " : "Task queued: ") + data.job.id.slice(0, 8));
+    await Promise.all([loadDevices(), loadJobs()]);
+  } catch (error) { setNotice("admin-notice", error.message, true); }
+});
+$("appearance-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  try {
+    const settings = await api("/api/admin/settings", {
+      method: "POST", body: JSON.stringify({ appName: $("app-name").value, accent: $("accent").value })
+    });
+    document.documentElement.style.setProperty("--accent", settings.accent);
+    setNotice("admin-notice", state.lang === "ar" ? "تم حفظ الإعدادات." : "Settings saved.");
+    await refreshStatus();
+  } catch (error) { setNotice("admin-notice", error.message, true); }
+});
+$("paid-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  try {
+    await api("/api/admin/settings", {
+      method: "POST",
+      body: JSON.stringify({
+        paidEnabled: true,
+        providerUrl: $("provider-url").value,
+        model: $("provider-model").value,
+        apiKey: $("provider-key").value,
+        approval: $("paid-approval").value
+      })
+    });
+    $("provider-key").value = "";
+    $("paid-approval").value = "";
+    setNotice("admin-notice", state.lang === "ar" ? "تم تفعيل المزود بعد الموافقة." : "Provider enabled after approval.");
+    await refreshStatus();
+  } catch (error) { setNotice("admin-notice", error.message, true); }
+});
+$("disable-paid").addEventListener("click", async () => {
+  try {
+    await api("/api/admin/settings", { method: "POST", body: JSON.stringify({ paidEnabled: false }) });
+    setNotice("admin-notice", state.lang === "ar" ? "تم إيقاف المزود المدفوع." : "Paid provider disabled.");
+    await refreshStatus();
+  } catch (error) { setNotice("admin-notice", error.message, true); }
+});
+$("sandbox-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  try {
+    await api("/api/admin/settings", {
+      method: "POST",
+      body: JSON.stringify({ sandboxEnabled: true, approval: $("sandbox-approval").value })
+    });
+    $("sandbox-approval").value = "";
+    setNotice("admin-notice", state.lang === "ar" ? "تم تفعيل Docker sandbox." : "Docker sandbox enabled.");
+    await loadAdminSettings();
+  } catch (error) { setNotice("admin-notice", error.message, true); }
+});
+$("disable-sandbox").addEventListener("click", async () => {
+  try {
+    await api("/api/admin/settings", { method: "POST", body: JSON.stringify({ sandboxEnabled: false }) });
+    setNotice("admin-notice", state.lang === "ar" ? "تم إيقاف التنفيذ المعزول." : "Sandbox execution disabled.");
+    await loadAdminSettings();
+  } catch (error) { setNotice("admin-notice", error.message, true); }
+});
+
+$("sign-out").addEventListener("click", async () => {
+  await api("/api/auth/logout", { method: "POST", body: "{}" }).catch(() => {});
+  state.user = null; state.currentId = null;
+  showAuth(false);
+});
+$("refresh-status").addEventListener("click", refreshStatus);
+$("language-toggle").addEventListener("click", () => {
+  state.lang = state.lang === "ar" ? "en" : "ar";
+  applyLanguage();
+  refreshStatus();
+  if (state.currentId) openConversation(state.currentId).catch(() => {});
+});
+
+async function boot() {
+  applyLanguage();
+  try {
+    await refreshStatus();
+    const authenticated = await initializeAuth();
+    if (authenticated) {
+      await loadConversations();
+      await loadAdminSettings().catch(() => {});
+    }
+  } catch (error) {
+    showAuth(true);
+    setNotice("auth-notice", error.message, true);
+  }
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/service-worker.js").catch(() => {});
+}
+boot();

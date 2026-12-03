@@ -1,0 +1,731 @@
+import { createServer } from "node:http";
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import os from "node:os";
+import crypto from "node:crypto";
+import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const WEB_DIR = path.join(HERE, "web");
+const MAX_BODY = 12 * 1024 * 1024;
+const MAX_IMAGE = 8 * 1024 * 1024;
+const COOKIE_NAME = "abshdy_session";
+const PASSWORD_MIN = 12;
+const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const PASSWORD_SCRYPT = (password, salt) => new Promise((resolve, reject) => {
+  crypto.scrypt(password, salt, 64, (error, key) => error ? reject(error) : resolve(key));
+});
+
+function newStore() {
+  return {
+    version: 1,
+    users: [],
+    conversations: [],
+    devices: [],
+    invites: [],
+    jobs: [],
+    settings: {
+      appName: "ABSHDY / أبشدي",
+      accent: "#72d9d1",
+      paidEnabled: false,
+      paidConfig: null,
+      sandboxEnabled: false
+    }
+  };
+}
+
+async function loadRuntime(dataDir) {
+  await fs.mkdir(dataDir, { recursive: true });
+  const keyPath = path.join(dataDir, ".encryption-key");
+  let encryptionKey;
+  try {
+    encryptionKey = await fs.readFile(keyPath);
+  } catch {
+    encryptionKey = crypto.randomBytes(32);
+    await fs.writeFile(keyPath, encryptionKey, { flag: "wx" }).catch(async error => {
+      if (error.code !== "EEXIST") throw error;
+      encryptionKey = await fs.readFile(keyPath);
+    });
+  }
+  if (encryptionKey.length !== 32) throw new Error("Invalid local encryption key.");
+
+  const storePath = path.join(dataDir, "store.json");
+  let store;
+  try {
+    store = JSON.parse(await fs.readFile(storePath, "utf8"));
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    store = newStore();
+    await fs.writeFile(storePath, JSON.stringify(store, null, 2), { flag: "wx" }).catch(async writeError => {
+      if (writeError.code !== "EEXIST") throw writeError;
+      store = JSON.parse(await fs.readFile(storePath, "utf8"));
+    });
+  }
+  const defaults = newStore();
+  for (const key of Object.keys(defaults)) {
+    if (!Array.isArray(store[key]) && Array.isArray(defaults[key])) store[key] = defaults[key];
+  }
+  store.settings = { ...defaults.settings, ...(store.settings || {}) };
+  let saveQueue = Promise.resolve();
+  const save = () => {
+    saveQueue = saveQueue.then(async () => {
+      const tempPath = storePath + ".tmp";
+      await fs.writeFile(tempPath, JSON.stringify(store, null, 2));
+      await fs.rename(tempPath, storePath);
+    });
+    return saveQueue;
+  };
+  const encrypt = value => {
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv("aes-256-gcm", encryptionKey, iv);
+    const encrypted = Buffer.concat([cipher.update(JSON.stringify(value), "utf8"), cipher.final()]);
+    return { iv: iv.toString("base64"), tag: cipher.getAuthTag().toString("base64"), data: encrypted.toString("base64") };
+  };
+  const decrypt = value => {
+    if (!value || typeof value !== "object") return null;
+    const decipher = crypto.createDecipheriv("aes-256-gcm", encryptionKey, Buffer.from(value.iv, "base64"));
+    decipher.setAuthTag(Buffer.from(value.tag, "base64"));
+    return JSON.parse(Buffer.concat([
+      decipher.update(Buffer.from(value.data, "base64")),
+      decipher.final()
+    ]).toString("utf8"));
+  };
+  return { store, save, encrypt, decrypt };
+}
+
+function json(res, status, data, extra = {}) {
+  const body = Buffer.from(JSON.stringify(data));
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": body.length,
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    ...extra
+  });
+  res.end(body);
+}
+
+function isLoopback(address = "") {
+  return address === "::1" || address === "127.0.0.1" || address.startsWith("127.") ||
+    address.startsWith("::ffff:127.");
+}
+
+function isSecure(req) {
+  if (req.socket.encrypted) return true;
+  return process.env.ABSHDY_TRUST_PROXY === "true" &&
+    req.headers["x-forwarded-proto"] === "https";
+}
+
+function assertSameOrigin(req) {
+  if (!req.headers.origin) return true;
+  const protocol = isSecure(req) ? "https:" : "http:";
+  return req.headers.origin === protocol + "//" + req.headers.host;
+}
+
+function cookieValue(req, name) {
+  const cookies = (req.headers.cookie || "").split(";").map(x => x.trim());
+  const entry = cookies.find(x => x.startsWith(name + "="));
+  return entry ? decodeURIComponent(entry.slice(name.length + 1)) : "";
+}
+
+function cookieHeader(token, req, clear = false) {
+  const secure = isSecure(req) ? "; Secure" : "";
+  return COOKIE_NAME + "=" + encodeURIComponent(token) +
+    "; Path=/; HttpOnly; SameSite=Strict; Max-Age=" + (clear ? "0" : "28800") + secure;
+}
+
+async function readBody(req) {
+  const declared = Number(req.headers["content-length"] || 0);
+  if (declared > MAX_BODY) throw Object.assign(new Error("Request exceeds 12 MB."), { status: 413 });
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > MAX_BODY) throw Object.assign(new Error("Request exceeds 12 MB."), { status: 413 });
+    chunks.push(chunk);
+  }
+  if (!size) return {};
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } catch {
+    throw Object.assign(new Error("Request body must be valid JSON."), { status: 400 });
+  }
+}
+
+function getModePrompt(mode) {
+  if (mode === "code") {
+    return "You are Abshdy, a careful multilingual programming and database assistant. Respond in the user's language, including Egyptian Arabic. Explain assumptions, show safe examples, and distinguish suggested code from code actually run. Treat SQL changes as potentially destructive and ask for confirmation before recommending production writes.";
+  }
+  if (mode === "vision") {
+    return "You are Abshdy. Inspect the supplied image, describe visible content, transcribe readable text, and state uncertainty. Do not infer hidden details.";
+  }
+  return "You are Abshdy, a helpful assistant. Respond in the user's language, including natural Egyptian Arabic. Be accurate and disclose uncertainty.";
+}
+
+function detectHardware() {
+  const totalRamGb = Math.round((os.totalmem() / (1024 ** 3)) * 10) / 10;
+  const cpus = os.cpus();
+  let vramGb = null;
+  try {
+    const gpu = spawnSync("nvidia-smi", [
+      "--query-gpu=memory.total", "--format=csv,noheader,nounits"
+    ], { encoding: "utf8", timeout: 800, windowsHide: true });
+    if (gpu.status === 0) {
+      const values = gpu.stdout.trim().split(/\r?\n/).map(Number).filter(Number.isFinite);
+      if (values.length) vramGb = Math.round((Math.max(...values) / 1024) * 10) / 10;
+    }
+  } catch {}
+  const profile = totalRamGb < 8 ? "low-end" : totalRamGb < 16 ? "balanced" :
+    (vramGb && vramGb >= 8 ? "high-vram" : "high-memory");
+  return {
+    platform: os.platform(),
+    architecture: os.arch(),
+    cpuThreads: os.availableParallelism ? os.availableParallelism() : cpus.length,
+    cpuModel: cpus[0]?.model || "Unknown",
+    totalRamGb,
+    vramGb,
+    profile,
+    guidance: profile === "low-end" ? "Prefer small quantized local models and short context." :
+      profile === "balanced" ? "Use compact models; measure latency before increasing context." :
+      profile === "high-vram" ? "A larger local model may fit; verify its actual VRAM use." :
+      "System memory is ample; GPU inference still depends on detected VRAM."
+  };
+}
+
+async function ollamaModels() {
+  const base = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/+$/, "");
+  const response = await fetch(base + "/api/tags", { signal: AbortSignal.timeout(1800) });
+  if (!response.ok) throw new Error("Ollama returned HTTP " + response.status);
+  const data = await response.json();
+  return (data.models || []).map(model => ({
+    name: model.name,
+    sizeBytes: model.size || 0
+  }));
+}
+
+async function callModel(runtime, model, messages) {
+  const settings = runtime.store.settings;
+  const mode = messages.mode || "chat";
+  const actualMessages = [
+    { role: "system", content: getModePrompt(mode) },
+    ...(messages.messages || []).slice(-60)
+  ];
+  if (settings.paidEnabled && settings.paidConfig) {
+    const paid = runtime.decrypt(settings.paidConfig);
+    const response = await fetch(paid.url.replace(/\/+$/, "") + "/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + paid.key },
+      body: JSON.stringify({ model: paid.model || model, messages: actualMessages, stream: false }),
+      signal: AbortSignal.timeout(120000)
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error("Approved provider returned HTTP " + response.status);
+    return result.choices?.[0]?.message?.content || "";
+  }
+  const base = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/+$/, "");
+  const response = await fetch(base + "/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model, messages: actualMessages, stream: false }),
+    signal: AbortSignal.timeout(180000)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "Ollama returned HTTP " + response.status);
+  return result.message?.content || "";
+}
+
+function safeSettings(settings) {
+  return {
+    appName: settings.appName,
+    accent: settings.accent,
+    paidEnabled: Boolean(settings.paidEnabled && settings.paidConfig),
+    paidConfigured: Boolean(settings.paidConfig),
+    sandboxEnabled: Boolean(settings.sandboxEnabled)
+  };
+}
+
+function dockerImageExists(image) {
+  const result = spawnSync("docker", ["image", "inspect", image], {
+    encoding: "utf8", timeout: 1500, windowsHide: true
+  });
+  return result.status === 0;
+}
+
+function runSandbox(language, source) {
+  if (!["javascript", "python"].includes(language)) {
+    throw Object.assign(new Error("Only JavaScript and Python runners are configured."), { status: 400 });
+  }
+  const image = language === "python" ? "python:3.12-alpine" : "node:20-alpine";
+  if (!dockerImageExists(image)) {
+    throw Object.assign(new Error("Sandbox image is not available locally. Install Docker and preload " + image + "."), { status: 503 });
+  }
+  const args = [
+    "run", "--rm", "--pull=never", "-i", "--network=none", "--read-only",
+    "--cap-drop=ALL", "--security-opt=no-new-privileges", "--memory=128m",
+    "--cpus=0.5", "--pids-limit=32", "--user=65534:65534",
+    "--tmpfs=/tmp:rw,noexec,nosuid,size=16m", image
+  ];
+  if (language === "python") args.push("python", "-I", "-S", "-c", source);
+  else args.push("node", "--disable-proto=throw", "-");
+  const result = spawnSync("docker", args, {
+    input: language === "javascript" ? source : undefined,
+    encoding: "utf8",
+    timeout: 7000,
+    maxBuffer: 96 * 1024,
+    windowsHide: true
+  });
+  if (result.error) {
+    throw Object.assign(new Error(result.error.code === "ETIMEDOUT" ?
+      "Execution timed out after 7 seconds." : "Docker sandbox failed: " + result.error.message), { status: 503 });
+  }
+  return {
+    exitCode: result.status,
+    timedOut: result.signal === "SIGTERM",
+    stdout: (result.stdout || "").slice(0, 40000),
+    stderr: (result.stderr || "").slice(0, 40000)
+  };
+}
+
+function makeApp(options = {}) {
+  const dataDir = options.dataDir || process.env.ABSHDY_DATA_DIR || path.join(HERE, "data");
+  const sessions = new Map();
+  const handler = async (req, res, runtime) => {
+    const requestUrl = new URL(req.url, "http://" + (req.headers.host || "localhost"));
+    const pathname = decodeURIComponent(requestUrl.pathname);
+    const method = req.method || "GET";
+    if (pathname.startsWith("/api/") && !assertSameOrigin(req)) {
+      return json(res, 403, { error: "Cross-origin request rejected." });
+    }
+    const body = method === "POST" || method === "PUT" || method === "PATCH" ?
+      await readBody(req) : {};
+
+    if (method === "GET" && pathname === "/api/status") {
+      const hardware = detectHardware();
+      let models = [];
+      let modelOnline = false;
+      let modelError = null;
+      if (runtime.store.settings.paidEnabled && runtime.store.settings.paidConfig) {
+        models = [{ name: runtime.decrypt(runtime.store.settings.paidConfig).model || "approved-provider" }];
+        modelOnline = true;
+      } else {
+        try {
+          models = await ollamaModels();
+          modelOnline = true;
+        } catch (error) {
+          modelError = error.message;
+        }
+      }
+      const budgetBytes = hardware.vramGb ? hardware.vramGb * 0.8 * 1024 ** 3 :
+        hardware.totalRamGb * 0.35 * 1024 ** 3;
+      const recommended = models.filter(x => x.sizeBytes > 0 && x.sizeBytes <= budgetBytes)
+        .sort((a, b) => a.sizeBytes - b.sizeBytes)[0];
+      return json(res, 200, {
+        online: modelOnline,
+        modelProvider: runtime.store.settings.paidEnabled ? "approved external provider" : "local Ollama",
+        models,
+        modelError,
+        hardware,
+        recommendation: recommended?.name || null,
+        settings: safeSettings(runtime.store.settings),
+        limitations: ["Hardware profile is advisory; it does not benchmark models.", "Image-to-mesh generation is not available in this build."]
+      });
+    }
+
+    if (method === "GET" && pathname === "/api/auth/me") {
+      const user = currentUser(req, sessions, runtime.store);
+      return json(res, 200, {
+        authenticated: Boolean(user),
+        setupRequired: runtime.store.users.length === 0,
+        user: user ? { id: user.id, name: user.name, role: user.role } : null
+      });
+    }
+    if (method === "POST" && pathname === "/api/auth/setup") {
+      if (!isLoopback(req.socket.remoteAddress)) return json(res, 403, { error: "Owner setup is allowed only from this device." });
+      if (runtime.store.users.length) return json(res, 409, { error: "Owner account has already been created." });
+      const name = String(body.name || "Owner").trim().slice(0, 60);
+      const password = String(body.password || "");
+      if (password.length < PASSWORD_MIN) return json(res, 400, { error: "Use a password with at least 12 characters." });
+      const salt = crypto.randomBytes(16);
+      const key = await PASSWORD_SCRYPT(password, salt);
+      const user = {
+        id: crypto.randomUUID(), name, role: "owner",
+        salt: salt.toString("base64"), passwordHash: key.toString("base64"),
+        createdAt: new Date().toISOString()
+      };
+      runtime.store.users.push(user);
+      await runtime.save();
+      const token = crypto.randomBytes(32).toString("base64url");
+      sessions.set(token, user.id);
+      return json(res, 201, { user: { id: user.id, name: user.name, role: user.role } },
+        { "Set-Cookie": cookieHeader(token, req) });
+    }
+    if (method === "POST" && pathname === "/api/auth/login") {
+      const user = runtime.store.users[0];
+      if (!user) return json(res, 409, { error: "Create the owner account first." });
+      const salt = Buffer.from(user.salt, "base64");
+      const candidate = await PASSWORD_SCRYPT(String(body.password || ""), salt);
+      const expected = Buffer.from(user.passwordHash, "base64");
+      if (candidate.length !== expected.length || !crypto.timingSafeEqual(candidate, expected)) {
+        return json(res, 401, { error: "Password did not match." });
+      }
+      const token = crypto.randomBytes(32).toString("base64url");
+      sessions.set(token, user.id);
+      return json(res, 200, { user: { id: user.id, name: user.name, role: user.role } },
+        { "Set-Cookie": cookieHeader(token, req) });
+    }
+    if (method === "POST" && pathname === "/api/auth/logout") {
+      const token = cookieValue(req, COOKIE_NAME);
+      sessions.delete(token);
+      return json(res, 200, { ok: true }, { "Set-Cookie": cookieHeader("", req, true) });
+    }
+
+    if (pathname.startsWith("/api/devices/")) {
+      if (!isLoopback(req.socket.remoteAddress) && !isSecure(req)) {
+        return json(res, 403, { error: "Remote devices require HTTPS." });
+      }
+      if (method === "POST" && pathname === "/api/devices/enroll") {
+        const inviteHash = crypto.createHash("sha256").update(String(body.invite || "")).digest("hex");
+        const invite = runtime.store.invites.find(item => item.tokenHash === inviteHash &&
+          item.expiresAt > Date.now() && !item.usedAt);
+        if (!invite) return json(res, 401, { error: "Enrollment invite is invalid or expired." });
+        invite.usedAt = Date.now();
+        const token = crypto.randomBytes(32).toString("base64url");
+        const device = {
+          id: crypto.randomUUID(),
+          name: String(body.name || "Abshdy worker").trim().slice(0, 60),
+          tokenHash: crypto.createHash("sha256").update(token).digest("hex"),
+          capabilities: Array.isArray(body.capabilities) ? body.capabilities.slice(0, 20).map(x => String(x).slice(0, 40)) : [],
+          createdAt: new Date().toISOString(),
+          lastSeen: new Date().toISOString(),
+          revokedAt: null
+        };
+        runtime.store.devices.push(device);
+        await runtime.save();
+        return json(res, 201, { deviceId: device.id, deviceToken: token });
+      }
+      const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+      const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+      const device = runtime.store.devices.find(item => {
+        if (item.revokedAt) return false;
+        const expected = Buffer.from(item.tokenHash, "hex");
+        const candidate = Buffer.from(tokenHash, "hex");
+        return expected.length === candidate.length && crypto.timingSafeEqual(expected, candidate);
+      });
+      if (!device) return json(res, 401, { error: "A valid device token is required." });
+      device.lastSeen = new Date().toISOString();
+      if (method === "POST" && pathname === "/api/devices/heartbeat") {
+        if (Array.isArray(body.capabilities)) {
+          device.capabilities = body.capabilities.slice(0, 20).map(x => String(x).slice(0, 40));
+        }
+        await runtime.save();
+        return json(res, 200, { ok: true, deviceId: device.id, serverTime: device.lastSeen });
+      }
+      if (method === "POST" && pathname === "/api/devices/next") {
+        const job = runtime.store.jobs.find(item => item.deviceId === device.id && item.status === "queued");
+        if (!job) {
+          await runtime.save();
+          return json(res, 200, { job: null, pollAfterMs: 3000 });
+        }
+        job.status = "running";
+        job.startedAt = new Date().toISOString();
+        await runtime.save();
+        return json(res, 200, { job: { id: job.id, payload: runtime.decrypt(job.payload) } });
+      }
+      const resultRoute = pathname.match(/^\/api\/devices\/jobs\/([0-9a-f-]+)\/result$/i);
+      if (method === "POST" && resultRoute) {
+        const job = runtime.store.jobs.find(item => item.id === resultRoute[1] && item.deviceId === device.id);
+        if (!job || job.status !== "running") return json(res, 404, { error: "Running job not found for this device." });
+        const output = String(body.output || "");
+        if (output.length > 50000) return json(res, 413, { error: "Job result exceeds 50,000 characters." });
+        job.result = runtime.encrypt({ output });
+        job.status = body.error ? "failed" : "completed";
+        job.error = body.error ? String(body.error).slice(0, 500) : null;
+        job.completedAt = new Date().toISOString();
+        await runtime.save();
+        return json(res, 200, { ok: true, status: job.status });
+      }
+      return json(res, 404, { error: "Device endpoint not found." });
+    }
+
+    const user = currentUser(req, sessions, runtime.store);
+    if (!user) return json(res, 401, { error: "Sign in to continue." });
+
+    if (method === "GET" && pathname === "/api/admin/settings") {
+      if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
+      return json(res, 200, safeSettings(runtime.store.settings));
+    }
+    if (method === "POST" && pathname === "/api/admin/settings") {
+      if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
+      if (typeof body.appName === "string") runtime.store.settings.appName = body.appName.trim().slice(0, 48) || "ABSHDY";
+      if (/^#[0-9a-fA-F]{6}$/.test(body.accent || "")) runtime.store.settings.accent = body.accent;
+      if (body.paidEnabled === false) runtime.store.settings.paidEnabled = false;
+      if (body.paidEnabled === true) {
+        if (body.approval !== "APPROVE PAID SERVICES") {
+          return json(res, 400, { error: "Paid provider needs the exact owner approval phrase." });
+        }
+        let providerUrl;
+        try { providerUrl = new URL(body.providerUrl); } catch {
+          return json(res, 400, { error: "Enter a valid HTTPS OpenAI-compatible endpoint." });
+        }
+        if (providerUrl.protocol !== "https:" || !body.apiKey || !body.model) {
+          return json(res, 400, { error: "Paid service needs HTTPS, an API key, and a model name." });
+        }
+        runtime.store.settings.paidConfig = runtime.encrypt({
+          url: providerUrl.origin + providerUrl.pathname.replace(/\/+$/, ""),
+          key: String(body.apiKey).slice(0, 1000),
+          model: String(body.model).slice(0, 100)
+        });
+        runtime.store.settings.paidEnabled = true;
+      }
+      if (body.sandboxEnabled === false) runtime.store.settings.sandboxEnabled = false;
+      if (body.sandboxEnabled === true) {
+        if (body.approval !== "ENABLE SANDBOX EXECUTION") {
+          return json(res, 400, { error: "Sandbox execution needs explicit owner approval." });
+        }
+        if (!dockerImageExists("node:20-alpine") || !dockerImageExists("python:3.12-alpine")) {
+          return json(res, 503, { error: "Preload both node:20-alpine and python:3.12-alpine before enabling execution." });
+        }
+        runtime.store.settings.sandboxEnabled = true;
+      }
+      await runtime.save();
+      return json(res, 200, safeSettings(runtime.store.settings));
+    }
+
+    if (method === "POST" && pathname === "/api/admin/device-invites") {
+      if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
+      const inviteToken = crypto.randomBytes(32).toString("base64url");
+      runtime.store.invites = runtime.store.invites.filter(item => item.expiresAt > Date.now() && !item.usedAt);
+      runtime.store.invites.push({
+        tokenHash: crypto.createHash("sha256").update(inviteToken).digest("hex"),
+        createdAt: Date.now(),
+        expiresAt: Date.now() + 10 * 60 * 1000,
+        usedAt: null
+      });
+      await runtime.save();
+      return json(res, 201, { inviteToken, expiresInSeconds: 600 });
+    }
+    if (method === "GET" && pathname === "/api/admin/devices") {
+      if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
+      const devices = runtime.store.devices.map(device => ({
+        id: device.id, name: device.name, capabilities: device.capabilities,
+        createdAt: device.createdAt, lastSeen: device.lastSeen,
+        online: Date.now() - Date.parse(device.lastSeen) < 60000,
+        revoked: Boolean(device.revokedAt)
+      }));
+      return json(res, 200, { devices });
+    }
+    if (method === "POST" && pathname === "/api/admin/jobs") {
+      if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
+      const device = runtime.store.devices.find(item => item.id === body.deviceId && !item.revokedAt);
+      if (!device) return json(res, 404, { error: "Choose an enrolled device." });
+      if (Date.now() - Date.parse(device.lastSeen) >= 60000) return json(res, 409, { error: "The selected device is offline." });
+      const prompt = String(body.prompt || "").trim();
+      if (!prompt || prompt.length > 20000) return json(res, 400, { error: "Task text must be 1–20,000 characters." });
+      const job = {
+        id: crypto.randomUUID(), deviceId: device.id,
+        payload: runtime.encrypt({
+          model: String(body.model || "").slice(0, 160),
+          mode: ["chat", "code", "vision"].includes(body.mode) ? body.mode : "chat",
+          prompt
+        }),
+        result: null, status: "queued", error: null,
+        createdAt: new Date().toISOString()
+      };
+      runtime.store.jobs.push(job);
+      await runtime.save();
+      return json(res, 201, { job: { id: job.id, status: job.status, deviceId: device.id } });
+    }
+    if (method === "GET" && pathname === "/api/admin/jobs") {
+      if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
+      return json(res, 200, {
+        jobs: runtime.store.jobs.map(job => ({
+          id: job.id, deviceId: job.deviceId, status: job.status, error: job.error,
+          createdAt: job.createdAt, startedAt: job.startedAt, completedAt: job.completedAt
+        })).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      });
+    }
+    const adminJobRoute = pathname.match(/^\/api\/admin\/jobs\/([0-9a-f-]+)$/i);
+    if (method === "GET" && adminJobRoute) {
+      if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
+      const job = runtime.store.jobs.find(item => item.id === adminJobRoute[1]);
+      if (!job) return json(res, 404, { error: "Job not found." });
+      return json(res, 200, {
+        job: {
+          id: job.id, deviceId: job.deviceId, status: job.status,
+          request: runtime.decrypt(job.payload), result: runtime.decrypt(job.result),
+          error: job.error, createdAt: job.createdAt, completedAt: job.completedAt
+        }
+      });
+    }
+    const revokeDeviceRoute = pathname.match(/^\/api\/admin\/devices\/([0-9a-f-]+)\/revoke$/i);
+    if (method === "POST" && revokeDeviceRoute) {
+      if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
+      const device = runtime.store.devices.find(item => item.id === revokeDeviceRoute[1]);
+      if (!device) return json(res, 404, { error: "Device not found." });
+      device.revokedAt = new Date().toISOString();
+      runtime.store.jobs.filter(item => item.deviceId === device.id && ["queued", "running"].includes(item.status))
+        .forEach(item => { item.status = "failed"; item.error = "Device access was revoked."; });
+      await runtime.save();
+      return json(res, 200, { ok: true });
+    }
+
+    if (method === "POST" && pathname === "/api/execute") {
+      if (!runtime.store.settings.sandboxEnabled) {
+        return json(res, 503, { error: "Sandbox execution is disabled. An owner must enable it after installing Docker." });
+      }
+      const source = String(body.source || "");
+      if (!source || source.length > 20000) return json(res, 400, { error: "Code must be 1–20,000 characters." });
+      try {
+        return json(res, 200, runSandbox(String(body.language || ""), source));
+      } catch (error) {
+        return json(res, error.status || 500, { error: error.message });
+      }
+    }
+
+    if (method === "GET" && pathname === "/api/conversations") {
+      const conversations = runtime.store.conversations
+        .filter(item => item.userId === user.id)
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+        .map(({ id, title, updatedAt, messages }) => ({
+          id, title, updatedAt, messageCount: messages.length
+        }));
+      return json(res, 200, { conversations });
+    }
+    if (method === "POST" && pathname === "/api/conversations") {
+      const conversation = {
+        id: crypto.randomUUID(), userId: user.id,
+        title: String(body.title || "New conversation").slice(0, 80),
+        messages: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+      };
+      runtime.store.conversations.push(conversation);
+      await runtime.save();
+      return json(res, 201, { conversation });
+    }
+    const conversationRoute = pathname.match(/^\/api\/conversations\/([0-9a-f-]+)(?:\/messages)?$/i);
+    if (conversationRoute) {
+      const conversation = runtime.store.conversations.find(item =>
+        item.id === conversationRoute[1] && item.userId === user.id);
+      if (!conversation) return json(res, 404, { error: "Conversation not found." });
+      if (method === "GET") return json(res, 200, { conversation });
+      if (method === "DELETE") {
+        runtime.store.conversations = runtime.store.conversations.filter(item => item.id !== conversation.id);
+        await runtime.save();
+        return json(res, 200, { ok: true });
+      }
+      if (method === "POST" && pathname.endsWith("/messages")) {
+        const content = String(body.content || "").slice(0, 20000);
+        if (!content.trim() && !body.image) return json(res, 400, { error: "Write a message or attach an image." });
+        let images = [];
+        if (body.image) {
+          const mimeType = String(body.image.mimeType || "");
+          const raw = String(body.image.data || "");
+          if (!ALLOWED_IMAGE_TYPES.has(mimeType)) return json(res, 415, { error: "Use a JPEG, PNG, or WebP image." });
+          const bytes = Buffer.from(raw, "base64");
+          if (!bytes.length || bytes.length > MAX_IMAGE) return json(res, 413, { error: "Image must be 8 MB or smaller." });
+          images = [bytes.toString("base64")];
+        }
+        const mode = ["chat", "code", "vision"].includes(body.mode) ? body.mode : "chat";
+        const model = String(body.model || "").slice(0, 160);
+        if (!model && !runtime.store.settings.paidEnabled) return json(res, 400, { error: "Choose an installed local model." });
+        conversation.messages.push({
+          id: crypto.randomUUID(), role: "user", mode,
+          content: content || "Describe this image.",
+          ...(body.image ? { attachment: { mimeType: body.image.mimeType, name: String(body.image.name || "image").slice(0, 120) } } : {}),
+          createdAt: new Date().toISOString()
+        });
+        conversation.title = conversation.messages.length === 1 ?
+          (content || "Image").slice(0, 80) : conversation.title;
+        conversation.updatedAt = new Date().toISOString();
+        await runtime.save();
+        try {
+          const providerMessages = conversation.messages.map(item => ({
+            role: item.role, content: item.content,
+            ...(item.id === conversation.messages[conversation.messages.length - 1].id && images.length ? { images } : {})
+          }));
+          const reply = await callModel(runtime, model, { mode, messages: providerMessages });
+          const assistantMessage = {
+            id: crypto.randomUUID(), role: "assistant",
+            content: String(reply).slice(0, 50000), createdAt: new Date().toISOString()
+          };
+          conversation.messages.push(assistantMessage);
+          conversation.updatedAt = assistantMessage.createdAt;
+          await runtime.save();
+          return json(res, 200, { message: assistantMessage });
+        } catch (error) {
+          return json(res, 502, { error: "Model request failed: " + error.message, conversationId: conversation.id });
+        }
+      }
+    }
+    return json(res, 404, { error: "Not found." });
+  };
+
+  let runtimePromise;
+  const server = createServer(async (req, res) => {
+    try {
+      if (!runtimePromise) runtimePromise = loadRuntime(dataDir);
+      const runtime = await runtimePromise;
+      const requestUrl = new URL(req.url, "http://" + (req.headers.host || "localhost"));
+      if (requestUrl.pathname.startsWith("/api/")) {
+        res.setHeader("X-Frame-Options", "DENY");
+        return await handler(req, res, runtime);
+      }
+      if ((req.method || "GET") !== "GET" && req.method !== "HEAD") return json(res, 405, { error: "Method not allowed." });
+      const pathname = decodeURIComponent(requestUrl.pathname);
+      const candidate = path.resolve(WEB_DIR, "." + pathname);
+      const relative = path.relative(WEB_DIR, candidate);
+      if (relative.startsWith("..") || path.isAbsolute(relative)) return json(res, 403, { error: "Forbidden." });
+      const filePath = pathname === "/" ? path.join(WEB_DIR, "index.html") : candidate;
+      let content;
+      try { content = await fs.readFile(filePath); } catch { return json(res, 404, { error: "Not found." }); }
+      const ext = path.extname(filePath).toLowerCase();
+      const types = {
+        ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
+        ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8",
+        ".svg": "image/svg+xml"
+      };
+      res.writeHead(200, {
+        "Content-Type": types[ext] || "application/octet-stream",
+        "Content-Length": content.length,
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "same-origin",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+      });
+      if (req.method === "HEAD") return res.end();
+      res.end(content);
+    } catch (error) {
+      if (!res.headersSent) json(res, error.status || 500, { error: error.message || "Internal server error." });
+      else res.destroy();
+    }
+  });
+  return { server, dataDir };
+}
+
+function currentUser(req, sessions, store) {
+  const token = cookieValue(req, COOKIE_NAME);
+  const id = sessions.get(token);
+  return store.users.find(user => user.id === id) || null;
+}
+
+export async function startServer(options = {}) {
+  const app = makeApp(options);
+  const host = options.host || process.env.ABSHDY_HOST || "127.0.0.1";
+  const port = options.port ?? Number(process.env.PORT || 8787);
+  await new Promise((resolve, reject) => {
+    app.server.once("error", reject);
+    app.server.listen(port, host, resolve);
+  });
+  return { ...app, address: app.server.address() };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  startServer().then(({ address }) => {
+    console.log("Abshdy V120 listening on http://" + address.address + ":" + address.port);
+    if ((process.env.ABSHDY_HOST || "127.0.0.1") !== "127.0.0.1") {
+      console.warn("Non-loopback binding requested. Put a trusted HTTPS reverse proxy in front before remote use.");
+    }
+  }).catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

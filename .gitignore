@@ -1,0 +1,24 @@
+# Local runtime data and credentials
+.env
+.env.*
+!.env.example
+data/
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+
+# Dependencies, build outputs, and editor files
+node_modules/
+android/.gradle/
+android/local.properties
+android/**/build/
+android/**/outputs/
+*.apk
+*.aab
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

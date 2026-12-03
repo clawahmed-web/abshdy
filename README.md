@@ -1,1 +1,92 @@
 # abshdy
+
+## Abshdy AI V120 — cumulative project
+
+This repository continues the supplied V1 prototype. The original archive is kept byte-for-byte at backups/Abshdy_V1_prototype.zip. This is a staged V120 foundation; the full 120-item scope is tracked in patches/README.md and is **not** claimed complete.
+
+## Run the web app
+
+Requirements: Node.js 20 or later and a local Ollama installation for model responses. The server itself has no npm dependencies.
+
+~~~sh
+npm start
+~~~
+
+Open http://127.0.0.1:8787. On first use, create the owner account with a password of at least 12 characters. That setup route is limited to loopback connections.
+
+Install a compatible local model separately, then select it in the app. OLLAMA_URL may point at another trusted Ollama endpoint:
+
+~~~sh
+ollama pull qwen2.5:3b
+~~~
+
+To use the app in the Android emulator, start this server on the same computer and connect the Android app to http://10.0.2.2:8787/. The Android wrapper permits cleartext only to that emulator gateway. Physical phones and remote devices require an HTTPS server address.
+
+## Add a remote Ollama worker
+
+1. Open Admin and create a one-time device invite.
+2. On the worker computer, install Node.js 20 and Ollama, pull the selected model, and use an HTTPS server URL. Loopback HTTP is allowed only for local testing.
+3. From the project folder, enroll the worker. The one-time invite is stored as a hashed value on the server; the device token is saved under the ignored local data directory.
+
+~~~sh
+npm run worker:enroll -- https://your-abshdy-host.example INVITE_TOKEN worker-name
+~~~
+
+Set OLLAMA_MODEL on the worker if you want a default model. Start the worker to receive owner-queued text tasks:
+
+~~~sh
+npm run worker
+~~~
+
+The worker processes text inference only. It does not execute code or run database commands.
+
+## Current functions
+
+- Arabic and English interface; chat prompts request natural Egyptian Arabic where appropriate.
+- Local Ollama chat, coding/DBA guidance, and image input for a compatible vision model.
+- Owner login, server-side saved conversations, and basic appearance settings.
+- Hardware profile from CPU and RAM, plus NVIDIA VRAM when nvidia-smi is available. The model-size suggestion is advisory.
+- Editable box, sphere, and cylinder meshes with pointer rotation and OBJ export.
+- Optional Docker-based JavaScript/Python runner. It is disabled by default and only starts after explicit owner approval and local sandbox images are available.
+- One-time device enrollment, HTTPS-only remote worker API, encrypted queued job payloads/results, and a Node.js Ollama worker.
+- Android WebView project source and an installable web-app shell.
+
+## Current limitations
+
+- This is a local-first prototype, not a production hosted service. The server binds to loopback by default.
+- The Android project source is present, but no APK was built or device-tested in this environment.
+- Image understanding requires a locally installed vision-capable model. OCR quality depends on that model; this project does not provide a standalone OCR engine.
+- Image-to-3D reconstruction and advanced mesh sculpting are not implemented. The 3D module edits primitive meshes and exports OBJ.
+- The Docker runner was not enabled or executed here because Docker is not installed. The runner supports JavaScript and Python only.
+- The remote worker enrollment and job APIs are implemented, but a device-to-server integration test and a real multi-device model run remain to be verified.
+- Conversation records are stored locally in data/store.json. Back this directory up securely. Device tokens and the encryption key are also local-only and must never be committed or included in release archives.
+- Paid OpenAI-compatible services are off by default. Enabling one requires the owner approval phrase and explicit HTTPS endpoint, model, and key entry.
+- Accounts are single-owner in this build. Team roles, password reset, production account recovery, and enterprise identity are not implemented.
+
+## Project files
+
+- server.mjs — Node.js API, local model adapter, persistence, authentication, job queue, and optional container runner.
+- web/ — responsive website and installable shell.
+- android/ — Android Studio WebView wrapper source.
+- workers/ — one-time device enrollment and Ollama worker.
+- test/ — built-in Node.js integration tests.
+- patches/README.md — 120 actual work items with honest status.
+- PROJECT_STATUS.md — verified current status and known limits.
+- CHANGELOG.md — cumulative patch history.
+- AGENTS.md — contribution and safe-sync instructions.
+
+## Verify
+
+~~~sh
+npm test
+node --check server.mjs
+node --check web/app.js
+node --check workers/enroll.mjs
+node --check workers/ollama-worker.mjs
+~~~
+
+## Safe GitHub handoff
+
+Use develop for incremental patches and merge reviewed V120 milestones to main. Before syncing, inspect the repository and both branches, preserve all remote files, and never force-push. Each patch must add a patches/PATCH-NNN.md note, update the checklist, changelog, and project status, pass the applicable tests, and be committed before the next patch. Push each successful commit once the authenticated GitHub integration can read the target repository.
+
+Do not put .env, data/, local tokens, model files, API keys, passwords, APK outputs, or build caches in Git. See .gitignore.

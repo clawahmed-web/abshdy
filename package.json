@@ -1,0 +1,17 @@
+{
+  "name": "abshdy-ai-v120",
+  "version": "120.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first Arabic and English assistant with an Android wrapper",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "test": "node --test test/server.test.mjs",
+    "worker:enroll": "node workers/enroll.mjs",
+    "worker": "node workers/ollama-worker.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,221 @@
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { startServer } from "../server.mjs";
+
+let app;
+let baseUrl;
+let dataDir;
+let cookie = "";
+let conversationId = "";
+let deviceId = "";
+let deviceToken = "";
+const ownerPassword = "abshdy-test-owner-password";
+
+before(async () => {
+  process.env.OLLAMA_URL = "http://127.0.0.1:1";
+  dataDir = await mkdtemp(path.join(os.tmpdir(), "abshdy-v120-test-"));
+  app = await startServer({ dataDir, host: "127.0.0.1", port: 0 });
+  baseUrl = "http://127.0.0.1:" + app.address.port;
+});
+
+after(async () => {
+  if (app?.server?.listening) await new Promise(resolve => app.server.close(resolve));
+});
+
+async function request(pathname, options = {}, authenticated = true) {
+  const headers = { ...(options.headers || {}) };
+  if (authenticated && cookie) headers.Cookie = cookie;
+  const response = await fetch(baseUrl + pathname, { ...options, headers });
+  const setCookie = response.headers.get("set-cookie");
+  if (setCookie) cookie = setCookie.split(";")[0];
+  return response;
+}
+
+async function jsonRequest(pathname, method, body, authenticated = true, extraHeaders = {}) {
+  return request(pathname, {
+    method,
+    headers: { "Content-Type": "application/json", ...extraHeaders },
+    body: JSON.stringify(body)
+  }, authenticated);
+}
+
+test("serves the responsive entry page with security headers", async () => {
+  const response = await request("/", {}, false);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-security-policy"), /default-src 'self'/);
+  assert.match(await response.text(), /Abshdy AI/);
+});
+
+test("reports local hardware and Ollama availability without exposing secrets", async () => {
+  const response = await request("/api/status", {}, false);
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.online, false);
+  assert.ok(data.hardware.totalRamGb > 0);
+  assert.ok(["low-end", "balanced", "high-memory", "high-vram"].includes(data.hardware.profile));
+  assert.equal(data.settings.paidEnabled, false);
+});
+
+test("creates the first owner and restricts anonymous conversation access", async () => {
+  const beforeSetup = await request("/api/auth/me", {}, false);
+  assert.equal((await beforeSetup.json()).setupRequired, true);
+  const setup = await jsonRequest("/api/auth/setup", "POST", {
+    name: "Test Owner", password: ownerPassword
+  }, false);
+  assert.equal(setup.status, 201);
+  assert.match(setup.headers.get("set-cookie"), /HttpOnly/);
+  assert.match(setup.headers.get("set-cookie"), /SameSite=Strict/);
+  const owner = await setup.json();
+  assert.equal(owner.user.role, "owner");
+  assert.match(cookie, /^abshdy_session=/);
+  const unauth = await request("/api/conversations", {}, false);
+  assert.equal(unauth.status, 401);
+  const secondSetup = await jsonRequest("/api/auth/setup", "POST", {
+    name: "Second", password: ownerPassword
+  }, false);
+  assert.equal(secondSetup.status, 409);
+  const badLogin = await jsonRequest("/api/auth/login", "POST", { password: "wrong-password" }, false);
+  assert.equal(badLogin.status, 401);
+  const logout = await jsonRequest("/api/auth/logout", "POST", {});
+  assert.equal(logout.status, 200);
+  const signedOut = await request("/api/conversations", {}, false);
+  assert.equal(signedOut.status, 401);
+  const login = await jsonRequest("/api/auth/login", "POST", { password: ownerPassword }, false);
+  assert.equal(login.status, 200);
+});
+
+test("rejects cross-origin writes", async () => {
+  const response = await jsonRequest("/api/conversations", "POST", { title: "blocked" }, true, {
+    Origin: "https://attacker.example"
+  });
+  assert.equal(response.status, 403);
+});
+
+test("keeps owner settings behind an authenticated session", async () => {
+  const response = await request("/api/admin/settings", {}, false);
+  assert.equal(response.status, 401);
+});
+
+test("persists conversations and does not store uploaded image bytes", async () => {
+  const created = await jsonRequest("/api/conversations", "POST", { title: "Vision test" });
+  assert.equal(created.status, 201);
+  const data = await created.json();
+  conversationId = data.conversation.id;
+  const sent = await jsonRequest("/api/conversations/" + conversationId + "/messages", "POST", {
+    mode: "vision", model: "not-installed",
+    content: "Read the visible text.",
+    image: { mimeType: "image/png", name: "sample.png", data: Buffer.from("test-image").toString("base64") }
+  });
+  assert.equal(sent.status, 502);
+  const read = await request("/api/conversations/" + conversationId);
+  const conversation = (await read.json()).conversation;
+  assert.equal(conversation.messages.length, 1);
+  assert.deepEqual(conversation.messages[0].attachment, { mimeType: "image/png", name: "sample.png" });
+  assert.equal("data" in conversation.messages[0], false);
+  const invalidImage = await jsonRequest("/api/conversations/" + conversationId + "/messages", "POST", {
+    mode: "vision", model: "not-installed", content: "try invalid image",
+    image: { mimeType: "image/gif", name: "bad.gif", data: "aGVsbG8=" }
+  });
+  assert.equal(invalidImage.status, 415);
+  const unchanged = await request("/api/conversations/" + conversationId);
+  assert.equal((await unchanged.json()).conversation.messages.length, 1);
+  const disk = await readFile(path.join(dataDir, "store.json"), "utf8");
+  assert.equal(disk.includes(Buffer.from("test-image").toString("base64")), false);
+});
+
+test("requires an approval phrase for paid services and encrypts the API key", async () => {
+  const denied = await jsonRequest("/api/admin/settings", "POST", {
+    paidEnabled: true, providerUrl: "https://provider.example", model: "example", apiKey: "test-secret"
+  });
+  assert.equal(denied.status, 400);
+  const enabled = await jsonRequest("/api/admin/settings", "POST", {
+    paidEnabled: true,
+    providerUrl: "https://provider.example/v1",
+    model: "example-model",
+    apiKey: "test-secret",
+    approval: "APPROVE PAID SERVICES"
+  });
+  assert.equal(enabled.status, 200);
+  const safe = await enabled.json();
+  assert.equal(safe.paidEnabled, true);
+  assert.equal(safe.paidConfigured, true);
+  assert.equal(JSON.stringify(safe).includes("test-secret"), false);
+  const disk = await readFile(path.join(dataDir, "store.json"), "utf8");
+  assert.equal(disk.includes("test-secret"), false);
+  const disabled = await jsonRequest("/api/admin/settings", "POST", { paidEnabled: false });
+  assert.equal((await disabled.json()).paidEnabled, false);
+  const appearance = await jsonRequest("/api/admin/settings", "POST", {
+    appName: "Abshdy Test", accent: "#336699"
+  });
+  assert.equal(appearance.status, 200);
+  assert.equal((await appearance.json()).accent, "#336699");
+});
+
+test("keeps code execution disabled unless its dependencies and approval exist", async () => {
+  const denied = await jsonRequest("/api/admin/settings", "POST", {
+    sandboxEnabled: true, approval: ""
+  });
+  assert.equal(denied.status, 400);
+  const execute = await jsonRequest("/api/execute", "POST", {
+    language: "javascript", source: "console.log('x')"
+  });
+  assert.equal(execute.status, 503);
+});
+
+test("enrolls a device once and encrypts queued job payload and result", async () => {
+  const unauthorized = await jsonRequest("/api/devices/next", "POST", {}, false);
+  assert.equal(unauthorized.status, 401);
+  const inviteResponse = await jsonRequest("/api/admin/device-invites", "POST", {});
+  assert.equal(inviteResponse.status, 201);
+  const invite = (await inviteResponse.json()).inviteToken;
+  const enrollResponse = await jsonRequest("/api/devices/enroll", "POST", {
+    invite, name: "Test Worker", capabilities: ["ollama-chat"]
+  }, false);
+  assert.equal(enrollResponse.status, 201);
+  const enrolled = await enrollResponse.json();
+  deviceId = enrolled.deviceId;
+  deviceToken = enrolled.deviceToken;
+  const deviceHeaders = { Authorization: "Bearer " + deviceToken };
+  const heartbeat = await jsonRequest("/api/devices/heartbeat", "POST", {}, false, deviceHeaders);
+  assert.equal(heartbeat.status, 200);
+  const queuedResponse = await jsonRequest("/api/admin/jobs", "POST", {
+    deviceId, model: "local-test", mode: "code", prompt: "Explain a safe SQL migration."
+  });
+  assert.equal(queuedResponse.status, 201);
+  const jobId = (await queuedResponse.json()).job.id;
+  const claimedResponse = await jsonRequest("/api/devices/next", "POST", {}, false, deviceHeaders);
+  const claimed = await claimedResponse.json();
+  assert.equal(claimed.job.id, jobId);
+  assert.equal(claimed.job.payload.prompt, "Explain a safe SQL migration.");
+  const resultResponse = await jsonRequest(
+    "/api/devices/jobs/" + jobId + "/result", "POST", { output: "Use a transaction and backup." }, false, deviceHeaders
+  );
+  assert.equal(resultResponse.status, 200);
+  const detail = await request("/api/admin/jobs/" + jobId);
+  const job = (await detail.json()).job;
+  assert.equal(job.status, "completed");
+  assert.equal(job.result.output, "Use a transaction and backup.");
+  const disk = await readFile(path.join(dataDir, "store.json"), "utf8");
+  assert.equal(disk.includes("Explain a safe SQL migration."), false);
+  assert.equal(disk.includes("Use a transaction and backup."), false);
+  assert.equal(disk.includes(deviceToken), false);
+  const replay = await jsonRequest("/api/devices/enroll", "POST", { invite }, false);
+  assert.equal(replay.status, 401);
+});
+
+test("saved conversations survive a server restart", async () => {
+  await new Promise(resolve => app.server.close(resolve));
+  app = await startServer({ dataDir, host: "127.0.0.1", port: 0 });
+  baseUrl = "http://127.0.0.1:" + app.address.port;
+  cookie = "";
+  const anonymous = await request("/api/conversations", {}, false);
+  assert.equal(anonymous.status, 401);
+  const login = await jsonRequest("/api/auth/login", "POST", { password: ownerPassword }, false);
+  assert.equal(login.status, 200);
+  const listed = await request("/api/conversations");
+  const entries = (await listed.json()).conversations;
+  assert.ok(entries.some(item => item.id === conversationId));
+});
