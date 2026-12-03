@@ -8,7 +8,8 @@ import { validateManifest, evaluate } from "./benchmark-handwriting.mjs";
 
 const exec = promisify(execFile);
 const dataset = "mahmoudsalah01/SAQR";
-const wanted = 100;
+const compare = process.argv.includes('--compare');
+const wanted = compare ? 25 : 100;
 const root = await mkdtemp(path.join(os.tmpdir(), "abshdy-saqr-pilot-"));
 async function get(url) {
   const u = new URL(url);
@@ -44,8 +45,26 @@ try {
     }
   }
   const data = await validateManifest(root, rows, {arabic:wanted,english:0,prescription:0});
-  const report = await evaluate(data, async file => (await exec("tesseract",[file,"stdout","-l","ara+eng","--psm","7"],{timeout:30000,maxBuffer:64000})).stdout);
-  console.log(JSON.stringify({ dataset, license:"CC-BY-4.0", source:"https://huggingface.co/datasets/mahmoudsalah01/SAQR", stage:"100 real Arabic handwritten line pilot, not training or final 5000 benchmark", metrics:report.arabic },null,2));
+  const baseline = await evaluate(data, async file => (await exec("tesseract",[file,"stdout","-l","ara+eng","--psm","7"],{timeout:30000,maxBuffer:64000})).stdout);
+  const reports = { tesseract: baseline.arabic };
+  if (compare) {
+    const modelDir = process.env.ABSHDY_TROCR_MODEL_DIR;
+    if (!modelDir) throw new Error("Set ABSHDY_TROCR_MODEL_DIR to an approved downloaded snapshot");
+    const manifest = path.join(root,"paths.json");
+    await writeFile(manifest, JSON.stringify(data.map(row => row.imagePath)), {flag:"wx"});
+    const response = await exec("python3",["scripts/trocr-line.py",manifest,modelDir], {timeout:20*60*1000,maxBuffer:4*1024*1024,env:{...process.env,HF_HUB_OFFLINE:"1",TRANSFORMERS_OFFLINE:"1"}});
+    const predictions = JSON.parse(response.stdout);
+    if (!Array.isArray(predictions) || predictions.length !== data.length) throw new Error("Unexpected prediction count");
+    const lookup = new Map(data.map((row,i)=>[row.imagePath,predictions[i]]));
+    const candidate = await evaluate(data, async file => {
+      const prediction = lookup.get(file);
+      if (typeof prediction?.text !== "string") throw new Error("Recognition failed");
+      return prediction.text;
+    });
+    reports.trocr = candidate.arabic;
+    if (candidate.arabic.errors === wanted) throw new Error("All candidate predictions failed");
+  }
+  console.log(JSON.stringify({ dataset, license:"CC-BY-4.0", source:"https://huggingface.co/datasets/mahmoudsalah01/SAQR", stage:compare?"25 identical real Arabic line samples, exploratory comparison only":"100 real Arabic handwritten line pilot, not training or final 5000 benchmark", metrics:reports },null,2));
 } finally {
   await rm(root,{recursive:true,force:true});
 }
