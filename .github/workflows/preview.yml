@@ -2,7 +2,8 @@ name: V120 checks and Android preview
 on:
   push:
     branches:
-      - chatgpt/patch-012
+      - develop
+      - 'chatgpt/patch-*'
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,6 +35,8 @@ jobs:
         with:
           gradle-version: '8.11.1'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
       - name: Install Android SDK platform
         run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
       - name: Build debug APK
