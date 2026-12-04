@@ -1,5 +1,10 @@
 # Changelog
 
+## Patch 018 — Selected conversation deletion
+
+- Added a persistence regression for deleting one selected chat while preserving a sibling conversation and returning 404 on repeated deletion.
+- API verification is covered in CI. Browser confirmation and list-refresh review remain open.
+
 ## Patch 017 — Reversible conversation archive
 
 - Added an owner-scoped archived conversation list and reversible archive/restore controls.

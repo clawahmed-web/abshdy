@@ -932,3 +932,24 @@ test("archives and restores conversations without deleting their messages", asyn
   assert.equal((await restored.json()).conversation.archivedAt, null);
   assert.ok((await (await request(activeUrl)).json()).conversations.some(item => item.id === id));
 });
+
+test("permanently deletes only the selected conversation from persisted storage", async () => {
+  const selectedResponse = await jsonRequest("/api/conversations", "POST", { title: "Delete this chat" });
+  const siblingResponse = await jsonRequest("/api/conversations", "POST", { title: "Keep this chat" });
+  assert.equal(selectedResponse.status, 201);
+  assert.equal(siblingResponse.status, 201);
+  const selectedId = (await selectedResponse.json()).conversation.id;
+  const siblingId = (await siblingResponse.json()).conversation.id;
+
+  const removed = await request("/api/conversations/" + selectedId, { method: "DELETE" });
+  assert.equal(removed.status, 200);
+  const repeated = await request("/api/conversations/" + selectedId, { method: "DELETE" });
+  assert.equal(repeated.status, 404);
+
+  const listing = (await (await request("/api/conversations?projectId=all")).json()).conversations;
+  assert.ok(!listing.some(item => item.id === selectedId));
+  assert.ok(listing.some(item => item.id === siblingId));
+  const store = JSON.parse(await readFile(path.join(dataDir, "store.json"), "utf8"));
+  assert.ok(!store.conversations.some(item => item.id === selectedId));
+  assert.ok(store.conversations.some(item => item.id === siblingId));
+});
