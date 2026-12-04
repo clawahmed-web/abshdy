@@ -181,4 +181,4 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
 - PATCH-013-A.md — added an HONOR 400 Pro-targeted optional text-model guide and text-only image-task guard; CI run 47354090986 passed Android tests/build and no-Internet-permission verification; physical phone inference and offline validation remain open.
 
-- PATCH-015.md — adds a loopback-only real Ollama chat smoke command and mocked regression tests; actual Ollama inference on the owner's laptop remains open.
+- PATCH-015.md — adds a loopback-only real Ollama chat smoke command and mocked regression tests; [GitHub Actions run 47355570313](https://github.com/clawahmed-web/abshdy/actions/runs/47355570313) passed 31/31 Node tests and the Android preview checks. Actual Ollama inference on the owner's laptop remains open.

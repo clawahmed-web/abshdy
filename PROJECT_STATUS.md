@@ -32,7 +32,7 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 | Area | Status | Evidence / remaining work |
 |---|---|---|
 | Responsive website | Implemented, pending browser verification | Arabic/English shell, chat, settings and modules are in web/. |
-| Local chat | Implemented, integration unverified | Node adapter targets local Ollama; no Ollama runtime/model was available. |
+| Local chat | Partial, mocked and CI-tested | Existing Node adapter targets local Ollama; `npm run verify:ollama` and 31/31 mocked Node tests are available. Real Ollama inference on the owner's Legion remains unverified. |
 | Persistent conversations | Implemented, tested | Owner session, rename/delete API, and data/store.json persistence; restart recovery test passes. |
 | Same-owner cross-device sync | Partial | Visible chat polls the shared server every 15 seconds; two owner sessions see the same data. Multiple accounts and role isolation are not implemented. |
 | Project chats and shared library | Partial, API-tested | Project chats can retrieve matching messages from earlier chats in the same project. Owner rules can be global or project-specific and are editable/deletable. Files are stored outside Git, downloadable, searchable for text/code, and deletable with local binary cleanup; automatic retrieval scans the 40 newest eligible files and does not extract PDF or office content. Browser review remains open. |
@@ -90,4 +90,4 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Next work
 
-The original Patch 014 is implemented and verified locally and in GitHub Actions. Inserted 013-A phone/model checks and the 013-B 5,000-image handwriting/prescription evaluation remain open and must not be reported complete. The data-source review found that the current public candidates do not cover the full target under verified no-cost terms. Resume 013-A/013-B before starting original Patch 015; suffixes do not count toward the original V120 total.
+The original Patch 014 is implemented and verified locally and in GitHub Actions. Inserted 013-A phone/model checks and the 013-B 5,000-image handwriting/prescription evaluation remain open and must not be reported complete. The data-source review found that the current public candidates do not cover the full target under verified no-cost terms. 013-A and 013-B remain open while original Patch 015 proceeds with its loopback smoke-test work; suffixes do not count toward the original V120 total.
