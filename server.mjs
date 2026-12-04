@@ -418,6 +418,29 @@ function matchesImageSignature(bytes, mimeType) {
   return false;
 }
 
+function validateImagePayload(payload) {
+  const mimeType = typeof payload?.mimeType === "string" ? payload.mimeType : "";
+  if (!ALLOWED_IMAGE_TYPES.has(mimeType)) {
+    return { status: 415, error: "Use a JPEG, PNG, or WebP image." };
+  }
+  const encoded = typeof payload?.data === "string" ? payload.data : "";
+  if (encoded.length > Math.ceil(MAX_IMAGE / 3) * 4) {
+    return { status: 413, error: "Image must be 8 MB or smaller." };
+  }
+  if (!encoded) return { status: 400, error: "Image data is invalid." };
+
+  const bytes = Buffer.from(encoded, "base64");
+  if (bytes.length > MAX_IMAGE) return { status: 413, error: "Image must be 8 MB or smaller." };
+  const canonical = bytes.toString("base64");
+  if (!bytes.length || (encoded !== canonical && encoded !== canonical.replace(/=+$/, ""))) {
+    return { status: 400, error: "Image data is invalid." };
+  }
+  if (!matchesImageSignature(bytes, mimeType)) {
+    return { status: 400, error: "The image content does not match its file type." };
+  }
+  return { mimeType, bytes };
+}
+
 function runOcrProcess(command, args) {
   return new Promise((resolve, reject) => {
     let output = "";
@@ -802,19 +825,10 @@ function makeApp(options = {}) {
     if (!user) return json(res, 401, { error: "Sign in to continue." });
 
     if (method === "POST" && pathname === "/api/ocr") {
-      const mimeType = String(body.mimeType || "");
-      if (!ALLOWED_IMAGE_TYPES.has(mimeType)) return json(res, 415, { error: "Use a JPEG, PNG, or WebP image." });
-      const encoded = String(body.data || "");
-      if (!encoded || encoded.length > Math.ceil(MAX_IMAGE * 4 / 3) + 8) {
-        return json(res, 413, { error: "Image must be 8 MB or smaller." });
-      }
-      const bytes = Buffer.from(encoded, "base64");
-      if (!bytes.length || bytes.length > MAX_IMAGE || bytes.toString("base64").replace(/=+$/, "") !== encoded.replace(/=+$/, "")) {
-        return json(res, bytes.length > MAX_IMAGE ? 413 : 400, { error: "Image data is invalid or exceeds 8 MB." });
-      }
-      if (!matchesImageSignature(bytes, mimeType)) return json(res, 400, { error: "The image content does not match its file type." });
+      const image = validateImagePayload(body);
+      if (image.error) return json(res, image.status, { error: image.error });
       try {
-        const result = await recognizeImage(bytes, mimeType, options);
+        const result = await recognizeImage(image.bytes, image.mimeType, options);
         return json(res, 200, result, { "Cache-Control": "no-store" });
       } catch (error) {
         return json(res, error.status || 503, { error: error.message });
@@ -1207,13 +1221,11 @@ function makeApp(options = {}) {
         const content = String(body.content || "").slice(0, 20000);
         if (!content.trim() && !body.image) return json(res, 400, { error: "Write a message or attach an image." });
         let images = [];
+        let imagePayload = null;
         if (body.image) {
-          const mimeType = String(body.image.mimeType || "");
-          const raw = String(body.image.data || "");
-          if (!ALLOWED_IMAGE_TYPES.has(mimeType)) return json(res, 415, { error: "Use a JPEG, PNG, or WebP image." });
-          const bytes = Buffer.from(raw, "base64");
-          if (!bytes.length || bytes.length > MAX_IMAGE) return json(res, 413, { error: "Image must be 8 MB or smaller." });
-          images = [bytes.toString("base64")];
+          imagePayload = validateImagePayload(body.image);
+          if (imagePayload.error) return json(res, imagePayload.status, { error: imagePayload.error });
+          images = [imagePayload.bytes.toString("base64")];
         }
         const mode = ["chat", "code", "vision"].includes(body.mode) ? body.mode : "chat";
         const model = String(body.model || "").slice(0, 160);
@@ -1230,7 +1242,7 @@ function makeApp(options = {}) {
         userMessage.mode = mode;
         userMessage.content = content || "Describe this image.";
         if (body.image) userMessage.attachment = {
-          mimeType: body.image.mimeType,
+          mimeType: imagePayload.mimeType,
           name: String(body.image.name || "image").slice(0, 120)
         };
         else delete userMessage.attachment;
@@ -1322,13 +1334,11 @@ function makeApp(options = {}) {
         const content = String(body.content || "").slice(0, 20000);
         if (!content.trim() && !body.image) return json(res, 400, { error: "Write a message or attach an image." });
         let images = [];
+        let imagePayload = null;
         if (body.image) {
-          const mimeType = String(body.image.mimeType || "");
-          const raw = String(body.image.data || "");
-          if (!ALLOWED_IMAGE_TYPES.has(mimeType)) return json(res, 415, { error: "Use a JPEG, PNG, or WebP image." });
-          const bytes = Buffer.from(raw, "base64");
-          if (!bytes.length || bytes.length > MAX_IMAGE) return json(res, 413, { error: "Image must be 8 MB or smaller." });
-          images = [bytes.toString("base64")];
+          imagePayload = validateImagePayload(body.image);
+          if (imagePayload.error) return json(res, imagePayload.status, { error: imagePayload.error });
+          images = [imagePayload.bytes.toString("base64")];
         }
         const mode = ["chat", "code", "vision"].includes(body.mode) ? body.mode : "chat";
         const model = String(body.model || "").slice(0, 160);
@@ -1336,7 +1346,7 @@ function makeApp(options = {}) {
         conversation.messages.push({
           id: crypto.randomUUID(), role: "user", mode,
           content: content || "Describe this image.",
-          ...(body.image ? { attachment: { mimeType: body.image.mimeType, name: String(body.image.name || "image").slice(0, 120) } } : {}),
+          ...(body.image ? { attachment: { mimeType: imagePayload.mimeType, name: String(body.image.name || "image").slice(0, 120) } } : {}),
           createdAt: new Date().toISOString()
         });
         conversation.title = conversation.messages.length === 1 ?

@@ -4,7 +4,7 @@ Last reviewed: 2026-12-04
 
 ## Latest continuation checkpoint (2026-12-04)
 
-- GitHub access is verified. The public repository's `develop` branch was fast-forwarded from `03ba2f306554efda2dc10ac0e4981c5962009cde` to `ec7e5ce0354bba64cc4c8bd04dce9f8dcf82de88` after checking the current head and the 013-F branch. `main` remains unchanged. Open PR #1 only adds `CODEX_RESUME_REQUEST.md`; it was left untouched.
+- GitHub access is verified. The public repository's `develop` branch was fast-forwarded from `03ba2f306554efda2dc10ac0e4981c5962009cde` to `ec7e5ce0354bba64cc4c8bd04dce9f8dcf82de88` after checking the current head and the 013-F branch; a 013-F documentation checkpoint followed at `314e4dcaaa002cb63e38cc95c367b97606600a6e`. `main` remains unchanged. Open PR #1 only adds `CODEX_RESUME_REQUEST.md`; it was left untouched.
 - Original Patch 012's size-boundary tests and server/client source repair remain in the `develop` history. The local run on the pre-013-F base passed 28/28 Node tests. Patch 013-F's GitHub Actions run passed Node tests, backup verification, Android unit tests, debug APK build, and the APK Internet-permission check.
 - The current APK artifact is [Abshdy-Android-preview](https://github.com/clawahmed-web/abshdy/actions/runs/47162199802). Local text/image inference on an actual phone is still unverified; the APK does not include a model, and Nuqta GGUF is not a LiteRT-LM model.
 - Inserted OCR work 013-B still lacks the requested 5,000-image held-out run. A smaller public SAQR pilot and an exploratory TrOCR comparison do not meet that target; the TrOCR candidate was not adopted. Keep prescription data consented, de-identified, and outside Git.
@@ -38,7 +38,7 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 | Project chats and shared library | Partial, API-tested | Project chats can retrieve matching messages from earlier chats in the same project. Owner rules can be global or project-specific and are editable/deletable. Files are stored outside Git, downloadable, searchable for text/code, and deletable with local binary cleanup; automatic retrieval scans the 40 newest eligible files and does not extract PDF or office content. Browser review remains open. |
 | Context-limit continuation | Implemented, API-tested | Recognizable provider context-limit errors show a bilingual notice and an explicit action to continue in a new chat. The new chat keeps the project and copies the newest 16 messages / 12,000 characters with new IDs; the source remains unchanged. Provider wording and browser QA remain open; image bytes are not copied. |
 | Programming and DBA | Partial | Mode-specific prompts exist; there is no database connection or DBA execution. |
-| Image understanding/OCR | Partial | Image forwarding to a local vision model is implemented. An optional local Tesseract adapter is integration-tested with a mock process; the real engine and Arabic/English accuracy are unverified because Tesseract is unavailable here. |
+| Image understanding/OCR | Partial | Image payload validation is unified across chat, streaming chat, and OCR, including MIME, canonical Base64, byte limit, and file signature checks. Real model OCR, image decoding, and on-device accuracy remain unverified. |
 | Image-to-3D | Not started | Reference image preview only; no reconstruction model. |
 | 3D mesh editing/export | Partial | Primitive meshes, rotation, scaling and OBJ export exist; no advanced sculpting or image reconstruction. |
 | Hardware adaptation | Partial | CPU/RAM/NVIDIA VRAM profile and size suggestion exist; no benchmark-driven model router. |
@@ -83,9 +83,11 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 - Patch 012: image upload boundary regression and source repair; 22 Node tests passed.
 - Patch 013: real Tesseract Arabic/English fixture verification passed on four synthetic printed samples, all with zero character errors. See `patches/PATCH-013.md`.
+- Patch 014: unified MIME, Base64, 8 MiB, and signature validation across regular chat, stream, and OCR; malformed inputs are rejected before model/OCR calls or persistence. See `patches/PATCH-014.md`.
 - Inserted patches 013-C through 013-F: local Nuqta OCR, Android local inference/context, and local Android image/OCR/vision preview are recorded in `patches/INSERTED_PATCHES.md`; see each checkpoint for its limited evidence and open device/data checks.
-- Current `develop` head `ec7e5ce0354bba64cc4c8bd04dce9f8dcf82de88`: GitHub Actions run 47162199802 passed the Node/backup job and Android test/build/permission job. The workflow artifact expires 2026-12-10.
+- Patch 013-F code commit `ec7e5ce0354bba64cc4c8bd04dce9f8dcf82de88` passed GitHub Actions run 47162199802; the documentation checkpoint `314e4dcaaa002cb63e38cc95c367b97606600a6e` is the base used for Patch 014. The workflow artifact expires 2026-12-10.
+- Patch 014 local verification: `node --test` — 28/28 passed; `node --check server.mjs`, `node --check web/app.js`, `git diff --check`, and `node scripts/restore-drill.mjs` passed. It rejects invalid Base64 and MIME/signature mismatches across all three image routes before provider calls or persistence.
 
 ## Next work
 
-The original Patch 014 remains the next numbered patch: unify base64, MIME, and image-signature validation across regular chat, streaming chat, and OCR. Inserted 013-A phone/model checks and the 013-B 5,000-image handwriting/prescription evaluation remain open and must not be reported complete. Do not count inserted suffixes as original V120 patches.
+The original Patch 014 is implemented and locally verified. Inserted 013-A phone/model checks and the 013-B 5,000-image handwriting/prescription evaluation remain open and must not be reported complete. Continue the original patch sequence from 015 without counting inserted suffixes as original V120 patches.

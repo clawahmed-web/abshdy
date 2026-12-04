@@ -24,4 +24,4 @@ State: Code, automated tests, debug APK build, and offline-permission check veri
 
 ## Next
 
-Continue the original Patch 014 image-validation work while preserving the open 013-A physical-device and 013-B evaluation requirements. This suffix is not one of the original 120 patches.
+Continue the original patch sequence at Patch 015 while preserving the open 013-A physical-device and 013-B evaluation requirements. This suffix is not one of the original 120 patches.

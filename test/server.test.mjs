@@ -124,7 +124,10 @@ test("persists conversations and does not store uploaded image bytes", async () 
   const sent = await jsonRequest("/api/conversations/" + conversationId + "/messages", "POST", {
     mode: "vision", model: "not-installed",
     content: "Read the visible text.",
-    image: { mimeType: "image/png", name: "sample.png", data: Buffer.from("test-image").toString("base64") }
+    image: {
+      mimeType: "image/png", name: "sample.png",
+      data: Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), Buffer.from("test-image")]).toString("base64")
+    }
   });
   assert.equal(sent.status, 502);
   const read = await request("/api/conversations/" + conversationId);
@@ -813,6 +816,25 @@ test("enforces the exact 8 MiB image boundary before OCR, model requests or pers
     assert.deepEqual(seen, []);
     await assert.rejects(access(receipt));
     assert.equal(await store(), baseline, "rejected images must not change persisted data");
+
+    const invalidImages = [
+      { image: { mimeType: "image/png", data: "%%%" }, status: 400 },
+      { image: { mimeType: "image/png", data: Buffer.from("not a png").toString("base64") }, status: 400 },
+      { image: { mimeType: "image/gif", data: Buffer.from("GIF89a").toString("base64") }, status: 415 }
+    ];
+    for (const invalid of invalidImages) {
+      for (const endpoint of [route, route + "/stream"]) {
+        const rejected = await post(endpoint, input(invalid.image));
+        assert.equal(rejected.status, invalid.status, endpoint);
+        await rejected.json();
+      }
+      const rejectedOcr = await post("/api/ocr", invalid.image);
+      assert.equal(rejectedOcr.status, invalid.status, "/api/ocr");
+      await rejectedOcr.json();
+    }
+    assert.deepEqual(seen, [], "invalid images must not reach the model");
+    await assert.rejects(access(receipt), "invalid images must not reach OCR");
+    assert.equal(await store(), baseline, "invalid images must not change persisted data");
 
     const accepted = await post(route, input(atLimit));
     assert.equal(accepted.status, 200);

@@ -58,7 +58,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
 ## Image understanding and OCR (041–050)
 
-41. [~] JPEG/PNG/WebP upload validation.
+41. [~] JPEG/PNG/WebP payload validation unified across chat, streaming, and OCR; actual image decoding and broader malformed-file fixtures remain.
 42. [x] 8 MiB image limit; exact-boundary rejection verified.
 43. [~] Forward image to local vision model.
 44. [ ] Test image comprehension with known fixtures.
@@ -140,7 +140,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 102. [x] Owner setup/login/logout and repeated-failure throttling tests.
 103. [x] Conversation persistence/restart test.
 104. [x] Provider-approval and secret redaction tests.
-105. [x] Exact size boundary, MIME rejection, no upstream invocation on oversized images, and non-persistence verified using mocks; real image/OCR accuracy remains separate.
+105. [x] Exact size boundary, MIME/Base64/signature rejection across chat, stream, and OCR, no provider invocation on rejected inputs, and non-persistence verified using mocks; real image/OCR accuracy remains separate.
 106. [x] Scheduler authorization/encryption tests.
 107. [~] Sandbox-disabled test passes; runtime/limit behavior still needs Docker.
 108. [ ] Frontend browser smoke tests.
@@ -148,11 +148,11 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 110. [ ] Android build/test report.
 111. [x] README and AGENTS instructions.
 112. [x] Changelog and project status.
-113. [~] Notes for patches 001–011 complete; notes for later patches remain.
+113. [~] Original patch notes 001–014 are recorded; future patch notes remain. Inserted suffixes are documented separately.
 114. [ ] Verify 120 checklist statuses against tests.
 115. [x] Inspect remote first; preserve existing main and create develop from its baseline.
 116. [x] Preserve the existing README and add project files without replacing remote content.
-117. [~] Upload each verified original patch to develop as a separate commit; original patches 001–013 are recorded separately, and work continues through patch 120. Inserted suffixes remain separate.
+117. [~] Upload each verified original patch to develop as a separate commit; original patches 001–014 are recorded separately, and work continues through patch 120. Inserted suffixes remain separate.
 118. [ ] Review and merge the completed release to main.
 119. [x] Build cumulative archive and test-results report; checkpoint 011 created and verified.
 120. [~] Checkpoint ZIP, SHA-256 manifest/sidecar, preserved backup entry, and temporary restore drill are verified; final V120 release review remains.
@@ -172,6 +172,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 - PATCH-011.md — safely restores the original V1 archive to a unique temporary folder, compares each extracted file, rejects traversal paths, and removes its own temporary output.
 - PATCH-012.md — exact image-size boundary coverage and source repair; 22/22 Node tests passed on the isolated ChatGPT branch; develop reconciliation remains open.
 - PATCH-013.md — 22 Node tests and four real Tesseract printed fixture checks passed. See HANDWRITING_OCR_PLAN.md for owner-requested extended benchmark.
+- PATCH-014.md — unified image payload validation across regular chat, streaming chat, and OCR; local 28/28 Node tests and backup/syntax checks passed.
 
 ## Inserted patch notes
 
