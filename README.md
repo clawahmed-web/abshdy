@@ -121,3 +121,10 @@ GitHub develop is the single source of truth for ChatGPT and Codex. At the start
 - Continue the 120-patch plan, add these acceptance criteria to relevant items, and retain Web + Android only and local/free-first operation. No paid calls without explicit approval.
 
 This file is a persistent handoff, not a live messaging channel. A commit cannot wake a stopped Codex session; both agents must read the latest remote on resumption.
+
+
+## Local Ollama smoke check
+
+The web app can use Ollama running on the same computer. On the Lenovo Legion 5 profile reported by the owner (RTX 3060 with 4 GB VRAM, 16 GB RAM, 12th-gen i7), Qwen3 4B Q4 is an optional starting point: Ollama lists it at about 2.5 GB. This is a size-based suggestion, not a fit or speed guarantee; keep context modest if memory is tight. Model source: https://ollama.com/library/qwen3:4b.
+
+After Ollama is running and the model is installed, run `npm run verify:ollama`. The check contacts only loopback on this PC, confirms a real chat reply using a fixed non-private prompt, and prints the model and elapsed time without saving the prompt or answer. It does not download a model. The Android app has its own local LiteRT-LM path and does not require this PC to stay on.

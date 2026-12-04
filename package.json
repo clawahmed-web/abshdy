@@ -11,7 +11,8 @@
     "package": "node scripts/package.mjs",
     "verify:backup": "node scripts/restore-drill.mjs",
     "worker:enroll": "node workers/enroll.mjs",
-    "worker": "node workers/ollama-worker.mjs"
+    "worker": "node workers/ollama-worker.mjs",
+    "verify:ollama": "node scripts/verify-ollama.mjs"
   },
   "engines": {
     "node": ">=20"

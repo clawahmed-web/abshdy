@@ -180,3 +180,5 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 - PATCH-013-F.md — local Android image/OCR/vision preview; Android CI tests, APK build, and offline-permission check passed. Real on-device model inference remains open. Inserted-patch status and prior 013-A through 013-E evidence are tracked in `INSERTED_PATCHES.md`.
 
 - PATCH-013-A.md — added an HONOR 400 Pro-targeted optional text-model guide and text-only image-task guard; CI run 47354090986 passed Android tests/build and no-Internet-permission verification; physical phone inference and offline validation remain open.
+
+- PATCH-015.md — adds a loopback-only real Ollama chat smoke command and mocked regression tests; actual Ollama inference on the owner's laptop remains open.
