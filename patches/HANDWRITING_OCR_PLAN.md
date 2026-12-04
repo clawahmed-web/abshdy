@@ -23,4 +23,14 @@ Requested 2026-12-03: Arabic handwriting (connected letters), English cursive, a
 4. Store data/models/reports containing sensitive records locally outside git; commit only code, aggregate metrics, and reproducible non-sensitive manifests. CPU baseline and optional GPU training; no paid infrastructure without owner approval.
 5. Keep APK preview an independent priority. The 4 synthetic printed fixtures in Patch 013 are not handwritten tests and do not count toward 5,000.
 
+## Data-source review — 2026-12-04
+
+- **KHATT:** the official LDC catalog describes Arabic handwriting from 1,000 writers with separate train/validation/test data. Access uses the LDC non-member agreement; its applicable fee is shown only after login. It is not acquired, and it is excluded from the no-cost plan unless the owner approves a free license or a price.
+- **IAM Handwriting Database:** the official page lists 13,353 labeled English line images from 657 writers and a writer-independent task with 1,861 test lines from 128 writers. Download requires registration and the terms limit use to non-commercial research. This may cover part of the English evaluation only after the account holder obtains access and confirms that project use fits the terms; it does not cover clinical prescriptions.
+- **Muharaf:** the dataset page lists 24,495 Arabic manuscript line images and CC BY-NC-SA 4.0. It is historical manuscript material, not modern handwriting or prescription data, so it can only be supplementary and must retain its license/citation conditions.
+- **BHCP-DOC:** the official page lists 893 prescription documents and 11,008 lines, primarily English and Urdu; access is by contacting the authors, use is limited to academic/non-commercial research, and redistribution is prohibited without permission. It does not satisfy the 1,500-prescription-image target or the Arabic prescription requirement. No contact was made and no files were acquired.
+- **SAQR:** the existing CC-BY test split has supported the documented small Arabic pilot only; it does not satisfy the required language balance or 5,000-image total.
+
+No reviewed source currently provides the complete 1,750 modern Arabic + 1,750 English cursive + 1,500 de-identified prescription corpus under verified no-cost terms. Do not start training or count a source toward the 5,000 target until access, exact license, unit of evaluation, split provenance, and writer/document separation are verified. No dataset files have been added to the repository.
+
 Status: scope documented; dataset acquisition, 5,000-image benchmark and model training are not yet performed.

@@ -43,3 +43,13 @@ Owner instruction: leave all 120 original patches in their existing order. Put t
 ## Original Patch 014 update — 2026-12-04
 
 Original Patch 014 is now implemented: `/api/conversations/:id/messages`, its `/stream` route, and `/api/ocr` share the same MIME, Base64, byte-size, and file-signature checks. Local integration tests reject malformed inputs before inference, OCR, or persistence; [GitHub Actions run 47343486869](https://github.com/clawahmed-web/abshdy/actions/runs/47343486869) passed the Node, backup, and Android build/permission checks. This does not complete either inserted 013-A or 013-B.
+
+## 013-B data-source review — 2026-12-04
+
+- KHATT is a possible modern Arabic source, but it uses the LDC non-member agreement and the catalog hides the applicable fee until login; it was not acquired under the no-paid-services constraint.
+- IAM provides English handwriting and a writer-independent 1,861-line test set, but requires registration and is restricted to non-commercial research. It is a possible English-only evaluation source if the owner obtains access and confirms the terms fit the intended use.
+- Muharaf provides 24,495 Arabic manuscript lines under CC BY-NC-SA 4.0; it is historical writing and cannot stand in for modern or prescription handwriting.
+- BHCP-DOC has 893 English/Urdu prescription documents, requires an author contact for access, limits use to academic/non-commercial research, and prohibits redistribution without permission. It misses the Arabic requirement and 1,500-document target. No email was sent.
+- No source was downloaded. The full target still needs licensed modern Arabic, English, and consented/de-identified prescription cohorts, writer/document-disjoint splits, and local evaluation. See `HANDWRITING_OCR_PLAN.md`.
+
+Patch 015 is not started. The documented owner ordering requires completion of inserted 013-A and 013-B before resuming the original patch sequence. Patch 014 is preserved as implemented; no code was reverted.

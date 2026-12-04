@@ -90,4 +90,4 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Next work
 
-The original Patch 014 is implemented and locally verified. Inserted 013-A phone/model checks and the 013-B 5,000-image handwriting/prescription evaluation remain open and must not be reported complete. Continue the original patch sequence from 015 without counting inserted suffixes as original V120 patches.
+The original Patch 014 is implemented and verified locally and in GitHub Actions. Inserted 013-A phone/model checks and the 013-B 5,000-image handwriting/prescription evaluation remain open and must not be reported complete. The data-source review found that the current public candidates do not cover the full target under verified no-cost terms. Resume 013-A/013-B before starting original Patch 015; suffixes do not count toward the original V120 total.

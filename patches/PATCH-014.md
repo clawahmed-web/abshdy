@@ -25,4 +25,4 @@ State: Implemented and verified locally and in GitHub Actions.
 
 ## Next
 
-Continue the original V120 sequence at Patch 015 while keeping inserted work tracked separately.
+Resume the unfinished inserted work: verify 013-A on the owner's phone and obtain/authorize the 013-B data needed for the 5,000-image evaluation. Patch 014 is already implemented and remains in history; do not start Patch 015 until both inserted scopes meet their acceptance checks.
