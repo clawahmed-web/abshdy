@@ -1,7 +1,7 @@
 # Patch 017 — Conversation archive and restore
 
 Date: 2026-12-04  
-State: Implemented; CI verification pending; browser review remains open.
+State: Implemented and CI-verified; browser review remains open.
 
 ## Delivered
 
@@ -12,9 +12,10 @@ State: Implemented; CI verification pending; browser review remains open.
 
 ## Verification
 
-- Node suite, syntax checks, backup restore, and Android preview build: pending this commit's CI.
+- GitHub Actions [run 47358386704](https://github.com/clawahmed-web/abshdy/actions/runs/47358386704) passed 34/34 Node tests, JavaScript syntax checks, backup restore verification (6 files / 11,774 bytes), Android unit tests/build, and the APK no-Internet-permission check.
+- Debug APK artifact [15853940480](https://github.com/clawahmed-web/abshdy/actions/runs/47358386704/artifacts/15853940480) expires 2026-12-11; artifact ZIP SHA-256 is `8eb5d4350c699e33b2375bedf9b9c0065acdd560fc7c278575795539cfeb3d63`.
 - Browser layout, keyboard/screen-reader review, and real archive/export flow: not verified.
 
 ## Next
 
-Record CI evidence, then continue original Patch 018. Finish browser QA and Markdown export verification in a later UI-focused pass.
+Continue original Patch 018. Finish browser QA and Markdown export verification in a later UI-focused pass.

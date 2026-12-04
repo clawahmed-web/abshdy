@@ -4,7 +4,7 @@
 
 - Added an owner-scoped archived conversation list and reversible archive/restore controls.
 - Archiving preserves the conversation; permanent deletion remains separate. API regression tests cover invalid values, list filtering, restore, and retained content.
-- CI is pending. Browser visual and accessibility QA remain open.
+- [GitHub Actions run 47358386704](https://github.com/clawahmed-web/abshdy/actions/runs/47358386704) passed 34/34 Node tests, backup restore, Android unit tests/build, and APK permission verification. Browser visual and accessibility QA remain open.
 
 ## Patch 016 — Atomic conversation-store recovery
 

@@ -185,4 +185,4 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
 - PATCH-016.md — hardens atomic JSON persistence with recovery from a complete interrupted temp snapshot and tests 12 concurrent conversation writes; [GitHub Actions run 47357005331](https://github.com/clawahmed-web/abshdy/actions/runs/47357005331) passed 33/33 Node tests and Android checks.
 
-- PATCH-017.md — adds owner-scoped reversible archive/restore plus a separate archived list; API tests added, browser QA pending.
+- PATCH-017.md — adds owner-scoped reversible archive/restore plus a separate archived list; [GitHub Actions run 47358386704](https://github.com/clawahmed-web/abshdy/actions/runs/47358386704) passed 34/34 Node tests and Android preview checks. Browser QA remains pending.
