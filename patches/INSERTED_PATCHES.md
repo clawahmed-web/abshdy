@@ -62,3 +62,10 @@ Patch 015 is not started. The documented owner ordering requires completion of i
 - Mendeley lists 1,000 anonymized Bangla-English prescription pages under CC BY 4.0 and another 200 de-identified Bangla-English pages with medicine-region boxes. They are supplementary only: Bangla is not Arabic, and the 200-page set does not include full text transcriptions.
 - No files were downloaded. These sources add possible supplementary evaluation data but do not close 013-B's Arabic/English/clinical prescription requirement or the held-out 5,000-image target.
 
+
+
+## 013-A device-targeted model guide — 2026-12-04
+
+- Owner device is HONOR 400 Pro (owner reports the OS is updated). Added an optional source guide for Qwen3 0.6B INT4 LiteRT-LM; this is a text-only candidate, not a verified phone build. The app disables its image/OCR action for that exact imported file.
+- Model weights remain outside Git and are not bundled. The APK has no Internet permission; downloading the optional model is an explicit browser action. After import, local chat is designed to run without a PC/server.
+- Official device/model sources and caveats are recorded in patches/PATCH-013-A.md. CI and physical-phone tests for this checkpoint are pending; do not mark 013-A complete yet.

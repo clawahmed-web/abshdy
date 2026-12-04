@@ -49,6 +49,7 @@ class LocalChatActivity : Activity() {
     private lateinit var question: EditText
     private lateinit var send: Button
     private lateinit var install: Button
+    private lateinit var modelGuide: Button
     private lateinit var clear: Button
     private lateinit var deleteModel: Button
     private lateinit var scroll: ScrollView
@@ -96,6 +97,8 @@ class LocalChatActivity : Activity() {
             }, 901)
         }
         root.addView(install)
+        modelGuide = button("موديل نصي محلي مقترح") { showRecommendedModel() }
+        root.addView(modelGuide)
         imageButton = button("صورة / OCR محلي") { chooseImageTask() }
         root.addView(imageButton)
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -114,6 +117,7 @@ class LocalChatActivity : Activity() {
                         try {
                             engine?.close(); engine = null
                             ok = !model.exists() || model.delete()
+                            if(ok) prefs.edit().remove("model_filename").apply()
                         } catch (_: Exception) {}
                         finishWork(if(ok) "تم حذف النموذج" else "تعذر حذف النموذج")
                     }
@@ -141,9 +145,24 @@ class LocalChatActivity : Activity() {
         root.requestApplyInsets()
         restore()
         render()
-        setBusy(false, if(model.isFile) "النموذج موجود. المحادثة نصية محلية." else "استورد نموذج .litertlm متوافقًا أولًا. لا يحتاج إلى سيرفر.")
+        setBusy(false, initialModelStatus())
     }
 
+    private fun initialModelStatus():String = when {
+        !model.isFile -> "استورد نموذج .litertlm متوافقًا أولًا. لا يحتاج إلى سيرفر."
+        isRecommendedTextOnlyModel() -> "نموذج نصي محلي موجود؛ الصور وOCR غير متاحة بهذا النموذج."
+        else -> "النموذج موجود. المحادثة تعمل محليًا."
+    }
+    private fun isRecommendedTextOnlyModel() = LocalModelCatalog.isTextOnly(prefs.getString("model_filename",null))
+    private fun showRecommendedModel() {
+        val message = "لهاتف HONOR 400 Pro: جرّب Qwen3 0.6B INT4 بصيغة LiteRT-LM، حجمه نحو 347 MB وترخيصه Apache 2.0. هذا ترشيح للتجربة فقط؛ لم يُختبر بعد على هاتفك. هو للمحادثة النصية فقط ولا يدعم الصور أو OCR.\n\nنزّله اختياريًا من صفحة الملفات، ثم ارجع واضغط استيراد نموذج. بعد الاستيراد تعمل المحادثة دون إنترنت أو كمبيوتر؛ لا تُرسل المحادثات إلى خادم. راجع الترخيص وبصمة الملف في المصدر قبل الاستخدام."
+        AlertDialog.Builder(this).setTitle("نموذج محلي خفيف").setMessage(message)
+            .setNegativeButton("إغلاق",null)
+            .setPositiveButton("فتح مصدر النموذج") { _,_ ->
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(LocalModelCatalog.MODEL_FILES_URL))) }
+                    .onFailure { status.text="تعذر فتح صفحة النموذج؛ يمكنك مراجعة رابط المصدر في دليل أبشدي." }
+            }.show()
+    }
     private fun button(label:String, action:()->Unit) = Button(this).apply {
         text=label; minHeight=dp(48); setAllCaps(false); setOnClickListener { action() }
     }
@@ -151,11 +170,12 @@ class LocalChatActivity : Activity() {
     private fun setBusy(value:Boolean, message:String) {
         busy=value; status.text=message
         install.isEnabled=!value
+        modelGuide.isEnabled=!value
         clear.isEnabled=!value
         deleteModel.isEnabled=!value && model.isFile
         send.isEnabled=!value && model.isFile
         question.isEnabled=!value
-        imageButton.isEnabled=!value && model.isFile
+        imageButton.isEnabled=!value && model.isFile && !isRecommendedTextOnlyModel()
     }
     private fun finishWork(message:String, action:(()->Unit)?=null) = runOnUiThread {
         if(!disposed) { action?.invoke(); setBusy(false,message) }
@@ -229,7 +249,8 @@ class LocalChatActivity : Activity() {
             require(count>0 && (expected==null || expected==count))
             engine?.close(); engine=null
             Files.move(temp.toPath(),model.toPath(),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING)
-            finishWork("تم استيراد النموذج. سيتم التحقق من توافقه عند أول إرسال.")
+            prefs.edit().putString("model_filename",name).apply()
+            finishWork(if(LocalModelCatalog.isTextOnly(name)) "تم استيراد نموذج نصي محلي. هذا النموذج لا يدعم الصور أو OCR." else "تم استيراد النموذج. سيتم التحقق من توافقه عند أول إرسال.")
         } catch (_:Exception) {
             finishWork("تعذر الاستيراد. استخدم ملف .litertlm متوافقًا ومساحة كافية.")
         } finally { temp.delete() }
@@ -248,6 +269,7 @@ class LocalChatActivity : Activity() {
         }
     }
     private fun chooseImageTask() {
+        if(isRecommendedTextOnlyModel()) { status.text="النموذج الحالي نصي فقط؛ اختر موديل رؤية متوافقًا للصور."; return }
         AlertDialog.Builder(this).setTitle("تحليل صورة محليًا")
             .setItems(arrayOf("استخراج النص (OCR)", "فهم الصورة")) { _, index ->
                 @Suppress("DEPRECATION")
