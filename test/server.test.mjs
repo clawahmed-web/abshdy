@@ -905,3 +905,30 @@ test("recovers a complete interrupted store snapshot when the main file is missi
     await fs.rm(recoveryDir, { recursive: true, force: true });
   }
 });
+
+
+test("archives and restores conversations without deleting their messages", async () => {
+  const created = await jsonRequest("/api/conversations", "POST", { title: "Archive regression" });
+  assert.equal(created.status, 201);
+  const id = (await created.json()).conversation.id;
+  const activeUrl = "/api/conversations?projectId=all";
+  assert.ok((await (await request(activeUrl)).json()).conversations.some(item => item.id === id));
+
+  const invalid = await jsonRequest("/api/conversations/" + id, "PATCH", { archived: "true" });
+  assert.equal(invalid.status, 400);
+  assert.ok((await (await request(activeUrl)).json()).conversations.some(item => item.id === id));
+
+  const archived = await jsonRequest("/api/conversations/" + id, "PATCH", { archived: true });
+  assert.equal(archived.status, 200);
+  assert.ok((await archived.json()).conversation.archivedAt);
+  assert.ok(!(await (await request(activeUrl)).json()).conversations.some(item => item.id === id));
+  const archiveList = await request(activeUrl + "&archived=true");
+  const archivedRow = (await archiveList.json()).conversations.find(item => item.id === id);
+  assert.ok(archivedRow);
+  assert.equal(archivedRow.messageCount, 0);
+
+  const restored = await jsonRequest("/api/conversations/" + id, "PATCH", { archived: false });
+  assert.equal(restored.status, 200);
+  assert.equal((await restored.json()).conversation.archivedAt, null);
+  assert.ok((await (await request(activeUrl)).json()).conversations.some(item => item.id === id));
+});

@@ -1156,14 +1156,16 @@ function makeApp(options = {}) {
 
     if (method === "GET" && pathname === "/api/conversations") {
       const projectFilter = requestUrl.searchParams.get("projectId");
+      const showArchived = requestUrl.searchParams.get("archived") === "true";
       const conversations = runtime.store.conversations
-        .filter(item => item.userId === user.id && (
+        .filter(item => item.userId === user.id && Boolean(item.archivedAt) === showArchived && (
           projectFilter == null || projectFilter === "all" ||
           (projectFilter === "none" ? item.projectId == null : item.projectId === projectFilter)
         ))
         .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-        .map(({ id, title, updatedAt, messages, projectId }) => ({
-          id, title, updatedAt, messageCount: messages.length, projectId: projectId || null
+        .map(({ id, title, updatedAt, messages, projectId, archivedAt }) => ({
+          id, title, updatedAt, messageCount: messages.length, projectId: projectId || null,
+          archivedAt: archivedAt || null
         }));
       return json(res, 200, { conversations });
     }
@@ -1212,6 +1214,10 @@ function makeApp(options = {}) {
       }
       if (method === "GET") return json(res, 200, { conversation });
       if (method === "PATCH") {
+        const hasArchived = Object.hasOwn(body, "archived");
+        if (hasArchived && typeof body.archived !== "boolean") {
+          return json(res, 400, { error: "Archive state must be true or false." });
+        }
         let changed = false;
         if (Object.hasOwn(body, "title")) {
           const title = String(body.title || "").trim();
@@ -1227,7 +1233,11 @@ function makeApp(options = {}) {
           conversation.projectId = projectId;
           changed = true;
         }
-        if (!changed) return json(res, 400, { error: "Provide a title or project assignment." });
+        if (hasArchived) {
+          conversation.archivedAt = body.archived ? (conversation.archivedAt || new Date().toISOString()) : null;
+          changed = true;
+        }
+        if (!changed) return json(res, 400, { error: "Provide a title, project assignment, or archive state." });
         conversation.updatedAt = new Date().toISOString();
         await runtime.save();
         return json(res, 200, { conversation });

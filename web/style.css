@@ -60,11 +60,13 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .sidebar-search::placeholder { color: #697a91; }
 .new-chat:hover, .module:hover, .quiet:hover, .file-button:hover { background: #213149; }
 .side-label { color: #71839b; font-size: 11px; padding: 0 7px; }
+.conversation-filter-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .conversation-list { display: grid; gap: 5px; overflow: auto; align-content: start; flex: 1; }
 .conversation-item {
   border: 0; border-radius: 9px; padding: 9px 10px; text-align: start;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: transparent; color: #c6d1e1;
 }
+.conversation-tools { flex-wrap: wrap; }
 .conversation-item:hover, .conversation-item.active { background: #192637; color: var(--text); }
 .side-footer { border-top: 1px solid #233044; padding-top: 14px; display: grid; gap: 8px; }
 .connection-dot { gap: 8px; color: var(--muted); font-size: 11px; }

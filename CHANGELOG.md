@@ -1,5 +1,11 @@
 # Changelog
 
+## Patch 017 — Reversible conversation archive
+
+- Added an owner-scoped archived conversation list and reversible archive/restore controls.
+- Archiving preserves the conversation; permanent deletion remains separate. API regression tests cover invalid values, list filtering, restore, and retained content.
+- CI is pending. Browser visual and accessibility QA remain open.
+
 ## Patch 016 — Atomic conversation-store recovery
 
 - Added startup recovery for a complete, valid temporary store snapshot left between write and rename when the main JSON file is missing.

@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const state = {
   lang: "ar", view: "chat", mode: "chat", user: null,
-  conversations: [], projects: [], currentProjectId: "all", currentId: null, currentUpdatedAt: null, currentContinuation: null, image: null,
+  conversations: [], projects: [], currentProjectId: "all", currentId: null, currentUpdatedAt: null, currentContinuation: null, currentArchivedAt: null, showArchived: false, image: null,
   hardware: null, busy: false, controller: null, retryPending: false, lastRequest: null,
   mesh: { rx: -0.25, ry: 0.52, rz: 0.35, dragging: false }
 };
@@ -24,7 +24,7 @@ const words = {
     fileSearchNote: "كل الملفات محفوظة للتنزيل؛ البحث التلقائي يفحص النصوص والشفرة فقط في أحدث 40 ملفًا، حتى 64 كيلوبايت من كل ملف.",
     projectLabel: "مشروع", globalLabel: "عام", ruleSaved: "تم حفظ القاعدة.",
     fileSaved: "تم حفظ الملف.", noSearchResults: "لا توجد نتائج مطابقة.",
-    newChat: "محادثة جديدة", recent: "المحادثات الأخيرة", signOut: "تسجيل الخروج",
+    newChat: "محادثة جديدة", recent: "المحادثات الأخيرة", archivedChats: "المحادثات المؤرشفة", showArchived: "الأرشيف", showRecent: "المحادثات الأخيرة", archiveChat: "أرشفة المحادثة", restoreChat: "استعادة المحادثة", signOut: "تسجيل الخروج",
     searchChat: "ابحث في المحادثات", renameChat: "إعادة تسمية",
     exportChat: "تصدير المحادثة", deleteChat: "حذف المحادثة",
     contextLimitNotice: "وصل الطلب إلى حد السياق الذي يقبله الموديل. المحادثة الأصلية محفوظة.",
@@ -75,7 +75,7 @@ const words = {
     fileSearchNote: "All files are available to download. Automatic retrieval scans text and source code in the 40 newest files, up to 64 KB per file.",
     projectLabel: "Project", globalLabel: "Global", ruleSaved: "Rule saved.",
     fileSaved: "File saved.", noSearchResults: "No matching results.",
-    newChat: "New chat", recent: "Recent conversations", signOut: "Sign out",
+    newChat: "New chat", recent: "Recent conversations", archivedChats: "Archived conversations", showArchived: "Archive", showRecent: "Recent", archiveChat: "Archive chat", restoreChat: "Restore chat", signOut: "Sign out",
     searchChat: "Search conversations", renameChat: "Rename",
     exportChat: "Export chat", deleteChat: "Delete chat",
     contextLimitNotice: "The model reached its context limit. The original conversation is saved.",
@@ -124,6 +124,7 @@ function applyLanguage() {
   });
   $("language-toggle").textContent = state.lang === "ar" ? "EN" : "عربي";
   updateSendButton();
+  updateArchiveControls();
 }
 
 function updateSendButton() {
@@ -246,9 +247,11 @@ async function refreshStatus() {
 async function loadConversations() {
   if (!state.user) return;
   const projectFilter = encodeURIComponent(state.currentProjectId || "all");
-  const data = await api("/api/conversations?projectId=" + projectFilter);
+  const data = await api("/api/conversations?projectId=" + projectFilter + "&archived=" + String(state.showArchived));
   state.conversations = data.conversations;
   const list = $("conversation-list");
+  $("conversation-list-label").textContent = t(state.showArchived ? "archivedChats" : "recent");
+  updateArchiveControls();
   list.replaceChildren();
   const search = $("conversation-search").value.trim().toLocaleLowerCase();
   state.conversations.filter(item => !search || item.title.toLocaleLowerCase().includes(search)).forEach(item => {
@@ -440,9 +443,19 @@ async function searchLibrary(query) {
   }
 }
 
+function updateArchiveControls() {
+  const toggle = $("toggle-archived");
+  toggle.textContent = t(state.showArchived ? "showRecent" : "showArchived");
+  toggle.setAttribute("aria-pressed", String(state.showArchived));
+  const archive = $("archive-current");
+  archive.textContent = t(state.currentArchivedAt ? "restoreChat" : "archiveChat");
+  archive.setAttribute("aria-pressed", String(Boolean(state.currentArchivedAt)));
+}
+
 function updateConversationActions() {
   const disabled = !state.currentId;
-  ["rename-current", "export-current", "delete-current"].forEach(id => { $(id).disabled = disabled; });
+  ["rename-current", "export-current", "delete-current", "archive-current"].forEach(id => { $(id).disabled = disabled; });
+  updateArchiveControls();
 }
 
 async function openConversation(id) {
@@ -451,6 +464,7 @@ async function openConversation(id) {
   state.currentUpdatedAt = data.conversation.updatedAt;
   state.currentProjectId = data.conversation.projectId || "none";
   state.currentContinuation = data.conversation.continuedFrom || null;
+  state.currentArchivedAt = data.conversation.archivedAt || null;
   renderProjectOptions();
   renderMessages(data.conversation.messages, state.currentContinuation);
   updateConversationActions();
@@ -469,6 +483,8 @@ async function syncCurrentConversation() {
     if (state.currentId !== id || data.conversation.updatedAt === state.currentUpdatedAt) return;
     state.currentUpdatedAt = data.conversation.updatedAt;
     state.currentContinuation = data.conversation.continuedFrom || null;
+    state.currentArchivedAt = data.conversation.archivedAt || null;
+    updateConversationActions();
     renderMessages(data.conversation.messages, state.currentContinuation);
     await loadConversations();
   } catch (error) {
@@ -476,6 +492,7 @@ async function syncCurrentConversation() {
       state.currentId = null;
       state.currentUpdatedAt = null;
       state.currentContinuation = null;
+      state.currentArchivedAt = null;
       renderMessages([]);
       updateConversationActions();
       await loadConversations();
@@ -644,6 +661,8 @@ async function startConversation() {
   state.currentUpdatedAt = data.conversation.updatedAt;
   state.currentProjectId = data.conversation.projectId || "none";
   state.currentContinuation = null;
+  state.currentArchivedAt = null;
+  state.showArchived = false;
   renderProjectOptions();
   renderMessages([], null);
   updateConversationActions();
@@ -663,6 +682,8 @@ async function continueCurrentConversation() {
   state.currentUpdatedAt = conversation.updatedAt;
   state.currentProjectId = conversation.projectId || "none";
   state.currentContinuation = conversation.continuedFrom || null;
+  state.currentArchivedAt = conversation.archivedAt || null;
+  state.showArchived = false;
   state.retryPending = false;
   state.lastRequest = null;
   $("prompt").value = "";
@@ -747,6 +768,11 @@ $("messages").addEventListener("click", event => {
   if (button) continueCurrentConversation().catch(error => alert(error.message));
 });
 $("conversation-search").addEventListener("input", () => loadConversations().catch(() => {}));
+$("toggle-archived").addEventListener("click", async () => {
+  state.showArchived = !state.showArchived;
+  updateArchiveControls();
+  try { await loadConversations(); } catch (error) { alert(error.message); }
+});
 $("rename-current").addEventListener("click", async () => {
   const conversation = state.conversations.find(item => item.id === state.currentId);
   const currentTitle = conversation?.title || "";
@@ -759,6 +785,18 @@ $("rename-current").addEventListener("click", async () => {
     await loadConversations();
   } catch (error) { alert(error.message); }
 });
+$("archive-current").addEventListener("click", async () => {
+  if (!state.currentId) return;
+  try {
+    const data = await api("/api/conversations/" + encodeURIComponent(state.currentId), {
+      method: "PATCH", body: JSON.stringify({ archived: !state.currentArchivedAt })
+    });
+    state.currentArchivedAt = data.conversation.archivedAt || null;
+    state.currentUpdatedAt = data.conversation.updatedAt;
+    updateConversationActions();
+    await loadConversations();
+  } catch (error) { alert(error.message); }
+});
 $("delete-current").addEventListener("click", async () => {
   const approved = window.confirm(state.lang === "ar" ? "حذف هذه المحادثة نهائيًا؟" : "Delete this conversation permanently?");
   if (!approved) return;
@@ -766,6 +804,7 @@ $("delete-current").addEventListener("click", async () => {
     await api("/api/conversations/" + encodeURIComponent(state.currentId), { method: "DELETE" });
     state.currentId = null;
     state.currentContinuation = null;
+    state.currentArchivedAt = null;
     renderMessages([]);
     updateConversationActions();
     await loadConversations();
@@ -1272,7 +1311,7 @@ $("disable-sandbox").addEventListener("click", async () => {
 
 $("sign-out").addEventListener("click", async () => {
   await api("/api/auth/logout", { method: "POST", body: "{}" }).catch(() => {});
-  state.user = null; state.currentId = null;
+  state.user = null; state.currentId = null; state.currentArchivedAt = null;
   showAuth(false);
 });
 $("refresh-status").addEventListener("click", refreshStatus);
