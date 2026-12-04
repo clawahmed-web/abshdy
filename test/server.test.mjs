@@ -153,7 +153,7 @@ test("requires an approval phrase for paid services and encrypts the API key", a
   assert.equal(denied.status, 400);
   const enabled = await jsonRequest("/api/admin/settings", "POST", {
     paidEnabled: true,
-    providerUrl: "https://provider.example/v1",
+    providerUrl: "https://provider.example",
     model: "example-model",
     apiKey: "test-secret",
     approval: "APPROVE PAID SERVICES"
@@ -952,4 +952,110 @@ test("permanently deletes only the selected conversation from persisted storage"
   const store = JSON.parse(await readFile(path.join(dataDir, "store.json"), "utf8"));
   assert.ok(!store.conversations.some(item => item.id === selectedId));
   assert.ok(store.conversations.some(item => item.id === siblingId));
+});
+
+
+test("surfaces Ollama stream errors and preserves partial output as interrupted", async () => {
+  const previousUrl = process.env.OLLAMA_URL;
+  let upstreamRequests = 0;
+  const mock = createServer((req, res) => {
+    req.resume();
+    upstreamRequests += 1;
+    res.writeHead(200, { "Content-Type": "application/x-ndjson" });
+    if (upstreamRequests === 1) {
+      res.end(JSON.stringify({ error: "mock Ollama failure" }) + "\n");
+      return;
+    }
+    res.end(
+      JSON.stringify({ message: { content: "partial output" }, done: false }) + "\n" +
+      JSON.stringify({ error: "mock Ollama stream interrupted" }) + "\n"
+    );
+  });
+  await new Promise(resolve => mock.listen(0, "127.0.0.1", resolve));
+  process.env.OLLAMA_URL = "http://127.0.0.1:" + mock.address().port;
+  let clientIdIndex = 0;
+  const eventsFrom = async response => (await response.text()).split("\n\n")
+    .filter(frame => frame.startsWith("data: "))
+    .map(frame => JSON.parse(frame.slice(6)));
+  try {
+    const createAndSend = async title => {
+      const created = await jsonRequest("/api/conversations", "POST", { title });
+      const id = (await created.json()).conversation.id;
+      const response = await jsonRequest("/api/conversations/" + id + "/messages/stream", "POST", {
+        content: "Test upstream error", mode: "chat", model: "mock-model",
+        clientMessageId: clientIdIndex++ === 0 ? "33333333-3333-4333-8333-333333333333" : "44444444-4444-4444-8444-444444444444"
+      });
+      assert.equal(response.status, 200);
+      return { id, events: await eventsFrom(response) };
+    };
+
+    const emptyFailure = await createAndSend("Ollama empty failure");
+    assert.equal(emptyFailure.events.at(-1).type, "error");
+    assert.match(emptyFailure.events.at(-1).error, /mock Ollama failure/);
+    assert.equal(emptyFailure.events.some(event => event.type === "done"), false);
+    const emptySaved = (await (await request("/api/conversations/" + emptyFailure.id)).json()).conversation;
+    assert.deepEqual(emptySaved.messages.map(message => message.role), ["user"]);
+
+    const partialFailure = await createAndSend("Ollama partial failure");
+    assert.deepEqual(partialFailure.events.filter(event => event.type === "delta").map(event => event.text), ["partial output"]);
+    assert.equal(partialFailure.events.at(-1).type, "error");
+    assert.match(partialFailure.events.at(-1).error, /mock Ollama stream interrupted/);
+    assert.equal(partialFailure.events.some(event => event.type === "done"), false);
+    const partialSaved = (await (await request("/api/conversations/" + partialFailure.id)).json()).conversation;
+    const assistant = partialSaved.messages.at(-1);
+    assert.equal(assistant.role, "assistant");
+    assert.equal(assistant.content, "partial output");
+    assert.equal(assistant.interrupted, true);
+    assert.equal(upstreamRequests, 2);
+  } finally {
+    process.env.OLLAMA_URL = previousUrl;
+    await new Promise(resolve => mock.close(resolve));
+  }
+});
+
+test("surfaces errors emitted inside an OpenAI-compatible event stream", async () => {
+  const enabled = await jsonRequest("/api/admin/settings", "POST", {
+    paidEnabled: true, providerUrl: "https://provider.example",
+    model: "mock-stream-model", apiKey: "test-stream-key",
+    approval: "APPROVE PAID SERVICES"
+  });
+  assert.equal(enabled.status, 200);
+
+  const nativeFetch = globalThis.fetch;
+  let providerRequests = 0;
+  globalThis.fetch = async (input, options = {}) => {
+    const url = typeof input === "string" ? input : input?.url;
+    if (url === "https://provider.example/v1/chat/completions") {
+      providerRequests += 1;
+      assert.equal(options.headers?.Authorization, "Bearer test-stream-key");
+      assert.equal(JSON.parse(options.body).stream, true);
+      return new Response(
+        "data: " + JSON.stringify({ error: { message: "mock provider stream failure" } }) + "\n\ndata: [DONE]\n\n",
+        { status: 200, headers: { "Content-Type": "text/event-stream" } }
+      );
+    }
+    return nativeFetch(input, options);
+  };
+
+  try {
+    const created = await jsonRequest("/api/conversations", "POST", { title: "Provider stream failure" });
+    const id = (await created.json()).conversation.id;
+    const response = await jsonRequest("/api/conversations/" + id + "/messages/stream", "POST", {
+      content: "Test provider stream error", mode: "chat", model: "ignored-local-model",
+      clientMessageId: "55555555-5555-4555-8555-555555555555"
+    });
+    assert.equal(response.status, 200);
+    const events = (await response.text()).split("\n\n")
+      .filter(frame => frame.startsWith("data: "))
+      .map(frame => JSON.parse(frame.slice(6)));
+    assert.equal(events.at(-1).type, "error");
+    assert.match(events.at(-1).error, /mock provider stream failure/);
+    assert.equal(events.some(event => event.type === "done"), false);
+    assert.equal(providerRequests, 1);
+    const saved = (await (await request("/api/conversations/" + id)).json()).conversation;
+    assert.deepEqual(saved.messages.map(message => message.role), ["user"]);
+  } finally {
+    globalThis.fetch = nativeFetch;
+    await jsonRequest("/api/admin/settings", "POST", { paidEnabled: false });
+  }
 });

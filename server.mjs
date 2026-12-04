@@ -359,6 +359,12 @@ async function* providerDeltas(response, format) {
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
+  const providerError = value => {
+    const message = typeof value === "string" ? value :
+      value && typeof value.message === "string" ? value.message : "";
+    const safeMessage = message.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 500);
+    return new Error(safeMessage || "The model provider returned an error.");
+  };
   const parseLine = line => {
     const value = line.trim();
     if (!value) return "";
@@ -366,20 +372,16 @@ async function* providerDeltas(response, format) {
       if (!value.startsWith("data:")) return "";
       const data = value.slice(5).trim();
       if (!data || data === "[DONE]") return "";
-      try {
-        const parsed = JSON.parse(data);
-        const content = parsed.choices?.[0]?.delta?.content;
-        return typeof content === "string" ? content : "";
-      } catch {
-        return "";
-      }
+      let parsed;
+      try { parsed = JSON.parse(data); } catch { return ""; }
+      if (parsed?.error) throw providerError(parsed.error);
+      const content = parsed.choices?.[0]?.delta?.content;
+      return typeof content === "string" ? content : "";
     }
-    try {
-      const parsed = JSON.parse(value);
-      return typeof parsed.message?.content === "string" ? parsed.message.content : "";
-    } catch {
-      return "";
-    }
+    let parsed;
+    try { parsed = JSON.parse(value); } catch { return ""; }
+    if (parsed?.error) throw providerError(parsed.error);
+    return typeof parsed.message?.content === "string" ? parsed.message.content : "";
   };
   try {
     while (true) {
