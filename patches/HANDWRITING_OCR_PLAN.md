@@ -47,3 +47,7 @@ The first source review found no corpus matching all requirements. Follow-up res
 - None of these additional candidates closes the required Arabic, English, and prescription composition with verified writer/document separation. No dataset was downloaded. Keep each as supplementary only unless its source units, labels, split provenance, and exact license are verified against the acceptance plan.
 
 Status: scope documented; dataset acquisition, 5,000-image benchmark and model training are not yet performed.
+
+## Harness verification — 2026-12-04
+
+The manifest's writer/document split guards passed GitHub Actions [GitHub Actions run 47348837557](https://github.com/clawahmed-web/abshdy/actions/runs/47348837557); the workflow passed Node 28/28, backup restore verification, Android debug APK build, and the APK no-Internet-permission check. This validates the tooling only. Dataset acquisition, training, and the 5,000-image held-out evaluation remain open.

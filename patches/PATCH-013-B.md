@@ -12,7 +12,7 @@ Harden the handwriting benchmark manifest before acquiring or evaluating the req
 
 ## Evidence
 
-The document-split regression is included in the Node test suite. The GitHub Actions result for this commit is pending.
+The [GitHub Actions run 47348837557](https://github.com/clawahmed-web/abshdy/actions/runs/47348837557) passed: Node suite 28/28, JavaScript syntax checks, backup restore verification (6 files / 11,774 bytes), Android debug APK build, and the APK no-Internet-permission check.
 
 ## Still open
 

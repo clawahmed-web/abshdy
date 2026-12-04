@@ -131,5 +131,5 @@
 ## Inserted patch 013-B — Document-disjoint split validation
 
 - Required a stable parent `documentId` in every benchmark manifest row and reject crops of the same document appearing in different splits.
-- Added tests for missing parent IDs and cross-split document reuse. CI verification is pending.
+- Added tests for missing parent IDs and cross-split document reuse. [GitHub Actions run 47348837557](https://github.com/clawahmed-web/abshdy/actions/runs/47348837557) passed Node 28/28, backup verification, Android debug APK build, and the no-Internet-permission check.
 - No dataset acquisition, 5,000-image evaluation, or model training is claimed.

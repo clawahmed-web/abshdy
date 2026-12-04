@@ -4,11 +4,11 @@ Last reviewed: 2026-12-04
 
 ## Latest continuation checkpoint (2026-12-04)
 
-- Current verified base before the document-split hardening is `develop` `c72872a1a9fdb90c47ef3f831a22ef9e548d1bb1`; `main` remains `18717b21da43a7d922d7f9684b7ae573c0c18f88`. Open PR #1 remains untouched and unmerged.
-- Original Patch 012 and Patch 014 remain in the develop history. Patch 014's checks passed in [GitHub Actions run 47343486869](https://github.com/clawahmed-web/abshdy/actions/runs/47343486869); the later documentation checkpoint passed in [run 47347399437](https://github.com/clawahmed-web/abshdy/actions/runs/47347399437).
-- A debug APK was built in [run 47345587499](https://github.com/clawahmed-web/abshdy/actions/runs/47345587499), artifact [15846778726](https://github.com/clawahmed-web/abshdy/actions/runs/47345587499/artifacts/15846778726). It is a preview without a bundled model; actual inference on the owner's phone remains unverified.
+- The 013-B document-split hardening is on `develop` at code commit `d5f5294b19795e69f8179f68c13db09dfffa3c75`; `main` remains `18717b21da43a7d922d7f9684b7ae573c0c18f88`. Open PR #1 remains untouched and unmerged.
+- GitHub Actions [GitHub Actions run 47348837557](https://github.com/clawahmed-web/abshdy/actions/runs/47348837557) passed the Node suite (28/28), JavaScript syntax checks, backup restore verification (6 files / 11,774 bytes), Android debug APK build, and the APK no-Internet-permission check.
+- APK artifact [15848222288](https://github.com/clawahmed-web/abshdy/actions/runs/47348837557/artifacts/15848222288) is available until 2026-12-11; SHA-256 `b7401cc6d0dc36764d7c42657c022959f13a1d00fee30e5f4cdeba26a732a155`. It is a preview without a bundled model; inference on the owner's phone remains unverified.
+- 013-B now requires `documentId` and rejects writer or parent-document overlap across splits. This improves evaluation integrity but does not supply data or constitute the requested 5,000-image run.
 - Inserted 013-A phone/model verification and 013-B's 5,000-image held-out benchmark remain open. Source review found no verified no-cost corpus mix covering the Arabic, English-cursive, and prescription targets.
-- 013-B review found the validator enforced writer-disjoint splits but could allow separate crops from one parent document across splits. This change requires `documentId` and adds a regression assertion for cross-split reuse. CI result is pending; no corpus or model training is claimed.
 ## ChatGPT continuation checkpoint (2026-12-03)
 
 Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restore passed in [GitHub Actions run 47103760633](https://github.com/clawahmed-web/abshdy/actions/runs/47103760633). Corrupted source ranges introduced in Patch 010 were reconstructed using intact Patch 009 code while retaining the available continuation changes. Remote `develop` has not yet been reconciled. Android SDK setup was added after the first build failed; APK and device verification remain pending. Live model/OCR/browser verification remains open.
