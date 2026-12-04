@@ -68,16 +68,36 @@ async function loadRuntime(dataDir) {
   if (encryptionKey.length !== 32) throw new Error("Invalid local encryption key.");
 
   const storePath = path.join(dataDir, "store.json");
+  const interruptedStorePath = storePath + ".tmp";
   let store;
   try {
     store = JSON.parse(await fs.readFile(storePath, "utf8"));
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
-    store = newStore();
-    await fs.writeFile(storePath, JSON.stringify(store, null, 2), { flag: "wx" }).catch(async writeError => {
-      if (writeError.code !== "EEXIST") throw writeError;
-      store = JSON.parse(await fs.readFile(storePath, "utf8"));
-    });
+    try {
+      const candidate = JSON.parse(await fs.readFile(interruptedStorePath, "utf8"));
+      const recoverable = candidate && typeof candidate === "object" && !Array.isArray(candidate) &&
+        Array.isArray(candidate.users) && Array.isArray(candidate.conversations) &&
+        candidate.settings && typeof candidate.settings === "object" && !Array.isArray(candidate.settings);
+      if (recoverable) {
+        try {
+          await fs.rename(interruptedStorePath, storePath);
+          store = candidate;
+        } catch (renameError) {
+          if (!["EEXIST", "ENOENT"].includes(renameError.code)) throw renameError;
+          store = JSON.parse(await fs.readFile(storePath, "utf8"));
+        }
+      }
+    } catch (recoveryError) {
+      if (recoveryError.code !== "ENOENT" && !(recoveryError instanceof SyntaxError)) throw recoveryError;
+    }
+    if (!store) {
+      store = newStore();
+      await fs.writeFile(storePath, JSON.stringify(store, null, 2), { flag: "wx" }).catch(async writeError => {
+        if (writeError.code !== "EEXIST") throw writeError;
+        store = JSON.parse(await fs.readFile(storePath, "utf8"));
+      });
+    }
   }
   const defaults = newStore();
   for (const key of Object.keys(defaults)) {

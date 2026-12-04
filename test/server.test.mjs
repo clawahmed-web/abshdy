@@ -860,3 +860,48 @@ test("enforces the exact 8 MiB image boundary before OCR, model requests or pers
     await fs.rm(root, { recursive: true, force: true });
   }
 });
+
+
+test("serializes concurrent conversation writes into one valid store snapshot", async () => {
+  const marker = "parallel-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+  const results = await Promise.all(Array.from({ length: 12 }, (_, index) =>
+    jsonRequest("/api/conversations", "POST", { title: marker + "-" + index })
+  ));
+  assert.ok(results.every(result => result.status === 201));
+  const created = await Promise.all(results.map(result => result.json()));
+  assert.equal(new Set(created.map(item => item.conversation.id)).size, 12);
+
+  const snapshot = JSON.parse(await readFile(path.join(dataDir, "store.json"), "utf8"));
+  assert.equal(snapshot.conversations.filter(item => item.title.startsWith(marker)).length, 12);
+  await assert.rejects(access(path.join(dataDir, "store.json.tmp")), { code: "ENOENT" });
+});
+
+test("recovers a complete interrupted store snapshot when the main file is missing", async () => {
+  const fs = await import("node:fs/promises");
+  const recoveryDir = await mkdtemp(path.join(os.tmpdir(), "abshdy-store-recovery-"));
+  const snapshot = await readFile(path.join(dataDir, "store.json"));
+  const encryptionKey = await readFile(path.join(dataDir, ".encryption-key"));
+  await writeFile(path.join(recoveryDir, ".encryption-key"), encryptionKey);
+  await writeFile(path.join(recoveryDir, "store.json.tmp"), snapshot);
+
+  const recoveryApp = await startServer({ dataDir: recoveryDir, host: "127.0.0.1", port: 0 });
+  const recoveryUrl = "http://127.0.0.1:" + recoveryApp.address.port;
+  try {
+    const login = await fetch(recoveryUrl + "/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: ownerPassword })
+    });
+    assert.equal(login.status, 200);
+    const session = login.headers.get("set-cookie").split(";")[0];
+    const listing = await fetch(recoveryUrl + "/api/conversations", { headers: { Cookie: session } });
+    assert.equal(listing.status, 200);
+    const rows = (await listing.json()).conversations;
+    assert.ok(rows.some(item => item.id === conversationId));
+    assert.deepEqual(await readFile(path.join(recoveryDir, "store.json")), snapshot);
+    await assert.rejects(access(path.join(recoveryDir, "store.json.tmp")), { code: "ENOENT" });
+  } finally {
+    if (recoveryApp.server.listening) await new Promise(resolve => recoveryApp.server.close(resolve));
+    await fs.rm(recoveryDir, { recursive: true, force: true });
+  }
+});

@@ -1,5 +1,10 @@
 # Changelog
 
+## Patch 016 — Atomic conversation-store recovery
+
+- Added startup recovery for a complete, valid temporary store snapshot left between write and rename when the main JSON file is missing.
+- Added regressions for restoring saved owner conversations and for 12 concurrent conversation writes. CI is pending; the prior restart-survival test remains.
+
 ## V120.0.0 — 2026-12-03 — Patch 001: local-first foundation
 
 - Recovered the supplied V1 archive into the cumulative workspace and kept the original ZIP unchanged in backups/.
