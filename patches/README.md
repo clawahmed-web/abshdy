@@ -28,7 +28,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 17. [~] Rename, search and Markdown export added; archive and browser QA remain.
 18. [~] New conversation and delete API tested; GitHub Actions run 47359478880 passed; browser confirmation and list-refresh review remain.
 19. [x] Stream replies with stop, partial persistence, retry, and idempotency; Patch 019 tests local/provider stream errors and preserves interrupted partial output. CI passed 37/37 Node tests and built the Android preview in run 47363213613.
-20. [~] Same-owner sync and context continuation are implemented; Patch 020 tests a second session's new turn and protects scroll position during passive refresh. Browser verification and multi-user roles remain open.
+20. [~] Same-owner sync and context continuation are implemented; Patch 020 protects scroll and rejects stale poll results, with a second-session API test. CI passed 38/38 and built the Android preview in run 47408222159. Browser verification and multi-user roles remain open.
 
 ## Authentication and security (021–030)
 

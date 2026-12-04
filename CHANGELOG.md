@@ -2,25 +2,11 @@
 
 ## Patch 020 — Same-owner conversation sync
 
-Date: 2026-12-04  
-State: Implemented; CI pending. The browser behavior is not visually verified.
-
-## Delivered
-
-- The conversation poll now allows only one refresh at a time and ignores an update whose ISO timestamp is equal to or older than the currently displayed conversation.
-- Passive refresh keeps the reader's scroll position when they are viewing earlier messages, while continuing to follow new messages when already near the bottom. The prompt draft is untouched.
-- Added an integration test where the second authenticated owner session creates a turn and the first session reads the same user and assistant messages from that conversation.
-- The app still requires its local server for shared web-session sync; the native Android local chat remains independent.
-
-## Verification
-
-- Node tests, JavaScript syntax checks, backup restore, Android unit tests/build, and APK permission check: pending this commit.
-- Browser scroll behavior and physical-device behavior: not verified.
-
-## Next
-
-Continue original Patch 021 after CI passes.
-
+- Passive same-owner refresh now ignores stale responses, coalesces overlapping polls, and preserves the reader's position unless they are following the latest message.
+- Added a mocked local-Ollama integration test where one authenticated session writes a turn and another reads it from the same conversation.
+- GitHub Actions [run 47408222159](https://github.com/clawahmed-web/abshdy/actions/runs/47408222159) passed 38/38 Node tests, syntax checks, backup restore (6 files / 11,774 bytes), Android unit tests/build, and the no-Internet-permission check.
+- Android preview artifact [15880616276](https://github.com/clawahmed-web/abshdy/actions/runs/47408222159/artifacts/15880616276) expires 2026-12-11. ZIP SHA-256: `0035de2a6fba9ac5441a024bf65fe7182a48af9a36afdc9a6af435b69da762dc`.
+- Browser visual review, local inference, and multi-user roles remain open.
 
 ## Patch 019 — Provider streaming error handling
 

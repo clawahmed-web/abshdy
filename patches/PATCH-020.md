@@ -1,7 +1,7 @@
 # Patch 020 — Same-owner conversation sync
 
 Date: 2026-12-04  
-State: Implemented; CI pending. The browser behavior is not visually verified.
+State: Implemented and CI-verified. The browser behavior is not visually verified.
 
 ## Delivered
 
@@ -12,9 +12,10 @@ State: Implemented; CI pending. The browser behavior is not visually verified.
 
 ## Verification
 
-- Node tests, JavaScript syntax checks, backup restore, Android unit tests/build, and APK permission check: pending this commit.
+- GitHub Actions [run 47408222159](https://github.com/clawahmed-web/abshdy/actions/runs/47408222159) passed 38/38 Node tests, JavaScript syntax checks, the backup restore drill (6 files / 11,774 bytes), Android unit tests, debug APK build, and the no-Internet-permission check.
+- APK preview artifact [15880616276](https://github.com/clawahmed-web/abshdy/actions/runs/47408222159/artifacts/15880616276) expires 2026-12-11. Artifact ZIP SHA-256: `0035de2a6fba9ac5441a024bf65fe7182a48af9a36afdc9a6af435b69da762dc`.
 - Browser scroll behavior and physical-device behavior: not verified.
 
 ## Next
 
-Continue original Patch 021 after CI passes.
+Continue original Patch 021.
