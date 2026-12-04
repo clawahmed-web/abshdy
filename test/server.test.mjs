@@ -62,6 +62,32 @@ test("reports local hardware and Ollama availability without exposing secrets", 
   assert.equal(data.settings.paidEnabled, false);
 });
 
+
+test("allows only one simultaneous first-owner setup", async () => {
+  const fs = await import("node:fs/promises");
+  const setupDir = await mkdtemp(path.join(os.tmpdir(), "abshdy-owner-setup-race-"));
+  const setupApp = await startServer({ dataDir: setupDir, host: "127.0.0.1", port: 0 });
+  const base = "http://127.0.0.1:" + setupApp.address.port;
+  try {
+    const attempts = await Promise.all(["First owner", "Racing owner"].map(name => fetch(base + "/api/auth/setup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, password: ownerPassword })
+    })));
+    const statuses = attempts.map(response => response.status).sort((a, b) => a - b);
+    assert.deepEqual(statuses, [201, 409]);
+    const results = await Promise.all(attempts.map(response => response.json()));
+    const created = results.find((_, index) => attempts[index].status === 201);
+    assert.equal(created.user.role, "owner");
+    const stored = JSON.parse(await readFile(path.join(setupDir, "store.json"), "utf8"));
+    assert.equal(stored.users.length, 1);
+    assert.ok(!JSON.stringify(stored).includes(ownerPassword));
+  } finally {
+    if (setupApp.server.listening) await new Promise(resolve => setupApp.server.close(resolve));
+    await fs.rm(setupDir, { recursive: true, force: true });
+  }
+});
+
 test("creates the first owner and restricts anonymous conversation access", async () => {
   const beforeSetup = await request("/api/auth/me", {}, false);
   assert.equal((await beforeSetup.json()).setupRequired, true);

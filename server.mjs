@@ -717,23 +717,35 @@ function makeApp(options = {}) {
     }
     if (method === "POST" && pathname === "/api/auth/setup") {
       if (!isLoopback(req.socket.remoteAddress)) return json(res, 403, { error: "Owner setup is allowed only from this device." });
-      if (runtime.store.users.length) return json(res, 409, { error: "Owner account has already been created." });
+      if (runtime.store.users.length || runtime.ownerSetupInProgress) {
+        return json(res, 409, { error: "Owner account has already been created or is being created." });
+      }
       const name = String(body.name || "Owner").trim().slice(0, 60);
       const password = String(body.password || "");
       if (password.length < PASSWORD_MIN) return json(res, 400, { error: "Use a password with at least 12 characters." });
-      const salt = crypto.randomBytes(16);
-      const key = await PASSWORD_SCRYPT(password, salt);
-      const user = {
-        id: crypto.randomUUID(), name, role: "owner",
-        salt: salt.toString("base64"), passwordHash: key.toString("base64"),
-        createdAt: new Date().toISOString()
-      };
-      runtime.store.users.push(user);
-      await runtime.save();
-      const token = crypto.randomBytes(32).toString("base64url");
-      sessions.set(token, user.id);
-      return json(res, 201, { user: { id: user.id, name: user.name, role: user.role } },
-        { "Set-Cookie": cookieHeader(token, req) });
+      runtime.ownerSetupInProgress = true;
+      try {
+        const salt = crypto.randomBytes(16);
+        const key = await PASSWORD_SCRYPT(password, salt);
+        const user = {
+          id: crypto.randomUUID(), name, role: "owner",
+          salt: salt.toString("base64"), passwordHash: key.toString("base64"),
+          createdAt: new Date().toISOString()
+        };
+        runtime.store.users.push(user);
+        try {
+          await runtime.save();
+        } catch (error) {
+          runtime.store.users = runtime.store.users.filter(item => item.id !== user.id);
+          throw error;
+        }
+        const token = crypto.randomBytes(32).toString("base64url");
+        sessions.set(token, user.id);
+        return json(res, 201, { user: { id: user.id, name: user.name, role: user.role } },
+          { "Set-Cookie": cookieHeader(token, req) });
+      } finally {
+        runtime.ownerSetupInProgress = false;
+      }
     }
     if (method === "POST" && pathname === "/api/auth/login") {
       const user = runtime.store.users[0];

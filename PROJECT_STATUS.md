@@ -2,12 +2,12 @@
 
 Last reviewed: 2026-12-04
 
-## Current continuation checkpoint — Patch 020 verified
+## Current continuation checkpoint — Patch 021 in progress
 
-- `develop` is at `230ddf773d6281ebdd6091590cf9b779b23b8854`; `main` remains `18717b21da43a7d922d7f9684b7ae573c0c18f88`. Open PR #1 remains untouched and unmerged.
-- GitHub Actions [run 47408222159](https://github.com/clawahmed-web/abshdy/actions/runs/47408222159) passed 38/38 Node tests, syntax checks, backup restore (6 files / 11,774 bytes), Android unit tests, debug APK build, and the APK no-Internet-permission check.
-- Android preview artifact [15880616276](https://github.com/clawahmed-web/abshdy/actions/runs/47408222159/artifacts/15880616276) expires 2026-12-11; ZIP SHA-256 is `0035de2a6fba9ac5441a024bf65fe7182a48af9a36afdc9a6af435b69da762dc`.
-- Passive cross-session refresh coalescing and stale-update protection have code coverage; browser scroll behavior and physical-device inference remain unverified. Continue original Patch 021, leaving `main` unchanged.
+- Patch 020 is verified at `develop` code commit `230ddf773d6281ebdd6091590cf9b779b23b8854`; its evidence commit is `c6ad2097384df95a86929203b5882781415d50e5`. `main` remains `18717b21da43a7d922d7f9684b7ae573c0c18f88`; open PR #1 remains untouched.
+- GitHub Actions [run 47408222159](https://github.com/clawahmed-web/abshdy/actions/runs/47408222159) passed 38/38 Node tests, syntax checks, backup restore, Android unit tests/build, and APK permission verification. Preview artifact [15880616276](https://github.com/clawahmed-web/abshdy/actions/runs/47408222159/artifacts/15880616276) expires 2026-12-11.
+- Patch 021 adds a one-process owner-setup gate with a concurrent-request regression; CI is pending.
+- Continue original Patch 022 only after Patch 021 passes, keeping `main` unchanged.
 
 
 ## Earlier checkpoint before Patch 015
@@ -98,4 +98,4 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Next work
 
-Continue original Patch 021 from the verified `develop` checkpoint above. Browser scroll verification, multi-user isolation, and physical HONOR 400 Pro inference remain open.
+Patch 021 is awaiting CI. Once it passes, continue original Patch 022. Account recovery and multi-process setup protection remain open.
