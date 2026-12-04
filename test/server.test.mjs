@@ -384,6 +384,60 @@ test("shares saved conversations across owner sessions while keeping guests out"
   assert.equal(guestList.status, 401);
 });
 
+
+test("syncs a new turn from a second owner session into the same conversation", async () => {
+  const previousUrl = process.env.OLLAMA_URL;
+  let upstreamBody;
+  const mock = createServer((req, res) => {
+    const chunks = [];
+    req.on("data", chunk => chunks.push(chunk));
+    req.on("end", () => {
+      upstreamBody = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ message: { content: "Shared turn from the second session." } }));
+    });
+  });
+  await new Promise(resolve => mock.listen(0, "127.0.0.1", resolve));
+  process.env.OLLAMA_URL = "http://127.0.0.1:" + mock.address().port;
+  try {
+    await jsonRequest("/api/admin/settings", "POST", { paidEnabled: false });
+    const secondLogin = await fetch(baseUrl + "/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: ownerPassword })
+    });
+    assert.equal(secondLogin.status, 200);
+    const secondCookie = secondLogin.headers.get("set-cookie").split(";")[0];
+    const created = await fetch(baseUrl + "/api/conversations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: secondCookie },
+      body: JSON.stringify({ title: "Cross-session sync" })
+    });
+    assert.equal(created.status, 201);
+    const id = (await created.json()).conversation.id;
+
+    const turn = await fetch(baseUrl + "/api/conversations/" + id + "/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: secondCookie },
+      body: JSON.stringify({ content: "Message from second session.", mode: "chat", model: "mock-sync-model" })
+    });
+    assert.equal(turn.status, 200);
+    assert.equal((await turn.json()).message.content, "Shared turn from the second session.");
+    assert.ok(upstreamBody.messages.some(message => message.content === "Message from second session."));
+
+    const firstSessionView = await request("/api/conversations/" + id);
+    assert.equal(firstSessionView.status, 200);
+    const messages = (await firstSessionView.json()).conversation.messages;
+    assert.deepEqual(messages.map(message => [message.role, message.content]), [
+      ["user", "Message from second session."],
+      ["assistant", "Shared turn from the second session."]
+    ]);
+  } finally {
+    process.env.OLLAMA_URL = previousUrl;
+    await new Promise(resolve => mock.close(resolve));
+  }
+});
+
 test("scopes projects, rules, and library files while retrieving related project chats", async () => {
   const previousUrl = process.env.OLLAMA_URL;
   process.env.OLLAMA_URL = "http://127.0.0.1:1";

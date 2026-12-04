@@ -2,12 +2,12 @@
 
 Last reviewed: 2026-12-04
 
-## Current continuation checkpoint — Patch 019 verified
+## Current continuation checkpoint — Patch 020 in progress
 
-- `develop` is at `72a13058681a14a9769adf3e13919a0ec98a8522`; `main` remains `18717b21da43a7d922d7f9684b7ae573c0c18f88`. Open PR #1 remains untouched and unmerged.
-- GitHub Actions [run 47363213613, attempt 2](https://github.com/clawahmed-web/abshdy/actions/runs/47363213613) passed 37/37 Node tests, JavaScript syntax checks, backup restore (6 files / 11,774 bytes), Android unit tests, debug APK build, and the APK no-Internet-permission check. The first Android attempt hit Maven Central HTTP 429; retry passed.
-- Android preview artifact [15879248148](https://github.com/clawahmed-web/abshdy/actions/runs/47363213613/artifacts/15879248148) expires 2026-12-11; artifact ZIP SHA-256 is `d5f3a790294147c9bb1f5fc93ba7002aef105b3f95caed2bad93abb8ef056a45`.
-- Mocked stream failures are covered; live model/provider behavior, browser QA, and inference on the HONOR 400 Pro remain unverified. Continue original Patch 020 on `develop`, leaving `main` unchanged.
+- Patch 019 is verified at `develop` code commit `72a13058681a14a9769adf3e13919a0ec98a8522`; the current documentation parent is `e267836636259c97068eaab80de8ae7337332709`. `main` remains `18717b21da43a7d922d7f9684b7ae573c0c18f88`. Open PR #1 remains untouched and unmerged.
+- Patch 019 GitHub Actions [run 47363213613, attempt 2](https://github.com/clawahmed-web/abshdy/actions/runs/47363213613) passed 37/37 Node tests, syntax checks, backup restore, Android unit tests/build, and the no-Internet-permission check. Preview artifact [15879248148](https://github.com/clawahmed-web/abshdy/actions/runs/47363213613/artifacts/15879248148) expires 2026-12-11.
+- Patch 020 adds stale-update protection, passive scroll preservation, and a second-session API regression. CI is pending; browser behavior remains unverified.
+- Continue original Patch 021 after Patch 020 passes; leave `main` unchanged.
 
 
 ## Earlier checkpoint before Patch 015
@@ -42,7 +42,7 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 | Responsive website | Implemented, pending browser verification | Arabic/English shell, chat, settings and modules are in web/. |
 | Local chat | Partial, mocked and CI-tested | Existing Node adapter targets local Ollama; `npm run verify:ollama` and 31/31 mocked Node tests are available. Real Ollama inference on the owner's Legion remains unverified. |
 | Persistent conversations | Implemented, tested | Owner session and restart persistence are tested. Patch 016 adds recovery of a complete interrupted temp snapshot plus concurrent-write integrity checks; CI passed in run 47357005331. |
-| Same-owner cross-device sync | Partial | Visible chat polls the shared server every 15 seconds; two owner sessions see the same data. Multiple accounts and role isolation are not implemented. |
+| Same-owner cross-device sync | Partial, API-tested across two owner sessions | Patch 020 tests a turn written in one session and read in another; passive web refresh is coalesced and preserves scroll. Browser QA and multi-user roles remain open. |
 | Project chats and shared library | Partial, API-tested | Project chats can retrieve matching messages from earlier chats in the same project. Owner rules can be global or project-specific and are editable/deletable. Files are stored outside Git, downloadable, searchable for text/code, and deletable with local binary cleanup; automatic retrieval scans the 40 newest eligible files and does not extract PDF or office content. Browser review remains open. |
 | Context-limit continuation | Implemented, API-tested | Recognizable provider context-limit errors show a bilingual notice and an explicit action to continue in a new chat. The new chat keeps the project and copies the newest 16 messages / 12,000 characters with new IDs; the source remains unchanged. Provider wording and browser QA remain open; image bytes are not copied. |
 | Programming and DBA | Partial | Mode-specific prompts exist; there is no database connection or DBA execution. |
@@ -98,4 +98,4 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Next work
 
-Continue original Patch 020 from the verified `develop` checkpoint above. Live Ollama/provider calls, browser QA, and physical HONOR 400 Pro inference remain open and must not be reported complete until performed.
+Patch 020 is awaiting CI. After it passes, continue original Patch 021 from the current `develop` head. Browser scroll verification, multi-user isolation, and physical HONOR 400 Pro inference remain open.

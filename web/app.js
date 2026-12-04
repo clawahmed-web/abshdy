@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 const state = {
   lang: "ar", view: "chat", mode: "chat", user: null,
   conversations: [], projects: [], currentProjectId: "all", currentId: null, currentUpdatedAt: null, currentContinuation: null, currentArchivedAt: null, showArchived: false, image: null,
-  hardware: null, busy: false, controller: null, retryPending: false, lastRequest: null,
+  hardware: null, busy: false, controller: null, syncingConversation: false, retryPending: false, lastRequest: null,
   mesh: { rx: -0.25, ry: 0.52, rz: 0.35, dragging: false }
 };
 
@@ -472,20 +472,25 @@ async function openConversation(id) {
 }
 
 async function syncCurrentConversation() {
+  if (state.syncingConversation || state.busy || state.view !== "chat" || document.visibilityState !== "visible") return;
+  state.syncingConversation = true;
   const id = state.currentId;
-  if (state.busy || state.view !== "chat" || document.visibilityState !== "visible") return;
   try {
     if (!id) {
       await loadConversations();
       return;
     }
     const data = await api("/api/conversations/" + encodeURIComponent(id));
-    if (state.currentId !== id || data.conversation.updatedAt === state.currentUpdatedAt) return;
+    if (state.currentId !== id || data.conversation.updatedAt <= (state.currentUpdatedAt || "")) return;
+    const messages = $("messages");
+    const previousScrollTop = messages.scrollTop;
+    const followsLatest = messages.scrollHeight - previousScrollTop - messages.clientHeight <= 48;
     state.currentUpdatedAt = data.conversation.updatedAt;
     state.currentContinuation = data.conversation.continuedFrom || null;
     state.currentArchivedAt = data.conversation.archivedAt || null;
     updateConversationActions();
     renderMessages(data.conversation.messages, state.currentContinuation);
+    if (!followsLatest) messages.scrollTop = previousScrollTop;
     await loadConversations();
   } catch (error) {
     if (error.status === 404 && state.currentId === id) {
@@ -497,6 +502,8 @@ async function syncCurrentConversation() {
       updateConversationActions();
       await loadConversations();
     }
+  } finally {
+    state.syncingConversation = false;
   }
 }
 
