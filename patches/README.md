@@ -176,4 +176,5 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
 ## Inserted patch notes
 
+- PATCH-013-B.md — OCR benchmark manifest tooling now requires stable parent-document IDs and prevents writer/document overlap across train/validation/test splits. Dataset acquisition and the 5,000-image run remain open.
 - PATCH-013-F.md — local Android image/OCR/vision preview; Android CI tests, APK build, and offline-permission check passed. Real on-device model inference remains open. Inserted-patch status and prior 013-A through 013-E evidence are tracked in `INSERTED_PATCHES.md`.

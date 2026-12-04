@@ -127,3 +127,9 @@
 - Added integration assertions for invalid Base64, MIME, and signature across the three routes, alongside exact 8 MiB and 8 MiB + 1 byte coverage. Local Node suite passed 28/28; syntax checks and backup restore drill passed. GitHub Actions [run 47343486869](https://github.com/clawahmed-web/abshdy/actions/runs/47343486869) passed Node tests, backup verification, Android unit tests/build, and the no-Internet-permission check.
 - Real image decoding and live model/OCR accuracy remain separate, unverified checks. Inserted 013-A device/model testing and the 013-B 5,000-image benchmark remain open.
 - Follow-up source review found no verified no-cost set meeting the full 013-B language and prescription target. The 013-A/013-B inserted checks remain next; Patch 015 is on hold until they pass.
+
+## Inserted patch 013-B — Document-disjoint split validation
+
+- Required a stable parent `documentId` in every benchmark manifest row and reject crops of the same document appearing in different splits.
+- Added tests for missing parent IDs and cross-split document reuse. CI verification is pending.
+- No dataset acquisition, 5,000-image evaluation, or model training is claimed.

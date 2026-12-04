@@ -2,6 +2,10 @@
 
 Requested 2026-12-03: Arabic handwriting (connected letters), English cursive, and difficult handwritten medical prescriptions. Target: a held-out evaluation of 5,000 distinct labeled images, separate from training data. Do not claim trained or evaluated until actual runs are recorded.
 
+## Manifest split-integrity rule
+
+Every manifest row must include a stable `documentId` for its parent source document or page, even when the evaluated image is a line or word crop. All rows sharing a `documentId` must stay in the same train, validation, or test split. The benchmark harness rejects missing document IDs and cross-split document reuse, in addition to writer overlap and duplicate source images. For datasets without trustworthy parent-document identifiers, do not count derived crops toward the held-out target until provenance is resolved.
+
 ## Proposed held-out corpus
 - 1,750 modern Arabic handwritten images.
 - 1,750 English cursive handwritten images.

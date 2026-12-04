@@ -14,11 +14,13 @@ test("benchmark rejects overlap, duplicates and incomplete cohorts", async () =>
   try {
     await writeFile(path.join(root,"a.png"), "fixture-a");
     await writeFile(path.join(root,"b.png"), "fixture-b");
-    const a = { id:"a", sourceId:"s1", writerId:"w1", image:"a.png", text:"كتاب", license:"test only", category:"arabic", split:"test" };
+    const a = { id:"a", sourceId:"s1", writerId:"w1", documentId:"doc1", image:"a.png", text:"كتاب", license:"test only", category:"arabic", split:"test" };
     const b = { ...a, id:"b", sourceId:"s2", writerId:"w2", image:"b.png", category:"english", text:"book" };
     const expected = { arabic:1, english:1, prescription:0 };
     assert.equal((await validateManifest(root,[a,b],expected)).length,2);
-    await assert.rejects(validateManifest(root,[a,{...b,writerId:"w1",split:"train"}],expected), /writer crosses/);
+    await assert.rejects(validateManifest(root,[{...a,documentId:""},b],expected), /missing required documentId/);
+    await assert.rejects(validateManifest(root,[a,{...b,writerId:"w1",documentId:"doc2",split:"train"}],expected), /writer crosses/);
+    await assert.rejects(validateManifest(root,[a,{...b,split:"train"}],expected), /document crosses/);
     await assert.rejects(validateManifest(root,[a,{...b,image:"a.png"}],expected), /duplicate image bytes/);
     await assert.rejects(validateManifest(root,[a,{...b,sourceId:"s1"}],expected), /duplicate id or source/);
     await assert.rejects(validateManifest(root,[a],expected), /Held-out count/);

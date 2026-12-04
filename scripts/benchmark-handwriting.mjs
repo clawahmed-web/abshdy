@@ -27,12 +27,12 @@ export function distance(a, b) {
 export async function validateManifest(root, rows, expected = targets) {
   const base = await realpath(root);
   const counts = Object.fromEntries(categories.map(c => [c, 0]));
-  const hashes = new Set(), sources = new Set(), ids = new Set(), writerSplits = new Map();
+  const hashes = new Set(), sources = new Set(), ids = new Set(), writerSplits = new Map(), documentSplits = new Map();
   const validated = [];
   for (const [i, row] of rows.entries()) {
     const fail = message => { throw new Error("Manifest row " + (i + 1) + ": " + message); };
     if (!row || typeof row !== "object" || !categories.includes(row.category) || !splits.has(row.split)) fail("invalid category or split");
-    for (const key of ["id", "sourceId", "writerId", "image", "text", "license"]) {
+    for (const key of ["id", "sourceId", "writerId", "documentId", "image", "text", "license"]) {
       if (typeof row[key] !== "string" || !row[key].trim()) fail("missing required " + key);
     }
     if (row.category === "prescription" && row.deidentified !== true) fail("prescription requires explicit de-identification attestation");
@@ -41,6 +41,8 @@ export async function validateManifest(root, rows, expected = targets) {
     sources.add(row.sourceId);
     if (writerSplits.has(row.writerId) && writerSplits.get(row.writerId) !== row.split) fail("writer crosses dataset splits");
     writerSplits.set(row.writerId, row.split);
+    if (documentSplits.has(row.documentId) && documentSplits.get(row.documentId) !== row.split) fail("document crosses dataset splits");
+    documentSplits.set(row.documentId, row.split);
     if (normalized(row.text).length > 4000 || !normalized(row.text)) fail("invalid transcription length");
     if (path.isAbsolute(row.image)) fail("absolute image path");
     const candidate = await realpath(path.resolve(base, row.image));

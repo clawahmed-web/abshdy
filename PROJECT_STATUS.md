@@ -4,11 +4,11 @@ Last reviewed: 2026-12-04
 
 ## Latest continuation checkpoint (2026-12-04)
 
-- GitHub access is verified. The public repository's `develop` branch was fast-forwarded from `03ba2f306554efda2dc10ac0e4981c5962009cde` to `ec7e5ce0354bba64cc4c8bd04dce9f8dcf82de88` after checking the current head and the 013-F branch; a 013-F documentation checkpoint followed at `314e4dcaaa002cb63e38cc95c367b97606600a6e`. `main` remains unchanged. Open PR #1 only adds `CODEX_RESUME_REQUEST.md`; it was left untouched.
-- Original Patch 012's size-boundary tests and server/client source repair remain in the `develop` history. The local run on the pre-013-F base passed 28/28 Node tests. Patch 013-F's GitHub Actions run passed Node tests, backup verification, Android unit tests, debug APK build, and the APK Internet-permission check.
-- The current APK artifact is [Abshdy-Android-preview](https://github.com/clawahmed-web/abshdy/actions/runs/47343486869), artifact `15844708309`, available until 2026-12-11. Local text/image inference on an actual phone is still unverified; the APK does not include a model, and Nuqta GGUF is not a LiteRT-LM model.
-- Inserted OCR work 013-B still lacks the requested 5,000-image held-out run. A smaller public SAQR pilot and an exploratory TrOCR comparison do not meet that target; the TrOCR candidate was not adopted. Keep prescription data consented, de-identified, and outside Git.
-
+- Current verified base before the document-split hardening is `develop` `c72872a1a9fdb90c47ef3f831a22ef9e548d1bb1`; `main` remains `18717b21da43a7d922d7f9684b7ae573c0c18f88`. Open PR #1 remains untouched and unmerged.
+- Original Patch 012 and Patch 014 remain in the develop history. Patch 014's checks passed in [GitHub Actions run 47343486869](https://github.com/clawahmed-web/abshdy/actions/runs/47343486869); the later documentation checkpoint passed in [run 47347399437](https://github.com/clawahmed-web/abshdy/actions/runs/47347399437).
+- A debug APK was built in [run 47345587499](https://github.com/clawahmed-web/abshdy/actions/runs/47345587499), artifact [15846778726](https://github.com/clawahmed-web/abshdy/actions/runs/47345587499/artifacts/15846778726). It is a preview without a bundled model; actual inference on the owner's phone remains unverified.
+- Inserted 013-A phone/model verification and 013-B's 5,000-image held-out benchmark remain open. Source review found no verified no-cost corpus mix covering the Arabic, English-cursive, and prescription targets.
+- 013-B review found the validator enforced writer-disjoint splits but could allow separate crops from one parent document across splits. This change requires `documentId` and adds a regression assertion for cross-split reuse. CI result is pending; no corpus or model training is claimed.
 ## ChatGPT continuation checkpoint (2026-12-03)
 
 Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restore passed in [GitHub Actions run 47103760633](https://github.com/clawahmed-web/abshdy/actions/runs/47103760633). Corrupted source ranges introduced in Patch 010 were reconstructed using intact Patch 009 code while retaining the available continuation changes. Remote `develop` has not yet been reconciled. Android SDK setup was added after the first build failed; APK and device verification remain pending. Live model/OCR/browser verification remains open.
