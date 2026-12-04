@@ -53,3 +53,12 @@ Original Patch 014 is now implemented: `/api/conversations/:id/messages`, its `/
 - No source was downloaded. The full target still needs licensed modern Arabic, English, and consented/de-identified prescription cohorts, writer/document-disjoint splits, and local evaluation. See `HANDWRITING_OCR_PLAN.md`.
 
 Patch 015 is not started. The documented owner ordering requires completion of inserted 013-A and 013-B before resuming the original patch sequence. Patch 014 is preserved as implemented; no code was reverted.
+
+## 013-B follow-up source review — 2026-12-04
+
+- AHAWP is a free-to-access controlled Arabic alphabet/word/paragraph corpus (Mendeley lists 53,199 letters, 8,144 words, 241 paragraphs from 82 writers; CC BY-NC 3.0). Its 241 paragraph images contain only three fixed texts, so they do not replace a broad Arabic handwriting test cohort.
+- The Arabic Documents OCR Dataset advertises 10,000 CC0 pages, but access requires a form and full Arabic text is provided only for titles; line annotations are boxes without transcription.
+- RxHandBD supplies 5,578 English prescription-word crops and a 1,115-image test split under MIT on Zenodo v1. It is not a full-page prescription benchmark and the published record does not establish writer/document independence.
+- Mendeley lists 1,000 anonymized Bangla-English prescription pages under CC BY 4.0 and another 200 de-identified Bangla-English pages with medicine-region boxes. They are supplementary only: Bangla is not Arabic, and the 200-page set does not include full text transcriptions.
+- No files were downloaded. These sources add possible supplementary evaluation data but do not close 013-B's Arabic/English/clinical prescription requirement or the held-out 5,000-image target.
+
