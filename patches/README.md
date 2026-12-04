@@ -179,4 +179,4 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 - PATCH-013-B.md — OCR benchmark manifest tooling now requires stable parent-document IDs and prevents writer/document overlap across train/validation/test splits. the manifest regression and full CI passed in [GitHub Actions run 47348837557](https://github.com/clawahmed-web/abshdy/actions/runs/47348837557) (Node suite 28/28). Dataset acquisition and the 5,000-image run remain open.
 - PATCH-013-F.md — local Android image/OCR/vision preview; Android CI tests, APK build, and offline-permission check passed. Real on-device model inference remains open. Inserted-patch status and prior 013-A through 013-E evidence are tracked in `INSERTED_PATCHES.md`.
 
-- PATCH-013-A.md — added an HONOR 400 Pro-targeted optional text-model guide and text-only image-task guard; physical phone inference and offline validation remain open.
+- PATCH-013-A.md — added an HONOR 400 Pro-targeted optional text-model guide and text-only image-task guard; CI run 47354090986 passed Android tests/build and no-Internet-permission verification; physical phone inference and offline validation remain open.

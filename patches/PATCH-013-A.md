@@ -1,7 +1,7 @@
 # Inserted patch 013-A — HONOR 400 Pro local model guide
 
 Date: 2026-12-04  
-State: Partially implemented; CI and physical-phone verification pending.
+State: Partially implemented; CI passed; physical-phone verification pending.
 
 ## Delivered in this checkpoint
 
@@ -18,7 +18,8 @@ The LiteRT Community model card lists the Qwen3 0.6B INT4 file at about 347 MB, 
 
 ## Verification
 
-- Android unit tests, debug APK build, and no-Internet-permission check: pending this commit's GitHub Actions run.
+- GitHub Actions run 47354090986 passed Node checks/tests, backup restore verification, Android unit tests/build, and the APK no-Internet-permission check: https://github.com/clawahmed-web/abshdy/actions/runs/47354090986.
+- Debug APK artifact 15852205825 is available until 2026-12-11; artifact ZIP SHA-256 is `a503a9b4432511dd6f968c40d95f3089c6c16ec1a8b65e72ebc2c038bc393f19`: https://github.com/clawahmed-web/abshdy/actions/runs/47354090986/artifacts/15852205825.
 - Real installation, first model load, Arabic/English prompts, memory/temperature behavior, image-button state, and offline operation on the HONOR 400 Pro: not yet verified.
 - No model weights or user data were added to Git.
 
