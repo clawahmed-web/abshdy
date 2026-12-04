@@ -2,12 +2,12 @@
 
 Last reviewed: 2026-12-04
 
-## Current continuation checkpoint — Patch 019 in progress
+## Current continuation checkpoint — Patch 019 verified
 
-- Patch 018 is verified at `develop` parent `c232da991b898786979c75ccf12a7d3f09fc504e`; `main` remains `18717b21da43a7d922d7f9684b7ae573c0c18f88`. Open PR #1 remains untouched and unmerged.
-- Patch 018 GitHub Actions [run 47359478880](https://github.com/clawahmed-web/abshdy/actions/runs/47359478880) passed the Node test job, JavaScript syntax checks, backup restore, Android unit tests/build, and APK permission verification. Preview artifact [15853870862](https://github.com/clawahmed-web/abshdy/actions/runs/47359478880/artifacts/15853870862) is available until 2026-12-11.
-- Patch 019 adds provider stream-error handling with local mocks; CI is pending. No live model/provider request or physical-phone inference was performed.
-- Continue original Patch 020 only after Patch 019 CI passes; keep `main` unchanged.
+- `develop` is at `72a13058681a14a9769adf3e13919a0ec98a8522`; `main` remains `18717b21da43a7d922d7f9684b7ae573c0c18f88`. Open PR #1 remains untouched and unmerged.
+- GitHub Actions [run 47363213613, attempt 2](https://github.com/clawahmed-web/abshdy/actions/runs/47363213613) passed 37/37 Node tests, JavaScript syntax checks, backup restore (6 files / 11,774 bytes), Android unit tests, debug APK build, and the APK no-Internet-permission check. The first Android attempt hit Maven Central HTTP 429; retry passed.
+- Android preview artifact [15879248148](https://github.com/clawahmed-web/abshdy/actions/runs/47363213613/artifacts/15879248148) expires 2026-12-11; artifact ZIP SHA-256 is `d5f3a790294147c9bb1f5fc93ba7002aef105b3f95caed2bad93abb8ef056a45`.
+- Mocked stream failures are covered; live model/provider behavior, browser QA, and inference on the HONOR 400 Pro remain unverified. Continue original Patch 020 on `develop`, leaving `main` unchanged.
 
 
 ## Earlier checkpoint before Patch 015
@@ -55,7 +55,7 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 | Admin/account controls | Partial | Single owner, scrypt password, sessions, appearance, optional provider controls, and an eight-failure per-address login limiter; no team roles or account recovery. The limiter is process-local. |
 | Paid services | Implemented with explicit approval gate, unverified | Off by default; enabling requires owner phrase, HTTPS endpoint, model and key. No paid call was made. |
 | Android app | Partial; CI build verified | Native LiteRT-LM text chat, local transcript/context, image picker, and bounded image validation are implemented. CI built a debug APK and verified no Internet permission. Real model inference/OCR on a physical phone and compatible model availability remain open. |
-| Chat streaming | Implemented with mocked provider-stream error coverage | Patch 019 code is pending CI; live Ollama/provider streaming and browser controls remain unverified. |
+| Chat streaming | Implemented, CI-tested with mocked Ollama/provider streams | Patch 019 passed 37/37 Node tests and Android build; live inference and browser controls remain unverified. |
 | GitHub synchronization | Incremental sync active | develop has separate commits for original Patches 001–013 and inserted work; continue one verified fast-forward patch at a time and preserve main until release review. |
 | Cumulative package | Implemented and verified | `npm run package` uses the latest `PATCH-NNN.md` as the checkpoint number, runs integration/syntax checks, excludes secrets/runtime data, embeds a per-file SHA-256 manifest and test report, validates extracted entry sizes/CRCs/hashes, and writes a whole-archive `.sha256` sidecar outside the source tree. Patch 011 checkpoint is available in `../deliverables/`. |
 
@@ -98,4 +98,4 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Next work
 
-Patch 019 is awaiting its CI result. Once it passes, continue original Patch 020 from the current `develop` head. Keep the V120 release review and physical HONOR 400 Pro checks marked as pending until performed.
+Continue original Patch 020 from the verified `develop` checkpoint above. Live Ollama/provider calls, browser QA, and physical HONOR 400 Pro inference remain open and must not be reported complete until performed.

@@ -27,7 +27,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 16. [x] Server-side conversation persistence.
 17. [~] Rename, search and Markdown export added; archive and browser QA remain.
 18. [~] New conversation and delete API tested; GitHub Actions run 47359478880 passed; browser confirmation and list-refresh review remain.
-19. [x] Stream replies with stop, partial persistence, retry, and idempotency; Patch 019 tests local/provider stream errors and preserves interrupted partial output.
+19. [x] Stream replies with stop, partial persistence, retry, and idempotency; Patch 019 tests local/provider stream errors and preserves interrupted partial output. CI passed 37/37 Node tests and built the Android preview in run 47363213613.
 20. [~] Same-owner sync, same-project retrieval, and a bounded context-limit handoff into a new chat are tested; multi-account isolation and browser review remain open.
 
 ## Authentication and security (021–030)

@@ -1,26 +1,11 @@
 # Changelog
 
-# Patch 019 — Provider streaming error handling
+## Patch 019 — Provider streaming error handling
 
-Date: 2026-12-04  
-State: Implemented; CI pending. Tests use local mocks only.
-
-## Delivered
-
-- Ollama and OpenAI-compatible stream parsers now surface provider error records instead of treating them as successful empty replies.
-- Provider error text is stripped of control characters and limited to 500 characters before it reaches the chat error event.
-- Added regressions proving an error before any token does not save a blank assistant reply, and an error after a partial response saves that text as interrupted.
-- Added an OpenAI-compatible event-stream error regression with an intercepted mock response. No provider network request is made.
-
-## Verification
-
-- Node tests, JavaScript syntax checks, backup restore, Android unit tests/build, and APK permission check: pending this commit.
-- Live Ollama/provider behavior, physical-device inference, and browser visual review: not tested.
-
-## Next
-
-Continue original Patch 020 after CI passes.
-
+- Local Ollama and OpenAI-compatible stream errors now appear as failed responses instead of successful blank replies; partial text remains marked interrupted.
+- GitHub Actions [run 47363213613, attempt 2](https://github.com/clawahmed-web/abshdy/actions/runs/47363213613) passed 37/37 Node tests, syntax checks, backup restore, Android unit tests/build, and the APK no-Internet-permission check. The initial Android attempt was rate-limited by Maven Central (HTTP 429); retry passed.
+- Android preview artifact [15879248148](https://github.com/clawahmed-web/abshdy/actions/runs/47363213613/artifacts/15879248148) expires 2026-12-11. ZIP SHA-256: `d5f3a790294147c9bb1f5fc93ba7002aef105b3f95caed2bad93abb8ef056a45`.
+- Live model/provider behavior and browser review remain open.
 
 ## Patch 018 — Selected conversation deletion
 

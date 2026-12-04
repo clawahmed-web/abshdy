@@ -1,7 +1,7 @@
 # Patch 019 — Provider streaming error handling
 
 Date: 2026-12-04  
-State: Implemented; CI pending. Tests use local mocks only.
+State: Implemented and CI-verified. Tests use local mocks only.
 
 ## Delivered
 
@@ -12,9 +12,10 @@ State: Implemented; CI pending. Tests use local mocks only.
 
 ## Verification
 
-- Node tests, JavaScript syntax checks, backup restore, Android unit tests/build, and APK permission check: pending this commit.
-- Live Ollama/provider behavior, physical-device inference, and browser visual review: not tested.
+- GitHub Actions [run 47363213613, attempt 2](https://github.com/clawahmed-web/abshdy/actions/runs/47363213613) passed 37/37 Node tests, JavaScript syntax checks, the backup restore drill (6 files / 11,774 bytes), Android unit tests, debug APK build, and the no-Internet-permission check. The first Android attempt was rate-limited by Maven Central (HTTP 429); the retry passed.
+- APK preview artifact [15879248148](https://github.com/clawahmed-web/abshdy/actions/runs/47363213613/artifacts/15879248148) expires 2026-12-11. The artifact ZIP SHA-256 is `d5f3a790294147c9bb1f5fc93ba7002aef105b3f95caed2bad93abb8ef056a45`.
+- Live Ollama/provider behavior, HONOR 400 Pro inference, and browser visual review: not tested.
 
 ## Next
 
-Continue original Patch 020 after CI passes.
+Continue original Patch 020.
