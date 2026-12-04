@@ -3,7 +3,9 @@
 ## Patch 018 — Selected conversation deletion
 
 - Added a persistence regression for deleting one selected chat while preserving a sibling conversation and returning 404 on repeated deletion.
-- API verification is covered in CI. Browser confirmation and list-refresh review remain open.
+- GitHub Actions [run 47359478880](https://github.com/clawahmed-web/abshdy/actions/runs/47359478880) passed Node tests, JavaScript syntax checks, backup restore, Android unit tests/build, and APK permission verification.
+- APK preview artifact [15853870862](https://github.com/clawahmed-web/abshdy/actions/runs/47359478880/artifacts/15853870862) is available until 2026-12-11.
+- Browser confirmation and list-refresh review remain open.
 
 ## Patch 017 — Reversible conversation archive
 

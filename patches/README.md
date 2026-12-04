@@ -26,7 +26,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 15. [~] Local Ollama chat adapter.
 16. [x] Server-side conversation persistence.
 17. [~] Rename, search and Markdown export added; archive and browser QA remain.
-18. [~] New conversation and delete API tested; visual UI verification remains.
+18. [~] New conversation and delete API tested; GitHub Actions run 47359478880 passed; browser confirmation and list-refresh review remain.
 19. [x] Streaming replies with stop, partial persistence, retry, and idempotency tests.
 20. [~] Same-owner sync, same-project retrieval, and a bounded context-limit handoff into a new chat are tested; multi-account isolation and browser review remain open.
 

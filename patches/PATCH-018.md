@@ -1,7 +1,7 @@
 # Patch 018 — New chat and delete isolation
 
 Date: 2026-12-04  
-State: API behavior implemented and test-covered; CI pending; browser review remains open.
+State: API behavior implemented and CI-verified; browser review remains open.
 
 ## Delivered
 
@@ -11,7 +11,8 @@ State: API behavior implemented and test-covered; CI pending; browser review rem
 
 ## Verification
 
-- GitHub Actions Node tests, syntax checks, backup restore, Android unit tests/build, and APK permission check: pending this commit.
+- GitHub Actions [run 47359478880](https://github.com/clawahmed-web/abshdy/actions/runs/47359478880) passed Node tests, JavaScript syntax checks, backup restore, Android unit tests/build, and APK permission verification.
+- APK preview artifact [15853870862](https://github.com/clawahmed-web/abshdy/actions/runs/47359478880/artifacts/15853870862) is available until 2026-12-11.
 - Real browser confirmation, keyboard, and small-screen review: not verified.
 
 ## Next
