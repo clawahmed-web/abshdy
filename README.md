@@ -20,7 +20,7 @@ ollama pull qwen2.5:3b
 
 ## Android local preview
 
-The current Android preview is a native local-chat app. Its debug APK is built by GitHub Actions and is available from [run 47162199802](https://github.com/clawahmed-web/abshdy/actions/runs/47162199802) as artifact `Abshdy-Android-preview` (artifact ID `15755690162`, available until 2026-12-10). It imports a compatible `.litertlm` model into private app storage and runs text inference on the device. The APK has no Internet permission. A compatible model file is not bundled; image understanding and OCR also require a compatible multimodal LiteRT-LM model.
+The current Android preview is a native local-chat app. Its debug APK is built by GitHub Actions and is available from [run 47343486869](https://github.com/clawahmed-web/abshdy/actions/runs/47343486869) as artifact `Abshdy-Android-preview` (artifact ID `15844708309`, available until 2026-12-11). It imports a compatible `.litertlm` model into private app storage and runs text inference on the device. The APK has no Internet permission. A compatible model file is not bundled; image understanding and OCR also require a compatible multimodal LiteRT-LM model.
 
 The APK build and automated tests passed, but real model inference and image OCR have not yet been verified on a physical phone. The website remains a separate local Node/Ollama app and is not a standalone browser inference runtime.
 

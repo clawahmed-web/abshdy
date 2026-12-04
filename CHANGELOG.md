@@ -124,5 +124,5 @@
 
 - Added one validator shared by regular chat, streaming chat, and OCR. It enforces JPEG/PNG/WebP MIME, valid padded or unpadded Base64, the 8 MiB decoded-byte limit, and matching file signatures.
 - All three routes now return consistent 400/413/415 errors and reject invalid inputs before saving a message or calling a model/OCR process.
-- Added integration assertions for invalid Base64, MIME, and signature across the three routes, alongside exact 8 MiB and 8 MiB + 1 byte coverage. Local Node suite passed 28/28; syntax checks and backup restore drill passed.
+- Added integration assertions for invalid Base64, MIME, and signature across the three routes, alongside exact 8 MiB and 8 MiB + 1 byte coverage. Local Node suite passed 28/28; syntax checks and backup restore drill passed. GitHub Actions [run 47343486869](https://github.com/clawahmed-web/abshdy/actions/runs/47343486869) passed Node tests, backup verification, Android unit tests/build, and the no-Internet-permission check.
 - Real image decoding and live model/OCR accuracy remain separate, unverified checks. Inserted 013-A device/model testing and the 013-B 5,000-image benchmark remain open.

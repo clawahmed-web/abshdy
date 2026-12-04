@@ -1,7 +1,7 @@
 # Patch 014 — Consistent image payload validation
 
 Date: 2026-12-04  
-State: Implemented and locally verified; GitHub Actions verification runs after the commit is published.
+State: Implemented and verified locally and in GitHub Actions.
 
 ## Delivered
 
@@ -16,6 +16,7 @@ State: Implemented and locally verified; GitHub Actions verification runs after 
 - `node --test`: 28 tests passed, 0 failed, 0 skipped.
 - `node --check server.mjs`, `node --check web/app.js`, and `git diff --check`: passed.
 - `node scripts/restore-drill.mjs`: restored six files (11,774 bytes), verified contents, and removed its temporary directory.
+- GitHub Actions [run 47343486869](https://github.com/clawahmed-web/abshdy/actions/runs/47343486869): Node tests, backup verification, Android unit tests/build, and APK Internet-permission check all passed.
 
 ## Still open
 

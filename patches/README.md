@@ -172,7 +172,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 - PATCH-011.md — safely restores the original V1 archive to a unique temporary folder, compares each extracted file, rejects traversal paths, and removes its own temporary output.
 - PATCH-012.md — exact image-size boundary coverage and source repair; 22/22 Node tests passed on the isolated ChatGPT branch; develop reconciliation remains open.
 - PATCH-013.md — 22 Node tests and four real Tesseract printed fixture checks passed. See HANDWRITING_OCR_PLAN.md for owner-requested extended benchmark.
-- PATCH-014.md — unified image payload validation across regular chat, streaming chat, and OCR; local 28/28 Node tests and backup/syntax checks passed.
+- PATCH-014.md — unified image payload validation across regular chat, streaming chat, and OCR; local 28/28 tests and [GitHub Actions run 47343486869](https://github.com/clawahmed-web/abshdy/actions/runs/47343486869) passed.
 
 ## Inserted patch notes
 

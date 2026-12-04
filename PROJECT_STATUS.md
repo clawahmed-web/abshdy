@@ -6,7 +6,7 @@ Last reviewed: 2026-12-04
 
 - GitHub access is verified. The public repository's `develop` branch was fast-forwarded from `03ba2f306554efda2dc10ac0e4981c5962009cde` to `ec7e5ce0354bba64cc4c8bd04dce9f8dcf82de88` after checking the current head and the 013-F branch; a 013-F documentation checkpoint followed at `314e4dcaaa002cb63e38cc95c367b97606600a6e`. `main` remains unchanged. Open PR #1 only adds `CODEX_RESUME_REQUEST.md`; it was left untouched.
 - Original Patch 012's size-boundary tests and server/client source repair remain in the `develop` history. The local run on the pre-013-F base passed 28/28 Node tests. Patch 013-F's GitHub Actions run passed Node tests, backup verification, Android unit tests, debug APK build, and the APK Internet-permission check.
-- The current APK artifact is [Abshdy-Android-preview](https://github.com/clawahmed-web/abshdy/actions/runs/47162199802). Local text/image inference on an actual phone is still unverified; the APK does not include a model, and Nuqta GGUF is not a LiteRT-LM model.
+- The current APK artifact is [Abshdy-Android-preview](https://github.com/clawahmed-web/abshdy/actions/runs/47343486869), artifact `15844708309`, available until 2026-12-11. Local text/image inference on an actual phone is still unverified; the APK does not include a model, and Nuqta GGUF is not a LiteRT-LM model.
 - Inserted OCR work 013-B still lacks the requested 5,000-image held-out run. A smaller public SAQR pilot and an exploratory TrOCR comparison do not meet that target; the TrOCR candidate was not adopted. Keep prescription data consented, de-identified, and outside Git.
 
 ## ChatGPT continuation checkpoint (2026-12-03)
@@ -85,8 +85,8 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 - Patch 013: real Tesseract Arabic/English fixture verification passed on four synthetic printed samples, all with zero character errors. See `patches/PATCH-013.md`.
 - Patch 014: unified MIME, Base64, 8 MiB, and signature validation across regular chat, stream, and OCR; malformed inputs are rejected before model/OCR calls or persistence. See `patches/PATCH-014.md`.
 - Inserted patches 013-C through 013-F: local Nuqta OCR, Android local inference/context, and local Android image/OCR/vision preview are recorded in `patches/INSERTED_PATCHES.md`; see each checkpoint for its limited evidence and open device/data checks.
-- Patch 013-F code commit `ec7e5ce0354bba64cc4c8bd04dce9f8dcf82de88` passed GitHub Actions run 47162199802; the documentation checkpoint `314e4dcaaa002cb63e38cc95c367b97606600a6e` is the base used for Patch 014. The workflow artifact expires 2026-12-10.
-- Patch 014 local verification: `node --test` — 28/28 passed; `node --check server.mjs`, `node --check web/app.js`, `git diff --check`, and `node scripts/restore-drill.mjs` passed. It rejects invalid Base64 and MIME/signature mismatches across all three image routes before provider calls or persistence.
+- Patch 013-F code commit `ec7e5ce0354bba64cc4c8bd04dce9f8dcf82de88` passed GitHub Actions run 47162199802; the documentation checkpoint `314e4dcaaa002cb63e38cc95c367b97606600a6e` was the base used for Patch 014.
+- Patch 014 commit `2374ed39fe312a107a98132cee8d8a8c1fa48621`: GitHub Actions run 47343486869 passed Node tests, backup verification, Android unit tests/build, and the no-Internet-permission check; the APK artifact expires 2026-12-11. Locally, `node --test` passed 28/28; both JavaScript syntax checks, diff whitespace check, and the V1 restore drill passed.
 
 ## Next work
 

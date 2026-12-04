@@ -42,4 +42,4 @@ Owner instruction: leave all 120 original patches in their existing order. Put t
 
 ## Original Patch 014 update — 2026-12-04
 
-Original Patch 014 is now implemented: `/api/conversations/:id/messages`, its `/stream` route, and `/api/ocr` share the same MIME, Base64, byte-size, and file-signature checks. Local integration tests reject malformed inputs before inference, OCR, or persistence. This does not complete either inserted 013-A or 013-B.
+Original Patch 014 is now implemented: `/api/conversations/:id/messages`, its `/stream` route, and `/api/ocr` share the same MIME, Base64, byte-size, and file-signature checks. Local integration tests reject malformed inputs before inference, OCR, or persistence; [GitHub Actions run 47343486869](https://github.com/clawahmed-web/abshdy/actions/runs/47343486869) passed the Node, backup, and Android build/permission checks. This does not complete either inserted 013-A or 013-B.
