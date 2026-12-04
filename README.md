@@ -18,7 +18,11 @@ Install a compatible local model separately, then select it in the app. OLLAMA_U
 ollama pull qwen2.5:3b
 ~~~
 
-To use the app in the Android emulator, start this server on the same computer and connect the Android app to http://10.0.2.2:8787/. The Android wrapper permits cleartext only to that emulator gateway. Physical phones and remote devices require an HTTPS server address.
+## Android local preview
+
+The current Android preview is a native local-chat app. Its debug APK is built by GitHub Actions and is available from [run 47162199802](https://github.com/clawahmed-web/abshdy/actions/runs/47162199802) as artifact `Abshdy-Android-preview` (artifact ID `15755690162`, available until 2026-12-10). It imports a compatible `.litertlm` model into private app storage and runs text inference on the device. The APK has no Internet permission. A compatible model file is not bundled; image understanding and OCR also require a compatible multimodal LiteRT-LM model.
+
+The APK build and automated tests passed, but real model inference and image OCR have not yet been verified on a physical phone. The website remains a separate local Node/Ollama app and is not a standalone browser inference runtime.
 
 ## Add a remote Ollama worker
 
@@ -52,12 +56,12 @@ The worker processes text inference only. It does not execute code or run databa
 - Editable box, sphere, and cylinder meshes with pointer rotation and OBJ export.
 - Optional Docker-based JavaScript/Python runner. It is disabled by default and only starts after explicit owner approval and local sandbox images are available.
 - One-time device enrollment, HTTPS-only remote worker API, encrypted queued job payloads/results, and a Node.js Ollama worker.
-- Android WebView project source and an installable web-app shell.
+- Native Android local chat with private conversation history, bounded recent context, model import, and local image/OCR preview; plus an installable web-app shell.
 
 ## Current limitations
 
 - This is a local-first prototype, not a production hosted service. The server binds to loopback by default.
-- The Android project source is present, but no APK was built or device-tested in this environment.
+- GitHub Actions built a debug APK and verified that it has no Internet permission. Running a compatible text or vision model on a physical phone remains unverified.
 - Image understanding requires a locally installed vision-capable model. Standalone OCR uses an optional local Tesseract installation; Tesseract is not installed in the current development environment, so real OCR quality and Arabic/English fixtures remain unverified.
 - Image-to-3D reconstruction and advanced mesh sculpting are not implemented. The 3D module edits primitive meshes and exports OBJ.
 - The Docker runner was not enabled or executed here because Docker is not installed. The runner supports JavaScript and Python only.

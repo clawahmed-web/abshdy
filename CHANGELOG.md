@@ -112,3 +112,10 @@
 - Four synthetic Arabic/English printed fixtures tested with real Tesseract; zero character errors on these samples. 22 Node tests passed in run 47104800279.
 - Fixed Android preview SDK package selection; APK build not yet verified.
 - Documented owner priority for 5,000 distinct handwriting/prescription evaluation images; training and acquisition pending.
+
+## Inserted patch 013-F — Local Android image/OCR preview
+
+- Added Android image selection for local OCR transcription or image description through a LiteRT-LM-compatible multimodal model. JPEG, PNG, and WebP are bounded to 8 MiB, 4096 pixels per dimension, and 12 megapixels; inputs stay on device.
+- Added regression tests for type, byte, and dimension limits. CI run 47162199802 passed Node tests (28/28), backup verification, Android unit tests, debug APK build, and a scan confirming the APK has no Internet permission.
+- APK artifact: [Abshdy-Android-preview](https://github.com/clawahmed-web/abshdy/actions/runs/47162199802), artifact ID `15755690162`.
+- The multimodal path has not been tested with a real compatible model on a physical phone. The APK does not bundle a model; OCR output remains a draft for human review, especially for prescriptions. This inserted patch does not increment the original 120-patch count.

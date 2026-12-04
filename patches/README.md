@@ -152,7 +152,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 114. [ ] Verify 120 checklist statuses against tests.
 115. [x] Inspect remote first; preserve existing main and create develop from its baseline.
 116. [x] Preserve the existing README and add project files without replacing remote content.
-117. [~] Upload each verified patch to develop as a separate commit; patches 001–011 are recorded separately, and work continues through patch 120.
+117. [~] Upload each verified original patch to develop as a separate commit; original patches 001–013 are recorded separately, and work continues through patch 120. Inserted suffixes remain separate.
 118. [ ] Review and merge the completed release to main.
 119. [x] Build cumulative archive and test-results report; checkpoint 011 created and verified.
 120. [~] Checkpoint ZIP, SHA-256 manifest/sidecar, preserved backup entry, and temporary restore drill are verified; final V120 release review remains.
@@ -172,3 +172,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 - PATCH-011.md — safely restores the original V1 archive to a unique temporary folder, compares each extracted file, rejects traversal paths, and removes its own temporary output.
 - PATCH-012.md — exact image-size boundary coverage and source repair; 22/22 Node tests passed on the isolated ChatGPT branch; develop reconciliation remains open.
 - PATCH-013.md — 22 Node tests and four real Tesseract printed fixture checks passed. See HANDWRITING_OCR_PLAN.md for owner-requested extended benchmark.
+
+## Inserted patch notes
+
+- PATCH-013-F.md — local Android image/OCR/vision preview; Android CI tests, APK build, and offline-permission check passed. Real on-device model inference remains open. Inserted-patch status and prior 013-A through 013-E evidence are tracked in `INSERTED_PATCHES.md`.

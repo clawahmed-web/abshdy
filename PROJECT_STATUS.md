@@ -1,6 +1,13 @@
 # Abshdy AI V120 project status
 
-Last reviewed: 2026-12-03
+Last reviewed: 2026-12-04
+
+## Latest continuation checkpoint (2026-12-04)
+
+- GitHub access is verified. The public repository's `develop` branch was fast-forwarded from `03ba2f306554efda2dc10ac0e4981c5962009cde` to `ec7e5ce0354bba64cc4c8bd04dce9f8dcf82de88` after checking the current head and the 013-F branch. `main` remains unchanged. Open PR #1 only adds `CODEX_RESUME_REQUEST.md`; it was left untouched.
+- Original Patch 012's size-boundary tests and server/client source repair remain in the `develop` history. The local run on the pre-013-F base passed 28/28 Node tests. Patch 013-F's GitHub Actions run passed Node tests, backup verification, Android unit tests, debug APK build, and the APK Internet-permission check.
+- The current APK artifact is [Abshdy-Android-preview](https://github.com/clawahmed-web/abshdy/actions/runs/47162199802). Local text/image inference on an actual phone is still unverified; the APK does not include a model, and Nuqta GGUF is not a LiteRT-LM model.
+- Inserted OCR work 013-B still lacks the requested 5,000-image held-out run. A smaller public SAQR pilot and an exploratory TrOCR comparison do not meet that target; the TrOCR candidate was not adopted. Keep prescription data consented, de-identified, and outside Git.
 
 ## ChatGPT continuation checkpoint (2026-12-03)
 
@@ -39,9 +46,9 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 | Code sandbox | Partial | Docker runner is disabled by default; Docker/images are unavailable, so execution is untested. |
 | Admin/account controls | Partial | Single owner, scrypt password, sessions, appearance, optional provider controls, and an eight-failure per-address login limiter; no team roles or account recovery. The limiter is process-local. |
 | Paid services | Implemented with explicit approval gate, unverified | Off by default; enabling requires owner phrase, HTTPS endpoint, model and key. No paid call was made. |
-| Android app | Source only | WebView wrapper and network policy exist; APK build/device QA are not available in this environment. |
+| Android app | Partial; CI build verified | Native LiteRT-LM text chat, local transcript/context, image picker, and bounded image validation are implemented. CI built a debug APK and verified no Internet permission. Real model inference/OCR on a physical phone and compatible model availability remain open. |
 | Chat streaming | Implemented, integration-tested with a mock Ollama endpoint | Local Ollama and paid-provider streaming still need live verification; browser controls need visual QA. |
-| GitHub synchronization | Incremental sync active | develop has separate commits for Patches 001–011. Continue uploading and verifying one successful patch at a time; preserve main until release review. |
+| GitHub synchronization | Incremental sync active | develop has separate commits for original Patches 001–013 and inserted work; continue one verified fast-forward patch at a time and preserve main until release review. |
 | Cumulative package | Implemented and verified | `npm run package` uses the latest `PATCH-NNN.md` as the checkpoint number, runs integration/syntax checks, excludes secrets/runtime data, embeds a per-file SHA-256 manifest and test report, validates extracted entry sizes/CRCs/hashes, and writes a whole-archive `.sha256` sidecar outside the source tree. Patch 011 checkpoint is available in `../deliverables/`. |
 
 ## Patch test results
@@ -76,7 +83,9 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 - Patch 012: image upload boundary regression and source repair; 22 Node tests passed.
 - Patch 013: real Tesseract Arabic/English fixture verification passed on four synthetic printed samples, all with zero character errors. See `patches/PATCH-013.md`.
+- Inserted patches 013-C through 013-F: local Nuqta OCR, Android local inference/context, and local Android image/OCR/vision preview are recorded in `patches/INSERTED_PATCHES.md`; see each checkpoint for its limited evidence and open device/data checks.
+- Current `develop` head `ec7e5ce0354bba64cc4c8bd04dce9f8dcf82de88`: GitHub Actions run 47162199802 passed the Node/backup job and Android test/build/permission job. The workflow artifact expires 2026-12-10.
 
-## Next patch
+## Next work
 
-Patch 014: unify image validation before chat and OCR processing. Owner priority: APK build and handwriting/prescription OCR training and 5,000-image held-out evaluation, as specified in `patches/HANDWRITING_OCR_PLAN.md`. Acquisition, training and the large benchmark remain open.
+The original Patch 014 remains the next numbered patch: unify base64, MIME, and image-signature validation across regular chat, streaming chat, and OCR. Inserted 013-A phone/model checks and the 013-B 5,000-image handwriting/prescription evaluation remain open and must not be reported complete. Do not count inserted suffixes as original V120 patches.
