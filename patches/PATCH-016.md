@@ -1,7 +1,7 @@
 # Patch 016 — Conversation-store recovery
 
 Date: 2026-12-04  
-State: Implemented; CI verification pending.
+State: Implemented and CI-verified.
 
 ## Delivered
 
@@ -13,10 +13,10 @@ State: Implemented; CI verification pending.
 
 ## Verification
 
-- Node tests and JavaScript syntax checks: pending this commit's CI.
-- Android build and no-Internet-permission check: pending this commit's CI.
+- GitHub Actions [run 47357005331](https://github.com/clawahmed-web/abshdy/actions/runs/47357005331) passed 33/33 Node tests, syntax checks, backup restore verification (6 files / 11,774 bytes), Android unit tests/build, and the APK no-Internet-permission check.
+- Debug APK artifact [15853641789](https://github.com/clawahmed-web/abshdy/actions/runs/47357005331/artifacts/15853641789) expires 2026-12-11; artifact ZIP SHA-256 is `997b857110a356bc7f01f583201201a4f8eb6c34a789e12a888918e9ea452f21`.
 - No real owner records or runtime data were committed.
 
 ## Next
 
-Record CI evidence, then continue original Patch 017. The concurrent write check covers the server-side store path; multi-process writers and power-loss/fsync durability remain outside this test.
+Continue original Patch 017. The concurrent write check covers the server-side store path; multi-process writers and power-loss/fsync durability remain outside this test.

@@ -183,4 +183,4 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
 - PATCH-015.md — adds a loopback-only real Ollama chat smoke command and mocked regression tests; [GitHub Actions run 47355570313](https://github.com/clawahmed-web/abshdy/actions/runs/47355570313) passed 31/31 Node tests and the Android preview checks. Actual Ollama inference on the owner's laptop remains open.
 
-- PATCH-016.md — hardens atomic JSON persistence with recovery from a complete interrupted temp snapshot and tests 12 concurrent conversation writes; CI evidence pending.
+- PATCH-016.md — hardens atomic JSON persistence with recovery from a complete interrupted temp snapshot and tests 12 concurrent conversation writes; [GitHub Actions run 47357005331](https://github.com/clawahmed-web/abshdy/actions/runs/47357005331) passed 33/33 Node tests and Android checks.

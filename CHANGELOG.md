@@ -3,7 +3,7 @@
 ## Patch 016 — Atomic conversation-store recovery
 
 - Added startup recovery for a complete, valid temporary store snapshot left between write and rename when the main JSON file is missing.
-- Added regressions for restoring saved owner conversations and for 12 concurrent conversation writes. CI is pending; the prior restart-survival test remains.
+- Added regressions for restoring saved owner conversations and for 12 concurrent conversation writes. [GitHub Actions run 47357005331](https://github.com/clawahmed-web/abshdy/actions/runs/47357005331) passed 33/33 Node tests, backup restore, Android unit tests/build, and APK permission verification; the prior restart-survival test remains.
 
 ## V120.0.0 — 2026-12-03 — Patch 001: local-first foundation
 
