@@ -181,6 +181,14 @@ h2 { font-size: 17px; margin-bottom: 16px; }
 .account-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px; border: 1px solid #29384b; border-radius: 8px; color: #b8c9da; font-size: 11px; }
 .account-row span { min-width: 0; overflow-wrap: anywhere; }
 .account-row button { flex: 0 0 auto; }
+.auth-recovery-link { width: 100%; margin-top: 9px; }
+.secret-dialog { width: min(460px, calc(100vw - 28px)); max-width: 460px; border: 1px solid #40536b; border-radius: 14px; padding: 20px; color: var(--text); background: #121c2a; box-shadow: 0 22px 70px #0009; }
+.secret-dialog::backdrop { background: #03070dcc; backdrop-filter: blur(3px); }
+.secret-dialog[open] { display: grid; gap: 12px; }
+.secret-dialog form { display: grid; gap: 12px; }
+.secret-dialog label { display: grid; gap: 6px; color: #adbbcd; font-size: 12px; }
+.secret-dialog input { width: 100%; background: #0d1420; border: 1px solid #29384b; border-radius: 8px; padding: 9px; }
+.secret-code-value { overflow-wrap: anywhere; user-select: all; font-size: 13px; }
 .run-result { max-width: 100%; }
 .notice { color: var(--accent); font-size: 12px; min-height: 18px; }
 .app-footer { display: flex; justify-content: space-between; color: #56667d; font-size: 10px; padding: 18px 0 4px; }
