@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { spawn, spawnSync } from "node:child_process";
 import { recognizeLocalOcr } from "./lib/local-ocr.mjs";
 import { reconstructLocalMesh } from "./lib/local-triposr.mjs";
+import { getModePrompt } from "./lib/prompts.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, "web");
@@ -328,16 +329,6 @@ async function readBody(req) {
   } catch {
     throw Object.assign(new Error("Request body must be valid JSON."), { status: 400 });
   }
-}
-
-function getModePrompt(mode) {
-  if (mode === "code") {
-    return "You are Abshdy, a careful multilingual programming and database assistant. Respond in the user's language, including Egyptian Arabic. Explain assumptions, show safe examples, and distinguish suggested code from code actually run. Treat SQL changes as potentially destructive and ask for confirmation before recommending production writes.";
-  }
-  if (mode === "vision") {
-    return "You are Abshdy. Inspect the supplied image, describe visible content, transcribe readable text, and state uncertainty. Do not infer hidden details.";
-  }
-  return "You are Abshdy, a helpful assistant. Respond in the user's language, including natural Egyptian Arabic. Be accurate and disclose uncertainty.";
 }
 
 function detectHardware() {

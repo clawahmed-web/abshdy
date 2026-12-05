@@ -2,6 +2,12 @@
 
 Last reviewed: 2026-12-05
 
+## Current checkpoint — original PATCH-031 (partial)
+
+- Code mode now directs Abshdy to match the user's language, explain assumptions and steps, avoid claiming unverified execution, and handle production SQL carefully. Five prompt regression tests passed.
+- JavaScript syntax checks passed; the full Node suite passed 77/77 using direct `node --test`. The npm executable is missing in this shell. Actual Arabic/English response quality on the local Ollama model still needs review.
+- Original PATCH-032 is next. The user's geometry-level 3D editing priority remains active; no part of the user's current 3D test was opened or inspected.
+
 ## Current security review — original PATCH-030 (partial)
 
 - Added a manual source-review threat model in [PATCH-030.md](patches/PATCH-030.md), covering web/API, local storage, authentication, uploads, local inference tools, Android, packaging, and remote-worker boundaries.

@@ -1,5 +1,11 @@
 # Changelog
 
+## Original PATCH-031 — clearer multilingual coding assistance (partial)
+
+- Code mode now requires language matching, explicit assumptions and explanations, truthful execution claims, careful SQL/production-write guidance, and secret placeholders. Chat and vision prompts were left unchanged.
+- Added five prompt regression tests. Syntax checks passed and the full Node suite passed 77/77 using direct `node --test`; `npm` was unavailable in this shell, so the npm wrapper itself was not run.
+- Real Arabic/English answer quality against the local Ollama model remains unverified. This is a prompt improvement, not code execution or database connectivity.
+
 ## Original PATCH-030 — security review and threat model (partial)
 
 - Recorded assets, trust boundaries, verified controls, deployment assumptions, and five actionable findings in `patches/PATCH-030.md`.
