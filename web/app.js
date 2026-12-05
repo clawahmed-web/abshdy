@@ -3,7 +3,8 @@ import { parseObjMesh } from "./obj-mesh.js";
 import { packMeshTriangles } from "./mesh-viewer.js";
 import {
   appendMeshObject, combineMeshObjects, createMeshObject, createPrimitiveMesh,
-  duplicateMeshObject, exportObjFromObjects, removeMeshObject
+  createMeshVertexDragContext, duplicateMeshObject, exportObjFromObjects, getMeshVertex,
+  getMeshVertexInView, moveMeshVertexInView, pickMeshVertex, removeMeshObject, setMeshVertex
 } from "./mesh-editor.js";
 
 let meshRenderer;
@@ -14,7 +15,8 @@ const state = {
   conversations: [], projects: [], currentProjectId: "all", currentId: null, currentUpdatedAt: null, currentContinuation: null, currentArchivedAt: null, showArchived: false, image: null,
   hardware: null, busy: false, controller: null, syncingConversation: false, retryPending: false, lastRequest: null,
   mesh: {
-    rx: -0.25, ry: 0.52, rz: 0.35, dragging: false, photoPixels: null, photoMesh: null,
+    rx: -0.25, ry: 0.52, rz: 0.35, dragging: false, vertexDragging: false, vertexDragContext: null,
+    vertexEditMode: false, selectedVertexIndex: null, photoPixels: null, photoMesh: null,
     generatedMesh: null, generatedObjectId: "", generatedObj: "", generatedCompute: "",
     photoUrl: "", photoName: "", objects: [], selectedObjectId: "", editorInitialized: false, photoMode: false
   }
@@ -52,8 +54,12 @@ const words = {
     send: "إرسال", studioTitle: "استوديو المجسمات",
     extractText: "استخراج النص", ocrRunning: "جارٍ استخراج النص…",
     ocrReady: "أُضيف النص المستخرج للمربع لتراجعه قبل الإرسال.", ocrNoText: "لم يظهر نص واضح في الصورة.",
-    studioIntro: "حوّل صورة إلى شكل مبدئي محليًا، ثم أضف الأجزاء واحذفها وحرّكها وعدّلها قبل التصدير.",
-    dragHint: "اسحب لتدوير المعاينة", shape: "شكل جديد", addPart: "إضافة جزء", objectList: "الأجزاء في المجسم",
+    studioIntro: "حوّل صورة إلى شكل مبدئي، ثم عدّل نقاط المجسم نفسه وأضف أجزاء أو احذفها وحرّكها قبل التصدير.",
+    dragHint: "اسحب لتدوير المعاينة", meshEditDragHint: "اسحب نقطة من المجسم لتغيير شكله", editMesh: "تعديل شكل المجسم",
+    finishMeshEdit: "إنهاء تعديل الشكل", vertexEditHint: "اضغط على نقطة ظاهرة من المجسم واسحبها لتغيير شكله، أو عدّل إحداثيات النقطة المحددة.",
+    vertexX: "إحداثي النقطة X", vertexY: "إحداثي النقطة Y", vertexZ: "إحداثي النقطة Z",
+    selectVertex: "اضغط على نقطة ظاهرة من المجسم لتحديدها وسحبها.", vertexEditReady: "اسحب النقطة المحددة لتغيير شكل المجسم.",
+    vertexEditError: "تعذر تعديل النقطة:", shape: "شكل جديد", addPart: "إضافة جزء", objectList: "الأجزاء في المجسم",
     objectName: "اسم الجزء", positionX: "موضع X (مم)", positionY: "موضع Y (مم)", positionZ: "موضع Z (مم)",
     rotationX: "دوران X (°)", rotationY: "دوران Y (°)", rotationZ: "دوران Z (°)",
     duplicatePart: "نسخ الجزء", deletePart: "حذف الجزء", importObj: "إضافة ملف OBJ كمجسم",
@@ -62,7 +68,7 @@ const words = {
     meshLimit: "الصورة تُعالج داخل المتصفح فقط. الناتج نقش بارز من درجات السطوع، وليس إعادة بناء لجسم كامل من صورة واحدة.",
     reconstruct3d: "إعادة بناء مجسم كامل محليًا", reconstructing3d: "جارٍ إنشاء المجسم محليًا…",
     triposrNote: "يتطلب تثبيت TripoSR وملفاته على هذا الكمبيوتر. الصورة تذهب إلى خادمك المحلي فقط؛ لا يوجد استدلال سحابي.",
-    generatedMeshReady: "تم إنشاء شكل TripoSR مبدئي محليًا. اختَر الأجزاء وأضفها أو احذفها وعدّل مواضعها قبل التصدير.",
+    generatedMeshReady: "تم إنشاء شكل TripoSR مبدئي محليًا. يمكنك تعديل نقاط الشكل نفسه وإضافة أجزاء أو حذفها قبل التصدير.",
     generatedMeshError: "تعذر إنشاء المجسم المحلي:", meshRendererUnavailable: "تعذر عرض المجسم المصمت في هذا المتصفح:", cpuProcessing: "المعالجة تمت على المعالج.",
     cpuFallback: "ذاكرة كارت الشاشة لم تكفِ؛ اكتمل على المعالج.", gpuProcessing: "المعالجة تمت على كارت الشاشة.",
     stlMeshNeedsRepair: "المجسم الناتج غير مغلق بالكامل؛ تصدير STL مقفول حتى إصلاحه.",
@@ -82,6 +88,10 @@ const words = {
     sandboxTitle: "تشغيل كود داخل حاوية معزولة",
     sandboxIntro: "التشغيل اختياري ومغلق افتراضيًا؛ يتطلب Docker وصورة تشغيل محمّلة مسبقًا وموافقة المالك.",
     language: "اللغة", runCode: "تشغيل معزول", adminTitle: "إعدادات المالك",
+    accountsTitle: "حسابات الأعضاء", accountsIntro: "كل عضو له محادثاته ومشاريعه وملفاته الخاصة. حساب العضو لا يرى إعدادات المالك.",
+    accountName: "اسم العرض", accountUsername: "اسم الدخول (3–40 حرفًا إنجليزيًا أو أرقامًا)", accountPassword: "كلمة المرور (12 حرفًا على الأقل)",
+    createMember: "إنشاء حساب عضو", memberCreated: "تم إنشاء حساب العضو.", enableMember: "تفعيل الحساب", disableMember: "إيقاف الحساب",
+    ownerRole: "مالك", memberRole: "عضو", activeUser: "نشط", disabledUser: "متوقف",
     adminIntro: "الميزات المدفوعة وتنفيذ الكود مغلقة حتى موافقة المالك.",
     appearance: "واجهة التطبيق", appName: "اسم التطبيق", accent: "لون التمييز",
     save: "حفظ الإعدادات", paidProvider: "مزود مدفوع اختياري",
@@ -126,8 +136,12 @@ const words = {
     send: "Send", studioTitle: "3D Studio",
     extractText: "Extract text", ocrRunning: "Extracting text…",
     ocrReady: "Extracted text was added to the prompt for review.", ocrNoText: "No readable text was found.",
-    studioIntro: "Create an initial local model from a photo, then add, remove, position, and edit parts before export.",
-    dragHint: "Drag to rotate the preview", shape: "New shape", addPart: "Add part", objectList: "Objects in model",
+    studioIntro: "Create an initial model from a photo, then edit the mesh itself, add or remove parts, and position them before export.",
+    dragHint: "Drag to rotate the preview", meshEditDragHint: "Drag a point on the mesh to reshape it", editMesh: "Edit the mesh shape",
+    finishMeshEdit: "Finish shape editing", vertexEditHint: "Click a visible point on the mesh and drag it to reshape the model, or edit its coordinates.",
+    vertexX: "Point X", vertexY: "Point Y", vertexZ: "Point Z",
+    selectVertex: "Click a visible mesh point to select and drag it.", vertexEditReady: "Drag the selected point to reshape the mesh.",
+    vertexEditError: "Could not edit the point:", shape: "New shape", addPart: "Add part", objectList: "Objects in model",
     objectName: "Part name", positionX: "Position X (mm)", positionY: "Position Y (mm)", positionZ: "Position Z (mm)",
     rotationX: "Rotation X (°)", rotationY: "Rotation Y (°)", rotationZ: "Rotation Z (°)",
     duplicatePart: "Duplicate part", deletePart: "Delete part", importObj: "Add OBJ file as a model",
@@ -136,7 +150,7 @@ const words = {
     meshLimit: "The image stays in this browser. The result is a brightness-based relief, not a full object reconstruction from one photo.",
     reconstruct3d: "Reconstruct a full 3D object locally", reconstructing3d: "Reconstructing locally…",
     triposrNote: "TripoSR and its model files must be installed on this computer. The image goes only to your local server; inference is not cloud-hosted.",
-    generatedMeshReady: "The initial TripoSR model was created locally. Select, add, remove, and position parts before export.",
+    generatedMeshReady: "The initial TripoSR model was created locally. Edit mesh points or add and remove parts before export.",
     generatedMeshError: "Local reconstruction failed:", meshRendererUnavailable: "This browser could not render the solid mesh:", cpuProcessing: "Processed on the CPU.",
     cpuFallback: "GPU memory was insufficient; completed on the CPU.", gpuProcessing: "Processed on the GPU.",
     stlMeshNeedsRepair: "The generated mesh is not closed; STL export stays disabled until it is repaired.",
@@ -156,6 +170,10 @@ const words = {
     sandboxTitle: "Run code in an isolated container",
     sandboxIntro: "Execution is optional and disabled by default. It needs Docker, a preloaded image, and owner approval.",
     language: "Language", runCode: "Run in sandbox", adminTitle: "Owner settings",
+    accountsTitle: "Member accounts", accountsIntro: "Each member has private chats, projects, and files. Members cannot access owner settings.",
+    accountName: "Display name", accountUsername: "Username (3–40 English letters or numbers)", accountPassword: "Password (at least 12 characters)",
+    createMember: "Create member account", memberCreated: "Member account created.", enableMember: "Enable account", disableMember: "Disable account",
+    ownerRole: "Owner", memberRole: "Member", activeUser: "Active", disabledUser: "Disabled",
     adminIntro: "Paid services and code execution stay off until the owner approves them.",
     appearance: "Appearance", appName: "App name", accent: "Accent color",
     save: "Save settings", paidProvider: "Optional paid provider",
@@ -185,6 +203,7 @@ function applyLanguage() {
   $("language-toggle").textContent = state.lang === "ar" ? "EN" : "عربي";
   updateSendButton();
   updateArchiveControls();
+  syncSelectedVertexFields();
   drawMesh();
 }
 
@@ -223,9 +242,14 @@ function showAuth(setup) {
   $("auth-title").textContent = setup ? (state.lang === "ar" ? "أنشئ حساب المالك" : "Create the owner account") :
     (state.lang === "ar" ? "أهلاً بيك" : "Welcome back");
   $("auth-description").textContent = setup ?
-    (state.lang === "ar" ? "الحساب الأول هو حساب المالك. استخدم كلمة مرور قوية من 12 حرفًا أو أكثر." : "The first account is the owner. Use a strong password with at least 12 characters.") :
-    (state.lang === "ar" ? "سجّل دخولك للوصول إلى محادثاتك المحفوظة." : "Sign in to access saved conversations.");
+    (state.lang === "ar" ? "الحساب الأول هو حساب المالك. اختر اسم دخول وكلمة مرور قوية من 12 حرفًا أو أكثر." : "The first account is the owner. Choose a username and a password with at least 12 characters.") :
+    (state.lang === "ar" ? "اكتب اسم الدخول وكلمة المرور للوصول إلى بيانات حسابك." : "Enter your username and password to access your account.");
+  $("username-field").hidden = false;
+  $("username-label").textContent = state.lang === "ar" ? "اسم الدخول" : "Username";
+  $("auth-username").autocomplete = "username";
+  $("auth-username").minLength = 3;
   $("name-field").hidden = !setup;
+  $("name-label").textContent = state.lang === "ar" ? "اسم العرض" : "Display name";
   $("auth-password").autocomplete = setup ? "new-password" : "current-password";
   $("auth-password").minLength = setup ? 12 : 1;
   $("auth-submit").textContent = setup ? (state.lang === "ar" ? "إنشاء الحساب" : "Create account") :
@@ -249,14 +273,16 @@ async function initializeAuth() {
 $("auth-form").addEventListener("submit", async event => {
   event.preventDefault();
   const setup = $("auth-form").dataset.setup === "true";
-  const body = { password: $("auth-password").value };
+  const body = { username: $("auth-username").value, password: $("auth-password").value };
   if (setup) body.name = $("auth-name").value || "Owner";
   $("auth-submit").disabled = true;
   try {
     await api(setup ? "/api/auth/setup" : "/api/auth/login", {
       method: "POST", body: JSON.stringify(body)
     });
+    $("auth-username").value = "";
     $("auth-password").value = "";
+    $("auth-name").value = "";
     setNotice("auth-notice", "");
     await initializeAuth();
     await loadProjects();
@@ -1080,6 +1106,29 @@ function selectedMeshObject() {
   return state.mesh.objects.find(object => object.id === state.mesh.selectedObjectId) || null;
 }
 
+function meshCamera() {
+  return {
+    rx: state.mesh.ry,
+    ry: 0,
+    rz: state.mesh.rx + Number($("rotation").value) * Math.PI / 180
+  };
+}
+
+function syncSelectedVertexFields() {
+  const object = selectedMeshObject();
+  const vertex = object && Number.isSafeInteger(state.mesh.selectedVertexIndex) ?
+    getMeshVertex(state.mesh.objects, object.id, state.mesh.selectedVertexIndex) : null;
+  $("vertex-edit-controls").hidden = !state.mesh.vertexEditMode;
+  for (const [axis, id] of ["x", "y", "z"].map((axis, index) => [axis, "vertex-" + axis])) {
+    $(id).disabled = !vertex;
+    $(id).value = vertex ? String(vertex["xyz".indexOf(axis)]) : "";
+  }
+  $("mesh-edit-toggle").disabled = !object || state.mesh.photoMode;
+  $("mesh-edit-toggle").textContent = state.mesh.vertexEditMode ? t("finishMeshEdit") : t("editMesh");
+  $("canvas-hint").textContent = t(state.mesh.vertexEditMode ? "meshEditDragHint" : "dragHint");
+  $("mesh-canvas").style.cursor = state.mesh.vertexEditMode ? "crosshair" : "grab";
+}
+
 function syncMeshEditorControls() {
   const select = $("mesh-object-select");
   if (!select) return;
@@ -1112,6 +1161,7 @@ function syncMeshEditorControls() {
   $("add-shape").disabled = state.mesh.objects.length >= 64;
   $("duplicate-object").disabled = !object || state.mesh.objects.length >= 64;
   $("delete-object").disabled = !object;
+  syncSelectedVertexFields();
   $("export-obj").hidden = state.mesh.photoMode || state.mesh.objects.length === 0;
 }
 
@@ -1126,11 +1176,7 @@ function refreshEditorScene(syncControls = true) {
 }
 
 function meshGeometry() {
-  const camera = {
-    rx: state.mesh.ry,
-    ry: 0,
-    rz: state.mesh.rx + Number($("rotation").value) * Math.PI / 180
-  };
+  const camera = meshCamera();
   const objects = state.mesh.photoMesh ?
     [{ mesh: state.mesh.photoMesh, transform: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] } }] :
     state.mesh.objects;
@@ -1232,6 +1278,28 @@ function drawMeshCanvasFallback(canvas, data, vertexCount) {
   return true;
 }
 
+function drawSelectedVertexMarker(canvas, packed) {
+  const marker = $("mesh-vertex-marker");
+  const object = selectedMeshObject();
+  if (!state.mesh.vertexEditMode || !object || !Number.isSafeInteger(state.mesh.selectedVertexIndex)) {
+    marker.hidden = true;
+    return;
+  }
+  const vertex = getMeshVertexInView(state.mesh.objects, object.id, state.mesh.selectedVertexIndex, meshCamera());
+  if (!vertex) {
+    marker.hidden = true;
+    return;
+  }
+  const aspect = canvas.height / canvas.width;
+  const x = ((vertex[0] - packed.center[0]) * packed.scale * aspect * 0.5 + 0.5) * canvas.width;
+  const y = (0.5 - (vertex[1] - packed.center[1]) * packed.scale * 0.5) * canvas.height;
+  const canvasRect = canvas.getBoundingClientRect();
+  const wrapRect = canvas.parentElement.getBoundingClientRect();
+  marker.style.left = (canvasRect.left - wrapRect.left + x / canvas.width * canvasRect.width) + "px";
+  marker.style.top = (canvasRect.top - wrapRect.top + y / canvas.height * canvasRect.height) + "px";
+  marker.hidden = false;
+}
+
 function renderMesh() {
   const canvas = $("mesh-canvas");
   if (!canvas) return;
@@ -1244,6 +1312,7 @@ function renderMesh() {
   if (canvas.height !== targetHeight) canvas.height = targetHeight;
   const mesh = meshGeometry();
   if (!mesh.vertices.length || !mesh.faces.length) {
+    $("mesh-vertex-marker").hidden = true;
     if (meshRenderer && meshRenderer.gl) {
       meshRenderer.gl.viewport(0, 0, canvas.width, canvas.height);
       meshRenderer.gl.clear(meshRenderer.gl.COLOR_BUFFER_BIT | meshRenderer.gl.DEPTH_BUFFER_BIT);
@@ -1263,6 +1332,7 @@ function renderMesh() {
     setNotice("mesh-status", t("meshRendererUnavailable") + " " + error.message, true);
     return;
   }
+  drawSelectedVertexMarker(canvas, packed);
   if (meshRenderer === undefined) {
     try {
       meshRenderer = createMeshRenderer(canvas) || false;
@@ -1302,8 +1372,36 @@ function drawMesh() {
 $("rotation").addEventListener("input", drawMesh);
 $("mesh-object-select").addEventListener("change", () => {
   state.mesh.selectedObjectId = $("mesh-object-select").value;
+  state.mesh.selectedVertexIndex = null;
+  state.mesh.vertexDragContext = null;
   refreshEditorScene();
 });
+$("mesh-edit-toggle").addEventListener("click", () => {
+  state.mesh.vertexEditMode = !state.mesh.vertexEditMode;
+  state.mesh.vertexDragging = false;
+  state.mesh.vertexDragContext = null;
+  state.mesh.selectedVertexIndex = null;
+  syncSelectedVertexFields();
+  drawMesh();
+});
+for (const [id, axis] of [["vertex-x", 0], ["vertex-y", 1], ["vertex-z", 2]]) {
+  $(id).addEventListener("change", () => {
+    const object = selectedMeshObject();
+    const value = $(id).valueAsNumber;
+    if (!object || !Number.isSafeInteger(state.mesh.selectedVertexIndex) || !Number.isFinite(value)) return;
+    try {
+      const vertex = getMeshVertex(state.mesh.objects, object.id, state.mesh.selectedVertexIndex);
+      vertex[axis] = value;
+      state.mesh.objects = setMeshVertex(state.mesh.objects, object.id, state.mesh.selectedVertexIndex, vertex);
+      syncSelectedVertexFields();
+      drawMesh();
+      setNotice("mesh-status", t("vertexEditReady"));
+    } catch (error) {
+      syncSelectedVertexFields();
+      setNotice("mesh-status", t("vertexEditError") + " " + error.message, true);
+    }
+  });
+}
 $("object-name").addEventListener("change", () => {
   const object = selectedMeshObject();
   if (!object) return;
@@ -1339,6 +1437,7 @@ $("add-shape").addEventListener("click", () => {
     state.mesh.objects = appendMeshObject(state.mesh.objects, object);
     state.mesh.editorInitialized = true;
     state.mesh.selectedObjectId = object.id;
+    state.mesh.selectedVertexIndex = null;
     refreshEditorScene();
     setNotice("mesh-status", t("partAdded"));
   } catch (error) {
@@ -1350,6 +1449,7 @@ $("duplicate-object").addEventListener("click", () => {
     const id = newMeshObjectId();
     state.mesh.objects = duplicateMeshObject(state.mesh.objects, state.mesh.selectedObjectId, id);
     state.mesh.selectedObjectId = id;
+    state.mesh.selectedVertexIndex = null;
     refreshEditorScene();
     setNotice("mesh-status", t("partDuplicated"));
   } catch (error) {
@@ -1366,6 +1466,7 @@ $("delete-object").addEventListener("click", () => {
       state.mesh.generatedObj = "";
     }
     state.mesh.selectedObjectId = state.mesh.objects.at(-1)?.id || "";
+    state.mesh.selectedVertexIndex = null;
     refreshEditorScene();
     setNotice("mesh-status", t("partDeleted"));
   } catch (error) {
@@ -1386,6 +1487,7 @@ $("mesh-obj-file").addEventListener("change", async () => {
     state.mesh.objects = appendMeshObject(state.mesh.objects, object);
     state.mesh.editorInitialized = true;
     state.mesh.selectedObjectId = object.id;
+    state.mesh.selectedVertexIndex = null;
     state.mesh.photoMesh = null;
     setPhotoMode(false);
     refreshEditorScene();
@@ -1400,12 +1502,53 @@ $("mesh-obj-file").addEventListener("change", async () => {
   $(id).addEventListener("input", refreshPhotoRelief);
 });
 $("mesh-canvas").addEventListener("pointerdown", event => {
+  const canvas = $("mesh-canvas");
+  if (state.mesh.vertexEditMode) {
+    const object = selectedMeshObject();
+    if (!object) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    try {
+      const picked = pickMeshVertex(state.mesh.objects, object.id, meshCamera(), rect.width, rect.height, x, y, 22);
+      if (!picked) {
+        setNotice("mesh-status", t("selectVertex"), true);
+        return;
+      }
+      state.mesh.selectedVertexIndex = picked.index;
+      state.mesh.vertexDragContext = createMeshVertexDragContext(state.mesh.objects, object.id, picked.index, meshCamera());
+      state.mesh.vertexDragging = true;
+      state.mesh.dragging = false;
+      syncSelectedVertexFields();
+      setNotice("mesh-status", t("vertexEditReady"));
+    } catch (error) {
+      setNotice("mesh-status", t("vertexEditError") + " " + error.message, true);
+      return;
+    }
+    canvas.setPointerCapture(event.pointerId);
+    return;
+  }
   state.mesh.dragging = true;
   state.mesh.lastX = event.clientX;
   state.mesh.lastY = event.clientY;
-  $("mesh-canvas").setPointerCapture(event.pointerId);
+  canvas.setPointerCapture(event.pointerId);
 });
 $("mesh-canvas").addEventListener("pointermove", event => {
+  if (state.mesh.vertexDragging && state.mesh.vertexDragContext) {
+    const canvas = $("mesh-canvas");
+    const rect = canvas.getBoundingClientRect();
+    try {
+      state.mesh.objects = moveMeshVertexInView(
+        state.mesh.objects, state.mesh.vertexDragContext,
+        event.clientX - rect.left, event.clientY - rect.top, rect.width, rect.height
+      );
+      syncSelectedVertexFields();
+      drawMesh();
+    } catch (error) {
+      setNotice("mesh-status", t("vertexEditError") + " " + error.message, true);
+    }
+    return;
+  }
   if (!state.mesh.dragging) return;
   state.mesh.ry += (event.clientX - state.mesh.lastX) * .009;
   state.mesh.rx += (event.clientY - state.mesh.lastY) * .009;
@@ -1413,8 +1556,16 @@ $("mesh-canvas").addEventListener("pointermove", event => {
   state.mesh.lastY = event.clientY;
   drawMesh();
 });
-$("mesh-canvas").addEventListener("pointerup", () => { state.mesh.dragging = false; });
-$("mesh-canvas").addEventListener("pointercancel", () => { state.mesh.dragging = false; });
+$("mesh-canvas").addEventListener("pointerup", () => {
+  state.mesh.dragging = false;
+  state.mesh.vertexDragging = false;
+  state.mesh.vertexDragContext = null;
+});
+$("mesh-canvas").addEventListener("pointercancel", () => {
+  state.mesh.dragging = false;
+  state.mesh.vertexDragging = false;
+  state.mesh.vertexDragContext = null;
+});
 window.addEventListener("resize", drawMesh);
 
 $("export-obj").addEventListener("click", () => {
@@ -1428,6 +1579,12 @@ $("export-obj").addEventListener("click", () => {
 });
 function setPhotoMode(enabled) {
   state.mesh.photoMode = enabled;
+  if (enabled) {
+    state.mesh.vertexEditMode = false;
+    state.mesh.selectedVertexIndex = null;
+    state.mesh.vertexDragging = false;
+    state.mesh.vertexDragContext = null;
+  }
   $("primitive-controls").hidden = enabled;
   $("shape-control").hidden = false;
   $("photo-controls").hidden = !enabled;
@@ -1438,6 +1595,7 @@ function setPhotoMode(enabled) {
   $("triposr-note").hidden = !enabled;
   $("photo-note").textContent = t("meshLimit");
   syncMeshEditorControls();
+  syncSelectedVertexFields();
   if (enabled) setNotice("mesh-status", t("photoReady"));
 }
 function setGeneratedMode(enabled) {
@@ -1568,6 +1726,7 @@ $("generate-3d").addEventListener("click", async () => {
     const generatedObject = createMeshObject(mesh, { id: generatedId, name: generatedName, kind: "ai" });
     state.mesh.objects = appendMeshObject(state.mesh.objects, generatedObject);
     state.mesh.selectedObjectId = generatedId;
+    state.mesh.selectedVertexIndex = null;
     state.mesh.editorInitialized = true;
     state.mesh.generatedObjectId = generatedId;
     state.mesh.generatedMesh = mesh;
@@ -1652,7 +1811,42 @@ async function loadAdminSettings() {
     (state.lang === "ar" ? "التنفيذ المعزول مفعّل." : "Sandbox execution is enabled.") :
     (state.lang === "ar" ? "التنفيذ المعزول متوقف افتراضيًا." : "Sandbox execution is disabled by default.");
   $("provider-key").value = "";
-  await Promise.all([loadDevices(), loadJobs()]);
+  await Promise.all([loadMembers(), loadDevices(), loadJobs()]);
+}
+
+async function loadMembers() {
+  const data = await api("/api/admin/users");
+  const list = $("account-list");
+  list.replaceChildren();
+  for (const member of data.users) {
+    const row = document.createElement("div");
+    row.className = "account-row";
+    const label = document.createElement("span");
+    const role = member.role === "owner" ? t("ownerRole") : t("memberRole");
+    const status = member.active ? t("activeUser") : t("disabledUser");
+    label.textContent = member.name + " · @" + member.username + " · " + role + " · " + status;
+    row.append(label);
+    if (member.role === "member") {
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "quiet";
+      toggle.textContent = member.active ? t("disableMember") : t("enableMember");
+      toggle.addEventListener("click", async () => {
+        toggle.disabled = true;
+        try {
+          await api("/api/admin/users/" + encodeURIComponent(member.id), {
+            method: "PATCH", body: JSON.stringify({ enabled: !member.active })
+          });
+          await loadMembers();
+        } catch (error) {
+          setNotice("admin-notice", error.message, true);
+          toggle.disabled = false;
+        }
+      });
+      row.append(toggle);
+    }
+    list.append(row);
+  }
 }
 
 async function loadDevices() {
@@ -1698,6 +1892,31 @@ async function loadJobs() {
     list.append(button);
   });
 }
+
+$("account-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = $("account-form").querySelector("button[type=submit]");
+  button.disabled = true;
+  try {
+    await api("/api/admin/users", {
+      method: "POST",
+      body: JSON.stringify({
+        name: $("account-name").value,
+        username: $("account-username").value,
+        password: $("account-password").value
+      })
+    });
+    $("account-name").value = "";
+    $("account-username").value = "";
+    $("account-password").value = "";
+    setNotice("admin-notice", t("memberCreated"));
+    await loadMembers();
+  } catch (error) {
+    setNotice("admin-notice", error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+});
 
 $("create-device-invite").addEventListener("click", async () => {
   try {
@@ -1810,4 +2029,3 @@ async function boot() {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/service-worker.js").catch(() => {});
 }
 boot();
-
