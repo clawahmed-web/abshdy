@@ -4,7 +4,8 @@ import { packMeshTriangles } from "./mesh-viewer.js";
 import { reviewSql } from "./sql-review.js";
 import { diagnoseDatabaseError, reviewExecutionPlan } from "./db-diagnostics.js";
 import {
-  appendMeshObject, combineMeshObjects, createMeshObject, createPrimitiveMesh, getBoxDimensions, setBoxDimensions,
+  appendMeshObject, combineMeshObjects, createMeshObject, createPrimitiveMesh,
+  getBoxDimensions, getSphereDimensions, setBoxDimensions, setSphereDimensions,
   applyMeshBrush, createMeshBrushContext, createMeshVertexDragContext, deleteMeshFace, deleteMeshTriangles,
   extrudeMeshTriangles,
   duplicateMeshObject, exportObjFromObjects, getMeshVertex, getMeshVertexInView,
@@ -110,6 +111,8 @@ const words = {
     undoEdit: "تراجع", redoEdit: "إعادة", nothingToUndo: "مفيش تعديل سابق للتراجع عنه.", nothingToRedo: "مفيش تعديل لإعادته.",
     objectName: "اسم الجزء", boxDimensions: "أبعاد الصندوق (مم)", boxWidth: "عرض X", boxHeight: "ارتفاع Y", boxDepth: "عمق Z",
     boxResized: "تم تعديل أبعاد الصندوق.", boxDimensionError: "تعذر تعديل أبعاد الصندوق:",
+    sphereDimensions: "أقطار الكرة (مم)", sphereDiameterX: "القطر X", sphereDiameterY: "القطر Y", sphereDiameterZ: "القطر Z",
+    sphereResized: "تم تعديل أبعاد الكرة.", sphereDimensionError: "تعذر تعديل أبعاد الكرة:",
     positionX: "موضع X (مم)", positionY: "موضع Y (مم)", positionZ: "موضع Z (مم)",
     rotationX: "دوران X (°)", rotationY: "دوران Y (°)", rotationZ: "دوران Z (°)",
     duplicatePart: "نسخ الجزء", deletePart: "حذف الجزء", importObj: "إضافة ملف OBJ كمجسم",
@@ -299,6 +302,8 @@ const words = {
     undoEdit: "Undo", redoEdit: "Redo", nothingToUndo: "There is no previous edit to undo.", nothingToRedo: "There is no edit to redo.",
     objectName: "Part name", boxDimensions: "Box dimensions (mm)", boxWidth: "Width X", boxHeight: "Height Y", boxDepth: "Depth Z",
     boxResized: "Box dimensions updated.", boxDimensionError: "Could not edit the box dimensions:",
+    sphereDimensions: "Sphere diameters (mm)", sphereDiameterX: "Diameter X", sphereDiameterY: "Diameter Y", sphereDiameterZ: "Diameter Z",
+    sphereResized: "Sphere dimensions updated.", sphereDimensionError: "Could not edit the sphere dimensions:",
     positionX: "Position X (mm)", positionY: "Position Y (mm)", positionZ: "Position Z (mm)",
     rotationX: "Rotation X (°)", rotationY: "Rotation Y (°)", rotationZ: "Rotation Z (°)",
     duplicatePart: "Duplicate part", deletePart: "Delete part", importObj: "Add OBJ file as a model",
@@ -1771,6 +1776,12 @@ function syncMeshEditorControls() {
     $(id).disabled = !boxDimensions;
     $(id).value = boxDimensions ? String(Number(boxDimensions[axis].toFixed(3))) : "20";
   }
+  const sphereDimensions = object?.primitiveShape === "Sphere" ? getSphereDimensions(object) : null;
+  $("sphere-dimension-controls").hidden = !sphereDimensions;
+  for (const [id, axis] of [["sphere-diameter-x", 0], ["sphere-diameter-y", 1], ["sphere-diameter-z", 2]]) {
+    $(id).disabled = !sphereDimensions;
+    $(id).value = sphereDimensions ? String(Number(sphereDimensions[axis].toFixed(3))) : "20";
+  }
   $("add-shape").disabled = state.mesh.objects.length >= 64;
   $("duplicate-object").disabled = !object || state.mesh.objects.length >= 64;
   $("delete-object").disabled = !object;
@@ -2148,27 +2159,32 @@ for (const [id, group, axis] of objectTransformFields) {
   });
   $(id).addEventListener("change", () => { state.mesh.transformEditTracked = false; });
 }
-const boxDimensionFields = [["box-width", 0], ["box-height", 1], ["box-depth", 2]];
-for (const [id] of boxDimensionFields) {
-  $(id).addEventListener("change", () => {
+function bindPrimitiveDimensionFields(shape, fields, getDimensions, setDimensions, updatedKey, errorKey) {
+  for (const [id] of fields) {
+    $(id).addEventListener("change", () => {
     const object = selectedMeshObject();
-    if (!object || object.primitiveShape !== "Box") return;
-    const dimensions = boxDimensionFields.map(([fieldId]) => $(fieldId).valueAsNumber);
+    if (!object || object.primitiveShape !== shape) return;
+    const dimensions = fields.map(([fieldId]) => $(fieldId).valueAsNumber);
     try {
-      const current = getBoxDimensions(object);
+      const current = getDimensions(object);
       const unchanged = current.every((value, index) => Math.abs(value - dimensions[index]) < 1e-9);
       if (unchanged) return;
-      const updated = setBoxDimensions(state.mesh.objects, object.id, dimensions);
+      const updated = setDimensions(state.mesh.objects, object.id, dimensions);
       rememberMeshEdit();
       state.mesh.objects = updated;
       refreshEditorScene();
-      setNotice("mesh-status", t("boxResized"));
+      setNotice("mesh-status", t(updatedKey));
     } catch (error) {
       syncMeshEditorControls();
-      setNotice("mesh-status", t("boxDimensionError") + " " + error.message, true);
+      setNotice("mesh-status", t(errorKey) + " " + error.message, true);
     }
   });
 }
+}
+bindPrimitiveDimensionFields("Box", [["box-width", 0], ["box-height", 1], ["box-depth", 2]],
+  getBoxDimensions, setBoxDimensions, "boxResized", "boxDimensionError");
+bindPrimitiveDimensionFields("Sphere", [["sphere-diameter-x", 0], ["sphere-diameter-y", 1], ["sphere-diameter-z", 2]],
+  getSphereDimensions, setSphereDimensions, "sphereResized", "sphereDimensionError");
 $("add-shape").addEventListener("click", () => {
   try {
     const count = state.mesh.objects.length;

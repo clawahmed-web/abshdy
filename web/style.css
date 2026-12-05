@@ -159,6 +159,7 @@ h2 { font-size: 17px; margin-bottom: 16px; }
 .editor-card { display: grid; gap: 10px; padding: 11px; border: 1px solid #2a3749; border-radius: 10px; background: #0f1723; }
 .transform-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 #box-dimension-controls[hidden] { display: none; }
+#sphere-dimension-controls[hidden] { display: none; }
 .box-dimension-heading { grid-column: 1 / -1; margin: 0; }
 .transform-grid input, .editor-card input[type=text], .editor-card select { min-width: 0; width: 100%; background: #0b121d; border: 1px solid #29384b; border-radius: 7px; padding: 7px 5px; }
 .editor-actions { display: flex; gap: 8px; }

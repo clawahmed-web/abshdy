@@ -5,8 +5,8 @@ const MAX_TRIANGLES = 250000;
 function makeUvSphere() {
   const vertices = [[0, 10, 0]];
   const faces = [];
-  const columns = 24;
-  const rings = 12;
+  const columns = 32;
+  const rings = 16;
   for (let row = 1; row < rings; row++) {
     const latitude = Math.PI * row / rings;
     for (let column = 0; column < columns; column++) {
@@ -189,25 +189,33 @@ function getMeshBounds(mesh) {
   return { minimum, maximum, center: minimum.map((value, axis) => (value + maximum[axis]) / 2) };
 }
 
-export function getBoxDimensions(object) {
-  if (!object || object.primitiveShape !== "Box") return null;
+function getPrimitiveDimensions(object, shape) {
+  if (!object || object.primitiveShape !== shape) return null;
   transformObjectVertex([0, 0, 0], object.transform);
   const { minimum, maximum } = getMeshBounds(object.mesh);
   return minimum.map((value, axis) => (maximum[axis] - value) * object.transform.scale[axis]);
 }
 
-export function setBoxDimensions(objects, objectId, dimensions) {
+export function getBoxDimensions(object) {
+  return getPrimitiveDimensions(object, "Box");
+}
+
+export function getSphereDimensions(object) {
+  return getPrimitiveDimensions(object, "Sphere");
+}
+
+function setPrimitiveDimensions(objects, objectId, dimensions, shape) {
   const object = objects.find(item => item.id === objectId);
-  if (!object || object.primitiveShape !== "Box") throw new TypeError("Select a Box primitive to edit its dimensions.");
+  if (!object || object.primitiveShape !== shape) throw new TypeError("Select a " + shape + " primitive to edit its dimensions.");
   if (!Array.isArray(dimensions) || dimensions.length !== 3 ||
       dimensions.some(value => !Number.isFinite(value) || value < 0.5 || value > 1000)) {
-    throw new TypeError("Box dimensions must be between 0.5 and 1000 mm.");
+    throw new TypeError(shape + " dimensions must be between 0.5 and 1000 mm.");
   }
   transformObjectVertex([0, 0, 0], object.transform);
   const { minimum, maximum, center } = getMeshBounds(object.mesh);
   const current = minimum.map((value, axis) => (maximum[axis] - value) * object.transform.scale[axis]);
   if (current.some(value => !Number.isFinite(value) || value <= 0)) {
-    throw new TypeError("Box has no measurable dimensions.");
+    throw new TypeError(shape + " has no measurable dimensions.");
   }
   const factors = dimensions.map((value, axis) => value / current[axis]);
   const mesh = {
@@ -216,6 +224,14 @@ export function setBoxDimensions(objects, objectId, dimensions) {
   };
   assertMesh(mesh);
   return objects.map(item => item === object ? { ...item, mesh } : item);
+}
+
+export function setBoxDimensions(objects, objectId, dimensions) {
+  return setPrimitiveDimensions(objects, objectId, dimensions, "Box");
+}
+
+export function setSphereDimensions(objects, objectId, dimensions) {
+  return setPrimitiveDimensions(objects, objectId, dimensions, "Sphere");
 }
 
 function inverseRotateRadians([x0, y0, z0], [rx, ry, rz]) {

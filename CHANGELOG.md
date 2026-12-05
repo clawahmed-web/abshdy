@@ -1,9 +1,15 @@
 # Changelog
 
-## Original PATCH-051 — editable Box dimensions (local tests passed; CI pending)
+## Original PATCH-052 — editable Sphere geometry (local tests passed; CI pending)
+
+- Increased the default Sphere surface density to 482 vertices and 960 triangles; added X/Y/Z millimeter diameter controls that edit the mesh into a sphere or ellipsoid while preserving a closed surface and affecting exports.
+- Focused mesh editor/viewer tests passed 24/24 and the full Node suite passed 138/138 on Node 24.22.3; `node --check web/app.js` and CRLF-aware whitespace checks passed. CI will be recorded after publication.
+- Browser/touch review and real TripoSR output remain open; no claim is made that primitive editing repairs a generated mesh.
+
+## Original PATCH-051 — editable Box dimensions (local tests and CI passed)
 
 - Added X/Y/Z millimeter dimension inputs for Box primitives. The edit changes mesh vertices, preserves local center, transforms, and topology, updates exports, and is undoable. Non-Box objects do not show these controls.
-- Mesh editor/viewer tests passed 22/22 and the full Node suite passed 136/136 on Node 24.22.3; `node --check web/app.js` and CRLF-aware whitespace checks passed. CI will be recorded after publication.
+- Mesh editor/viewer tests passed 22/22 and the full Node suite passed 136/136 on Node 24.22.3; `node --check web/app.js` and CRLF-aware whitespace checks passed. GitHub Actions [run 47553839792](https://github.com/clawahmed-web/abshdy/actions/runs/47553839792) passed Node tests, backup verification, Android debug APK build, and the no-Internet-permission check; artifact [15947052019](https://github.com/clawahmed-web/abshdy/actions/runs/47553839792/artifacts/15947052019) expires 2026-12-12. OCR verification [run 47553839809](https://github.com/clawahmed-web/abshdy/actions/runs/47553839809) also succeeded.
 - Browser/touch review and testing the current TripoSR image result remain open; this patch does not claim to repair generated meshes.
 
 ## Original PATCH-050 — media privacy and local inference security (partial)

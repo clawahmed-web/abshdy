@@ -10,6 +10,7 @@ import {
   createMeshObject,
   createPrimitiveMesh,
   getBoxDimensions,
+  getSphereDimensions,
   deleteMeshTriangles,
   duplicateMeshObject,
   extrudeMeshTriangles,
@@ -23,6 +24,7 @@ import {
   removeMeshObject,
   setMeshVertex,
   setBoxDimensions,
+  setSphereDimensions,
   subdivideMeshObject,
   deleteMeshFace
 } from "../web/mesh-editor.js";
@@ -76,6 +78,37 @@ test("Box dimensions reject unsupported shapes and unsafe millimeter values", ()
   assert.throws(() => createMeshObject(createPrimitiveMesh("Box"), {
     id: "bad", primitiveShape: "not-a-shape"
   }), /supported primitive/i);
+});
+
+test("Sphere uses a denser closed surface and editable axis diameters", () => {
+  const sphere = createMeshObject(createPrimitiveMesh("Sphere"), {
+    id: "sphere", name: "Sphere", kind: "primitive", primitiveShape: "Sphere"
+  });
+  assert.equal(sphere.mesh.vertices.length, 482);
+  assert.equal(sphere.mesh.faces.length, 960);
+  assert.deepEqual(getSphereDimensions(sphere), [20, 20, 20]);
+
+  const resized = setSphereDimensions([sphere], sphere.id, [40, 30, 10]);
+  assert.deepEqual(getSphereDimensions(resized[0]), [40, 30, 10]);
+  assert.deepEqual(getSphereDimensions(sphere), [20, 20, 20], "the original sphere remains unchanged");
+  const combined = combineMeshObjects(resized);
+  assert.equal(validateClosedMesh(combined).valid, true);
+  assert.equal(combined.vertices.length, 482);
+  assert.equal(combined.faces.length, 960);
+});
+
+test("Sphere diameter editing rejects a different primitive and unsafe values", () => {
+  const sphere = createMeshObject(createPrimitiveMesh("Sphere"), {
+    id: "sphere", name: "Sphere", kind: "primitive", primitiveShape: "Sphere"
+  });
+  const box = createMeshObject(createPrimitiveMesh("Box"), {
+    id: "box", name: "Box", kind: "primitive", primitiveShape: "Box"
+  });
+  assert.equal(getSphereDimensions(box), null);
+  assert.throws(() => setSphereDimensions([box], box.id, [20, 20, 20]), /select a Sphere/i);
+  for (const values of [[0, 20, 20], [1000.5, 20, 20], [20, Infinity, 20]]) {
+    assert.throws(() => setSphereDimensions([sphere], sphere.id, values), /between 0\.5 and 1000 mm/i);
+  }
 });
 
 test("scene editing adds, duplicates, transforms, combines, and removes separate objects", () => {

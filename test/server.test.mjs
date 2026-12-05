@@ -80,6 +80,10 @@ test("serves the responsive entry page with security headers", async () => {
   assert.match(html, /id="box-width"[^>]*min="0\.5"[^>]*max="1000"/);
   assert.match(html, /id="box-height"[^>]*min="0\.5"[^>]*max="1000"/);
   assert.match(html, /id="box-depth"[^>]*min="0\.5"[^>]*max="1000"/);
+  assert.match(html, /id="sphere-dimension-controls"[^>]*hidden/);
+  assert.match(html, /id="sphere-diameter-x"[^>]*min="0\.5"[^>]*max="1000"/);
+  assert.match(html, /id="sphere-diameter-y"[^>]*min="0\.5"[^>]*max="1000"/);
+  assert.match(html, /id="sphere-diameter-z"[^>]*min="0\.5"[^>]*max="1000"/);
   assert.match(html, /id="library-retention-note"/);
   assert.match(html, /id="ocr-batch-input"[^>]*multiple/);
   assert.match(html, /id="ocr-batch-status"[^>]*role="status"[^>]*aria-live="polite"/);
@@ -106,9 +110,12 @@ test("serves the responsive entry page with security headers", async () => {
   assert.match(appScript, /imageReadProgress/);
   assert.match(appScript, /meshReferenceAlt/);
   assert.match(appScript, /photoLoading/);
-  assert.match(appScript, /setBoxDimensions\(/);
+  assert.match(appScript, /getBoxDimensions, setBoxDimensions/);
   assert.match(appScript, /boxResized:\s*"تم تعديل أبعاد الصندوق\."/);
   assert.match(appScript, /boxResized:\s*"Box dimensions updated\."/);
+  assert.match(appScript, /getSphereDimensions, setSphereDimensions/);
+  assert.match(appScript, /sphereResized:\s*"تم تعديل أبعاد الكرة\."/);
+  assert.match(appScript, /sphereResized:\s*"Sphere dimensions updated\."/);
   assert.match(appScript, /localOnlyTitle/);
   assert.doesNotMatch(appScript, /paid-form|provider-key|paidEnabled:\s*true/);
   const sqlHandlerStart = appScript.indexOf('$("sql-review-form").addEventListener');
