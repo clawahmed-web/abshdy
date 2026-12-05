@@ -129,3 +129,9 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 - Part add/remove/duplicate/placement, vertex editing, subdivision and sculpt brushes, selected-region deletion, and undo/redo remain available in the web studio.
 - Focused mesh tests passed 17/17; the full Node suite passed 72/72; JavaScript syntax, whitespace, and V1 restore checks passed. The restore drill verified 6 files / 11,774 bytes. A disposable local browser smoke test extruded two box triangles by 5 mm and the app reported the solid remained closed. GitHub Actions [run 47520070577](https://github.com/clawahmed-web/abshdy/actions/runs/47520070577) passed Node, backup, Android, and APK permission checks.
 - General boolean union/cut, automatic hole repair, semantic splitting, Android mesh editing, real AI inference, slicer validation, and printing remain open. This insert leaves original PATCH-030 as the next item and does not change the 120-patch sequence.
+
+## Inserted PATCH-042-A — raise chat/OCR image limit to 20 MiB (2026-12-05)
+
+- In response to the owner's report that the 8 MiB limit blocked larger photos, raised chat, streaming chat, and OCR to 20 MiB to match 3D reconstruction. Library files remain 8 MiB.
+- The full suite verifies exact 20 MiB acceptance and +1 rejection before inference, OCR, or persistence; 116/116 tests passed locally.
+- This owner-requested suffix is inserted after original PATCH-042; original PATCH-043 follows.

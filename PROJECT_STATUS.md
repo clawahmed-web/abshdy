@@ -2,22 +2,27 @@
 
 Last reviewed: 2026-12-05
 
+## Current checkpoint — inserted PATCH-042-A (owner request)
+
+- Raised chat, streaming chat, and OCR image uploads from 8 MiB to 20 MiB, matching the existing 3D reconstruction endpoint. Library files remain at 8 MiB. The picker hint and error message now show the larger limit.
+- Exact 20 MiB acceptance and +1 rejection are covered across chat, stream, OCR, and 3D; malformed inputs remain rejected before processing or persistence. Full Node suite passed 116/116.
+- The user should retry the larger image once this build is available. Original numbering is unchanged; original PATCH-043 follows.
+
 ## Current checkpoint — original PATCH-042 (verified baseline)
 
-- The current backend rejects chat/stream/OCR images above 8 MiB and 3D reconstruction images above 20 MiB. Boundary tests confirm exact-limit acceptance, +1 rejection, and no model/OCR invocation or image persistence for invalid inputs.
-- Full Node suite passed 116/116. The user requested a larger chat upload cap; PATCH-042-A is next and will raise chat/OCR to 20 MiB while leaving the separate library cap at 8 MiB.
+- This records the prior 8 MiB chat/OCR limit and 20 MiB 3D boundary. Its route tests passed before the owner-requested PATCH-042-A update.
 
 ## Current checkpoint — original PATCH-041 (partial)
 
 - Extracted a single image validator used for chat, streaming, OCR, and 3D. It checks declared JPEG/PNG/WebP MIME, standard base64, matching signatures, and per-route size limits (8 MiB chat/OCR; 20 MiB 3D).
-- Focused tests passed 6/6; full Node suite passed 116/116; syntax and whitespace checks passed. Pixel decoding and broader corruption coverage remain open.
+- Focused tests passed 6/6; full Node suite passed 116/116; syntax and whitespace checks passed. GitHub Actions [run 47533312519](https://github.com/clawahmed-web/abshdy/actions/runs/47533312519) passed Node, backup, Android build, and APK permission checks; artifact [15938386187](https://github.com/clawahmed-web/abshdy/actions/runs/47533312519/artifacts/15938386187) is available. Pixel decoding and broader corruption coverage remain open.
 - Original PATCH-042 is next. Geometry-level 3D editing remains the top product priority; the user's active test remains untouched.
 
 ## Current checkpoint — original PATCH-040 (partial)
 
 - Added an owner-only approval ledger for locally stored SQL requests. It requires one statically approved `SELECT`, request/approval reasons, a separate approval action, and an unchanged query digest. Pending requests can be cancelled; approval is labeled `approved_not_run` and every endpoint returns `executed: false`.
 - SQL and reasons are encrypted at rest; audit records omit content. Full Node suite passed 110/110, with HTTP coverage for the approval/cancel lifecycle and encrypted storage. There is no database driver or query execution yet.
-- GitHub Actions run 47532552044 was cancelled while the PATCH-039 Android retry was running; rerun is pending.
+- The dedicated GitHub Actions run 47532552044 was cancelled during a workflow retry. Its descendant PATCH-041 run 47533312519 passed Node, backup, Android build, and APK permission checks, covering this patch's code.
 - Original PATCH-041 is next. Geometry-level 3D editing remains the top product priority; the user's active test remains untouched.
 
 ## Current checkpoint — original PATCH-039 (partial)

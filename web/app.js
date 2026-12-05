@@ -69,7 +69,7 @@ const words = {
     chat: "الشات", studio: "استوديو 3D", sandbox: "تنفيذ معزول", admin: "الإدارة",
     assistant: "مساعدك المحلي", welcome: "أهلاً، أبدأ من هنا", model: "الموديل المحلي",
     empty: "اكتب سؤالك بالعربي أو بالإنجليزي.", localNote: "يُحفظ سجل المحادثات على هذا الخادم المحلي.",
-    placeholder: "اسأل أبشدي…", image: "صورة", privacy: "الصورة لا تُحفظ في سجل المحادثة.",
+    placeholder: "اسأل أبشدي…", image: "صورة", imageUploadLimit: "حتى 20 ميجابايت", privacy: "الصورة لا تُحفظ في سجل المحادثة.",
     send: "إرسال", studioTitle: "استوديو المجسمات",
     extractText: "استخراج النص", ocrRunning: "جارٍ استخراج النص…",
     ocrReady: "أُضيف النص المستخرج للمربع لتراجعه قبل الإرسال.", ocrNoText: "لم يظهر نص واضح في الصورة.",
@@ -246,7 +246,7 @@ const words = {
     chat: "Chat", studio: "3D Studio", sandbox: "Sandbox", admin: "Admin",
     assistant: "Your local assistant", welcome: "Welcome, start here", model: "Local model",
     empty: "Ask in Arabic or English.", localNote: "Conversation history is stored on this local server.",
-    placeholder: "Ask Abshdy…", image: "Image", privacy: "Images are not saved in conversation history.",
+    placeholder: "Ask Abshdy…", image: "Image", imageUploadLimit: "Up to 20 MB", privacy: "Images are not saved in conversation history.",
     send: "Send", studioTitle: "3D Studio",
     extractText: "Extract text", ocrRunning: "Extracting text…",
     ocrReady: "Extracted text was added to the prompt for review.", ocrNoText: "No readable text was found.",
@@ -1175,11 +1175,11 @@ $("image-input").addEventListener("change", () => {
     $("ocr-image-button").disabled = true;
     return;
   }
-  if (file.size > 8 * 1024 * 1024) {
+  if (file.size > 20 * 1024 * 1024) {
     $("image-input").value = "";
     state.image = null;
     $("ocr-image-button").disabled = true;
-    setNotice("admin-notice", state.lang === "ar" ? "حجم الصورة أكبر من 8 ميغابايت." : "Image exceeds 8 MB.", true);
+    setNotice("admin-notice", state.lang === "ar" ? "حجم الصورة أكبر من 20 ميغابايت." : "Image exceeds 20 MB.", true);
     return;
   }
   state.image = file;

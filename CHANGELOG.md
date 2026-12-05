@@ -1,5 +1,10 @@
 # Changelog
 
+## Inserted PATCH-042-A — raise chat/OCR image uploads to 20 MiB
+
+- Raised chat, streaming chat, and OCR image limits from 8 MiB to 20 MiB, matching existing 3D reconstruction. Library file uploads remain 8 MiB.
+- Updated the bilingual picker hint and the 20 MiB/+1 byte endpoint boundary checks. Full Node suite passed 116/116; decoder-level validation remains open.
+
 ## Original PATCH-042 — verify image upload boundaries
 
 - Verified exact 8 MiB chat/stream/OCR and 20 MiB 3D boundaries. Invalid or oversized images are rejected before inference/OCR and are not persisted; library file uploads remain 8 MiB.
@@ -9,6 +14,7 @@
 
 - Extracted MIME, standard base64, JPEG/PNG/WebP signature, and caller-supplied byte-limit checks into a shared module used by chat, streaming chat, OCR, and 3D reconstruction. Chat/OCR remain 8 MiB and 3D remains 20 MiB.
 - Image validator tests passed 6/6; full Node suite passed 116/116; syntax and whitespace checks passed. Pixel decoding and broader corruption cases remain open.
+- GitHub Actions [run 47533312519](https://github.com/clawahmed-web/abshdy/actions/runs/47533312519) passed Node, backup, Android build, and APK no-Internet-permission checks.
 
 ## Original PATCH-040 — local SQL approval and cancellation ledger (partial)
 

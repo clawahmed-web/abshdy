@@ -1513,13 +1513,13 @@ async function fsMkdir(directory) {
   return fs.mkdir(directory, { recursive: true });
 }
 
-test("enforces the exact 8 MiB image boundary before OCR, model requests or persistence", async () => {
+test("enforces the exact 20 MiB image boundary before OCR, model requests or persistence", async () => {
   const fs = await import("node:fs/promises");
   const root = await mkdtemp(path.join(os.tmpdir(), "abshdy-image-boundary-"));
   const receipt = path.join(root, "ocr-input.txt");
   const command = path.join(root, "mock-ocr.mjs");
   const dataPath = path.join(root, "data");
-  const limit = 8 * 1024 * 1024;
+  const limit = 20 * 1024 * 1024;
   const pngHeader = Buffer.from("89504e470d0a1a0a", "hex");
   // Synthetic signature fixtures: these test size gates, not image decoding.
   const imageAt = size => {
