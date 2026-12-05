@@ -3,8 +3,8 @@
 ## Inserted PATCH-022-B — local single-image 3D reconstruction
 
 - Added a local-only TripoSR API route, optional local source/model configuration, offline model flags, image dimension limits, bounded processing, and CPU fallback after CUDA out-of-memory.
-- Added safe OBJ parsing, millimeter normalization, browser preview and transforms, OBJ export, and STL export only for meshes that pass the closed/outward validator.
-- Regression coverage exercises the authenticated route with a mock model runner and parser fixtures. CI and real local model inference are pending.
+- Added safe OBJ parsing, millimeter normalization, depth-tested solid triangle rendering with a filled Canvas fallback, rotation/scaling controls, OBJ export, and STL export only when the closed/outward validator passes.
+- Regression coverage exercises the authenticated route, OBJ parsing, and solid triangle-buffer packing. API/parser/Android CI passed in [run 47485001123](https://github.com/clawahmed-web/abshdy/actions/runs/47485001123); the later solid-view update is pending CI. Real TripoSR inference remains unverified.
 - The owner reports an RTX 3060 with 4 GB VRAM. TripoSR's upstream default is about 6 GB; reduced memory settings and CPU fallback are implemented, but device fit/quality and timing remain unverified.
 - Source/model are not bundled. Local model files must be configured before launch; inference runs offline and images are removed from temporary storage after each request.
 

@@ -4,10 +4,10 @@ Last reviewed: 2026-12-05
 
 ## Current checkpoint — local 3D reconstruction adapter (2026-12-05)
 
-- Feature branch \`codex/patch-022-b-local-triposr\` is based on current \`develop\` commit \`e4b8961e5eeef2c81183bfd426e89e798e327747\`; \`main\` remains untouched. CI is pending.
-- PATCH-022-B adds an optional local TripoSR endpoint, image preflight, temporary-file cleanup, bounded local process, offline model loading, low-memory CUDA settings, CPU fallback for CUDA out-of-memory, and a browser OBJ preview/editor path.
+- Feature branch `chatgpt/patch-022-b-local-triposr` is based on current `develop` commit `e4b8961e5eeef2c81183bfd426e89e798e327747`; `main` remains untouched. API/parser/Android CI passed in [run 47485001123](https://github.com/clawahmed-web/abshdy/actions/runs/47485001123); solid-view update CI pending.
+- PATCH-022-B adds an optional local TripoSR endpoint, image preflight, temporary-file cleanup, bounded offline processing, low-memory CUDA settings and CPU retry. The browser OBJ editor now draws filled triangles with depth-tested WebGL and a filled Canvas fallback.
 - The model and Python environment are not bundled. The user supplies local paths for TripoSR source, local weights, and its Python interpreter. No cloud inference or hosted image storage is used.
-- The editor normalizes the reconstructed mesh to 100 mm on its longest side, allows axis scaling and rotation, exports OBJ, and offers STL only when the generated mesh passes the closed/outward validator.
+- The editor normalizes reconstructed meshes to 100 mm on the longest side, supports axis scaling and rotation, exports OBJ, and enables STL only when the mesh passes the closed/outward validator. User screenshot feedback exposed the old tangled wireframe; solid surface rendering is implemented but needs live browser confirmation.
 - GitHub Actions will verify mocked API, OBJ parser, Node suite, backup restore and Android build. It cannot verify the owner's TripoSR model, CUDA fit, image quality, phone inference, slicer, or physical print.
 - The Lenovo RTX 3060 has 4 GB VRAM per owner report; upstream TripoSR's default is about 6 GB. The adapter lowers chunk size/resolution and retries CPU after CUDA OOM, but actual runtime/quality on the Lenovo is still unverified. HONOR 400 Pro inference is also unverified.
 - The separate PATCH-022-A page remains a browser-only 2.5D relief/STL preview and still awaits owner visual review.

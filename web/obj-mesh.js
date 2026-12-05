@@ -1,6 +1,6 @@
 const MAX_OBJ_CHARS = 24 * 1024 * 1024;
 const MAX_VERTICES = 250000;
-const MAX_TRIANGLES = 500000;
+const MAX_TRIANGLES = 250000;
 
 export function parseObjMesh(source) {
   if (typeof source !== "string" || !source.trim() || source.length > MAX_OBJ_CHARS) {

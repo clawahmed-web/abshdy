@@ -80,8 +80,8 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 
 ## 022-B — local TripoSR reconstruction adapter
 
-- Added an optional authenticated local endpoint and browser control. TripoSR source/model files must be installed locally; the endpoint sets offline flags, uses a temporary image, enforces 12 MP and output limits, and does not download weights or send images to hosted inference.
-- Low-memory settings use chunk size 256 and marching-cubes resolution 128; CUDA out-of-memory retries on CPU. On the owner's 4 GB RTX 3060, actual device fit is not guaranteed; model/runtime/quality testing remains pending.
-- OBJ parser normalizes the longest dimension to 100 mm, supports scaling/rotation, and limits STL export to a mesh that passes closed/outward validation. Slicer and physical print checks remain open.
-- CI and code-level model mocks are pending; no actual TripoSR model, Lenovo, HONOR 400 Pro, or printer was tested in this checkpoint.
+- Added an authenticated local endpoint and a browser renderer that fills triangle faces with depth testing; no tangled wireframe is drawn. TripoSR source/model files must be installed locally; the endpoint stays offline and uses temporary image files.
+- Low-memory settings use chunk size 256 and marching-cubes resolution 128; CUDA out-of-memory retries on CPU. API/parser/Android CI passed in [run 47485001123](https://github.com/clawahmed-web/abshdy/actions/runs/47485001123); filled-viewer CI is pending. On the owner’s 4 GB RTX 3060, actual fit, runtime and quality remain unverified.
+- OBJ parser normalizes the longest side to 100 mm, supports scaling/rotation, and allows STL only after the closed/outward check. Slicer and physical-print checks remain open.
+- No real TripoSR model, Lenovo inference, HONOR 400 Pro inference, slicer or printer has been tested. The 8 MiB image cap remains in force.
 - This inserted patch does not change the order or completion status of the original 120 items.

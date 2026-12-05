@@ -1,7 +1,7 @@
 # PATCH-022-B — local single-image 3D reconstruction
 
 Date: 2026-12-05
-State: Feature implementation staged on \`codex/patch-022-b-local-triposr\`; CI and real model inference pending.
+State: Backend and parser passed CI in [run 47485001123](https://github.com/clawahmed-web/abshdy/actions/runs/47485001123). The filled-surface viewer is staged on `chatgpt/patch-022-b-local-triposr`; its CI and real model inference are pending.
 
 ## Delivered in this checkpoint
 
@@ -9,7 +9,7 @@ State: Feature implementation staged on \`codex/patch-022-b-local-triposr\`; CI 
 - Added an optional TripoSR adapter that requires the upstream source and model weights to already exist on the computer. It never downloads model files and starts child processes with Hugging Face offline flags. The submitted image is written to a private temporary folder and removed after the request.
 - Added image-dimension preflight (12 MP maximum), one-generation-at-a-time protection, a bounded diagnostic output, a 20 minute process timeout, 24 MiB OBJ output limit, low-memory CUDA settings (chunk size 256 / marching-cubes resolution 128), and CPU retry after a CUDA out-of-memory failure.
 - Added an OBJ parser that rejects malformed/non-finite/out-of-range geometry, limits vertices and triangles, triangulates polygon faces, and scales the longest side to 100 mm for the editor.
-- Added browser controls to request local reconstruction, preview and scale/rotate the mesh, export OBJ, and enable STL only when the mesh passes the existing closed/outward mesh validator.
+- Added browser controls to request local reconstruction and render filled triangle faces with WebGL depth buffering; a filled Canvas fallback is used when WebGL is unavailable. Rotation/scaling, OBJ export, and conditional STL export remain available. The preview no longer draws the object as crossing wireframe lines.
 - No model weights are included in Git or the APK. The Python model process is local to the computer running Abshdy; Android still does not run this Python model.
 
 ## Local setup
@@ -28,7 +28,7 @@ State: Feature implementation staged on \`codex/patch-022-b-local-triposr\`; CI 
 
 ## Verification limits
 
-- The route, parser, and mesh guard have regression tests; automated CI can verify the mocked integration and Android checks. CI cannot prove TripoSR weights, CUDA, image quality, or printer fit.
+- The route, parser, triangle-buffer packing, and mesh guard have regression tests. The owner has not yet visually checked the updated browser build. CI cannot prove TripoSR weights, CUDA fit, image quality, phone inference, or printer fit.
 - Upstream documents about 6 GB VRAM for its default single-image settings. This adapter lowers extraction memory and retries on CPU, but the owner's RTX 3060 4 GB VRAM may still fall back to CPU or fail. Measure runtime and quality on the actual Lenovo before claiming compatibility.
 - No real TripoSR image was processed in this checkpoint. No inference has been verified on the HONOR 400 Pro; no slicer or physical print has been tested.
 - This produces a single-view reconstruction estimate, not a guaranteed accurate backside or dimensionally faithful scan. User edits and STL validation remain necessary.

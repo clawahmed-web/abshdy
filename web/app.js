@@ -1,6 +1,9 @@
 import { buildPhotoRelief, exportBinaryStl, validateClosedMesh } from "./photo-relief.js";
 import { parseObjMesh } from "./obj-mesh.js";
+import { packMeshTriangles } from "./mesh-viewer.js";
 
+let meshRenderer;
+let meshRenderScheduled = false;
 const $ = id => document.getElementById(id);
 const state = {
   lang: "ar", view: "chat", mode: "chat", user: null,
@@ -48,7 +51,7 @@ const words = {
     reconstruct3d: "إعادة بناء مجسم كامل محليًا", reconstructing3d: "جارٍ إنشاء المجسم محليًا…",
     triposrNote: "يتطلب تثبيت TripoSR وملفاته على هذا الكمبيوتر. الصورة تذهب إلى خادمك المحلي فقط؛ لا يوجد استدلال سحابي.",
     generatedMeshReady: "تم إنشاء مجسم TripoSR محليًا. افحص الشكل والمقاس قبل الطباعة.",
-    generatedMeshError: "تعذر إنشاء المجسم المحلي:", cpuProcessing: "المعالجة تمت على المعالج.",
+    generatedMeshError: "تعذر إنشاء المجسم المحلي:", meshRendererUnavailable: "تعذر عرض المجسم المصمت في هذا المتصفح:", cpuProcessing: "المعالجة تمت على المعالج.",
     cpuFallback: "ذاكرة كارت الشاشة لم تكفِ؛ اكتمل على المعالج.", gpuProcessing: "المعالجة تمت على كارت الشاشة.",
     stlMeshNeedsRepair: "المجسم الناتج غير مغلق بالكامل؛ تصدير STL مقفول حتى إصلاحه.",
     photoMeshLabel: "نقش بارز من الصورة", photoWidth: "عرض المجسم (مم)", photoHeight: "ارتفاع المجسم (مم)",
@@ -116,7 +119,7 @@ const words = {
     reconstruct3d: "Reconstruct a full 3D object locally", reconstructing3d: "Reconstructing locally…",
     triposrNote: "TripoSR and its model files must be installed on this computer. The image goes only to your local server; inference is not cloud-hosted.",
     generatedMeshReady: "Local TripoSR reconstruction finished. Inspect the shape and dimensions before printing.",
-    generatedMeshError: "Local reconstruction failed:", cpuProcessing: "Processed on the CPU.",
+    generatedMeshError: "Local reconstruction failed:", meshRendererUnavailable: "This browser could not render the solid mesh:", cpuProcessing: "Processed on the CPU.",
     cpuFallback: "GPU memory was insufficient; completed on the CPU.", gpuProcessing: "Processed on the GPU.",
     stlMeshNeedsRepair: "The generated mesh is not closed; STL export stays disabled until it is repaired.",
     photoMeshLabel: "Photo relief", photoWidth: "Model width (mm)", photoHeight: "Model height (mm)",
@@ -1139,70 +1142,154 @@ function meshGeometry() {
   };
 }
 
-function drawMesh() {
+function createMeshRenderer(canvas) {
+  const gl = canvas.getContext("webgl", { alpha: false, antialias: true }) ||
+    canvas.getContext("experimental-webgl", { alpha: false, antialias: true });
+  if (!gl) return null;
+  const compile = (type, source) => {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      const message = gl.getShaderInfoLog(shader) || "3D shader compilation failed.";
+      gl.deleteShader(shader);
+      throw new Error(message);
+    }
+    return shader;
+  };
+  const vertex = compile(gl.VERTEX_SHADER, [
+    "attribute vec3 aPosition;",
+    "attribute vec3 aNormal;",
+    "uniform float uAspect;",
+    "varying float vLight;",
+    "void main() {",
+    "  gl_Position = vec4(aPosition.x * uAspect, aPosition.y, aPosition.z, 1.0);",
+    "  vec3 lightDirection = normalize(vec3(-0.35, 0.62, 0.70));",
+    "  float diffuse = abs(dot(normalize(aNormal), lightDirection));",
+    "  vLight = 0.24 + 0.76 * diffuse;",
+    "}"
+  ].join("\n"));
+  const fragment = compile(gl.FRAGMENT_SHADER, [
+    "precision mediump float;",
+    "varying float vLight;",
+    "void main() {",
+    "  vec3 shadow = vec3(0.055, 0.17, 0.24);",
+    "  vec3 surface = vec3(0.30, 0.91, 0.83);",
+    "  gl_FragColor = vec4(mix(shadow, surface, vLight), 1.0);",
+    "}"
+  ].join("\n"));
+  const program = gl.createProgram();
+  gl.attachShader(program, vertex);
+  gl.attachShader(program, fragment);
+  gl.bindAttribLocation(program, 0, "aPosition");
+  gl.bindAttribLocation(program, 1, "aNormal");
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    throw new Error(gl.getProgramInfoLog(program) || "3D shader linking failed.");
+  }
+  const buffer = gl.createBuffer();
+  if (!buffer) throw new Error("Could not allocate a 3D preview buffer.");
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+  gl.disable(gl.CULL_FACE);
+  gl.clearColor(0.035, 0.067, 0.105, 1);
+  return { gl, program, buffer, aspect: gl.getUniformLocation(program, "uAspect") };
+}
+
+function drawMeshCanvasFallback(canvas, data, vertexCount) {
+  const context = canvas.getContext("2d");
+  if (!context) return false;
+  const width = canvas.width, height = canvas.height;
+  context.clearRect(0, 0, width, height);
+  context.fillStyle = "#09121c";
+  context.fillRect(0, 0, width, height);
+  const triangleCount = vertexCount / 3;
+  const depth = new Float32Array(triangleCount);
+  const order = new Uint32Array(triangleCount);
+  for (let triangle = 0; triangle < triangleCount; triangle++) {
+    const offset = triangle * 18;
+    depth[triangle] = (data[offset + 2] + data[offset + 8] + data[offset + 14]) / 3;
+    order[triangle] = triangle;
+  }
+  order.sort((a, b) => depth[b] - depth[a]);
+  const palette = Array.from({ length: 12 }, (_, index) => {
+    const amount = index / 11;
+    const red = Math.round(18 + amount * 68);
+    const green = Math.round(62 + amount * 170);
+    const blue = Math.round(84 + amount * 150);
+    return "rgb(" + red + " " + green + " " + blue + ")";
+  });
+  for (const triangle of order) {
+    const offset = triangle * 18;
+    const normalX = data[offset + 3], normalY = data[offset + 4], normalZ = data[offset + 5];
+    const light = Math.abs(normalX * -0.35 + normalY * 0.62 + normalZ * 0.70);
+    const shade = Math.max(0, Math.min(11, Math.round(light * 11)));
+    context.fillStyle = palette[shade];
+    context.beginPath();
+    for (let corner = 0; corner < 3; corner++) {
+      const x = (data[offset + corner * 6] * 0.5 + 0.5) * width;
+      const y = (0.5 - data[offset + corner * 6 + 1] * 0.5) * height;
+      if (corner === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    }
+    context.closePath();
+    context.fill();
+  }
+  return true;
+}
+
+function renderMesh() {
   const canvas = $("mesh-canvas");
   if (!canvas) return;
   const rect = canvas.getBoundingClientRect();
   if (!rect.width) return;
   const ratio = window.devicePixelRatio || 1;
-  canvas.width = Math.round(rect.width * ratio);
-  canvas.height = Math.round(rect.width * 0.62 * ratio);
-  const ctx = canvas.getContext("2d");
-  ctx.scale(ratio, ratio);
-  const width = rect.width, height = rect.width * 0.62;
-  ctx.clearRect(0, 0, width, height);
-  ctx.strokeStyle = "#223246";
-  ctx.lineWidth = 1;
-  for (let i = 0; i < 8; i++) {
-    const y = height * 0.57 + i * 15;
-    ctx.globalAlpha = Math.max(0.04, .18 - i * .018);
-    ctx.beginPath(); ctx.moveTo(width * .1, y); ctx.lineTo(width * .9, y); ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
+  const targetWidth = Math.max(1, Math.round(rect.width * ratio));
+  const targetHeight = Math.max(1, Math.round(rect.width * 0.62 * ratio));
+  if (canvas.width !== targetWidth) canvas.width = targetWidth;
+  if (canvas.height !== targetHeight) canvas.height = targetHeight;
   const mesh = meshGeometry();
-  const centerX = width / 2, centerY = height / 2;
-  const minimum = [Infinity, Infinity, Infinity];
-  const maximum = [-Infinity, -Infinity, -Infinity];
-  for (const vertex of mesh.vertices) {
-    for (let axis = 0; axis < 3; axis++) {
-      minimum[axis] = Math.min(minimum[axis], vertex[axis]);
-      maximum[axis] = Math.max(maximum[axis], vertex[axis]);
+  let packed;
+  try {
+    packed = packMeshTriangles(mesh, canvas.height / canvas.width);
+  } catch (error) {
+    setNotice("mesh-status", t("meshRendererUnavailable") + " " + error.message, true);
+    return;
+  }
+  if (meshRenderer === undefined) {
+    try {
+      meshRenderer = createMeshRenderer(canvas) || false;
+    } catch {
+      meshRenderer = false;
     }
   }
-  const middle = minimum.map((value, axis) => (value + maximum[axis]) / 2);
-  const span = Math.max(maximum[0] - minimum[0], maximum[1] - minimum[1], maximum[2] - minimum[2], 0.001);
-  const scale = Math.min(width, height) * 0.94 / span;
-  const projected = mesh.vertices.map(([x, y, z]) => {
-    const normalizedDepth = (z - middle[2]) / span;
-    const perspective = 3.4 / (4.7 - normalizedDepth * 2.4);
-    return [
-      centerX + (x - middle[0]) * scale * perspective,
-      centerY - (y - middle[1]) * scale * perspective,
-      normalizedDepth
-    ];
+  if (meshRenderer) {
+    const { gl, program, buffer, aspect } = meshRenderer;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, packed.data, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+    gl.uniform1f(aspect, canvas.height / canvas.width);
+    gl.drawArrays(gl.TRIANGLES, 0, packed.vertexCount);
+    return;
+  }
+  if (!drawMeshCanvasFallback(canvas, packed.data, packed.vertexCount)) {
+    setNotice("mesh-status", t("meshRendererUnavailable"), true);
+  }
+}
+
+function drawMesh() {
+  if (meshRenderScheduled) return;
+  meshRenderScheduled = true;
+  requestAnimationFrame(() => {
+    meshRenderScheduled = false;
+    renderMesh();
   });
-  const edges = new Set();
-  const renderFaces = mesh.topFaceCount ? mesh.faces.slice(0, mesh.topFaceCount) : mesh.faces;
-  const faceStride = Math.max(1, Math.ceil(renderFaces.length / 20000));
-  for (let faceIndex = 0; faceIndex < renderFaces.length; faceIndex += faceStride) {
-    const face = renderFaces[faceIndex];
-    for (let i = 0; i < face.length; i++) {
-      const a = face[i], b = face[(i + 1) % face.length];
-      edges.add(Math.min(a, b) + ":" + Math.max(a, b));
-    }
-  }
-  const ordered = [...edges].map(edge => edge.split(":").map(Number))
-    .sort((a, b) => (projected[a[0]][2] + projected[a[1]][2]) - (projected[b[0]][2] + projected[b[1]][2]));
-  ctx.lineWidth = Math.max(1, width / 700);
-  for (const [a, b] of ordered) {
-    const depth = (projected[a][2] + projected[b][2]) / 2;
-    ctx.strokeStyle = depth > 0 ? "#83eee0" : "#517c8b";
-    ctx.globalAlpha = depth > 0 ? .95 : .5;
-    ctx.beginPath(); ctx.moveTo(projected[a][0], projected[a][1]); ctx.lineTo(projected[b][0], projected[b][1]); ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = "#94b5ca"; ctx.font = "11px system-ui";
-  ctx.fillText((state.mesh.photoMesh ? t("photoMeshLabel") : $("shape").value) + " · " + mesh.vertices.length + " " + t("vertices"), 14, height - 15);
 }
 
 ["shape", "scale-x", "scale-y", "scale-z", "rotation"].forEach(id => {
