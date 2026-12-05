@@ -56,6 +56,28 @@ function publicUser(user) {
   };
 }
 
+function newRecoveryCode() {
+  return crypto.randomBytes(32).toString("base64url");
+}
+
+function recoveryCodeHash(code) {
+  return crypto.createHash("sha256").update(String(code || "")).digest("hex");
+}
+
+function recoveryCodeMatches(user, code) {
+  const expectedHex = user?.recoveryCodeHash || crypto.randomBytes(32).toString("hex");
+  const expected = Buffer.from(expectedHex, "hex");
+  const supplied = String(code || "");
+  const candidate = Buffer.from(recoveryCodeHash(supplied.length <= 128 ? supplied : ""), "hex");
+  return expected.length === candidate.length && crypto.timingSafeEqual(expected, candidate);
+}
+
+function revokeUserSessions(sessions, userId) {
+  for (const [token, session] of sessions) {
+    if (session.userId === userId) sessions.delete(token);
+  }
+}
+
 function newStore() {
   return {
     version: 1,
@@ -765,9 +787,11 @@ function makeApp(options = {}) {
       try {
         const salt = crypto.randomBytes(16);
         const key = await PASSWORD_SCRYPT(password, salt);
+        const recoveryCode = newRecoveryCode();
         const user = {
           id: crypto.randomUUID(), name, username, role: "owner",
           salt: salt.toString("base64"), passwordHash: key.toString("base64"),
+          recoveryCodeHash: recoveryCodeHash(recoveryCode),
           createdAt: new Date().toISOString()
         };
         runtime.store.users.push(user);
@@ -779,7 +803,7 @@ function makeApp(options = {}) {
         }
         const token = crypto.randomBytes(32).toString("base64url");
         sessions.set(token, { userId: user.id, expiresAt: now() + SESSION_TTL_MS });
-        return json(res, 201, { user: publicUser(user) },
+        return json(res, 201, { user: publicUser(user), recoveryCode },
           { "Set-Cookie": cookieHeader(token, req) });
       } finally {
         runtime.ownerSetupInProgress = false;
@@ -821,6 +845,56 @@ function makeApp(options = {}) {
       sessions.set(token, { userId: user.id, expiresAt: now() + SESSION_TTL_MS });
       return json(res, 200, { user: publicUser(user) },
         { "Set-Cookie": cookieHeader(token, req) });
+    }
+    if (method === "POST" && pathname === "/api/auth/recover") {
+      const generic = "If the username and recovery code match an account, its password has been changed.";
+      const address = req.socket.remoteAddress || "unknown";
+      const currentTime = now();
+      let failures = loginFailures.get(address);
+      if (failures && failures.resetAt <= currentTime) {
+        loginFailures.delete(address);
+        failures = null;
+      }
+      if (failures?.count >= loginFailureLimit) {
+        const replacementCode = newRecoveryCode();
+        return json(res, 200, { message: generic, recoveryCode: replacementCode });
+      }
+      const username = normalizeUsername(body.username);
+      const user = username ? runtime.store.users.find(item =>
+        normalizeUsername(item.username || suggestedUsername(item.name)) === username) : null;
+      const recoveryCode = String(body.recoveryCode || "");
+      const replacementCode = newRecoveryCode();
+      const password = String(body.newPassword || "");
+      let matched = false;
+      try {
+        matched = recoveryCodeMatches(user, recoveryCode);
+      } catch {}
+      const valid = Boolean(user && !user.disabledAt && password.length >= PASSWORD_MIN && password.length <= 1024 && matched);
+      if (valid) {
+        const old = { salt: user.salt, passwordHash: user.passwordHash, recoveryCodeHash: user.recoveryCodeHash };
+        try {
+          const salt = crypto.randomBytes(16);
+          const key = await PASSWORD_SCRYPT(password, salt);
+          user.salt = salt.toString("base64");
+          user.passwordHash = key.toString("base64");
+          user.recoveryCodeHash = recoveryCodeHash(replacementCode);
+          await runtime.save();
+          revokeUserSessions(sessions, user.id);
+          loginFailures.delete(address);
+        } catch {
+          Object.assign(user, old);
+        }
+      } else {
+        failures = failures || { count: 0, resetAt: currentTime + loginWindowMs };
+        failures.count += 1;
+        loginFailures.set(address, failures);
+        if (loginFailures.size > 1000) {
+          for (const [key, value] of loginFailures) {
+            if (value.resetAt <= currentTime || loginFailures.size > 1000) loginFailures.delete(key);
+          }
+        }
+      }
+      return json(res, 200, { message: generic, recoveryCode: replacementCode });
     }
     if (method === "POST" && pathname === "/api/auth/logout") {
       const token = cookieValue(req, COOKIE_NAME);
@@ -898,6 +972,59 @@ function makeApp(options = {}) {
 
     const user = currentUser(req, sessions, runtime.store, now);
     if (!user) return json(res, 401, { error: "Sign in to continue." });
+
+    if (method === "POST" && pathname === "/api/auth/password/change") {
+      const currentPassword = String(body.currentPassword || "");
+      const newPassword = String(body.newPassword || "");
+      if (newPassword.length < PASSWORD_MIN || newPassword.length > 1024) {
+        return json(res, 400, { error: "Use a new password with at least 12 characters." });
+      }
+      const salt = Buffer.from(user.salt || "", "base64");
+      const candidate = await PASSWORD_SCRYPT(currentPassword, salt);
+      const expected = Buffer.from(user.passwordHash || "", "base64");
+      if (candidate.length !== expected.length || !crypto.timingSafeEqual(candidate, expected)) {
+        return json(res, 401, { error: "Current password did not match." });
+      }
+      const old = { salt: user.salt, passwordHash: user.passwordHash, recoveryCodeHash: user.recoveryCodeHash };
+      const recoveryCode = newRecoveryCode();
+      try {
+        const nextSalt = crypto.randomBytes(16);
+        const nextHash = await PASSWORD_SCRYPT(newPassword, nextSalt);
+        user.salt = nextSalt.toString("base64");
+        user.passwordHash = nextHash.toString("base64");
+        user.recoveryCodeHash = recoveryCodeHash(recoveryCode);
+        await runtime.save();
+      } catch {
+        Object.assign(user, old);
+        return json(res, 500, { error: "Could not update the password. Try again." });
+      }
+      revokeUserSessions(sessions, user.id);
+      const token = crypto.randomBytes(32).toString("base64url");
+      sessions.set(token, { userId: user.id, expiresAt: now() + SESSION_TTL_MS });
+      return json(res, 200, { ok: true, user: publicUser(user), recoveryCode },
+        { "Set-Cookie": cookieHeader(token, req) });
+    }
+
+    if (method === "POST" && pathname === "/api/auth/recovery-code") {
+      const currentPassword = String(body.currentPassword || "");
+      const salt = Buffer.from(user.salt || "", "base64");
+      const candidate = await PASSWORD_SCRYPT(currentPassword, salt);
+      const expected = Buffer.from(user.passwordHash || "", "base64");
+      if (candidate.length !== expected.length || !crypto.timingSafeEqual(candidate, expected)) {
+        return json(res, 401, { error: "Current password did not match." });
+      }
+      const previous = user.recoveryCodeHash;
+      const recoveryCode = newRecoveryCode();
+      user.recoveryCodeHash = recoveryCodeHash(recoveryCode);
+      try {
+        await runtime.save();
+      } catch {
+        if (previous === undefined) delete user.recoveryCodeHash;
+        else user.recoveryCodeHash = previous;
+        return json(res, 500, { error: "Could not issue a recovery code. Try again." });
+      }
+      return json(res, 200, { ok: true, recoveryCode });
+    }
 
     if (method === "POST" && pathname === "/api/ocr") {
       const image = validateImagePayload(body);
@@ -1139,9 +1266,11 @@ function makeApp(options = {}) {
           }
           const salt = crypto.randomBytes(16);
           const passwordHash = await PASSWORD_SCRYPT(password, salt);
+          const recoveryCode = newRecoveryCode();
           const member = {
             id: crypto.randomUUID(), name, username, role: "member",
             salt: salt.toString("base64"), passwordHash: passwordHash.toString("base64"),
+            recoveryCodeHash: recoveryCodeHash(recoveryCode),
             createdAt: new Date().toISOString()
           };
           runtime.store.users.push(member);
@@ -1151,7 +1280,7 @@ function makeApp(options = {}) {
             runtime.store.users = runtime.store.users.filter(item => item.id !== member.id);
             throw error;
           }
-          return json(res, 201, { user: publicUser(member) });
+          return json(res, 201, { user: publicUser(member), recoveryCode });
         } finally {
           userCreationActive = false;
         }
@@ -1178,6 +1307,24 @@ function makeApp(options = {}) {
         }
         return json(res, 200, { user: publicUser(target) });
       }
+    }
+
+    const memberRecoveryRoute = pathname.match(/^\/api\/admin\/users\/([0-9a-f-]{36})\/recovery-code$/i);
+    if (method === "POST" && memberRecoveryRoute) {
+      if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
+      const target = runtime.store.users.find(item => item.id === memberRecoveryRoute[1]);
+      if (!target || target.role === "owner") return json(res, 404, { error: "Member account not found." });
+      const previous = target.recoveryCodeHash;
+      const recoveryCode = newRecoveryCode();
+      target.recoveryCodeHash = recoveryCodeHash(recoveryCode);
+      try {
+        await runtime.save();
+      } catch {
+        if (previous === undefined) delete target.recoveryCodeHash;
+        else target.recoveryCodeHash = previous;
+        return json(res, 500, { error: "Could not issue a recovery code. Try again." });
+      }
+      return json(res, 200, { recoveryCode });
     }
 
     if (method === "GET" && pathname === "/api/admin/settings") {
