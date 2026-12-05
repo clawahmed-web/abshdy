@@ -18,6 +18,8 @@ const SESSION_TTL_SECONDS = 8 * 60 * 60;
 const SESSION_TTL_MS = SESSION_TTL_SECONDS * 1000;
 const PASSWORD_MIN = 12;
 const USER_LIMIT = 25;
+const MAX_AUDIT_EVENTS = 1000;
+const AUDIT_SETTING_FIELDS = new Set(["appearance", "paidServices", "sandbox"]);
 const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_LIBRARY_FILE = 8 * 1024 * 1024;
 const MAX_LIBRARY_CONTEXT_FILES = 40;
@@ -86,6 +88,7 @@ function newStore() {
     projects: [],
     libraryFiles: [],
     rules: [],
+    auditEvents: [],
     devices: [],
     invites: [],
     jobs: [],
@@ -96,6 +99,49 @@ function newStore() {
       paidConfig: null,
       sandboxEnabled: false
     }
+  };
+}
+
+function appendAuditEvent(runtime, actor, action, targetType, targetId = null, options = {}) {
+  const event = {
+    id: crypto.randomUUID(),
+    at: new Date().toISOString(),
+    actorId: actor.id,
+    actorName: String(actor.name || actor.username || "").trim().slice(0, 60),
+    actorRole: actor.role === "owner" ? "owner" : "member",
+    action,
+    targetType,
+    targetId: typeof targetId === "string" ? targetId : null,
+    projectId: typeof options.projectId === "string" ? options.projectId : null,
+    ...(Array.isArray(options.fields) && options.fields.length ? {
+      fields: options.fields.filter(field => AUDIT_SETTING_FIELDS.has(field))
+    } : {})
+  };
+  runtime.store.auditEvents.push(event);
+  if (runtime.store.auditEvents.length > MAX_AUDIT_EVENTS) {
+    runtime.store.auditEvents.splice(0, runtime.store.auditEvents.length - MAX_AUDIT_EVENTS);
+  }
+  return event.id;
+}
+
+function discardAuditEvent(runtime, eventId) {
+  runtime.store.auditEvents = runtime.store.auditEvents.filter(event => event.id !== eventId);
+}
+
+function publicAuditEvent(event) {
+  return {
+    id: String(event.id || ""),
+    at: String(event.at || ""),
+    actorId: String(event.actorId || ""),
+    actorName: String(event.actorName || "").slice(0, 60),
+    actorRole: event.actorRole === "owner" ? "owner" : "member",
+    action: String(event.action || "").slice(0, 80),
+    targetType: String(event.targetType || "").slice(0, 40),
+    targetId: typeof event.targetId === "string" ? event.targetId : null,
+    projectId: typeof event.projectId === "string" ? event.projectId : null,
+    ...(Array.isArray(event.fields) ? {
+      fields: event.fields.filter(field => AUDIT_SETTING_FIELDS.has(field))
+    } : {})
   };
 }
 
@@ -1118,7 +1164,13 @@ function makeApp(options = {}) {
         createdAt: now, updatedAt: now
       };
       runtime.store.rules.push(rule);
-      await runtime.save();
+      const auditId = appendAuditEvent(runtime, user, "library.rule.create", "rule", rule.id, { projectId });
+      try { await runtime.save(); }
+      catch (error) {
+        runtime.store.rules = runtime.store.rules.filter(item => item.id !== rule.id);
+        discardAuditEvent(runtime, auditId);
+        throw error;
+      }
       return json(res, 201, { rule });
     }
     const libraryRuleRoute = pathname.match(/^\/api\/library\/rules\/([0-9a-f-]{36})$/i);
@@ -1129,25 +1181,41 @@ function makeApp(options = {}) {
         const hasContent = Object.hasOwn(body, "content");
         const hasProject = Object.hasOwn(body, "projectId");
         if (!hasContent && !hasProject) return json(res, 400, { error: "Provide rule text or project scope to update." });
+        let content = rule.content;
+        let projectId = rule.projectId;
         if (hasContent) {
-          const content = String(body.content || "").trim();
+          content = String(body.content || "").trim();
           if (!content || content.length > 4000) return json(res, 400, { error: "A rule must contain 1–4,000 characters." });
-          rule.content = content;
         }
         if (hasProject) {
-          const projectId = body.projectId ? String(body.projectId) : null;
+          projectId = body.projectId ? String(body.projectId) : null;
           if (projectId && !runtime.store.projects.some(item => item.id === projectId && item.userId === user.id)) {
             return json(res, 404, { error: "Project not found." });
           }
-          rule.projectId = projectId;
         }
+        const previous = { ...rule };
+        rule.content = content;
+        rule.projectId = projectId;
         rule.updatedAt = new Date().toISOString();
-        await runtime.save();
+        const auditId = appendAuditEvent(runtime, user, "library.rule.update", "rule", rule.id, { projectId });
+        try { await runtime.save(); }
+        catch (error) {
+          Object.assign(rule, previous);
+          discardAuditEvent(runtime, auditId);
+          throw error;
+        }
         return json(res, 200, { rule });
       }
       if (method === "DELETE") {
+        const previousRules = runtime.store.rules;
         runtime.store.rules = runtime.store.rules.filter(item => item.id !== rule.id);
-        await runtime.save();
+        const auditId = appendAuditEvent(runtime, user, "library.rule.delete", "rule", rule.id, { projectId: rule.projectId });
+        try { await runtime.save(); }
+        catch (error) {
+          runtime.store.rules = previousRules;
+          discardAuditEvent(runtime, auditId);
+          throw error;
+        }
         return json(res, 200, { ok: true });
       }
     }
@@ -1175,11 +1243,14 @@ function makeApp(options = {}) {
         mimeType, size: bytes.length, createdAt: new Date().toISOString()
       };
       const filePath = path.join(runtime.libraryDir, file.id + ".bin");
+      let auditId = null;
       try {
         await fs.writeFile(filePath, bytes, { flag: "wx" });
         runtime.store.libraryFiles.push(file);
+        auditId = appendAuditEvent(runtime, user, "library.file.upload", "file", file.id, { projectId });
         await runtime.save();
       } catch (error) {
+        if (auditId) discardAuditEvent(runtime, auditId);
         await fs.rm(filePath, { force: true }).catch(() => {});
         runtime.store.libraryFiles = runtime.store.libraryFiles.filter(item => item.id !== file.id);
         throw error;
@@ -1192,11 +1263,13 @@ function makeApp(options = {}) {
       if (!file) return json(res, 404, { error: "Library file not found." });
       const previousFiles = runtime.store.libraryFiles;
       runtime.store.libraryFiles = previousFiles.filter(item => item.id !== file.id);
+      const auditId = appendAuditEvent(runtime, user, "library.file.delete", "file", file.id, { projectId: file.projectId });
       try {
         await runtime.save();
         await fs.rm(path.join(runtime.libraryDir, file.id + ".bin"), { force: true });
       } catch (error) {
         runtime.store.libraryFiles = previousFiles;
+        discardAuditEvent(runtime, auditId);
         await runtime.save().catch(() => {});
         throw error;
       }
@@ -1240,6 +1313,39 @@ function makeApp(options = {}) {
       return json(res, 200, { files, conversations, rules });
     }
 
+    if (pathname === "/api/admin/audit" || pathname === "/api/admin/audit/export") {
+      if (method !== "GET") return json(res, 405, { error: "Audit history is read-only." }, { Allow: "GET" });
+      if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
+      const events = runtime.store.auditEvents.map(publicAuditEvent).reverse();
+      if (pathname === "/api/admin/audit/export") {
+        const body = Buffer.from(JSON.stringify({ exportedAt: new Date().toISOString(), events }, null, 2));
+        res.writeHead(200, {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": body.length,
+          "Content-Disposition": 'attachment; filename="abshdy-audit.json"',
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "DENY",
+          "Referrer-Policy": "same-origin"
+        });
+        return res.end(body);
+      }
+      const rawLimit = requestUrl.searchParams.get("limit");
+      const rawOffset = requestUrl.searchParams.get("offset");
+      const limit = rawLimit === null ? 50 : Number(rawLimit);
+      const offset = rawOffset === null ? 0 : Number(rawOffset);
+      if (!Number.isInteger(limit) || limit < 1 || limit > 100 ||
+        !Number.isInteger(offset) || offset < 0 || offset > MAX_AUDIT_EVENTS) {
+        return json(res, 400, { error: "Audit pages require a limit from 1 to 100 and a nonnegative offset." });
+      }
+      const page = events.slice(offset, offset + limit);
+      return json(res, 200, {
+        events: page,
+        total: events.length,
+        nextOffset: offset + page.length < events.length ? offset + page.length : null
+      });
+    }
+
     if (pathname === "/api/admin/users" || /^\/api\/admin\/users\/[0-9a-f-]{36}$/i.test(pathname)) {
       if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
       if (method === "GET" && pathname === "/api/admin/users") {
@@ -1274,10 +1380,12 @@ function makeApp(options = {}) {
             createdAt: new Date().toISOString()
           };
           runtime.store.users.push(member);
+          const auditId = appendAuditEvent(runtime, user, "admin.member.create", "member", member.id);
           try {
             await runtime.save();
           } catch (error) {
             runtime.store.users = runtime.store.users.filter(item => item.id !== member.id);
+            discardAuditEvent(runtime, auditId);
             throw error;
           }
           return json(res, 201, { user: publicUser(member), recoveryCode });
@@ -1293,11 +1401,14 @@ function makeApp(options = {}) {
         const previousDisabledAt = target.disabledAt;
         if (body.enabled) delete target.disabledAt;
         else target.disabledAt = new Date().toISOString();
+        const auditId = appendAuditEvent(runtime, user,
+          body.enabled ? "admin.member.enable" : "admin.member.disable", "member", target.id);
         try {
           await runtime.save();
         } catch (error) {
           if (previousDisabledAt) target.disabledAt = previousDisabledAt;
           else delete target.disabledAt;
+          discardAuditEvent(runtime, auditId);
           throw error;
         }
         if (!body.enabled) {
@@ -1317,11 +1428,13 @@ function makeApp(options = {}) {
       const previous = target.recoveryCodeHash;
       const recoveryCode = newRecoveryCode();
       target.recoveryCodeHash = recoveryCodeHash(recoveryCode);
+      const auditId = appendAuditEvent(runtime, user, "admin.member.recovery-code", "member", target.id);
       try {
         await runtime.save();
       } catch {
         if (previous === undefined) delete target.recoveryCodeHash;
         else target.recoveryCodeHash = previous;
+        discardAuditEvent(runtime, auditId);
         return json(res, 500, { error: "Could not issue a recovery code. Try again." });
       }
       return json(res, 200, { recoveryCode });
@@ -1333,9 +1446,22 @@ function makeApp(options = {}) {
     }
     if (method === "POST" && pathname === "/api/admin/settings") {
       if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
-      if (typeof body.appName === "string") runtime.store.settings.appName = body.appName.trim().slice(0, 48) || "ABSHDY";
-      if (/^#[0-9a-fA-F]{6}$/.test(body.accent || "")) runtime.store.settings.accent = body.accent;
-      if (body.paidEnabled === false) runtime.store.settings.paidEnabled = false;
+      const previousSettings = runtime.store.settings;
+      const nextSettings = { ...previousSettings };
+      const changedFields = new Set();
+      if (typeof body.appName === "string") {
+        const appName = body.appName.trim().slice(0, 48) || "ABSHDY";
+        if (appName !== nextSettings.appName) changedFields.add("appearance");
+        nextSettings.appName = appName;
+      }
+      if (/^#[0-9a-fA-F]{6}$/.test(body.accent || "")) {
+        if (body.accent !== nextSettings.accent) changedFields.add("appearance");
+        nextSettings.accent = body.accent;
+      }
+      if (body.paidEnabled === false && nextSettings.paidEnabled) {
+        nextSettings.paidEnabled = false;
+        changedFields.add("paidServices");
+      }
       if (body.paidEnabled === true) {
         if (body.approval !== "APPROVE PAID SERVICES") {
           return json(res, 400, { error: "Paid provider needs the exact owner approval phrase." });
@@ -1347,14 +1473,18 @@ function makeApp(options = {}) {
         if (providerUrl.protocol !== "https:" || !body.apiKey || !body.model) {
           return json(res, 400, { error: "Paid service needs HTTPS, an API key, and a model name." });
         }
-        runtime.store.settings.paidConfig = runtime.encrypt({
+        nextSettings.paidConfig = runtime.encrypt({
           url: providerUrl.origin + providerUrl.pathname.replace(/\/+$/, ""),
           key: String(body.apiKey).slice(0, 1000),
           model: String(body.model).slice(0, 100)
         });
-        runtime.store.settings.paidEnabled = true;
+        nextSettings.paidEnabled = true;
+        changedFields.add("paidServices");
       }
-      if (body.sandboxEnabled === false) runtime.store.settings.sandboxEnabled = false;
+      if (body.sandboxEnabled === false && nextSettings.sandboxEnabled) {
+        nextSettings.sandboxEnabled = false;
+        changedFields.add("sandbox");
+      }
       if (body.sandboxEnabled === true) {
         if (body.approval !== "ENABLE SANDBOX EXECUTION") {
           return json(res, 400, { error: "Sandbox execution needs explicit owner approval." });
@@ -1362,10 +1492,22 @@ function makeApp(options = {}) {
         if (!dockerImageExists("node:20-alpine") || !dockerImageExists("python:3.12-alpine")) {
           return json(res, 503, { error: "Preload both node:20-alpine and python:3.12-alpine before enabling execution." });
         }
-        runtime.store.settings.sandboxEnabled = true;
+        nextSettings.sandboxEnabled = true;
+        changedFields.add("sandbox");
       }
-      await runtime.save();
-      return json(res, 200, safeSettings(runtime.store.settings));
+      if (changedFields.size) {
+        runtime.store.settings = nextSettings;
+        const auditId = appendAuditEvent(runtime, user, "admin.settings.update", "settings", null, {
+          fields: [...changedFields]
+        });
+        try { await runtime.save(); }
+        catch (error) {
+          runtime.store.settings = previousSettings;
+          discardAuditEvent(runtime, auditId);
+          throw error;
+        }
+      }
+      return json(res, 200, safeSettings(nextSettings));
     }
 
     if (method === "POST" && pathname === "/api/admin/device-invites") {

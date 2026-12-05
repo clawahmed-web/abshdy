@@ -122,6 +122,16 @@ const words = {
     createMember: "إنشاء حساب عضو", memberCreated: "تم إنشاء حساب العضو.", enableMember: "تفعيل الحساب", disableMember: "إيقاف الحساب",
     ownerRole: "مالك", memberRole: "عضو", activeUser: "نشط", disabledUser: "متوقف",
     adminIntro: "الميزات المدفوعة وتنفيذ الكود مغلقة حتى موافقة المالك.",
+    auditTitle: "سجل تغييرات الإدارة", auditIntro: "يسجل أسماء العمليات ونطاقها فقط، من غير نص القواعد أو محتوى الملفات أو الأسرار. يحتفظ بآخر 1000 حدث.",
+    auditRefresh: "تحديث السجل", auditExport: "تنزيل سجل JSON", auditEmpty: "لا توجد تغييرات بعد.",
+    auditActor: "بواسطة", auditScope: "النطاق", auditTarget: "العنصر", auditProject: "مشروع",
+    auditRule: "قاعدة", auditFile: "ملف", auditMember: "حساب عضو", auditSettings: "الإعدادات",
+    auditRuleCreate: "إضافة قاعدة", auditRuleUpdate: "تعديل قاعدة", auditRuleDelete: "حذف قاعدة",
+    auditFileUpload: "إضافة ملف للمكتبة", auditFileDelete: "حذف ملف من المكتبة",
+    auditMemberCreate: "إنشاء حساب عضو", auditMemberEnable: "تفعيل حساب عضو", auditMemberDisable: "إيقاف حساب عضو",
+    auditRecoveryCode: "تدوير رمز استعادة عضو", auditSettingsUpdate: "تعديل إعدادات المالك",
+    auditFieldAppearance: "المظهر", auditFieldPaidServices: "المزود المدفوع", auditFieldSandbox: "التنفيذ المعزول",
+    auditUnknown: "تغيير إداري",
     appearance: "واجهة التطبيق", appName: "اسم التطبيق", accent: "لون التمييز",
     save: "حفظ الإعدادات", paidProvider: "مزود مدفوع اختياري",
     paidNote: "لا يُستخدم أي مزود مدفوع دون موافقة صريحة. المفتاح مشفّر محليًا ولا يظهر مرة أخرى.",
@@ -228,6 +238,16 @@ const words = {
     createMember: "Create member account", memberCreated: "Member account created.", enableMember: "Enable account", disableMember: "Disable account",
     ownerRole: "Owner", memberRole: "Member", activeUser: "Active", disabledUser: "Disabled",
     adminIntro: "Paid services and code execution stay off until the owner approves them.",
+    auditTitle: "Administration change history", auditIntro: "Records operation names and scope only; rule text, file contents, and secrets are omitted. Keeps the latest 1,000 events.",
+    auditRefresh: "Refresh history", auditExport: "Download JSON history", auditEmpty: "No changes yet.",
+    auditActor: "By", auditScope: "Scope", auditTarget: "Item", auditProject: "Project",
+    auditRule: "Rule", auditFile: "File", auditMember: "Member account", auditSettings: "Settings",
+    auditRuleCreate: "Rule added", auditRuleUpdate: "Rule updated", auditRuleDelete: "Rule deleted",
+    auditFileUpload: "File added to library", auditFileDelete: "File removed from library",
+    auditMemberCreate: "Member account created", auditMemberEnable: "Member account enabled", auditMemberDisable: "Member account disabled",
+    auditRecoveryCode: "Member recovery code rotated", auditSettingsUpdate: "Owner settings changed",
+    auditFieldAppearance: "Appearance", auditFieldPaidServices: "Paid provider", auditFieldSandbox: "Sandbox execution",
+    auditUnknown: "Administration change",
     appearance: "Appearance", appName: "App name", accent: "Accent color",
     save: "Save settings", paidProvider: "Optional paid provider",
     paidNote: "No paid provider runs without explicit approval. The API key is encrypted locally and never shown again.",
@@ -2237,7 +2257,68 @@ async function loadAdminSettings() {
     (state.lang === "ar" ? "التنفيذ المعزول مفعّل." : "Sandbox execution is enabled.") :
     (state.lang === "ar" ? "التنفيذ المعزول متوقف افتراضيًا." : "Sandbox execution is disabled by default.");
   $("provider-key").value = "";
-  await Promise.all([loadMembers(), loadDevices(), loadJobs()]);
+  await Promise.all([loadMembers(), loadDevices(), loadJobs(), loadAuditEvents()]);
+}
+
+async function loadAuditEvents() {
+  const data = await api("/api/admin/audit?limit=50");
+  const list = $("audit-events");
+  list.replaceChildren();
+  if (!data.events.length) {
+    const empty = document.createElement("p");
+    empty.className = "small-note";
+    empty.textContent = t("auditEmpty");
+    list.append(empty);
+    return;
+  }
+  const actionKeys = {
+    "library.rule.create": "auditRuleCreate", "library.rule.update": "auditRuleUpdate",
+    "library.rule.delete": "auditRuleDelete", "library.file.upload": "auditFileUpload",
+    "library.file.delete": "auditFileDelete", "admin.member.create": "auditMemberCreate",
+    "admin.member.enable": "auditMemberEnable", "admin.member.disable": "auditMemberDisable",
+    "admin.member.recovery-code": "auditRecoveryCode", "admin.settings.update": "auditSettingsUpdate"
+  };
+  const targetKeys = { rule: "auditRule", file: "auditFile", member: "auditMember", settings: "auditSettings" };
+  const fieldKeys = { appearance: "auditFieldAppearance", paidServices: "auditFieldPaidServices", sandbox: "auditFieldSandbox" };
+  for (const event of data.events) {
+    const row = document.createElement("article");
+    row.className = "audit-event";
+    const action = document.createElement("strong");
+    action.textContent = t(actionKeys[event.action] || "auditUnknown");
+    const time = document.createElement("time");
+    time.dateTime = event.at;
+    const parsedAt = new Date(event.at);
+    time.textContent = Number.isNaN(parsedAt.getTime()) ? event.at :
+      parsedAt.toLocaleString(state.lang === "ar" ? "ar-EG" : "en-US");
+    const details = document.createElement("span");
+    details.textContent = t("auditActor") + ": " + event.actorName + " · " +
+      t("auditTarget") + ": " + t(targetKeys[event.targetType] || "auditUnknown") +
+      (event.targetId ? " · #" + event.targetId.slice(0, 8) : "") + " · " +
+      t("auditScope") + ": " + (event.projectId ? t("auditProject") + " #" + event.projectId.slice(0, 8) : t("globalLabel"));
+    row.append(action, time, details);
+    if (event.fields?.length) {
+      const fields = document.createElement("span");
+      fields.className = "audit-event-fields";
+      fields.textContent = event.fields.map(field => t(fieldKeys[field] || "auditUnknown")).join("، ");
+      row.append(fields);
+    }
+    list.append(row);
+  }
+}
+
+async function downloadAuditExport() {
+  const response = await fetch("/api/admin/audit/export", { credentials: "same-origin" });
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.error || "Request failed (" + response.status + ")");
+  }
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "abshdy-audit.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
 async function loadMembers() {
@@ -2505,6 +2586,16 @@ $("disable-sandbox").addEventListener("click", async () => {
     await loadAdminSettings();
   } catch (error) { setNotice("admin-notice", error.message, true); }
 });
+$("refresh-audit").addEventListener("click", async () => {
+  try { await loadAuditEvents(); }
+  catch (error) { setNotice("admin-notice", error.message, true); }
+});
+$("export-audit").addEventListener("click", async () => {
+  try {
+    await downloadAuditExport();
+    setNotice("admin-notice", state.lang === "ar" ? "تم تنزيل سجل التغييرات." : "Audit history downloaded.");
+  } catch (error) { setNotice("admin-notice", error.message, true); }
+});
 
 $("sign-out").addEventListener("click", async () => {
   await api("/api/auth/logout", { method: "POST", body: "{}" }).catch(() => {});
@@ -2516,6 +2607,7 @@ $("language-toggle").addEventListener("click", () => {
   state.lang = state.lang === "ar" ? "en" : "ar";
   applyLanguage();
   refreshStatus();
+  if (state.view === "admin") loadAuditEvents().catch(() => {});
   if (state.currentId) openConversation(state.currentId).catch(() => {});
 });
 

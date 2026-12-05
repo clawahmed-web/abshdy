@@ -2,6 +2,13 @@
 
 Last reviewed: 2026-12-05
 
+## Current checkpoint — original PATCH-028 owner audit history (2026-12-05)
+
+- Added an owner-only, paginated administration history for rule and file changes, member-account operations, recovery-code rotation, and settings changes. History keeps at most 1,000 events and can be exported as JSON.
+- Audit entries contain operation, actor, target type/ID, project scope, and allowlisted settings category only. They omit rule bodies, file names/contents, passwords, recovery codes, and provider keys. Member access is denied; mutation records roll back when the associated save fails.
+- Local Node suite passed 68/68; JavaScript syntax checks passed; V1 restore drill restored 6 files / 11,774 bytes and removed its temporary output. GitHub Actions verification is pending after the develop push.
+- User clarified that 3D editing must change the model's geometry, including adding/removing parts and surface regions, rather than only changing overall size. Current web editor has object controls, per-vertex edits, local sculpt brushes, and face-region deletion; robust repair/fill, mesh segmentation, and boolean add/cut remain open. Prioritize the user's full-shape editing goal next.
+
 ## Current checkpoint — inserted PATCH-027-A mesh region editing (2026-12-05)
 
 - Original PATCH-025 makes setup/login sessions expire server-side after eight hours and verifies throttle-window reset. GitHub Actions run 47496410224 passed 51/51 Node tests, backup restore, Android build/unit tests, and the no-Internet-permission check.
@@ -37,9 +44,9 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Current release state
 
-Current update: inserted PATCH-027-A is browser, local, and CI verified; original PATCH-028 follows it.
+Current update: inserted PATCH-027-A is browser, local, and CI verified; original PATCH-028 implementation is locally verified with CI pending.
 
-**Original PATCH-001 through PATCH-027 and inserted PATCH-022-A/B/C plus PATCH-025-A/B/C are on develop; inserted PATCH-027-A is CI verified in run 47515819448. V120 is not complete. Original PATCH-028 is next.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The remote repository's existing main history remains untouched.
+**Original PATCH-001 through PATCH-027, inserted PATCH-022-A/B/C plus PATCH-025-A/B/C, and inserted PATCH-027-A are on develop; original PATCH-028 is locally implemented and awaiting CI confirmation. V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The remote repository's existing main history remains untouched.
 
 ## Verified local environment
 

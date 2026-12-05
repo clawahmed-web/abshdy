@@ -1,5 +1,12 @@
 # Changelog
 
+## Original PATCH-028 — owner audit history for rules, files, accounts, and settings
+
+- Added owner-only paginated audit history and JSON export, retaining the latest 1,000 events.
+- Records rule/file create, update, and delete; member creation/enable/disable/recovery-code rotation; and safe settings categories. Entries omit rule text, filenames/file bytes, passwords, recovery codes, and provider keys.
+- Local Node tests passed 68/68; JavaScript syntax checks passed; the V1 restore drill restored 6 files / 11,774 bytes and removed its temporary output. GitHub Actions verification is pending after the develop push.
+- Next original patch: PATCH-029. The user's priority remains geometry-level 3D editing; repair/fill, segmentation, and boolean shape operations are still open.
+
 ## Inserted PATCH-027-A — select and remove a mesh surface area
 
 - Added drag selection of visible mesh triangles with a clear action, visible selection overlay, count, and one-step area deletion in the web 3D studio.

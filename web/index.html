@@ -311,6 +311,15 @@
             </form>
             <div class="device-list" id="job-list"></div>
           </section>
+          <section class="settings-card" id="audit-card">
+            <h2 data-i18n="auditTitle">سجل تغييرات الإدارة</h2>
+            <p class="small-note" data-i18n="auditIntro">يسجل أسماء العمليات ونطاقها فقط، من غير نص القواعد أو محتوى الملفات أو الأسرار. يحتفظ بآخر 1000 حدث.</p>
+            <div class="inline-actions">
+              <button class="quiet" id="refresh-audit" type="button" data-i18n="auditRefresh">تحديث السجل</button>
+              <button class="quiet" id="export-audit" type="button" data-i18n="auditExport">تنزيل سجل JSON</button>
+            </div>
+            <div class="audit-events" id="audit-events" aria-live="polite"></div>
+          </section>
         </div>
         <p class="notice" id="admin-notice" role="status"></p>
       </section>

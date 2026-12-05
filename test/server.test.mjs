@@ -1043,6 +1043,101 @@ test("edits and removes only the owner's library rules and files", async () => {
   assert.equal((await library.json()).rules.some(item => item.id === rule.id), false);
 });
 
+test("owner audit history is scoped, paginated, exportable, and excludes submitted secrets", async () => {
+  const fs = await import("node:fs/promises");
+  const root = await mkdtemp(path.join(os.tmpdir(), "abshdy-audit-test-"));
+  const isolated = await startServer({ dataDir: path.join(root, "data"), host: "127.0.0.1", port: 0 });
+  const url = "http://127.0.0.1:" + isolated.address.port;
+  const sendJson = (pathname, method, body, session) => fetch(url + pathname, {
+    method,
+    headers: { "Content-Type": "application/json", ...(session ? { Cookie: session } : {}) },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) })
+  });
+  try {
+    const setup = await sendJson("/api/auth/setup", "POST", { name: "Audit Owner", password: ownerPassword });
+    assert.equal(setup.status, 201);
+    const ownerCookie = setup.headers.get("set-cookie").split(";")[0];
+    const unauthenticated = await sendJson("/api/admin/audit", "GET");
+    assert.equal(unauthenticated.status, 401);
+
+    const projectResponse = await sendJson("/api/projects", "POST", { name: "Audit Scope" }, ownerCookie);
+    const project = (await projectResponse.json()).project;
+    const ruleResponse = await sendJson("/api/library/rules", "POST", {
+      content: "RULE_BODY_SECRET", projectId: project.id
+    }, ownerCookie);
+    const rule = (await ruleResponse.json()).rule;
+    const updateRule = await sendJson("/api/library/rules/" + rule.id, "PATCH", {
+      content: "UPDATED_RULE_BODY_SECRET", projectId: project.id
+    }, ownerCookie);
+    assert.equal(updateRule.status, 200);
+    assert.equal((await sendJson("/api/library/rules/" + rule.id, "DELETE", undefined, ownerCookie)).status, 200);
+
+    const fileResponse = await sendJson("/api/library/files", "POST", {
+      name: "PRIVATE_FILENAME_SECRET.txt", mimeType: "text/plain",
+      data: Buffer.from("FILE_CONTENT_SECRET").toString("base64"), projectId: project.id
+    }, ownerCookie);
+    const file = (await fileResponse.json()).file;
+    assert.equal((await sendJson("/api/library/files/" + file.id, "DELETE", undefined, ownerCookie)).status, 200);
+
+    const memberResponse = await sendJson("/api/admin/users", "POST", {
+      name: "Audit Member", username: "audit-member", password: "audit-member-password"
+    }, ownerCookie);
+    assert.equal(memberResponse.status, 201);
+    const memberData = await memberResponse.json();
+    const memberLogin = await sendJson("/api/auth/login", "POST", {
+      username: "audit-member", password: "audit-member-password"
+    });
+    const memberCookie = memberLogin.headers.get("set-cookie").split(";")[0];
+    assert.equal((await sendJson("/api/admin/audit", "GET", undefined, memberCookie)).status, 403);
+    assert.equal((await sendJson("/api/admin/audit/export", "GET", undefined, memberCookie)).status, 403);
+
+    const rotatedCode = await sendJson(
+      "/api/admin/users/" + memberData.user.id + "/recovery-code", "POST", {}, ownerCookie
+    );
+    const rotatedRecovery = (await rotatedCode.json()).recoveryCode;
+    assert.equal((await sendJson("/api/admin/users/" + memberData.user.id, "PATCH", { enabled: false }, ownerCookie)).status, 200);
+    assert.equal((await sendJson("/api/admin/settings", "POST", { appName: "Audit app", accent: "#123456" }, ownerCookie)).status, 200);
+
+    const firstPage = await sendJson("/api/admin/audit?limit=2", "GET", undefined, ownerCookie);
+    const first = await firstPage.json();
+    assert.equal(firstPage.status, 200);
+    assert.equal(first.events.length, 2);
+    assert.equal(first.total, 9);
+    assert.equal(first.nextOffset, 2);
+    const secondPage = await sendJson("/api/admin/audit?limit=2&offset=2", "GET", undefined, ownerCookie);
+    const second = await secondPage.json();
+    assert.equal(secondPage.status, 200);
+    assert.equal(second.events.length, 2);
+    assert.equal(second.events.some(event => first.events.some(previous => previous.id === event.id)), false);
+    assert.equal((await sendJson("/api/admin/audit?limit=101", "GET", undefined, ownerCookie)).status, 400);
+    assert.equal((await sendJson("/api/admin/audit?offset=-1", "GET", undefined, ownerCookie)).status, 400);
+
+    const exported = await sendJson("/api/admin/audit/export", "GET", undefined, ownerCookie);
+    assert.equal(exported.status, 200);
+    assert.match(exported.headers.get("content-disposition"), /abshdy-audit\.json/);
+    assert.match(exported.headers.get("content-type"), /application\/json/);
+    assert.equal(exported.headers.get("cache-control"), "no-store");
+    const archive = await exported.json();
+    assert.equal(archive.events.length, 9);
+    const serialized = JSON.stringify(archive);
+    for (const secret of [
+      "RULE_BODY_SECRET", "UPDATED_RULE_BODY_SECRET", "FILE_CONTENT_SECRET",
+      "PRIVATE_FILENAME_SECRET.txt", memberData.recoveryCode, rotatedRecovery,
+      "audit-member-password"
+    ]) assert.equal(serialized.includes(secret), false);
+    const actions = new Set(archive.events.map(event => event.action));
+    for (const action of [
+      "library.rule.create", "library.rule.update", "library.rule.delete",
+      "library.file.upload", "library.file.delete", "admin.member.create",
+      "admin.member.recovery-code", "admin.member.disable", "admin.settings.update"
+    ]) assert.ok(actions.has(action), "missing audit action: " + action);
+    assert.deepEqual(archive.events.find(event => event.action === "admin.settings.update").fields, ["appearance"]);
+  } finally {
+    if (isolated.server.listening) await new Promise(resolve => isolated.server.close(resolve));
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
 test("limits repeated password failures from one address", async () => {
   for (let attempt = 0; attempt < 8; attempt += 1) {
     const response = await fetch(baseUrl + "/api/auth/login", {
