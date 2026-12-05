@@ -38,7 +38,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 24. [x] Verify same-origin writes, reject null/foreign/mismatched origins, and cover CSP plus static/API security headers; CI run 47494709009 passed 50/50 Node tests and Android checks.
 25. [x] Verify per-address login lockout and window reset; server-side 8-hour session expiry now matches the cookie lifetime. GitHub Actions run 47496410224 passed 51/51 Node tests and Android checks.
 26. [x] Username logins, owner-managed member accounts, and per-user access isolation; 60/60 Node tests passed in GitHub Actions run 47503370615 with backup and Android checks.
-27. [~] Password change, one-time local recovery codes, generic account-recovery responses, and session rotation are implemented locally; 61/61 tests and restore passed, CI pending.
+27. [x] Password change, one-time local recovery codes, generic recovery responses, and session rotation; 61/61 tests, backup and Android checks passed in CI run 47505350062.
 28. [~] Add global/project owner rules and a scoped file library with rule editing/deletion and file removal; administrator audit log remains open.
 29. [~] Ignore local secrets, runtime data, and build outputs.
 30. [ ] Independent security review and threat model.
