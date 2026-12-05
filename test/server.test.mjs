@@ -65,7 +65,10 @@ test("serves the responsive entry page with security headers", async () => {
   assert.match(policy, /base-uri 'self'/);
   assert.match(policy, /frame-ancestors 'none'/);
   assert.doesNotMatch(policy, /script-src[^;]*unsafe-inline/);
-  assert.match(await response.text(), /Abshdy AI/);
+  const html = await response.text();
+  assert.match(html, /Abshdy AI/);
+  assert.match(html, /id="extrude-surface-selection"/);
+  assert.match(html, /id="mesh-extrusion-height"/);
 });
 
 test("reports local hardware and Ollama availability without exposing secrets", async () => {

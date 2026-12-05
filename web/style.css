@@ -161,6 +161,9 @@ h2 { font-size: 17px; margin-bottom: 16px; }
 .audit-event-fields { color: var(--accent) !important; }
 .surface-edit-controls, .brush-controls { display: grid; gap: 9px; }
 .surface-region-controls { display: grid; gap: 8px; padding: 9px; border: 1px solid #4a3940; border-radius: 8px; background: #201a21; }
+.surface-extrude-controls { display: grid; gap: 8px; }
+.surface-extrude-controls label { display: grid; grid-template-columns: 1fr minmax(84px, .4fr); align-items: center; gap: 8px; }
+.surface-extrude-controls input { width: 100%; min-width: 0; }
 .brush-controls output { color: var(--accent); font-size: 11px; }
 .mesh-history-actions button:disabled { opacity: .45; cursor: default; }
 .photo-controls h2 { font-size: 14px; margin: 2px 0; }

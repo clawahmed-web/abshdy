@@ -1,11 +1,18 @@
 # Changelog
 
+## Inserted PATCH-029-A — editable surface-region extrusion
+
+- Added an actual mesh operation to raise a drag-selected face region by a user-set distance in world millimeters, with boundary walls and a raised cap. This changes the mesh geometry rather than scaling the whole part.
+- The web editor keeps part add/remove/placement, vertex edits, surface sculpting, region deletion, and undo/redo. STL remains subject to whole-mesh validation.
+- Verification: focused mesh tests 17/17, full Node suite 72/72, syntax checks, and backup restore passed. A disposable local browser smoke test extruded two selected box triangles by 5 mm and confirmed the resulting solid remained closed. GitHub Actions is pending.
+- General boolean operations, automatic hole repair, semantic splitting, Android mesh editing, and actual slicing/printing remain open. This insertion does not change the original patch sequence.
+
 ## Original PATCH-029 — ignore local secrets and model/build artifacts
 
 - Expanded `.gitignore` for credential files, local model weights, databases, and generated logs.
 - Excluded the whole local `models/` folder and database files from release ZIPs; added regression coverage for Git ignore matching and package filtering.
 - Scanned 174 locally reachable commits for common high-confidence credential signatures; no matching paths were reported. This is a known-pattern scan, not proof against every possible secret.
-- Local suite passed 69/69; syntax and V1 restore checks passed. CI is pending after push.
+- Local suite passed 69/69; syntax and V1 restore checks passed. GitHub Actions [run 47517914651](https://github.com/clawahmed-web/abshdy/actions/runs/47517914651) passed Node, backup, Android build/unit, and APK permission checks.
 
 ## Original PATCH-028 — owner audit history for rules, files, accounts, and settings
 

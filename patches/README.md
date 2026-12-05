@@ -4,7 +4,7 @@ The 120 entries are focused completion items. Each actual patch commit adds a PA
 
 Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
-Current inserted work: PATCH-027-A adds drag selection and deletion of a surface area. The browser overlay is fixed and was verified with select/delete/undo; local tests and restore passed, and GitHub Actions run 47515819448 passed. Original PATCH-028 owner-only administrative audit history passed 68/68 tests and GitHub Actions run 47517371652.
+Current inserted work: PATCH-029-A adds true mesh extrusion for a drag-selected surface region, with world-millimeter height and whole-mesh STL validation. The disposable local browser smoke test confirmed a 5 mm surface extrusion remained closed; 17 focused mesh tests, the 72/72 Node suite, syntax checks, and the V1 restore drill passed. GitHub Actions is pending. Existing part add/remove/placement, vertex edits, sculpt brushes, surface removal, and undo/redo remain available. General boolean union/cut, hole repair, and semantic mesh splitting remain open. Original PATCH-030 remains next; the original 120-item numbering is unchanged.
 
 ## Recovery and release foundation (001–010)
 
@@ -42,7 +42,7 @@ Current inserted work: PATCH-027-A adds drag selection and deletion of a surface
 26. [x] Username logins, owner-managed member accounts, and per-user access isolation; 60/60 Node tests passed in GitHub Actions run 47503370615 with backup and Android checks.
 27. [x] Password change, one-time local recovery codes, generic recovery responses, and session rotation; 61/61 tests, backup and Android checks passed in CI run 47505350062.
 28. [x] Add global/project owner rules, a scoped file library, and owner-only audit history/export; 68/68 tests, backup verification, Android build, and APK permission check passed in GitHub Actions run 47517371652.
-29. [~] Ignore local secrets, runtime data, model weights, databases, logs, and build outputs; 69/69 local tests and a 174-commit history scan passed, CI is pending.
+29. [x] Ignore local credentials, runtime data, model weights, databases, logs, and build outputs; 69/69 tests, backup verification, Android build, and APK permission checks passed in run 47517914651. A 174-commit scan found no common credential signatures.
 30. [ ] Independent security review and threat model.
 
 ## Coding and DBA (031–040)

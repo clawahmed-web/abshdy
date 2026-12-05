@@ -2,11 +2,18 @@
 
 Last reviewed: 2026-12-05
 
+## Current checkpoint — inserted PATCH-029-A surface mesh editing (2026-12-05)
+
+- Added a browser operation to extrude a user-selected surface region as new mesh geometry, with a 0.5–100 mm height control measured in world space. This is a shape edit, not a size control.
+- The existing editor also adds, removes, duplicates, and places scene parts; edits vertices; sculpts a subdivided surface; deletes selected triangles; and supports undo/redo. Whole-mesh STL validation still blocks open meshes.
+- Focused mesh tests passed 17/17; the full Node suite passed 72/72 after allowing existing loopback tests. Syntax checks, whitespace check, and V1 restore drill passed (6 files / 11,774 bytes). A disposable local browser smoke test extruded two triangles on a box by 5 mm and reported the mesh remained closed. GitHub Actions for this insertion is pending.
+- This does not implement general boolean union/cut, automatic hole repair, semantic splitting of an AI result, Android mesh editing, actual model inference, or slicer/print validation. Original PATCH-030 remains next; the original 120-patch numbering is unchanged.
+
 ## Current checkpoint — original PATCH-029 repository hygiene (2026-12-05)
 
 - Extended Git ignore rules for private credentials, local model weights, databases, logs, and Android output. The package builder now skips the entire local `models/` directory and database files; regression tests cover both Git ignore matching and package exclusion.
 - Scanned all 174 commits reachable from local refs for common high-confidence credential signatures; no matching file paths were found. This scan checks known formats and does not prove that every possible secret is absent.
-- Local Node suite passed 69/69; JavaScript syntax checks and V1 restore drill passed. GitHub Actions verification for PATCH-029 is pending after push.
+- Local Node suite passed 69/69; JavaScript syntax checks and V1 restore drill passed. GitHub Actions [run 47517914651](https://github.com/clawahmed-web/abshdy/actions/runs/47517914651) passed Node, backup, Android build/unit, and APK permission checks.
 - Next original patch: PATCH-030 security review/threat model. The user's priority remains geometry-level 3D editing; robust hole repair, mesh segmentation, and boolean add/cut remain open.
 
 ## Current checkpoint — original PATCH-028 owner audit history (2026-12-05)
@@ -51,9 +58,9 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Current release state
 
-Current update: inserted PATCH-027-A is browser, local, and CI verified; original PATCH-028 is CI verified; original PATCH-029 is locally verified and awaiting CI.
+Current update: inserted PATCH-029-A is locally and browser-smoke verified with CI pending; original PATCH-028 and PATCH-029 are CI verified.
 
-**Original PATCH-001 through PATCH-028, inserted PATCH-022-A/B/C plus PATCH-025-A/B/C, and inserted PATCH-027-A are on develop; original PATCH-029 is locally implemented and awaiting CI confirmation. V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The remote repository's existing main history remains untouched.
+**Original PATCH-001 through PATCH-029, inserted PATCH-022-A/B/C plus PATCH-025-A/B/C and PATCH-027-A are on develop. Inserted PATCH-029-A is the current local change and awaits push/CI. V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The remote repository's existing main history remains untouched.
 
 ## Verified local environment
 

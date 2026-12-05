@@ -541,6 +541,107 @@ export function deleteMeshFace(objects, objectId, faceIndex, triangleIndex = 0) 
   return deleteMeshTriangles(objects, objectId, [{ faceIndex, triangleIndex }]);
 }
 
+export function extrudeMeshTriangles(objects, objectId, triangles, distanceMm) {
+  const object = objects.find(item => item.id === objectId);
+  if (!object || !Array.isArray(triangles) || triangles.length < 1 || triangles.length > MAX_TRIANGLES) {
+    throw new TypeError("Select one or more surface triangles to extrude.");
+  }
+  if (!Number.isFinite(distanceMm) || distanceMm < 0.5 || distanceMm > 100) {
+    throw new TypeError("Extrusion height must be between 0.5 and 100 mm.");
+  }
+
+  const selected = new Set();
+  for (const selection of triangles) {
+    const { faceIndex, triangleIndex } = selection || {};
+    if (!Number.isSafeInteger(faceIndex) || faceIndex < 0 || faceIndex >= object.mesh.faces.length ||
+        !Number.isSafeInteger(triangleIndex) || triangleIndex < 0 ||
+        triangleIndex >= object.mesh.faces[faceIndex].length - 2) {
+      throw new TypeError("A selected surface triangle no longer exists.");
+    }
+    selected.add(faceIndex + ":" + triangleIndex);
+  }
+  if (!selected.size) throw new TypeError("Select one or more surface triangles to extrude.");
+
+  const sourceTriangles = [];
+  const selectedTriangles = [];
+  const vertexNormals = new Map();
+  const edgeUses = new Map();
+  for (let faceIndex = 0; faceIndex < object.mesh.faces.length; faceIndex++) {
+    const face = object.mesh.faces[faceIndex];
+    for (let triangleIndex = 0; triangleIndex < face.length - 2; triangleIndex++) {
+      const indices = [face[0], face[triangleIndex + 1], face[triangleIndex + 2]];
+      const isSelected = selected.has(faceIndex + ":" + triangleIndex);
+      sourceTriangles.push({ indices, isSelected });
+      if (!isSelected) continue;
+      selectedTriangles.push(indices);
+
+      const [a, b, c] = indices.map(index => transformObjectVertex(object.mesh.vertices[index], object.transform));
+      const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const ac = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      const normal = [
+        ab[1] * ac[2] - ab[2] * ac[1],
+        ab[2] * ac[0] - ab[0] * ac[2],
+        ab[0] * ac[1] - ab[1] * ac[0]
+      ];
+      if (Math.hypot(...normal) < 1e-10) throw new TypeError("The selected area contains a zero-area triangle.");
+      for (const index of indices) {
+        const sum = vertexNormals.get(index) || [0, 0, 0];
+        for (let axis = 0; axis < 3; axis++) sum[axis] += normal[axis];
+        vertexNormals.set(index, sum);
+      }
+      for (let edgeIndex = 0; edgeIndex < 3; edgeIndex++) {
+        const start = indices[edgeIndex], end = indices[(edgeIndex + 1) % 3];
+        const key = start < end ? start + ":" + end : end + ":" + start;
+        const edge = edgeUses.get(key);
+        if (edge) {
+          edge.count++;
+          if (edge.count > 2 || edge.start !== end || edge.end !== start) {
+            throw new TypeError("The selected area has inconsistent or non-manifold triangle edges.");
+          }
+        } else edgeUses.set(key, { start, end, count: 1 });
+      }
+    }
+  }
+  if (!selectedTriangles.length) throw new TypeError("Select one or more surface triangles to extrude.");
+  const boundary = [...edgeUses.values()].filter(edge => edge.count === 1);
+  if (boundary.length < 3) throw new TypeError("Select an area with a boundary to extrude.");
+  if (sourceTriangles.length + boundary.length * 2 > MAX_TRIANGLES) {
+    throw new TypeError("Extruding this area exceeds the safe triangle limit.");
+  }
+  if (object.mesh.vertices.length + vertexNormals.size > MAX_VERTICES) {
+    throw new TypeError("Extruding this area exceeds the safe vertex limit.");
+  }
+
+  const vertices = object.mesh.vertices.map(vertex => vertex.slice(0, 3));
+  const lifted = new Map();
+  const rotation = (object.transform?.rotation || [0, 0, 0]).map(value => value * Math.PI / 180);
+  const scale = object.transform?.scale || [1, 1, 1];
+  for (const [index, normalSum] of vertexNormals) {
+    const magnitude = Math.hypot(...normalSum);
+    if (magnitude < 1e-10) throw new TypeError("The selected area has no stable outward direction.");
+    const worldNormal = normalSum.map(value => value / magnitude);
+    const localDisplacement = inverseRotateRadians(worldNormal, rotation).map((value, axis) => value / scale[axis]);
+    lifted.set(index, vertices.length);
+    const liftedVertex = vertices[index].map((value, axis) => value + localDisplacement[axis] * distanceMm);
+    if (liftedVertex.some(value => !Number.isFinite(value) || Math.abs(value) > 1000)) {
+      throw new TypeError("The extruded surface would exceed the ±1000 mm editor limit.");
+    }
+    vertices.push(liftedVertex);
+  }
+
+  const faces = [];
+  for (const triangle of sourceTriangles) {
+    if (!triangle.isSelected) faces.push(triangle.indices);
+  }
+  for (const edge of boundary) {
+    faces.push([edge.start, edge.end, lifted.get(edge.end), lifted.get(edge.start)]);
+  }
+  for (const triangle of selectedTriangles) faces.push(triangle.map(index => lifted.get(index)));
+  const mesh = { vertices, faces };
+  assertMesh(mesh);
+  return objects.map(item => item === object ? { ...item, mesh } : item);
+}
+
 export function combineMeshObjects(objects, camera = null) {
   if (!Array.isArray(objects) || objects.length > MAX_OBJECTS) throw new TypeError("Scene object list is invalid.");
   const vertices = [];

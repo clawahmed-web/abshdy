@@ -122,3 +122,10 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 - GitHub Actions [run 47515819448](https://github.com/clawahmed-web/abshdy/actions/runs/47515819448) passed Node tests, backup restore, Android build/unit checks, and APK permission verification.
 - Deleting selected triangles leaves an opening, so STL export remains disabled until mesh repair. Boolean operations, hole repair, semantic segmentation, saved project history, Android 3D tools, and real TripoSR inference remain open.
 - This inserted request does not change the original 120-patch numbering or order. Original PATCH-028 remains next.
+
+## Inserted PATCH-029-A — editable surface-region extrusion (2026-12-05)
+
+- Added a real mesh extrusion operation: select a face region, choose a height in world millimeters, and raise its cap while adding boundary walls. It changes the selected geometry instead of scaling the object.
+- Part add/remove/duplicate/placement, vertex editing, subdivision and sculpt brushes, selected-region deletion, and undo/redo remain available in the web studio.
+- Focused mesh tests passed 17/17; the full Node suite passed 72/72; JavaScript syntax, whitespace, and V1 restore checks passed. The restore drill verified 6 files / 11,774 bytes. A disposable local browser smoke test extruded two box triangles by 5 mm and the app reported the solid remained closed. CI is pending.
+- General boolean union/cut, automatic hole repair, semantic splitting, Android mesh editing, real AI inference, slicer validation, and printing remain open. This insert leaves original PATCH-030 as the next item and does not change the 120-patch sequence.

@@ -4,6 +4,7 @@ import { packMeshTriangles } from "./mesh-viewer.js";
 import {
   appendMeshObject, combineMeshObjects, createMeshObject, createPrimitiveMesh,
   applyMeshBrush, createMeshBrushContext, createMeshVertexDragContext, deleteMeshFace, deleteMeshTriangles,
+  extrudeMeshTriangles,
   duplicateMeshObject, exportObjFromObjects, getMeshVertex, getMeshVertexInView,
   moveMeshVertexInView, pickMeshSurface, pickMeshVertex, projectMeshTriangles, removeMeshObject, setMeshVertex,
   subdivideMeshObject
@@ -87,6 +88,11 @@ const words = {
     clearRegionSelection: "إلغاء التحديد", deleteSurfaceRegion: "حذف المساحة المحددة",
     regionDeleteWarning: "حذف المساحة يترك فتحة؛ لن يتاح تصدير STL حتى يُصلح المجسم.",
     regionSelectionCount: "المثلثات المحددة:", regionDeleted: "اتحذفت المثلثات المحددة وظهرت فتحة. أصلحها قبل الطباعة.",
+    extrusionHeight: "ارتفاع الإضافة (مم)", extrudeSurfaceRegion: "بروز المساحة المحددة",
+    extrusionHint: "اختَر مساحة من السطح وحدد ارتفاع بروزها للخارج. لو باقي المجسم فيه فتحة، تصدير STL هيفضل مقفول لحد الإصلاح.",
+    regionExtruded: "اتضاف بروز من السطح المحدد والمجسم لسه مغلق.",
+    regionExtrudedOpen: "اتضاف البروز، لكن المجسم لسه مفتوح؛ أصلح السطح قبل تصدير STL.",
+    regionExtrudeError: "ماقدرتش أضيف البروز:",
     brushNeedsDetail: "النقاط قليلة في هذا المكان. اضغط إضافة تفاصيل للسطح ثم جرّب تاني.",
     undoEdit: "تراجع", redoEdit: "إعادة", nothingToUndo: "مفيش تعديل سابق للتراجع عنه.", nothingToRedo: "مفيش تعديل لإعادته.",
     objectName: "اسم الجزء", positionX: "موضع X (مم)", positionY: "موضع Y (مم)", positionZ: "موضع Z (مم)",
@@ -203,6 +209,11 @@ const words = {
     clearRegionSelection: "Clear selection", deleteSurfaceRegion: "Delete selected area",
     regionDeleteWarning: "Deleting an area leaves an opening. STL export stays disabled until the mesh is repaired.",
     regionSelectionCount: "Selected triangles:", regionDeleted: "Selected triangles were removed and left an opening. Repair the mesh before printing.",
+    extrusionHeight: "Extrusion height (mm)", extrudeSurfaceRegion: "Raise selected surface area",
+    extrusionHint: "Select a surface area and set how far it rises. STL export still checks the entire mesh for open surfaces.",
+    regionExtruded: "The selected surface was extruded and the solid remains closed.",
+    regionExtrudedOpen: "The protrusion was added, but the mesh is still open. Repair it before exporting STL.",
+    regionExtrudeError: "Could not extrude the surface area:",
     brushNeedsDetail: "There are too few points here. Add surface detail and try again.",
     undoEdit: "Undo", redoEdit: "Redo", nothingToUndo: "There is no previous edit to undo.", nothingToRedo: "There is no edit to redo.",
     objectName: "Part name", positionX: "Position X (mm)", positionY: "Position Y (mm)", positionZ: "Position Z (mm)",
@@ -1316,6 +1327,7 @@ function syncSurfaceRegionControls() {
   $("surface-selection-count").textContent = count ? t("regionSelectionCount") + " " + count : "";
   $("clear-surface-selection").disabled = count === 0;
   $("delete-surface-selection").disabled = count === 0;
+  $("extrude-surface-selection").disabled = count === 0;
 }
 
 function addSurfaceTriangleSelection(objectId, hit) {
@@ -1713,6 +1725,23 @@ $("delete-surface-selection").addEventListener("click", () => {
     setNotice("mesh-status", t("regionDeleted") + " (" + count + ")");
   } catch (error) {
     setNotice("mesh-status", t("surfaceEditError") + " " + error.message, true);
+  }
+});
+$("extrude-surface-selection").addEventListener("click", () => {
+  const selection = state.mesh.surfaceSelection;
+  if (!selection.triangles.length || selection.objectId !== state.mesh.selectedObjectId) return;
+  try {
+    const extruded = extrudeMeshTriangles(
+      state.mesh.objects, selection.objectId, selection.triangles, Number($("mesh-extrusion-height").value)
+    );
+    rememberMeshEdit();
+    state.mesh.objects = extruded;
+    clearSurfaceSelection(false);
+    refreshEditorScene();
+    const isClosed = validateClosedMesh(combineMeshObjects(extruded)).valid;
+    setNotice("mesh-status", t(isClosed ? "regionExtruded" : "regionExtrudedOpen"), !isClosed);
+  } catch (error) {
+    setNotice("mesh-status", t("regionExtrudeError") + " " + error.message, true);
   }
 });
 $("mesh-detail-button").addEventListener("click", () => {

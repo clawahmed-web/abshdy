@@ -12,7 +12,7 @@
 - Local Node suite: 69/69 passed.
 - `node --check scripts/package.mjs` and `node --check test/server.test.mjs`: passed.
 - V1 restore drill: passed; temporary restore removed.
-- GitHub Actions run: pending after push to `develop`.
+- GitHub Actions [run 47517914651](https://github.com/clawahmed-web/abshdy/actions/runs/47517914651): Node tests, backup restore, Android unit/build, and APK no-Internet-permission checks passed.
 
 The history scan checks known token formats only; it cannot prove that every kind of secret is absent.
 

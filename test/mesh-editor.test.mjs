@@ -11,6 +11,7 @@ import {
   createPrimitiveMesh,
   deleteMeshTriangles,
   duplicateMeshObject,
+  extrudeMeshTriangles,
   exportObjFromObjects,
   getMeshVertex,
   getMeshVertexInView,
@@ -214,4 +215,51 @@ test("deleting a swept surface region removes all picked triangles in one mesh e
   assert.equal(refined.mesh.faces.length, 48, "the source mesh remains unchanged");
   assert.throws(() => deleteMeshTriangles([refined], refined.id, []), /select one or more/i);
   assert.throws(() => deleteMeshTriangles([refined], refined.id, [{ faceIndex: -1, triangleIndex: 0 }]), /no longer exists/i);
+});
+
+test("extruding a selected surface patch adds geometry and keeps a printable solid", () => {
+  const original = createMeshObject(createPrimitiveMesh("Box"), { id: "shape", name: "Box" });
+  const before = combineMeshObjects([original]);
+  const edited = extrudeMeshTriangles([original], original.id, [
+    { faceIndex: 1, triangleIndex: 0 },
+    { faceIndex: 1, triangleIndex: 1 },
+    { faceIndex: 1, triangleIndex: 1 }
+  ], 5);
+  const after = combineMeshObjects(edited);
+  const validation = validateClosedMesh(after);
+  assert.equal(validation.valid, true, validation.errors?.join(" "));
+  assert.ok(validation.signedVolumeMm3 > validateClosedMesh(before).signedVolumeMm3);
+  assert.equal(after.vertices.length, before.vertices.length + 4, "the patch boundary gets a raised copy");
+  assert.equal(after.faces.length, before.faces.length + 8, "the selected cap is replaced and each boundary wall becomes two triangles");
+  assert.ok(after.vertices.some(vertex => Math.abs(vertex[2] - 15) < 1e-8));
+  assert.equal(validateClosedMesh(combineMeshObjects([original])).valid, true, "the input scene is unchanged");
+});
+
+test("mesh extrusion rejects stale selections, zero height, and unsafe distances", () => {
+  const object = createMeshObject(createPrimitiveMesh("Box"), { id: "shape", name: "Box" });
+  assert.throws(() => extrudeMeshTriangles([object], object.id, [], 5), /select one or more/i);
+  assert.throws(() => extrudeMeshTriangles([object], object.id, [{ faceIndex: -1, triangleIndex: 0 }], 5), /no longer exists/i);
+  assert.throws(() => extrudeMeshTriangles([object], object.id, [{ faceIndex: 1, triangleIndex: 0 }], 0), /between 0\.5 and 100/i);
+  assert.throws(() => extrudeMeshTriangles([object], object.id, [{ faceIndex: 1, triangleIndex: 0 }], 101), /between 0\.5 and 100/i);
+  let nearLimit = [object];
+  for (const index of [4, 5, 6, 7]) {
+    nearLimit = setMeshVertex(nearLimit, object.id, index, [
+      object.mesh.vertices[index][0], object.mesh.vertices[index][1], 1000
+    ]);
+  }
+  assert.throws(() => extrudeMeshTriangles(nearLimit, object.id, [{ faceIndex: 1, triangleIndex: 0 }], 5), /±1000 mm/i);
+});
+
+test("mesh extrusion height stays in world millimeters on rotated and scaled parts", () => {
+  const object = createMeshObject(createPrimitiveMesh("Box"), { id: "shape", name: "Box" });
+  object.transform.scale = [2, 1, 1];
+  object.transform.rotation = [0, 0, 90];
+  const edited = extrudeMeshTriangles([object], object.id, [
+    { faceIndex: 5, triangleIndex: 0 }, { faceIndex: 5, triangleIndex: 1 }
+  ], 5);
+  const after = combineMeshObjects(edited);
+  const cap = after.vertices.slice(object.mesh.vertices.length);
+  assert.equal(cap.length, 4);
+  assert.ok(cap.every(vertex => Math.abs(vertex[1] - 25) < 1e-8), "the rotated side moves outward by 5 world mm");
+  assert.equal(validateClosedMesh(after).valid, true);
 });

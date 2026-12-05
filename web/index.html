@@ -203,6 +203,11 @@
                       <button class="quiet" id="clear-surface-selection" type="button" data-i18n="clearRegionSelection" disabled>إلغاء التحديد</button>
                       <button class="quiet" id="delete-surface-selection" type="button" data-i18n="deleteSurfaceRegion" disabled>حذف المساحة المحددة</button>
                     </div>
+                    <div class="surface-extrude-controls">
+                      <label><span data-i18n="extrusionHeight">ارتفاع الإضافة (مم)</span><input id="mesh-extrusion-height" type="number" min="0.5" max="100" step="0.5" value="5"></label>
+                      <button class="primary" id="extrude-surface-selection" type="button" data-i18n="extrudeSurfaceRegion" disabled>بروز المساحة المحددة</button>
+                    </div>
+                    <p class="small-note" data-i18n="extrusionHint">اختَر مساحة من السطح وحدد ارتفاع بروزها للخارج.</p>
                     <p class="small-note" data-i18n="regionDeleteWarning">حذف المساحة يترك فتحة؛ لن يتاح STL حتى يُصلح المجسم.</p>
                   </div>
                 </div>
