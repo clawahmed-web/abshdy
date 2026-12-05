@@ -2,11 +2,17 @@
 
 Last reviewed: 2026-12-05
 
+## Current checkpoint — original PATCH-039 (partial)
+
+- Added local Arabic/English explanations for common pasted PostgreSQL/MySQL/SQLite plan markers and database error codes. The analyzer has bounded input, returns only fixed text, never echoes the input, and makes no request or database connection. Unknown formats remain unclassified.
+- Fixed the missing browser-served SQL review module that prevented its import from loading. Focused tests passed 18/18; full Node suite passed 109/109, including local HTTP checks for both modules. No live database plans or visual browser QA were used.
+- Original PATCH-040 is next. Geometry-level 3D editing remains the top product priority; the user's active test remains untouched.
+
 ## Current checkpoint — original PATCH-038 (partial)
 
 - Added owner-only local PostgreSQL/MySQL profiles, limited to exact loopback hosts. Credentials are encrypted at rest with the existing AES-256-GCM key, omitted from responses/audit, and saved profiles reject write mode.
-- Full Node suite passed 101/101; JavaScript syntax and whitespace checks passed. No real DB connection was made, and the app cannot verify that a named DB user truly has read-only grants. Browser UI inspection was left alone while the user's 3D test is still in progress.
-- Original PATCH-039 is next. Geometry-level 3D editing remains the top product priority; the user's active test is untouched.
+- Full Node suite passed 101/101; JavaScript syntax and whitespace checks passed. GitHub Actions [run 47530445051](https://github.com/clawahmed-web/abshdy/actions/runs/47530445051) passed for the corrected head and produced an Android preview artifact. No real DB connection was made, and the app cannot verify that a named DB user truly has read-only grants. Browser UI inspection was left alone while the user's 3D test is still in progress.
+- This was the prior checkpoint before PATCH-039. Geometry-level 3D editing remains the top product priority; the user's active test was untouched.
 
 ## Current checkpoint — original PATCH-037 (partial)
 

@@ -2,6 +2,7 @@ import { buildPhotoRelief, exportBinaryStl, validateClosedMesh } from "./photo-r
 import { parseObjMesh } from "./obj-mesh.js";
 import { packMeshTriangles } from "./mesh-viewer.js";
 import { reviewSql } from "./sql-review.js";
+import { diagnoseDatabaseError, reviewExecutionPlan } from "./db-diagnostics.js";
 import {
   appendMeshObject, combineMeshObjects, createMeshObject, createPrimitiveMesh,
   applyMeshBrush, createMeshBrushContext, createMeshVertexDragContext, deleteMeshFace, deleteMeshTriangles,
@@ -135,6 +136,37 @@ const words = {
     sqlReviewEligible: "يبدو أنه استعلام SELECT واحدًا قابل للمراجعة الثابتة.",
     sqlReviewBlocked: "لم يُنشأ قالب EXPLAIN:", sqlExplainTemplate: "قالب EXPLAIN غير المنفذ",
     sqlReviewWarnings: "تنبيهات", sqlReviewNoConnection: "لم يتم الاتصال بقاعدة بيانات ولم يُنفذ SQL.",
+    dbPlanInput: "الصق خطة التنفيذ هنا", dbPlanButton: "شرح خطة التنفيذ", dbPlanTitle: "ملاحظات على الخطة",
+    dbErrorInput: "الصق رسالة الخطأ بعد إزالة كلمات المرور والبيانات الحساسة", dbErrorButton: "شرح الخطأ",
+    dbErrorTitle: "تصنيف عام للخطأ", dbDiagnosticRejected: "لم تكتمل المراجعة:",
+    diagnostic_invalid_dialect: "اختر محرك قاعدة بيانات مدعومًا.", diagnostic_empty_input: "الصق نصًا للمراجعة.", diagnostic_input_too_long: "النص أطول من الحد المسموح.",
+    plan_pg_seq_scan: "تظهر مسحة جدول متتابعة. قد تكون مناسبة لجدول صغير أو مرشح واسع؛ راجع حجم الجدول والصفوف بعد التصفية.",
+    plan_pg_index_scan: "تظهر قراءة عبر فهرس. راجع شرط الفهرس وعدد الصفوف الفعلية وتكلفة الوصول لبقية الأعمدة.",
+    plan_pg_disk_sort: "الفرز استخدم مساحة مؤقتة على القرص؛ افحص حجم البيانات وترتيب الخطة وإعدادات الذاكرة بحذر.",
+    plan_actual_metrics: "النص يتضمن قياسات فعلية. قارن الصفوف والزمن والعقد المتكررة مع توقعات الخطة.",
+    plan_estimated_metrics: "النص يتضمن تقديرات تكلفة أو صفوف؛ التقديرات تعتمد على الإحصاءات وقد تختلف عن الواقع.",
+    plan_mysql_full_scan: "نوع الوصول يشير إلى قراءة كل صفوف الجدول؛ قد يكون ذلك مناسبًا للجدول الصغير، وإلا راجع الفهرس والشرط.",
+    plan_mysql_temp_table: "الخطة تشير إلى جدول مؤقت؛ راجع التجميع والفرز وحجم البيانات.",
+    plan_mysql_filesort: "الخطة تشير إلى فرز إضافي؛ راجع ترتيب النتائج والفهارس المتاحة.",
+    plan_mysql_index: "الخطة تشير إلى استخدام فهرس؛ قارن الصفوف المفحوصة والمطابقة من المخرجات الأصلية.",
+    plan_sqlite_scan: "تظهر قراءة متتابعة في SQLite؛ قد تكون مناسبة لجدول صغير، وإلا راجع شرط البحث والفهرس.",
+    plan_sqlite_index_search: "تظهر عملية بحث باستخدام فهرس في SQLite؛ تحقق من ترتيب أعمدة الفهرس وشرط البحث.",
+    plan_sqlite_temp_btree: "الخطة تستخدم بنية B-tree مؤقتة؛ راجع الفرز أو التجميع وملاءمة الفهارس.",
+    plan_unrecognized: "لم يتعرف الفاحص على عقد معروفة في هذا النص؛ اعرض الخطة كاملة وتحقق من إصدار المحرك.",
+    plan_offline_caveat: "هذا تفسير تقريبي للنص الملصق فقط، بلا اتصال بالمحرك أو معرفة المخطط والبيانات. لا يشغّل الاستعلام ولا يثبت صحة الخطة.",
+    error_unique: "تعارض قيمة مع قيد فريد. افحص الصف الموجود ومفتاح الإدخال قبل إعادة المحاولة.",
+    error_foreign_key: "انتهاك علاقة مفتاح خارجي. تحقق من وجود الصف الأب أو من الصفوف التي تشير إليه.",
+    error_missing_table: "المحرك لا يجد الجدول أو العلاقة المذكورة. تحقق من اسم المخطط وقاعدة البيانات والتهجئة.",
+    error_missing_column: "المحرك لا يجد العمود المذكور. تحقق من المخطط والأسماء المستعارة وإصدار الترحيل.",
+    error_syntax: "المحرك أبلغ عن خطأ صياغة. افحص موضع الخطأ والدوال والكلمات الخاصة بإصدار المحرك.",
+    error_cancelled: "أُلغيت العملية أو تجاوزت حد الإيقاف. راجع سبب الإلغاء والمهلة قبل إعادة المحاولة.",
+    error_deadlock: "حدث تعارض أقفال دائري. افحص ترتيب تحديث الصفوف والمعاملات المتزامنة قبل أي تعديل.",
+    error_serialization: "فشل التزامن بسبب تغير بيانات متزامن. راجع مستوى العزل وأعد المحاولة فقط وفق سياسة التطبيق.",
+    error_lock_timeout: "انتهت مهلة انتظار القفل. افحص المعاملات الطويلة والأقفال النشطة.",
+    error_authentication: "فشل التوثيق أو الصلاحية. تحقق محليًا من الحساب والمنح من دون مشاركة كلمة المرور.",
+    error_connection: "تعذر فتح الاتصال أو فقده. افحص الخدمة والعنوان والمنفذ وسجل المحرك محليًا.",
+    error_unknown: "لم يطابق النص رمزًا معروفًا. احتفظ برسالة كاملة منقحة وافحص رمز المحرك وإصداره.",
+    error_offline_followup: "تصنيف إرشادي من نص الخطأ فقط؛ لم يحدث اتصال ولم تُرسل الرسالة إلى خادم أو نموذج. لا تعرض أسرارًا أو بيانات حقيقية.",
     language: "اللغة", runCode: "تشغيل مرة واحدة في الحاوية", adminTitle: "إعدادات المالك",
     accountsTitle: "حسابات الأعضاء", accountsIntro: "كل عضو له محادثاته ومشاريعه وملفاته الخاصة. حساب العضو لا يرى إعدادات المالك.",
     accountName: "اسم العرض", accountUsername: "اسم الدخول (3–40 حرفًا إنجليزيًا أو أرقامًا)", accountPassword: "كلمة المرور (12 حرفًا على الأقل)",
@@ -272,6 +304,37 @@ const words = {
     sqlReviewEligible: "This looks like one SELECT statement eligible for static review.",
     sqlReviewBlocked: "No EXPLAIN template was created:", sqlExplainTemplate: "Unexecuted EXPLAIN template",
     sqlReviewWarnings: "Warnings", sqlReviewNoConnection: "No database was contacted and no SQL was executed.",
+    dbPlanInput: "Paste an execution plan", dbPlanButton: "Explain plan", dbPlanTitle: "Plan observations",
+    dbErrorInput: "Paste an error after removing passwords and sensitive data", dbErrorButton: "Explain error",
+    dbErrorTitle: "General error classification", dbDiagnosticRejected: "Review could not continue:",
+    diagnostic_invalid_dialect: "Choose a supported database engine.", diagnostic_empty_input: "Paste text to review.", diagnostic_input_too_long: "The input exceeds the allowed size.",
+    plan_pg_seq_scan: "A sequential table scan appears. It can suit a small table or broad filter; review table size and rows after filtering.",
+    plan_pg_index_scan: "An index scan appears. Review the index condition, actual row count, and cost of fetching remaining columns.",
+    plan_pg_disk_sort: "The sort used temporary disk space; inspect data volume, plan ordering, and memory settings carefully.",
+    plan_actual_metrics: "The text includes actual measurements. Compare rows, timing, and repeated nodes with the plan estimates.",
+    plan_estimated_metrics: "The text includes estimated cost or rows; estimates depend on statistics and may differ from reality.",
+    plan_mysql_full_scan: "The access type indicates reading every table row; this can suit a small table, otherwise review the index and predicate.",
+    plan_mysql_temp_table: "The plan indicates a temporary table; review grouping, sorting, and data volume.",
+    plan_mysql_filesort: "The plan indicates an extra sort; review result ordering and available indexes.",
+    plan_mysql_index: "The plan indicates index use; compare examined and matching rows in the original output.",
+    plan_sqlite_scan: "A sequential SQLite scan appears; it can suit a small table, otherwise review the predicate and index.",
+    plan_sqlite_index_search: "An indexed SQLite search appears; check index column order and the search predicate.",
+    plan_sqlite_temp_btree: "The plan uses a temporary B-tree; review sorting or grouping and index fit.",
+    plan_unrecognized: "No recognized operators were found in this text; provide the complete plan and check the engine version.",
+    plan_offline_caveat: "This is a heuristic reading of the pasted text only, with no engine, schema, or data access. It does not run the query or prove the plan is correct.",
+    error_unique: "A value conflicts with a unique constraint. Check the existing row and input key before retrying.",
+    error_foreign_key: "A foreign key relationship failed. Check that the parent row exists or find referencing rows.",
+    error_missing_table: "The engine cannot find the named table or relation. Check schema, database, and spelling.",
+    error_missing_column: "The engine cannot find the named column. Check schema, aliases, and migration version.",
+    error_syntax: "The engine reported a syntax error. Check the reported position, functions, and engine-version keywords.",
+    error_cancelled: "The operation was cancelled or reached a stop limit. Check why it stopped and the timeout before retrying.",
+    error_deadlock: "A deadlock occurred. Review row update order and concurrent transactions before changing anything.",
+    error_serialization: "A concurrent change caused a serialization failure. Review isolation and retry only under your application policy.",
+    error_lock_timeout: "Waiting for a lock timed out. Check long-running transactions and active locks.",
+    error_authentication: "Authentication or permission failed. Check the account and grants locally; do not share its password.",
+    error_connection: "The connection could not be opened or was lost. Check the service, address, port, and local engine logs.",
+    error_unknown: "No known code matched. Keep a redacted full message and check the engine code and version.",
+    error_offline_followup: "Guidance is based only on the pasted error text; no connection was made and no server or model received it. Do not include secrets or real data.",
     language: "Language", runCode: "Run once in sandbox", adminTitle: "Owner settings",
     accountsTitle: "Member accounts", accountsIntro: "Each member has private chats, projects, and files. Members cannot access owner settings.",
     accountName: "Display name", accountUsername: "Username (3–40 English letters or numbers)", accountPassword: "Password (at least 12 characters)",
@@ -1275,6 +1338,28 @@ $("sql-review-form").addEventListener("submit", event => {
   ] : [t("sqlReviewBlocked"), result.reason, t("sqlReviewNoConnection")];
   const output = $("sql-review-result");
   output.textContent = lines.join("\n");
+  output.hidden = false;
+});
+
+$("plan-review-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const result = reviewExecutionPlan($("plan-review-input").value, $("sql-dialect").value);
+  const lines = result.ok
+    ? [t("dbPlanTitle"), ...result.codes.map(code => t(code)), t(result.caveat)]
+    : [t("dbDiagnosticRejected"), t("diagnostic_" + result.reason)];
+  const output = $("plan-review-result");
+  output.textContent = lines.join("\n\n");
+  output.hidden = false;
+});
+
+$("db-error-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const result = diagnoseDatabaseError($("db-error-input").value, $("sql-dialect").value);
+  const lines = result.ok
+    ? [t("dbErrorTitle"), t(result.code), t(result.followUp)]
+    : [t("dbDiagnosticRejected"), t("diagnostic_" + result.reason)];
+  const output = $("db-error-result");
+  output.textContent = lines.join("\n\n");
   output.hidden = false;
 });
 

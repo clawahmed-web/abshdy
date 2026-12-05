@@ -1,10 +1,16 @@
 # Changelog
 
+## Original PATCH-039 — local plan and database-error guidance (partial)
+
+- Added bounded local interpretation of common PostgreSQL/MySQL/SQLite plan markers and common constraint, schema, lock, authentication, and connection errors. Unknown formats stay unclassified; pasted text is never echoed, sent, or executed.
+- Fixed the missing browser-served SQL review module, and added local plan/error forms with Arabic/English guidance. HTTP integration checks cover the static module paths and confirm the handlers do not call the API.
+- Focused SQL/diagnostics tests passed 18/18; full Node suite passed 109/109; syntax checks passed. Actual database plans, schema validation, and visual browser QA remain open.
+
 ## Original PATCH-038 — local read-only database profiles (partial)
 
 - Added owner-only PostgreSQL/MySQL profiles restricted to `127.0.0.1` or `::1`; rejects write mode, encrypts credentials with the existing local AES-256-GCM key, and excludes secrets from responses and audit events.
 - Added Arabic/English create/list/delete settings UI. It clearly says no database connection or SQL execution exists yet and asks the owner to use an account already granted read-only permissions.
-- Full Node suite passed 101/101; syntax and whitespace checks passed. No live database, grant verification, or browser UI check was performed.
+- Full Node suite passed 101/101; syntax and whitespace checks passed. GitHub Actions [run 47530445051](https://github.com/clawahmed-web/abshdy/actions/runs/47530445051) succeeded for the corrected commit. No live database, grant verification, or browser UI check was performed.
 
 ## Original PATCH-037 — local SQL review and EXPLAIN templates (partial)
 

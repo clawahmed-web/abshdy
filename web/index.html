@@ -130,6 +130,16 @@
             <button class="quiet" type="submit" data-i18n="sqlReviewButton">فحص وبناء قالب EXPLAIN</button>
           </form>
           <pre id="sql-review-result" class="run-result" aria-live="polite" hidden></pre>
+          <form id="plan-review-form">
+            <label><span data-i18n="dbPlanInput">الصق خطة التنفيذ هنا</span><textarea id="plan-review-input" class="code-input" rows="6" maxlength="32000" spellcheck="false" dir="ltr"></textarea></label>
+            <button class="quiet" type="submit" data-i18n="dbPlanButton">شرح خطة التنفيذ</button>
+          </form>
+          <pre id="plan-review-result" class="run-result" aria-live="polite" hidden></pre>
+          <form id="db-error-form">
+            <label><span data-i18n="dbErrorInput">الصق رسالة الخطأ بعد إزالة كلمات المرور والبيانات الحساسة</span><textarea id="db-error-input" class="code-input" rows="4" maxlength="16000" spellcheck="false" dir="auto"></textarea></label>
+            <button class="quiet" type="submit" data-i18n="dbErrorButton">شرح الخطأ</button>
+          </form>
+          <pre id="db-error-result" class="run-result" aria-live="polite" hidden></pre>
         </section>
         <div class="messages" id="messages" aria-live="polite">
           <div class="empty-state" id="empty-state"><div class="empty-orbit">✳</div><p data-i18n="empty">اكتب سؤالك بالعربي أو بالإنجليزي.</p><small data-i18n="localNote">يُحفظ سجل المحادثات على هذا الخادم المحلي.</small></div>

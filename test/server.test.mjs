@@ -71,6 +71,8 @@ test("serves the responsive entry page with security headers", async () => {
   assert.match(html, /id="dba-review-tools"/);
   assert.match(html, /id="sql-review-form"/);
   assert.match(html, /data-i18n="sqlReviewIntro"/);
+  assert.match(html, /id="plan-review-form"/);
+  assert.match(html, /id="db-error-form"/);
   assert.match(html, /id="extrude-surface-selection"/);
   assert.match(html, /id="mesh-extrusion-height"/);
   assert.match(html, /data-i18n="sandboxCodeNote"/);
@@ -85,6 +87,19 @@ test("serves the responsive entry page with security headers", async () => {
   assert.ok(sqlHandlerStart >= 0 && sqlHandlerEnd > sqlHandlerStart);
   assert.match(appScript.slice(sqlHandlerStart, sqlHandlerEnd), /reviewSql\(/);
   assert.doesNotMatch(appScript.slice(sqlHandlerStart, sqlHandlerEnd), /api\(/);
+  for (const modulePath of ["/sql-review.js", "/db-diagnostics.js"]) {
+    const moduleResponse = await request(modulePath, {}, false);
+    assert.equal(moduleResponse.status, 200);
+    assert.match(moduleResponse.headers.get("content-type"), /javascript/);
+  }
+  const planHandlerStart = appScript.indexOf('$("plan-review-form").addEventListener');
+  const errorHandlerStart = appScript.indexOf('$("db-error-form").addEventListener');
+  const diagnosticHandlersEnd = appScript.indexOf("function newMeshObjectId", planHandlerStart);
+  assert.ok(planHandlerStart >= 0 && errorHandlerStart > planHandlerStart && diagnosticHandlersEnd > errorHandlerStart);
+  const diagnosticHandlers = appScript.slice(planHandlerStart, diagnosticHandlersEnd);
+  assert.match(diagnosticHandlers, /reviewExecutionPlan\(/);
+  assert.match(diagnosticHandlers, /diagnoseDatabaseError\(/);
+  assert.doesNotMatch(diagnosticHandlers, /api\(|fetch\(/);
 });
 
 test("reports local hardware and Ollama availability without exposing secrets", async () => {
