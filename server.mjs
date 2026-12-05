@@ -17,6 +17,7 @@ const COOKIE_NAME = "abshdy_session";
 const SESSION_TTL_SECONDS = 8 * 60 * 60;
 const SESSION_TTL_MS = SESSION_TTL_SECONDS * 1000;
 const PASSWORD_MIN = 12;
+const USER_LIMIT = 25;
 const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_LIBRARY_FILE = 8 * 1024 * 1024;
 const MAX_LIBRARY_CONTEXT_FILES = 40;
@@ -35,6 +36,25 @@ const SEARCH_STOP_WORDS = new Set([
 const PASSWORD_SCRYPT = (password, salt) => new Promise((resolve, reject) => {
   crypto.scrypt(password, salt, 64, (error, key) => error ? reject(error) : resolve(key));
 });
+
+function normalizeUsername(value) {
+  return String(value || "").normalize("NFKC").trim().toLowerCase();
+}
+
+function suggestedUsername(name) {
+  return normalizeUsername(name).replace(/[^a-z0-9._-]+/g, "-").replace(/^[._-]+|[._-]+$/g, "").slice(0, 40) || "owner";
+}
+
+function publicUser(user) {
+  return {
+    id: user.id,
+    name: user.name,
+    username: normalizeUsername(user.username || suggestedUsername(user.name)),
+    role: user.role === "owner" ? "owner" : "member",
+    active: !user.disabledAt,
+    createdAt: user.createdAt
+  };
+}
 
 function newStore() {
   return {
@@ -674,6 +694,7 @@ function makeApp(options = {}) {
   const loginFailures = new Map();
   const now = typeof options.now === "function" ? options.now : Date.now;
   let meshGenerationActive = false;
+  let userCreationActive = false;
   const loginFailureLimit = options.loginFailureLimit || 8;
   const loginWindowMs = options.loginWindowMs || 10 * 60 * 1000;
   const handler = async (req, res, runtime) => {
@@ -724,7 +745,7 @@ function makeApp(options = {}) {
       return json(res, 200, {
         authenticated: Boolean(user),
         setupRequired: runtime.store.users.length === 0,
-        user: user ? { id: user.id, name: user.name, role: user.role } : null
+        user: user ? publicUser(user) : null
       });
     }
     if (method === "POST" && pathname === "/api/auth/setup") {
@@ -733,6 +754,11 @@ function makeApp(options = {}) {
         return json(res, 409, { error: "Owner account has already been created or is being created." });
       }
       const name = String(body.name || "Owner").trim().slice(0, 60);
+      const username = normalizeUsername(body.username || suggestedUsername(name));
+      if (!name) return json(res, 400, { error: "Display name is required." });
+      if (!/^[a-z0-9][a-z0-9._-]{2,39}$/.test(username)) {
+        return json(res, 400, { error: "Username must be 3–40 letters, numbers, dots, dashes, or underscores." });
+      }
       const password = String(body.password || "");
       if (password.length < PASSWORD_MIN) return json(res, 400, { error: "Use a password with at least 12 characters." });
       runtime.ownerSetupInProgress = true;
@@ -740,7 +766,7 @@ function makeApp(options = {}) {
         const salt = crypto.randomBytes(16);
         const key = await PASSWORD_SCRYPT(password, salt);
         const user = {
-          id: crypto.randomUUID(), name, role: "owner",
+          id: crypto.randomUUID(), name, username, role: "owner",
           salt: salt.toString("base64"), passwordHash: key.toString("base64"),
           createdAt: new Date().toISOString()
         };
@@ -753,15 +779,18 @@ function makeApp(options = {}) {
         }
         const token = crypto.randomBytes(32).toString("base64url");
         sessions.set(token, { userId: user.id, expiresAt: now() + SESSION_TTL_MS });
-        return json(res, 201, { user: { id: user.id, name: user.name, role: user.role } },
+        return json(res, 201, { user: publicUser(user) },
           { "Set-Cookie": cookieHeader(token, req) });
       } finally {
         runtime.ownerSetupInProgress = false;
       }
     }
     if (method === "POST" && pathname === "/api/auth/login") {
-      const user = runtime.store.users[0];
-      if (!user) return json(res, 409, { error: "Create the owner account first." });
+      if (!runtime.store.users.length) return json(res, 409, { error: "Create the owner account first." });
+      const suppliedUsername = normalizeUsername(body.username);
+      const user = suppliedUsername ?
+        runtime.store.users.find(item => normalizeUsername(item.username || suggestedUsername(item.name)) === suppliedUsername) :
+        (runtime.store.users.length === 1 ? runtime.store.users[0] : null);
       const address = req.socket.remoteAddress || "unknown";
       const currentTime = now();
       let failures = loginFailures.get(address);
@@ -773,10 +802,10 @@ function makeApp(options = {}) {
         const retryAfter = Math.max(1, Math.ceil((failures.resetAt - currentTime) / 1000));
         return json(res, 429, { error: "Too many sign-in attempts. Try again later." }, { "Retry-After": String(retryAfter) });
       }
-      const salt = Buffer.from(user.salt, "base64");
+      const salt = user?.salt ? Buffer.from(user.salt, "base64") : Buffer.alloc(16);
       const candidate = await PASSWORD_SCRYPT(String(body.password || ""), salt);
-      const expected = Buffer.from(user.passwordHash, "base64");
-      if (candidate.length !== expected.length || !crypto.timingSafeEqual(candidate, expected)) {
+      const expected = user?.passwordHash ? Buffer.from(user.passwordHash, "base64") : Buffer.alloc(64);
+      if (!user || user.disabledAt || candidate.length !== expected.length || !crypto.timingSafeEqual(candidate, expected)) {
         failures = failures || { count: 0, resetAt: currentTime + loginWindowMs };
         failures.count += 1;
         loginFailures.set(address, failures);
@@ -785,12 +814,12 @@ function makeApp(options = {}) {
             if (value.resetAt <= currentTime || loginFailures.size > 1000) loginFailures.delete(key);
           }
         }
-        return json(res, 401, { error: "Password did not match." });
+        return json(res, 401, { error: "Username or password did not match." });
       }
       loginFailures.delete(address);
       const token = crypto.randomBytes(32).toString("base64url");
       sessions.set(token, { userId: user.id, expiresAt: now() + SESSION_TTL_MS });
-      return json(res, 200, { user: { id: user.id, name: user.name, role: user.role } },
+      return json(res, 200, { user: publicUser(user) },
         { "Set-Cookie": cookieHeader(token, req) });
     }
     if (method === "POST" && pathname === "/api/auth/logout") {
@@ -1084,6 +1113,73 @@ function makeApp(options = {}) {
       return json(res, 200, { files, conversations, rules });
     }
 
+    if (pathname === "/api/admin/users" || /^\/api\/admin\/users\/[0-9a-f-]{36}$/i.test(pathname)) {
+      if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
+      if (method === "GET" && pathname === "/api/admin/users") {
+        const users = runtime.store.users.map(publicUser).sort((a, b) =>
+          a.role === b.role ? a.name.localeCompare(b.name) : a.role === "owner" ? -1 : 1);
+        return json(res, 200, { users });
+      }
+      if (method === "POST" && pathname === "/api/admin/users") {
+        if (userCreationActive) return json(res, 409, { error: "Another account change is in progress." });
+        const name = String(body.name || "").trim().replace(/\s+/g, " ").slice(0, 60);
+        const username = normalizeUsername(body.username);
+        const password = String(body.password || "");
+        if (!name) return json(res, 400, { error: "Display name is required." });
+        if (!/^[a-z0-9][a-z0-9._-]{2,39}$/.test(username)) {
+          return json(res, 400, { error: "Username must be 3–40 letters, numbers, dots, dashes, or underscores." });
+        }
+        if (password.length < PASSWORD_MIN) return json(res, 400, { error: "Use a password with at least 12 characters." });
+        userCreationActive = true;
+        try {
+          if (runtime.store.users.length >= USER_LIMIT) return json(res, 409, { error: "The local user limit has been reached." });
+          if (runtime.store.users.some(item =>
+            normalizeUsername(item.username || suggestedUsername(item.name)) === username)) {
+            return json(res, 409, { error: "That username is already in use." });
+          }
+          const salt = crypto.randomBytes(16);
+          const passwordHash = await PASSWORD_SCRYPT(password, salt);
+          const member = {
+            id: crypto.randomUUID(), name, username, role: "member",
+            salt: salt.toString("base64"), passwordHash: passwordHash.toString("base64"),
+            createdAt: new Date().toISOString()
+          };
+          runtime.store.users.push(member);
+          try {
+            await runtime.save();
+          } catch (error) {
+            runtime.store.users = runtime.store.users.filter(item => item.id !== member.id);
+            throw error;
+          }
+          return json(res, 201, { user: publicUser(member) });
+        } finally {
+          userCreationActive = false;
+        }
+      }
+      const accountRoute = pathname.match(/^\/api\/admin\/users\/([0-9a-f-]{36})$/i);
+      if (method === "PATCH" && accountRoute) {
+        if (typeof body.enabled !== "boolean") return json(res, 400, { error: "Set enabled to true or false." });
+        const target = runtime.store.users.find(item => item.id === accountRoute[1]);
+        if (!target || target.role === "owner") return json(res, 404, { error: "Member account not found." });
+        const previousDisabledAt = target.disabledAt;
+        if (body.enabled) delete target.disabledAt;
+        else target.disabledAt = new Date().toISOString();
+        try {
+          await runtime.save();
+        } catch (error) {
+          if (previousDisabledAt) target.disabledAt = previousDisabledAt;
+          else delete target.disabledAt;
+          throw error;
+        }
+        if (!body.enabled) {
+          for (const [token, session] of sessions) {
+            if (session.userId === target.id) sessions.delete(token);
+          }
+        }
+        return json(res, 200, { user: publicUser(target) });
+      }
+    }
+
     if (method === "GET" && pathname === "/api/admin/settings") {
       if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
       return json(res, 200, safeSettings(runtime.store.settings));
@@ -1204,6 +1300,7 @@ function makeApp(options = {}) {
     }
 
     if (method === "POST" && pathname === "/api/execute") {
+      if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
       if (!runtime.store.settings.sandboxEnabled) {
         return json(res, 503, { error: "Sandbox execution is disabled. An owner must enable it after installing Docker." });
       }
@@ -1522,7 +1619,8 @@ function currentUser(req, sessions, store, now = Date.now) {
     sessions.delete(token);
     return null;
   }
-  return store.users.find(user => user.id === session.userId) || null;
+  const user = store.users.find(item => item.id === session.userId) || null;
+  return user && !user.disabledAt ? user : null;
 }
 
 export async function startServer(options = {}) {
@@ -1547,4 +1645,3 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     process.exitCode = 1;
   });
 }
-
