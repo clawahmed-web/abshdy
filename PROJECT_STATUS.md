@@ -7,7 +7,7 @@ Last reviewed: 2026-12-05
 - Original PATCH-025 makes setup/login sessions expire server-side after eight hours and verifies throttle-window reset. GitHub Actions run 47496410224 passed 51/51 Node tests, backup restore, Android build/unit tests, and the no-Internet-permission check.
 - Inserted PATCH-025-A provides part-level scene editing; PATCH-025-B adds direct per-vertex drag and XYZ editing of the underlying mesh. Focused mesh tests passed 8/8; GitHub Actions run 47503370615 passed Node, backup, Android build/unit, and APK permission checks. Browser interaction remains open.
 - Original PATCH-026 multi-user accounts are on `develop` at `77b115b994676b550a9334d0c4e6470e69e8d805`; GitHub Actions runs 47503370615 and 47503723280 passed. The local suite passed 60/60 before PATCH-027. `main` remains untouched; account browser QA is open.
-- Original PATCH-027 is implemented locally: password change, one-time local recovery codes, generic recovery responses, role-owner code issuance for members, and full session revocation. The full suite passes 61/61; restore, syntax and whitespace checks pass. GitHub Actions and browser review are pending.
+- Original PATCH-027 is on `develop` at code commit `13fcd9a3a681e829afce2adc18ffdde81e19496e`: password change, one-time local recovery codes, generic recovery responses, member code issuance, and session revocation. The full suite passed 61/61; GitHub Actions run 47505350062 passed Node, backup, Android build/unit, and permission checks. Browser review remains open.
 - The mesh editor still lacks face deletion/topology editing, sculpt brushes, semantic splitting of one generated mesh, boolean cut/union, depth-aware point picking on dense meshes, and undo/redo. TripoSR weights/server are not configured, so no actual AI reconstruction was produced.
 - PATCH-024 passed GitHub Actions run 47494709009, including 50/50 Node tests, restore checks, Android build/unit tests, and no-Internet-permission verification. Android artifact 15921699865 expires 2026-12-12.
 - The owner tested the relief Site and confirmed it does not meet the full-3D goal: the photo appears as a flat-backed height relief and is not editable as a complete object. The separate local TripoSR route exists, but the local server and model are not configured here, so no real inference has been produced.
@@ -20,7 +20,7 @@ Last reviewed: 2026-12-05
 - The local suite passed 49/49 and the V1 restore drill verified 6 files / 11,774 bytes. npm was unavailable in this shell; the equivalent Node commands were used. Loopback tests required approved local execution because the sandbox blocked connections to temporary 127.0.0.1 servers.
 - Latest Android package artifact [15920792199](https://github.com/clawahmed-web/abshdy/actions/runs/47492227731/artifacts/15920792199) is a ZIP containing the separate local-chat APK, expires 2026-12-12, and has SHA-256 2e0f3eae5dd3b73860cb007dbb9004fb48b3e5c738b1fa41553e3a0c6997e901. It does not contain the web 3D studio or a bundled model.
 - TripoSR remains unverified on the Lenovo Legion RTX 3060 4 GB and HONOR 400 Pro. No real inference, slicer, or physical print has been tested; CPU fallback may be required.
-- Next original patch after PATCH-027 verification: PATCH-028, audit and hardening of global/project rules and library. Inserted 013-A phone verification and 013-B's 5,000-image handwriting benchmark remain open.
+- Next original patch: PATCH-028, audit and hardening of global/project rules and library. Inserted 013-A phone verification and 013-B's 5,000-image handwriting benchmark remain open.
 
 ## Earlier checkpoint before Patch 015
 
@@ -35,7 +35,7 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Current release state
 
-**Original PATCH-001 through PATCH-026 and inserted PATCH-022-A/B/C plus PATCH-025-A/B are recorded on develop; V120 is not complete. PATCH-027 is implemented locally with 61/61 tests passing, pending GitHub Actions.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The remote repository's existing main history remains untouched.
+**Original PATCH-001 through PATCH-027 and inserted PATCH-022-A/B/C plus PATCH-025-A/B are recorded on develop; V120 is not complete. GitHub Actions run 47505350062 passed 61/61 Node tests, backup restore, and Android checks. Original PATCH-028 is next.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The remote repository's existing main history remains untouched.
 
 ## Verified local environment
 
