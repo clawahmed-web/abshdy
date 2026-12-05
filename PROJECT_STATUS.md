@@ -2,6 +2,12 @@
 
 Last reviewed: 2026-12-05
 
+## Current checkpoint — original PATCH-033 (partial)
+
+- The sandbox page now distinguishes generated/written code from execution, requires a separate confirmation for every run, and labels the exit status, stdout, stderr, and local Docker provenance. Arabic and English instructions are included.
+- Syntax checks and the full Node suite passed (80/80); the static integration test verifies confirmation happens before the execution API call. Docker is not installed here, so a real container run and browser result display remain unverified.
+- Original PATCH-034 is next. The active user 3D test was not opened; geometry-level editing remains the highest product priority.
+
 ## Current checkpoint — original PATCH-032 (partial)
 
 - Added a separate DBA / SQL mode that does not assume a database connection. It asks for engine/version and schema, prefers read-only inspection, avoids claiming query execution, and requires careful review for production changes.

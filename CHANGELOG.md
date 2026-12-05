@@ -1,5 +1,11 @@
 # Changelog
 
+## Original PATCH-033 — separate writing from execution (partial)
+
+- The sandbox UI now distinguishes writing/generating code from running it, previews the exact source in the editor, asks for confirmation per run, and identifies results as local Docker output with exit status/stdout/stderr.
+- Added Arabic/English safety and provenance labels. Syntax checks and all 80 Node tests passed; static UI assertions confirm consent comes before the execute request.
+- Docker is unavailable in this shell, so actual execution, timeout, and browser result rendering remain unverified.
+
 ## Original PATCH-032 — database guidance without assumed connectivity (partial)
 
 - Added a separate DBA/SQL chat mode that assumes no live connection, asks for dialect/schema, favors read-only inspection, and labels all unexecuted SQL. Production changes call for previews plus backup/rollback review.

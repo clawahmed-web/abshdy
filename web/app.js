@@ -122,7 +122,13 @@ const words = {
     meshStatus: "حالة المجسم",
     sandboxTitle: "تشغيل كود داخل حاوية معزولة",
     sandboxIntro: "التشغيل اختياري ومغلق افتراضيًا؛ يتطلب Docker وصورة تشغيل محمّلة مسبقًا وموافقة المالك.",
-    language: "اللغة", runCode: "تشغيل معزول", adminTitle: "إعدادات المالك",
+    sandboxCodeNote: "كتابة الكود أو توليده في الشات لا تشغله. راجع النص أعلاه؛ زر التشغيل سيطلب تأكيدًا قبل تشغيله مرة واحدة داخل Docker محلي بلا شبكة أو ملفات من جهازك.",
+    sandboxConfirm: "هل تريد تشغيل الكود الظاهر أعلاه مرة واحدة داخل حاوية Docker محلية معزولة؟ لن تتصل الحاوية بالإنترنت ولن تُركّب ملفات جهازك.",
+    sandboxRunning: "جارٍ تشغيل النسخة التي وافقت عليها داخل Docker المحلي…",
+    sandboxResultSource: "المصدر: خرج حاوية Docker المحلية. النتيجة لا تثبت صحة الكود.",
+    sandboxExitCode: "رمز الخروج", sandboxStdout: "الخرج", sandboxStderr: "رسائل الخطأ",
+    sandboxNoOutput: "لا يوجد خرج.", sandboxTimedOut: "انتهى وقت التنفيذ.",
+    language: "اللغة", runCode: "تشغيل مرة واحدة في الحاوية", adminTitle: "إعدادات المالك",
     accountsTitle: "حسابات الأعضاء", accountsIntro: "كل عضو له محادثاته ومشاريعه وملفاته الخاصة. حساب العضو لا يرى إعدادات المالك.",
     accountName: "اسم العرض", accountUsername: "اسم الدخول (3–40 حرفًا إنجليزيًا أو أرقامًا)", accountPassword: "كلمة المرور (12 حرفًا على الأقل)",
     createMember: "إنشاء حساب عضو", memberCreated: "تم إنشاء حساب العضو.", enableMember: "تفعيل الحساب", disableMember: "إيقاف الحساب",
@@ -243,7 +249,13 @@ const words = {
     meshStatus: "Mesh status",
     sandboxTitle: "Run code in an isolated container",
     sandboxIntro: "Execution is optional and disabled by default. It needs Docker, a preloaded image, and owner approval.",
-    language: "Language", runCode: "Run in sandbox", adminTitle: "Owner settings",
+    sandboxCodeNote: "Writing or generating code in chat does not run it. Review the source above; Run asks for confirmation, then runs it once in local Docker with no network or mounted host files.",
+    sandboxConfirm: "Run the exact code shown above once in an isolated local Docker container? It will have no Internet connection and no mounted files from your device.",
+    sandboxRunning: "Running the approved source in local Docker…",
+    sandboxResultSource: "Source: output from the local Docker container. This result does not prove the code is correct.",
+    sandboxExitCode: "Exit code", sandboxStdout: "Output", sandboxStderr: "Errors",
+    sandboxNoOutput: "No output.", sandboxTimedOut: "Execution timed out.",
+    language: "Language", runCode: "Run once in sandbox", adminTitle: "Owner settings",
     accountsTitle: "Member accounts", accountsIntro: "Each member has private chats, projects, and files. Members cannot access owner settings.",
     accountName: "Display name", accountUsername: "Username (3–40 English letters or numbers)", accountPassword: "Password (at least 12 characters)",
     createMember: "Create member account", memberCreated: "Member account created.", enableMember: "Enable account", disableMember: "Disable account",
@@ -2263,14 +2275,23 @@ $("clear-photo").addEventListener("click", () => {
 });
 
 $("run-code").addEventListener("click", async () => {
+  const language = $("run-language").value;
+  const source = $("run-source").value;
+  if (!window.confirm(t("sandboxConfirm"))) return;
   $("run-code").disabled = true;
-  $("run-result").textContent = state.lang === "ar" ? "جارٍ الإرسال إلى الحاوية المعزولة…" : "Sending to the isolated container…";
+  $("run-result").textContent = t("sandboxRunning");
   try {
     const result = await api("/api/execute", {
       method: "POST",
-      body: JSON.stringify({ language: $("run-language").value, source: $("run-source").value })
+      body: JSON.stringify({ language, source })
     });
-    $("run-result").textContent = "exit " + result.exitCode + "\n" + result.stdout + result.stderr;
+    $("run-result").textContent = [
+      t("sandboxResultSource"),
+      t("sandboxExitCode") + ": " + String(result.exitCode),
+      ...(result.timedOut ? [t("sandboxTimedOut")] : []),
+      t("sandboxStdout") + ":\n" + (result.stdout || t("sandboxNoOutput")),
+      t("sandboxStderr") + ":\n" + (result.stderr || t("sandboxNoOutput"))
+    ].join("\n");
   } catch (error) {
     $("run-result").textContent = error.message;
   } finally {

@@ -70,6 +70,13 @@ test("serves the responsive entry page with security headers", async () => {
   assert.match(html, /option value="dba">DBA \/ SQL/);
   assert.match(html, /id="extrude-surface-selection"/);
   assert.match(html, /id="mesh-extrusion-height"/);
+  assert.match(html, /data-i18n="sandboxCodeNote"/);
+  const appScript = await readFile(path.join(repositoryRoot, "web/app.js"), "utf8");
+  const runHandler = appScript.indexOf('$("run-code").addEventListener');
+  const runConfirmation = appScript.indexOf('window.confirm(t("sandboxConfirm"))', runHandler);
+  const executeRequest = appScript.indexOf('api("/api/execute"', runHandler);
+  assert.ok(runHandler >= 0 && runConfirmation > runHandler && executeRequest > runConfirmation);
+  assert.match(appScript, /sandboxResultSource/);
 });
 
 test("reports local hardware and Ollama availability without exposing secrets", async () => {

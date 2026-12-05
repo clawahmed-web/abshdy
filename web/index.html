@@ -263,7 +263,8 @@
         <div class="runner-card">
           <label><span data-i18n="language">اللغة</span><select id="run-language"><option value="javascript">JavaScript</option><option value="python">Python</option></select></label>
           <textarea id="run-source" class="code-input" spellcheck="false" placeholder="console.log('Hello from Abshdy');"></textarea>
-          <button id="run-code" class="primary" data-i18n="runCode">تشغيل معزول</button>
+          <p class="small-note" data-i18n="sandboxCodeNote">كتابة الكود أو توليده في الشات لا تشغله. راجع النص أعلاه؛ زر التشغيل سيطلب تأكيدًا قبل تشغيله مرة واحدة داخل Docker محلي بلا شبكة أو ملفات من جهازك.</p>
+          <button id="run-code" class="primary" data-i18n="runCode">تشغيل مرة واحدة في الحاوية</button>
           <pre id="run-result" class="run-result" aria-live="polite"></pre>
         </div>
       </section>
