@@ -1,7 +1,7 @@
 # Original PATCH-026 — multi-user accounts and role access
 
 Date: 2026-12-05  
-State: Implemented locally; GitHub Actions and browser review pending.
+State: Implemented and CI verified; browser review pending.
 
 ## Delivered locally
 
@@ -13,7 +13,7 @@ State: Implemented locally; GitHub Actions and browser review pending.
 ## Verification
 
 - Full combined Node suite passed 60/60. The backup restore drill verified 6 files / 11,774 bytes; syntax checks and whitespace checks passed.
-- GitHub Actions is pending. No PATCH-026 commit has been pushed yet.
+- GitHub Actions [run 47503370615](https://github.com/clawahmed-web/abshdy/actions/runs/47503370615) passed the Node suite, backup verification, Android unit/build, and APK no-Internet-permission check. The code and patch note are on `develop` at `e618ed0ffb70eb4f24e655f29a50fd94954b51ec`.
 
 ## Remaining
 
