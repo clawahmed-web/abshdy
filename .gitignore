@@ -9,6 +9,12 @@ data/
 *.pfx
 *.keystore
 *.jks
+credentials
+credentials.*
+secrets
+secrets.*
+*.credentials
+*.secret
 
 # Dependencies, build outputs, and editor files
 node_modules/
@@ -22,3 +28,15 @@ android/**/outputs/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Local inference weights, databases, and generated logs
+models/
+*.gguf
+*.safetensors
+*.onnx
+*.pt
+*.pth
+*.sqlite
+*.sqlite3
+*.db
+*.log

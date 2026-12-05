@@ -1,10 +1,19 @@
 # Changelog
 
+## Original PATCH-029 — ignore local secrets and model/build artifacts
+
+- Expanded `.gitignore` for credential files, local model weights, databases, and generated logs.
+- Excluded the whole local `models/` folder and database files from release ZIPs; added regression coverage for Git ignore matching and package filtering.
+- Scanned 174 locally reachable commits for common high-confidence credential signatures; no matching paths were reported. This is a known-pattern scan, not proof against every possible secret.
+- Local suite passed 69/69; syntax and V1 restore checks passed. CI is pending after push.
+
+## Original PATCH-028 — owner audit history for rules, files, accounts, and settings
+
 ## Original PATCH-028 — owner audit history for rules, files, accounts, and settings
 
 - Added owner-only paginated audit history and JSON export, retaining the latest 1,000 events.
 - Records rule/file create, update, and delete; member creation/enable/disable/recovery-code rotation; and safe settings categories. Entries omit rule text, filenames/file bytes, passwords, recovery codes, and provider keys.
-- Local Node tests passed 68/68; JavaScript syntax checks passed; the V1 restore drill restored 6 files / 11,774 bytes and removed its temporary output. GitHub Actions verification is pending after the develop push.
+- Local Node tests passed 68/68; JavaScript syntax checks passed; the V1 restore drill restored 6 files / 11,774 bytes and removed its temporary output. GitHub Actions [run 47517371652](https://github.com/clawahmed-web/abshdy/actions/runs/47517371652) passed Node, backup, Android build/unit, and APK permission checks.
 - Next original patch: PATCH-029. The user's priority remains geometry-level 3D editing; repair/fill, segmentation, and boolean shape operations are still open.
 
 ## Inserted PATCH-027-A — select and remove a mesh surface area

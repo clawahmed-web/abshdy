@@ -4,7 +4,7 @@ The 120 entries are focused completion items. Each actual patch commit adds a PA
 
 Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
-Current inserted work: PATCH-027-A adds drag selection and deletion of a surface area. The browser overlay is fixed and was verified with select/delete/undo; local tests and restore passed, and GitHub Actions run 47515819448 passed. Original PATCH-028 now adds owner-only administrative audit history; its 68-test local suite passes and CI is pending.
+Current inserted work: PATCH-027-A adds drag selection and deletion of a surface area. The browser overlay is fixed and was verified with select/delete/undo; local tests and restore passed, and GitHub Actions run 47515819448 passed. Original PATCH-028 owner-only administrative audit history passed 68/68 tests and GitHub Actions run 47517371652.
 
 ## Recovery and release foundation (001–010)
 
@@ -41,8 +41,8 @@ Current inserted work: PATCH-027-A adds drag selection and deletion of a surface
 25. [x] Verify per-address login lockout and window reset; server-side 8-hour session expiry now matches the cookie lifetime. GitHub Actions run 47496410224 passed 51/51 Node tests and Android checks.
 26. [x] Username logins, owner-managed member accounts, and per-user access isolation; 60/60 Node tests passed in GitHub Actions run 47503370615 with backup and Android checks.
 27. [x] Password change, one-time local recovery codes, generic recovery responses, and session rotation; 61/61 tests, backup and Android checks passed in CI run 47505350062.
-28. [~] Add global/project owner rules, a scoped file library, and owner-only audit history/export; 68/68 local tests pass, CI confirmation is pending.
-29. [~] Ignore local secrets, runtime data, and build outputs.
+28. [x] Add global/project owner rules, a scoped file library, and owner-only audit history/export; 68/68 tests, backup verification, Android build, and APK permission check passed in GitHub Actions run 47517371652.
+29. [~] Ignore local secrets, runtime data, model weights, databases, logs, and build outputs; 69/69 local tests and a 174-commit history scan passed, CI is pending.
 30. [ ] Independent security review and threat model.
 
 ## Coding and DBA (031–040)

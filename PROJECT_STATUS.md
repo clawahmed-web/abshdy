@@ -2,11 +2,18 @@
 
 Last reviewed: 2026-12-05
 
+## Current checkpoint — original PATCH-029 repository hygiene (2026-12-05)
+
+- Extended Git ignore rules for private credentials, local model weights, databases, logs, and Android output. The package builder now skips the entire local `models/` directory and database files; regression tests cover both Git ignore matching and package exclusion.
+- Scanned all 174 commits reachable from local refs for common high-confidence credential signatures; no matching file paths were found. This scan checks known formats and does not prove that every possible secret is absent.
+- Local Node suite passed 69/69; JavaScript syntax checks and V1 restore drill passed. GitHub Actions verification for PATCH-029 is pending after push.
+- Next original patch: PATCH-030 security review/threat model. The user's priority remains geometry-level 3D editing; robust hole repair, mesh segmentation, and boolean add/cut remain open.
+
 ## Current checkpoint — original PATCH-028 owner audit history (2026-12-05)
 
 - Added an owner-only, paginated administration history for rule and file changes, member-account operations, recovery-code rotation, and settings changes. History keeps at most 1,000 events and can be exported as JSON.
 - Audit entries contain operation, actor, target type/ID, project scope, and allowlisted settings category only. They omit rule bodies, file names/contents, passwords, recovery codes, and provider keys. Member access is denied; mutation records roll back when the associated save fails.
-- Local Node suite passed 68/68; JavaScript syntax checks passed; V1 restore drill restored 6 files / 11,774 bytes and removed its temporary output. GitHub Actions verification is pending after the develop push.
+- Local Node suite passed 68/68; JavaScript syntax checks passed; V1 restore drill restored 6 files / 11,774 bytes and removed its temporary output. GitHub Actions [run 47517371652](https://github.com/clawahmed-web/abshdy/actions/runs/47517371652) passed Node tests, backup restore, Android build/unit tests, and the APK no-Internet-permission check.
 - User clarified that 3D editing must change the model's geometry, including adding/removing parts and surface regions, rather than only changing overall size. Current web editor has object controls, per-vertex edits, local sculpt brushes, and face-region deletion; robust repair/fill, mesh segmentation, and boolean add/cut remain open. Prioritize the user's full-shape editing goal next.
 
 ## Current checkpoint — inserted PATCH-027-A mesh region editing (2026-12-05)
@@ -44,9 +51,9 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Current release state
 
-Current update: inserted PATCH-027-A is browser, local, and CI verified; original PATCH-028 implementation is locally verified with CI pending.
+Current update: inserted PATCH-027-A is browser, local, and CI verified; original PATCH-028 is CI verified; original PATCH-029 is locally verified and awaiting CI.
 
-**Original PATCH-001 through PATCH-027, inserted PATCH-022-A/B/C plus PATCH-025-A/B/C, and inserted PATCH-027-A are on develop; original PATCH-028 is locally implemented and awaiting CI confirmation. V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The remote repository's existing main history remains untouched.
+**Original PATCH-001 through PATCH-028, inserted PATCH-022-A/B/C plus PATCH-025-A/B/C, and inserted PATCH-027-A are on develop; original PATCH-029 is locally implemented and awaiting CI confirmation. V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The remote repository's existing main history remains untouched.
 
 ## Verified local environment
 

@@ -1,13 +1,17 @@
 import { after, before, test } from "node:test";
 import { scrypt, timingSafeEqual } from "node:crypto";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { createServer } from "node:http";
 import { access, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { startServer } from "../server.mjs";
 import { collectPackageFiles, createZipArchive, crc32, findPotentialSecret, listZipEntryNames, readZipEntries } from "../scripts/package.mjs";
 import { verifyBackupArchive } from "../scripts/restore-drill.mjs";
+
+const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 let app;
 let baseUrl;
@@ -1208,11 +1212,14 @@ test("builds a valid UTF-8 ZIP and omits secret and runtime paths", async () => 
       writeFile(path.join(root, ".env"), "API_KEY=should-not-ship"),
       writeFile(path.join(root, ".env.example"), "API_KEY=replace-me"),
       fsMkdir(path.join(root, "data")),
+      fsMkdir(path.join(root, "models")),
       fsMkdir(path.join(root, "node_modules", "sample")),
       fsMkdir(path.join(root, "backups"))
     ]);
     await Promise.all([
       writeFile(path.join(root, "data", "store.json"), "{\"private\":true}"),
+      writeFile(path.join(root, "models", "weights.gguf"), Buffer.from([0x00, 0x01, 0x02])),
+      writeFile(path.join(root, "models", "model-metadata.json"), "{\"localOnly\":true}"),
       writeFile(path.join(root, "node_modules", "sample", "index.js"), "not included"),
       writeFile(path.join(root, "backups", "Abshdy_V1_prototype.zip"), Buffer.from([0x50, 0x4b, 0x03, 0x04]))
     ]);
@@ -1246,6 +1253,20 @@ test("builds a valid UTF-8 ZIP and omits secret and runtime paths", async () => 
     const fs = await import("node:fs/promises");
     await fs.rm(root, { recursive: true, force: true });
   }
+});
+
+test("Git ignores local credentials, model weights, databases, and generated APKs", () => {
+  const ignoredPaths = [
+    ".env", "data/store.json", "credentials.json", "owner.secret", "models/local.gguf",
+    "models/local.safetensors", "output.sqlite", "logs/server.log", "android/local.properties",
+    "android/app/build/outputs/apk/debug/app.apk"
+  ];
+  const result = spawnSync("git", ["check-ignore", "--no-index", "-v", ...ignoredPaths], {
+    cwd: repositoryRoot, encoding: "utf8", windowsHide: true
+  });
+  assert.equal(result.error, undefined, result.error?.message);
+  assert.equal(result.status, 0, result.stderr || "Expected every local-only path to match a Git ignore rule.");
+  assert.equal(result.stdout.trim().split(/\r?\n/).length, ignoredPaths.length);
 });
 
 test("marks model context limits and continues recent history in a new project chat", async () => {

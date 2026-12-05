@@ -34,14 +34,14 @@ function excludedPath(relativePath, isDirectory) {
   const lowerParts = parts.map(part => part.toLowerCase());
   const name = lowerParts.at(-1) || "";
   const excludedDirectories = new Set([
-    ".git", "node_modules", "data", "dist", "target", "releases", ".gradle",
+    ".git", "node_modules", "data", "models", "dist", "target", "releases", ".gradle",
     "build", "outputs", ".cache", "__pycache__"
   ]);
   if (lowerParts.some(part => excludedDirectories.has(part))) return true;
   if (lowerParts.join("/") === "android/local.properties") return true;
   if (name === ".env" || (name.startsWith(".env.") && name !== ".env.example") ||
       /^(?:credentials?|secrets?)(?:\..+)?$/i.test(name)) return true;
-  if (/\.(?:pem|key|p12|pfx|keystore|jks|apk|aab|tmp|log|gguf|onnx|pt|pth|safetensors)$/i.test(name)) return true;
+  if (/\.(?:pem|key|p12|pfx|keystore|jks|apk|aab|tmp|log|gguf|onnx|pt|pth|safetensors|sqlite|sqlite3|db)$/i.test(name)) return true;
   if (isDirectory && name.startsWith(".")) return ![".github"].includes(name);
   return false;
 }

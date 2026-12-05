@@ -13,7 +13,8 @@
 - Local Node suite: 68/68 passed.
 - `node --check server.mjs` and `node --check web/app.js`: passed.
 - V1 restore drill: 6 files / 11,774 bytes restored and temporary output removed.
-- GitHub Actions run: pending after push to `develop`.
+- GitHub Actions [run 47517371652](https://github.com/clawahmed-web/abshdy/actions/runs/47517371652): Node tests, backup restore, Android unit/build, and APK no-Internet-permission checks passed.
+- APK archive [artifact 15931079096](https://github.com/clawahmed-web/abshdy/actions/runs/47517371652/artifacts/15931079096) expires 2026-12-12; SHA-256 `af6a23e9ac9893b94d73a607f62758aae5dc3fbb66cb65e8543290914d6698f7`.
 
 ## Next
 
