@@ -118,6 +118,7 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 
 - Added drag selection for visible surface triangles with an orange overlay, selection count, clear action, and one-step deletion of the selected region. Existing part add/remove/place controls and sculpt brushes remain.
 - Focused mesh tests passed 14/14; full Node suite passed 67/67, syntax checks and whitespace checks passed, and the backup restore drill verified 6 files / 11,774 bytes.
-- Browser smoke test added a box, selected two triangles, confirmed the orange selection overlay appeared, deleted the selected region, then used undo to restore it. This exposed and fixed SVG visibility handling: the SVG `hidden` attribute is now toggled explicitly and its position follows the canvas. GitHub Actions is pending.
+- Browser smoke test added a box, selected two triangles, confirmed the orange selection overlay appeared, deleted the selected region, then used undo to restore it. This exposed and fixed SVG visibility handling: the SVG `hidden` attribute is now toggled explicitly and its position follows the canvas.
+- GitHub Actions [run 47515819448](https://github.com/clawahmed-web/abshdy/actions/runs/47515819448) passed Node tests, backup restore, Android build/unit checks, and APK permission verification.
 - Deleting selected triangles leaves an opening, so STL export remains disabled until mesh repair. Boolean operations, hole repair, semantic segmentation, saved project history, Android 3D tools, and real TripoSR inference remain open.
 - This inserted request does not change the original 120-patch numbering or order. Original PATCH-028 remains next.

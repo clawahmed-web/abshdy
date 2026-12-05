@@ -1,7 +1,7 @@
 # Inserted PATCH-027-A — select and remove a mesh surface area
 
 Date: 2026-12-05  
-State: Implemented; local tests and browser interaction passed; CI pending.
+State: Verified locally, in browser, and in GitHub Actions.
 
 ## Delivered
 
@@ -19,7 +19,7 @@ State: Implemented; local tests and browser interaction passed; CI pending.
 - The V1 restore drill verified 6 files / 11,774 bytes and removed its temporary restore.
 - git -c core.whitespace=cr-at-eol diff --check passed.
 - Browser smoke test added a box, selected two surface triangles by dragging, visibly highlighted them, deleted the region, and used undo to restore the surface. The first test exposed an SVG `hidden`-attribute bug; visibility now uses explicit attribute toggling and overlay positioning.
-- GitHub Actions is pending for the overlay fix.
+- GitHub Actions [run 47515819448](https://github.com/clawahmed-web/abshdy/actions/runs/47515819448) passed the Node suite, backup restore, Android build/unit checks, and APK no-Internet-permission check.
 
 ## Remaining
 
