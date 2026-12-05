@@ -17,7 +17,8 @@
       <h1 id="auth-title">أهلاً بيك</h1>
       <p id="auth-description">سجّل دخولك للوصول إلى محادثاتك المحفوظة.</p>
       <form id="auth-form">
-        <label id="name-field" hidden>اسم المالك<input id="auth-name" autocomplete="name" maxlength="60"></label>
+        <label id="username-field"><span id="username-label">اسم المستخدم</span><input id="auth-username" autocomplete="username" minlength="3" maxlength="40" required></label>
+        <label id="name-field" hidden><span id="name-label">اسم العرض</span><input id="auth-name" autocomplete="name" maxlength="60"></label>
         <label>كلمة المرور<input id="auth-password" type="password" autocomplete="current-password" minlength="12" required></label>
         <button class="primary" id="auth-submit">دخول</button>
       </form>
@@ -130,7 +131,7 @@
       <section class="view studio-view" id="view-studio" hidden>
         <div class="section-heading"><div><p class="eyebrow">ABSHDY · 3D</p><h1 data-i18n="studioTitle">استوديو المجسمات</h1><p data-i18n="studioIntro">حوّل صورة إلى شكل مبدئي محليًا، ثم أضف الأجزاء واحذفها وحرّكها وعدّلها قبل التصدير.</p></div></div>
         <div class="studio-layout">
-          <div class="canvas-wrap"><canvas id="mesh-canvas" width="900" height="560" aria-label="3D mesh preview"></canvas><div class="canvas-hint" data-i18n="dragHint">اسحب لتدوير المعاينة</div></div>
+          <div class="canvas-wrap"><canvas id="mesh-canvas" width="900" height="560" aria-label="3D mesh preview"></canvas><div id="mesh-vertex-marker" class="mesh-vertex-marker" hidden></div><div class="canvas-hint" id="canvas-hint" data-i18n="dragHint">اسحب لتدوير المعاينة</div></div>
           <div class="control-panel">
             <div id="primitive-controls">
               <label id="shape-control"><span data-i18n="shape">جزء جديد</span><select id="shape"><option value="Box">Box</option><option value="Sphere">Sphere</option><option value="Cylinder">Cylinder</option></select></label>
@@ -139,6 +140,15 @@
               <div id="object-edit-controls" class="editor-card">
                 <label><span data-i18n="objectList">الأجزاء</span><select id="mesh-object-select"></select></label>
                 <label><span data-i18n="objectName">اسم الجزء</span><input id="object-name" type="text" maxlength="60"></label>
+                <button class="quiet" id="mesh-edit-toggle" type="button" data-i18n="editMesh">تعديل شكل المجسم</button>
+                <div id="vertex-edit-controls" hidden>
+                  <p class="small-note" data-i18n="vertexEditHint">اضغط على نقطة من سطح المجسم واسحبها لتغيير شكله، أو عدّل إحداثيات النقطة المحددة.</p>
+                  <div class="transform-grid">
+                    <label><span data-i18n="vertexX">إحداثي النقطة X</span><input id="vertex-x" type="number" min="-1000" max="1000" step="0.5" disabled></label>
+                    <label><span data-i18n="vertexY">إحداثي النقطة Y</span><input id="vertex-y" type="number" min="-1000" max="1000" step="0.5" disabled></label>
+                    <label><span data-i18n="vertexZ">إحداثي النقطة Z</span><input id="vertex-z" type="number" min="-1000" max="1000" step="0.5" disabled></label>
+                  </div>
+                </div>
                 <div class="transform-grid">
                   <label><span data-i18n="positionX">موضع X</span><input id="position-x" type="number" min="-1000" max="1000" step="1" value="0"></label>
                   <label><span data-i18n="positionY">موضع Y</span><input id="position-y" type="number" min="-1000" max="1000" step="1" value="0"></label>
@@ -194,6 +204,17 @@
       <section class="view admin-view" id="view-admin" hidden>
         <div class="section-heading"><div><p class="eyebrow">OWNER CONTROLS</p><h1 data-i18n="adminTitle">إعدادات المالك</h1><p data-i18n="adminIntro">الميزات المدفوعة وتنفيذ الكود مغلقة حتى موافقة المالك.</p></div></div>
         <div class="settings-grid">
+          <section class="settings-card">
+            <h2 data-i18n="accountsTitle">حسابات الأعضاء</h2>
+            <p class="small-note" data-i18n="accountsIntro">كل عضو له محادثاته ومشاريعه وملفاته الخاصة. حساب العضو لا يرى إعدادات المالك.</p>
+            <form id="account-form">
+              <label><span data-i18n="accountName">اسم العرض</span><input id="account-name" maxlength="60" required></label>
+              <label><span data-i18n="accountUsername">اسم الدخول</span><input id="account-username" autocomplete="off" minlength="3" maxlength="40" required></label>
+              <label><span data-i18n="accountPassword">كلمة المرور (12 حرفًا على الأقل)</span><input id="account-password" type="password" autocomplete="new-password" minlength="12" required></label>
+              <button class="primary" type="submit" data-i18n="createMember">إنشاء حساب عضو</button>
+            </form>
+            <div class="device-list" id="account-list"></div>
+          </section>
           <form class="settings-card" id="appearance-form">
             <h2 data-i18n="appearance">واجهة التطبيق</h2>
             <label><span data-i18n="appName">اسم التطبيق</span><input id="app-name" maxlength="48"></label>
@@ -238,4 +259,3 @@
   <script type="module" src="/app.js"></script>
 </body>
 </html>
-
