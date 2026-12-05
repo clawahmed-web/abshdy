@@ -1,4 +1,5 @@
 import { after, before, test } from "node:test";
+import { scrypt, timingSafeEqual } from "node:crypto";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { access, mkdtemp, readFile, writeFile } from "node:fs/promises";
@@ -16,6 +17,9 @@ let conversationId = "";
 let deviceId = "";
 let deviceToken = "";
 const ownerPassword = "abshdy-test-owner-password";
+const deriveScrypt = (password, salt) => new Promise((resolve, reject) => {
+  scrypt(password, salt, 64, (error, key) => error ? reject(error) : resolve(key));
+});
 
 before(async () => {
   process.env.OLLAMA_URL = "http://127.0.0.1:1";
@@ -146,7 +150,31 @@ test("allows only one simultaneous first-owner setup", async () => {
     assert.equal(created.user.role, "owner");
     const stored = JSON.parse(await readFile(path.join(setupDir, "store.json"), "utf8"));
     assert.equal(stored.users.length, 1);
-    assert.ok(!JSON.stringify(stored).includes(ownerPassword));
+    const savedUser = stored.users[0];
+    const serialized = JSON.stringify(stored);
+    const salt = Buffer.from(savedUser.salt, "base64");
+    const passwordHash = Buffer.from(savedUser.passwordHash, "base64");
+    assert.equal(salt.length, 16);
+    assert.equal(passwordHash.length, 64);
+    assert.equal(salt.toString("base64"), savedUser.salt);
+    assert.equal(passwordHash.toString("base64"), savedUser.passwordHash);
+    const correctKey = await deriveScrypt(ownerPassword, salt);
+    const wrongKey = await deriveScrypt(ownerPassword + "-wrong", salt);
+    assert.equal(correctKey.length, passwordHash.length);
+    assert.equal(timingSafeEqual(correctKey, passwordHash), true);
+    assert.equal(timingSafeEqual(wrongKey, passwordHash), false);
+    const validLogin = await fetch(base + "/api/auth/login", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: ownerPassword })
+    });
+    const invalidLogin = await fetch(base + "/api/auth/login", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: ownerPassword + "-wrong" })
+    });
+    assert.equal(validLogin.status, 200);
+    assert.equal(invalidLogin.status, 401);
+    assert.equal(Object.hasOwn(savedUser, "password"), false);
+    assert.ok(!serialized.includes(ownerPassword));
   } finally {
     if (setupApp.server.listening) await new Promise(resolve => setupApp.server.close(resolve));
     await fs.rm(setupDir, { recursive: true, force: true });

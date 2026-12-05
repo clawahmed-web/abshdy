@@ -2,15 +2,16 @@
 
 Last reviewed: 2026-12-05
 
-## Current checkpoint — PATCH-022-B reconstruction and preview repair (2026-12-05)
+## Current checkpoint — original PATCH-022 Scrypt verification (2026-12-05)
 
-- develop is at 988760cf65b120628bfdc88e673a53de63aac15f; main remains at preserved baseline 18717b21da43a7d922d7f9684b7ae573c0c18f88. GitHub Actions run 47488524049 passed 49/49 Node tests, backup restore, Android unit tests/build, and APK no-Internet-permission verification. It also covers the 20 MiB 3D boundary and +1-byte rejection.
-- PATCH-022-B is merged to develop. It adds a local TripoSR API route and solid filled/depth-tested OBJ viewer. Images are processed offline on the computer running the server; source and weights are not bundled or downloaded.
-- The private browser relief page was repaired in inserted PATCH-022-C: filled shaded triangles replace tangled edges, and its local file limit is 20 MiB. Chat/OCR remain 8 MiB. The page is still a browser-only 2.5D relief, not full AI reconstruction. Deployment succeeded at [Abshdy Photo Relief Preview](https://abshdy-photo-relief-preview.iridescentapple5.chatgpt.site), preserving owner-only access.
-- The Site mock smoke check accepted 20 MiB, rejected +1 byte before decoding, and counted 12,540 filled face draws. node --check and git diff --check passed. Owner live interaction review remains open.
+- PATCH-022-B is merged on develop and adds the local TripoSR API route with a 20 MiB 3D-only cap, offline model handling, CPU fallback, and a filled/depth-tested OBJ viewer. Chat/OCR remain capped at 8 MiB.
+- Inserted PATCH-022-C repaired the private browser relief page: it now renders filled, shaded faces and accepts 20 MiB while processing image pixels locally. Deployment succeeded at [Abshdy Photo Relief Preview](https://abshdy-photo-relief-preview.iridescentapple5.chatgpt.site) with owner-only access retained. It remains a 2.5D relief, not full AI reconstruction.
+- Original PATCH-022 adds persisted Scrypt regression coverage. Local syntax checks passed; Node tests passed 49/49; the V1 restore drill verified 6 files / 11,774 bytes and removed its temporary output. GitHub Actions for this code revision is pending. The preceding documentation commit passed [run 47491259172](https://github.com/clawahmed-web/abshdy/actions/runs/47491259172), but that run did not include the new Scrypt test.
+- Local Node tests needed loopback access to temporary 127.0.0.1 servers; the sandbox blocked those connections, so the successful run used local-test execution approval. npm was unavailable in this shell; equivalent package scripts were run directly through Node.
 - Android preview artifact [15918944656](https://github.com/clawahmed-web/abshdy/actions/runs/47488524049/artifacts/15918944656) is a ZIP containing the separate local-chat APK, expires 2026-12-12, and has SHA-256 49b617157c71c57bb2d84d428614eb524c4013a2c84b7a127445fa8067c2dcfa. It does not contain the web 3D studio or a bundled model.
-- The model is not verified on the Lenovo Legion RTX 3060 4 GB or HONOR 400 Pro. No real TripoSR inference, slicer, or physical print has been tested. TripoSR may fall back to CPU.
-- The inserted PATCH-022-A/B/C work does not alter the original 120-item plan; original PATCH-022 is next.
+- TripoSR remains unverified on the Lenovo Legion RTX 3060 4 GB and HONOR 400 Pro. No real inference, slicer, or physical print has been tested; CPU fallback may be required.
+- Next original patch after CI: PATCH-023 cookie hardening review. Inserted 013-A phone verification and 013-B's 5,000-image handwriting benchmark remain open.
+
 ## Earlier checkpoint before Patch 015
 
 - The 013-B document-split hardening is on `develop` at code commit `d5f5294b19795e69f8179f68c13db09dfffa3c75`; `main` remains `18717b21da43a7d922d7f9684b7ae573c0c18f88`. Open PR #1 remains untouched and unmerged.
@@ -24,7 +25,7 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Current release state
 
-**Original PATCH-001 through PATCH-021 and inserted PATCH-022-A/B/C are recorded on remote develop; V120 is not complete. Original PATCH-022 is next.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The project directory had no existing Git metadata, so its local history began independently; the remote repository's existing main history was inspected and preserved.
+**Original PATCH-001 through PATCH-021 are verified on develop. Original PATCH-022 regression coverage passed locally and awaits GitHub Actions; inserted PATCH-022-A/B/C are tracked separately. V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The project directory had no existing Git metadata, so its local history began independently; the remote repository's existing main history was inspected and preserved.
 
 ## Verified local environment
 
@@ -99,4 +100,4 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Next work
 
-Resume with original PATCH-022 (scrypt password-storage regression coverage), then continue original patches through 120. Inserted 013-A phone verification and the 013-B 5,000-image handwriting benchmark remain open. The TripoSR model and the HONOR 400 Pro have not been tested. Account recovery, multiple-owner roles, and cross-process setup races remain unimplemented.
+After PATCH-022 CI completes, continue original patches through 120. Inserted 013-A phone verification and the 013-B 5,000-image handwriting benchmark remain open. The TripoSR model and the HONOR 400 Pro have not been tested. Account recovery, multiple-owner roles, and cross-process setup races remain unimplemented.

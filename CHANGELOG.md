@@ -1,5 +1,10 @@
 # Changelog
 
+## Original PATCH-022 — Scrypt password-storage regression coverage
+
+- Added persisted-store assertions for the 16-byte salt and 64-byte Scrypt digest, correct and wrong password derivation, no plaintext storage, and successful/failed login responses.
+- Local Node suite passed 49/49; syntax checks and the V1 restore drill passed (6 files / 11,774 bytes). The sandbox blocked loopback, so the suite ran with local-test execution approval. GitHub Actions for this revision is pending.
+
 ## Inserted PATCH-022-C — solid relief preview and 20 MiB upload repair
 
 - Replaced the private browser preview's edge-only wireframe with filled, shaded faces and increased its image limit to 20 MiB. Chat/OCR remain at 8 MiB.
