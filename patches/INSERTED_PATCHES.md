@@ -139,5 +139,5 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 ## Inserted PATCH-054-A — fix permanent preview asset packaging (2026-12-06)
 
 - Fixes the `develop` preview release job to merge its Actions artifacts and rename `app-debug.apk` to the permanent APK asset name. Adds a regression assertion for both paths.
-- Original PATCH-054 run 47574526994 passed Node, backup, and Android checks, but its release step could not find the APK after artifact extraction. No release was published; verification of this correction is pending.
-- This insertion does not change original PATCH-055 or the original 120-patch sequence.
+- Original PATCH-054 run 47574526994 passed Node, backup, and Android checks, but its release step could not find the APK after artifact extraction. Corrected run [47575057102](https://github.com/clawahmed-web/abshdy/actions/runs/47575057102) passed and published the APK, full project source ZIP, and checksums in the latest permanent Release.
+- Local Node suite passed 141/141 after the fix. This insertion does not change original PATCH-055 or the original 120-patch sequence.

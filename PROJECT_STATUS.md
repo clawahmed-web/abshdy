@@ -1,18 +1,14 @@
 # Abshdy AI V120 project status
 
-Last reviewed: 2026-12-05
+Last reviewed: 2026-12-06
 
-## Current checkpoint — inserted PATCH-054-A (local tests passed; CI/release pending)
-
-- Original PATCH-054 is on `develop` as commit `4ce1e04ee729a02cd619bbef04e772ce0a6e2229`. GitHub Actions [run 47574526994](https://github.com/clawahmed-web/abshdy/actions/runs/47574526994) passed Node tests, backup verification, Android unit tests/build, and the APK offline-permission check. OCR run [47574527005](https://github.com/clawahmed-web/abshdy/actions/runs/47574527005) also passed.
-- The release job failed before creating a release because it expected the APK at the wrong path/name. Inserted PATCH-054-A corrects artifact extraction, merges the files, and renames the APK. Full Node suite passed 141/141 locally; no permanent release is available until the rerun passes.
-
-## Previous checkpoint — original PATCH-054 (local tests passed; browser review pending)
+## Current checkpoint — original PATCH-054 plus inserted PATCH-054-A (CI passed; phone review pending)
 
 - Added mouse/touch viewport orbit, two-finger pinch and wheel zoom, a 50–200% slider, arrow-key orbit, `+`/`-` zoom, and Home/reset. Preview zoom changes only the camera projection; geometry, dimensions, history, and export output remain unchanged.
 - Clarified the owner's 12-character password requirement and added a show/hide control. Password authentication remains enabled.
-- The `develop` workflow is prepared to publish the full Web/Android source ZIP, APK, and checksums to the permanent latest GitHub Release after all checks pass; the first release attempt exposed an artifact-path mismatch fixed by PATCH-054-A.
-- Full Node suite passed 141/141 on Node 24.22.3; syntax and CRLF-aware diff checks passed. Browser and HONOR 400 Pro touch/keyboard review remain open while the owner tests. Actual TripoSR quality and slicer validation remain open.
+- Full Node suite passed 141/141 on Node 24.22.3; syntax and CRLF-aware diff checks passed. Android unit tests, APK build, and no-Internet-permission verification passed. The first release attempt exposed an artifact-path mismatch, which inserted PATCH-054-A fixed.
+- Corrected GitHub Actions [run 47575057102](https://github.com/clawahmed-web/abshdy/actions/runs/47575057102) passed all checks and published the latest APK, full source ZIP, and checksums at [GitHub Releases](https://github.com/clawahmed-web/abshdy/releases/latest).
+- Manual browser and HONOR 400 Pro touch/keyboard review remain open while the owner tests. Actual TripoSR quality and slicer validation remain open.
 
 ## Previous checkpoint — original PATCH-053 (CI passed; browser review pending)
 

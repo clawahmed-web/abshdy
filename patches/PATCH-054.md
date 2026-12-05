@@ -12,7 +12,7 @@
 
 - Full Node suite passed 141/141 on Node 24.22.3, including a projection/picking test proving 150% preview zoom leaves mesh data and OBJ output unchanged.
 - `node --check` passed for `server.mjs`, `web/app.js`, `web/mesh-editor.js`, and `web/mesh-viewer.js`; CRLF-aware `git diff --check` passed.
-- GitHub Actions [run 47574526994](https://github.com/clawahmed-web/abshdy/actions/runs/47574526994) passed Node tests, backup verification, Android tests/build, and the no-Internet-permission check. The release job then failed because Actions unpacked the APK under an artifact folder as `app-debug.apk`; it published no release. Inserted PATCH-054-A corrects the path and filename before retrying.
+- GitHub Actions [run 47575057102](https://github.com/clawahmed-web/abshdy/actions/runs/47575057102), after the artifact correction in inserted PATCH-054-A, passed Node tests, backup verification, Android tests/build, no-Internet-permission verification, and release publishing. It produced the permanent latest downloads: APK, full source ZIP, and SHA-256 sums.
 
 ## Still open
 

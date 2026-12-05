@@ -1,16 +1,16 @@
 # Changelog
 
-## Inserted PATCH-054-A — fix permanent preview asset packaging (local tests passed; CI pending)
+## Inserted PATCH-054-A — fix permanent preview asset packaging (verified)
 
 - Corrects the APK/source artifact extraction directories and renames `app-debug.apk` to the stable release asset filename. Adds regression checks for the workflow paths.
-- Original PATCH-054 run 47574526994 passed Node, backup, and Android APK checks; its release step failed before publishing because the expected APK path was wrong. The complete Node suite passed 141/141 after the correction; GitHub rerun and release publication are pending.
+- Original PATCH-054 run 47574526994 passed Node, backup, and Android APK checks; its release step exposed the wrong APK path. After correction, Node suite passed 141/141 and GitHub Actions [run 47575057102](https://github.com/clawahmed-web/abshdy/actions/runs/47575057102) passed Node, backup, Android build/offline checks, and release publication. Latest assets: [APK](https://github.com/clawahmed-web/abshdy/releases/latest/download/Abshdy-Android-preview.apk), [full source ZIP](https://github.com/clawahmed-web/abshdy/releases/latest/download/Abshdy-V120-source.zip), [checksums](https://github.com/clawahmed-web/abshdy/releases/latest/download/SHA256SUMS.txt).
 
-## Original PATCH-054 — touch/keyboard 3D view and permanent downloads (local tests passed; Android CI passed, release packaging fixed by 054-A)
+## Original PATCH-054 — touch/keyboard 3D view and permanent downloads (tests, Android build, and release passed)
 
 - Added one-finger viewport orbit, two-finger pinch zoom, mouse-wheel zoom, a 50–200% accessible preview slider, arrow-key rotation, `+`/`-` zoom, and Home/reset view. Preview zoom is camera-only; mesh geometry and exports are unchanged.
 - Clarified the owner setup form's 12-character password minimum and added a show/hide control; authentication remains required.
 - The `develop` workflow now packages the complete Web/Android source and, after all checks and the offline APK build pass, publishes the source ZIP, Android APK, and checksums to a permanent latest GitHub Release.
-- Full Node suite passed 141/141; JavaScript syntax and CRLF-aware whitespace checks passed. Physical phone/browser review and release CI are pending.
+- Full Node suite passed 141/141; JavaScript syntax and CRLF-aware whitespace checks passed. Android tests/build and permanent release CI passed in run 47575057102. Physical phone/browser review remains open.
 
 ## Original PATCH-053 — editable Cylinder dimensions and caps (local tests and CI passed)
 
