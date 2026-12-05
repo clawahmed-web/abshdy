@@ -128,16 +128,35 @@
       </section>
 
       <section class="view studio-view" id="view-studio" hidden>
-        <div class="section-heading"><div><p class="eyebrow">ABSHDY · 3D</p><h1 data-i18n="studioTitle">استوديو المجسمات</h1><p data-i18n="studioIntro">ارفع صورة وحوّلها محليًا إلى نقش بارز قابل للتعديل والطباعة.</p></div></div>
+        <div class="section-heading"><div><p class="eyebrow">ABSHDY · 3D</p><h1 data-i18n="studioTitle">استوديو المجسمات</h1><p data-i18n="studioIntro">حوّل صورة إلى شكل مبدئي محليًا، ثم أضف الأجزاء واحذفها وحرّكها وعدّلها قبل التصدير.</p></div></div>
         <div class="studio-layout">
           <div class="canvas-wrap"><canvas id="mesh-canvas" width="900" height="560" aria-label="3D mesh preview"></canvas><div class="canvas-hint" data-i18n="dragHint">اسحب لتدوير المعاينة</div></div>
           <div class="control-panel">
             <div id="primitive-controls">
-              <label id="shape-control"><span data-i18n="shape">شكل أساسي</span><select id="shape"><option value="Box">Box</option><option value="Sphere">Sphere</option><option value="Cylinder">Cylinder</option></select></label>
-              <label><span data-i18n="scaleX">العرض</span><input id="scale-x" type="range" min="0.3" max="3" step="0.1" value="1"></label>
-              <label><span data-i18n="scaleY">الارتفاع</span><input id="scale-y" type="range" min="0.3" max="3" step="0.1" value="1"></label>
-              <label><span data-i18n="scaleZ">العمق</span><input id="scale-z" type="range" min="0.3" max="3" step="0.1" value="1"></label>
-              <button class="primary" id="export-obj" data-i18n="exportObj">تصدير OBJ</button>
+              <label id="shape-control"><span data-i18n="shape">جزء جديد</span><select id="shape"><option value="Box">Box</option><option value="Sphere">Sphere</option><option value="Cylinder">Cylinder</option></select></label>
+              <button class="primary" id="add-shape" type="button" data-i18n="addPart">إضافة جزء</button>
+              <p class="small-note" id="scene-empty" data-i18n="emptyScene" hidden>المشهد فاضي. أضف شكلًا أو استورد ملف OBJ، وبعدها عدّل كل جزء منفصلًا.</p>
+              <div id="object-edit-controls" class="editor-card">
+                <label><span data-i18n="objectList">الأجزاء</span><select id="mesh-object-select"></select></label>
+                <label><span data-i18n="objectName">اسم الجزء</span><input id="object-name" type="text" maxlength="60"></label>
+                <div class="transform-grid">
+                  <label><span data-i18n="positionX">موضع X</span><input id="position-x" type="number" min="-1000" max="1000" step="1" value="0"></label>
+                  <label><span data-i18n="positionY">موضع Y</span><input id="position-y" type="number" min="-1000" max="1000" step="1" value="0"></label>
+                  <label><span data-i18n="positionZ">موضع Z</span><input id="position-z" type="number" min="-1000" max="1000" step="1" value="0"></label>
+                  <label><span data-i18n="rotationX">دوران X</span><input id="object-rotation-x" type="number" min="-3600" max="3600" step="5" value="0"></label>
+                  <label><span data-i18n="rotationY">دوران Y</span><input id="object-rotation-y" type="number" min="-3600" max="3600" step="5" value="0"></label>
+                  <label><span data-i18n="rotationZ">دوران Z</span><input id="object-rotation-z" type="number" min="-3600" max="3600" step="5" value="0"></label>
+                  <label><span data-i18n="scaleX">مقياس X</span><input id="scale-x" type="number" min="0.05" max="100" step="0.1" value="1"></label>
+                  <label><span data-i18n="scaleY">مقياس Y</span><input id="scale-y" type="number" min="0.05" max="100" step="0.1" value="1"></label>
+                  <label><span data-i18n="scaleZ">مقياس Z</span><input id="scale-z" type="number" min="0.05" max="100" step="0.1" value="1"></label>
+                </div>
+                <div class="editor-actions">
+                  <button class="quiet" id="duplicate-object" type="button" data-i18n="duplicatePart">نسخ الجزء</button>
+                  <button class="quiet" id="delete-object" type="button" data-i18n="deletePart">حذف الجزء</button>
+                </div>
+              </div>
+              <label class="upload-label"><span data-i18n="importObj">استيراد جزء OBJ</span><input id="mesh-obj-file" type="file" accept=".obj,text/plain"></label>
+              <button class="primary" id="export-obj" data-i18n="exportObj">تصدير كل الأجزاء OBJ</button>
             </div>
             <label id="rotation-control"><span data-i18n="rotation">دوران المعاينة</span><input id="rotation" type="range" min="0" max="360" value="28"></label>
             <hr>
@@ -219,3 +238,4 @@
   <script type="module" src="/app.js"></script>
 </body>
 </html>
+
