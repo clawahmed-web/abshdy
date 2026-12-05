@@ -93,3 +93,11 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 - node --check and git diff --check passed; mocked smoke check accepted 20 MiB, rejected +1 byte before image decode, and recorded 12,540 filled faces.
 - Owner visual interaction, a real photo, slicer, physical print, and the full TripoSR route are not covered by this static page.
 - Resume with original PATCH-022; the inserted repair does not count toward the original 120.
+
+## Inserted PATCH-025-A — editable 3D scene workflow (2026-12-05)
+
+- Added part-level scene editing to the main web studio: add box/sphere/cylinder, rename, duplicate, delete, edit per-axis position/rotation/non-uniform scale, import OBJ as another part, and export all scene parts as OBJ or validated STL.
+- Local TripoSR results are appended as an editable scene object; clearing the photo source does not erase the scene. The separate brightness relief is still labeled 2.5D.
+- Local verification passed 56/56 Node tests, syntax checks, backup restore (6 files / 11,774 bytes), and whitespace checks. GitHub Actions and browser smoke testing remain pending.
+- This does not include vertex/face sculpting, splitting an AI mesh into sub-parts, boolean modeling, direct mouse gizmos, Android 3D editing, or a configured TripoSR model. Continue original PATCH-026 after CI and a browser check.
+
