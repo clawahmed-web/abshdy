@@ -2,6 +2,14 @@
 
 Last reviewed: 2026-12-05
 
+## Current security review — original PATCH-030 (partial)
+
+- Added a manual source-review threat model in [PATCH-030.md](patches/PATCH-030.md), covering web/API, local storage, authentication, uploads, local inference tools, Android, packaging, and remote-worker boundaries.
+- Five open findings: first-owner setup may be remotely reachable behind a same-machine reverse proxy; optional external inference is still configurable although the owner selected local-only operation; unauthenticated request bodies can allocate up to 28 MiB per concurrent request; per-user library storage has no aggregate quota; and conversation/library data is plaintext at rest.
+- This is not an independent human review or penetration test. Original PATCH-030 is marked partial until that review and the findings are resolved or explicitly accepted. Do not expose the current server publicly based on this review alone.
+- GitHub Actions [run 47520383122](https://github.com/clawahmed-web/abshdy/actions/runs/47520383122) passed at the reviewed `develop` head (`0ce416ac56c897ee7e890e8181fa0b81589b7ab4`): 72/72 Node tests, backup restore, Android tests/build, and APK no-Internet-permission check.
+- The user's active 3D test was not inspected. Geometry-level editing remains the highest product priority; PATCH-031 is next in the original sequence.
+
 ## Current checkpoint — inserted PATCH-029-A surface mesh editing (2026-12-05)
 
 - Added a browser operation to extrude a user-selected surface region as new mesh geometry, with a 0.5–100 mm height control measured in world space. This is a shape edit, not a size control.

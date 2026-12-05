@@ -1,5 +1,12 @@
 # Changelog
 
+## Original PATCH-030 — security review and threat model (partial)
+
+- Recorded assets, trust boundaries, verified controls, deployment assumptions, and five actionable findings in `patches/PATCH-030.md`.
+- Review found a deployment-dependent first-owner setup exposure behind a local reverse proxy, configurable external inference paths despite the local-only policy, unauthenticated request-body memory pressure, unbounded per-user library storage, and plaintext local conversation/library data.
+- The review is a manual source review, not an independent human penetration test. PATCH-030 remains partial until an independent review and finding remediation/acceptance. User's in-progress 3D browser test was left untouched.
+- The checked `develop` head was `0ce416ac56c897ee7e890e8181fa0b81589b7ab4`; GitHub Actions [run 47520383122](https://github.com/clawahmed-web/abshdy/actions/runs/47520383122) passed the Node, backup, Android build/unit, and APK permission checks (72/72 Node tests).
+
 ## Inserted PATCH-029-A — editable surface-region extrusion
 
 - Added an actual mesh operation to raise a drag-selected face region by a user-set distance in world millimeters, with boundary walls and a raised cap. This changes the mesh geometry rather than scaling the whole part.
