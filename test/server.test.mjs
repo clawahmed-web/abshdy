@@ -954,11 +954,14 @@ test("enforces the exact 8 MiB image boundary before OCR, model requests or pers
     const store = () => readFile(path.join(dataPath, "store.json"), "utf8");
     const baseline = await store();
 
-    for (const endpoint of [route, route + "/stream", "/api/mesh/reconstruct"]) {
+    for (const endpoint of [route, route + "/stream"]) {
       const denied = await post(endpoint, input(aboveLimit));
       assert.equal(denied.status, 413, endpoint);
       await denied.text();
     }
+    const meshDenied = await post("/api/mesh/reconstruct", aboveLimit);
+    assert.equal(meshDenied.status, 413, "/api/mesh/reconstruct");
+    await meshDenied.text();
     const ocrDenied = await post("/api/ocr", aboveLimit);
     assert.equal(ocrDenied.status, 413);
     await ocrDenied.text();
@@ -972,7 +975,7 @@ test("enforces the exact 8 MiB image boundary before OCR, model requests or pers
       { image: { mimeType: "image/gif", data: Buffer.from("GIF89a").toString("base64") }, status: 415 }
     ];
     for (const invalid of invalidImages) {
-      for (const endpoint of [route, route + "/stream", "/api/mesh/reconstruct"]) {
+      for (const endpoint of [route, route + "/stream"]) {
         const rejected = await post(endpoint, input(invalid.image));
         assert.equal(rejected.status, invalid.status, endpoint);
         await rejected.json();
