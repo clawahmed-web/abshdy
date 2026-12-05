@@ -2,11 +2,18 @@
 
 Last reviewed: 2026-12-05
 
+## Current checkpoint — original PATCH-044 (partial)
+
+- Added scripts/benchmark-vision.mjs to generate three verified synthetic PNGs, ask known Arabic/English visual questions, and report aggregate accuracy, coverage, failures, and mean latency from a loopback Ollama model. The report omits raw answers and images; non-loopback endpoints are rejected.
+- The targeted fixture suite passed 4/4; the full Node suite passed 121/121. Syntax and whitespace checks passed. npm is unavailable in this environment, so Node ran every test/*.test.mjs directly.
+- A mock local endpoint supplied the expected answers. Ollama and a real vision model are absent here, so real image-comprehension scores and performance have not been measured. Original PATCH-045 is next.
+
 ## Current checkpoint — original PATCH-043 (partial)
 
 - Verified normal and streamed local Ollama requests include the validated image bytes and vision system prompt. A new local integration test also confirms image bytes are absent from saved conversation data.
 - Targeted test passed 1/1; full Node suite passed 117/117; syntax and whitespace checks passed. The npm command is unavailable here, so the suite was run directly with Node over every test/*.test.mjs file.
-- The test uses a loopback mock, not a real vision model. Ollama is not installed in the current test environment; real image descriptions, quality checks, and latency are still unverified. Original PATCH-044 is next.
+- GitHub Actions [run 47537122882](https://github.com/clawahmed-web/abshdy/actions/runs/47537122882) passed Node, backup, Android APK, and no-Internet-permission checks; artifact [15939134361](https://github.com/clawahmed-web/abshdy/actions/runs/47537122882/artifacts/15939134361) expires 2026-12-12.
+- The test uses a loopback mock, not a real vision model. Ollama is not installed in the current test environment; real image descriptions, quality checks, and latency are still unverified. Original PATCH-044 is recorded above.
 
 ## Current checkpoint — inserted PATCH-042-A (owner request)
 

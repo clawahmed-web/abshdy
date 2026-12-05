@@ -10,6 +10,12 @@
 
 - Added regression coverage for image forwarding through normal and streamed Ollama chat, vision instructions, and exclusion of image bytes from saved conversation data. The fixture targets a local protocol stub; it does not measure vision quality.
 - Targeted integration test passed 1/1; full Node suite passed 117/117; syntax and whitespace checks passed. No Ollama CLI/model is installed in the current test environment, so real inference and known-image evaluation remain open.
+- GitHub Actions [run 47537122882](https://github.com/clawahmed-web/abshdy/actions/runs/47537122882) passed Node, backup, Android APK, and no-Internet-permission checks; artifact [15939134361](https://github.com/clawahmed-web/abshdy/actions/runs/47537122882/artifacts/15939134361) is available until 2026-12-12.
+
+## Original PATCH-044 — local known-image benchmark (partial)
+
+- Added three in-memory PNG fixtures with verified CRCs and pixel content, Arabic/English questions, expected phrases, and local Ollama scoring for accuracy, coverage, and mean latency. Reports omit model answers and image bytes; external endpoints are rejected.
+- Fixture unit/integration tests passed 4/4; full Node suite passed 121/121; syntax and whitespace checks passed. The test endpoint is a loopback mock; a real vision-model run remains open.
 
 ## Original PATCH-042 — verify image upload boundaries
 
