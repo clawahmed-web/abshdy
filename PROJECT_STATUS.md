@@ -2,11 +2,16 @@
 
 Last reviewed: 2026-12-05
 
-## Current checkpoint — original PATCH-054 (local tests passed; Android/release CI pending)
+## Current checkpoint — inserted PATCH-054-A (local tests passed; CI/release pending)
+
+- Original PATCH-054 is on `develop` as commit `4ce1e04ee729a02cd619bbef04e772ce0a6e2229`. GitHub Actions [run 47574526994](https://github.com/clawahmed-web/abshdy/actions/runs/47574526994) passed Node tests, backup verification, Android unit tests/build, and the APK offline-permission check. OCR run [47574527005](https://github.com/clawahmed-web/abshdy/actions/runs/47574527005) also passed.
+- The release job failed before creating a release because it expected the APK at the wrong path/name. Inserted PATCH-054-A corrects artifact extraction, merges the files, and renames the APK. Full Node suite passed 141/141 locally; no permanent release is available until the rerun passes.
+
+## Previous checkpoint — original PATCH-054 (local tests passed; browser review pending)
 
 - Added mouse/touch viewport orbit, two-finger pinch and wheel zoom, a 50–200% slider, arrow-key orbit, `+`/`-` zoom, and Home/reset. Preview zoom changes only the camera projection; geometry, dimensions, history, and export output remain unchanged.
 - Clarified the owner's 12-character password requirement and added a show/hide control. Password authentication remains enabled.
-- The `develop` Actions workflow now packages the full Web/Android source ZIP and, after tests and Android build pass, publishes it with the APK and checksums to the permanent latest GitHub Release. CI for this commit is pending.
+- The `develop` workflow is prepared to publish the full Web/Android source ZIP, APK, and checksums to the permanent latest GitHub Release after all checks pass; the first release attempt exposed an artifact-path mismatch fixed by PATCH-054-A.
 - Full Node suite passed 141/141 on Node 24.22.3; syntax and CRLF-aware diff checks passed. Browser and HONOR 400 Pro touch/keyboard review remain open while the owner tests. Actual TripoSR quality and slicer validation remain open.
 
 ## Previous checkpoint — original PATCH-053 (CI passed; browser review pending)

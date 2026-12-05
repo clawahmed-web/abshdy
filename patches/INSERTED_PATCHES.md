@@ -135,3 +135,9 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 - In response to the owner's report that the 8 MiB limit blocked larger photos, raised chat, streaming chat, and OCR to 20 MiB to match 3D reconstruction. Library files remain 8 MiB.
 - The full suite verifies exact 20 MiB acceptance and +1 rejection before inference, OCR, or persistence; 116/116 tests passed locally.
 - This owner-requested suffix is inserted after original PATCH-042; original PATCH-043 follows.
+
+## Inserted PATCH-054-A — fix permanent preview asset packaging (2026-12-06)
+
+- Fixes the `develop` preview release job to merge its Actions artifacts and rename `app-debug.apk` to the permanent APK asset name. Adds a regression assertion for both paths.
+- Original PATCH-054 run 47574526994 passed Node, backup, and Android checks, but its release step could not find the APK after artifact extraction. No release was published; verification of this correction is pending.
+- This insertion does not change original PATCH-055 or the original 120-patch sequence.

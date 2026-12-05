@@ -1,6 +1,11 @@
 # Changelog
 
-## Original PATCH-054 — touch/keyboard 3D view and permanent downloads (local tests passed; CI pending)
+## Inserted PATCH-054-A — fix permanent preview asset packaging (local tests passed; CI pending)
+
+- Corrects the APK/source artifact extraction directories and renames `app-debug.apk` to the stable release asset filename. Adds regression checks for the workflow paths.
+- Original PATCH-054 run 47574526994 passed Node, backup, and Android APK checks; its release step failed before publishing because the expected APK path was wrong. The complete Node suite passed 141/141 after the correction; GitHub rerun and release publication are pending.
+
+## Original PATCH-054 — touch/keyboard 3D view and permanent downloads (local tests passed; Android CI passed, release packaging fixed by 054-A)
 
 - Added one-finger viewport orbit, two-finger pinch zoom, mouse-wheel zoom, a 50–200% accessible preview slider, arrow-key rotation, `+`/`-` zoom, and Home/reset view. Preview zoom is camera-only; mesh geometry and exports are unchanged.
 - Clarified the owner setup form's 12-character password minimum and added a show/hide control; authentication remains required.
