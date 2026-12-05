@@ -30,6 +30,7 @@ const MAX_CONTINUATION_CHARS = 12000;
 const MAX_OCR_OUTPUT = 16000;
 const MAX_MESH_OUTPUT = 24 * 1024 * 1024;
 const OCR_TIMEOUT_MS = 30000;
+const SANDBOX_CONTAINER_NAME = /^abshdy-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SEARCH_STOP_WORDS = new Set([
   "the", "and", "for", "from", "with", "about", "what", "when", "where", "which", "that", "this",
   "have", "had", "was", "were", "does", "did", "can", "could", "would", "should", "please",
@@ -712,13 +713,17 @@ function dockerImageExists(image) {
   return result.status === 0;
 }
 
-export function buildSandboxPlan(language, source) {
+export function buildSandboxPlan(language, source, requestedContainerName = "abshdy-" + crypto.randomUUID()) {
   if (!["javascript", "python"].includes(language)) {
     throw Object.assign(new Error("Only JavaScript and Python runners are configured."), { status: 400 });
   }
+  if (typeof requestedContainerName !== "string" || !SANDBOX_CONTAINER_NAME.test(requestedContainerName)) {
+    throw Object.assign(new Error("Invalid sandbox container name."), { status: 400 });
+  }
   const image = language === "python" ? "python:3.12-alpine" : "node:20-alpine";
+  const containerName = requestedContainerName;
   const args = [
-    "run", "--rm", "--pull=never", "-i", "--network=none", "--read-only",
+    "run", "--rm", "--name", containerName, "--pull=never", "-i", "--network=none", "--read-only",
     "--cap-drop=ALL", "--security-opt=no-new-privileges", "--memory=128m",
     "--cpus=0.5", "--pids-limit=32", "--user=65534:65534",
     "--tmpfs=/tmp:rw,noexec,nosuid,size=16m", image
@@ -726,15 +731,22 @@ export function buildSandboxPlan(language, source) {
   if (language === "python") args.push("python", "-I", "-S", "-c", source);
   else args.push("node", "--disable-proto=throw", "-");
   return {
-    image, args,
+    image, containerName, args,
     stdin: language === "javascript" ? source : undefined,
     timeoutMs: 7000,
     maxBuffer: 96 * 1024
   };
 }
 
-function runSandbox(language, source) {
-  const plan = buildSandboxPlan(language, source);
+export function buildSandboxCleanupArgs(containerName) {
+  if (typeof containerName !== "string" || !SANDBOX_CONTAINER_NAME.test(containerName)) {
+    throw Object.assign(new Error("Invalid sandbox container name."), { status: 400 });
+  }
+  return ["rm", "--force", containerName];
+}
+
+export function runSandbox(language, source, options = {}) {
+  const plan = buildSandboxPlan(language, source, options.containerName || "abshdy-" + crypto.randomUUID());
   if (!dockerImageExists(plan.image)) {
     throw Object.assign(new Error("Sandbox image is not available locally. Install Docker and preload " + plan.image + "."), { status: 503 });
   }
@@ -745,9 +757,17 @@ function runSandbox(language, source) {
     maxBuffer: plan.maxBuffer,
     windowsHide: true
   });
-  if (result.error) {
-    throw Object.assign(new Error(result.error.code === "ETIMEDOUT" ?
-      "Execution timed out after 7 seconds." : "Docker sandbox failed: " + result.error.message), { status: 503 });
+  if (result.error || result.signal) {
+    if (["ETIMEDOUT", "ENOBUFS"].includes(result.error?.code) || result.signal) {
+      spawnSync("docker", buildSandboxCleanupArgs(plan.containerName), {
+        encoding: "utf8", timeout: 4000, maxBuffer: 16 * 1024, windowsHide: true
+      });
+    }
+    const timedOut = result.error?.code === "ETIMEDOUT" || result.signal === "SIGTERM";
+    throw Object.assign(new Error(timedOut ?
+      "Execution timed out after 7 seconds." : "Docker sandbox failed: " + (result.error?.message || result.signal)), {
+      status: 503, containerName: plan.containerName
+    });
   }
   return {
     exitCode: result.status,

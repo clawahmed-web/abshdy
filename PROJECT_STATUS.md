@@ -2,6 +2,12 @@
 
 Last reviewed: 2026-12-05
 
+## Current checkpoint — original PATCH-036 (partial)
+
+- Added a local opt-in harness to test network/host-file isolation, read-only writes, memory limits, timeout, and removal of timed-out containers; it will not download images. Timeout/output-overflow cleanup removes only a generated, validated container name.
+- Full Node suite passed 86/86; syntax, JSON, and whitespace checks passed. Running the live harness stopped immediately because Docker is not installed in this shell. No container-isolation claim is made until it passes on a Docker host.
+- Original PATCH-037 is next. The current 3D browser test remains untouched; 3D editing remains the main product priority.
+
 ## Current checkpoint — original PATCH-035 (partial)
 
 - Added Python Docker plan checks for offline/read-only/container privilege settings, `-I -S`, single-argument source handling, timeout, and bounded output.

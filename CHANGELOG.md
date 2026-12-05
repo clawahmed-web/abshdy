@@ -1,5 +1,11 @@
 # Changelog
 
+## Original PATCH-036 — prepare live Docker isolation checks (partial)
+
+- Added an opt-in local harness for network, host-file, read-only filesystem, memory, timeout, and timed-out container cleanup probes. It never pulls Docker images.
+- Added validated unique container names and force-removal on timeout/output overflow.
+- Full Node suite passed 86/86; syntax, JSON, and whitespace checks passed. The live harness stopped with a clear message because Docker is not installed in this shell.
+
 ## Original PATCH-035 — verify the Python Docker plan (partial)
 
 - Strengthened regression coverage for the Python container command, interpreter isolation flags, one-argument source passing, and resource/timeout limits.
