@@ -77,7 +77,7 @@ Current 3D work: inserted PATCH-027-A adds true mesh extrusion for a selected su
 52. [~] Sphere primitive editing; increased mesh density and added editable X/Y/Z diameters in millimeters, with closed-mesh and dimension tests. Focused tests passed 24/24; browser/touch and export review remain open.
 53. [~] Cylinder primitive editing; increased to 48 radial facets and added X/Z diameter and Y height controls. Focused tests 26/26, full suite 140/140, and GitHub Actions run 47555826399 passed Node/backup/Android build/offline permission; physical browser/mobile and slicer review remain open.
 54. [~] Pointer/touch orbit and camera zoom, keyboard arrows/+/-/Home, and an accessible zoom slider. Preview zoom leaves mesh/export data unchanged; Node 141/141 and Android build/offline checks pass. Corrected CI/release [run 47575057102](https://github.com/clawahmed-web/abshdy/actions/runs/47575057102) published the APK, full source ZIP, and checksums to [latest Releases](https://github.com/clawahmed-web/abshdy/releases/latest). Physical HONOR 400 Pro review remains open.
-55. [~] OBJ export labels millimeters and has an independent round-trip test for asymmetric X/Y/Z dimensions, world position, multi-object names, and one-based face indexes; 27 focused mesh/OBJ tests and the full 143-test Node suite passed. External viewer and slicer import remain unverified.
+55. [~] OBJ export labels millimeters and has an independent round-trip test for asymmetric X/Y/Z dimensions, world position, multi-object names, and one-based face indexes; 27 focused mesh/OBJ tests and the full 143-test Node suite passed. GitHub Actions [run 47578506509](https://github.com/clawahmed-web/abshdy/actions/runs/47578506509) and OCR [run 47578506581](https://github.com/clawahmed-web/abshdy/actions/runs/47578506581) passed. External viewer and slicer import remain unverified.
 56. [~] OBJ import is available; GLB and material preservation remain.
 57. [~] Select and drag individual mesh vertices; full face selection and transform gizmos remain.
 58. [ ] Undo/redo and project save/load.
@@ -187,7 +187,7 @@ Current 3D work: inserted PATCH-027-A adds true mesh extrusion for a selected su
 - PATCH-051.md — adds editable Box dimensions in millimeters, preserving mesh topology and affecting exports. Focused editor/viewer tests passed 22/22 and the Node suite 136/136; CI [run 47553839792](https://github.com/clawahmed-web/abshdy/actions/runs/47553839792) passed.
 - PATCH-052.md — raises Sphere geometry density and adds editable axis diameters in millimeters; focused tests passed 24/24, full Node suite 138/138, and CI [run 47554811963](https://github.com/clawahmed-web/abshdy/actions/runs/47554811963) passed.
 - PATCH-053.md — raises Cylinder radial segments, adds editable dimensions, and checks caps and OBJ indexes; focused mesh editor/viewer tests passed 26/26. Full-suite CI and browser/touch review remain open.
-- PATCH-055.md — adds OBJ millimeter annotation and bilingual UI guidance; independent round-trip coverage passed 27/27 focused and 143/143 full Node tests. External viewer and slicer validation remain open; CI/release pending.
+- PATCH-055.md — adds OBJ millimeter annotation and bilingual UI guidance; independent round-trip coverage passed 27/27 focused and 143/143 full Node tests. CI [run 47578506509](https://github.com/clawahmed-web/abshdy/actions/runs/47578506509) and OCR [run 47578506581](https://github.com/clawahmed-web/abshdy/actions/runs/47578506581) passed. External viewer and slicer validation remain open.
 
 ## Inserted patch notes
 

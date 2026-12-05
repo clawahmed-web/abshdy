@@ -2,11 +2,12 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — original PATCH-055 local verification passed; CI and external viewer review pending
+## Current checkpoint — original PATCH-055 CI/release passed; external viewer review pending
 
 - Added an explicit millimeter-unit comment to OBJ exports and a bilingual Web Studio hint. A separate test reader verified a 10 × 20 × 30 mm asymmetric box retains X/Y/Z order and position, while a second transformed object uses correct one-based face-index offsets.
-- Focused mesh/OBJ tests passed 27/27 and the full Node suite passed 143/143. Syntax and CRLF-aware diff checks passed.
-- No standalone OBJ viewer was found on PATH or the Start menu; external-app import, browser inspection, and slicer import remain unverified. GitHub Actions and the permanent release for PATCH-055 are pending.
+- Focused mesh/OBJ tests passed 27/27 and the full Node suite passed 143/143. Syntax and CRLF-aware diff checks passed. GitHub Actions [run 47578506509](https://github.com/clawahmed-web/abshdy/actions/runs/47578506509) passed Node, backup, Android build/tests, offline-permission, and release checks; OCR run [47578506581](https://github.com/clawahmed-web/abshdy/actions/runs/47578506581) passed.
+- Release [preview-bcaa5f686a4f](https://github.com/clawahmed-web/abshdy/releases/tag/preview-bcaa5f686a4f) contains the complete source ZIP, APK, and checksums.
+- No standalone OBJ viewer was found on PATH or the Start menu; external-app import, browser inspection, and slicer import remain unverified.
 - Original PATCH-056 follows. The local owner-setup preview remains running at http://127.0.0.1:8787/ while the owner tests it.
 
 ## Previous checkpoint — original PATCH-054 plus inserted PATCH-054-A/B (B CI/release passed; phone review pending)
