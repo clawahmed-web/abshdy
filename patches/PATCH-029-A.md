@@ -13,7 +13,7 @@
 - Full Node suite: 72/72 passed after allowing the repository's existing tests to bind ephemeral loopback listeners.
 - JavaScript syntax checks, `git diff --check` with the repository's CRLF convention, and the V1 restore drill passed; the restore drill verified 6 files / 11,774 bytes and removed its temporary output.
 - Local browser smoke test used a disposable box, selected two surface triangles, extruded them by 5 mm, and observed the app report that the resulting solid remained closed. This was a test fixture, not a user model or a 3D printer test.
-- GitHub Actions verification is pending for this inserted patch.
+- GitHub Actions [run 47520070577](https://github.com/clawahmed-web/abshdy/actions/runs/47520070577) passed the 72-test Node suite, V1 backup restore, Android unit/build, and APK no-Internet-permission checks.
 
 ## Remaining 3D work
 

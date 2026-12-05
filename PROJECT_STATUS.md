@@ -6,7 +6,7 @@ Last reviewed: 2026-12-05
 
 - Added a browser operation to extrude a user-selected surface region as new mesh geometry, with a 0.5–100 mm height control measured in world space. This is a shape edit, not a size control.
 - The existing editor also adds, removes, duplicates, and places scene parts; edits vertices; sculpts a subdivided surface; deletes selected triangles; and supports undo/redo. Whole-mesh STL validation still blocks open meshes.
-- Focused mesh tests passed 17/17; the full Node suite passed 72/72 after allowing existing loopback tests. Syntax checks, whitespace check, and V1 restore drill passed (6 files / 11,774 bytes). A disposable local browser smoke test extruded two triangles on a box by 5 mm and reported the mesh remained closed. GitHub Actions for this insertion is pending.
+- Focused mesh tests passed 17/17; the full Node suite passed 72/72 after allowing existing loopback tests. Syntax checks, whitespace check, and V1 restore drill passed (6 files / 11,774 bytes). A disposable local browser smoke test extruded two triangles on a box by 5 mm and reported the mesh remained closed. GitHub Actions [run 47520070577](https://github.com/clawahmed-web/abshdy/actions/runs/47520070577) passed Node, backup, Android, and APK permission checks.
 - This does not implement general boolean union/cut, automatic hole repair, semantic splitting of an AI result, Android mesh editing, actual model inference, or slicer/print validation. Original PATCH-030 remains next; the original 120-patch numbering is unchanged.
 
 ## Current checkpoint — original PATCH-029 repository hygiene (2026-12-05)
@@ -58,9 +58,9 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Current release state
 
-Current update: inserted PATCH-029-A is locally and browser-smoke verified with CI pending; original PATCH-028 and PATCH-029 are CI verified.
+Current update: inserted PATCH-029-A is browser, local, and CI verified; original PATCH-028 and PATCH-029 are CI verified.
 
-**Original PATCH-001 through PATCH-029, inserted PATCH-022-A/B/C plus PATCH-025-A/B/C and PATCH-027-A are on develop. Inserted PATCH-029-A is the current local change and awaits push/CI. V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The remote repository's existing main history remains untouched.
+**Original PATCH-001 through PATCH-029, inserted PATCH-022-A/B/C plus PATCH-025-A/B/C, PATCH-027-A, and PATCH-029-A are on develop. V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The remote repository's existing main history remains untouched.
 
 ## Verified local environment
 

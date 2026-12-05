@@ -4,7 +4,7 @@
 
 - Added an actual mesh operation to raise a drag-selected face region by a user-set distance in world millimeters, with boundary walls and a raised cap. This changes the mesh geometry rather than scaling the whole part.
 - The web editor keeps part add/remove/placement, vertex edits, surface sculpting, region deletion, and undo/redo. STL remains subject to whole-mesh validation.
-- Verification: focused mesh tests 17/17, full Node suite 72/72, syntax checks, and backup restore passed. A disposable local browser smoke test extruded two selected box triangles by 5 mm and confirmed the resulting solid remained closed. GitHub Actions is pending.
+- Verification: focused mesh tests 17/17, full Node suite 72/72, syntax checks, and backup restore passed. A disposable local browser smoke test extruded two selected box triangles by 5 mm and confirmed the resulting solid remained closed. GitHub Actions [run 47520070577](https://github.com/clawahmed-web/abshdy/actions/runs/47520070577) passed Node, backup, Android, and APK permission checks.
 - General boolean operations, automatic hole repair, semantic splitting, Android mesh editing, and actual slicing/printing remain open. This insertion does not change the original patch sequence.
 
 ## Original PATCH-029 — ignore local secrets and model/build artifacts
