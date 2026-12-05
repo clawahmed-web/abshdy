@@ -523,7 +523,7 @@ function isTextLibraryFile(file) {
       ".css", ".sh", ".ini"]).has(ext);
 }
 
-function runOcrProcess(command, args) {
+function runOcrProcess(command, args, timeoutMs = OCR_TIMEOUT_MS) {
   return new Promise((resolve, reject) => {
     let output = "";
     let errorOutput = "";
@@ -533,7 +533,7 @@ function runOcrProcess(command, args) {
     const timer = setTimeout(() => {
       timedOut = true;
       child.kill();
-    }, OCR_TIMEOUT_MS);
+    }, timeoutMs);
     child.stdout.on("data", chunk => {
       if (output.length + chunk.length > MAX_OCR_OUTPUT * 4) {
         tooMuchOutput = true;
@@ -589,7 +589,8 @@ async function recognizeImage(bytes, mimeType, options) {
     await fs.writeFile(input, bytes, { flag: "wx", mode: 0o600 });
     const command = options.tesseractCommand || process.env.TESSERACT_CMD || "tesseract";
     const args = [...(options.tesseractArgs || []), input, "-", "-l", languages];
-    const text = await runOcrProcess(command, args);
+    const timeoutMs = Number.isSafeInteger(options.ocrTimeoutMs) && options.ocrTimeoutMs > 0 ? options.ocrTimeoutMs : OCR_TIMEOUT_MS;
+    const text = await runOcrProcess(command, args, timeoutMs);
     return { text: text.slice(0, MAX_OCR_OUTPUT), languages, engine: "tesseract", requiresReview: true, ...(fallbackReason ? { fallbackReason } : {}) };
   } finally {
     await fs.rm(directory, { recursive: true, force: true });

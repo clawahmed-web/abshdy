@@ -1,5 +1,11 @@
 # Changelog
 
+## Original PATCH-045 — harden optional Tesseract OCR (partial)
+
+- Kept the 30-second production timeout and made the internal server option overridable for fast timeout tests. Added integration checks for nonzero exit, missing Arabic language data, timeout, output overflow, and missing executable; each verifies temporary image cleanup, and process diagnostics are not returned to the user.
+- The OCR endpoint tests passed 3/3; the full Node suite passed 123/123. JavaScript syntax and CRLF-aware whitespace checks passed.
+- No Tesseract executable or Arabic/English language pack is installed here, so real-engine OCR quality and throughput remain unverified. Original PATCH-046 is next.
+
 ## Inserted PATCH-042-A — raise chat/OCR image uploads to 20 MiB
 
 - Raised chat, streaming chat, and OCR image limits from 8 MiB to 20 MiB, matching existing 3D reconstruction. Library file uploads remain 8 MiB.

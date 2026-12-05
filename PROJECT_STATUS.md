@@ -2,6 +2,12 @@
 
 Last reviewed: 2026-12-05
 
+## Current checkpoint — original PATCH-045 (partial)
+
+- Hardened the optional Tesseract adapter checks: generic process failure does not expose stderr; missing Arabic language data, timeout, output overflow, and missing executable return bounded errors; temporary image files are removed on each tested path. Production timeout remains 30 seconds; the internal test option shortens it for deterministic coverage.
+- OCR-focused integration tests passed 3/3; the full Node suite passed 123/123. JavaScript syntax and CRLF-aware whitespace checks passed. The suite ran directly with Node 24.22.3 because `npm` is unavailable in this environment.
+- Tesseract and its Arabic/English language packs are not installed, so real-engine text quality and throughput remain unverified. Original PATCH-046 is next.
+
 ## Current checkpoint — original PATCH-044 (partial)
 
 - Added scripts/benchmark-vision.mjs to generate three verified synthetic PNGs, ask known Arabic/English visual questions, and report aggregate accuracy, coverage, failures, and mean latency from a loopback Ollama model. The report omits raw answers and images; non-loopback endpoints are rejected.

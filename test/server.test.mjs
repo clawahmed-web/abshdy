@@ -3,7 +3,7 @@ import { scrypt, timingSafeEqual } from "node:crypto";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createServer } from "node:http";
-import { access, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { access, mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -1229,6 +1229,108 @@ test("runs local OCR safely and removes its temporary image", async () => {
     await Promise.all([
       fs.rm(mockDir, { recursive: true, force: true }),
       fs.rm(ocrDataDir, { recursive: true, force: true })
+    ]);
+  }
+});
+
+test("cleans temporary OCR images after Tesseract failures, timeouts, and output overflow", async () => {
+  const mockDir = await mkdtemp(path.join(os.tmpdir(), "abshdy-ocr-failure-test-"));
+  const dataDir = await mkdtemp(path.join(os.tmpdir(), "abshdy-ocr-failure-data-"));
+  const receiptPath = path.join(mockDir, "received-input.txt");
+  const modePath = path.join(mockDir, "mode.txt");
+  const mockCommand = path.join(mockDir, "mock-tesseract.mjs");
+  const mockApp = await startServer({
+    dataDir, host: "127.0.0.1", port: 0, ocrTimeoutMs: 200,
+    tesseractCommand: process.execPath, tesseractArgs: [mockCommand, modePath, receiptPath]
+  });
+  const mockUrl = "http://127.0.0.1:" + mockApp.address.port;
+  try {
+    await writeFile(mockCommand, [
+      'import { readFile, writeFile } from "node:fs/promises";',
+      'const [modePath, receiptPath, input] = process.argv.slice(2, 5);',
+      'const mode = await readFile(modePath, "utf8");',
+      'await writeFile(receiptPath, input);',
+      'if (mode === "overflow") { process.stdout.write("x".repeat(70_000)); }',
+      'else if (mode === "timeout") { setInterval(() => {}, 1000); }',
+      'else if (mode === "language") { process.stderr.write("Failed loading language \'ara\'\\n"); process.exitCode = 1; }',
+      'else if (mode === "failure") { process.stderr.write("private mock diagnostic\\n"); process.exitCode = 7; }',
+      'else { process.stdout.write("ok"); }'
+    ].join("\n"), { mode: 0o600 });
+    const setup = await fetch(mockUrl + "/api/auth/setup", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "OCR failure owner", password: ownerPassword })
+    });
+    assert.equal(setup.status, 201);
+    const cookie = setup.headers.get("set-cookie").split(";")[0];
+    const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/kL8AAAAASUVORK5CYII=";
+    const recognize = async mode => {
+      await writeFile(modePath, mode);
+      const response = await fetch(mockUrl + "/api/ocr", {
+        method: "POST", headers: { "Content-Type": "application/json", Cookie: cookie },
+        body: JSON.stringify({ mimeType: "image/png", data: png })
+      });
+      const body = await response.json();
+      const temporaryInput = await readFile(receiptPath, "utf8");
+      await assert.rejects(access(temporaryInput));
+      return { response, body };
+    };
+
+    const failed = await recognize("failure");
+    assert.equal(failed.response.status, 422);
+    assert.match(failed.body.error, /OCR could not read this image/i);
+    assert.doesNotMatch(failed.body.error, /private mock diagnostic/i);
+
+    const missingLanguage = await recognize("language");
+    assert.equal(missingLanguage.response.status, 422);
+    assert.match(missingLanguage.body.error, /Install the requested Tesseract language data/i);
+
+    const overflow = await recognize("overflow");
+    assert.equal(overflow.response.status, 413);
+    assert.match(overflow.body.error, /output exceeded the safe limit/i);
+
+    const timeout = await recognize("timeout");
+    assert.equal(timeout.response.status, 504);
+    assert.match(timeout.body.error, /OCR took too long/i);
+  } finally {
+    if (mockApp.server.listening) await new Promise(resolve => mockApp.server.close(resolve));
+    const fs = await import("node:fs/promises");
+    await Promise.all([
+      fs.rm(mockDir, { recursive: true, force: true }),
+      fs.rm(dataDir, { recursive: true, force: true })
+    ]);
+  }
+});
+
+test("reports a missing Tesseract executable and removes its temporary input", async () => {
+  const mockDir = await mkdtemp(path.join(os.tmpdir(), "abshdy-ocr-missing-test-"));
+  const dataDir = await mkdtemp(path.join(os.tmpdir(), "abshdy-ocr-missing-data-"));
+  const appWithMissingEngine = await startServer({
+    dataDir, host: "127.0.0.1", port: 0,
+    tesseractCommand: path.join(mockDir, "tesseract-not-installed.exe")
+  });
+  const before = new Set((await readdir(os.tmpdir())).filter(name => name.startsWith("abshdy-ocr-")));
+  try {
+    const base = "http://127.0.0.1:" + appWithMissingEngine.address.port;
+    const setup = await fetch(base + "/api/auth/setup", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "OCR missing owner", password: ownerPassword })
+    });
+    assert.equal(setup.status, 201);
+    const cookie = setup.headers.get("set-cookie").split(";")[0];
+    const response = await fetch(base + "/api/ocr", {
+      method: "POST", headers: { "Content-Type": "application/json", Cookie: cookie },
+      body: JSON.stringify({ mimeType: "image/png", data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/kL8AAAAASUVORK5CYII=" })
+    });
+    assert.equal(response.status, 503);
+    assert.match((await response.json()).error, /needs Tesseract and the Arabic\/English language data installed/i);
+    const after = (await readdir(os.tmpdir())).filter(name => name.startsWith("abshdy-ocr-"));
+    assert.deepEqual(after.filter(name => !before.has(name)), []);
+  } finally {
+    if (appWithMissingEngine.server.listening) await new Promise(resolve => appWithMissingEngine.server.close(resolve));
+    const fs = await import("node:fs/promises");
+    await Promise.all([
+      fs.rm(mockDir, { recursive: true, force: true }),
+      fs.rm(dataDir, { recursive: true, force: true })
     ]);
   }
 });

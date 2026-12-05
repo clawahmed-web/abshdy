@@ -64,7 +64,7 @@ Current 3D work: PATCH-029-A adds true mesh extrusion for a drag-selected surfac
 42. [x] Verified original 8 MiB chat/OCR boundary before inserted PATCH-042-A raised chat/stream/OCR to 20 MiB; the 3D route remains at 20 MiB.
 43. [~] Forward image to local Ollama in normal and streamed chat; local protocol and no-persistence tests pass. GitHub Actions [run 47537122882](https://github.com/clawahmed-web/abshdy/actions/runs/47537122882) also passed APK and offline-permission checks. A real vision model and known-image quality checks are still pending.
 44. [~] Local benchmark generates three decoded PNG fixtures (English/Arabic) and reports accuracy, coverage, and latency without saving model answers. Mock tests pass; a real-model evaluation is still pending.
-45. [~] Add optional local Tesseract OCR adapter with validation, timeout, output cap, and temp cleanup; real engine not installed here.
+45. [~] Harden the optional Tesseract OCR adapter; tests cover process errors, missing language data, timeout, output cap, missing executable, and temp cleanup. Real Tesseract and Arabic/English language packs are not installed.
 46. [~] Arabic/English OCR tested on four synthetic printed fixtures; 5,000-image handwriting/prescription benchmark pending.
 47. [ ] Image retention and deletion controls.
 48. [ ] Multiple-image and PDF page extraction.
