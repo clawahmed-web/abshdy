@@ -10,11 +10,11 @@ import { reconstructLocalMesh } from "./lib/local-triposr.mjs";
 import { getModePrompt } from "./lib/prompts.mjs";
 import { publicDatabaseProfile, validateDatabaseProfile } from "./lib/database-profiles.mjs";
 import { reviewSql } from "./lib/sql-review.mjs";
+import { validateImagePayload } from "./lib/image-validation.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, "web");
 const MAX_BODY = 28 * 1024 * 1024;
-const MAX_IMAGE = 8 * 1024 * 1024;
 const MAX_3D_IMAGE = 20 * 1024 * 1024;
 const COOKIE_NAME = "abshdy_session";
 const SESSION_TTL_SECONDS = 8 * 60 * 60;
@@ -23,7 +23,6 @@ const PASSWORD_MIN = 12;
 const USER_LIMIT = 25;
 const MAX_AUDIT_EVENTS = 1000;
 const AUDIT_SETTING_FIELDS = new Set(["appearance", "paidServices", "sandbox"]);
-const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_LIBRARY_FILE = 8 * 1024 * 1024;
 const MAX_LIBRARY_CONTEXT_FILES = 40;
 const MAX_LIBRARY_CONTEXT_BYTES = 64 * 1024;
@@ -522,38 +521,6 @@ function isTextLibraryFile(file) {
     new Set([".json", ".csv", ".xml", ".yaml", ".yml", ".toml", ".sql", ".md", ".markdown",
       ".txt", ".log", ".js", ".ts", ".jsx", ".tsx", ".py", ".java", ".go", ".rs", ".html",
       ".css", ".sh", ".ini"]).has(ext);
-}
-
-function matchesImageSignature(bytes, mimeType) {
-  if (mimeType === "image/jpeg") return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-  if (mimeType === "image/png") return bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
-  if (mimeType === "image/webp") return bytes.length >= 12 && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP";
-  return false;
-}
-
-function validateImagePayload(payload, maxBytes = MAX_IMAGE) {
-  const mimeType = typeof payload?.mimeType === "string" ? payload.mimeType : "";
-  if (!ALLOWED_IMAGE_TYPES.has(mimeType)) {
-    return { status: 415, error: "Use a JPEG, PNG, or WebP image." };
-  }
-  const encoded = typeof payload?.data === "string" ? payload.data : "";
-  const maxMegabytes = Math.floor(maxBytes / 1024 / 1024);
-  const sizeError = "Image must be " + maxMegabytes + " MB or smaller.";
-  if (encoded.length > Math.ceil(maxBytes / 3) * 4) {
-    return { status: 413, error: sizeError };
-  }
-  if (!encoded) return { status: 400, error: "Image data is invalid." };
-
-  const bytes = Buffer.from(encoded, "base64");
-  if (bytes.length > maxBytes) return { status: 413, error: sizeError };
-  const canonical = bytes.toString("base64");
-  if (!bytes.length || (encoded !== canonical && encoded !== canonical.replace(/=+$/, ""))) {
-    return { status: 400, error: "Image data is invalid." };
-  }
-  if (!matchesImageSignature(bytes, mimeType)) {
-    return { status: 400, error: "The image content does not match its file type." };
-  }
-  return { mimeType, bytes };
 }
 
 function runOcrProcess(command, args) {

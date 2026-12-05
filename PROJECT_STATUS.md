@@ -2,16 +2,23 @@
 
 Last reviewed: 2026-12-05
 
+## Current checkpoint — original PATCH-041 (partial)
+
+- Extracted a single image validator used for chat, streaming, OCR, and 3D. It checks declared JPEG/PNG/WebP MIME, standard base64, matching signatures, and per-route size limits (8 MiB chat/OCR; 20 MiB 3D).
+- Focused tests passed 6/6; full Node suite passed 116/116; syntax and whitespace checks passed. Pixel decoding and broader corruption coverage remain open.
+- Original PATCH-042 is next. Geometry-level 3D editing remains the top product priority; the user's active test remains untouched.
+
 ## Current checkpoint — original PATCH-040 (partial)
 
 - Added an owner-only approval ledger for locally stored SQL requests. It requires one statically approved `SELECT`, request/approval reasons, a separate approval action, and an unchanged query digest. Pending requests can be cancelled; approval is labeled `approved_not_run` and every endpoint returns `executed: false`.
 - SQL and reasons are encrypted at rest; audit records omit content. Full Node suite passed 110/110, with HTTP coverage for the approval/cancel lifecycle and encrypted storage. There is no database driver or query execution yet.
+- GitHub Actions run 47532552044 was cancelled while the PATCH-039 Android retry was running; rerun is pending.
 - Original PATCH-041 is next. Geometry-level 3D editing remains the top product priority; the user's active test remains untouched.
 
 ## Current checkpoint — original PATCH-039 (partial)
 
 - Added local Arabic/English explanations for common pasted PostgreSQL/MySQL/SQLite plan markers and database error codes. The analyzer has bounded input, returns only fixed text, never echoes the input, and makes no request or database connection. Unknown formats remain unclassified.
-- Fixed the missing browser-served SQL review module that prevented its import from loading. Focused tests passed 18/18; full Node suite passed 109/109, including local HTTP checks for both modules. GitHub Actions [run 47531497103](https://github.com/clawahmed-web/abshdy/actions/runs/47531497103) passed Node and backup checks; the Android build was blocked by Maven Central HTTP 429, with no APK produced. No live database plans or visual browser QA were used.
+- Fixed the missing browser-served SQL review module that prevented its import from loading. Focused tests passed 18/18; full Node suite passed 109/109, including local HTTP checks for both modules. GitHub Actions [run 47531497103](https://github.com/clawahmed-web/abshdy/actions/runs/47531497103) passed after retry, including Android build and APK permission checks; artifact [15938206595](https://github.com/clawahmed-web/abshdy/actions/runs/47531497103/artifacts/15938206595) is available. No live database plans or visual browser QA were used.
 - Original PATCH-040 is next. Geometry-level 3D editing remains the top product priority; the user's active test remains untouched.
 
 ## Current checkpoint — original PATCH-038 (partial)

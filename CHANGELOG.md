@@ -1,5 +1,10 @@
 # Changelog
 
+## Original PATCH-041 — shared image payload validation (partial)
+
+- Extracted MIME, standard base64, JPEG/PNG/WebP signature, and caller-supplied byte-limit checks into a shared module used by chat, streaming chat, OCR, and 3D reconstruction. Chat/OCR remain 8 MiB and 3D remains 20 MiB.
+- Image validator tests passed 6/6; full Node suite passed 116/116; syntax and whitespace checks passed. Pixel decoding and broader corruption cases remain open.
+
 ## Original PATCH-040 — local SQL approval and cancellation ledger (partial)
 
 - Added owner-only, encrypted SQL requests with an explicit second approval, digest matching, required reasons, cancellation, owner-visible state, and secret-free audit summaries. The UI and API always state that approval is recorded but SQL is not executed.
@@ -10,7 +15,7 @@
 - Added bounded local interpretation of common PostgreSQL/MySQL/SQLite plan markers and common constraint, schema, lock, authentication, and connection errors. Unknown formats stay unclassified; pasted text is never echoed, sent, or executed.
 - Fixed the missing browser-served SQL review module, and added local plan/error forms with Arabic/English guidance. HTTP integration checks cover the static module paths and confirm the handlers do not call the API.
 - Focused SQL/diagnostics tests passed 18/18; full Node suite passed 109/109; syntax checks passed. Actual database plans, schema validation, and visual browser QA remain open.
-- GitHub Actions run 47531497103 passed its Node/backup job; the Android job failed while Maven Central returned HTTP 429 for dependencies, so no Android artifact was produced by this run.
+- GitHub Actions [run 47531497103](https://github.com/clawahmed-web/abshdy/actions/runs/47531497103) passed after retry, including Node, backup, Android build, and APK no-Internet-permission verification. Its first Android attempt hit Maven Central HTTP 429; artifact 15938206595 was produced on retry.
 
 ## Original PATCH-038 — local read-only database profiles (partial)
 

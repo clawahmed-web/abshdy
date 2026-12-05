@@ -12,7 +12,7 @@
 - Focused SQL and database-diagnostics tests: 18/18 passed.
 - Full Node suite: 109/109 passed, including HTTP checks that the browser modules are served and diagnostics do not call the API.
 - JavaScript syntax checks passed.
-- GitHub Actions [run 47531497103](https://github.com/clawahmed-web/abshdy/actions/runs/47531497103): Node tests and backup verification passed; the Android build could not download Maven dependencies because Maven Central returned HTTP 429, so that run produced no APK artifact.
+- GitHub Actions [run 47531497103](https://github.com/clawahmed-web/abshdy/actions/runs/47531497103) passed after retry: Node, backup, Android build, and APK no-Internet-permission checks succeeded. Android preview artifact [15938206595](https://github.com/clawahmed-web/abshdy/actions/runs/47531497103/artifacts/15938206595) was uploaded. The first attempt hit Maven Central HTTP 429; the retry succeeded.
 
 ## Remaining work
 
