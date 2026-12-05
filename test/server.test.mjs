@@ -584,6 +584,79 @@ test("stores loopback read-only database profiles with encrypted credentials", a
   assert.equal((await (await jsonRequest("/api/admin/database-profiles", "GET")).json()).profiles.length, 0);
 });
 
+test("requires a reason and explicit approval for a stored database request without executing it", async () => {
+  const base = {
+    name: "Approval-test profile", engine: "postgresql", database: "reports", port: 5432,
+    username: "report_reader", password: "test-only-run-profile-password", accessMode: "read-only"
+  };
+  const profileResponse = await jsonRequest("/api/admin/database-profiles", "POST", base);
+  assert.equal(profileResponse.status, 201);
+  const profileId = (await profileResponse.json()).profile.id;
+  const sql = "SELECT id FROM orders WHERE status = 'open'";
+
+  const anonymous = await request("/api/admin/database-runs", {}, false);
+  assert.equal(anonymous.status, 401);
+  const writeSql = await jsonRequest("/api/admin/database-runs", "POST", {
+    profileId, sql: "DELETE FROM orders", reason: "cleanup"
+  });
+  assert.equal(writeSql.status, 400);
+  const noReason = await jsonRequest("/api/admin/database-runs", "POST", { profileId, sql });
+  assert.equal(noReason.status, 400);
+
+  const created = await jsonRequest("/api/admin/database-runs", "POST", { profileId, sql, reason: "Review a report query" });
+  assert.equal(created.status, 201);
+  const createdData = await created.json();
+  const pending = createdData.run;
+  assert.equal(pending.status, "awaiting_approval");
+  assert.equal(pending.query, sql);
+  assert.equal(pending.requestReason, "Review a report query");
+  assert.equal(createdData.executed, false);
+
+  const wrongPhrase = await jsonRequest(`/api/admin/database-runs/${pending.id}/approve`, "POST", {
+    approval: "approve", queryDigest: pending.queryDigest, reason: "Reviewed locally"
+  });
+  assert.equal(wrongPhrase.status, 400);
+  const changedQuery = await jsonRequest(`/api/admin/database-runs/${pending.id}/approve`, "POST", {
+    approval: "APPROVE LOCAL READ-ONLY QUERY", queryDigest: "0".repeat(64), reason: "Reviewed locally"
+  });
+  assert.equal(changedQuery.status, 409);
+  const approvedResponse = await jsonRequest(`/api/admin/database-runs/${pending.id}/approve`, "POST", {
+    approval: "APPROVE LOCAL READ-ONLY QUERY", queryDigest: pending.queryDigest, reason: "Need a plan for a report"
+  });
+  assert.equal(approvedResponse.status, 200);
+  const approved = await approvedResponse.json();
+  assert.equal(approved.executed, false);
+  assert.equal(approved.run.status, "approved_not_run");
+  assert.equal(approved.run.approvalReason, "Need a plan for a report");
+  assert.equal((await jsonRequest(`/api/admin/database-runs/${pending.id}/approve`, "POST", {
+    approval: "APPROVE LOCAL READ-ONLY QUERY", queryDigest: pending.queryDigest, reason: "Again"
+  })).status, 409);
+
+  const secondRequest = await jsonRequest("/api/admin/database-runs", "POST", {
+    profileId, sql: "SELECT id FROM orders", reason: "Check a second report"
+  });
+  const cancellable = (await secondRequest.json()).run;
+  const cancelledResponse = await jsonRequest(`/api/admin/database-runs/${cancellable.id}/cancel`, "POST", {});
+  assert.equal(cancelledResponse.status, 200);
+  const cancelled = await cancelledResponse.json();
+  assert.equal(cancelled.executed, false);
+  assert.equal(cancelled.run.status, "cancelled");
+  assert.equal((await jsonRequest(`/api/admin/database-runs/${cancellable.id}/approve`, "POST", {
+    approval: "APPROVE LOCAL READ-ONLY QUERY", queryDigest: cancellable.queryDigest, reason: "Too late"
+  })).status, 409);
+
+  const storedText = await readFile(path.join(dataDir, "store.json"), "utf8");
+  assert.equal(storedText.includes(sql), false);
+  const stored = JSON.parse(storedText);
+  assert.ok(stored.databaseRuns.every(run => run.payload.data && !Object.hasOwn(run, "query")));
+  const auditText = JSON.stringify(stored.auditEvents.filter(event => event.targetType === "database-run"));
+  assert.equal(auditText.includes(sql), false);
+  const history = await (await jsonRequest("/api/admin/database-runs", "GET")).json();
+  assert.equal(history.runs.length, 2);
+  assert.ok(history.runs.some(run => run.status === "cancelled"));
+  assert.ok(history.runs.some(run => run.status === "approved_not_run"));
+});
+
 test("renames and deletes only the selected conversation", async () => {
   const created = await jsonRequest("/api/conversations", "POST", { title: "Temporary" });
   const id = (await created.json()).conversation.id;

@@ -9,6 +9,7 @@ import { recognizeLocalOcr } from "./lib/local-ocr.mjs";
 import { reconstructLocalMesh } from "./lib/local-triposr.mjs";
 import { getModePrompt } from "./lib/prompts.mjs";
 import { publicDatabaseProfile, validateDatabaseProfile } from "./lib/database-profiles.mjs";
+import { reviewSql } from "./lib/sql-review.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, "web");
@@ -91,6 +92,7 @@ function newStore() {
     projects: [],
     libraryFiles: [],
     databaseProfiles: [],
+    databaseRuns: [],
     rules: [],
     auditEvents: [],
     devices: [],
@@ -1416,6 +1418,100 @@ function makeApp(options = {}) {
         return json(res, 200, { ok: true });
       }
       return json(res, 404, { error: "Database profile endpoint not found." });
+    }
+
+    const databaseRunsRoute = pathname.match(/^\/api\/admin\/database-runs(?:\/([0-9a-f-]{36})(?:\/(approve|cancel))?)?$/i);
+    if (databaseRunsRoute) {
+      if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
+      const runId = databaseRunsRoute[1] || null;
+      const action = databaseRunsRoute[2] || null;
+      const serializeRun = run => {
+        const details = runtime.decrypt(run.payload) || {};
+        return {
+          id: run.id, profileId: run.profileId, profileName: run.profileName, engine: run.engine,
+          status: run.status, queryDigest: run.queryDigest, requestedAt: run.requestedAt,
+          approvedAt: run.approvedAt || null, cancelledAt: run.cancelledAt || null,
+          requestReason: details.requestReason || "", approvalReason: details.approvalReason || "",
+          query: details.query || ""
+        };
+      };
+      if (method === "GET" && !runId) {
+        const runs = runtime.store.databaseRuns.filter(item => item.ownerId === user.id)
+          .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt)).slice(0, 100);
+        return json(res, 200, { runs: runs.map(serializeRun) });
+      }
+      if (method === "POST" && !runId) {
+        const profile = runtime.store.databaseProfiles.find(item => item.id === body.profileId && item.ownerId === user.id);
+        if (!profile) return json(res, 404, { error: "Local database profile not found." });
+        if (profile.accessMode !== "read-only") return json(res, 400, { error: "Only read-only database profiles can be reviewed." });
+        const query = String(body.sql || "").trim();
+        const review = reviewSql(query, profile.engine);
+        if (!review.eligibleForExplain) return json(res, 400, { error: review.reason });
+        const requestReason = String(body.reason || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+        if (!requestReason || requestReason.length > 300) return json(res, 400, { error: "Provide a request reason from 1 to 300 characters." });
+        const runs = runtime.store.databaseRuns;
+        if (runs.filter(item => item.ownerId === user.id).length >= 100) {
+          return json(res, 409, { error: "The local database-run history limit has been reached." });
+        }
+        const run = {
+          id: crypto.randomUUID(), ownerId: user.id, profileId: profile.id, profileName: profile.name,
+          engine: profile.engine, status: "awaiting_approval",
+          queryDigest: crypto.createHash("sha256").update(query, "utf8").digest("hex"),
+          payload: runtime.encrypt({ query, requestReason }), requestedAt: new Date().toISOString()
+        };
+        runs.push(run);
+        const auditId = appendAuditEvent(runtime, user, "database.run.request", "database-run", run.id);
+        try { await runtime.save(); }
+        catch (error) {
+          runtime.store.databaseRuns = runs.filter(item => item.id !== run.id);
+          discardAuditEvent(runtime, auditId);
+          throw error;
+        }
+        return json(res, 201, { run: serializeRun(run), executed: false });
+      }
+      if (method === "POST" && runId && action) {
+        const run = runtime.store.databaseRuns.find(item => item.id === runId && item.ownerId === user.id);
+        if (!run) return json(res, 404, { error: "Database-run request not found." });
+        if (action === "approve") {
+          if (run.status !== "awaiting_approval") return json(res, 409, { error: "Only a pending request can be approved." });
+          const profile = runtime.store.databaseProfiles.find(item => item.id === run.profileId && item.ownerId === user.id);
+          if (!profile || profile.accessMode !== "read-only") return json(res, 409, { error: "The original read-only profile is no longer available." });
+          if (body.approval !== "APPROVE LOCAL READ-ONLY QUERY") return json(res, 400, { error: "Explicit owner approval is required." });
+          if (body.queryDigest !== run.queryDigest) return json(res, 409, { error: "The reviewed query changed; create a new request." });
+          const approvalReason = String(body.reason || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+          if (!approvalReason || approvalReason.length > 300) return json(res, 400, { error: "Provide an approval reason from 1 to 300 characters." });
+          const oldPayload = run.payload;
+          const oldStatus = run.status;
+          const approvedAt = new Date().toISOString();
+          const details = runtime.decrypt(run.payload) || {};
+          run.payload = runtime.encrypt({ ...details, approvalReason });
+          run.status = "approved_not_run";
+          run.approvedAt = approvedAt;
+          const auditId = appendAuditEvent(runtime, user, "database.run.approve", "database-run", run.id);
+          try { await runtime.save(); }
+          catch (error) {
+            run.payload = oldPayload;
+            run.status = oldStatus;
+            delete run.approvedAt;
+            discardAuditEvent(runtime, auditId);
+            throw error;
+          }
+          return json(res, 200, { run: serializeRun(run), executed: false });
+        }
+        if (run.status !== "awaiting_approval") return json(res, 409, { error: "Only a pending request can be cancelled." });
+        run.status = "cancelled";
+        run.cancelledAt = new Date().toISOString();
+        const auditId = appendAuditEvent(runtime, user, "database.run.cancel", "database-run", run.id);
+        try { await runtime.save(); }
+        catch (error) {
+          delete run.cancelledAt;
+          run.status = "awaiting_approval";
+          discardAuditEvent(runtime, auditId);
+          throw error;
+        }
+        return json(res, 200, { run: serializeRun(run), executed: false });
+      }
+      return json(res, 404, { error: "Database-run endpoint not found." });
     }
 
     if (pathname === "/api/admin/users" || /^\/api\/admin\/users\/[0-9a-f-]{36}$/i.test(pathname)) {

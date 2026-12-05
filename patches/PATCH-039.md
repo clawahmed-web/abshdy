@@ -12,6 +12,7 @@
 - Focused SQL and database-diagnostics tests: 18/18 passed.
 - Full Node suite: 109/109 passed, including HTTP checks that the browser modules are served and diagnostics do not call the API.
 - JavaScript syntax checks passed.
+- GitHub Actions [run 47531497103](https://github.com/clawahmed-web/abshdy/actions/runs/47531497103): Node tests and backup verification passed; the Android build could not download Maven dependencies because Maven Central returned HTTP 429, so that run produced no APK artifact.
 
 ## Remaining work
 

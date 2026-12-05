@@ -323,6 +323,17 @@
             </form>
             <div class="device-list" id="database-profile-list"></div>
           </section>
+          <section class="settings-card">
+            <h2 data-i18n="databaseRunSectionTitle">طلبات مراجعة SQL وموافقتها</h2>
+            <p class="small-note" data-i18n="databaseRunSectionNote">الموافقة تسجل موافقتك فقط؛ لا يوجد اتصال أو تنفيذ لاستعلام قاعدة البيانات حاليًا.</p>
+            <form id="database-run-form">
+              <label><span data-i18n="databaseRunProfile">ملف قاعدة البيانات</span><select id="database-run-profile" required></select></label>
+              <label><span data-i18n="databaseRunSql">استعلام SELECT للمراجعة</span><textarea id="database-run-sql" class="code-input" rows="5" maxlength="20000" spellcheck="false" dir="ltr" required></textarea></label>
+              <label><span data-i18n="databaseRunRequestReason">سبب طلب المراجعة</span><input id="database-run-reason" maxlength="300" required></label>
+              <button class="quiet" type="submit" data-i18n="databaseRunSubmit">إنشاء طلب غير منفذ</button>
+            </form>
+            <div class="device-list" id="database-run-list"></div>
+          </section>
           <form class="settings-card" id="paid-form">
             <h2 data-i18n="paidProvider">مزود مدفوع اختياري</h2>
             <p class="small-note" data-i18n="paidNote">لا يُستخدم أي مزود مدفوع دون موافقة صريحة. المفتاح مشفّر محليًا ولا يظهر مرة أخرى.</p>

@@ -174,6 +174,13 @@ const words = {
     databaseProfileName: "اسم الملف", databaseEngine: "المحرك", databaseName: "اسم قاعدة البيانات", databasePort: "المنفذ المحلي",
     databaseUsername: "اسم مستخدم القراءة فقط", databasePassword: "كلمة مرور قاعدة البيانات", databaseSaveProfile: "حفظ ملف الاتصال محليًا",
     databaseDelete: "حذف الملف", databaseDeleteConfirm: "حذف ملف اتصال قاعدة البيانات؟", databaseProfilesSaved: "تم حفظ الملف محليًا.",
+    databaseRunSectionTitle: "طلبات مراجعة SQL وموافقتها",
+    databaseRunSectionNote: "الطلب يحفظ الاستعلام مشفرًا محليًا. الموافقة تسجل موافقتك فقط؛ لا يوجد محرك اتصال أو تنفيذ حاليًا.",
+    databaseRunProfile: "ملف قاعدة البيانات", databaseRunChooseProfile: "اختر ملفًا", databaseRunSql: "استعلام SELECT للمراجعة",
+    databaseRunRequestReason: "سبب طلب المراجعة", databaseRunSubmit: "إنشاء طلب غير منفذ", databaseRunQueued: "تم حفظ الطلب للمراجعة؛ لم يُنفذ SQL.",
+    databaseRunPending: "بانتظار موافقة المالك", databaseRunApprovedNotRun: "تمت الموافقة؛ لم يُنفذ", databaseRunCancelled: "ملغى قبل التنفيذ", databaseRunUnknown: "حالة غير معروفة",
+    databaseRunApprove: "موافقة (بدون تنفيذ)", databaseRunCancel: "إلغاء الطلب", databaseRunApproveConfirm: "سأحفظ موافقتي على الطلب الموضح ولن يُنفذ الآن. بصمة الاستعلام: ",
+    databaseRunCancelConfirm: "إلغاء الطلب قبل التنفيذ؟", databaseRunApprovalReason: "سبب الموافقة (1 إلى 300 حرف)", databaseRunSqlPreview: "الاستعلام المحفوظ المشفر",
     createMember: "إنشاء حساب عضو", memberCreated: "تم إنشاء حساب العضو.", enableMember: "تفعيل الحساب", disableMember: "إيقاف الحساب",
     ownerRole: "مالك", memberRole: "عضو", activeUser: "نشط", disabledUser: "متوقف",
     adminIntro: "الميزات المدفوعة وتنفيذ الكود مغلقة حتى موافقة المالك.",
@@ -183,6 +190,8 @@ const words = {
     auditRule: "قاعدة", auditFile: "ملف", auditMember: "حساب عضو", auditSettings: "الإعدادات",
     auditRuleCreate: "إضافة قاعدة", auditRuleUpdate: "تعديل قاعدة", auditRuleDelete: "حذف قاعدة",
     auditFileUpload: "إضافة ملف للمكتبة", auditFileDelete: "حذف ملف من المكتبة",
+    auditDatabaseProfile: "ملف قاعدة بيانات", auditDatabaseProfileCreate: "حفظ ملف قاعدة بيانات", auditDatabaseProfileDelete: "حذف ملف قاعدة بيانات",
+    auditDatabaseRun: "طلب SQL", auditDatabaseRunRequest: "طلب موافقة SQL", auditDatabaseRunApprove: "الموافقة على طلب SQL دون تنفيذ", auditDatabaseRunCancel: "إلغاء طلب SQL",
     auditMemberCreate: "إنشاء حساب عضو", auditMemberEnable: "تفعيل حساب عضو", auditMemberDisable: "إيقاف حساب عضو",
     auditRecoveryCode: "تدوير رمز استعادة عضو", auditSettingsUpdate: "تعديل إعدادات المالك",
     auditFieldAppearance: "المظهر", auditFieldPaidServices: "المزود المدفوع", auditFieldSandbox: "التنفيذ المعزول",
@@ -342,6 +351,13 @@ const words = {
     databaseProfileName: "Profile name", databaseEngine: "Engine", databaseName: "Database name", databasePort: "Local port",
     databaseUsername: "Read-only database user", databasePassword: "Database password", databaseSaveProfile: "Save profile locally",
     databaseDelete: "Delete profile", databaseDeleteConfirm: "Delete this database connection profile?", databaseProfilesSaved: "Profile saved locally.",
+    databaseRunSectionTitle: "SQL review and approval requests",
+    databaseRunSectionNote: "The request stores the query encrypted locally. Approval records your consent only; there is no database connection or execution yet.",
+    databaseRunProfile: "Database profile", databaseRunChooseProfile: "Choose a profile", databaseRunSql: "SELECT query to review",
+    databaseRunRequestReason: "Reason for requesting review", databaseRunSubmit: "Create an unexecuted request", databaseRunQueued: "Request saved for review; SQL was not executed.",
+    databaseRunPending: "Awaiting owner approval", databaseRunApprovedNotRun: "Approved; not executed", databaseRunCancelled: "Cancelled before execution", databaseRunUnknown: "Unknown status",
+    databaseRunApprove: "Approve (does not run)", databaseRunCancel: "Cancel request", databaseRunApproveConfirm: "I will record my approval for this request and it will not run now. Query fingerprint: ",
+    databaseRunCancelConfirm: "Cancel the request before execution?", databaseRunApprovalReason: "Reason for approval (1–300 characters)", databaseRunSqlPreview: "Encrypted saved query",
     createMember: "Create member account", memberCreated: "Member account created.", enableMember: "Enable account", disableMember: "Disable account",
     ownerRole: "Owner", memberRole: "Member", activeUser: "Active", disabledUser: "Disabled",
     adminIntro: "Paid services and code execution stay off until the owner approves them.",
@@ -351,6 +367,8 @@ const words = {
     auditRule: "Rule", auditFile: "File", auditMember: "Member account", auditSettings: "Settings",
     auditRuleCreate: "Rule added", auditRuleUpdate: "Rule updated", auditRuleDelete: "Rule deleted",
     auditFileUpload: "File added to library", auditFileDelete: "File removed from library",
+    auditDatabaseProfile: "Database profile", auditDatabaseProfileCreate: "Database profile saved", auditDatabaseProfileDelete: "Database profile deleted",
+    auditDatabaseRun: "SQL request", auditDatabaseRunRequest: "SQL approval requested", auditDatabaseRunApprove: "SQL request approved without execution", auditDatabaseRunCancel: "SQL request cancelled",
     auditMemberCreate: "Member account created", auditMemberEnable: "Member account enabled", auditMemberDisable: "Member account disabled",
     auditRecoveryCode: "Member recovery code rotated", auditSettingsUpdate: "Owner settings changed",
     auditFieldAppearance: "Appearance", auditFieldPaidServices: "Paid provider", auditFieldSandbox: "Sandbox execution",
@@ -2435,7 +2453,17 @@ async function loadDatabaseProfiles() {
   const data = await api("/api/admin/database-profiles");
   const list = $("database-profile-list");
   list.replaceChildren();
+  const profileSelect = $("database-run-profile");
+  profileSelect.replaceChildren();
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = t("databaseRunChooseProfile");
+  profileSelect.append(placeholder);
   for (const profile of data.profiles) {
+    const option = document.createElement("option");
+    option.value = profile.id;
+    option.textContent = `${profile.name} · ${profile.engine} · ${profile.database}`;
+    profileSelect.append(option);
     const row = document.createElement("div");
     row.className = "account-row";
     const label = document.createElement("span");
@@ -2452,6 +2480,70 @@ async function loadDatabaseProfiles() {
       } catch (error) { setNotice("admin-notice", error.message, true); }
     });
     row.append(label, remove);
+    list.append(row);
+  }
+  await loadDatabaseRuns();
+}
+
+async function loadDatabaseRuns() {
+  const data = await api("/api/admin/database-runs");
+  const list = $("database-run-list");
+  list.replaceChildren();
+  if (!data.runs.length) {
+    const empty = document.createElement("p");
+    empty.className = "small-note";
+    empty.textContent = state.lang === "ar" ? "لا توجد طلبات مراجعة." : "No review requests yet.";
+    list.append(empty);
+    return;
+  }
+  const statusKeys = {
+    awaiting_approval: "databaseRunPending", approved_not_run: "databaseRunApprovedNotRun", cancelled: "databaseRunCancelled"
+  };
+  for (const run of data.runs) {
+    const row = document.createElement("div");
+    row.className = "account-row";
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = `${run.profileName} · ${run.engine} · ${t(statusKeys[run.status] || "databaseRunUnknown")} · ${run.queryDigest.slice(0, 12)}`;
+    const query = document.createElement("pre");
+    query.className = "run-result";
+    query.textContent = run.query;
+    const reason = document.createElement("p");
+    reason.className = "small-note";
+    reason.textContent = t("databaseRunRequestReason") + ": " + run.requestReason;
+    details.append(summary, query, reason);
+    row.append(details);
+    if (run.status === "awaiting_approval") {
+      const approve = document.createElement("button");
+      approve.type = "button";
+      approve.className = "quiet";
+      approve.textContent = t("databaseRunApprove");
+      approve.addEventListener("click", async () => {
+        if (!window.confirm(t("databaseRunApproveConfirm") + run.queryDigest.slice(0, 12))) return;
+        const reasonText = window.prompt(t("databaseRunApprovalReason"), run.requestReason);
+        if (reasonText === null) return;
+        try {
+          await api(`/api/admin/database-runs/${encodeURIComponent(run.id)}/approve`, {
+            method: "POST", body: JSON.stringify({
+              approval: "APPROVE LOCAL READ-ONLY QUERY", queryDigest: run.queryDigest, reason: reasonText
+            })
+          });
+          await loadDatabaseRuns();
+        } catch (error) { setNotice("admin-notice", error.message, true); }
+      });
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.className = "quiet danger-button";
+      cancel.textContent = t("databaseRunCancel");
+      cancel.addEventListener("click", async () => {
+        if (!window.confirm(t("databaseRunCancelConfirm"))) return;
+        try {
+          await api(`/api/admin/database-runs/${encodeURIComponent(run.id)}/cancel`, { method: "POST", body: "{}" });
+          await loadDatabaseRuns();
+        } catch (error) { setNotice("admin-notice", error.message, true); }
+      });
+      row.append(approve, cancel);
+    }
     list.append(row);
   }
 }
@@ -2482,6 +2574,23 @@ $("database-profile-form").addEventListener("submit", async event => {
   } catch (error) { setNotice("admin-notice", error.message, true); }
 });
 
+$("database-run-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  try {
+    await api("/api/admin/database-runs", {
+      method: "POST",
+      body: JSON.stringify({
+        profileId: $("database-run-profile").value,
+        sql: $("database-run-sql").value,
+        reason: $("database-run-reason").value
+      })
+    });
+    $("database-run-form").reset();
+    setNotice("admin-notice", t("databaseRunQueued"));
+    await loadDatabaseRuns();
+  } catch (error) { setNotice("admin-notice", error.message, true); }
+});
+
 async function loadAuditEvents() {
   const data = await api("/api/admin/audit?limit=50");
   const list = $("audit-events");
@@ -2498,9 +2607,15 @@ async function loadAuditEvents() {
     "library.rule.delete": "auditRuleDelete", "library.file.upload": "auditFileUpload",
     "library.file.delete": "auditFileDelete", "admin.member.create": "auditMemberCreate",
     "admin.member.enable": "auditMemberEnable", "admin.member.disable": "auditMemberDisable",
-    "admin.member.recovery-code": "auditRecoveryCode", "admin.settings.update": "auditSettingsUpdate"
+    "admin.member.recovery-code": "auditRecoveryCode", "admin.settings.update": "auditSettingsUpdate",
+    "database.profile.create": "auditDatabaseProfileCreate", "database.profile.delete": "auditDatabaseProfileDelete",
+    "database.run.request": "auditDatabaseRunRequest", "database.run.approve": "auditDatabaseRunApprove",
+    "database.run.cancel": "auditDatabaseRunCancel"
   };
-  const targetKeys = { rule: "auditRule", file: "auditFile", member: "auditMember", settings: "auditSettings" };
+  const targetKeys = {
+    rule: "auditRule", file: "auditFile", member: "auditMember", settings: "auditSettings",
+    "database-profile": "auditDatabaseProfile", "database-run": "auditDatabaseRun"
+  };
   const fieldKeys = { appearance: "auditFieldAppearance", paidServices: "auditFieldPaidServices", sandbox: "auditFieldSandbox" };
   for (const event of data.events) {
     const row = document.createElement("article");
