@@ -1,5 +1,10 @@
 # Changelog
 
+## Original PATCH-024 — same-origin writes and security headers
+
+- JSON/API responses now carry X-Frame-Options and Referrer-Policy; static responses add X-Frame-Options alongside the existing CSP. Tests cover same-origin writes, null origins, foreign hosts, protocol mismatches, and the expected headers.
+- Local Node tests passed 50/50, syntax checks passed, and the restore drill verified 6 files / 11,774 bytes. GitHub Actions is pending.
+
 ## Original PATCH-023 — session-cookie security regression coverage
 
 - Setup/login/logout cookie checks now cover Path, HttpOnly, SameSite, lifetime, Domain omission, and HTTPS-only `Secure` behavior behind the trusted proxy; logout must invalidate the session.

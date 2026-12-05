@@ -52,7 +52,15 @@ async function jsonRequest(pathname, method, body, authenticated = true, extraHe
 test("serves the responsive entry page with security headers", async () => {
   const response = await request("/", {}, false);
   assert.equal(response.status, 200);
-  assert.match(response.headers.get("content-security-policy"), /default-src 'self'/);
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(response.headers.get("x-frame-options"), "DENY");
+  assert.equal(response.headers.get("referrer-policy"), "same-origin");
+  const policy = response.headers.get("content-security-policy");
+  assert.match(policy, /default-src 'self'/);
+  assert.match(policy, /object-src 'none'/);
+  assert.match(policy, /base-uri 'self'/);
+  assert.match(policy, /frame-ancestors 'none'/);
+  assert.doesNotMatch(policy, /script-src[^;]*unsafe-inline/);
   assert.match(await response.text(), /Abshdy AI/);
 });
 
@@ -61,6 +69,10 @@ test("reports local hardware and Ollama availability without exposing secrets", 
   const data = await response.json();
   assert.equal(response.status, 200);
   assert.equal(data.online, false);
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(response.headers.get("x-frame-options"), "DENY");
+  assert.equal(response.headers.get("referrer-policy"), "same-origin");
+  assert.equal(response.headers.get("cache-control"), "no-store");
   assert.ok(data.hardware.totalRamGb > 0);
   assert.ok(["low-end", "balanced", "high-memory", "high-vram"].includes(data.hardware.profile));
   assert.equal(data.settings.paidEnabled, false);
@@ -268,11 +280,23 @@ test("marks session cookies Secure behind a trusted HTTPS proxy", async () => {
   }
 });
 
-test("rejects cross-origin writes", async () => {
-  const response = await jsonRequest("/api/conversations", "POST", { title: "blocked" }, true, {
-    Origin: "https://attacker.example"
+test("allows same-origin writes and rejects null, cross-host, and cross-protocol origins", async () => {
+  const allowed = await jsonRequest("/api/conversations", "POST", { title: "Same origin" }, true, {
+    Origin: baseUrl
   });
-  assert.equal(response.status, 403);
+  assert.equal(allowed.status, 201);
+  const nullOrigin = await jsonRequest("/api/conversations", "POST", { title: "Null origin" }, true, {
+    Origin: "null"
+  });
+  assert.equal(nullOrigin.status, 403);
+  const hostMismatch = await jsonRequest("/api/conversations", "POST", { title: "Wrong host" }, true, {
+    Origin: "http://attacker.example"
+  });
+  assert.equal(hostMismatch.status, 403);
+  const protocolMismatch = await jsonRequest("/api/conversations", "POST", { title: "Wrong protocol" }, true, {
+    Origin: "https://" + new URL(baseUrl).host
+  });
+  assert.equal(protocolMismatch.status, 403);
 });
 
 test("keeps owner settings behind an authenticated session", async () => {

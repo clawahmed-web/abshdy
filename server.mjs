@@ -143,7 +143,9 @@ function json(res, status, data, extra = {}) {
     "Content-Length": body.length,
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
-    ...extra
+    ...extra,
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "same-origin"
   });
   res.end(body);
 }
@@ -1496,6 +1498,7 @@ function makeApp(options = {}) {
         "Content-Type": types[ext] || "application/octet-stream",
         "Content-Length": content.length,
         "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
         "Referrer-Policy": "same-origin",
         "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
       });
@@ -1537,3 +1540,4 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     process.exitCode = 1;
   });
 }
+
