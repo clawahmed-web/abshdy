@@ -1,7 +1,7 @@
 # Original PATCH-027 — password change and recovery
 
 Date: 2026-12-05  
-State: Implemented locally; full local checks pass, GitHub Actions pending.
+State: Implemented and CI verified; browser review pending.
 
 ## Delivered
 
@@ -14,7 +14,7 @@ State: Implemented locally; full local checks pass, GitHub Actions pending.
 
 - Full Node suite passed 61/61, including valid/invalid recovery, generic unknown-account responses, stored-hash-only checks, password changes, session revocation, and member code rotation.
 - Syntax checks, whitespace check, and the backup restore drill passed (6 files / 11,774 bytes).
-- GitHub Actions and browser interaction remain pending.
+- GitHub Actions [run 47505350062](https://github.com/clawahmed-web/abshdy/actions/runs/47505350062) passed the Node suite, backup verification, Android unit/build, and APK no-Internet-permission check. Browser interaction remains pending.
 
 ## Remaining
 
