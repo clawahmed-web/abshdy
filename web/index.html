@@ -33,6 +33,35 @@
       <p class="notice" id="auth-notice" role="status"></p>
     </section>
   </div>
+  <dialog class="secret-dialog" id="secret-code-dialog">
+    <h2 id="secret-code-title"></h2>
+    <p id="secret-code-description" class="small-note"></p>
+    <pre class="run-result secret-code-value" id="secret-code-value" dir="ltr"></pre>
+    <div class="inline-actions">
+      <button class="primary" id="copy-secret-code" type="button" data-i18n="copyCode">نسخ الرمز</button>
+      <button class="quiet" id="close-secret-code" type="button" data-i18n="close">إغلاق</button>
+    </div>
+    <p class="notice" id="secret-code-notice" role="status"></p>
+  </dialog>
+  <dialog class="secret-dialog" id="password-change-dialog">
+    <h2 data-i18n="changePassword">تغيير كلمة المرور</h2>
+    <form id="password-change-form">
+      <label><span data-i18n="currentPassword">كلمة المرور الحالية</span><input id="current-password" type="password" autocomplete="current-password" required></label>
+      <label><span data-i18n="newPassword">كلمة المرور الجديدة</span><input id="new-password" type="password" autocomplete="new-password" minlength="12" maxlength="1024" required></label>
+      <label><span data-i18n="confirmPassword">تأكيد كلمة المرور</span><input id="confirm-password" type="password" autocomplete="new-password" minlength="12" maxlength="1024" required></label>
+      <div class="inline-actions"><button class="primary" type="submit" data-i18n="savePassword">حفظ كلمة المرور</button><button class="quiet" id="cancel-password-change" type="button" data-i18n="close">إغلاق</button></div>
+    </form>
+    <p class="notice" id="password-change-notice" role="status"></p>
+  </dialog>
+  <dialog class="secret-dialog" id="recovery-code-dialog">
+    <h2 data-i18n="createRecoveryCode">إنشاء رمز استعادة</h2>
+    <p class="small-note" data-i18n="recoveryCodePasswordNote">أكّد كلمة مرورك الحالية لتدوير رمز الاستعادة.</p>
+    <form id="recovery-code-form">
+      <label><span data-i18n="currentPassword">كلمة المرور الحالية</span><input id="recovery-code-current-password" type="password" autocomplete="current-password" required></label>
+      <div class="inline-actions"><button class="primary" type="submit" data-i18n="continue">متابعة</button><button class="quiet" id="cancel-recovery-code" type="button" data-i18n="close">إغلاق</button></div>
+    </form>
+    <p class="notice" id="recovery-code-notice" role="status"></p>
+  </dialog>
   <div class="app-shell" id="app-shell">
     <aside class="sidebar">
       <div class="side-brand"><span class="brand-mark small">A</span><span><b>ABSHDY</b><small>AI WORKSPACE</small></span></div>
@@ -141,7 +170,7 @@
       <section class="view studio-view" id="view-studio" hidden>
         <div class="section-heading"><div><p class="eyebrow">ABSHDY · 3D</p><h1 data-i18n="studioTitle">استوديو المجسمات</h1><p data-i18n="studioIntro">حوّل صورة إلى شكل مبدئي محليًا، ثم أضف الأجزاء واحذفها وحرّكها وعدّلها قبل التصدير.</p></div></div>
         <div class="studio-layout">
-          <div class="canvas-wrap"><canvas id="mesh-canvas" width="900" height="560" aria-label="3D mesh preview"></canvas><div id="mesh-vertex-marker" class="mesh-vertex-marker" hidden></div><div class="canvas-hint" id="canvas-hint" data-i18n="dragHint">اسحب لتدوير المعاينة</div></div>
+          <div class="canvas-wrap"><canvas id="mesh-canvas" width="900" height="560" aria-label="3D mesh preview"></canvas><div id="mesh-vertex-marker" class="mesh-vertex-marker" hidden></div><div id="mesh-brush-marker" class="mesh-brush-marker" hidden></div><div class="canvas-hint" id="canvas-hint" data-i18n="dragHint">اسحب لتدوير المعاينة</div></div>
           <div class="control-panel">
             <div id="primitive-controls">
               <label id="shape-control"><span data-i18n="shape">جزء جديد</span><select id="shape"><option value="Box">Box</option><option value="Sphere">Sphere</option><option value="Cylinder">Cylinder</option></select></label>
@@ -158,6 +187,20 @@
                     <label><span data-i18n="vertexY">إحداثي النقطة Y</span><input id="vertex-y" type="number" min="-1000" max="1000" step="0.5" disabled></label>
                     <label><span data-i18n="vertexZ">إحداثي النقطة Z</span><input id="vertex-z" type="number" min="-1000" max="1000" step="0.5" disabled></label>
                   </div>
+                </div>
+                <div id="surface-edit-controls" class="surface-edit-controls" hidden>
+                  <label><span data-i18n="surfaceTool">أداة تعديل السطح</span><select id="mesh-sculpt-tool"><option value="raise" data-i18n="raiseTool">رفع السطح</option><option value="lower" data-i18n="lowerTool">خفض السطح</option><option value="smooth" data-i18n="smoothTool">تنعيم السطح</option><option value="delete-face" data-i18n="deleteFaceTool">حذف مثلث من السطح</option><option value="vertex" data-i18n="vertexTool">تحريك نقطة</option></select></label>
+                  <button class="quiet" id="mesh-detail-button" type="button" data-i18n="addMeshDetail">إضافة تفاصيل للسطح</button>
+                  <p class="small-note" data-i18n="meshDetailHint">لو الشكل بسيط ومفيهوش نقاط كفاية، زوّد التفاصيل قبل استخدام الفرشاة. اسحب لفوق أو تحت لتغيير السطح.</p>
+                  <div id="mesh-brush-controls" class="brush-controls">
+                    <label><span data-i18n="brushSize">حجم الفرشاة (مم)</span><input id="mesh-brush-size" type="range" min="2" max="50" step="1" value="14"><output id="mesh-brush-size-output">14 مم</output></label>
+                    <label><span data-i18n="brushStrength">قوة الفرشاة</span><input id="mesh-brush-strength" type="range" min="0.2" max="4" step="0.1" value="1.2"><output id="mesh-brush-strength-output">1.2</output></label>
+                  </div>
+                  <p class="small-note" id="mesh-edit-warning" data-i18n="faceDeleteWarning" hidden>حذف مثلث يفتح ثقبًا في السطح؛ راجع سلامة المجسم قبل الطباعة.</p>
+                </div>
+                <div class="editor-actions mesh-history-actions">
+                  <button class="quiet" id="undo-mesh-edit" type="button" data-i18n="undoEdit" disabled>تراجع</button>
+                  <button class="quiet" id="redo-mesh-edit" type="button" data-i18n="redoEdit" disabled>إعادة</button>
                 </div>
                 <div class="transform-grid">
                   <label><span data-i18n="positionX">موضع X</span><input id="position-x" type="number" min="-1000" max="1000" step="1" value="0"></label>
@@ -263,35 +306,6 @@
         </div>
         <p class="notice" id="admin-notice" role="status"></p>
       </section>
-      <dialog class="secret-dialog" id="secret-code-dialog">
-        <h2 id="secret-code-title"></h2>
-        <p id="secret-code-description" class="small-note"></p>
-        <pre class="run-result secret-code-value" id="secret-code-value" dir="ltr"></pre>
-        <div class="inline-actions">
-          <button class="primary" id="copy-secret-code" type="button" data-i18n="copyCode">نسخ الرمز</button>
-          <button class="quiet" id="close-secret-code" type="button" data-i18n="close">إغلاق</button>
-        </div>
-        <p class="notice" id="secret-code-notice" role="status"></p>
-      </dialog>
-      <dialog class="secret-dialog" id="password-change-dialog">
-        <h2 data-i18n="changePassword">تغيير كلمة المرور</h2>
-        <form id="password-change-form">
-          <label><span data-i18n="currentPassword">كلمة المرور الحالية</span><input id="current-password" type="password" autocomplete="current-password" required></label>
-          <label><span data-i18n="newPassword">كلمة المرور الجديدة</span><input id="new-password" type="password" autocomplete="new-password" minlength="12" maxlength="1024" required></label>
-          <label><span data-i18n="confirmPassword">تأكيد كلمة المرور</span><input id="confirm-password" type="password" autocomplete="new-password" minlength="12" maxlength="1024" required></label>
-          <div class="inline-actions"><button class="primary" type="submit" data-i18n="savePassword">حفظ كلمة المرور</button><button class="quiet" id="cancel-password-change" type="button" data-i18n="close">إغلاق</button></div>
-        </form>
-        <p class="notice" id="password-change-notice" role="status"></p>
-      </dialog>
-      <dialog class="secret-dialog" id="recovery-code-dialog">
-        <h2 data-i18n="createRecoveryCode">إنشاء رمز استعادة</h2>
-        <p class="small-note" data-i18n="recoveryCodePasswordNote">أكّد كلمة مرورك الحالية لتدوير رمز الاستعادة.</p>
-        <form id="recovery-code-form">
-          <label><span data-i18n="currentPassword">كلمة المرور الحالية</span><input id="recovery-code-current-password" type="password" autocomplete="current-password" required></label>
-          <div class="inline-actions"><button class="primary" type="submit" data-i18n="continue">متابعة</button><button class="quiet" id="cancel-recovery-code" type="button" data-i18n="close">إغلاق</button></div>
-        </form>
-        <p class="notice" id="recovery-code-notice" role="status"></p>
-      </dialog>
       <footer class="app-footer"><span id="footer-note" data-i18n="footer">نسخة محلية تجريبية · V120 foundation</span><span>© Abshdy</span></footer>
     </main>
   </div>

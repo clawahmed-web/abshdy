@@ -107,3 +107,9 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 - Eight focused mesh-editor tests and the full 60/60 Node suite passed locally. GitHub Actions [run 47503370615](https://github.com/clawahmed-web/abshdy/actions/runs/47503370615) passed the Node suite, backup verification, Android build/unit, and APK permission checks. Browser interaction remains pending.
 - This does not provide face deletion, sculpt brushes, splitting one generated mesh into semantic parts, boolean tools, undo/redo, or depth-aware picking for dense meshes. TripoSR runtime, phone/Android editor, slicer, and physical print remain unverified.
 - Original PATCH-026 multi-user account implementation is continuing; this inserted item does not change the original patch sequence.
+
+## Inserted PATCH-025-C — whole-surface mesh editing (2026-12-05)
+
+- Added mesh refinement, visible-face picking, local raise/lower/smooth brushes, surface triangle removal, an adjustable brush cursor, and scene undo/redo. Existing add/remove/position part controls and direct vertex edits remain.
+- The focused mesh suite passed 12/12 and the full Node suite passed 65/65 after permitting temporary loopback test servers. Syntax and whitespace checks passed. GitHub Actions and browser interaction are pending.
+- Deleting a triangle leaves a hole and shows a warning. Boolean modeling, automatic repair, mesh segmentation, saved project history, Android 3D editing, and real TripoSR inference remain open. The original patch order is unchanged.

@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { validateClosedMesh } from "../web/photo-relief.js";
 import {
   appendMeshObject,
+  applyMeshBrush,
   combineMeshObjects,
+  createMeshBrushContext,
   createMeshVertexDragContext,
   createMeshObject,
   createPrimitiveMesh,
@@ -13,8 +15,11 @@ import {
   getMeshVertexInView,
   moveMeshVertexInView,
   pickMeshVertex,
+  pickMeshSurface,
   removeMeshObject,
-  setMeshVertex
+  setMeshVertex,
+  subdivideMeshObject,
+  deleteMeshFace
 } from "../web/mesh-editor.js";
 import { packMeshTriangles } from "../web/mesh-viewer.js";
 
@@ -119,4 +124,64 @@ test("dragging a point keeps the same geometry under object and camera rotations
   const original = getMeshVertex(objects, object.id, 6);
   const restored = getMeshVertex(edited, object.id, 6);
   assert.ok(restored.every((value, axis) => Math.abs(value - original[axis]) < 1e-9));
+});
+
+test("surface subdivision adds shared vertices and keeps the model watertight", () => {
+  const object = createMeshObject(createPrimitiveMesh("Box"), { id: "shape", name: "Box" });
+  const refined = subdivideMeshObject([object], object.id, 2);
+  assert.equal(refined[0].mesh.faces.length, 192);
+  assert.equal(refined[0].mesh.vertices.length, 98);
+  assert.equal(validateClosedMesh(combineMeshObjects(refined)).valid, true);
+  assert.equal(object.mesh.vertices.length, 8, "refining a model must leave the source scene untouched");
+  assert.throws(() => subdivideMeshObject(refined, object.id, 4), /one to three/i);
+});
+
+test("surface ray picking selects the visible face rather than a projected back face", () => {
+  const object = createMeshObject(createPrimitiveMesh("Box"), { id: "shape", name: "Box" });
+  const hit = pickMeshSurface([object], object.id, null, 100, 100, 50, 50);
+  assert.ok(hit);
+  assert.ok(hit.point[2] > 9.9, "the visible front side is at positive Z");
+  assert.equal(Math.hypot(...hit.normal).toFixed(8), "1.00000000");
+});
+
+test("raise, lower, and smooth brushes change the mesh surface locally", () => {
+  const original = createMeshObject(createPrimitiveMesh("Sphere"), { id: "shape", name: "Sphere" });
+  const [detailed] = subdivideMeshObject([original], original.id, 1);
+  const before = detailed.mesh.vertices.map(vertex => vertex.slice());
+  const hit = pickMeshSurface([detailed], detailed.id, null, 100, 100, 50, 50);
+  assert.ok(hit);
+  const raise = createMeshBrushContext([detailed], detailed.id, null, 100, 100, 50, 50, 8, "raise");
+  const raised = applyMeshBrush([detailed], raise, 20, 1.5);
+  assert.notDeepEqual(raised[0].mesh.vertices, before);
+  assert.ok(raised[0].mesh.vertices.some((vertex, index) => vertex.some((value, axis) => Math.abs(value - before[index][axis]) > 1e-6)));
+
+  const lower = createMeshBrushContext([detailed], detailed.id, null, 100, 100, 50, 50, 8, "lower");
+  const lowered = applyMeshBrush([detailed], lower, 20, 1.5);
+  const raiseIndex = raise.affected[0].index;
+  const lowerIndex = lower.affected[0].index;
+  assert.ok(raised[0].mesh.vertices[raiseIndex][2] > before[raiseIndex][2]);
+  assert.ok(lowered[0].mesh.vertices[lowerIndex][2] < before[lowerIndex][2]);
+
+  const smooth = createMeshBrushContext([detailed], detailed.id, null, 100, 100, 50, 50, 8, "smooth");
+  const smoothed = applyMeshBrush([detailed], smooth, 20, 1);
+  assert.notDeepEqual(smoothed[0].mesh.vertices, before);
+  assert.deepEqual(smoothed[0].mesh.faces, detailed.mesh.faces);
+  const coarse = createMeshObject(createPrimitiveMesh("Box"), { id: "coarse", name: "Coarse box" });
+  assert.throws(() => createMeshBrushContext([coarse], coarse.id, null, 100, 100, 50, 50, 2, "raise"), /add surface detail/i);
+});
+
+test("removing a selected mesh face changes the actual exported surface", () => {
+  const object = createMeshObject(createPrimitiveMesh("Box"), { id: "shape", name: "Box" });
+  const refined = subdivideMeshObject([object], object.id, 1);
+  const before = exportObjFromObjects(refined);
+  const edited = deleteMeshFace(refined, object.id, 3, 0);
+  assert.equal(edited[0].mesh.faces.length, refined[0].mesh.faces.length - 1);
+  assert.notEqual(exportObjFromObjects(edited), before);
+  assert.equal(validateClosedMesh(combineMeshObjects(edited)).valid, false, "face removal opens a hole in the solid");
+  assert.throws(() => deleteMeshFace(refined, object.id, -1), /surface triangle/i);
+
+  const coarse = deleteMeshFace([object], object.id, 0, 0);
+  const originalTriangleCount = object.mesh.faces.reduce((sum, face) => sum + face.length - 2, 0);
+  const remainingTriangleCount = coarse[0].mesh.faces.reduce((sum, face) => sum + face.length - 2, 0);
+  assert.equal(remainingTriangleCount, originalTriangleCount - 1, "only the picked triangle is removed from an unrefined polygon");
 });

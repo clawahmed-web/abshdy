@@ -3,8 +3,10 @@ import { parseObjMesh } from "./obj-mesh.js";
 import { packMeshTriangles } from "./mesh-viewer.js";
 import {
   appendMeshObject, combineMeshObjects, createMeshObject, createPrimitiveMesh,
-  createMeshVertexDragContext, duplicateMeshObject, exportObjFromObjects, getMeshVertex,
-  getMeshVertexInView, moveMeshVertexInView, pickMeshVertex, removeMeshObject, setMeshVertex
+  applyMeshBrush, createMeshBrushContext, createMeshVertexDragContext, deleteMeshFace,
+  duplicateMeshObject, exportObjFromObjects, getMeshVertex, getMeshVertexInView,
+  moveMeshVertexInView, pickMeshSurface, pickMeshVertex, removeMeshObject, setMeshVertex,
+  subdivideMeshObject
 } from "./mesh-editor.js";
 
 let meshRenderer;
@@ -16,7 +18,9 @@ const state = {
   hardware: null, busy: false, controller: null, syncingConversation: false, retryPending: false, lastRequest: null,
   mesh: {
     rx: -0.25, ry: 0.52, rz: 0.35, dragging: false, vertexDragging: false, vertexDragContext: null,
-    vertexEditMode: false, selectedVertexIndex: null, photoPixels: null, photoMesh: null,
+    vertexEditMode: false, surfaceDragging: false, surfaceBrushContext: null, selectedVertexIndex: null,
+    brushCursor: null, undoStack: [], redoStack: [], transformEditTracked: false,
+    photoPixels: null, photoMesh: null,
     generatedMesh: null, generatedObjectId: "", generatedObj: "", generatedCompute: "",
     photoUrl: "", photoName: "", objects: [], selectedObjectId: "", editorInitialized: false, photoMode: false
   }
@@ -66,11 +70,20 @@ const words = {
     extractText: "استخراج النص", ocrRunning: "جارٍ استخراج النص…",
     ocrReady: "أُضيف النص المستخرج للمربع لتراجعه قبل الإرسال.", ocrNoText: "لم يظهر نص واضح في الصورة.",
     studioIntro: "حوّل صورة إلى شكل مبدئي، ثم عدّل نقاط المجسم نفسه وأضف أجزاء أو احذفها وحرّكها قبل التصدير.",
-    dragHint: "اسحب لتدوير المعاينة", meshEditDragHint: "اسحب نقطة من المجسم لتغيير شكله", editMesh: "تعديل شكل المجسم",
+    dragHint: "اسحب لتدوير المعاينة", meshEditDragHint: "اختَر أداة واسحب على سطح المجسم لتعديله", editMesh: "تعديل شكل المجسم",
     finishMeshEdit: "إنهاء تعديل الشكل", vertexEditHint: "اضغط على نقطة ظاهرة من المجسم واسحبها لتغيير شكله، أو عدّل إحداثيات النقطة المحددة.",
     vertexX: "إحداثي النقطة X", vertexY: "إحداثي النقطة Y", vertexZ: "إحداثي النقطة Z",
     selectVertex: "اضغط على نقطة ظاهرة من المجسم لتحديدها وسحبها.", vertexEditReady: "اسحب النقطة المحددة لتغيير شكل المجسم.",
     vertexEditError: "تعذر تعديل النقطة:", shape: "شكل جديد", addPart: "إضافة جزء", objectList: "الأجزاء في المجسم",
+    surfaceTool: "أداة تعديل السطح", vertexTool: "تحريك نقطة", raiseTool: "رفع السطح", lowerTool: "خفض السطح",
+    smoothTool: "تنعيم السطح", deleteFaceTool: "حذف مثلث من السطح", addMeshDetail: "إضافة تفاصيل للسطح",
+    meshDetailHint: "لو الشكل بسيط ومفيهوش نقاط كفاية، زوّد التفاصيل قبل استخدام الفرشاة. اسحب لفوق أو تحت لتغيير السطح.",
+    brushSize: "حجم الفرشاة (مم)", brushStrength: "قوة الفرشاة", meshDetailAdded: "اتضافت نقاط للسطح؛ جرّب فرشاة الرفع أو الخفض.",
+    surfaceEditReady: "اسحب رأسيًا على السطح لتعديله. التنعيم يقرب النقاط من جيرانها.",
+    surfaceEditError: "تعذر تعديل السطح:", faceDeleted: "اتحذف مثلث من السطح وظهرت فتحة؛ افحصه أو أصلحها قبل الطباعة.",
+    faceDeleteWarning: "حذف مثلث يفتح ثقبًا في السطح؛ راجع سلامة المجسم قبل الطباعة.",
+    brushNeedsDetail: "النقاط قليلة في هذا المكان. اضغط إضافة تفاصيل للسطح ثم جرّب تاني.",
+    undoEdit: "تراجع", redoEdit: "إعادة", nothingToUndo: "مفيش تعديل سابق للتراجع عنه.", nothingToRedo: "مفيش تعديل لإعادته.",
     objectName: "اسم الجزء", positionX: "موضع X (مم)", positionY: "موضع Y (مم)", positionZ: "موضع Z (مم)",
     rotationX: "دوران X (°)", rotationY: "دوران Y (°)", rotationZ: "دوران Z (°)",
     duplicatePart: "نسخ الجزء", deletePart: "حذف الجزء", importObj: "إضافة ملف OBJ كمجسم",
@@ -159,11 +172,20 @@ const words = {
     extractText: "Extract text", ocrRunning: "Extracting text…",
     ocrReady: "Extracted text was added to the prompt for review.", ocrNoText: "No readable text was found.",
     studioIntro: "Create an initial model from a photo, then edit the mesh itself, add or remove parts, and position them before export.",
-    dragHint: "Drag to rotate the preview", meshEditDragHint: "Drag a point on the mesh to reshape it", editMesh: "Edit the mesh shape",
+    dragHint: "Drag to rotate the preview", meshEditDragHint: "Choose a tool and drag over the mesh surface", editMesh: "Edit the mesh shape",
     finishMeshEdit: "Finish shape editing", vertexEditHint: "Click a visible point on the mesh and drag it to reshape the model, or edit its coordinates.",
     vertexX: "Point X", vertexY: "Point Y", vertexZ: "Point Z",
     selectVertex: "Click a visible mesh point to select and drag it.", vertexEditReady: "Drag the selected point to reshape the mesh.",
     vertexEditError: "Could not edit the point:", shape: "New shape", addPart: "Add part", objectList: "Objects in model",
+    surfaceTool: "Surface edit tool", vertexTool: "Move a point", raiseTool: "Raise surface", lowerTool: "Lower surface",
+    smoothTool: "Smooth surface", deleteFaceTool: "Remove a surface triangle", addMeshDetail: "Add surface detail",
+    meshDetailHint: "If the shape is too simple for the brush, add surface detail first. Drag up or down to reshape it.",
+    brushSize: "Brush size (mm)", brushStrength: "Brush strength", meshDetailAdded: "Surface points added. Try the raise or lower brush.",
+    surfaceEditReady: "Drag vertically on the surface to reshape it. Smooth moves points toward their neighbors.",
+    surfaceEditError: "Could not edit the surface:", faceDeleted: "A surface triangle was removed, leaving an opening. Check or repair it before printing.",
+    faceDeleteWarning: "Removing a triangle opens the surface. Check the mesh before printing.",
+    brushNeedsDetail: "There are too few points here. Add surface detail and try again.",
+    undoEdit: "Undo", redoEdit: "Redo", nothingToUndo: "There is no previous edit to undo.", nothingToRedo: "There is no edit to redo.",
     objectName: "Part name", positionX: "Position X (mm)", positionY: "Position Y (mm)", positionZ: "Position Z (mm)",
     rotationX: "Rotation X (°)", rotationY: "Rotation Y (°)", rotationZ: "Rotation Z (°)",
     duplicatePart: "Duplicate part", deletePart: "Delete part", importObj: "Add OBJ file as a model",
@@ -1184,19 +1206,89 @@ function meshCamera() {
   };
 }
 
+function cloneEditableScene(objects) {
+  return objects.map(object => ({
+    ...object,
+    mesh: { vertices: object.mesh.vertices.map(vertex => vertex.slice(0, 3)), faces: object.mesh.faces },
+    transform: {
+      position: [...object.transform.position],
+      rotation: [...object.transform.rotation],
+      scale: [...object.transform.scale]
+    }
+  }));
+}
+
+function syncMeshHistoryButtons() {
+  if (!$("undo-mesh-edit")) return;
+  $("undo-mesh-edit").disabled = state.mesh.undoStack.length === 0;
+  $("redo-mesh-edit").disabled = state.mesh.redoStack.length === 0;
+}
+
+function rememberMeshEdit() {
+  state.mesh.undoStack.push({
+    objects: cloneEditableScene(state.mesh.objects),
+    selectedObjectId: state.mesh.selectedObjectId
+  });
+  const vertices = state.mesh.objects.reduce((sum, object) => sum + object.mesh.vertices.length, 0);
+  const limit = vertices > 150000 ? 2 : vertices > 60000 ? 4 : 8;
+  if (state.mesh.undoStack.length > limit) state.mesh.undoStack.splice(0, state.mesh.undoStack.length - limit);
+  state.mesh.redoStack.length = 0;
+  syncMeshHistoryButtons();
+}
+
+function restoreMeshEdit(snapshot) {
+  state.mesh.objects = snapshot.objects;
+  state.mesh.selectedObjectId = snapshot.selectedObjectId;
+  if (!state.mesh.objects.some(object => object.id === state.mesh.selectedObjectId)) {
+    state.mesh.selectedObjectId = state.mesh.objects.at(-1)?.id || "";
+  }
+  state.mesh.selectedVertexIndex = null;
+  state.mesh.vertexDragContext = null;
+  state.mesh.surfaceBrushContext = null;
+  state.mesh.vertexDragging = false;
+  state.mesh.surfaceDragging = false;
+  refreshEditorScene();
+  syncMeshHistoryButtons();
+}
+
+function undoMeshEdit() {
+  if (!state.mesh.undoStack.length) {
+    setNotice("mesh-status", t("nothingToUndo"));
+    return;
+  }
+  state.mesh.redoStack.push({ objects: cloneEditableScene(state.mesh.objects), selectedObjectId: state.mesh.selectedObjectId });
+  restoreMeshEdit(state.mesh.undoStack.pop());
+}
+
+function redoMeshEdit() {
+  if (!state.mesh.redoStack.length) {
+    setNotice("mesh-status", t("nothingToRedo"));
+    return;
+  }
+  state.mesh.undoStack.push({ objects: cloneEditableScene(state.mesh.objects), selectedObjectId: state.mesh.selectedObjectId });
+  restoreMeshEdit(state.mesh.redoStack.pop());
+}
+
 function syncSelectedVertexFields() {
   const object = selectedMeshObject();
   const vertex = object && Number.isSafeInteger(state.mesh.selectedVertexIndex) ?
     getMeshVertex(state.mesh.objects, object.id, state.mesh.selectedVertexIndex) : null;
-  $("vertex-edit-controls").hidden = !state.mesh.vertexEditMode;
+  const tool = $("mesh-sculpt-tool")?.value || "raise";
+  $("vertex-edit-controls").hidden = !state.mesh.vertexEditMode || tool !== "vertex";
+  $("surface-edit-controls").hidden = !state.mesh.vertexEditMode;
+  $("mesh-brush-controls").hidden = tool === "vertex" || tool === "delete-face";
+  $("mesh-edit-warning").hidden = tool !== "delete-face" || !state.mesh.vertexEditMode;
   for (const [axis, id] of ["x", "y", "z"].map((axis, index) => [axis, "vertex-" + axis])) {
     $(id).disabled = !vertex;
     $(id).value = vertex ? String(vertex["xyz".indexOf(axis)]) : "";
   }
   $("mesh-edit-toggle").disabled = !object || state.mesh.photoMode;
   $("mesh-edit-toggle").textContent = state.mesh.vertexEditMode ? t("finishMeshEdit") : t("editMesh");
-  $("canvas-hint").textContent = t(state.mesh.vertexEditMode ? "meshEditDragHint" : "dragHint");
+  const hint = tool === "vertex" ? "meshEditDragHint" : tool === "delete-face" ? "deleteFaceTool" : "surfaceEditReady";
+  $("canvas-hint").textContent = t(state.mesh.vertexEditMode ? hint : "dragHint");
   $("mesh-canvas").style.cursor = state.mesh.vertexEditMode ? "crosshair" : "grab";
+  $("mesh-detail-button").disabled = !object || state.mesh.photoMode;
+  syncMeshHistoryButtons();
 }
 
 function syncMeshEditorControls() {
@@ -1351,7 +1443,7 @@ function drawMeshCanvasFallback(canvas, data, vertexCount) {
 function drawSelectedVertexMarker(canvas, packed) {
   const marker = $("mesh-vertex-marker");
   const object = selectedMeshObject();
-  if (!state.mesh.vertexEditMode || !object || !Number.isSafeInteger(state.mesh.selectedVertexIndex)) {
+  if (!state.mesh.vertexEditMode || $("mesh-sculpt-tool").value !== "vertex" || !object || !Number.isSafeInteger(state.mesh.selectedVertexIndex)) {
     marker.hidden = true;
     return;
   }
@@ -1370,6 +1462,36 @@ function drawSelectedVertexMarker(canvas, packed) {
   marker.hidden = false;
 }
 
+function drawMeshBrushMarker(canvas, packed) {
+  const marker = $("mesh-brush-marker");
+  const tool = $("mesh-sculpt-tool").value;
+  if (!state.mesh.vertexEditMode || !["raise", "lower", "smooth"].includes(tool) || !state.mesh.brushCursor) {
+    marker.hidden = true;
+    return;
+  }
+  const canvasRect = canvas.getBoundingClientRect();
+  const wrapRect = canvas.parentElement.getBoundingClientRect();
+  const diameter = Number($("mesh-brush-size").value) * packed.scale * canvasRect.height;
+  marker.style.width = diameter + "px";
+  marker.style.height = diameter + "px";
+  marker.style.left = (state.mesh.brushCursor.x - wrapRect.left) + "px";
+  marker.style.top = (state.mesh.brushCursor.y - wrapRect.top) + "px";
+  marker.hidden = false;
+}
+
+function moveMeshBrushMarker(event) {
+  const marker = $("mesh-brush-marker");
+  if (!state.mesh.vertexEditMode || !["raise", "lower", "smooth"].includes($("mesh-sculpt-tool").value)) {
+    marker.hidden = true;
+    return;
+  }
+  const wrapRect = $("mesh-canvas").parentElement.getBoundingClientRect();
+  state.mesh.brushCursor = { x: event.clientX, y: event.clientY };
+  marker.style.left = (event.clientX - wrapRect.left) + "px";
+  marker.style.top = (event.clientY - wrapRect.top) + "px";
+  marker.hidden = false;
+}
+
 function renderMesh() {
   const canvas = $("mesh-canvas");
   if (!canvas) return;
@@ -1383,6 +1505,7 @@ function renderMesh() {
   const mesh = meshGeometry();
   if (!mesh.vertices.length || !mesh.faces.length) {
     $("mesh-vertex-marker").hidden = true;
+    $("mesh-brush-marker").hidden = true;
     if (meshRenderer && meshRenderer.gl) {
       meshRenderer.gl.viewport(0, 0, canvas.width, canvas.height);
       meshRenderer.gl.clear(meshRenderer.gl.COLOR_BUFFER_BIT | meshRenderer.gl.DEPTH_BUFFER_BIT);
@@ -1403,6 +1526,7 @@ function renderMesh() {
     return;
   }
   drawSelectedVertexMarker(canvas, packed);
+  drawMeshBrushMarker(canvas, packed);
   if (meshRenderer === undefined) {
     try {
       meshRenderer = createMeshRenderer(canvas) || false;
@@ -1444,16 +1568,49 @@ $("mesh-object-select").addEventListener("change", () => {
   state.mesh.selectedObjectId = $("mesh-object-select").value;
   state.mesh.selectedVertexIndex = null;
   state.mesh.vertexDragContext = null;
+  state.mesh.surfaceBrushContext = null;
   refreshEditorScene();
 });
 $("mesh-edit-toggle").addEventListener("click", () => {
   state.mesh.vertexEditMode = !state.mesh.vertexEditMode;
   state.mesh.vertexDragging = false;
+  state.mesh.surfaceDragging = false;
   state.mesh.vertexDragContext = null;
+  state.mesh.surfaceBrushContext = null;
+  state.mesh.brushCursor = null;
   state.mesh.selectedVertexIndex = null;
   syncSelectedVertexFields();
   drawMesh();
 });
+$("mesh-sculpt-tool").addEventListener("change", () => {
+  state.mesh.selectedVertexIndex = null;
+  state.mesh.brushCursor = null;
+  syncSelectedVertexFields();
+  drawMesh();
+});
+$("mesh-detail-button").addEventListener("click", () => {
+  const object = selectedMeshObject();
+  if (!object) return;
+  try {
+    const detailed = subdivideMeshObject(state.mesh.objects, object.id, 1);
+    rememberMeshEdit();
+    state.mesh.objects = detailed;
+    state.mesh.selectedVertexIndex = null;
+    refreshEditorScene();
+    setNotice("mesh-status", t("meshDetailAdded"));
+  } catch (error) {
+    setNotice("mesh-status", t("surfaceEditError") + " " + error.message, true);
+  }
+});
+$("undo-mesh-edit").addEventListener("click", undoMeshEdit);
+$("redo-mesh-edit").addEventListener("click", redoMeshEdit);
+function updateMeshBrushOutputs() {
+  $("mesh-brush-size-output").textContent = $("mesh-brush-size").value + (state.lang === "ar" ? " مم" : " mm");
+  $("mesh-brush-strength-output").textContent = $("mesh-brush-strength").value;
+}
+$("mesh-brush-size").addEventListener("input", () => { updateMeshBrushOutputs(); drawMesh(); });
+$("mesh-brush-strength").addEventListener("input", updateMeshBrushOutputs);
+updateMeshBrushOutputs();
 for (const [id, axis] of [["vertex-x", 0], ["vertex-y", 1], ["vertex-z", 2]]) {
   $(id).addEventListener("change", () => {
     const object = selectedMeshObject();
@@ -1462,6 +1619,7 @@ for (const [id, axis] of [["vertex-x", 0], ["vertex-y", 1], ["vertex-z", 2]]) {
     try {
       const vertex = getMeshVertex(state.mesh.objects, object.id, state.mesh.selectedVertexIndex);
       vertex[axis] = value;
+      rememberMeshEdit();
       state.mesh.objects = setMeshVertex(state.mesh.objects, object.id, state.mesh.selectedVertexIndex, vertex);
       syncSelectedVertexFields();
       drawMesh();
@@ -1475,6 +1633,7 @@ for (const [id, axis] of [["vertex-x", 0], ["vertex-y", 1], ["vertex-z", 2]]) {
 $("object-name").addEventListener("change", () => {
   const object = selectedMeshObject();
   if (!object) return;
+  rememberMeshEdit();
   object.name = $("object-name").value.replace(/[\r\n\u0000-\u001f]/g, " ").trim().slice(0, 60) || "Object";
   refreshEditorScene();
 });
@@ -1493,9 +1652,14 @@ for (const [id, group, axis] of objectTransformFields) {
       setNotice("mesh-status", t("transformLimit"), true);
       return;
     }
+    if (!state.mesh.transformEditTracked) {
+      rememberMeshEdit();
+      state.mesh.transformEditTracked = true;
+    }
     object.transform[group][axis] = value;
     refreshEditorScene(false);
   });
+  $(id).addEventListener("change", () => { state.mesh.transformEditTracked = false; });
 }
 $("add-shape").addEventListener("click", () => {
   try {
@@ -1504,6 +1668,7 @@ $("add-shape").addEventListener("click", () => {
       id: newMeshObjectId(), name: (state.lang === "ar" ? "جزء " : "Part ") + (count + 1), kind: "primitive"
     });
     object.transform.position = [(count % 8) * 25, Math.floor(count / 8) * 25, 0];
+    rememberMeshEdit();
     state.mesh.objects = appendMeshObject(state.mesh.objects, object);
     state.mesh.editorInitialized = true;
     state.mesh.selectedObjectId = object.id;
@@ -1517,6 +1682,7 @@ $("add-shape").addEventListener("click", () => {
 $("duplicate-object").addEventListener("click", () => {
   try {
     const id = newMeshObjectId();
+    rememberMeshEdit();
     state.mesh.objects = duplicateMeshObject(state.mesh.objects, state.mesh.selectedObjectId, id);
     state.mesh.selectedObjectId = id;
     state.mesh.selectedVertexIndex = null;
@@ -1529,6 +1695,7 @@ $("duplicate-object").addEventListener("click", () => {
 $("delete-object").addEventListener("click", () => {
   try {
     const deletedId = state.mesh.selectedObjectId;
+    rememberMeshEdit();
     state.mesh.objects = removeMeshObject(state.mesh.objects, deletedId);
     if (state.mesh.generatedObjectId === deletedId) {
       state.mesh.generatedObjectId = "";
@@ -1554,6 +1721,7 @@ $("mesh-obj-file").addEventListener("change", async () => {
       name: file.name.replace(/\.[^.]+$/, "").slice(0, 60) || "Imported OBJ",
       kind: "imported"
     });
+    rememberMeshEdit();
     state.mesh.objects = appendMeshObject(state.mesh.objects, object);
     state.mesh.editorInitialized = true;
     state.mesh.selectedObjectId = object.id;
@@ -1579,20 +1747,46 @@ $("mesh-canvas").addEventListener("pointerdown", event => {
     const rect = canvas.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
+    const tool = $("mesh-sculpt-tool").value;
     try {
-      const picked = pickMeshVertex(state.mesh.objects, object.id, meshCamera(), rect.width, rect.height, x, y, 22);
-      if (!picked) {
-        setNotice("mesh-status", t("selectVertex"), true);
+      if (tool === "vertex") {
+        const picked = pickMeshVertex(state.mesh.objects, object.id, meshCamera(), rect.width, rect.height, x, y, 22);
+        if (!picked) {
+          setNotice("mesh-status", t("selectVertex"), true);
+          return;
+        }
+        rememberMeshEdit();
+        state.mesh.selectedVertexIndex = picked.index;
+        state.mesh.vertexDragContext = createMeshVertexDragContext(state.mesh.objects, object.id, picked.index, meshCamera());
+        state.mesh.vertexDragging = true;
+        state.mesh.dragging = false;
+        syncSelectedVertexFields();
+        setNotice("mesh-status", t("vertexEditReady"));
+      } else if (tool === "delete-face") {
+        const hit = pickMeshSurface(state.mesh.objects, object.id, meshCamera(), rect.width, rect.height, x, y);
+        if (!hit) {
+          setNotice("mesh-status", t("surfaceEditError") + " " + t("selectVertex"), true);
+          return;
+        }
+        rememberMeshEdit();
+        state.mesh.objects = deleteMeshFace(state.mesh.objects, object.id, hit.faceIndex, hit.triangleIndex);
+        refreshEditorScene();
+        setNotice("mesh-status", t("faceDeleted"), true);
         return;
+      } else {
+        state.mesh.surfaceBrushContext = createMeshBrushContext(
+          state.mesh.objects, object.id, meshCamera(), rect.width, rect.height, x, y,
+          Number($("mesh-brush-size").value), tool
+        );
+        rememberMeshEdit();
+        state.mesh.surfaceDragging = true;
+        state.mesh.dragging = false;
+        state.mesh.brushCursor = { x: event.clientX, y: event.clientY };
+        setNotice("mesh-status", t("surfaceEditReady"));
       }
-      state.mesh.selectedVertexIndex = picked.index;
-      state.mesh.vertexDragContext = createMeshVertexDragContext(state.mesh.objects, object.id, picked.index, meshCamera());
-      state.mesh.vertexDragging = true;
-      state.mesh.dragging = false;
-      syncSelectedVertexFields();
-      setNotice("mesh-status", t("vertexEditReady"));
     } catch (error) {
-      setNotice("mesh-status", t("vertexEditError") + " " + error.message, true);
+      const message = /too few vertices|too few points/i.test(error.message) ? t("brushNeedsDetail") : error.message;
+      setNotice("mesh-status", t("surfaceEditError") + " " + message, true);
       return;
     }
     canvas.setPointerCapture(event.pointerId);
@@ -1619,6 +1813,24 @@ $("mesh-canvas").addEventListener("pointermove", event => {
     }
     return;
   }
+  if (state.mesh.surfaceDragging && state.mesh.surfaceBrushContext) {
+    const canvas = $("mesh-canvas");
+    try {
+      state.mesh.objects = applyMeshBrush(
+        state.mesh.objects, state.mesh.surfaceBrushContext,
+        event.clientY - canvas.getBoundingClientRect().top,
+        Number($("mesh-brush-strength").value)
+      );
+      drawMesh();
+    } catch (error) {
+      setNotice("mesh-status", t("surfaceEditError") + " " + error.message, true);
+    }
+    return;
+  }
+  if (state.mesh.vertexEditMode) {
+    moveMeshBrushMarker(event);
+    return;
+  }
   if (!state.mesh.dragging) return;
   state.mesh.ry += (event.clientX - state.mesh.lastX) * .009;
   state.mesh.rx += (event.clientY - state.mesh.lastY) * .009;
@@ -1629,12 +1841,22 @@ $("mesh-canvas").addEventListener("pointermove", event => {
 $("mesh-canvas").addEventListener("pointerup", () => {
   state.mesh.dragging = false;
   state.mesh.vertexDragging = false;
+  state.mesh.surfaceDragging = false;
   state.mesh.vertexDragContext = null;
+  state.mesh.surfaceBrushContext = null;
 });
 $("mesh-canvas").addEventListener("pointercancel", () => {
   state.mesh.dragging = false;
   state.mesh.vertexDragging = false;
+  state.mesh.surfaceDragging = false;
   state.mesh.vertexDragContext = null;
+  state.mesh.surfaceBrushContext = null;
+});
+$("mesh-canvas").addEventListener("pointerleave", () => {
+  if (!state.mesh.surfaceDragging) {
+    state.mesh.brushCursor = null;
+    $("mesh-brush-marker").hidden = true;
+  }
 });
 window.addEventListener("resize", drawMesh);
 
@@ -1654,6 +1876,9 @@ function setPhotoMode(enabled) {
     state.mesh.selectedVertexIndex = null;
     state.mesh.vertexDragging = false;
     state.mesh.vertexDragContext = null;
+    state.mesh.surfaceDragging = false;
+    state.mesh.surfaceBrushContext = null;
+    state.mesh.brushCursor = null;
   }
   $("primitive-controls").hidden = enabled;
   $("shape-control").hidden = false;

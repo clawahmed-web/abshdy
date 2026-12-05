@@ -6,9 +6,10 @@ Last reviewed: 2026-12-05
 
 - Original PATCH-025 makes setup/login sessions expire server-side after eight hours and verifies throttle-window reset. GitHub Actions run 47496410224 passed 51/51 Node tests, backup restore, Android build/unit tests, and the no-Internet-permission check.
 - Inserted PATCH-025-A provides part-level scene editing; PATCH-025-B adds direct per-vertex drag and XYZ editing of the underlying mesh. Focused mesh tests passed 8/8; GitHub Actions run 47503370615 passed Node, backup, Android build/unit, and APK permission checks. Browser interaction remains open.
+- Inserted PATCH-025-C is implemented locally: refine the mesh, select a visible surface, raise/lower/smooth it, remove one surface triangle, and undo/redo edits. Focused tests passed 12/12 and the full Node suite passed 65/65; GitHub Actions and browser QA are pending.
 - Original PATCH-026 multi-user accounts are on `develop` at `77b115b994676b550a9334d0c4e6470e69e8d805`; GitHub Actions runs 47503370615 and 47503723280 passed. The local suite passed 60/60 before PATCH-027. `main` remains untouched; account browser QA is open.
 - Original PATCH-027 is on `develop` at code commit `13fcd9a3a681e829afce2adc18ffdde81e19496e`: password change, one-time local recovery codes, generic recovery responses, member code issuance, and session revocation. The full suite passed 61/61; GitHub Actions run 47505350062 passed Node, backup, Android build/unit, and permission checks. Browser review remains open.
-- The mesh editor still lacks face deletion/topology editing, sculpt brushes, semantic splitting of one generated mesh, boolean cut/union, depth-aware point picking on dense meshes, and undo/redo. TripoSR weights/server are not configured, so no actual AI reconstruction was produced.
+- The mesh editor now has basic face removal and sculpt brushes. Automatic hole repair, semantic splitting of one generated mesh, boolean cut/union, dense-mesh performance review, and saved project history remain open. TripoSR weights/server are not configured, so no actual AI reconstruction was produced.
 - PATCH-024 passed GitHub Actions run 47494709009, including 50/50 Node tests, restore checks, Android build/unit tests, and no-Internet-permission verification. Android artifact 15921699865 expires 2026-12-12.
 - The owner tested the relief Site and confirmed it does not meet the full-3D goal: the photo appears as a flat-backed height relief and is not editable as a complete object. The separate local TripoSR route exists, but the local server and model are not configured here, so no real inference has been produced.
 - PATCH-022-B keeps the separate 20 MiB 3D upload cap; chat/OCR remain at 8 MiB. PATCH-022-C's private preview renders filled shaded relief faces instead of tangled lines and remains 2.5D.
@@ -35,7 +36,7 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Current release state
 
-**Original PATCH-001 through PATCH-027 and inserted PATCH-022-A/B/C plus PATCH-025-A/B are recorded on develop; V120 is not complete. GitHub Actions run 47505350062 passed 61/61 Node tests, backup restore, and Android checks. Original PATCH-028 is next.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The remote repository's existing main history remains untouched.
+**Original PATCH-001 through PATCH-027 and inserted PATCH-022-A/B/C plus PATCH-025-A/B are verified on develop; inserted PATCH-025-C is implemented locally and awaits CI/browser verification. V120 is not complete. Original PATCH-028 is next.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The remote repository's existing main history remains untouched.
 
 ## Verified local environment
 

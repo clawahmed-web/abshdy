@@ -298,6 +298,207 @@ export function getMeshVertex(objects, objectId, index) {
   return [...object.mesh.vertices[index]];
 }
 
+export function subdivideMeshObject(objects, objectId, levels = 1) {
+  const object = objects.find(item => item.id === objectId);
+  if (!object || !Number.isSafeInteger(levels) || levels < 1 || levels > 3) {
+    throw new TypeError("Select a mesh and choose one to three detail levels.");
+  }
+  assertMesh(object.mesh);
+  let faces = [];
+  for (const face of object.mesh.faces) {
+    for (let index = 1; index < face.length - 1; index++) faces.push([face[0], face[index], face[index + 1]]);
+  }
+  let vertices = object.mesh.vertices.map(vertex => vertex.slice(0, 3));
+  for (let level = 0; level < levels; level++) {
+    if (faces.length * 4 > MAX_TRIANGLES) throw new TypeError("Adding this much surface detail exceeds the safe mesh limit.");
+    const midpointCache = new Map();
+    const midpoint = (a, b) => {
+      const first = Math.min(a, b), second = Math.max(a, b);
+      const key = first + ":" + second;
+      if (midpointCache.has(key)) return midpointCache.get(key);
+      if (vertices.length >= MAX_VERTICES) throw new TypeError("Adding surface detail exceeds the safe vertex limit.");
+      const value = vertices.length;
+      vertices.push(vertices[a].map((coordinate, axis) => (coordinate + vertices[b][axis]) / 2));
+      midpointCache.set(key, value);
+      return value;
+    };
+    const refined = [];
+    for (const [a, b, c] of faces) {
+      const ab = midpoint(a, b), bc = midpoint(b, c), ca = midpoint(c, a);
+      refined.push([a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]);
+    }
+    faces = refined;
+  }
+  const mesh = { vertices, faces };
+  assertMesh(mesh);
+  return objects.map(item => item === object ? { ...item, mesh } : item);
+}
+
+function barycentric2d(point, a, b, c) {
+  const denominator = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]);
+  if (Math.abs(denominator) < 1e-12) return null;
+  const first = ((b[1] - c[1]) * (point[0] - c[0]) + (c[0] - b[0]) * (point[1] - c[1])) / denominator;
+  const second = ((c[1] - a[1]) * (point[0] - c[0]) + (a[0] - c[0]) * (point[1] - c[1])) / denominator;
+  const third = 1 - first - second;
+  return first >= -1e-8 && second >= -1e-8 && third >= -1e-8 ? [first, second, third] : null;
+}
+
+function cross(a, b, c) {
+  const ab = b.map((value, axis) => value - a[axis]);
+  const ac = c.map((value, axis) => value - a[axis]);
+  return [
+    ab[1] * ac[2] - ab[2] * ac[1],
+    ab[2] * ac[0] - ab[0] * ac[2],
+    ab[0] * ac[1] - ab[1] * ac[0]
+  ];
+}
+
+export function pickMeshSurface(objects, objectId, camera, width, height, x, y) {
+  if (![width, height, x, y].every(Number.isFinite) || width <= 0 || height <= 0) {
+    throw new TypeError("Surface selection coordinates are invalid.");
+  }
+  const object = objects.find(item => item.id === objectId);
+  if (!object) throw new TypeError("Select an object before editing its surface.");
+  const { center, span, scale } = sceneProjection(objects, camera);
+  const aspect = height / width;
+  const point = [
+    center[0] + (x / width * 2 - 1) / (scale * aspect),
+    center[1] + (1 - y / height * 2) / scale
+  ];
+  const projected = object.mesh.vertices.map((_, index) => viewVertex(object, index, camera));
+  let best = null;
+  for (let faceIndex = 0; faceIndex < object.mesh.faces.length; faceIndex++) {
+    const face = object.mesh.faces[faceIndex];
+    for (let index = 1; index < face.length - 1; index++) {
+      const indices = [face[0], face[index], face[index + 1]];
+      const triangle = indices.map(vertexIndex => projected[vertexIndex]);
+      const weights = barycentric2d(point, triangle[0], triangle[1], triangle[2]);
+      if (!weights) continue;
+      const viewPoint = [0, 1, 2].map(axis => triangle.reduce((sum, vertex, item) => sum + vertex[axis] * weights[item], 0));
+      if (best && viewPoint[2] <= best.point[2]) continue;
+      let normal = cross(...triangle);
+      const length = Math.hypot(...normal);
+      if (length <= 1e-12) continue;
+      normal = normal.map(value => value / length);
+      if (normal[2] < 0) normal = normal.map(value => -value);
+      best = { faceIndex, triangleIndex: index - 1, triangleIndices: indices, weights, point: viewPoint, normal, span };
+    }
+  }
+  return best;
+}
+
+function meshVertexNeighbors(mesh) {
+  const neighbors = mesh.vertices.map(() => new Set());
+  for (const face of mesh.faces) {
+    for (let index = 0; index < face.length; index++) {
+      const current = face[index], previous = face[(index + face.length - 1) % face.length], next = face[(index + 1) % face.length];
+      neighbors[current].add(previous);
+      neighbors[current].add(next);
+    }
+  }
+  return neighbors.map(items => [...items]);
+}
+
+function viewDirectionToLocal(direction, transform, camera) {
+  const world = camera ? inverseRotateRadians(direction, [camera.rx || 0, camera.ry || 0, camera.rz || 0]) : direction;
+  const unrotated = inverseRotateRadians(world, transform.rotation.map(value => value * Math.PI / 180));
+  return unrotated.map((value, axis) => value / transform.scale[axis]);
+}
+
+export function createMeshBrushContext(objects, objectId, camera, width, height, x, y, radius, mode = "raise") {
+  if (!Number.isFinite(radius) || radius <= 0 || radius > 200 || !["raise", "lower", "smooth"].includes(mode)) {
+    throw new TypeError("Brush size or tool is invalid.");
+  }
+  const object = objects.find(item => item.id === objectId);
+  if (!object) throw new TypeError("Select a mesh before using a surface brush.");
+  const hit = pickMeshSurface(objects, objectId, camera, width, height, x, y);
+  if (!hit) throw new TypeError("Click a visible mesh surface to start the brush.");
+  const cameraCopy = camera ? { ...camera } : null;
+  const radiusWorld = radius;
+  const affected = [];
+  for (let index = 0; index < object.mesh.vertices.length; index++) {
+    const view = viewVertex(object, index, cameraCopy);
+    const distance = Math.hypot(view[0] - hit.point[0], view[1] - hit.point[1], view[2] - hit.point[2]);
+    if (distance > radiusWorld || view[2] < hit.point[2] - radiusWorld * 0.35) continue;
+    const falloff = 1 - distance / radiusWorld;
+    affected.push({ index, weight: falloff * falloff });
+  }
+  if (!affected.length) throw new TypeError("This surface has too few vertices. Add surface detail, then sculpt it.");
+  return {
+    objectId,
+    mode,
+    startY: y,
+    hit,
+    radiusWorld,
+    worldUnitsPerPixel: hit.span * 2 / (1.65 * height),
+    transform: {
+      position: [...object.transform.position],
+      rotation: [...object.transform.rotation],
+      scale: [...object.transform.scale]
+    },
+    camera: cameraCopy,
+    sourceVertices: object.mesh.vertices.map(vertex => vertex.slice(0, 3)),
+    affected,
+    neighbors: meshVertexNeighbors(object.mesh)
+  };
+}
+
+export function applyMeshBrush(objects, context, y, strength = 1) {
+  if (!context || !Number.isFinite(y) || !Number.isFinite(strength) || strength < 0.1 || strength > 5) {
+    throw new TypeError("Brush movement or strength is invalid.");
+  }
+  const object = objects.find(item => item.id === context.objectId);
+  if (!object || object.mesh.vertices.length !== context.sourceVertices.length) {
+    throw new TypeError("The mesh changed while the brush was active.");
+  }
+  const deltaPixels = context.startY - y;
+  const vertices = context.sourceVertices.map(vertex => vertex.slice());
+  if (context.mode === "smooth") {
+    const amount = Math.min(0.85, Math.abs(deltaPixels) * strength / 120);
+    if (amount <= 0) return objects;
+    for (const { index, weight } of context.affected) {
+      const linked = context.neighbors[index];
+      if (!linked?.length) continue;
+      const average = [0, 1, 2].map(axis => linked.reduce((sum, neighbor) => sum + context.sourceVertices[neighbor][axis], 0) / linked.length);
+      const influence = amount * weight;
+      vertices[index] = context.sourceVertices[index].map((value, axis) => value + (average[axis] - value) * influence);
+    }
+  } else {
+    const sign = context.mode === "lower" ? -1 : 1;
+    const distance = deltaPixels * context.worldUnitsPerPixel * strength * sign;
+    const direction = viewDirectionToLocal(context.hit.normal, context.transform, context.camera);
+    for (const { index, weight } of context.affected) {
+      vertices[index] = context.sourceVertices[index].map((value, axis) => value + direction[axis] * distance * weight);
+    }
+  }
+  const mesh = { vertices, faces: object.mesh.faces };
+  assertMesh(mesh);
+  return objects.map(item => item === object ? { ...item, mesh } : item);
+}
+
+export function deleteMeshFace(objects, objectId, faceIndex, triangleIndex = 0) {
+  const object = objects.find(item => item.id === objectId);
+  if (!object || !Number.isSafeInteger(faceIndex) || faceIndex < 0 || faceIndex >= object.mesh.faces.length ||
+      !Number.isSafeInteger(triangleIndex) || triangleIndex < 0 || triangleIndex >= object.mesh.faces[faceIndex].length - 2) {
+    throw new TypeError("Select a surface triangle to remove.");
+  }
+  const faces = [];
+  for (let currentFace = 0; currentFace < object.mesh.faces.length; currentFace++) {
+    const face = object.mesh.faces[currentFace];
+    if (currentFace !== faceIndex) {
+      faces.push(face);
+      continue;
+    }
+    for (let triangle = 0; triangle < face.length - 2; triangle++) {
+      if (triangle !== triangleIndex) faces.push([face[0], face[triangle + 1], face[triangle + 2]]);
+    }
+  }
+  if (faces.length < 4) throw new TypeError("Keep at least four faces in an editable mesh.");
+  const mesh = { vertices: object.mesh.vertices, faces };
+  assertMesh(mesh);
+  return objects.map(item => item === object ? { ...item, mesh } : item);
+}
+
 export function combineMeshObjects(objects, camera = null) {
   if (!Array.isArray(objects) || objects.length > MAX_OBJECTS) throw new TypeError("Scene object list is invalid.");
   const vertices = [];

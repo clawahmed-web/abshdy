@@ -202,3 +202,4 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
 - PATCH-022-C.md — private Site repair: filled shaded relief preview and 20 MiB upload limit; deployment and a mocked boundary/render smoke check passed. Owner interaction and true 360-degree reconstruction remain open.
 - PATCH-025-A.md — adds a web multi-part editor with per-part transforms, add/remove/duplicate, OBJ import/export, and checked whole-scene STL. Local tests and [GitHub Actions run 47499809214](https://github.com/clawahmed-web/abshdy/actions/runs/47499809214) pass 56/56 plus Android checks; browser interaction and real TripoSR inference remain open.
+- PATCH-025-C.md — adds surface subdivision, raise/lower/smooth brushes, selected-face removal, and undo/redo. Local mesh tests 12/12 and full suite 65/65; CI and interactive browser verification pending.

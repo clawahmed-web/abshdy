@@ -1,5 +1,10 @@
 # Changelog
 
+## Inserted PATCH-025-C — whole-surface mesh editing
+
+- Added adjustable mesh refinement, visible-face picking, raise/lower/smooth brushes, selected-triangle removal, brush cursor feedback, and undo/redo in the web 3D studio.
+- Focused mesh tests passed 12/12 and the full Node suite passed 65/65. GitHub Actions and interactive browser QA are pending.
+
 ## Original PATCH-027 — password change and recovery
 
 - Added authenticated password change with current-password validation, all-session revocation and current-session rotation. Recovery codes are random one-time local secrets; only hashes are stored.

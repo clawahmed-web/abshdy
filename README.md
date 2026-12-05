@@ -46,6 +46,7 @@ The worker processes text inference only. It does not execute code or run databa
 
 - Arabic and English interface; chat prompts request natural Egyptian Arabic where appropriate.
 - Local Ollama chat, coding/DBA guidance, and image input for a compatible vision model.
+- Browser 3D studio with editable mesh surfaces: add surface detail, raise/lower/smooth the shape, remove a selected triangle, add/remove parts, and export OBJ. Triangle removal can open a hole; repair and slicer checks remain necessary before printing.
 - Optional local OCR for an attached JPEG, PNG, or WebP image. Extracted text is placed in the prompt for review before sending and is not saved as an image. Install Tesseract with Arabic and English language data to use it.
 - Streaming replies with stop and retry controls; cancelled turns can resume under the same conversation message without duplicating the user prompt.
 - Owner login plus local member accounts with named sign-in, role-restricted administration, and isolated conversations/projects/rules. Server-side conversations and appearance settings remain local; the web client checks for updates every 15 seconds while the chat is visible.
@@ -53,7 +54,7 @@ The worker processes text inference only. It does not execute code or run databa
 - If the model reports that a chat exceeded its context limit, the app shows the limit and offers to continue in a new chat. It copies up to the latest 16 messages and 12,000 characters, keeps the same project, and leaves the original chat unchanged.
 - A shared library stores owner rules globally or for one project, plus files that can be downloaded later. Rules and files can be edited or removed; matching text or code excerpts from the 40 newest eligible files (up to 64 KB each) can be added to chat context. Each upload is limited to 8 MB.
 - Hardware profile from CPU and RAM, plus NVIDIA VRAM when nvidia-smi is available. The model-size suggestion is advisory.
-- 3D editor: build a multi-part scene, import OBJ, add/remove/move parts, and directly drag mesh vertices or edit their XYZ values. Export OBJ or a checked closed-solid STL. Face/topology tools and a configured local TripoSR model remain open.
+- 3D editor: build a multi-part scene, import OBJ, add/remove/move parts, refine mesh surfaces, sculpt by raising/lowering/smoothing, remove a selected triangle, and undo/redo edits. Export OBJ or a checked closed-solid STL. Triangle removal can leave a hole; automatic repair, boolean modeling, and saved project history remain open.
 - Optional Docker-based JavaScript/Python runner. It is disabled by default and only starts after explicit owner approval and local sandbox images are available.
 - One-time device enrollment, HTTPS-only remote worker API, encrypted queued job payloads/results, and a Node.js Ollama worker.
 - Native Android local chat with private conversation history, bounded recent context, model import, and local image/OCR preview; plus an installable web-app shell.
@@ -63,7 +64,7 @@ The worker processes text inference only. It does not execute code or run databa
 - This is a local-first prototype, not a production hosted service. The server binds to loopback by default.
 - GitHub Actions built a debug APK and verified that it has no Internet permission. Running a compatible text or vision model on a physical phone remains unverified.
 - Image understanding requires a locally installed vision-capable model. Standalone OCR uses an optional local Tesseract installation; Tesseract is not installed in the current development environment, so real OCR quality and Arabic/English fixtures remain unverified.
-- Full image-to-3D reconstruction depends on a separately installed TripoSR model. Basic vertex edits and part editing are available in the web studio; face/topology editing, sculpt brushes, AI-mesh segmentation, and undo/redo remain open.
+- Full image-to-3D reconstruction depends on a separately installed TripoSR model, which is not configured here. The web studio now supports direct vertex editing and localized surface sculpting; AI-mesh segmentation, boolean tools, hole repair, and persistent projects remain open.
 - The Docker runner was not enabled or executed here because Docker is not installed. The runner supports JavaScript and Python only.
 - The remote worker enrollment and job APIs are implemented, but a device-to-server integration test and a real multi-device model run remain to be verified.
 - Conversation records are stored locally in data/store.json. Back this directory up securely. Device tokens and the encryption key are also local-only and must never be committed or included in release archives.
