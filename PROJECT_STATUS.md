@@ -2,6 +2,12 @@
 
 Last reviewed: 2026-12-05
 
+## Current checkpoint — original PATCH-038 (partial)
+
+- Added owner-only local PostgreSQL/MySQL profiles, limited to exact loopback hosts. Credentials are encrypted at rest with the existing AES-256-GCM key, omitted from responses/audit, and saved profiles reject write mode.
+- Full Node suite passed 101/101; JavaScript syntax and whitespace checks passed. No real DB connection was made, and the app cannot verify that a named DB user truly has read-only grants. Browser UI inspection was left alone while the user's 3D test is still in progress.
+- Original PATCH-039 is next. Geometry-level 3D editing remains the top product priority; the user's active test is untouched.
+
 ## Current checkpoint — original PATCH-037 (partial)
 
 - Added a local DBA panel to review one `SELECT` and generate non-executed PostgreSQL/MySQL/SQLite `EXPLAIN` templates. It does not connect to the server or execute SQL; writes, DDL, locks, multiple statements, malformed input, and unsupported dialects are rejected.

@@ -138,6 +138,10 @@ const words = {
     language: "اللغة", runCode: "تشغيل مرة واحدة في الحاوية", adminTitle: "إعدادات المالك",
     accountsTitle: "حسابات الأعضاء", accountsIntro: "كل عضو له محادثاته ومشاريعه وملفاته الخاصة. حساب العضو لا يرى إعدادات المالك.",
     accountName: "اسم العرض", accountUsername: "اسم الدخول (3–40 حرفًا إنجليزيًا أو أرقامًا)", accountPassword: "كلمة المرور (12 حرفًا على الأقل)",
+    databaseProfilesTitle: "ملفات اتصال قواعد البيانات", databaseProfilesNote: "يحفظ التطبيق البيانات محليًا لمضيف loopback فقط؛ استخدم حساب قاعدة بيانات بصلاحية قراءة فقط. لا يوجد اتصال أو تنفيذ استعلام في هذه المرحلة.",
+    databaseProfileName: "اسم الملف", databaseEngine: "المحرك", databaseName: "اسم قاعدة البيانات", databasePort: "المنفذ المحلي",
+    databaseUsername: "اسم مستخدم القراءة فقط", databasePassword: "كلمة مرور قاعدة البيانات", databaseSaveProfile: "حفظ ملف الاتصال محليًا",
+    databaseDelete: "حذف الملف", databaseDeleteConfirm: "حذف ملف اتصال قاعدة البيانات؟", databaseProfilesSaved: "تم حفظ الملف محليًا.",
     createMember: "إنشاء حساب عضو", memberCreated: "تم إنشاء حساب العضو.", enableMember: "تفعيل الحساب", disableMember: "إيقاف الحساب",
     ownerRole: "مالك", memberRole: "عضو", activeUser: "نشط", disabledUser: "متوقف",
     adminIntro: "الميزات المدفوعة وتنفيذ الكود مغلقة حتى موافقة المالك.",
@@ -271,6 +275,10 @@ const words = {
     language: "Language", runCode: "Run once in sandbox", adminTitle: "Owner settings",
     accountsTitle: "Member accounts", accountsIntro: "Each member has private chats, projects, and files. Members cannot access owner settings.",
     accountName: "Display name", accountUsername: "Username (3–40 English letters or numbers)", accountPassword: "Password (at least 12 characters)",
+    databaseProfilesTitle: "Database connection profiles", databaseProfilesNote: "Profiles are stored locally and restricted to a loopback host. Use a database account already granted read-only privileges. The app does not connect or execute queries yet.",
+    databaseProfileName: "Profile name", databaseEngine: "Engine", databaseName: "Database name", databasePort: "Local port",
+    databaseUsername: "Read-only database user", databasePassword: "Database password", databaseSaveProfile: "Save profile locally",
+    databaseDelete: "Delete profile", databaseDeleteConfirm: "Delete this database connection profile?", databaseProfilesSaved: "Profile saved locally.",
     createMember: "Create member account", memberCreated: "Member account created.", enableMember: "Enable account", disableMember: "Disable account",
     ownerRole: "Owner", memberRole: "Member", activeUser: "Active", disabledUser: "Disabled",
     adminIntro: "Paid services and code execution stay off until the owner approves them.",
@@ -2335,8 +2343,59 @@ async function loadAdminSettings() {
     (state.lang === "ar" ? "التنفيذ المعزول مفعّل." : "Sandbox execution is enabled.") :
     (state.lang === "ar" ? "التنفيذ المعزول متوقف افتراضيًا." : "Sandbox execution is disabled by default.");
   $("provider-key").value = "";
-  await Promise.all([loadMembers(), loadDevices(), loadJobs(), loadAuditEvents()]);
+  await Promise.all([loadMembers(), loadDevices(), loadJobs(), loadAuditEvents(), loadDatabaseProfiles()]);
 }
+
+async function loadDatabaseProfiles() {
+  const data = await api("/api/admin/database-profiles");
+  const list = $("database-profile-list");
+  list.replaceChildren();
+  for (const profile of data.profiles) {
+    const row = document.createElement("div");
+    row.className = "account-row";
+    const label = document.createElement("span");
+    label.textContent = `${profile.name} · ${profile.engine} · ${profile.database} · ${profile.host}:${profile.port} · read-only`;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "quiet danger-button";
+    remove.textContent = t("databaseDelete");
+    remove.addEventListener("click", async () => {
+      if (!window.confirm(t("databaseDeleteConfirm"))) return;
+      try {
+        await api("/api/admin/database-profiles/" + encodeURIComponent(profile.id), { method: "DELETE" });
+        await loadDatabaseProfiles();
+      } catch (error) { setNotice("admin-notice", error.message, true); }
+    });
+    row.append(label, remove);
+    list.append(row);
+  }
+}
+
+$("database-engine").addEventListener("change", () => {
+  $("database-port").value = $("database-engine").value === "mysql" ? "3306" : "5432";
+});
+
+$("database-profile-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  try {
+    await api("/api/admin/database-profiles", {
+      method: "POST",
+      body: JSON.stringify({
+        name: $("database-profile-name").value,
+        engine: $("database-engine").value,
+        database: $("database-name").value,
+        port: Number($("database-port").value),
+        username: $("database-username").value,
+        password: $("database-password").value,
+        accessMode: "read-only"
+      })
+    });
+    $("database-profile-form").reset();
+    $("database-port").value = "5432";
+    setNotice("admin-notice", t("databaseProfilesSaved"));
+    await loadDatabaseProfiles();
+  } catch (error) { setNotice("admin-notice", error.message, true); }
+});
 
 async function loadAuditEvents() {
   const data = await api("/api/admin/audit?limit=50");

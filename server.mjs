@@ -8,6 +8,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { recognizeLocalOcr } from "./lib/local-ocr.mjs";
 import { reconstructLocalMesh } from "./lib/local-triposr.mjs";
 import { getModePrompt } from "./lib/prompts.mjs";
+import { publicDatabaseProfile, validateDatabaseProfile } from "./lib/database-profiles.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, "web");
@@ -89,6 +90,7 @@ function newStore() {
     conversations: [],
     projects: [],
     libraryFiles: [],
+    databaseProfiles: [],
     rules: [],
     auditEvents: [],
     devices: [],
@@ -1365,6 +1367,55 @@ function makeApp(options = {}) {
         total: events.length,
         nextOffset: offset + page.length < events.length ? offset + page.length : null
       });
+    }
+
+    const databaseProfilesRoute = pathname.match(/^\/api\/admin\/database-profiles(?:\/([0-9a-f-]{36}))?$/i);
+    if (databaseProfilesRoute) {
+      if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
+      const profileId = databaseProfilesRoute[1] || null;
+      if (method === "GET" && !profileId) {
+        return json(res, 200, {
+          profiles: runtime.store.databaseProfiles.filter(item => item.ownerId === user.id).map(publicDatabaseProfile)
+        });
+      }
+      if (method === "POST" && !profileId) {
+        const validated = validateDatabaseProfile(body);
+        if (validated.error) return json(res, 400, { error: validated.error });
+        const profiles = runtime.store.databaseProfiles;
+        if (profiles.filter(item => item.ownerId === user.id).length >= 10) {
+          return json(res, 409, { error: "The local database-profile limit has been reached." });
+        }
+        const profile = {
+          id: crypto.randomUUID(), ownerId: user.id,
+          name: validated.profile.name, engine: validated.profile.engine, host: validated.profile.host,
+          port: validated.profile.port, database: validated.profile.database, username: validated.profile.username,
+          accessMode: "read-only", credential: runtime.encrypt({ password: validated.profile.password }),
+          createdAt: new Date().toISOString()
+        };
+        profiles.push(profile);
+        const auditId = appendAuditEvent(runtime, user, "database.profile.create", "database-profile", profile.id);
+        try { await runtime.save(); }
+        catch (error) {
+          runtime.store.databaseProfiles = profiles.filter(item => item.id !== profile.id);
+          discardAuditEvent(runtime, auditId);
+          throw error;
+        }
+        return json(res, 201, { profile: publicDatabaseProfile(profile) });
+      }
+      if (method === "DELETE" && profileId) {
+        const index = runtime.store.databaseProfiles.findIndex(item => item.id === profileId && item.ownerId === user.id);
+        if (index < 0) return json(res, 404, { error: "Database profile not found." });
+        const [removed] = runtime.store.databaseProfiles.splice(index, 1);
+        const auditId = appendAuditEvent(runtime, user, "database.profile.delete", "database-profile", removed.id);
+        try { await runtime.save(); }
+        catch (error) {
+          runtime.store.databaseProfiles.splice(index, 0, removed);
+          discardAuditEvent(runtime, auditId);
+          throw error;
+        }
+        return json(res, 200, { ok: true });
+      }
+      return json(res, 404, { error: "Database profile endpoint not found." });
     }
 
     if (pathname === "/api/admin/users" || /^\/api\/admin\/users\/[0-9a-f-]{36}$/i.test(pathname)) {

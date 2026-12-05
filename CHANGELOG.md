@@ -1,5 +1,11 @@
 # Changelog
 
+## Original PATCH-038 — local read-only database profiles (partial)
+
+- Added owner-only PostgreSQL/MySQL profiles restricted to `127.0.0.1` or `::1`; rejects write mode, encrypts credentials with the existing local AES-256-GCM key, and excludes secrets from responses and audit events.
+- Added Arabic/English create/list/delete settings UI. It clearly says no database connection or SQL execution exists yet and asks the owner to use an account already granted read-only permissions.
+- Full Node suite passed 101/101; syntax and whitespace checks passed. No live database, grant verification, or browser UI check was performed.
+
 ## Original PATCH-037 — local SQL review and EXPLAIN templates (partial)
 
 - Added a separate DBA-mode panel that screens one direct SELECT and builds PostgreSQL/MySQL/SQLite EXPLAIN templates without calling an API or connecting to a database.

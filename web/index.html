@@ -299,6 +299,20 @@
             <label><span data-i18n="accent">لون التمييز</span><input id="accent" type="color"></label>
             <button class="primary" data-i18n="save">حفظ الإعدادات</button>
           </form>
+          <section class="settings-card">
+            <h2 data-i18n="databaseProfilesTitle">ملفات اتصال قواعد البيانات</h2>
+            <p class="small-note" data-i18n="databaseProfilesNote">يحفظ التطبيق البيانات محليًا لمضيف loopback فقط؛ استخدم حساب قاعدة بيانات بصلاحية قراءة فقط. لا يوجد اتصال أو تنفيذ استعلام في هذه المرحلة.</p>
+            <form id="database-profile-form">
+              <label><span data-i18n="databaseProfileName">اسم الملف</span><input id="database-profile-name" maxlength="60" required></label>
+              <label><span data-i18n="databaseEngine">المحرك</span><select id="database-engine"><option value="postgresql">PostgreSQL</option><option value="mysql">MySQL</option></select></label>
+              <label><span data-i18n="databaseName">اسم قاعدة البيانات</span><input id="database-name" maxlength="128" required></label>
+              <label><span data-i18n="databasePort">المنفذ المحلي</span><input id="database-port" type="number" min="1" max="65535" value="5432" required></label>
+              <label><span data-i18n="databaseUsername">اسم مستخدم القراءة فقط</span><input id="database-username" maxlength="128" autocomplete="off" required></label>
+              <label><span data-i18n="databasePassword">كلمة مرور قاعدة البيانات</span><input id="database-password" type="password" maxlength="512" autocomplete="new-password" required></label>
+              <button class="primary" type="submit" data-i18n="databaseSaveProfile">حفظ ملف الاتصال محليًا</button>
+            </form>
+            <div class="device-list" id="database-profile-list"></div>
+          </section>
           <form class="settings-card" id="paid-form">
             <h2 data-i18n="paidProvider">مزود مدفوع اختياري</h2>
             <p class="small-note" data-i18n="paidNote">لا يُستخدم أي مزود مدفوع دون موافقة صريحة. المفتاح مشفّر محليًا ولا يظهر مرة أخرى.</p>

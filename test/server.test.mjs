@@ -534,6 +534,41 @@ test("keeps owner settings behind an authenticated session", async () => {
   assert.equal(response.status, 401);
 });
 
+test("stores loopback read-only database profiles with encrypted credentials", async () => {
+  const anonymous = await request("/api/admin/database-profiles", {}, false);
+  assert.equal(anonymous.status, 401);
+  const base = {
+    name: "Local reports", engine: "postgresql", database: "reports", port: 5432,
+    username: "report_reader", password: "test-only-profile-password", accessMode: "read-only"
+  };
+  const remoteHost = await jsonRequest("/api/admin/database-profiles", "POST", { ...base, host: "db.example.com" });
+  assert.equal(remoteHost.status, 400);
+  const writeRole = await jsonRequest("/api/admin/database-profiles", "POST", { ...base, accessMode: "read-write" });
+  assert.equal(writeRole.status, 400);
+
+  const created = await jsonRequest("/api/admin/database-profiles", "POST", base);
+  assert.equal(created.status, 201);
+  const { profile } = await created.json();
+  assert.equal(profile.host, "127.0.0.1");
+  assert.equal(profile.accessMode, "read-only");
+  assert.equal(profile.hasCredential, true);
+  assert.equal(Object.hasOwn(profile, "credential"), false);
+  assert.equal(Object.hasOwn(profile, "password"), false);
+
+  const storedText = await readFile(path.join(dataDir, "store.json"), "utf8");
+  assert.equal(storedText.includes(base.password), false);
+  const stored = JSON.parse(storedText);
+  const persisted = stored.databaseProfiles.find(item => item.id === profile.id);
+  assert.ok(persisted.credential.data);
+  assert.notEqual(persisted.credential.data, base.password);
+
+  const listed = await jsonRequest("/api/admin/database-profiles", "GET");
+  assert.equal((await listed.json()).profiles.length, 1);
+  const removed = await jsonRequest("/api/admin/database-profiles/" + profile.id, "DELETE", {});
+  assert.equal(removed.status, 200);
+  assert.equal((await (await jsonRequest("/api/admin/database-profiles", "GET")).json()).profiles.length, 0);
+});
+
 test("renames and deletes only the selected conversation", async () => {
   const created = await jsonRequest("/api/conversations", "POST", { title: "Temporary" });
   const id = (await created.json()).conversation.id;
