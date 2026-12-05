@@ -33,7 +33,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 ## Authentication and security (021–030)
 
 21. [~] First-owner setup remains loopback-only; Patch 021 serializes concurrent attempts and verifies one persisted owner. CI passed 39/39 Node tests and built the Android preview in run 47409467943; recovery and deployment prep remain open.
-22. [x] Scrypt password hashing and timing-safe verification; persisted salt/hash and correct/wrong login regression passed locally, remote CI pending.
+22. [x] Scrypt password hashing and timing-safe verification; persisted salt/hash and correct/wrong login regression passed locally and in run 47492227731 (49/49 Node tests).
 23. [x] HttpOnly, SameSite session cookie.
 24. [x] Same-origin write guard and security headers.
 25. [~] Same-origin writes and per-address login throttling are tested; broader brute-force controls and session-expiry tests remain open.
@@ -180,7 +180,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 - PATCH-019.md — surfaces local/provider stream failures and preserves interrupted partial replies; run 47363213613 passed 37/37 Node tests and Android checks.
 - PATCH-020.md — tests same-owner refresh, stale-response protection, and scroll preservation; run 47408222159 passed 38/38 Node tests and Android checks. Browser QA and multi-user roles remain open.
 - PATCH-021.md — serializes first-owner setup attempts; run 47409467943 passed 39/39 Node tests and Android checks. Account recovery and cross-process races remain open.
-- PATCH-022.md — verifies the persisted Scrypt salt/digest and correct/wrong password behavior; local Node suite passed 49/49, backup restore passed, remote CI pending.
+- PATCH-022.md — verifies the persisted Scrypt salt/digest and correct/wrong password behavior; local suite passed 49/49 and [run 47492227731](https://github.com/clawahmed-web/abshdy/actions/runs/47492227731) passed Node, backup, Android build and permission checks.
 
 ## Inserted patch notes
 

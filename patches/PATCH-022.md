@@ -1,7 +1,7 @@
 # PATCH-022 — Scrypt password-storage regression coverage
 
 Date: 2026-12-05
-State: The regression is implemented and passes locally; GitHub Actions for this code revision is pending.
+State: Verified locally and in GitHub Actions run 47492227731.
 
 ## Delivered
 
@@ -18,5 +18,6 @@ State: The regression is implemented and passes locally; GitHub Actions for this
 
 ## Remaining
 
-- GitHub Actions for this revision is pending. This note will be updated with the run result before starting the next original patch.
+- GitHub Actions [run 47492227731](https://github.com/clawahmed-web/abshdy/actions/runs/47492227731) passed Node syntax checks, npm test, backup restore, Android unit tests/build, and the APK no-Internet-permission check (49/49 Node tests).
+- Android APK package artifact [15920792199](https://github.com/clawahmed-web/abshdy/actions/runs/47492227731/artifacts/15920792199) expires 2026-12-12; SHA-256: 2e0f3eae5dd3b73860cb007dbb9004fb48b3e5c738b1fa41553e3a0c6997e901.
 - Next original item: PATCH-023, HttpOnly/SameSite cookie hardening review.

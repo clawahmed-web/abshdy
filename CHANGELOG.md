@@ -3,7 +3,7 @@
 ## Original PATCH-022 — Scrypt password-storage regression coverage
 
 - Added persisted-store assertions for the 16-byte salt and 64-byte Scrypt digest, correct and wrong password derivation, no plaintext storage, and successful/failed login responses.
-- Local Node suite passed 49/49; syntax checks and the V1 restore drill passed (6 files / 11,774 bytes). The sandbox blocked loopback, so the suite ran with local-test execution approval. GitHub Actions for this revision is pending.
+- Local Node suite passed 49/49; syntax checks and the V1 restore drill passed (6 files / 11,774 bytes). [GitHub Actions run 47492227731](https://github.com/clawahmed-web/abshdy/actions/runs/47492227731) passed Node, backup, Android build and no-Internet-permission checks.
 
 ## Inserted PATCH-022-C — solid relief preview and 20 MiB upload repair
 
