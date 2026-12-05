@@ -37,7 +37,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 23. [x] Verify session cookie Path, HttpOnly, SameSite, lifetime, logout clearing, and Secure behavior behind a trusted HTTPS proxy; 50/50 tests and Android checks passed in run 47493936075.
 24. [x] Verify same-origin writes, reject null/foreign/mismatched origins, and cover CSP plus static/API security headers; CI run 47494709009 passed 50/50 Node tests and Android checks.
 25. [x] Verify per-address login lockout and window reset; server-side 8-hour session expiry now matches the cookie lifetime. GitHub Actions run 47496410224 passed 51/51 Node tests and Android checks.
-26. [ ] Multi-user accounts and role-based access.
+26. [~] Username logins, owner-managed member accounts, and per-user access isolation are implemented; local Node suite 60/60 passed, GitHub Actions pending.
 27. [ ] Password change and recovery.
 28. [~] Add global/project owner rules and a scoped file library with rule editing/deletion and file removal; administrator audit log remains open.
 29. [~] Ignore local secrets, runtime data, and build outputs.
@@ -74,10 +74,10 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 51. [~] Box primitive editing.
 52. [~] Sphere primitive editing.
 53. [~] Cylinder primitive editing.
-54. [~] Pointer orbit and scale controls.
+54. [~] Pointer orbit and scale controls; direct mesh-point edits were added by inserted PATCH-025-B.
 55. [~] OBJ mesh export.
-56. [ ] Import OBJ/GLB and preserve materials.
-57. [ ] Mesh selection and transform gizmos.
+56. [~] OBJ import is available; GLB and material preservation remain.
+57. [~] Select and drag individual mesh vertices; full face selection and transform gizmos remain.
 58. [ ] Undo/redo and project save/load.
 59. [~] Local image-to-mesh adapter and solid surface preview added; model installation, browser review, Lenovo runtime/quality and phone inference remain.
 60. [~] Generated mesh validation and conditional STL export added; independent slicer and physical print review remain.
@@ -202,4 +202,3 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
 - PATCH-022-C.md — private Site repair: filled shaded relief preview and 20 MiB upload limit; deployment and a mocked boundary/render smoke check passed. Owner interaction and true 360-degree reconstruction remain open.
 - PATCH-025-A.md — adds a web multi-part editor with per-part transforms, add/remove/duplicate, OBJ import/export, and checked whole-scene STL. Local tests and [GitHub Actions run 47499809214](https://github.com/clawahmed-web/abshdy/actions/runs/47499809214) pass 56/56 plus Android checks; browser interaction and real TripoSR inference remain open.
-
