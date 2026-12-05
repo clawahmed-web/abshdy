@@ -68,6 +68,9 @@ test("serves the responsive entry page with security headers", async () => {
   const html = await response.text();
   assert.match(html, /Abshdy AI/);
   assert.match(html, /option value="dba">DBA \/ SQL/);
+  assert.match(html, /id="dba-review-tools"/);
+  assert.match(html, /id="sql-review-form"/);
+  assert.match(html, /data-i18n="sqlReviewIntro"/);
   assert.match(html, /id="extrude-surface-selection"/);
   assert.match(html, /id="mesh-extrusion-height"/);
   assert.match(html, /data-i18n="sandboxCodeNote"/);
@@ -77,6 +80,11 @@ test("serves the responsive entry page with security headers", async () => {
   const executeRequest = appScript.indexOf('api("/api/execute"', runHandler);
   assert.ok(runHandler >= 0 && runConfirmation > runHandler && executeRequest > runConfirmation);
   assert.match(appScript, /sandboxResultSource/);
+  const sqlHandlerStart = appScript.indexOf('$("sql-review-form").addEventListener');
+  const sqlHandlerEnd = appScript.indexOf('$("run-code").addEventListener', sqlHandlerStart);
+  assert.ok(sqlHandlerStart >= 0 && sqlHandlerEnd > sqlHandlerStart);
+  assert.match(appScript.slice(sqlHandlerStart, sqlHandlerEnd), /reviewSql\(/);
+  assert.doesNotMatch(appScript.slice(sqlHandlerStart, sqlHandlerEnd), /api\(/);
 });
 
 test("reports local hardware and Ollama availability without exposing secrets", async () => {

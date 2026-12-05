@@ -1,5 +1,11 @@
 # Changelog
 
+## Original PATCH-037 — local SQL review and EXPLAIN templates (partial)
+
+- Added a separate DBA-mode panel that screens one direct SELECT and builds PostgreSQL/MySQL/SQLite EXPLAIN templates without calling an API or connecting to a database.
+- Rejects write/DDL keywords, SELECT INTO, locking reads, multiple statements, unsupported dialects, malformed quote/comment input, and oversized SQL. Output is rendered as text.
+- SQL tests passed 10/10 and full Node suite passed 96/96; dialect-specific server validation and real plan output remain unavailable without a database connection.
+
 ## Original PATCH-036 — prepare live Docker isolation checks (partial)
 
 - Added an opt-in local harness for network, host-file, read-only filesystem, memory, timeout, and timed-out container cleanup probes. It never pulls Docker images.

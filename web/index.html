@@ -121,6 +121,16 @@
           <select id="model"></select>
           <span class="model-note" id="model-note"></span>
         </div>
+        <section id="dba-review-tools" class="runner-card sql-review-card" hidden>
+          <h2 data-i18n="sqlReviewTitle">مراجعة SQL محلية</h2>
+          <p class="small-note" data-i18n="sqlReviewIntro">لا يوجد اتصال بقاعدة البيانات؛ الأداة تفحص النص فقط وتبني قالب EXPLAIN لـSELECT واحد ولا تنفذه.</p>
+          <form id="sql-review-form">
+            <label><span data-i18n="sqlQueryLabel">استعلام SQL</span><textarea id="sql-review-query" class="code-input" rows="5" maxlength="20000" spellcheck="false" dir="ltr"></textarea></label>
+            <label><span data-i18n="sqlDialectLabel">محرك قاعدة البيانات</span><select id="sql-dialect"><option value="postgresql">PostgreSQL</option><option value="mysql">MySQL</option><option value="sqlite">SQLite</option></select></label>
+            <button class="quiet" type="submit" data-i18n="sqlReviewButton">فحص وبناء قالب EXPLAIN</button>
+          </form>
+          <pre id="sql-review-result" class="run-result" aria-live="polite" hidden></pre>
+        </section>
         <div class="messages" id="messages" aria-live="polite">
           <div class="empty-state" id="empty-state"><div class="empty-orbit">✳</div><p data-i18n="empty">اكتب سؤالك بالعربي أو بالإنجليزي.</p><small data-i18n="localNote">يُحفظ سجل المحادثات على هذا الخادم المحلي.</small></div>
         </div>

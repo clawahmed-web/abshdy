@@ -1,6 +1,7 @@
 import { buildPhotoRelief, exportBinaryStl, validateClosedMesh } from "./photo-relief.js";
 import { parseObjMesh } from "./obj-mesh.js";
 import { packMeshTriangles } from "./mesh-viewer.js";
+import { reviewSql } from "./sql-review.js";
 import {
   appendMeshObject, combineMeshObjects, createMeshObject, createPrimitiveMesh,
   applyMeshBrush, createMeshBrushContext, createMeshVertexDragContext, deleteMeshFace, deleteMeshTriangles,
@@ -128,6 +129,12 @@ const words = {
     sandboxResultSource: "المصدر: خرج حاوية Docker المحلية. النتيجة لا تثبت صحة الكود.",
     sandboxExitCode: "رمز الخروج", sandboxStdout: "الخرج", sandboxStderr: "رسائل الخطأ",
     sandboxNoOutput: "لا يوجد خرج.", sandboxTimedOut: "انتهى وقت التنفيذ.",
+    sqlReviewTitle: "مراجعة SQL محلية",
+    sqlReviewIntro: "لا يوجد اتصال بقاعدة البيانات؛ الأداة تفحص النص فقط وتبني قالب EXPLAIN لاستعلام SELECT واحد ولا تنفذه.",
+    sqlQueryLabel: "استعلام SQL", sqlDialectLabel: "محرك قاعدة البيانات", sqlReviewButton: "فحص وبناء قالب EXPLAIN",
+    sqlReviewEligible: "يبدو أنه استعلام SELECT واحدًا قابل للمراجعة الثابتة.",
+    sqlReviewBlocked: "لم يُنشأ قالب EXPLAIN:", sqlExplainTemplate: "قالب EXPLAIN غير المنفذ",
+    sqlReviewWarnings: "تنبيهات", sqlReviewNoConnection: "لم يتم الاتصال بقاعدة بيانات ولم يُنفذ SQL.",
     language: "اللغة", runCode: "تشغيل مرة واحدة في الحاوية", adminTitle: "إعدادات المالك",
     accountsTitle: "حسابات الأعضاء", accountsIntro: "كل عضو له محادثاته ومشاريعه وملفاته الخاصة. حساب العضو لا يرى إعدادات المالك.",
     accountName: "اسم العرض", accountUsername: "اسم الدخول (3–40 حرفًا إنجليزيًا أو أرقامًا)", accountPassword: "كلمة المرور (12 حرفًا على الأقل)",
@@ -255,6 +262,12 @@ const words = {
     sandboxResultSource: "Source: output from the local Docker container. This result does not prove the code is correct.",
     sandboxExitCode: "Exit code", sandboxStdout: "Output", sandboxStderr: "Errors",
     sandboxNoOutput: "No output.", sandboxTimedOut: "Execution timed out.",
+    sqlReviewTitle: "Local SQL review",
+    sqlReviewIntro: "No database connection is made. This checks the SQL text and builds an EXPLAIN template for one SELECT; it does not execute it.",
+    sqlQueryLabel: "SQL query", sqlDialectLabel: "Database engine", sqlReviewButton: "Review and build EXPLAIN",
+    sqlReviewEligible: "This looks like one SELECT statement eligible for static review.",
+    sqlReviewBlocked: "No EXPLAIN template was created:", sqlExplainTemplate: "Unexecuted EXPLAIN template",
+    sqlReviewWarnings: "Warnings", sqlReviewNoConnection: "No database was contacted and no SQL was executed.",
     language: "Language", runCode: "Run once in sandbox", adminTitle: "Owner settings",
     accountsTitle: "Member accounts", accountsIntro: "Each member has private chats, projects, and files. Members cannot access owner settings.",
     accountName: "Display name", accountUsername: "Username (3–40 English letters or numbers)", accountPassword: "Password (at least 12 characters)",
@@ -1240,7 +1253,22 @@ function selectView(view) {
 document.querySelectorAll(".module").forEach(button => {
   button.addEventListener("click", () => selectView(button.dataset.view));
 });
-$("mode").addEventListener("change", () => { state.mode = $("mode").value; });
+$("mode").addEventListener("change", () => {
+  state.mode = $("mode").value;
+  $("dba-review-tools").hidden = state.mode !== "dba";
+});
+
+$("sql-review-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const result = reviewSql($("sql-review-query").value, $("sql-dialect").value);
+  const lines = result.eligibleForExplain ? [
+    t("sqlReviewEligible"), t("sqlReviewNoConnection"), t("sqlExplainTemplate") + ":", result.explainSql,
+    t("sqlReviewWarnings") + ":", ...result.warnings.map(warning => "• " + warning)
+  ] : [t("sqlReviewBlocked"), result.reason, t("sqlReviewNoConnection")];
+  const output = $("sql-review-result");
+  output.textContent = lines.join("\n");
+  output.hidden = false;
+});
 
 function newMeshObjectId() {
   return globalThis.crypto?.randomUUID?.() || (Date.now().toString(36) + Math.random().toString(36).slice(2));

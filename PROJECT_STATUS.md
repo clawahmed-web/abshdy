@@ -2,6 +2,12 @@
 
 Last reviewed: 2026-12-05
 
+## Current checkpoint — original PATCH-037 (partial)
+
+- Added a local DBA panel to review one `SELECT` and generate non-executed PostgreSQL/MySQL/SQLite `EXPLAIN` templates. It does not connect to the server or execute SQL; writes, DDL, locks, multiple statements, malformed input, and unsupported dialects are rejected.
+- Analyzer tests passed 10/10; full Node suite passed 96/96; syntax and whitespace checks passed. No live database plan or schema-aware validation was run.
+- Original PATCH-038 is next. The active 3D test remains untouched; 3D shape editing is still the top product priority.
+
 ## Current checkpoint — original PATCH-036 (partial)
 
 - Added a local opt-in harness to test network/host-file isolation, read-only writes, memory limits, timeout, and removal of timed-out containers; it will not download images. Timeout/output-overflow cleanup removes only a generated, validated container name.
