@@ -61,6 +61,7 @@ const words = {
     continue: "متابعة", close: "إغلاق", copyCode: "نسخ الرمز", copied: "تم نسخ الرمز.",
     recoveryResultTitle: "نتيجة محاولة الاستعادة", recoveryResultDescription: "لو كان اسم الدخول والرمز صحيحين، تم تغيير كلمة المرور. الرمز الظاهر بديل جديد؛ احفظه. لو لم يعمل الدخول، لم تنطبق الاستعادة.",
     ownerRecoveryTitle: "رمز استعادة المالك", ownerRecoveryDescription: "احفظ هذا الرمز في مكان خاص. لن يظهر مرة أخرى.",
+    ownerPasswordlessRecoveryDescription: "تم إنشاء حساب المالك مؤقتًا من غير كلمة مرور. احفظ الرمز؛ استخدمه لاحقًا لتعيين كلمة مرور عند الحاجة إلى تسجيل الدخول من جديد.",
     memberRecoveryTitle: "رمز استعادة العضو", memberRecoveryDescription: "انسخ الرمز وسلّمه للعضو عبر وسيلة خاصة. لن يظهر مرة أخرى.",
     personalRecoveryTitle: "رمز الاستعادة الخاص بك", personalRecoveryDescription: "احفظ الرمز الجديد في مكان خاص. الرمز السابق لم يعد صالحًا.",
     passwordRecoveryDescription: "تم تغيير كلمة المرور وتدوير رمز الاستعادة. احفظ الرمز الجديد في مكان خاص.",
@@ -91,7 +92,7 @@ const words = {
     studioIntro: "حوّل صورة إلى شكل مبدئي، ثم عدّل نقاط المجسم نفسه وأضف أجزاء أو احذفها وحرّكها قبل التصدير.",
     dragHint: "اسحب للدوران · الأسهم للتدوير · +/- للتكبير", meshEditDragHint: "اختَر أداة واسحب على سطح المجسم لتعديله", editMesh: "تعديل شكل المجسم",
     previewZoom: "تكبير المعاينة فقط", resetPreviewView: "إعادة ضبط العرض", zoomPreviewHint: "التكبير للعرض فقط ولا يغيّر أبعاد المجسم أو ملف التصدير.",
-    showPassword: "إظهار كلمة المرور", hidePassword: "إخفاء كلمة المرور", setupPasswordHint: "كلمة المرور مطلوبة لحماية بيانات المالك، ويجب أن تكون 12 حرفًا أو أكثر.", signInPasswordHint: "اكتب كلمة مرور حسابك.",
+    showPassword: "إظهار كلمة المرور", hidePassword: "إخفاء كلمة المرور", signInPasswordHint: "اكتب كلمة مرور حسابك.",
     finishMeshEdit: "إنهاء تعديل الشكل", vertexEditHint: "اضغط على نقطة ظاهرة من المجسم واسحبها لتغيير شكله، أو عدّل إحداثيات النقطة المحددة.",
     vertexX: "إحداثي النقطة X", vertexY: "إحداثي النقطة Y", vertexZ: "إحداثي النقطة Z",
     selectVertex: "اضغط على نقطة ظاهرة من المجسم لتحديدها وسحبها.", vertexEditReady: "اسحب النقطة المحددة لتغيير شكل المجسم.",
@@ -256,6 +257,7 @@ const words = {
     continue: "Continue", close: "Close", copyCode: "Copy code", copied: "Code copied.",
     recoveryResultTitle: "Recovery result", recoveryResultDescription: "If the username and code matched, the password changed. Save the displayed replacement code. If sign-in still fails, recovery did not apply.",
     ownerRecoveryTitle: "Owner recovery code", ownerRecoveryDescription: "Save this code somewhere private. It will not be shown again.",
+    ownerPasswordlessRecoveryDescription: "The owner account was created temporarily without a password. Save this code; use it later to set a password if you need to sign in again.",
     memberRecoveryTitle: "Member recovery code", memberRecoveryDescription: "Copy the code and give it to the member privately. It will not be shown again.",
     personalRecoveryTitle: "Your recovery code", personalRecoveryDescription: "Save the new code somewhere private. The previous code no longer works.",
     passwordRecoveryDescription: "The password changed and the recovery code rotated. Save the new code somewhere private.",
@@ -286,7 +288,7 @@ const words = {
     studioIntro: "Create an initial model from a photo, then edit the mesh itself, add or remove parts, and position them before export.",
     dragHint: "Drag to rotate · Arrow keys rotate · +/- zoom", meshEditDragHint: "Choose a tool and drag over the mesh surface", editMesh: "Edit the mesh shape",
     previewZoom: "Preview zoom only", resetPreviewView: "Reset view", zoomPreviewHint: "Preview zoom only; it does not change the model dimensions or exported file.",
-    showPassword: "Show password", hidePassword: "Hide password", setupPasswordHint: "A password protects the owner data and must contain at least 12 characters.", signInPasswordHint: "Enter your account password.",
+    showPassword: "Show password", hidePassword: "Hide password", signInPasswordHint: "Enter your account password.",
     finishMeshEdit: "Finish shape editing", vertexEditHint: "Click a visible point on the mesh and drag it to reshape the model, or edit its coordinates.",
     vertexX: "Point X", vertexY: "Point Y", vertexZ: "Point Z",
     selectVertex: "Click a visible mesh point to select and drag it.", vertexEditReady: "Drag the selected point to reshape the mesh.",
@@ -530,7 +532,7 @@ function showAuth(setup) {
   $("auth-title").textContent = setup ? (state.lang === "ar" ? "أنشئ حساب المالك" : "Create the owner account") :
     (state.lang === "ar" ? "أهلاً بيك" : "Welcome back");
   $("auth-description").textContent = setup ?
-    (state.lang === "ar" ? "الحساب الأول هو حساب المالك. اختر اسم دخول وكلمة مرور قوية من 12 حرفًا أو أكثر." : "The first account is the owner. Choose a username and a password with at least 12 characters.") :
+    (state.lang === "ar" ? "الحساب الأول هو حساب المالك. اكتب اسم العرض واسم الدخول فقط؛ كلمة المرور متوقفة مؤقتًا في خطوة الإنشاء." : "The first account is the owner. Enter a display name and username; password entry is temporarily disabled during setup.") :
     (state.lang === "ar" ? "اكتب اسم الدخول وكلمة المرور للوصول إلى بيانات حسابك." : "Enter your username and password to access your account.");
   $("username-field").hidden = false;
   $("username-label").textContent = state.lang === "ar" ? "اسم الدخول" : "Username";
@@ -538,13 +540,15 @@ function showAuth(setup) {
   $("auth-username").minLength = 3;
   $("name-field").hidden = !setup;
   $("name-label").textContent = state.lang === "ar" ? "اسم العرض" : "Display name";
-  $("auth-password").autocomplete = setup ? "new-password" : "current-password";
-  $("auth-password").minLength = setup ? 12 : 1;
-  $("auth-password-label").textContent = setup ?
-    (state.lang === "ar" ? "كلمة مرور المالك (12 حرفًا على الأقل)" : "Owner password (at least 12 characters)") :
-    (state.lang === "ar" ? "كلمة المرور" : "Password");
-  $("auth-password-hint").textContent = t(setup ? "setupPasswordHint" : "signInPasswordHint");
+  $("auth-password-field").hidden = setup;
+  $("auth-password").required = !setup;
+  $("auth-password").autocomplete = "current-password";
+  $("auth-password").minLength = 1;
+  $("auth-password-label").textContent = state.lang === "ar" ? "كلمة المرور" : "Password";
+  $("auth-password-hint").hidden = setup;
+  $("auth-password-hint").textContent = t("signInPasswordHint");
   $("auth-password").type = "password";
+  $("toggle-auth-password").hidden = setup;
   $("toggle-auth-password").textContent = t("showPassword");
   $("auth-submit").textContent = setup ? (state.lang === "ar" ? "إنشاء الحساب" : "Create account") :
     (state.lang === "ar" ? "دخول" : "Sign in");
@@ -570,8 +574,9 @@ async function initializeAuth() {
 $("auth-form").addEventListener("submit", async event => {
   event.preventDefault();
   const setup = $("auth-form").dataset.setup === "true";
-  const body = { username: $("auth-username").value, password: $("auth-password").value };
+  const body = { username: $("auth-username").value };
   if (setup) body.name = $("auth-name").value || "Owner";
+  else body.password = $("auth-password").value;
   $("auth-submit").disabled = true;
   try {
     const result = await api(setup ? "/api/auth/setup" : "/api/auth/login", {
@@ -585,10 +590,9 @@ $("auth-form").addEventListener("submit", async event => {
     await loadProjects();
     await loadConversations();
     await refreshStatus();
-    if (setup && result.recoveryCode) showSecretCode(t("ownerRecoveryTitle"), t("ownerRecoveryDescription"), result.recoveryCode);
+    if (setup && result.recoveryCode) showSecretCode(t("ownerRecoveryTitle"), t(result.passwordlessSetup ? "ownerPasswordlessRecoveryDescription" : "ownerRecoveryDescription"), result.recoveryCode);
   } catch (error) {
-    const message = /password with at least 12 characters/i.test(error.message) ? t("setupPasswordHint") : error.message;
-    setNotice("auth-notice", message, true);
+    setNotice("auth-notice", error.message, true);
   } finally {
     $("auth-submit").disabled = false;
   }

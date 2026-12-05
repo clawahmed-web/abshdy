@@ -908,10 +908,13 @@ function makeApp(options = {}) {
       if (!/^[a-z0-9][a-z0-9._-]{2,39}$/.test(username)) {
         return json(res, 400, { error: "Username must be 3–40 letters, numbers, dots, dashes, or underscores." });
       }
-      const password = String(body.password || "");
-      if (password.length < PASSWORD_MIN) return json(res, 400, { error: "Use a password with at least 12 characters." });
+      const suppliedPassword = String(body.password || "");
+      if (suppliedPassword && suppliedPassword.length < PASSWORD_MIN) {
+        return json(res, 400, { error: "Use a password with at least 12 characters, or leave it blank for temporary passwordless setup." });
+      }
       runtime.ownerSetupInProgress = true;
       try {
+        const password = suppliedPassword || crypto.randomBytes(48).toString("base64url");
         const salt = crypto.randomBytes(16);
         const key = await PASSWORD_SCRYPT(password, salt);
         const recoveryCode = newRecoveryCode();
@@ -930,7 +933,7 @@ function makeApp(options = {}) {
         }
         const token = crypto.randomBytes(32).toString("base64url");
         sessions.set(token, { userId: user.id, expiresAt: now() + SESSION_TTL_MS });
-        return json(res, 201, { user: publicUser(user), recoveryCode },
+        return json(res, 201, { user: publicUser(user), recoveryCode, passwordlessSetup: !suppliedPassword },
           { "Set-Cookie": cookieHeader(token, req) });
       } finally {
         runtime.ownerSetupInProgress = false;

@@ -2,10 +2,11 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — original PATCH-054 plus inserted PATCH-054-A (CI passed; phone review pending)
+## Current checkpoint — original PATCH-054 plus inserted PATCH-054-A/B (B local checks passed; CI and phone review pending)
 
 - Added mouse/touch viewport orbit, two-finger pinch and wheel zoom, a 50–200% slider, arrow-key orbit, `+`/`-` zoom, and Home/reset. Preview zoom changes only the camera projection; geometry, dimensions, history, and export output remain unchanged.
-- Clarified the owner's 12-character password requirement and added a show/hide control. Password authentication remains enabled.
+- Inserted PATCH-054-B allows the first owner to be created without entering a password. Setup is still loopback-only and single-use. A random credential is hashed internally, a one-time recovery code is shown to set a password later, and blank-password sign-in remains rejected. Full Node suite passed 142/142 locally; GitHub CI/release is pending.
+- PATCH-054's usual sign-in password field still has show/hide controls. The 12-character requirement remains for passwords entered when creating member accounts, resetting passwords, or changing passwords.
 - Full Node suite passed 141/141 on Node 24.22.3; syntax and CRLF-aware diff checks passed. Android unit tests, APK build, and no-Internet-permission verification passed. The first release attempt exposed an artifact-path mismatch, which inserted PATCH-054-A fixed.
 - Corrected GitHub Actions [run 47575057102](https://github.com/clawahmed-web/abshdy/actions/runs/47575057102) passed all checks and published the latest APK, full source ZIP, and checksums at [GitHub Releases](https://github.com/clawahmed-web/abshdy/releases/latest).
 - Manual browser and HONOR 400 Pro touch/keyboard review remain open while the owner tests. Actual TripoSR quality and slicer validation remain open.

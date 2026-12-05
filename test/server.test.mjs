@@ -286,6 +286,53 @@ test("allows only one simultaneous first-owner setup", async () => {
   }
 });
 
+test("allows temporary passwordless owner setup on loopback and password recovery", async () => {
+  const setupDir = await mkdtemp(path.join(os.tmpdir(), "abshdy-passwordless-owner-"));
+  const setupApp = await startServer({ dataDir: setupDir, host: "127.0.0.1", port: 0 });
+  const base = "http://127.0.0.1:" + setupApp.address.port;
+  try {
+    const setup = await fetch(base + "/api/auth/setup", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Temporary owner", username: "temporary-owner" })
+    });
+    assert.equal(setup.status, 201);
+    const result = await setup.json();
+    assert.equal(result.passwordlessSetup, true);
+    assert.equal(result.user.role, "owner");
+    assert.match(result.recoveryCode, /^[A-Za-z0-9_-]{32,}$/);
+    assert.match(setup.headers.get("set-cookie"), /^abshdy_session=/);
+
+    const saved = await readFile(path.join(setupDir, "store.json"), "utf8");
+    const store = JSON.parse(saved);
+    assert.equal(store.users.length, 1);
+    assert.equal(saved.includes(result.recoveryCode), false);
+    assert.equal((await fetch(base + "/api/auth/login", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "temporary-owner", password: "" })
+    })).status, 401);
+
+    const recovery = await fetch(base + "/api/auth/recover", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "temporary-owner", recoveryCode: result.recoveryCode, newPassword: ownerPassword })
+    });
+    assert.equal(recovery.status, 200);
+    const login = await fetch(base + "/api/auth/login", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "temporary-owner", password: ownerPassword })
+    });
+    assert.equal(login.status, 200);
+
+    const secondSetup = await fetch(base + "/api/auth/setup", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Second owner", username: "second-owner" })
+    });
+    assert.equal(secondSetup.status, 409);
+  } finally {
+    if (setupApp.server.listening) await new Promise(resolve => setupApp.server.close(resolve));
+    await rm(setupDir, { recursive: true, force: true });
+  }
+});
+
 test("creates the first owner and restricts anonymous conversation access", async () => {
   const beforeSetup = await request("/api/auth/me", {}, false);
   assert.equal((await beforeSetup.json()).setupRequired, true);

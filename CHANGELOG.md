@@ -1,5 +1,11 @@
 # Changelog
 
+## Inserted PATCH-054-B — temporary passwordless owner setup (local checks passed; CI pending)
+
+- Owner setup can omit the password. The endpoint remains restricted to loopback and the first account only; normal password login is still required afterward.
+- A random credential is hashed privately, and the one-time recovery code lets the owner set a password for later sign-ins. The bilingual setup form hides the password field and explains the recovery step.
+- Full Node suite passed 142/142; focused integration passed 1/1; syntax and CRLF-aware whitespace checks passed. GitHub CI/release will be recorded after publication.
+
 ## Inserted PATCH-054-A — fix permanent preview asset packaging (verified)
 
 - Corrects the APK/source artifact extraction directories and renames `app-debug.apk` to the stable release asset filename. Adds regression checks for the workflow paths.

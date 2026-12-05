@@ -141,3 +141,10 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 - Fixes the `develop` preview release job to merge its Actions artifacts and rename `app-debug.apk` to the permanent APK asset name. Adds a regression assertion for both paths.
 - Original PATCH-054 run 47574526994 passed Node, backup, and Android checks, but its release step could not find the APK after artifact extraction. Corrected run [47575057102](https://github.com/clawahmed-web/abshdy/actions/runs/47575057102) passed and published the APK, full project source ZIP, and checksums in the latest permanent Release.
 - Local Node suite passed 141/141 after the fix. This insertion does not change original PATCH-055 or the original 120-patch sequence.
+
+## Inserted PATCH-054-B — temporary passwordless owner setup (2026-12-06)
+
+- The initial owner may be created without entering a password. The API remains loopback-only and single-use. It hashes a server-generated random credential; no passwordless login is enabled.
+- The interface shows a one-time recovery code after setup. Use it to set a password if signing in again later; empty-password sign-in remains rejected.
+- Full Node suite passed 142/142, focused setup/recovery integration passed 1/1, and JavaScript syntax plus CRLF-aware whitespace checks passed. GitHub CI/release is pending publication.
+- This suffix is added after original PATCH-054 and inserted PATCH-054-A; original PATCH-055 follows.
