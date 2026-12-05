@@ -3,7 +3,7 @@
 ## Inserted PATCH-025-A — editable 3D scene workflow
 
 - Added an editable multi-part scene with box/sphere/cylinder creation, OBJ import, per-part rename/duplicate/delete, XYZ position and rotation, non-uniform scale, and whole-scene OBJ/STL export. TripoSR results append as scene objects; clearing the source photo preserves the scene.
-- Local verification passed 56/56 Node tests, five JavaScript syntax checks, the backup restore drill (6 files / 11,774 bytes), and whitespace checks. GitHub CI and real browser/model testing remain open.
+- Local verification passed 56/56 Node tests, five JavaScript syntax checks, the backup restore drill (6 files / 11,774 bytes), and whitespace checks. [GitHub Actions run 47499809214](https://github.com/clawahmed-web/abshdy/actions/runs/47499809214) passed Node, backup, Android build/unit tests, and no-Internet-permission checks. Live browser/model testing remains open.
 - This milestone edits parts as objects; vertex sculpting, AI-mesh segmentation, boolean operations, and direct mouse gizmos remain future work. The TripoSR model is not configured here.
 
 ## Original PATCH-025 — server-side session expiry and throttle-window verification
