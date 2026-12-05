@@ -98,6 +98,6 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 
 - Added part-level scene editing to the main web studio: add box/sphere/cylinder, rename, duplicate, delete, edit per-axis position/rotation/non-uniform scale, import OBJ as another part, and export all scene parts as OBJ or validated STL.
 - Local TripoSR results are appended as an editable scene object; clearing the photo source does not erase the scene. The separate brightness relief is still labeled 2.5D.
-- Local verification passed 56/56 Node tests, syntax checks, backup restore (6 files / 11,774 bytes), and whitespace checks. GitHub Actions and browser smoke testing remain pending.
-- This does not include vertex/face sculpting, splitting an AI mesh into sub-parts, boolean modeling, direct mouse gizmos, Android 3D editing, or a configured TripoSR model. Continue original PATCH-026 after CI and a browser check.
+- Local verification passed 56/56 Node tests, syntax checks, backup restore (6 files / 11,774 bytes), and whitespace checks. GitHub Actions [run 47499809214](https://github.com/clawahmed-web/abshdy/actions/runs/47499809214) also passed Node, backup, Android build/unit, and permission checks. Browser smoke testing remains open.
+- This does not include vertex/face sculpting, splitting an AI mesh into sub-parts, boolean modeling, direct mouse gizmos, Android 3D editing, or a configured TripoSR model. Browser smoke testing remains open as work continues on original PATCH-026.
 
