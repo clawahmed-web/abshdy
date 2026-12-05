@@ -172,6 +172,132 @@ function transformObjectVertex(vertex, transform) {
   return rotated.map((value, axis) => value + position[axis]);
 }
 
+function inverseRotateRadians([x0, y0, z0], [rx, ry, rz]) {
+  let x = x0, y = y0, z = z0;
+  const nextX = x * Math.cos(rz) + y * Math.sin(rz);
+  const nextY = -x * Math.sin(rz) + y * Math.cos(rz);
+  x = nextX; y = nextY;
+  const rotatedX = x * Math.cos(ry) - z * Math.sin(ry);
+  const rotatedZ = x * Math.sin(ry) + z * Math.cos(ry);
+  x = rotatedX; z = rotatedZ;
+  return [x, y * Math.cos(rx) + z * Math.sin(rx), -y * Math.sin(rx) + z * Math.cos(rx)];
+}
+
+function sceneProjection(objects, camera = null) {
+  if (!Array.isArray(objects) || objects.length > MAX_OBJECTS) throw new TypeError("Scene object list is invalid.");
+  const minimum = [Infinity, Infinity, Infinity];
+  const maximum = [-Infinity, -Infinity, -Infinity];
+  let vertexCount = 0;
+  for (const object of objects) {
+    assertMesh(object.mesh);
+    vertexCount += object.mesh.vertices.length;
+    if (vertexCount > MAX_VERTICES) throw new TypeError("Scene has too many vertices.");
+    for (let index = 0; index < object.mesh.vertices.length; index++) {
+      const vertex = viewVertex(object, index, camera);
+      for (let axis = 0; axis < 3; axis++) {
+        minimum[axis] = Math.min(minimum[axis], vertex[axis]);
+        maximum[axis] = Math.max(maximum[axis], vertex[axis]);
+      }
+    }
+  }
+  const center = minimum.map((value, axis) => (value + maximum[axis]) / 2);
+  const span = Math.max(...maximum.map((value, axis) => value - minimum[axis]));
+  if (!Number.isFinite(span) || span <= 1e-9) throw new TypeError("Mesh has no measurable 3D size.");
+  return { center, span, scale: 1.65 / span };
+}
+
+function viewVertex(object, index, camera = null) {
+  const local = object.mesh.vertices[index];
+  if (!local) throw new TypeError("Select a vertex on the current mesh.");
+  const world = transformObjectVertex(local, object.transform);
+  return camera ? rotateRadians(world, [camera.rx || 0, camera.ry || 0, camera.rz || 0]) : world;
+}
+
+export function getMeshVertexInView(objects, objectId, index, camera = null) {
+  const object = objects.find(item => item.id === objectId);
+  if (!object || !Number.isSafeInteger(index) || index < 0 || index >= object.mesh.vertices.length) return null;
+  return viewVertex(object, index, camera);
+}
+
+export function pickMeshVertex(objects, objectId, camera, width, height, x, y, radius = 20) {
+  if (![width, height, x, y, radius].every(Number.isFinite) || width <= 0 || height <= 0 || radius <= 0) {
+    throw new TypeError("Vertex selection coordinates are invalid.");
+  }
+  const object = objects.find(item => item.id === objectId);
+  if (!object) throw new TypeError("Select an object before editing its shape.");
+  const { center, span, scale } = sceneProjection(objects, camera);
+  const aspect = height / width;
+  let best = null;
+  for (let index = 0; index < object.mesh.vertices.length; index++) {
+    const vertex = viewVertex(object, index, camera);
+    const px = ((vertex[0] - center[0]) * scale * aspect * 0.5 + 0.5) * width;
+    const py = (0.5 - (vertex[1] - center[1]) * scale * 0.5) * height;
+    const distanceSquared = (px - x) ** 2 + (py - y) ** 2;
+    if (distanceSquared > radius * radius) continue;
+    const depth = -((vertex[2] - center[2]) / span) * 1.6;
+    if (!best || distanceSquared < best.distanceSquared - 0.01 ||
+        (Math.abs(distanceSquared - best.distanceSquared) <= 0.01 && depth < best.depth)) {
+      best = { index, x: px, y: py, depth, distanceSquared };
+    }
+  }
+  return best;
+}
+
+export function createMeshVertexDragContext(objects, objectId, index, camera) {
+  const object = objects.find(item => item.id === objectId);
+  if (!object) throw new TypeError("Select an object before editing its shape.");
+  const view = viewVertex(object, index, camera);
+  const { center, span, scale } = sceneProjection(objects, camera);
+  return {
+    objectId, index, camera: camera ? { ...camera } : null,
+    transform: {
+      position: [...object.transform.position],
+      rotation: [...object.transform.rotation],
+      scale: [...object.transform.scale]
+    },
+    center, span, scale, viewZ: view[2]
+  };
+}
+
+export function moveMeshVertexInView(objects, context, x, y, width, height) {
+  if (!context || ![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0) {
+    throw new TypeError("Vertex movement coordinates are invalid.");
+  }
+  const object = objects.find(item => item.id === context.objectId);
+  if (!object || !object.mesh.vertices[context.index]) throw new TypeError("The selected mesh vertex no longer exists.");
+  const aspect = height / width;
+  const view = [
+    context.center[0] + (x / width * 2 - 1) / (context.scale * aspect),
+    context.center[1] + (1 - y / height * 2) / context.scale,
+    context.viewZ
+  ];
+  const world = context.camera ? inverseRotateRadians(view, [context.camera.rx || 0, context.camera.ry || 0, context.camera.rz || 0]) : view;
+  const translated = world.map((value, axis) => value - context.transform.position[axis]);
+  const unrotated = inverseRotateRadians(translated, context.transform.rotation.map(value => value * Math.PI / 180));
+  const local = unrotated.map((value, axis) => value / context.transform.scale[axis]);
+  return setMeshVertex(objects, context.objectId, context.index, local);
+}
+
+export function setMeshVertex(objects, objectId, index, position) {
+  const object = objects.find(item => item.id === objectId);
+  if (!object || !Number.isSafeInteger(index) || index < 0 || index >= object.mesh.vertices.length ||
+      !Array.isArray(position) || position.length < 3 || position.slice(0, 3).some(value => !Number.isFinite(value) || Math.abs(value) > 1000)) {
+    throw new TypeError("Mesh vertex values must be finite and within ±1000 mm.");
+  }
+  const mesh = {
+    vertices: object.mesh.vertices.map((vertex, vertexIndex) => vertexIndex === index ? position.slice(0, 3) : vertex),
+    faces: object.mesh.faces
+  };
+  assertMesh(mesh);
+  return objects.map(item => item === object ? { ...item, mesh } : item);
+}
+
+export function getMeshVertex(objects, objectId, index) {
+  const object = objects.find(item => item.id === objectId);
+  if (!object || !Number.isSafeInteger(index) || index < 0 || index >= object.mesh.vertices.length) return null;
+  return [...object.mesh.vertices[index]];
+}
+
 export function combineMeshObjects(objects, camera = null) {
   if (!Array.isArray(objects) || objects.length > MAX_OBJECTS) throw new TypeError("Scene object list is invalid.");
   const vertices = [];
@@ -212,4 +338,3 @@ export function exportObjFromObjects(objects) {
   }
   return lines.join("\n") + "\n";
 }
-
