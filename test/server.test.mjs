@@ -332,6 +332,120 @@ test("owner-created accounts have named logins, isolated data, and revocable ses
   }
 });
 
+test("password changes and recovery rotate one-time codes and invalidate old sessions", async () => {
+  const fs = await import("node:fs/promises");
+  const root = await mkdtemp(path.join(os.tmpdir(), "abshdy-password-recovery-"));
+  const isolated = await startServer({ dataDir: root, host: "127.0.0.1", port: 0 });
+  const url = "http://127.0.0.1:" + isolated.address.port;
+  const send = (pathname, method = "GET", body, session = "") => fetch(url + pathname, {
+    method,
+    headers: {
+      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      ...(session ? { Cookie: session } : {})
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) })
+  });
+  const recover = (username, code, newPassword) => send("/api/auth/recover", "POST", {
+    username, recoveryCode: code, newPassword
+  });
+  try {
+    const setupResponse = await send("/api/auth/setup", "POST", {
+      name: "Recovery Owner", username: "owner.recovery", password: ownerPassword
+    });
+    assert.equal(setupResponse.status, 201);
+    const setup = await setupResponse.json();
+    const setupCode = setup.recoveryCode;
+    const setupCookie = setupResponse.headers.get("set-cookie").split(";")[0];
+    assert.equal(setupCode.length, 43);
+    let stored = JSON.parse(await readFile(path.join(root, "store.json"), "utf8"));
+    assert.ok(stored.users[0].recoveryCodeHash);
+    assert.equal(JSON.stringify(stored).includes(setupCode), false);
+
+    const secondLogin = await send("/api/auth/login", "POST", { username: "owner.recovery", password: ownerPassword });
+    assert.equal(secondLogin.status, 200);
+    const secondCookie = secondLogin.headers.get("set-cookie").split(";")[0];
+    assert.equal((await send("/api/auth/password/change", "POST", {
+      currentPassword: "wrong current password", newPassword: "abshdy-new-owner-password"
+    }, setupCookie)).status, 401);
+    assert.equal((await send("/api/auth/password/change", "POST", {
+      currentPassword: ownerPassword, newPassword: "short"
+    }, setupCookie)).status, 400);
+
+    const changedResponse = await send("/api/auth/password/change", "POST", {
+      currentPassword: ownerPassword, newPassword: "abshdy-new-owner-password"
+    }, setupCookie);
+    assert.equal(changedResponse.status, 200);
+    const changed = await changedResponse.json();
+    const changedCookie = changedResponse.headers.get("set-cookie").split(";")[0];
+    assert.notEqual(changed.recoveryCode, setupCode);
+    assert.equal((await (await send("/api/auth/me", "GET", undefined, changedCookie)).json()).authenticated, true);
+    assert.equal((await (await send("/api/auth/me", "GET", undefined, secondCookie)).json()).authenticated, false);
+    assert.equal((await (await send("/api/auth/me", "GET", undefined, setupCookie)).json()).authenticated, false);
+
+    const invalidKnown = await recover("owner.recovery", setupCode, "abshdy-invalid-password");
+    const invalidKnownBody = await invalidKnown.json();
+    const invalidUnknown = await recover("not-an-account", setupCode, "abshdy-invalid-password");
+    const invalidUnknownBody = await invalidUnknown.json();
+    assert.equal(invalidKnown.status, 200);
+    assert.equal(invalidUnknown.status, 200);
+    assert.equal(invalidKnownBody.message, invalidUnknownBody.message);
+    assert.notEqual(invalidKnownBody.recoveryCode, invalidUnknownBody.recoveryCode);
+    assert.equal((await send("/api/auth/login", "POST", { username: "owner.recovery", password: "abshdy-invalid-password" })).status, 401);
+
+    const recoveredResponse = await recover("owner.recovery", changed.recoveryCode, "abshdy-recovered-password");
+    assert.equal(recoveredResponse.status, 200);
+    const recovered = await recoveredResponse.json();
+    assert.equal((await (await send("/api/auth/me", "GET", undefined, changedCookie)).json()).authenticated, false);
+    assert.equal((await send("/api/auth/login", "POST", { username: "owner.recovery", password: "abshdy-new-owner-password" })).status, 401);
+    const recoveredLogin = await send("/api/auth/login", "POST", {
+      username: "owner.recovery", password: "abshdy-recovered-password"
+    });
+    assert.equal(recoveredLogin.status, 200);
+    const recoveredCookie = recoveredLogin.headers.get("set-cookie").split(";")[0];
+    assert.notEqual(recovered.recoveryCode, changed.recoveryCode);
+
+    const rotated = await send("/api/auth/recovery-code", "POST", {
+      currentPassword: "abshdy-recovered-password"
+    }, recoveredCookie);
+    assert.equal(rotated.status, 200);
+    const rotatedCode = (await rotated.json()).recoveryCode;
+    const memberResponse = await send("/api/admin/users", "POST", {
+      name: "Recovery Member", username: "member.recovery", password: "abshdy-member-old-password"
+    }, recoveredCookie);
+    assert.equal(memberResponse.status, 201);
+    const member = await memberResponse.json();
+    const memberCode = member.recoveryCode;
+    assert.equal(memberCode.length, 43);
+
+    const ownerIssuedCodeResponse = await send("/api/admin/users/" + member.user.id + "/recovery-code", "POST", {}, recoveredCookie);
+    assert.equal(ownerIssuedCodeResponse.status, 200);
+    const ownerIssuedCode = (await ownerIssuedCodeResponse.json()).recoveryCode;
+    assert.notEqual(ownerIssuedCode, memberCode);
+    assert.equal((await recover("member.recovery", memberCode, "abshdy-member-reset-password")).status, 200);
+    assert.equal((await send("/api/auth/login", "POST", {
+      username: "member.recovery", password: "abshdy-member-reset-password"
+    })).status, 401);
+    const memberResetResponse = await recover("member.recovery", ownerIssuedCode, "abshdy-member-reset-password");
+    assert.equal(memberResetResponse.status, 200);
+    const memberLogin = await send("/api/auth/login", "POST", {
+      username: "member.recovery", password: "abshdy-member-reset-password"
+    });
+    assert.equal(memberLogin.status, 200);
+    assert.ok(rotatedCode);
+
+    stored = JSON.parse(await readFile(path.join(root, "store.json"), "utf8"));
+    const serialized = JSON.stringify(stored);
+    for (const secret of [setupCode, changed.recoveryCode, recovered.recoveryCode, rotatedCode, memberCode, ownerIssuedCode,
+      ownerPassword, "abshdy-new-owner-password", "abshdy-recovered-password", "abshdy-member-old-password", "abshdy-member-reset-password"]) {
+      assert.equal(serialized.includes(secret), false, "store must not contain plaintext recovery or password data");
+    }
+    assert.equal(stored.users.find(item => item.username === "member.recovery").recoveryCodeHash.length, 64);
+  } finally {
+    if (isolated.server.listening) await new Promise(resolve => isolated.server.close(resolve));
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
 test("marks session cookies Secure behind a trusted HTTPS proxy", async () => {
   const previousTrustProxy = process.env.ABSHDY_TRUST_PROXY;
   const previousCookie = cookie;
