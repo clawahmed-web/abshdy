@@ -1,5 +1,11 @@
 # Changelog
 
+## Original PATCH-055 — OBJ axes and millimeter export (local verification passed; external viewer pending)
+
+- OBJ output now labels its vertex unit as millimeters; the Web Studio gives the same hint in Arabic and English.
+- An independent test reader validates asymmetric X/Y/Z dimensions, world position, named-object boundaries, one-based OBJ face references, and round-trip face topology across two transformed parts.
+- Focused OBJ/mesh tests passed 27/27 and the full Node suite passed 143/143. Syntax and CRLF-aware whitespace checks passed. No standalone OBJ viewer is installed/detected here; external import remains open.
+
 ## Inserted PATCH-054-B — temporary passwordless owner setup (CI and release passed)
 
 - Owner setup can omit the password. The endpoint remains restricted to loopback and the first account only; normal password login is still required afterward.

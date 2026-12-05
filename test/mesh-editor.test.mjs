@@ -204,6 +204,82 @@ test("OBJ export includes named objects and their editable world transforms", ()
   assert.match(text, /f 1 4 3 2/);
 });
 
+test("OBJ export round-trips millimeter axes and independent 1-based face indexes", () => {
+  let box = createMeshObject(createPrimitiveMesh("Box"), {
+    id: "axis-box", name: "Axis box", kind: "primitive", primitiveShape: "Box"
+  });
+  box = setBoxDimensions([box], box.id, [10, 20, 30])[0];
+  box.transform.position = [17, -23, 31];
+  const cylinder = createMeshObject(createPrimitiveMesh("Cylinder"), {
+    id: "offset-cylinder", name: "Tilted cylinder", kind: "primitive", primitiveShape: "Cylinder"
+  });
+  cylinder.transform.position = [-70, 9, 4];
+  cylinder.transform.rotation = [15, 32, 47];
+  cylinder.transform.scale = [1.2, 0.8, 1.5];
+  const objects = [box, cylinder];
+  const text = exportObjFromObjects(objects);
+  assert.match(text, /^# Abshdy editable 3D scene\n# Units: mm \(all exported vertices\)/);
+
+  const vertices = [];
+  const groups = [];
+  let group = null;
+  for (const line of text.split(/\r?\n/)) {
+    const fields = line.trim().split(/\s+/);
+    if (fields[0] === "o") {
+      if (group) group.vertexEnd = vertices.length;
+      group = { name: fields.slice(1).join(" "), vertexStart: vertices.length, polygons: [] };
+      groups.push(group);
+    } else if (fields[0] === "v") {
+      const vertex = fields.slice(1).map(Number);
+      assert.equal(vertex.length, 3);
+      assert.ok(vertex.every(Number.isFinite));
+      vertices.push(vertex);
+    } else if (fields[0] === "f") {
+      assert.ok(group, "every face belongs to an OBJ object");
+      const polygon = fields.slice(1).map(token => {
+        assert.match(token, /^[1-9]\d*$/, "exported face references are positive integer indexes");
+        const index = Number(token) - 1;
+        assert.ok(index >= group.vertexStart && index < vertices.length,
+          "face references stay inside the current object's already written vertices");
+        return index;
+      });
+      assert.ok(polygon.length >= 3);
+      group.polygons.push(polygon);
+    }
+  }
+  if (group) group.vertexEnd = vertices.length;
+
+  assert.deepEqual(groups.map(item => item.name), ["Axis_box", "Tilted_cylinder"]);
+  assert.equal(groups.length, objects.length);
+  assert.equal(groups[0].vertexStart, 0);
+  assert.equal(groups[0].vertexEnd, box.mesh.vertices.length);
+  assert.equal(groups[1].vertexStart, box.mesh.vertices.length, "second object vertices follow the first object");
+  assert.equal(groups[1].vertexEnd, vertices.length);
+  assert.equal(vertices.length, objects.reduce((sum, item) => sum + item.mesh.vertices.length, 0));
+
+  const boxVertices = vertices.slice(groups[0].vertexStart, groups[0].vertexEnd);
+  const dimensions = [0, 1, 2].map(axis =>
+    Math.max(...boxVertices.map(vertex => vertex[axis])) - Math.min(...boxVertices.map(vertex => vertex[axis])));
+  const center = [0, 1, 2].map(axis =>
+    (Math.max(...boxVertices.map(vertex => vertex[axis])) + Math.min(...boxVertices.map(vertex => vertex[axis]))) / 2);
+  assert.deepEqual(dimensions, [10, 20, 30], "X/Y/Z are exported without axis swaps and in millimeters");
+  assert.deepEqual(center, [17, -23, 31], "the exported object retains its world position on each axis");
+
+  const actualTriangles = groups.flatMap(item => item.polygons.flatMap(polygon =>
+    Array.from({ length: polygon.length - 2 }, (_, index) => [polygon[0], polygon[index + 1], polygon[index + 2]])));
+  const expectedTriangles = [];
+  let offset = 0;
+  for (const object of objects) {
+    for (const face of object.mesh.faces) {
+      for (let index = 1; index < face.length - 1; index++) {
+        expectedTriangles.push([face[0] + offset, face[index] + offset, face[index + 1] + offset]);
+      }
+    }
+    offset += object.mesh.vertices.length;
+  }
+  assert.deepEqual(actualTriangles, expectedTriangles, "OBJ polygon indexes map back to the original mesh topology");
+});
+
 test("editor rejects malformed meshes, unsafe transforms, and stale selections", () => {
   assert.throws(() => createMeshObject({ vertices: [[0, 0, 0]], faces: [] }, { id: "bad" }), /usable mesh/i);
   const cube = createMeshObject(createPrimitiveMesh("Box"), { id: "a", name: "Box" });

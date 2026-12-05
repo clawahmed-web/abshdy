@@ -2,7 +2,14 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — original PATCH-054 plus inserted PATCH-054-A/B (B CI/release passed; phone review pending)
+## Current checkpoint — original PATCH-055 local verification passed; CI and external viewer review pending
+
+- Added an explicit millimeter-unit comment to OBJ exports and a bilingual Web Studio hint. A separate test reader verified a 10 × 20 × 30 mm asymmetric box retains X/Y/Z order and position, while a second transformed object uses correct one-based face-index offsets.
+- Focused mesh/OBJ tests passed 27/27 and the full Node suite passed 143/143. Syntax and CRLF-aware diff checks passed.
+- No standalone OBJ viewer was found on PATH or the Start menu; external-app import, browser inspection, and slicer import remain unverified. GitHub Actions and the permanent release for PATCH-055 are pending.
+- Original PATCH-056 follows. The local owner-setup preview remains running at http://127.0.0.1:8787/ while the owner tests it.
+
+## Previous checkpoint — original PATCH-054 plus inserted PATCH-054-A/B (B CI/release passed; phone review pending)
 
 - Added mouse/touch viewport orbit, two-finger pinch and wheel zoom, a 50–200% slider, arrow-key orbit, `+`/`-` zoom, and Home/reset. Preview zoom changes only the camera projection; geometry, dimensions, history, and export output remain unchanged.
 - Inserted PATCH-054-B allows the first owner to be created without entering a password. Setup is still loopback-only and single-use. A random credential is hashed internally, a one-time recovery code is shown to set a password later, and blank-password sign-in remains rejected. The full Node suite passed 142/142 locally and in [GitHub Actions run 47576978216](https://github.com/clawahmed-web/abshdy/actions/runs/47576978216); backup verification, Android tests/build, offline-permission check, and release publishing passed too. OCR run [47576978191](https://github.com/clawahmed-web/abshdy/actions/runs/47576978191) passed.

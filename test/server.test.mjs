@@ -84,6 +84,13 @@ test("serves the responsive entry page with security headers", async () => {
   assert.match(html, /id="sphere-diameter-x"[^>]*min="0\.5"[^>]*max="1000"/);
   assert.match(html, /id="sphere-diameter-y"[^>]*min="0\.5"[^>]*max="1000"/);
   assert.match(html, /id="sphere-diameter-z"[^>]*min="0\.5"[^>]*max="1000"/);
+  assert.match(html, /data-i18n="objUnitsHint"/);
+  const appScriptResponse = await request("/app.js", {}, false);
+  assert.equal(appScriptResponse.status, 200);
+  const appScriptPayload = await appScriptResponse.text();
+  assert.match(appScriptPayload, /objUnitsHint:/);
+  assert.match(appScriptPayload, /OBJ exports use the scene axes and millimeter dimensions\./);
+  assert.match(appScriptPayload, /تصدير OBJ يحفظ محاور المشهد وأبعاده بالملليمتر/);
   assert.match(html, /id="cylinder-dimension-controls"[^>]*hidden/);
   assert.match(html, /id="cylinder-diameter-x"[^>]*min="0\.5"[^>]*max="1000"/);
   assert.match(html, /id="cylinder-height-y"[^>]*min="0\.5"[^>]*max="1000"/);

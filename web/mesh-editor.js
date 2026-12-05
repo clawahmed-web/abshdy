@@ -741,7 +741,7 @@ export function combineMeshObjects(objects, camera = null) {
 }
 
 export function exportObjFromObjects(objects) {
-  const lines = ["# Abshdy editable 3D scene"];
+  const lines = ["# Abshdy editable 3D scene", "# Units: mm (all exported vertices)"];
   let vertexOffset = 0;
   for (const object of objects) {
     assertMesh(object.mesh);
