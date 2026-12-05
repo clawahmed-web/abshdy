@@ -22,11 +22,15 @@ test("Python sandbox plan uses isolated interpreter flags and bounded Docker set
   const source = "print('safe input')";
   const plan = buildSandboxPlan("python", source);
   assert.equal(plan.image, "python:3.12-alpine");
-  assert.ok(plan.args.includes("--network=none"));
-  assert.ok(plan.args.includes("--read-only"));
-  assert.ok(plan.args.includes("--cap-drop=ALL"));
+  for (const flag of [
+    "--network=none", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
+    "--memory=128m", "--cpus=0.5", "--pids-limit=32", "--user=65534:65534",
+    "--tmpfs=/tmp:rw,noexec,nosuid,size=16m"
+  ]) assert.ok(plan.args.includes(flag), `missing Docker limit ${flag}`);
   assert.deepEqual(plan.args.slice(-5), ["python", "-I", "-S", "-c", source]);
   assert.equal(plan.stdin, undefined);
+  assert.equal(plan.timeoutMs, 7000);
+  assert.equal(plan.maxBuffer, 96 * 1024);
 });
 
 test("sandbox plan rejects unsupported languages before invoking Docker", () => {

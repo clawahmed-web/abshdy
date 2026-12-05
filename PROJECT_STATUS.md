@@ -2,6 +2,12 @@
 
 Last reviewed: 2026-12-05
 
+## Current checkpoint — original PATCH-035 (partial)
+
+- Added Python Docker plan checks for offline/read-only/container privilege settings, `-I -S`, single-argument source handling, timeout, and bounded output.
+- Full Node suite passed 83/83; syntax/whitespace checks passed. Docker is not installed in this shell, so real Python execution and container enforcement remain untested.
+- Original PATCH-036 is next. The active 3D test remains untouched; the user's 3D priority is unchanged.
+
 ## Current checkpoint — original PATCH-034 (partial)
 
 - Added direct tests for the Docker command plan used by JavaScript execution: offline network, read-only root, dropped capabilities, no privilege escalation, non-root identity, resource caps, bounded timeout/output, and stdin source transport.

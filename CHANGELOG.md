@@ -1,5 +1,11 @@
 # Changelog
 
+## Original PATCH-035 — verify the Python Docker plan (partial)
+
+- Strengthened regression coverage for the Python container command, interpreter isolation flags, one-argument source passing, and resource/timeout limits.
+- Full Node suite passed 83/83; syntax and whitespace checks passed.
+- Docker is unavailable in this shell, so no actual Python container execution or isolation test was possible.
+
 ## Original PATCH-034 — verify the JavaScript Docker plan (partial)
 
 - Refactored the JavaScript/Python Docker argument construction into a shared plan that is directly testable. Added checks for offline/read-only/non-root/resource-limited execution and stdin-based JavaScript source delivery.
