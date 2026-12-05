@@ -36,7 +36,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 22. [x] Scrypt password hashing and timing-safe verification; persisted salt/hash and correct/wrong login regression passed locally and in run 47492227731 (49/49 Node tests).
 23. [x] Verify session cookie Path, HttpOnly, SameSite, lifetime, logout clearing, and Secure behavior behind a trusted HTTPS proxy; 50/50 tests and Android checks passed in run 47493936075.
 24. [x] Verify same-origin writes, reject null/foreign/mismatched origins, and cover CSP plus static/API security headers; CI run 47494709009 passed 50/50 Node tests and Android checks.
-25. [x] Verify per-address login lockout and window reset; server-side 8-hour session expiry now matches the cookie lifetime, tested locally with 51/51 Node tests. GitHub Actions pending.
+25. [x] Verify per-address login lockout and window reset; server-side 8-hour session expiry now matches the cookie lifetime. GitHub Actions run 47496410224 passed 51/51 Node tests and Android checks.
 26. [ ] Multi-user accounts and role-based access.
 27. [ ] Password change and recovery.
 28. [~] Add global/project owner rules and a scoped file library with rule editing/deletion and file removal; administrator audit log remains open.
@@ -201,4 +201,5 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 - PATCH-022-B.md — local TripoSR route with a 20 MiB 3D image cap, safe OBJ handling, solid depth-tested surface preview and conditional STL; full CI passed in run 47488134670, with real browser/model/device checks still open.
 
 - PATCH-022-C.md — private Site repair: filled shaded relief preview and 20 MiB upload limit; deployment and a mocked boundary/render smoke check passed. Owner interaction and true 360-degree reconstruction remain open.
+- PATCH-025-A.md — adds a web multi-part editor with per-part transforms, add/remove/duplicate, OBJ import/export, and checked whole-scene STL. Local tests pass 56/56; browser interaction and real TripoSR inference remain open.
 
