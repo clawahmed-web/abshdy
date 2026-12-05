@@ -63,5 +63,5 @@ export function packMeshTriangles(mesh, aspect = 1) {
       for (const vertexIndex of indices) writeVertex(mesh.vertices[vertexIndex], normal);
     }
   }
-  return { data, vertexCount: data.length / 6, triangleCount };
+  return { data, vertexCount: data.length / 6, triangleCount, center, span, scale };
 }
