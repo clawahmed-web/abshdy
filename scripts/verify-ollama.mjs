@@ -1,4 +1,5 @@
 import { performance } from "node:perf_hooks";
+import { localOllamaBase } from "../lib/local-ollama-url.mjs";
 
 const TOKEN = "ABSDHY_LOCAL_SMOKE_OK";
 const rawUrl = process.env.OLLAMA_URL || "http://127.0.0.1:11434";
@@ -9,7 +10,7 @@ function fail(message) {
 }
 
 async function requestJson(url, options, timeoutMs) {
-  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(timeoutMs) });
+  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(timeoutMs), redirect: "error" });
   const text = await response.text();
   let body;
   try { body = JSON.parse(text); }
@@ -19,14 +20,7 @@ async function requestJson(url, options, timeoutMs) {
 }
 
 try {
-  const base = new URL(rawUrl);
-  const loopbackNames = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
-  if (!["http:", "https:"].includes(base.protocol) ||
-      !loopbackNames.has(base.hostname.toLowerCase()) ||
-      base.username || base.password || base.search || base.hash || base.pathname !== "/") {
-    throw new Error("OLLAMA_URL must point to this computer's loopback Ollama address (localhost or 127.0.0.1). No remote service is contacted.");
-  }
-  const root = base.href.replace(/\/$/, "");
+  const root = localOllamaBase(rawUrl);
   const tags = await requestJson(root + "/api/tags", {}, 2500);
   const available = Array.isArray(tags.models) ? tags.models.map(item => item?.name).filter(name => typeof name === "string" && name.trim()) : [];
   if (!available.length) {

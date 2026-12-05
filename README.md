@@ -12,7 +12,7 @@ npm start
 
 Open http://127.0.0.1:8787. On first use, create the owner account with a password of at least 12 characters. That setup route is limited to loopback connections.
 
-Install a compatible local model separately, then select it in the app. OLLAMA_URL may point at another trusted Ollama endpoint:
+Install a compatible local model separately, then select it in the app. Ollama inference is restricted to this device's loopback address (`127.0.0.1` or `::1`); remote model endpoints and redirects are rejected:
 
 ~~~sh
 ollama pull qwen2.5:3b
@@ -24,10 +24,10 @@ The current Android preview is a native local-chat app. Its debug APK is built b
 
 The APK build and automated tests passed, but real model inference and image OCR have not yet been verified on a physical phone. The website remains a separate local Node/Ollama app and is not a standalone browser inference runtime.
 
-## Add a remote Ollama worker
+## Add an owner-controlled Ollama worker
 
-1. Open Admin and create a one-time device invite.
-2. On the worker computer, install Node.js 20 and Ollama, pull the selected model, and use an HTTPS server URL. Loopback HTTP is allowed only for local testing.
+1. Open Admin and create a one-time device invite on an owner-controlled server.
+2. On the worker computer, install Node.js 20 and Ollama, pull the selected model, and keep Ollama bound to that worker's loopback address. Use only a private owner-controlled HTTPS server; do not use a hosted third-party service.
 3. From the project folder, enroll the worker. The one-time invite is stored as a hashed value on the server; the device token is saved under the ignored local data directory.
 
 ~~~sh
@@ -119,7 +119,7 @@ GitHub develop is the single source of truth for ChatGPT and Codex. At the start
 
 - 3D Studio: preserve and upgrade the wireframe into a real interactive 3D mesh viewer/editor with wireframe and solid views, orbit/pan/zoom, vertex/edge/face selection and editing, undo/redo, saved editable projects, imports and exports (OBJ, GLB, STL where feasible), and real local image-to-mesh generation when supported. Camera changes must not alter exported geometry. Test desktop and Android/mobile use. Do not claim reconstruction or advanced editing is complete until tested.
 - Continuous conversations: persist turns and in-progress state incrementally; synchronize sessions without duplication or loss; resume after restart, disconnect or context limits. Extend Patch 010 with linked conversation chains, rolling summaries, source references, project rules and explicit attachment handling. Preserve the original conversation and provide access to older context; do not claim unlimited context. Test reconnect, cancellation, concurrent sessions, authorization and isolation.
-- Continue the 120-patch plan, add these acceptance criteria to relevant items, and retain Web + Android only and local/free-first operation. No paid calls without explicit approval.
+- Continue the 120-patch plan, add these acceptance criteria to relevant items, and retain Web + Android only and local/free-first operation. Do not add paid or remote inference or hosted storage.
 
 This file is a persistent handoff, not a live messaging channel. A commit cannot wake a stopped Codex session; both agents must read the latest remote on resumption.
 

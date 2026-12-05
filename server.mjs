@@ -12,10 +12,13 @@ import { publicDatabaseProfile, validateDatabaseProfile } from "./lib/database-p
 import { reviewSql } from "./lib/sql-review.mjs";
 import { validateImagePayload } from "./lib/image-validation.mjs";
 import { validatePdfPayload } from "./lib/pdf-validation.mjs";
+import { localOllamaBase } from "./lib/local-ollama-url.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, "web");
 const MAX_BODY = 28 * 1024 * 1024;
+const MAX_CONCURRENT_BODY_READS = 2;
+const BODY_READ_TIMEOUT_MS = 30_000;
 const MAX_3D_IMAGE = 20 * 1024 * 1024;
 const COOKIE_NAME = "abshdy_session";
 const SESSION_TTL_SECONDS = 8 * 60 * 60;
@@ -207,7 +210,10 @@ async function loadRuntime(dataDir) {
   for (const key of Object.keys(defaults)) {
     if (!Array.isArray(store[key]) && Array.isArray(defaults[key])) store[key] = defaults[key];
   }
+  const discardedExternalInferenceSettings = Boolean(store.settings?.paidEnabled || store.settings?.paidConfig);
   store.settings = { ...defaults.settings, ...(store.settings || {}) };
+  store.settings.paidEnabled = false;
+  store.settings.paidConfig = null;
   let saveQueue = Promise.resolve();
   const save = () => {
     saveQueue = saveQueue.then(async () => {
@@ -217,6 +223,7 @@ async function loadRuntime(dataDir) {
     });
     return saveQueue;
   };
+  if (discardedExternalInferenceSettings) await save();
   const encrypt = value => {
     const iv = crypto.randomBytes(12);
     const cipher = crypto.createCipheriv("aes-256-gcm", encryptionKey, iv);
@@ -323,21 +330,29 @@ function cookieHeader(token, req, clear = false) {
     "; Path=/; HttpOnly; SameSite=Strict; Max-Age=" + (clear ? "0" : String(SESSION_TTL_SECONDS)) + secure;
 }
 
-async function readBody(req) {
-  const declared = Number(req.headers["content-length"] || 0);
-  if (declared > MAX_BODY) throw Object.assign(new Error("Request exceeds 28 MB."), { status: 413 });
-  const chunks = [];
-  let size = 0;
-  for await (const chunk of req) {
-    size += chunk.length;
-    if (size > MAX_BODY) throw Object.assign(new Error("Request exceeds 28 MB."), { status: 413 });
-    chunks.push(chunk);
-  }
-  if (!size) return {};
+async function readBody(req, timeoutMs = BODY_READ_TIMEOUT_MS) {
+  const timeout = setTimeout(() => {
+    req.destroy(Object.assign(new Error("Request body timed out."), { status: 408 }));
+  }, timeoutMs);
+  timeout.unref?.();
   try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
-  } catch {
-    throw Object.assign(new Error("Request body must be valid JSON."), { status: 400 });
+    const declared = Number(req.headers["content-length"] || 0);
+    if (declared > MAX_BODY) throw Object.assign(new Error("Request exceeds 28 MB."), { status: 413 });
+    const chunks = [];
+    let size = 0;
+    for await (const chunk of req) {
+      size += chunk.length;
+      if (size > MAX_BODY) throw Object.assign(new Error("Request exceeds 28 MB."), { status: 413 });
+      chunks.push(chunk);
+    }
+    if (!size) return {};
+    try {
+      return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    } catch {
+      throw Object.assign(new Error("Request body must be valid JSON."), { status: 400 });
+    }
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
@@ -372,8 +387,8 @@ function detectHardware() {
 }
 
 async function ollamaModels() {
-  const base = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/+$/, "");
-  const response = await fetch(base + "/api/tags", { signal: AbortSignal.timeout(1800) });
+  const base = localOllamaBase();
+  const response = await fetch(base + "/api/tags", { signal: AbortSignal.timeout(1800), redirect: "error" });
   if (!response.ok) throw new Error("Ollama returned HTTP " + response.status);
   const data = await response.json();
   return (data.models || []).map(model => ({
@@ -382,39 +397,26 @@ async function ollamaModels() {
   }));
 }
 
-async function callModel(runtime, model, messages) {
-  const settings = runtime.store.settings;
+async function callModel(model, messages) {
   const mode = messages.mode || "chat";
   const actualMessages = [
     { role: "system", content: getModePrompt(mode) + (messages.context || "") },
     ...(messages.messages || []).slice(-60)
   ];
-  if (settings.paidEnabled && settings.paidConfig) {
-    const paid = runtime.decrypt(settings.paidConfig);
-    const response = await fetch(paid.url.replace(/\/+$/, "") + "/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + paid.key },
-      body: JSON.stringify({ model: paid.model || model, messages: actualMessages, stream: false }),
-      signal: AbortSignal.timeout(120000)
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error("Approved provider returned HTTP " + response.status);
-    return result.choices?.[0]?.message?.content || "";
-  }
-  const base = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/+$/, "");
+  const base = localOllamaBase();
   const response = await fetch(base + "/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ model, messages: actualMessages, stream: false }),
-    signal: AbortSignal.timeout(180000)
+    signal: AbortSignal.timeout(180000),
+    redirect: "error"
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.error || "Ollama returned HTTP " + response.status);
   return result.message?.content || "";
 }
 
-async function openModelStream(runtime, model, messages, signal) {
-  const settings = runtime.store.settings;
+async function openModelStream(model, messages, signal) {
   const mode = messages.mode || "chat";
   const actualMessages = [
     { role: "system", content: getModePrompt(mode) + (messages.context || "") },
@@ -422,61 +424,38 @@ async function openModelStream(runtime, model, messages, signal) {
   ];
   const timeoutSignal = AbortSignal.any([signal, AbortSignal.timeout(180000)]);
   let response;
-  let format;
-  if (settings.paidEnabled && settings.paidConfig) {
-    const paid = runtime.decrypt(settings.paidConfig);
-    response = await fetch(paid.url.replace(/\/+$/, "") + "/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + paid.key },
-      body: JSON.stringify({ model: paid.model || model, messages: actualMessages, stream: true }),
-      signal: timeoutSignal
-    });
-    format = "openai";
-  } else {
-    const base = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/+$/, "");
-    response = await fetch(base + "/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model, messages: actualMessages, stream: true }),
-      signal: timeoutSignal
-    });
-    format = "ollama";
-  }
+  const base = localOllamaBase();
+  response = await fetch(base + "/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model, messages: actualMessages, stream: true }),
+    signal: timeoutSignal,
+    redirect: "error"
+  });
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));
-    const source = format === "openai" ? "Approved provider" : "Ollama";
-    throw new Error(payload.error || source + " returned HTTP " + response.status);
+    throw new Error(payload.error || "Ollama returned HTTP " + response.status);
   }
   if (!response.body) throw new Error("Model response did not include a stream.");
-  return { response, format };
+  return { response };
 }
 
-async function* providerDeltas(response, format) {
+async function* ollamaDeltas(response) {
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
-  const providerError = value => {
+  const modelError = value => {
     const message = typeof value === "string" ? value :
       value && typeof value.message === "string" ? value.message : "";
     const safeMessage = message.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 500);
-    return new Error(safeMessage || "The model provider returned an error.");
+    return new Error(safeMessage || "The local model returned an error.");
   };
   const parseLine = line => {
     const value = line.trim();
     if (!value) return "";
-    if (format === "openai") {
-      if (!value.startsWith("data:")) return "";
-      const data = value.slice(5).trim();
-      if (!data || data === "[DONE]") return "";
-      let parsed;
-      try { parsed = JSON.parse(data); } catch { return ""; }
-      if (parsed?.error) throw providerError(parsed.error);
-      const content = parsed.choices?.[0]?.delta?.content;
-      return typeof content === "string" ? content : "";
-    }
     let parsed;
     try { parsed = JSON.parse(value); } catch { return ""; }
-    if (parsed?.error) throw providerError(parsed.error);
+    if (parsed?.error) throw modelError(parsed.error);
     return typeof parsed.message?.content === "string" ? parsed.message.content : "";
   };
   try {
@@ -778,8 +757,8 @@ function safeSettings(settings) {
   return {
     appName: settings.appName,
     accent: settings.accent,
-    paidEnabled: Boolean(settings.paidEnabled && settings.paidConfig),
-    paidConfigured: Boolean(settings.paidConfig),
+    paidEnabled: false,
+    paidConfigured: false,
     sandboxEnabled: Boolean(settings.sandboxEnabled)
   };
 }
@@ -862,6 +841,7 @@ function makeApp(options = {}) {
   const now = typeof options.now === "function" ? options.now : Date.now;
   let meshGenerationActive = false;
   let userCreationActive = false;
+  let activeBodyReads = 0;
   const loginFailureLimit = options.loginFailureLimit || 8;
   const loginWindowMs = options.loginWindowMs || 10 * 60 * 1000;
   const handler = async (req, res, runtime) => {
@@ -871,24 +851,26 @@ function makeApp(options = {}) {
     if (pathname.startsWith("/api/") && !assertSameOrigin(req)) {
       return json(res, 403, { error: "Cross-origin request rejected." });
     }
-    const body = method === "POST" || method === "PUT" || method === "PATCH" ?
-      await readBody(req) : {};
+    let body = {};
+    if (method === "POST" || method === "PUT" || method === "PATCH") {
+      if (activeBodyReads >= MAX_CONCURRENT_BODY_READS) {
+        return json(res, 429, { error: "Too many request bodies are being received. Try again shortly." }, { Connection: "close" });
+      }
+      activeBodyReads += 1;
+      try { body = await readBody(req, options.bodyReadTimeoutMs ?? BODY_READ_TIMEOUT_MS); }
+      finally { activeBodyReads -= 1; }
+    }
 
     if (method === "GET" && pathname === "/api/status") {
       const hardware = detectHardware();
       let models = [];
       let modelOnline = false;
       let modelError = null;
-      if (runtime.store.settings.paidEnabled && runtime.store.settings.paidConfig) {
-        models = [{ name: runtime.decrypt(runtime.store.settings.paidConfig).model || "approved-provider" }];
+      try {
+        models = await ollamaModels();
         modelOnline = true;
-      } else {
-        try {
-          models = await ollamaModels();
-          modelOnline = true;
-        } catch (error) {
-          modelError = error.message;
-        }
+      } catch (error) {
+        modelError = error.message;
       }
       const budgetBytes = hardware.vramGb ? hardware.vramGb * 0.8 * 1024 ** 3 :
         hardware.totalRamGb * 0.35 * 1024 ** 3;
@@ -896,7 +878,7 @@ function makeApp(options = {}) {
         .sort((a, b) => a.sizeBytes - b.sizeBytes)[0];
       return json(res, 200, {
         online: modelOnline,
-        modelProvider: runtime.store.settings.paidEnabled ? "approved external provider" : "local Ollama",
+        modelProvider: "local Ollama",
         models,
         modelError,
         hardware,
@@ -1715,27 +1697,12 @@ function makeApp(options = {}) {
         if (body.accent !== nextSettings.accent) changedFields.add("appearance");
         nextSettings.accent = body.accent;
       }
-      if (body.paidEnabled === false && nextSettings.paidEnabled) {
-        nextSettings.paidEnabled = false;
-        changedFields.add("paidServices");
-      }
       if (body.paidEnabled === true) {
-        if (body.approval !== "APPROVE PAID SERVICES") {
-          return json(res, 400, { error: "Paid provider needs the exact owner approval phrase." });
-        }
-        let providerUrl;
-        try { providerUrl = new URL(body.providerUrl); } catch {
-          return json(res, 400, { error: "Enter a valid HTTPS OpenAI-compatible endpoint." });
-        }
-        if (providerUrl.protocol !== "https:" || !body.apiKey || !body.model) {
-          return json(res, 400, { error: "Paid service needs HTTPS, an API key, and a model name." });
-        }
-        nextSettings.paidConfig = runtime.encrypt({
-          url: providerUrl.origin + providerUrl.pathname.replace(/\/+$/, ""),
-          key: String(body.apiKey).slice(0, 1000),
-          model: String(body.model).slice(0, 100)
-        });
-        nextSettings.paidEnabled = true;
+        return json(res, 400, { error: "External inference is disabled by this local-only build." });
+      }
+      if (body.paidEnabled === false && (nextSettings.paidEnabled || nextSettings.paidConfig)) {
+        nextSettings.paidEnabled = false;
+        nextSettings.paidConfig = null;
         changedFields.add("paidServices");
       }
       if (body.sandboxEnabled === false && nextSettings.sandboxEnabled) {
@@ -1964,7 +1931,7 @@ function makeApp(options = {}) {
         }
         const mode = ["chat", "code", "dba", "vision"].includes(body.mode) ? body.mode : "chat";
         const model = String(body.model || "").slice(0, 160);
-        if (!model && !runtime.store.settings.paidEnabled) return json(res, 400, { error: "Choose an installed local model." });
+        if (!model) return json(res, 400, { error: "Choose an installed local model." });
         const rawClientId = String(body.clientMessageId || "");
         if (rawClientId && !/^[0-9a-f-]{36}$/i.test(rawClientId)) return json(res, 400, { error: "Invalid client message ID." });
         const clientMessageId = rawClientId || crypto.randomUUID();
@@ -2009,7 +1976,7 @@ function makeApp(options = {}) {
         res.on("close", abortOnDisconnect);
         let reply = "";
         try {
-          const providerMessages = conversation.messages
+          const localMessages = conversation.messages
             .filter(item => !(item.role === "assistant" && item.replyTo === clientMessageId))
             .map(item => ({
               role: item.role,
@@ -2017,10 +1984,10 @@ function makeApp(options = {}) {
               ...(item.id === clientMessageId && images.length ? { images } : {})
             }));
           const savedContext = await projectContext(runtime, user.id, conversation, content);
-          const upstream = await openModelStream(runtime, model, {
-            mode, messages: providerMessages, context: savedContext.context
+          const upstream = await openModelStream(model, {
+            mode, messages: localMessages, context: savedContext.context
           }, controller.signal);
-          for await (const delta of providerDeltas(upstream.response, upstream.format)) {
+          for await (const delta of ollamaDeltas(upstream.response)) {
             const remaining = 50000 - reply.length;
             const accepted = delta.slice(0, Math.max(0, remaining));
             if (accepted) {
@@ -2077,7 +2044,7 @@ function makeApp(options = {}) {
         }
         const mode = ["chat", "code", "dba", "vision"].includes(body.mode) ? body.mode : "chat";
         const model = String(body.model || "").slice(0, 160);
-        if (!model && !runtime.store.settings.paidEnabled) return json(res, 400, { error: "Choose an installed local model." });
+        if (!model) return json(res, 400, { error: "Choose an installed local model." });
         conversation.messages.push({
           id: crypto.randomUUID(), role: "user", mode,
           content: content || "Describe this image.",
@@ -2089,13 +2056,13 @@ function makeApp(options = {}) {
         conversation.updatedAt = new Date().toISOString();
         await runtime.save();
         try {
-          const providerMessages = conversation.messages.map(item => ({
+          const localMessages = conversation.messages.map(item => ({
             role: item.role, content: item.content,
             ...(item.id === conversation.messages[conversation.messages.length - 1].id && images.length ? { images } : {})
           }));
           const savedContext = await projectContext(runtime, user.id, conversation, content);
-          const reply = await callModel(runtime, model, {
-            mode, messages: providerMessages, context: savedContext.context
+          const reply = await callModel(model, {
+            mode, messages: localMessages, context: savedContext.context
           });
           const assistantMessage = {
             id: crypto.randomUUID(), role: "assistant",
@@ -2151,6 +2118,7 @@ function makeApp(options = {}) {
       if (req.method === "HEAD") return res.end();
       res.end(content);
     } catch (error) {
+      if (res.destroyed) return;
       if (!res.headersSent) json(res, error.status || 500, { error: error.message || "Internal server error." });
       else res.destroy();
     }

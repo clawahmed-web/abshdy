@@ -1,5 +1,6 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { localOllamaBase } from "../lib/local-ollama-url.mjs";
 
 const dataDir = process.env.ABSHDY_DATA_DIR || path.resolve("data");
 const tokenPath = path.join(dataDir, "worker-token.json");
@@ -11,12 +12,12 @@ try {
   process.exit(2);
 }
 const serverUrl = new URL(token.serverUrl);
-const local = ["localhost", "127.0.0.1", "::1"].includes(serverUrl.hostname);
+const local = ["127.0.0.1", "[::1]"].includes(serverUrl.hostname);
 if (serverUrl.protocol !== "https:" && !local) {
   console.error("Remote worker connections require HTTPS.");
   process.exit(2);
 }
-const ollamaUrl = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/+$/, "");
+const ollamaUrl = localOllamaBase();
 const authHeaders = { "Content-Type": "application/json", "Authorization": "Bearer " + token.deviceToken };
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const systemPrompt = mode => mode === "code" ?
@@ -59,7 +60,8 @@ while (true) {
           ],
           stream: false
         }),
-        signal: AbortSignal.timeout(180000)
+        signal: AbortSignal.timeout(180000),
+        redirect: "error"
       });
       const result = await resultResponse.json().catch(() => ({}));
       if (!resultResponse.ok) throw new Error(result.error || "Ollama returned HTTP " + resultResponse.status);

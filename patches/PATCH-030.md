@@ -41,17 +41,17 @@ This is not a separate human penetration test or an independent third-party revi
 
 **Required action:** before any remote deployment, either keep setup inaccessible at the proxy until a local owner is created, or change setup to require a one-time local secret / verified client address from a specifically trusted proxy. Do not treat `X-Forwarded-For` as trustworthy unless the proxy overwrites it and proxy trust is explicitly configured. Add a regression test for the chosen behavior.
 
-### F-2 — External inference remains configurable despite the local-only project policy (High, policy gap)
+### F-2 — External inference remains configurable despite the local-only project policy (Resolved by original PATCH-050)
 
 Paid-provider support is disabled in fresh settings, but the owner settings route accepts an HTTPS provider URL and API key after an approval phrase. Both normal and streaming chat send conversation messages to that provider when enabled. The server also allows `OLLAMA_URL` to be set to a non-loopback endpoint. These are not used by the default configuration, but they mean the local-only policy is not technically enforced.
 
-**Required action:** before release under the owner's local-only requirement, remove/disable external provider configuration and reject non-loopback Ollama URLs, or obtain a new explicit product decision that permits those egress paths. Add tests that prove no prompt or image can leave the device under the selected policy.
+**Resolution:** PATCH-050 removed the provider UI and enable route, rejects `paidEnabled: true`, clears legacy encrypted provider settings at startup, and restricts Ollama to literal HTTP loopback addresses without redirects. Tests send both a text prompt and image while a remote URL is configured and observe no external fetch. This closes the app's configurable external inference paths; it does not audit arbitrary third-party software running on the device.
 
-### F-3 — Request-body memory can be exhausted before authentication (Medium)
+### F-3 — Request-body memory can be exhausted before authentication (Partially mitigated by original PATCH-050)
 
 Every API mutation reads and buffers up to 28 MiB before route-level authentication. The byte cap bounds one request but concurrent requests are not globally bounded, so an exposed server can allocate substantial memory for unauthenticated traffic.
 
-**Required action:** reject unauthenticated requests before reading large bodies where possible, apply smaller per-route limits, and configure bounded request/concurrency timeouts at the server or trusted proxy.
+PATCH-050 caps concurrent request-body reads at two and applies a 30-second absolute receive timeout. This bounds the number of bodies buffered while they arrive, including unauthenticated traffic. Route authentication still occurs after body parsing, and the generic 28 MiB cap remains; early route-specific authentication/limits and trusted-proxy limits are still recommended before any remote exposure.
 
 ### F-4 — No per-user library storage quota (Medium)
 

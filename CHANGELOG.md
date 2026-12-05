@@ -1,5 +1,12 @@
 # Changelog
 
+## Original PATCH-050 — media privacy and local inference security (partial)
+
+- Removed the external-provider settings UI and blocked provider activation in the API. Startup migration clears legacy encrypted provider settings. A shared URL validator protects the Node server, legacy Python preview, worker, and verification scripts; Ollama accepts only HTTP loopback URLs and refuses redirects.
+- Limited concurrent request-body reads to two and added a 30-second absolute receive timeout; excess uploads get HTTP 429. Existing per-request size limit remains 28 MiB.
+- Six focused Node tests and two Python unit tests passed for local-only URL checks, remote-inference rejection, legacy-setting erasure, concurrent-body limits/timeouts, and redirect blocking. Full Node suite passed 134/134 on Node 24.22.3; JavaScript syntax and CRLF-aware whitespace checks passed.
+- Remaining security findings include reverse-proxy setup exposure, unbounded aggregate library storage, plaintext local data at rest, body parsing before authentication, and incomplete image decoder/pixel limits. Browser review and CI remain pending while the owner tests 3D.
+
 ## Original PATCH-049 — accessible image preview and progress (partial)
 
 - Added a local chat image thumbnail with dynamic descriptive alt text and a keyboard-operable removal button. Selection uses a temporary object URL that is revoked when the image is cleared or sent. The 3D source preview now has descriptive alt text and announces image preparation status.

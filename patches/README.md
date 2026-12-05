@@ -4,7 +4,7 @@ The 120 entries are focused completion items. Each actual patch commit adds a PA
 
 Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
-Current 3D work: PATCH-029-A adds true mesh extrusion for a drag-selected surface region, with world-millimeter height and whole-mesh STL validation. The disposable local browser smoke test confirmed a 5 mm surface extrusion remained closed; 17 focused mesh tests, the 72/72 Node suite, syntax checks, and the V1 restore drill passed. GitHub Actions [run 47520070577](https://github.com/clawahmed-web/abshdy/actions/runs/47520070577) passed the Node, backup, Android, and APK permission checks. Existing part add/remove/placement, vertex edits, sculpt brushes, surface removal, and undo/redo remain available. General boolean union/cut, hole repair, and semantic mesh splitting remain open. Original PATCH-030's threat model is in [PATCH-030.md](PATCH-030.md); independent review and its five findings remain open. PATCH-031 coding-mode guidance is documented in [PATCH-031.md](PATCH-031.md); local-model answer evaluation remains open. PATCH-032 adds a separate no-connection DBA mode; SQL and migration answer evaluation remains open. PATCH-033 adds per-run confirmation and source-labeled sandbox output; a real Docker execution remains untested. PATCH-034 verifies JavaScript Docker arguments and PATCH-035 verifies Python arguments. PATCH-036 adds an offline local isolation harness; its actual Docker run remains pending because Docker is unavailable here. PATCH-037 adds a local static SQL review and non-executed EXPLAIN templates; dialect validation and real plan output remain open. PATCH-038 adds encrypted, loopback-only PostgreSQL/MySQL profiles and rejects write mode; 101/101 Node tests passed, and corrected head CI [run 47530445051](https://github.com/clawahmed-web/abshdy/actions/runs/47530445051) passed. Actual DB grants and browser checks remain open. PATCH-039 adds offline plan/error explanations and restores the missing browser SQL module; 109/109 Node tests passed and the retried Android preview run 47531497103 succeeded. PATCH-040 adds encrypted owner approval/cancellation records marked not executed; the full 110/110 Node suite passed. PATCH-041 centralizes image payload checks; 116/116 tests passed and CI run 47533312519 passed Android and APK permission checks; pixel decoding remains open. Original PATCH-042 verified the size boundaries. Inserted PATCH-042-A raises chat/stream/OCR image uploads to 20 MiB at owner request; 116/116 Node tests passed. Original PATCH-043 follows.
+Current 3D work: PATCH-029-A adds true mesh extrusion for a drag-selected surface region, with world-millimeter height and whole-mesh STL validation. The disposable local browser smoke test confirmed a 5 mm surface extrusion remained closed; 17 focused mesh tests, the 72/72 Node suite, syntax checks, and the V1 restore drill passed. GitHub Actions [run 47520070577](https://github.com/clawahmed-web/abshdy/actions/runs/47520070577) passed the Node, backup, Android, and APK permission checks. Existing part add/remove/placement, vertex edits, sculpt brushes, surface removal, and undo/redo remain available. General boolean union/cut, hole repair, and semantic mesh splitting remain open. Original PATCH-030's threat model is in [PATCH-030.md](PATCH-030.md); independent review and F-1/F-4/F-5 remain open; PATCH-050 resolves F-2 and partially mitigates F-3. PATCH-031 coding-mode guidance is documented in [PATCH-031.md](PATCH-031.md); local-model answer evaluation remains open. PATCH-032 adds a separate no-connection DBA mode; SQL and migration answer evaluation remains open. PATCH-033 adds per-run confirmation and source-labeled sandbox output; a real Docker execution remains untested. PATCH-034 verifies JavaScript Docker arguments and PATCH-035 verifies Python arguments. PATCH-036 adds an offline local isolation harness; its actual Docker run remains pending because Docker is unavailable here. PATCH-037 adds a local static SQL review and non-executed EXPLAIN templates; dialect validation and real plan output remain open. PATCH-038 adds encrypted, loopback-only PostgreSQL/MySQL profiles and rejects write mode; 101/101 Node tests passed, and corrected head CI [run 47530445051](https://github.com/clawahmed-web/abshdy/actions/runs/47530445051) passed. Actual DB grants and browser checks remain open. PATCH-039 adds offline plan/error explanations and restores the missing browser SQL module; 109/109 Node tests passed and the retried Android preview run 47531497103 succeeded. PATCH-040 adds encrypted owner approval/cancellation records marked not executed; the full 110/110 Node suite passed. PATCH-041 centralizes image payload checks; 116/116 tests passed and CI run 47533312519 passed Android and APK permission checks; pixel decoding remains open. Original PATCH-042 verified the size boundaries. Inserted PATCH-042-A raises chat/stream/OCR image uploads to 20 MiB at owner request; 116/116 Node tests passed. Original PATCH-043 follows.
 
 ## Recovery and release foundation (001–010)
 
@@ -69,7 +69,7 @@ Current 3D work: PATCH-029-A adds true mesh extrusion for a drag-selected surfac
 47. [x] Images stay temporary in chat/OCR/3D unless the user explicitly saves a local library copy; the bilingual library note explains retention. Image integration tests verify bytes, metadata-only state, physical app-file removal, and a post-delete 404.
 48. [~] Batch OCR accepts multiple images and PDFs (20 MiB per file; 10 total files/pages), renders PDF pages locally through Poppler one at a time, reports file progress, and cleans staged files. Local PDF integration tests passed 4/4 and the Node suite 130/130. OCR CI [run 47545572078](https://github.com/clawahmed-web/abshdy/actions/runs/47545572078) recognized both synthetic PDF pages with Tesseract 5.5.0; this verifies the pipeline, not general accuracy.
 49. [~] Accessible chat image preview with filename alt text, keyboard removal, temporary object URL cleanup, FileReader progress, and live OCR/model processing status. The Node suite passed 130/130; manual browser, keyboard-only, screen-reader, and mobile visual review remains.
-50. [ ] Privacy/security review for uploaded media.
+50. [~] Local-only inference is enforced across the Node server, Python preview, worker, and verification scripts. External provider setup is removed, legacy keys are erased, Ollama is loopback-only without redirects, uploaded chat images are not persisted, and request-body reads are capped and timed. Six focused Node tests, two Python tests, and the full 134/134 Node suite passed. Reverse-proxy exposure, library quotas, data-at-rest protection, body parsing before auth, and decoder-level image limits remain.
 
 ## 3D Studio and image-to-mesh (051–060)
 
@@ -110,15 +110,15 @@ Current 3D work: PATCH-029-A adds true mesh extrusion for a drag-selected surfac
 79. [ ] Worker identity rotation and revocation tests.
 80. [ ] Production TLS proxy and deployment review.
 
-## Admin and provider controls (081–090)
+## Admin and local-only inference controls (081–090)
 
 81. [x] Owner-only settings API.
 82. [x] Owner-editable app name and accent.
-83. [x] Paid provider off by default.
-84. [x] Exact approval phrase before enabling paid calls.
-85. [x] Encrypt provider credentials locally.
+83. [x] Remove paid-provider configuration and reject external inference in the local-only build; PATCH-050 tests the refusal.
+84. [x] Verify prompts and images cannot reach a non-loopback model endpoint; PATCH-050 covers regular and streamed chat.
+85. [x] Remove legacy provider credentials on startup; PATCH-050 migration test verifies the stored secret is erased.
 86. [ ] Usage/cost limits and request budget.
-87. [ ] Provider allowlist and endpoint SSRF protections.
+87. [ ] Protect owner-controlled device-server targets from SSRF and unsafe redirects; external model providers were removed by PATCH-050.
 88. [ ] Model enable/disable and routing controls.
 89. [ ] Account/session/device admin dashboard.
 90. [ ] Admin audit history and export.
@@ -141,7 +141,7 @@ Current 3D work: PATCH-029-A adds true mesh extrusion for a drag-selected surfac
 101. [x] Node API syntax and integration tests; patches 001–011 passed, including archive integrity, continuation, and restore coverage.
 102. [x] Owner setup/login/logout and repeated-failure throttling tests.
 103. [x] Conversation persistence/restart test.
-104. [x] Provider-approval and secret redaction tests.
+104. [x] Tests reject external inference and verify legacy provider secrets are erased.
 105. [x] Exact size boundary, MIME/Base64/signature rejection across chat, stream, and OCR, no provider invocation on rejected inputs, and non-persistence verified using mocks; real image/OCR accuracy remains separate.
 106. [x] Scheduler authorization/encryption tests.
 107. [~] Sandbox-disabled test passes; runtime/limit behavior still needs Docker.
@@ -183,6 +183,7 @@ Current 3D work: PATCH-029-A adds true mesh extrusion for a drag-selected surfac
 - PATCH-020.md — tests same-owner refresh, stale-response protection, and scroll preservation; run 47408222159 passed 38/38 Node tests and Android checks. Browser QA and multi-user roles remain open.
 - PATCH-021.md — serializes first-owner setup attempts; run 47409467943 passed 39/39 Node tests and Android checks. Account recovery and cross-process races remain open.
 - PATCH-022.md — verifies the persisted Scrypt salt/digest and correct/wrong password behavior; local suite passed 49/49 and [run 47492227731](https://github.com/clawahmed-web/abshdy/actions/runs/47492227731) passed Node, backup, Android build and permission checks.
+- PATCH-050.md — enforces local-only inference across the server, Python preview, worker, and verification scripts; removes legacy provider settings, rejects remote Ollama hosts and redirects, and caps/times concurrent request-body reads. Full local Node suite passed 134/134, with six focused Node tests and two Python tests. Broader security findings, browser review, and CI remain open.
 
 ## Inserted patch notes
 

@@ -83,7 +83,7 @@ test("local Ollama smoke check explains missing models", async () => {
 
 test("local Ollama smoke check refuses non-loopback services before fetching", async () => {
   await assert.rejects(runCheck("https://example.com"), error => {
-    assert.match(error.stderr, /must point to this computer's loopback/);
+    assert.match(error.stderr, /loopback/);
     assert.match(error.stderr, /No remote service is contacted/);
     return true;
   });

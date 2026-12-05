@@ -302,7 +302,7 @@
       </section>
 
       <section class="view admin-view" id="view-admin" hidden>
-        <div class="section-heading"><div><p class="eyebrow">OWNER CONTROLS</p><h1 data-i18n="adminTitle">إعدادات المالك</h1><p data-i18n="adminIntro">الميزات المدفوعة وتنفيذ الكود مغلقة حتى موافقة المالك.</p></div></div>
+        <div class="section-heading"><div><p class="eyebrow">OWNER CONTROLS</p><h1 data-i18n="adminTitle">إعدادات المالك</h1><p data-i18n="adminIntro">إعدادات المالك؛ الاستدلال الخارجي معطل، والتشغيل المعزول يتطلب موافقة المالك.</p></div></div>
         <div class="settings-grid">
           <section class="settings-card">
             <h2 data-i18n="accountsTitle">حسابات الأعضاء</h2>
@@ -346,15 +346,10 @@
             </form>
             <div class="device-list" id="database-run-list"></div>
           </section>
-          <form class="settings-card" id="paid-form">
-            <h2 data-i18n="paidProvider">مزود مدفوع اختياري</h2>
-            <p class="small-note" data-i18n="paidNote">لا يُستخدم أي مزود مدفوع دون موافقة صريحة. المفتاح مشفّر محليًا ولا يظهر مرة أخرى.</p>
-            <label>HTTPS endpoint<input id="provider-url" type="url" placeholder="https://api.example.com"></label>
-            <label>Model<input id="provider-model" maxlength="100"></label>
-            <label>API key<input id="provider-key" type="password" autocomplete="new-password"></label>
-            <label><span data-i18n="approval">اكتب عبارة الموافقة لتفعيل الدفع</span><input id="paid-approval" autocomplete="off"></label>
-            <div class="inline-actions"><button class="primary" type="submit" data-i18n="enablePaid">تفعيل المزود المدفوع</button><button class="quiet" type="button" id="disable-paid" data-i18n="disable">إيقاف</button></div>
-          </form>
+          <section class="settings-card" id="local-only-settings">
+            <h2 data-i18n="localOnlyTitle">المعالجة المحلية فقط</h2>
+            <p class="small-note" data-i18n="localOnlyNote">المحادثات والصور تذهب إلى Ollama على هذا الجهاز فقط. أبشدي يرفض عناوين النماذج البعيدة ولا يخزن مفاتيح مزود خارجي.</p>
+          </section>
           <form class="settings-card" id="sandbox-form">
             <h2 data-i18n="sandboxControl">منفّذ الكود المعزول</h2>
             <p class="small-note" id="sandbox-state"></p>

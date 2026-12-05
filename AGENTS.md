@@ -18,7 +18,7 @@
 ## Secrets and data
 
 - Never commit passwords, API keys, OAuth tokens, device tokens, .env files, data/, model weights, private conversation data, or signing keys.
-- Keep paid providers disabled unless the owner enters the explicit approval phrase in the admin page.
+- Enforce the owner's local-only architecture: do not add paid/hosted inference, API-key providers, or remote Ollama endpoints. Ollama URLs must use this device's loopback address.
 - Keep code execution disabled unless the owner approves it and the preloaded Docker runner has been reviewed.
 - Remote device traffic must use HTTPS. The default server bind remains 127.0.0.1.
 - Do not expose Ollama or this development server directly to the public internet.

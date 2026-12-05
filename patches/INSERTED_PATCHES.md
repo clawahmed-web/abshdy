@@ -21,7 +21,7 @@ Owner instruction: leave all 120 original patches in their existing order. Put t
 
 - OCR: recognize printed and handwritten Arabic (including Egyptian colloquial Arabic and connected/cursive handwriting), English cursive, Arabic diacritics including shadda, and difficult legible handwriting. Retain literal transcription alongside optional interpreted/normalized text; flag uncertainty rather than guessing. Preserve Arabic/English mixed text and numbers. Prescription transcription must require human verification.
 - Speech-to-text: Egyptian Arabic, Modern Standard Arabic, English and representative regional Arabic dialects (Levantine, Gulf, Iraqi, Maghrebi, Sudanese); evaluate separately including code-switching, noisy recordings and different speakers. Distinguish recognition from understanding/translation. No claimed coverage before testing.
-- Add accessible Android/web recording and file upload, permissions, review/edit before sending, explicit retention/delete controls; prefer local free models. Use consented/licensed audio, speaker-disjoint test sets, and report WER/CER per dialect. No paid services without approval.
+- Add accessible Android/web recording and file upload, permissions, review/edit before sending, explicit retention/delete controls; use local models only. Use consented/licensed audio, speaker-disjoint test sets, and report WER/CER per dialect. No external inference providers or API keys.
 - This final add-on is not implemented or verified yet.
 
 ## Owner decision — local-only architecture (supersedes cloud proposal)

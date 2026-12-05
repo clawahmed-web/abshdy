@@ -3,7 +3,7 @@ import { scrypt, timingSafeEqual } from "node:crypto";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createServer } from "node:http";
-import { access, mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
+import { access, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -84,6 +84,8 @@ test("serves the responsive entry page with security headers", async () => {
   assert.match(html, /id="image-progress-status"[^>]*role="status"[^>]*aria-live="polite"/);
   assert.match(html, /id="image-progress"[^>]*aria-hidden="true"/);
   assert.match(html, /data-i18n="sandboxCodeNote"/);
+  assert.match(html, /id="local-only-settings"/);
+  assert.doesNotMatch(html, /id="paid-form"|id="provider-key"/);
   const appScript = await readFile(path.join(repositoryRoot, "web/app.js"), "utf8");
   const runHandler = appScript.indexOf('$("run-code").addEventListener');
   const runConfirmation = appScript.indexOf('window.confirm(t("sandboxConfirm"))', runHandler);
@@ -99,6 +101,8 @@ test("serves the responsive entry page with security headers", async () => {
   assert.match(appScript, /imageReadProgress/);
   assert.match(appScript, /meshReferenceAlt/);
   assert.match(appScript, /photoLoading/);
+  assert.match(appScript, /localOnlyTitle/);
+  assert.doesNotMatch(appScript, /paid-form|provider-key|paidEnabled:\s*true/);
   const sqlHandlerStart = appScript.indexOf('$("sql-review-form").addEventListener');
   const sqlHandlerEnd = appScript.indexOf('$("run-code").addEventListener', sqlHandlerStart);
   assert.ok(sqlHandlerStart >= 0 && sqlHandlerEnd > sqlHandlerStart);
@@ -796,32 +800,161 @@ test("forwards vision images to local Ollama in regular and streamed chat withou
   }
 });
 
-test("requires an approval phrase for paid services and encrypts the API key", async () => {
+test("enforces local-only inference and rejects remote Ollama endpoints", async () => {
+  if (!cookie) {
+    const setup = await jsonRequest("/api/auth/setup", "POST", {
+      name: "Local-only policy owner", password: ownerPassword
+    }, false);
+    assert.equal(setup.status, 201);
+  }
   const denied = await jsonRequest("/api/admin/settings", "POST", {
-    paidEnabled: true, providerUrl: "https://provider.example", model: "example", apiKey: "test-secret"
-  });
-  assert.equal(denied.status, 400);
-  const enabled = await jsonRequest("/api/admin/settings", "POST", {
-    paidEnabled: true,
-    providerUrl: "https://provider.example",
-    model: "example-model",
-    apiKey: "test-secret",
+    paidEnabled: true, providerUrl: "https://provider.example", model: "example", apiKey: "test-secret",
     approval: "APPROVE PAID SERVICES"
   });
-  assert.equal(enabled.status, 200);
-  const safe = await enabled.json();
-  assert.equal(safe.paidEnabled, true);
-  assert.equal(safe.paidConfigured, true);
-  assert.equal(JSON.stringify(safe).includes("test-secret"), false);
-  const disk = await readFile(path.join(dataDir, "store.json"), "utf8");
-  assert.equal(disk.includes("test-secret"), false);
-  const disabled = await jsonRequest("/api/admin/settings", "POST", { paidEnabled: false });
-  assert.equal((await disabled.json()).paidEnabled, false);
+  assert.equal(denied.status, 400);
+  assert.match((await denied.json()).error, /local-only/);
+  const settings = await (await request("/api/admin/settings")).json();
+  assert.equal(settings.paidEnabled, false);
+  assert.equal(settings.paidConfigured, false);
+  const diskBefore = await readFile(path.join(dataDir, "store.json"), "utf8");
+  assert.equal(diskBefore.includes("test-secret"), false);
+
+  const previousUrl = process.env.OLLAMA_URL;
+  const nativeFetch = globalThis.fetch;
+  const attemptedExternalCalls = [];
+  process.env.OLLAMA_URL = "https://provider.example";
+  globalThis.fetch = async (input, options = {}) => {
+    const rawUrl = typeof input === "string" ? input : input?.url;
+    const url = new URL(rawUrl, baseUrl);
+    if (url.origin === baseUrl) return nativeFetch(input, options);
+    attemptedExternalCalls.push(url.href);
+    return new Response(JSON.stringify({ message: { content: "unexpected external reply" } }), {
+      status: 200, headers: { "Content-Type": "application/json" }
+    });
+  };
+  try {
+    const status = await (await request("/api/status", {}, false)).json();
+    assert.equal(status.modelProvider, "local Ollama");
+    assert.equal(status.online, false);
+    assert.match(status.modelError, /loopback/);
+
+    const created = await jsonRequest("/api/conversations", "POST", { title: "Local-only vision" });
+    const id = (await created.json()).conversation.id;
+    const imageData = Buffer.concat([
+      Buffer.from("89504e470d0a1a0a", "hex"), Buffer.from("private-local-only-fixture")
+    ]).toString("base64");
+    const payload = {
+      content: "Describe this private image.", mode: "vision", model: "local-model",
+      image: { mimeType: "image/png", name: "private.png", data: imageData }
+    };
+    const regular = await jsonRequest("/api/conversations/" + id + "/messages", "POST", payload);
+    assert.equal(regular.status, 502);
+    assert.match((await regular.json()).error, /loopback/);
+
+    const streamed = await jsonRequest("/api/conversations/" + id + "/messages/stream", "POST", {
+      ...payload, clientMessageId: "55555555-5555-4555-8555-555555555555"
+    });
+    assert.equal(streamed.status, 200);
+    const events = (await streamed.text()).split("\n\n")
+      .filter(frame => frame.startsWith("data: "))
+      .map(frame => JSON.parse(frame.slice(6)));
+    assert.equal(events.at(-1).type, "error");
+    assert.match(events.at(-1).error, /loopback/);
+    assert.deepEqual(attemptedExternalCalls, []);
+    const saved = (await (await request("/api/conversations/" + id)).json()).conversation;
+    assert.equal(saved.messages.filter(message => message.attachment?.name === "private.png").length, 2);
+    assert.ok(saved.messages.every(message => !Object.hasOwn(message, "images") && !Object.hasOwn(message, "data")));
+    const diskAfter = await readFile(path.join(dataDir, "store.json"), "utf8");
+    assert.equal(diskAfter.includes(imageData), false);
+    assert.equal(diskAfter.includes("test-secret"), false);
+    const persistedStore = JSON.parse(diskAfter);
+    const auditJson = JSON.stringify(persistedStore.auditEvents);
+    assert.equal(auditJson.includes("Describe this private image."), false);
+    assert.equal(auditJson.includes(imageData), false);
+  } finally {
+    globalThis.fetch = nativeFetch;
+    if (previousUrl === undefined) delete process.env.OLLAMA_URL;
+    else process.env.OLLAMA_URL = previousUrl;
+  }
+
   const appearance = await jsonRequest("/api/admin/settings", "POST", {
     appName: "Abshdy Test", accent: "#336699"
   });
   assert.equal(appearance.status, 200);
   assert.equal((await appearance.json()).accent, "#336699");
+});
+
+test("startup migration removes saved external provider credentials", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "abshdy-local-only-migration-"));
+  const legacy = {
+    version: 1, users: [], conversations: [], projects: [], libraryFiles: [], rules: [], auditEvents: [],
+    settings: {
+      appName: "Legacy local app", accent: "#72d9d1", paidEnabled: true,
+      paidConfig: { iv: "legacy", tag: "credential", data: "must-be-removed" }
+    }
+  };
+  let legacyApp;
+  try {
+    await writeFile(path.join(root, "store.json"), JSON.stringify(legacy));
+    legacyApp = await startServer({ dataDir: root, host: "127.0.0.1", port: 0 });
+    const response = await fetch("http://127.0.0.1:" + legacyApp.address.port + "/api/status");
+    const status = await response.json();
+    assert.equal(status.modelProvider, "local Ollama");
+    assert.equal(status.settings.paidEnabled, false);
+    assert.equal(status.settings.paidConfigured, false);
+    const migrated = JSON.parse(await readFile(path.join(root, "store.json"), "utf8"));
+    assert.equal(migrated.settings.paidEnabled, false);
+    assert.equal(migrated.settings.paidConfig, null);
+    assert.equal(JSON.stringify(migrated).includes("must-be-removed"), false);
+  } finally {
+    if (legacyApp?.server?.listening) await new Promise(resolve => legacyApp.server.close(resolve));
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("caps simultaneous request-body reads and closes excess uploads", async () => {
+  const stalledRequests = [];
+  for (let index = 0; index < 2; index += 1) {
+    let controller;
+    const body = new ReadableStream({
+      start(stream) {
+        controller = stream;
+        stream.enqueue(new TextEncoder().encode("{"));
+      }
+    });
+    const promise = fetch(baseUrl + "/api/auth/setup", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body, duplex: "half"
+    });
+    stalledRequests.push({ controller, promise });
+  }
+  try {
+    await new Promise(resolve => setTimeout(resolve, 60));
+    const excess = await jsonRequest("/api/auth/setup", "POST", { name: "Excess body", password: ownerPassword }, false);
+    assert.equal(excess.status, 429);
+    assert.equal(excess.headers.get("connection"), "close");
+    assert.match((await excess.json()).error, /too many request bodies/i);
+  } finally {
+    for (const pending of stalledRequests) pending.controller.close();
+    const completed = await Promise.all(stalledRequests.map(item => item.promise));
+    assert.ok(completed.every(response => response.status === 400));
+  }
+});
+
+test("closes a request whose body does not finish before the receive timeout", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "abshdy-body-timeout-"));
+  let timeoutApp;
+  try {
+    timeoutApp = await startServer({ dataDir: root, host: "127.0.0.1", port: 0, bodyReadTimeoutMs: 40 });
+    const body = new ReadableStream({ start(stream) { stream.enqueue(new TextEncoder().encode("{")); } });
+    await assert.rejects(fetch("http://127.0.0.1:" + timeoutApp.address.port + "/api/auth/setup", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body, duplex: "half"
+    }), /fetch failed/i);
+    const status = await fetch("http://127.0.0.1:" + timeoutApp.address.port + "/api/status");
+    assert.equal(status.status, 200);
+  } finally {
+    if (timeoutApp?.server?.listening) await new Promise(resolve => timeoutApp.server.close(resolve));
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 test("keeps code execution disabled unless its dependencies and approval exist", async () => {
@@ -2040,49 +2173,31 @@ test("surfaces Ollama stream errors and preserves partial output as interrupted"
   }
 });
 
-test("surfaces errors emitted inside an OpenAI-compatible event stream", async () => {
-  const enabled = await jsonRequest("/api/admin/settings", "POST", {
-    paidEnabled: true, providerUrl: "https://provider.example",
-    model: "mock-stream-model", apiKey: "test-stream-key",
-    approval: "APPROVE PAID SERVICES"
+test("does not follow redirects returned by the loopback Ollama endpoint", async () => {
+  const previousUrl = process.env.OLLAMA_URL;
+  let redirectHits = 0;
+  const target = createServer((req, res) => {
+    redirectHits += 1;
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ models: [] }));
   });
-  assert.equal(enabled.status, 200);
-
-  const nativeFetch = globalThis.fetch;
-  let providerRequests = 0;
-  globalThis.fetch = async (input, options = {}) => {
-    const url = typeof input === "string" ? input : input?.url;
-    if (url === "https://provider.example/v1/chat/completions") {
-      providerRequests += 1;
-      assert.equal(options.headers?.Authorization, "Bearer test-stream-key");
-      assert.equal(JSON.parse(options.body).stream, true);
-      return new Response(
-        "data: " + JSON.stringify({ error: { message: "mock provider stream failure" } }) + "\n\ndata: [DONE]\n\n",
-        { status: 200, headers: { "Content-Type": "text/event-stream" } }
-      );
-    }
-    return nativeFetch(input, options);
-  };
-
+  const localModel = createServer((req, res) => {
+    res.writeHead(302, { Location: "http://127.0.0.1:" + target.address().port + "/api/tags" });
+    res.end();
+  });
   try {
-    const created = await jsonRequest("/api/conversations", "POST", { title: "Provider stream failure" });
-    const id = (await created.json()).conversation.id;
-    const response = await jsonRequest("/api/conversations/" + id + "/messages/stream", "POST", {
-      content: "Test provider stream error", mode: "chat", model: "ignored-local-model",
-      clientMessageId: "55555555-5555-4555-8555-555555555555"
-    });
-    assert.equal(response.status, 200);
-    const events = (await response.text()).split("\n\n")
-      .filter(frame => frame.startsWith("data: "))
-      .map(frame => JSON.parse(frame.slice(6)));
-    assert.equal(events.at(-1).type, "error");
-    assert.match(events.at(-1).error, /mock provider stream failure/);
-    assert.equal(events.some(event => event.type === "done"), false);
-    assert.equal(providerRequests, 1);
-    const saved = (await (await request("/api/conversations/" + id)).json()).conversation;
-    assert.deepEqual(saved.messages.map(message => message.role), ["user"]);
+    await new Promise(resolve => target.listen(0, "127.0.0.1", resolve));
+    await new Promise(resolve => localModel.listen(0, "127.0.0.1", resolve));
+    process.env.OLLAMA_URL = "http://127.0.0.1:" + localModel.address().port;
+    const status = await (await request("/api/status", {}, false)).json();
+    assert.equal(status.online, false);
+    assert.equal(status.modelProvider, "local Ollama");
+    assert.equal(redirectHits, 0);
+    assert.match(status.modelError, /redirect|fetch/i);
   } finally {
-    globalThis.fetch = nativeFetch;
-    await jsonRequest("/api/admin/settings", "POST", { paidEnabled: false });
+    if (previousUrl === undefined) delete process.env.OLLAMA_URL;
+    else process.env.OLLAMA_URL = previousUrl;
+    await new Promise(resolve => localModel.close(resolve));
+    await new Promise(resolve => target.close(resolve));
   }
 });

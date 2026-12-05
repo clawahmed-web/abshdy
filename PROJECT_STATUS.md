@@ -2,12 +2,20 @@
 
 Last reviewed: 2026-12-05
 
-## Current checkpoint — original PATCH-049 (automated checks passed; browser review pending)
+## Current checkpoint — original PATCH-050 (local checks passed; security review partial)
+
+- Removed the external-provider settings form and blocked provider activation in the API. Startup migrates old settings by disabling and erasing encrypted provider configuration.
+- Regular and streamed chat use only Ollama at literal HTTP loopback addresses (`127.0.0.1` or `::1`); remote endpoints and redirects are rejected. A regression test included a private image and verified no external fetch or stored image bytes.
+- Request bodies remain capped at 28 MiB. Two body reads maximum may be active, each with a 30-second absolute receive timeout; excess uploads are rejected with HTTP 429.
+- Six focused Node tests and two Python unit tests passed; the full Node integration suite passed 134/134 on Node 24.22.3. Syntax and CRLF-aware whitespace checks passed. No CI run or browser interaction was performed.
+- PATCH-030 F-2 is resolved and F-3 is partially mitigated. Reverse-proxy setup exposure (F-1), library quota (F-4), plaintext local data (F-5), body parsing before authentication, and image decoder/pixel limits remain open. Original PATCH-051 is next.
+
+## Previous checkpoint — original PATCH-049 (automated checks passed; browser review pending)
 
 - Added a local image thumbnail for chat attachments with descriptive alt text and a keyboard-accessible remove button. Clearing or sending the attachment revokes its temporary browser object URL.
 - Added screen-reader live status and an indeterminate progress indicator during OCR/local model processing. FileReader progress reports preparation percentages in 25-point steps. The 3D source image now has a filename-based alt description and announces its local preview/decode status.
 - UI wiring/security-header tests verify the preview, remove control, live status, and temporary URL revocation. Full Node suite passed 130/130; `node --check web/app.js` and CRLF-aware whitespace check passed.
-- No browser refresh or visual inspection was performed while the owner is using the local 3D test page. Manual keyboard/screen-reader/mobile visual review remains open. Original PATCH-050 follows.
+- No browser refresh or visual inspection was performed while the owner is using the local 3D test page. Manual keyboard/screen-reader/mobile visual review remains open.
 
 ## Original PATCH-047 — explicit image retention and deletion (CI passed)
 
@@ -132,10 +140,10 @@ Last reviewed: 2026-12-05
 ## Current security review — original PATCH-030 (partial)
 
 - Added a manual source-review threat model in [PATCH-030.md](patches/PATCH-030.md), covering web/API, local storage, authentication, uploads, local inference tools, Android, packaging, and remote-worker boundaries.
-- Five open findings: first-owner setup may be remotely reachable behind a same-machine reverse proxy; optional external inference is still configurable although the owner selected local-only operation; unauthenticated request bodies can allocate up to 28 MiB per concurrent request; per-user library storage has no aggregate quota; and conversation/library data is plaintext at rest.
-- This is not an independent human review or penetration test. Original PATCH-030 is marked partial until that review and the findings are resolved or explicitly accepted. Do not expose the current server publicly based on this review alone.
+- PATCH-050 resolves F-2 by removing external inference setup and enforcing loopback Ollama, and partially mitigates F-3 with two concurrent body readers and a 30-second receive timeout. F-1 (reverse-proxy owner setup), F-4 (aggregate library quota), and F-5 (plaintext local data) remain open.
+- This is not an independent human review or penetration test. Original PATCH-030 remains partial until independent review and the remaining findings are resolved or explicitly accepted. Do not expose the current server publicly based on this review alone.
 - GitHub Actions [run 47520383122](https://github.com/clawahmed-web/abshdy/actions/runs/47520383122) passed at the reviewed `develop` head (`0ce416ac56c897ee7e890e8181fa0b81589b7ab4`): 72/72 Node tests, backup restore, Android tests/build, and APK no-Internet-permission check.
-- The user's active 3D test was not inspected. Geometry-level editing remains the highest product priority; PATCH-031 is next in the original sequence.
+- The user's active 3D test was not inspected. Geometry-level editing remains the highest product priority; original PATCH-051 is next.
 
 ## Current checkpoint — inserted PATCH-029-A surface mesh editing (2026-12-05)
 
@@ -224,10 +232,10 @@ Current update: inserted PATCH-029-A is browser, local, and CI verified; origina
 | Hardware adaptation | Partial | CPU/RAM/NVIDIA VRAM profile and size suggestion exist; no benchmark-driven model router. |
 | Remote jobs/devices | Partial | Encrypted queue, expiring one-use invites, HTTPS enforcement and Ollama worker source exist; multi-device integration/security testing remains. |
 | Code sandbox | Partial | Docker runner is disabled by default; Docker/images are unavailable, so execution is untested. |
-| Admin/account controls | Partial | Single owner, scrypt password, sessions, appearance, optional provider controls, and an eight-failure per-address login limiter; no team roles or account recovery. The limiter is process-local. |
-| Paid services | Implemented with explicit approval gate, unverified | Off by default; enabling requires owner phrase, HTTPS endpoint, model and key. No paid call was made. |
+| Admin/account controls | Partial | Single owner, scrypt password, sessions, appearance, and an eight-failure per-address login limiter; no team roles or account recovery. External inference settings are removed; the limiter is process-local. |
+| Local inference privacy | Partially enforced | PATCH-050 rejects external provider setup and non-loopback Ollama URLs, clears legacy provider settings, rejects redirects, and caps in-flight body reads. Broader host security and third-party processes are outside this check. |
 | Android app | Partial; CI build verified | Native LiteRT-LM text chat, local transcript/context, image picker, and bounded image validation are implemented. CI built a debug APK and verified no Internet permission. Real model inference/OCR on a physical phone and compatible model availability remain open. |
-| Chat streaming | Implemented, CI-tested with mocked Ollama/provider streams | Patch 019 passed 37/37 Node tests and Android build; live inference and browser controls remain unverified. |
+| Chat streaming | Implemented, CI-tested with mocked Ollama streams | Patch 019 passed 37/37 Node tests and Android build; live inference and browser controls remain unverified. |
 | GitHub synchronization | Incremental sync active | develop has separate commits for original Patches 001–013 and inserted work; continue one verified fast-forward patch at a time and preserve main until release review. |
 | Cumulative package | Implemented and verified | `npm run package` uses the latest `PATCH-NNN.md` as the checkpoint number, runs integration/syntax checks, excludes secrets/runtime data, embeds a per-file SHA-256 manifest and test report, validates extracted entry sizes/CRCs/hashes, and writes a whole-archive `.sha256` sidecar outside the source tree. Patch 011 checkpoint is available in `../deliverables/`. |
 

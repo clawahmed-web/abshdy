@@ -194,7 +194,7 @@ const words = {
     databaseRunCancelConfirm: "إلغاء الطلب قبل التنفيذ؟", databaseRunApprovalReason: "سبب الموافقة (1 إلى 300 حرف)", databaseRunSqlPreview: "الاستعلام المحفوظ المشفر",
     createMember: "إنشاء حساب عضو", memberCreated: "تم إنشاء حساب العضو.", enableMember: "تفعيل الحساب", disableMember: "إيقاف الحساب",
     ownerRole: "مالك", memberRole: "عضو", activeUser: "نشط", disabledUser: "متوقف",
-    adminIntro: "الميزات المدفوعة وتنفيذ الكود مغلقة حتى موافقة المالك.",
+    adminIntro: "إعدادات المالك؛ الاستدلال الخارجي معطل، والتشغيل المعزول يتطلب موافقة المالك.",
     auditTitle: "سجل تغييرات الإدارة", auditIntro: "يسجل أسماء العمليات ونطاقها فقط، من غير نص القواعد أو محتوى الملفات أو الأسرار. يحتفظ بآخر 1000 حدث.",
     auditRefresh: "تحديث السجل", auditExport: "تنزيل سجل JSON", auditEmpty: "لا توجد تغييرات بعد.",
     auditActor: "بواسطة", auditScope: "النطاق", auditTarget: "العنصر", auditProject: "مشروع",
@@ -208,9 +208,8 @@ const words = {
     auditFieldAppearance: "المظهر", auditFieldPaidServices: "المزود المدفوع", auditFieldSandbox: "التنفيذ المعزول",
     auditUnknown: "تغيير إداري",
     appearance: "واجهة التطبيق", appName: "اسم التطبيق", accent: "لون التمييز",
-    save: "حفظ الإعدادات", paidProvider: "مزود مدفوع اختياري",
-    paidNote: "لا يُستخدم أي مزود مدفوع دون موافقة صريحة. المفتاح مشفّر محليًا ولا يظهر مرة أخرى.",
-    approval: "اكتب عبارة الموافقة لتفعيل الدفع", enablePaid: "تفعيل المزود المدفوع",
+    save: "حفظ الإعدادات", localOnlyTitle: "المعالجة المحلية فقط",
+    localOnlyNote: "المحادثات والصور تذهب إلى Ollama على هذا الجهاز فقط. أبشدي يرفض عناوين النماذج البعيدة ولا يخزن مفاتيح مزود خارجي.",
     disable: "إيقاف", sandboxControl: "منفّذ الكود المعزول",
     approvalSandbox: "اكتب عبارة الموافقة للتفعيل", enableSandbox: "تفعيل Docker sandbox",
     devices: "الأجهزة والمهام",
@@ -382,7 +381,7 @@ const words = {
     databaseRunCancelConfirm: "Cancel the request before execution?", databaseRunApprovalReason: "Reason for approval (1–300 characters)", databaseRunSqlPreview: "Encrypted saved query",
     createMember: "Create member account", memberCreated: "Member account created.", enableMember: "Enable account", disableMember: "Disable account",
     ownerRole: "Owner", memberRole: "Member", activeUser: "Active", disabledUser: "Disabled",
-    adminIntro: "Paid services and code execution stay off until the owner approves them.",
+    adminIntro: "Owner settings; external inference is disabled, and isolated code execution requires owner approval.",
     auditTitle: "Administration change history", auditIntro: "Records operation names and scope only; rule text, file contents, and secrets are omitted. Keeps the latest 1,000 events.",
     auditRefresh: "Refresh history", auditExport: "Download JSON history", auditEmpty: "No changes yet.",
     auditActor: "By", auditScope: "Scope", auditTarget: "Item", auditProject: "Project",
@@ -396,9 +395,8 @@ const words = {
     auditFieldAppearance: "Appearance", auditFieldPaidServices: "Paid provider", auditFieldSandbox: "Sandbox execution",
     auditUnknown: "Administration change",
     appearance: "Appearance", appName: "App name", accent: "Accent color",
-    save: "Save settings", paidProvider: "Optional paid provider",
-    paidNote: "No paid provider runs without explicit approval. The API key is encrypted locally and never shown again.",
-    approval: "Enter the approval phrase to enable billing", enablePaid: "Enable paid provider",
+    save: "Save settings", localOnlyTitle: "Local processing only",
+    localOnlyNote: "Conversations and images go only to Ollama on this device. Abshdy rejects remote model addresses and does not store external provider keys.",
     disable: "Disable", sandboxControl: "Isolated code runner",
     approvalSandbox: "Enter the approval phrase to enable", enableSandbox: "Enable Docker sandbox",
     devices: "Devices and jobs",
@@ -2631,7 +2629,6 @@ async function loadAdminSettings() {
   $("sandbox-state").textContent = settings.sandboxEnabled ?
     (state.lang === "ar" ? "التنفيذ المعزول مفعّل." : "Sandbox execution is enabled.") :
     (state.lang === "ar" ? "التنفيذ المعزول متوقف افتراضيًا." : "Sandbox execution is disabled by default.");
-  $("provider-key").value = "";
   await Promise.all([loadMembers(), loadDevices(), loadJobs(), loadAuditEvents(), loadDatabaseProfiles()]);
 }
 
@@ -3061,32 +3058,6 @@ $("appearance-form").addEventListener("submit", async event => {
     });
     document.documentElement.style.setProperty("--accent", settings.accent);
     setNotice("admin-notice", state.lang === "ar" ? "تم حفظ الإعدادات." : "Settings saved.");
-    await refreshStatus();
-  } catch (error) { setNotice("admin-notice", error.message, true); }
-});
-$("paid-form").addEventListener("submit", async event => {
-  event.preventDefault();
-  try {
-    await api("/api/admin/settings", {
-      method: "POST",
-      body: JSON.stringify({
-        paidEnabled: true,
-        providerUrl: $("provider-url").value,
-        model: $("provider-model").value,
-        apiKey: $("provider-key").value,
-        approval: $("paid-approval").value
-      })
-    });
-    $("provider-key").value = "";
-    $("paid-approval").value = "";
-    setNotice("admin-notice", state.lang === "ar" ? "تم تفعيل المزود بعد الموافقة." : "Provider enabled after approval.");
-    await refreshStatus();
-  } catch (error) { setNotice("admin-notice", error.message, true); }
-});
-$("disable-paid").addEventListener("click", async () => {
-  try {
-    await api("/api/admin/settings", { method: "POST", body: JSON.stringify({ paidEnabled: false }) });
-    setNotice("admin-notice", state.lang === "ar" ? "تم إيقاف المزود المدفوع." : "Paid provider disabled.");
     await refreshStatus();
   } catch (error) { setNotice("admin-notice", error.message, true); }
 });

@@ -1,8 +1,8 @@
 import { deflateSync } from "node:zlib";
 import { pathToFileURL } from "node:url";
+import { localOllamaUrl } from "../lib/local-ollama-url.mjs";
 
 const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-const DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434";
 const MAX_FIXTURE_BYTES = 1024 * 1024;
 const FIXTURES = Object.freeze([
   {
@@ -121,17 +121,6 @@ export function scoreVisionResults(fixtures, responses) {
     meanLatencyMs: completed ? Math.round(latencyTotal / completed) : null,
     results
   };
-}
-
-function localOllamaUrl(rawUrl) {
-  let url;
-  try { url = new URL(rawUrl || DEFAULT_OLLAMA_URL); }
-  catch { throw new Error("OLLAMA_URL must be a valid local Ollama URL."); }
-  if (url.protocol !== "http:" || !new Set(["localhost", "127.0.0.1", "[::1]"]).has(url.hostname) ||
-      url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
-    throw new Error("Vision benchmarks only send images to a loopback Ollama endpoint.");
-  }
-  return url;
 }
 
 export async function runVisionBenchmark(options = {}) {

@@ -1,11 +1,12 @@
 import json, os, platform, urllib.request, urllib.error
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from lib.local_ollama import local_ollama_url, open_local_ollama
 BASE=Path(__file__).parent
-URL=os.getenv('OLLAMA_URL','http://127.0.0.1:11434').rstrip('/')
+URL=local_ollama_url()
 def call(path,body=None):
     req=urllib.request.Request(URL+path,data=json.dumps(body).encode() if body is not None else None,headers={'Content-Type':'application/json'})
-    with urllib.request.urlopen(req,timeout=300) as r:return json.load(r)
+    with open_local_ollama(req,timeout=300) as r:return json.load(r)
 def ram():
     try:return round(os.sysconf('SC_PHYS_PAGES')*os.sysconf('SC_PAGE_SIZE')/2**30,1)
     except (AttributeError,ValueError,OSError):return None
