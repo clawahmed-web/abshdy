@@ -12,6 +12,17 @@ function image(width, height, shades) {
   return { width, height, data };
 }
 
+function signedVolume(mesh) {
+  return mesh.faces.reduce((sum, face) => {
+    const [a, b, c] = face.map(index => mesh.vertices[index]);
+    return sum + (
+      a[0] * (b[1] * c[2] - b[2] * c[1]) +
+      a[1] * (b[2] * c[0] - b[0] * c[2]) +
+      a[2] * (b[0] * c[1] - b[1] * c[0])
+    ) / 6;
+  }, 0);
+}
+
 test("photo relief is a closed printable solid with physical dimensions", () => {
   const mesh = buildPhotoRelief(image(3, 2, [0, 80, 160, 40, 180, 255]), {
     widthMm: 90, heightMm: 45, baseMm: 2, reliefMm: 6, samples: 4
@@ -22,6 +33,8 @@ test("photo relief is a closed printable solid with physical dimensions", () => 
   const checked = validateClosedMesh(mesh);
   assert.equal(checked.valid, true, checked.errors.join("; "));
   assert.equal(checked.triangles, mesh.faces.length);
+  assert.ok(checked.signedVolumeMm3 > 0);
+  assert.ok(signedVolume(mesh) > 0);
   assert.equal(mesh.grid.columns, 4);
   assert.equal(mesh.grid.rows, 3);
 });

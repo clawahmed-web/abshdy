@@ -91,6 +91,7 @@ export function validateClosedMesh(mesh) {
     return { valid: false, errors: ["Mesh contains a non-finite vertex."] };
   }
   const edges = new Map();
+  let signedVolume = 0;
   for (const face of mesh.faces) {
     if (!Array.isArray(face) || face.length !== 3 ||
         face.some(index => !Number.isInteger(index) || index < 0 || index >= mesh.vertices.length)) {
@@ -109,16 +110,25 @@ export function validateClosedMesh(mesh) {
       errors.push("Mesh contains a zero-area triangle.");
       break;
     }
+    signedVolume += (
+      a[0] * (b[1] * c[2] - b[2] * c[1]) +
+      a[1] * (b[2] * c[0] - b[0] * c[2]) +
+      a[2] * (b[0] * c[1] - b[1] * c[0])
+    ) / 6;
     for (let i = 0; i < 3; i++) {
       const first = face[i], second = face[(i + 1) % 3];
       const key = first < second ? first + ":" + second : second + ":" + first;
-      edges.set(key, (edges.get(key) || 0) + 1);
+      const edge = edges.get(key) || { count: 0, winding: 0 };
+      edge.count++;
+      edge.winding += first < second ? 1 : -1;
+      edges.set(key, edge);
     }
   }
   if (errors.length) return { valid: false, errors };
-  const openEdges = [...edges.values()].filter(count => count !== 2).length;
-  if (openEdges) errors.push("Mesh is not closed: " + openEdges + " edges do not have two adjacent faces.");
-  return { valid: errors.length === 0, errors, triangles: mesh.faces.length, checkedEdges: edges.size };
+  const badEdges = [...edges.values()].filter(edge => edge.count !== 2 || edge.winding !== 0).length;
+  if (badEdges) errors.push("Mesh is not closed or has inconsistent face winding on " + badEdges + " edges.");
+  if (signedVolume <= 1e-10) errors.push("Mesh faces are not wound outward.");
+  return { valid: errors.length === 0, errors, triangles: mesh.faces.length, checkedEdges: edges.size, signedVolumeMm3: signedVolume };
 }
 
 export function exportBinaryStl(mesh) {
