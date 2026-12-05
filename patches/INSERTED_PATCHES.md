@@ -101,3 +101,9 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 - Local verification passed 56/56 Node tests, syntax checks, backup restore (6 files / 11,774 bytes), and whitespace checks. GitHub Actions [run 47499809214](https://github.com/clawahmed-web/abshdy/actions/runs/47499809214) also passed Node, backup, Android build/unit, and permission checks. Browser smoke testing remains open.
 - This does not include vertex/face sculpting, splitting an AI mesh into sub-parts, boolean modeling, direct mouse gizmos, Android 3D editing, or a configured TripoSR model. Browser smoke testing remains open as work continues on original PATCH-026.
 
+## Inserted PATCH-025-B — direct mesh point editing (2026-12-05)
+
+- Added a web editor mode to select a vertex on the chosen mesh, drag it to reshape the geometry, or edit its XYZ coordinates. OBJ export includes the changed points. Existing controls still add, move, duplicate, and remove separate parts.
+- Eight focused mesh-editor tests and the full 60/60 Node suite passed locally. Syntax and restore checks passed; GitHub Actions and browser interaction remain pending.
+- This does not provide face deletion, sculpt brushes, splitting one generated mesh into semantic parts, boolean tools, undo/redo, or depth-aware picking for dense meshes. TripoSR runtime, phone/Android editor, slicer, and physical print remain unverified.
+- Original PATCH-026 multi-user account implementation is continuing; this inserted item does not change the original patch sequence.
