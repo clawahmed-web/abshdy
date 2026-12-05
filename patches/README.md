@@ -195,4 +195,4 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 - PATCH-017.md — adds owner-scoped reversible archive/restore plus a separate archived list; [GitHub Actions run 47358386704](https://github.com/clawahmed-web/abshdy/actions/runs/47358386704) passed 34/34 Node tests and Android preview checks. Browser QA remains pending.
 
 - PATCH-018.md — verifies permanent deletion removes only the selected chat from saved storage, preserves a sibling, and rejects repeated deletion; browser UI review remains open.
-- PATCH-022-A.md — private browser-only photo-to-2.5D relief and STL preview; 4 focused tests and Actions run 47474321665 (43/43 Node tests plus Android CI) passed. Owner-only live review, slicer/printer checks, and true full-object reconstruction remain open.
+- PATCH-022-A.md — private browser-only photo-to-2.5D relief and STL preview; 4 focused tests passed and develop run 47477961739 passed the 43/43 Node suite plus Android CI. Owner-only live review, slicer/printer checks, and true full-object reconstruction remain open.

@@ -1,12 +1,12 @@
 # Abshdy AI V120 project status
 
-Last reviewed: 2026-12-04
+Last reviewed: 2026-12-05
 
 ## Current checkpoint — photo-to-2.5D relief preview (2026-12-05)
 
-- The owner-priority PATCH-022-A prototype is on the verified 022-A code branch at `88df2e3706debb729529664a69b322e9e9fd7e1a`; it adds browser-local photo-to-relief mesh generation and binary STL export. The original 120-item plan and `main` are unchanged.
-- GitHub Actions [run 47474321665](https://github.com/clawahmed-web/abshdy/actions/runs/47474321665) passed 43/43 Node tests, syntax checks, backup restore (6 files / 11,774 bytes), Android unit tests/build, and the APK no-Internet-permission check.
-- Android artifact [15913088504](https://github.com/clawahmed-web/abshdy/actions/runs/47474321665/artifacts/15913088504) is a ZIP containing the separate local-chat APK; it expires 2026-12-12. SHA-256: `8c355ecb6a79ebc77e7f426bc2830334706e3bab2bc0bc5f0c3050ecdc8452ec`. The APK does not contain the web 3D studio.
+- PATCH-022-A code commit `88df2e3706debb729529664a69b322e9e9fd7e1a` and documentation checkpoint `0edaf1a7794365f8f5addb6da134a4466f3ab85a` were fast-forwarded into `develop`; `main` remains unchanged. The 120 original checklist entries remain in place.
+- Code-level Actions [run 47474321665](https://github.com/clawahmed-web/abshdy/actions/runs/47474321665) passed 43/43 Node tests; the same checks passed again on `develop` in [run 47477961739](https://github.com/clawahmed-web/abshdy/actions/runs/47477961739), including syntax, backup restore, Android unit tests/build, and APK no-Internet-permission verification.
+- Latest APK artifact [15914526988](https://github.com/clawahmed-web/abshdy/actions/runs/47477961739/artifacts/15914526988) is a ZIP containing the separate local-chat APK; it expires 2026-12-12. ZIP SHA-256: `dc77404fec99d7f90111e39282091ba9b7f2502bb7921e0c000c374643be51f0`. The APK does not contain the web 3D studio.
 - A static owner-only preview is deployed at [Abshdy Photo Relief Preview](https://abshdy-photo-relief-preview.iridescentapple5.chatgpt.site). Deployment succeeded; the live page currently requires the owner to sign in before visual interaction can be checked.
 - The page turns an uploaded brightness image into a flat-backed 2.5D relief with adjustable size/base/relief/contrast/invert and STL export. Image processing runs in the browser. This is not full 360-degree AI object reconstruction, sculpting, or printer/slicer verification.
 - Next: owner review of the private preview, then continue the untouched original patch sequence and build toward real local image-to-3D reconstruction. Real model inference on the HONOR 400 Pro and Lenovo Legion remains unverified.

@@ -1,7 +1,7 @@
 # PATCH-022-A — Photo-to-2.5D relief and STL preview
 
 Date: 2026-12-05  
-State: Implemented and CI-verified; private deployment succeeded; owner visual review pending sign-in.
+State: Implemented, CI-verified, and fast-forwarded to develop; private deployment succeeded; owner visual review pending sign-in.
 
 ## Delivered
 
@@ -14,8 +14,9 @@ State: Implemented and CI-verified; private deployment succeeded; owner visual r
 ## Verification
 
 - Focused photo-relief tests: 4/4 passed.
+- Code and documentation were fast-forwarded to `develop` at documentation checkpoint `0edaf1a7794365f8f5addb6da134a4466f3ab85a`; `main` remains unchanged.
 - GitHub Actions [run 47474321665](https://github.com/clawahmed-web/abshdy/actions/runs/47474321665) passed 43/43 Node tests, JavaScript syntax checks, backup restore (6 files / 11,774 bytes), Android unit tests, debug APK build, and the no-Internet-permission check.
-- Android artifact [15913088504](https://github.com/clawahmed-web/abshdy/actions/runs/47474321665/artifacts/15913088504) is a ZIP containing the separate local-chat APK, expires 2026-12-12, and has ZIP SHA-256 `8c355ecb6a79ebc77e7f426bc2830334706e3bab2bc0bc5f0c3050ecdc8452ec`. The APK does not include the web 3D preview.
+- Latest develop Actions [run 47477961739](https://github.com/clawahmed-web/abshdy/actions/runs/47477961739) also passed the 43/43 Node suite and Android build/permission checks. Artifact [15914526988](https://github.com/clawahmed-web/abshdy/actions/runs/47477961739/artifacts/15914526988) is a ZIP containing the separate local-chat APK, expires 2026-12-12, and has ZIP SHA-256 `dc77404fec99d7f90111e39282091ba9b7f2502bb7921e0c000c374643be51f0`. The APK does not include the web 3D preview.
 
 ## Limits and next work
 
