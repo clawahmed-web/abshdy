@@ -2,6 +2,13 @@
 
 Last reviewed: 2026-12-05
 
+## Current checkpoint — original PATCH-049 (automated checks passed; browser review pending)
+
+- Added a local image thumbnail for chat attachments with descriptive alt text and a keyboard-accessible remove button. Clearing or sending the attachment revokes its temporary browser object URL.
+- Added screen-reader live status and an indeterminate progress indicator during OCR/local model processing. FileReader progress reports preparation percentages in 25-point steps. The 3D source image now has a filename-based alt description and announces its local preview/decode status.
+- UI wiring/security-header tests verify the preview, remove control, live status, and temporary URL revocation. Full Node suite passed 130/130; `node --check web/app.js` and CRLF-aware whitespace check passed.
+- No browser refresh or visual inspection was performed while the owner is using the local 3D test page. Manual keyboard/screen-reader/mobile visual review remains open. Original PATCH-050 follows.
+
 ## Original PATCH-047 — explicit image retention and deletion (CI passed)
 
 - The library now states that chat/OCR/3D images are temporary unless users explicitly save them to the local library. The image deletion flow removes the saved binary from active app storage and deletes its metadata.
@@ -9,12 +16,13 @@ Last reviewed: 2026-12-05
 - CI run [47542792925](https://github.com/clawahmed-web/abshdy/actions/runs/47542792925) passed the 126-test Node suite, backup verification, Android debug APK build, and no-Internet-permission check. Artifact [15942191953](https://github.com/clawahmed-web/abshdy/actions/runs/47542792925/artifacts/15942191953) expires 2026-12-12. OCR workflow [47542792912](https://github.com/clawahmed-web/abshdy/actions/runs/47542792912) also passed.
 - Chat/OCR/3D default non-retention remains covered by existing tests. This verifies deletion from active app storage, not erasure from filesystem backups or forensic recovery. Original PATCH-048 follows.
 
-## Current checkpoint — original PATCH-048 (local integration verified; real OCR CI pending)
+## Original PATCH-048 — batch image and local PDF OCR (CI passed; synthetic PDF only)
 
 - Added a separate bilingual batch OCR picker for multiple JPEG/PNG/WebP images and PDFs. It processes files sequentially, shows the current file through an accessible live status, limits each input to 20 MiB and the batch to 10 files or total image/PDF pages, then adds extracted text to the prompt for review.
 - Added authenticated `POST /api/ocr/pdf`: local Poppler `pdfinfo` counts pages and `pdftoppm` renders one page at a time (maximum 2,048-pixel edge); each page goes through the existing local Nuqta/Tesseract OCR path. The PDF and rendered images are temporary and removed on success or failure; responses are non-cacheable and nothing is saved automatically. Missing Poppler returns a clear local dependency error.
 - Focused PDF validation/integration tests passed 4/4, including real local Poppler rendering, the OCR-process PNG handoff, page-limit enforcement, missing-tool handling, and temp cleanup. Full Node suite passed 130/130 on Node 24.22.3. Syntax and CRLF-aware whitespace checks passed.
-- Added a two-page synthetic PDF check for GitHub CI to run with real Tesseract and Poppler. Tesseract is not installed in the local environment, so real-engine PDF recognition is pending CI. Original PATCH-049 follows.
+- OCR CI run [47545572078](https://github.com/clawahmed-web/abshdy/actions/runs/47545572078) passed with Poppler and Tesseract 5.5.0: both synthetic pages returned the expected English text. Preview run [47545572094](https://github.com/clawahmed-web/abshdy/actions/runs/47545572094) passed Node tests, backup verification, Android debug APK build, and APK no-Internet-permission check; artifact [15943740386](https://github.com/clawahmed-web/abshdy/actions/runs/47545572094/artifacts/15943740386) expires 2026-12-12.
+- This two-page synthetic check verifies the PDF rendering/OCR path only; it does not estimate general OCR accuracy. Tesseract is not installed locally. Original PATCH-049 follows.
 
 ## Current checkpoint — original PATCH-046 (partial; four synthetic fixtures)
 

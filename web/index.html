@@ -151,6 +151,12 @@
               <label class="file-button" for="image-input" title="Attach an image">＋ <span data-i18n="image">صورة</span><small data-i18n="imageUploadLimit">حتى 20 ميجابايت</small></label>
               <input id="image-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
               <span class="file-name" id="file-name"></span>
+              <div id="image-preview-wrap" class="image-preview-wrap" hidden>
+                <img id="image-preview" class="image-preview" alt="">
+                <button class="quiet" id="remove-image" type="button" data-i18n="removeImage">إزالة الصورة</button>
+              </div>
+              <progress id="image-progress" class="image-progress" max="100" hidden aria-hidden="true"></progress>
+              <span id="image-progress-status" class="image-progress-status" role="status" aria-live="polite"></span>
               <button class="quiet ocr-button" id="ocr-image-button" type="button" disabled data-i18n="extractText">استخراج النص</button>
               <label class="file-button" for="ocr-batch-input">＋ <span data-i18n="ocrBatchLabel">OCR جماعي</span><small data-i18n="ocrBatchLimit">حتى 10 ملفات أو صفحات PDF · 20 ميجابايت لكل ملف</small></label>
               <input id="ocr-batch-input" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" multiple hidden>

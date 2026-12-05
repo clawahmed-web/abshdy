@@ -17,7 +17,7 @@ let meshRenderScheduled = false;
 const $ = id => document.getElementById(id);
 const state = {
   lang: "ar", view: "chat", mode: "chat", user: null,
-  conversations: [], projects: [], currentProjectId: "all", currentId: null, currentUpdatedAt: null, currentContinuation: null, currentArchivedAt: null, showArchived: false, image: null,
+  conversations: [], projects: [], currentProjectId: "all", currentId: null, currentUpdatedAt: null, currentContinuation: null, currentArchivedAt: null, showArchived: false, image: null, imagePreviewUrl: "",
   hardware: null, busy: false, controller: null, syncingConversation: false, retryPending: false, lastRequest: null,
   mesh: {
     rx: -0.25, ry: 0.52, rz: 0.35, dragging: false, vertexDragging: false, vertexDragContext: null,
@@ -26,7 +26,7 @@ const state = {
     brushCursor: null, undoStack: [], redoStack: [], transformEditTracked: false,
     photoPixels: null, photoMesh: null,
     generatedMesh: null, generatedObjectId: "", generatedObj: "", generatedCompute: "",
-    photoUrl: "", photoName: "", objects: [], selectedObjectId: "", editorInitialized: false, photoMode: false
+    photoUrl: "", photoName: "", photoSourceName: "", objects: [], selectedObjectId: "", editorInitialized: false, photoMode: false
   }
 };
 
@@ -80,6 +80,10 @@ const words = {
     ocrBatchNoText: "ما ظهرش نص واضح في الملفات المختارة.", ocrBatchLimitError: "الحد الأقصى 10 ملفات، وبحد أقصى 10 صور أو صفحات PDF إجمالًا.",
     ocrBatchTypeError: "اختَر صور PNG أو JPEG أو WebP، أو ملف PDF.", ocrBatchSizeError: "كل ملف لازم يكون 20 ميجابايت أو أقل.",
     ocrBatchPartial: "النص طويل؛ اتضاف الجزء الذي يسع مربع الرسالة فقط.",
+    imagePreview: "معاينة الصورة المختارة", removeImage: "إزالة الصورة", imageSelected: "تم اختيار الصورة للمعاينة.",
+    imageReading: "جارٍ تجهيز الصورة…", imageReadProgress: "تم تجهيز {percent}% من الصورة.",
+    imageSending: "جارٍ إرسال الصورة للمعالجة على الجهاز…", imageOcrProgress: "جارٍ استخراج النص من الصورة…", imageProgress: "تقدم معالجة الصورة",
+    meshReferenceAlt: "الصورة الأصلية المستخدمة كبداية للمجسم", photoLoading: "جارٍ تجهيز الصورة ومعاينتها…",
     studioIntro: "حوّل صورة إلى شكل مبدئي، ثم عدّل نقاط المجسم نفسه وأضف أجزاء أو احذفها وحرّكها قبل التصدير.",
     dragHint: "اسحب لتدوير المعاينة", meshEditDragHint: "اختَر أداة واسحب على سطح المجسم لتعديله", editMesh: "تعديل شكل المجسم",
     finishMeshEdit: "إنهاء تعديل الشكل", vertexEditHint: "اضغط على نقطة ظاهرة من المجسم واسحبها لتغيير شكله، أو عدّل إحداثيات النقطة المحددة.",
@@ -264,6 +268,10 @@ const words = {
     ocrBatchNoText: "No readable text was found in the selected files.", ocrBatchLimitError: "Select at most 10 files, with no more than 10 images or PDF pages in total.",
     ocrBatchTypeError: "Choose PNG, JPEG, or WebP images, or a PDF file.", ocrBatchSizeError: "Each file must be 20 MB or smaller.",
     ocrBatchPartial: "The text is long; only the part that fits in the prompt was added.",
+    imagePreview: "Preview of selected image", removeImage: "Remove image", imageSelected: "Image selected for preview.",
+    imageReading: "Preparing image…", imageReadProgress: "Prepared {percent}% of the image.",
+    imageSending: "Sending the image for local processing…", imageOcrProgress: "Extracting text from the image…", imageProgress: "Image processing progress",
+    meshReferenceAlt: "Source image used to start the model", photoLoading: "Preparing the image preview…",
     studioIntro: "Create an initial model from a photo, then edit the mesh itself, add or remove parts, and position them before export.",
     dragHint: "Drag to rotate the preview", meshEditDragHint: "Choose a tool and drag over the mesh surface", editMesh: "Edit the mesh shape",
     finishMeshEdit: "Finish shape editing", vertexEditHint: "Click a visible point on the mesh and drag it to reshape the model, or edit its coordinates.",
@@ -412,6 +420,9 @@ function applyLanguage() {
   document.querySelectorAll("[data-i18n-placeholder]").forEach(node => {
     node.placeholder = t(node.dataset.i18nPlaceholder);
   });
+  if (state.image) $("image-preview").alt = t("imagePreview") + ": " + state.image.name;
+  $("image-progress").setAttribute("aria-label", t("imageProgress"));
+  if (state.mesh.photoSourceName) $("mesh-reference").alt = t("meshReferenceAlt") + ": " + state.mesh.photoSourceName;
   $("language-toggle").textContent = state.lang === "ar" ? "EN" : "عربي";
   updateSendButton();
   updateArchiveControls();
@@ -425,6 +436,44 @@ function updateSendButton() {
   if (label) label.textContent = state.busy ? t("cancel") : state.retryPending ? t("retry") : t("send");
   button.disabled = false;
   button.setAttribute("aria-label", state.busy ? t("cancel") : state.retryPending ? t("retry") : t("send"));
+}
+
+function setImageProgress(label, value = null) {
+  const progress = $("image-progress");
+  const status = $("image-progress-status");
+  if (!label) {
+    progress.hidden = true;
+    progress.removeAttribute("value");
+    status.textContent = "";
+    return;
+  }
+  progress.hidden = false;
+  if (Number.isFinite(value)) progress.value = Math.max(0, Math.min(100, value));
+  else progress.removeAttribute("value");
+  status.textContent = label;
+}
+
+function clearSelectedImage({ resetInput = true } = {}) {
+  if (state.imagePreviewUrl) URL.revokeObjectURL(state.imagePreviewUrl);
+  state.imagePreviewUrl = "";
+  state.image = null;
+  if (resetInput) $("image-input").value = "";
+  $("file-name").textContent = "";
+  $("image-preview").removeAttribute("src");
+  $("image-preview").alt = "";
+  $("image-preview-wrap").hidden = true;
+  $("ocr-image-button").disabled = true;
+  setImageProgress("");
+}
+
+function imageReadProgress() {
+  let announcedStep = -1;
+  return percent => {
+    const step = Math.floor(percent / 25);
+    setImageProgress(step > announcedStep ?
+      t("imageReadProgress").replace("{percent}", String(percent)) : $("image-progress-status").textContent, percent);
+    announcedStep = Math.max(announcedStep, step);
+  };
 }
 
 async function api(url, options = {}) {
@@ -1041,10 +1090,7 @@ async function continueCurrentConversation() {
   state.retryPending = false;
   state.lastRequest = null;
   $("prompt").value = "";
-  $("image-input").value = "";
-  $("file-name").textContent = "";
-  state.image = null;
-  $("ocr-image-button").disabled = true;
+  clearSelectedImage();
   renderProjectOptions();
   renderMessages(conversation.messages, state.currentContinuation);
   updateConversationActions();
@@ -1182,30 +1228,40 @@ $("export-current").addEventListener("click", async () => {
   } catch (error) { alert(error.message); }
 });
 $("image-input").addEventListener("change", () => {
-  const file = $("image-input").files[0];
+  const input = $("image-input");
+  const file = input.files[0];
+  clearSelectedImage({ resetInput: false });
   if (!file) {
-    state.image = null;
-    $("file-name").textContent = "";
-    $("ocr-image-button").disabled = true;
     return;
   }
   if (file.size > 20 * 1024 * 1024) {
-    $("image-input").value = "";
-    state.image = null;
-    $("ocr-image-button").disabled = true;
+    clearSelectedImage();
     setNotice("admin-notice", state.lang === "ar" ? "حجم الصورة أكبر من 20 ميغابايت." : "Image exceeds 20 MB.", true);
     return;
   }
   state.image = file;
+  state.imagePreviewUrl = URL.createObjectURL(file);
+  $("image-preview").src = state.imagePreviewUrl;
+  $("image-preview").alt = t("imagePreview") + ": " + file.name;
+  $("image-preview-wrap").hidden = false;
   $("ocr-image-button").disabled = false;
   $("file-name").textContent = file.name;
+  $("image-progress-status").textContent = t("imageSelected");
   if ($("mode").value !== "vision") $("mode").value = "vision";
 });
 
-function readImage(file) {
+$("remove-image").addEventListener("click", () => clearSelectedImage());
+
+function readImage(file, onProgress = null) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(",")[1]);
+    reader.onprogress = event => {
+      if (event.lengthComputable && onProgress) onProgress(Math.round(event.loaded / event.total * 100));
+    };
+    reader.onload = () => {
+      if (onProgress) onProgress(100);
+      resolve(String(reader.result).split(",")[1]);
+    };
     reader.onerror = () => reject(new Error("Could not read image."));
     reader.readAsDataURL(file);
   });
@@ -1214,14 +1270,24 @@ function readImage(file) {
 $("ocr-image-button").addEventListener("click", async () => {
   if (!state.image) return;
   const button = $("ocr-image-button");
+  const file = state.image;
   button.disabled = true;
   button.textContent = t("ocrRunning");
+  setImageProgress(t("imageReading"), 0);
   try {
+    const data = await readImage(file, imageReadProgress());
+    setImageProgress(t("imageOcrProgress"));
     const result = await api("/api/ocr", {
       method: "POST",
-      body: JSON.stringify({ mimeType: state.image.type, data: await readImage(state.image) })
+      body: JSON.stringify({ mimeType: file.type, data })
     });
-    if (!result.text) { alert(t("ocrNoText")); return; }
+    setImageProgress("");
+    if (!result.text) {
+      setImageProgress("");
+      $("image-progress-status").textContent = t("ocrNoText");
+      alert(t("ocrNoText"));
+      return;
+    }
     const prompt = $("prompt");
     const existing = prompt.value.trim();
     const heading = state.lang === "ar" ? "النص المستخرج من الصورة:" : "Text extracted from image:";
@@ -1232,12 +1298,18 @@ $("ocr-image-button").addEventListener("click", async () => {
     }
     prompt.value = [existing, heading, result.text.slice(0, room)].filter(Boolean).join("\n\n");
     prompt.focus();
+    setImageProgress("");
+    $("image-progress-status").textContent = t("ocrReady");
     const engine = result.engine === "nuqta" ? "Nuqta" : "Tesseract";
     const note = state.lang === "ar"
       ? "المحرك: " + engine + (result.fallbackReason ? "\nمحرك Nuqta غير متاح؛ تم استخدام المحرك الاحتياطي." : "") + "\nراجع النص المستخرج قبل استخدامه، خصوصًا الروشتات والأرقام والجرعات."
       : "Engine: " + engine + (result.fallbackReason ? "\nNuqta unavailable; fallback engine used." : "") + "\nReview the extracted text before using it, especially prescriptions, numbers and doses.";
     alert(t("ocrReady") + "\n" + note);
-  } catch (error) { alert(error.message); }
+  } catch (error) {
+    setImageProgress("");
+    $("image-progress-status").textContent = error.message;
+    alert(error.message);
+  }
   finally {
     button.disabled = !state.image;
     button.textContent = t("extractText");
@@ -1360,8 +1432,9 @@ $("send-form").addEventListener("submit", async event => {
     const image = file ? {
       mimeType: file.type,
       name: file.name,
-      data: await readImage(file)
+      data: await readImage(file, imageReadProgress())
     } : undefined;
+    if (image) setImageProgress(t("imageSending"));
     const body = {
       content: text,
       mode: $("mode").value,
@@ -1373,21 +1446,22 @@ $("send-form").addEventListener("submit", async event => {
       "/api/conversations/" + encodeURIComponent(state.currentId) + "/messages/stream",
       body,
       state.controller.signal,
-      delta => { liveAssistant.textContent += delta; }
+      delta => {
+        if (file && !liveAssistant.textContent) setImageProgress("");
+        liveAssistant.textContent += delta;
+      }
     );
     const latest = await api("/api/conversations/" + encodeURIComponent(state.currentId));
     state.currentUpdatedAt = latest.conversation.updatedAt;
     renderMessages(latest.conversation.messages);
     $("prompt").value = "";
-    $("image-input").value = "";
-    $("file-name").textContent = "";
-    state.image = null;
-    $("ocr-image-button").disabled = true;
+    clearSelectedImage();
     state.lastRequest = null;
     state.retryPending = false;
     await loadConversations();
     $("prompt").focus();
   } catch (error) {
+    if (file) setImageProgress("");
     state.retryPending = true;
     if (state.currentId) {
       const latest = await api("/api/conversations/" + encodeURIComponent(state.currentId)).catch(() => null);
@@ -2371,12 +2445,16 @@ $("mesh-image").addEventListener("change", async () => {
   state.mesh.photoName = "";
   if (state.mesh.photoUrl) URL.revokeObjectURL(state.mesh.photoUrl);
   state.mesh.photoUrl = "";
+  state.mesh.photoSourceName = "";
   $("mesh-reference").hidden = true;
   $("mesh-reference").removeAttribute("src");
+  $("mesh-reference").alt = "";
   setPhotoMode(false);
   setGeneratedMode(false);
   drawMesh();
+  setNotice("mesh-status", t("photoLoading"));
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 20 * 1024 * 1024) {
+    setNotice("mesh-status", t("photoBadType"), true);
     alert(t("photoBadType"));
     $("mesh-image").value = "";
     return;
@@ -2398,7 +2476,9 @@ $("mesh-image").addEventListener("change", async () => {
     state.mesh.generatedCompute = "";
     if (state.mesh.photoUrl) URL.revokeObjectURL(state.mesh.photoUrl);
     state.mesh.photoUrl = URL.createObjectURL(file);
+    state.mesh.photoSourceName = file.name;
     $("mesh-reference").src = state.mesh.photoUrl;
+    $("mesh-reference").alt = t("meshReferenceAlt") + ": " + file.name;
     $("mesh-reference").hidden = false;
     state.mesh.photoName = file.name.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "photo-relief";
     const widthMm = 100;
@@ -2412,8 +2492,15 @@ $("mesh-image").addEventListener("change", async () => {
     state.mesh.photoPixels = null;
     state.mesh.photoMesh = null;
     state.mesh.generatedCompute = "";
+    if (state.mesh.photoUrl) URL.revokeObjectURL(state.mesh.photoUrl);
+    state.mesh.photoUrl = "";
+    state.mesh.photoSourceName = "";
+    $("mesh-reference").hidden = true;
+    $("mesh-reference").removeAttribute("src");
+    $("mesh-reference").alt = "";
     setPhotoMode(false);
     setGeneratedMode(state.mesh.objects.some(object => object.kind === "ai"));
+    setNotice("mesh-status", error instanceof RangeError ? error.message : t("photoDecodeError"), true);
     alert(error instanceof RangeError ? error.message : t("photoDecodeError"));
   } finally {
     if (bitmap) bitmap.close();
@@ -2498,12 +2585,14 @@ $("clear-photo").addEventListener("click", () => {
   state.mesh.photoMesh = null;
   state.mesh.generatedCompute = "";
   state.mesh.photoName = "";
+  state.mesh.photoSourceName = "";
   if (state.mesh.photoUrl) URL.revokeObjectURL(state.mesh.photoUrl);
   state.mesh.photoUrl = "";
   $("generate-3d").hidden = true;
   $("triposr-note").hidden = true;
   $("mesh-reference").hidden = true;
   $("mesh-reference").removeAttribute("src");
+  $("mesh-reference").alt = "";
   $("mesh-image").value = "";
   setPhotoMode(false);
   setGeneratedMode(state.mesh.objects.some(object => object.kind === "ai"));

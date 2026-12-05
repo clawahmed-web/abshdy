@@ -130,6 +130,11 @@ h2 { font-size: 17px; margin-bottom: 16px; }
 .privacy-note, .file-name { color: #77879d; font-size: 10px; }
 .file-name { color: var(--accent); }
 #ocr-batch-status { color: var(--accent); font-size: 11px; flex-basis: 100%; min-height: 1em; }
+.image-preview-wrap { display: flex; align-items: center; gap: 8px; }
+.image-preview-wrap[hidden], .image-progress[hidden] { display: none; }
+.image-preview { display: block; max-width: 150px; max-height: 96px; object-fit: contain; border: 1px solid #34465b; border-radius: 8px; }
+.image-progress { width: 110px; height: 8px; accent-color: var(--accent); }
+.image-progress-status { color: var(--accent); font-size: 11px; }
 .primary {
   border-color: #418c88; background: linear-gradient(130deg, #2e8882, #256b78); color: #efffff;
   padding: 10px 14px; font-weight: 700;

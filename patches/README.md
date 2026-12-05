@@ -67,8 +67,8 @@ Current 3D work: PATCH-029-A adds true mesh extrusion for a drag-selected surfac
 45. [~] Harden the optional Tesseract OCR adapter; tests cover process errors, missing language data, timeout, output cap, missing executable, and temp cleanup. Real Tesseract and Arabic/English language packs are not installed.
 46. [~] Four synthetic Arabic/English printed fixtures report CER/WER, exact match, coverage, and latency for high and low resolution. Windows generation passed locally; Tesseract 5.5.0 in CI run 47541853578 achieved 4/4 exact matches with CER/WER 0, 100% coverage, and 152 ms mean latency. This is not general-accuracy evidence; the 5,000-image handwriting/prescription benchmark remains separate.
 47. [x] Images stay temporary in chat/OCR/3D unless the user explicitly saves a local library copy; the bilingual library note explains retention. Image integration tests verify bytes, metadata-only state, physical app-file removal, and a post-delete 404.
-48. [~] Batch OCR accepts multiple images and PDFs (20 MiB per file; 10 total files/pages), renders PDF pages locally through Poppler one at a time, reports file progress, and cleans staged files. Local PDF integration tests passed 4/4 and the Node suite 130/130; real Tesseract PDF recognition awaits CI.
-49. [ ] Accessible image preview and progress states.
+48. [~] Batch OCR accepts multiple images and PDFs (20 MiB per file; 10 total files/pages), renders PDF pages locally through Poppler one at a time, reports file progress, and cleans staged files. Local PDF integration tests passed 4/4 and the Node suite 130/130. OCR CI [run 47545572078](https://github.com/clawahmed-web/abshdy/actions/runs/47545572078) recognized both synthetic PDF pages with Tesseract 5.5.0; this verifies the pipeline, not general accuracy.
+49. [~] Accessible chat image preview with filename alt text, keyboard removal, temporary object URL cleanup, FileReader progress, and live OCR/model processing status. The Node suite passed 130/130; manual browser, keyboard-only, screen-reader, and mobile visual review remains.
 50. [ ] Privacy/security review for uploaded media.
 
 ## 3D Studio and image-to-mesh (051–060)

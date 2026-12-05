@@ -1,10 +1,16 @@
 # Changelog
 
-## Original PATCH-048 — batch image and local PDF OCR (partial; real OCR CI pending)
+## Original PATCH-049 — accessible image preview and progress (partial)
+
+- Added a local chat image thumbnail with dynamic descriptive alt text and a keyboard-operable removal button. Selection uses a temporary object URL that is revoked when the image is cleared or sent. The 3D source preview now has descriptive alt text and announces image preparation status.
+- Added an accessible live status and progress indicator for image reading and local OCR/model processing. File-reading progress is reported in 25-point steps; network/model processing remains indeterminate.
+- UI wiring tests and the complete Node suite passed 130/130; JavaScript syntax and CRLF-aware whitespace checks passed. Browser visual, keyboard, and screen-reader review is pending while the owner is testing the local 3D page.
+
+## Original PATCH-048 — batch image and local PDF OCR (CI passed; synthetic PDF only)
 
 - Added a bilingual batch OCR picker for up to 10 images/files, with a combined cap of 10 image or PDF pages and 20 MiB per file. Files are sent one at a time, progress is exposed through an accessible live status, and extracted text is added to the prompt for review.
 - Added authenticated local PDF page extraction using Poppler `pdfinfo` and `pdftoppm`, rendering and OCRing one page at a time with a 2,048-pixel edge cap. Staged PDFs and page images are removed on success or failure; OCR output is not persisted automatically.
-- Local PDF tests passed 4/4 with real Poppler rendering and a controlled OCR process; the complete Node suite passed 130/130. Syntax and CRLF-aware whitespace checks passed. Real Tesseract PDF recognition is pending GitHub CI because Tesseract is not installed locally.
+- Local PDF tests passed 4/4 with real Poppler rendering and a controlled OCR process; the complete Node suite passed 130/130. Syntax and CRLF-aware whitespace checks passed. OCR CI [run 47545572078](https://github.com/clawahmed-web/abshdy/actions/runs/47545572078) passed with Tesseract 5.5.0 on two synthetic pages, returning the expected text from both. Preview CI [run 47545572094](https://github.com/clawahmed-web/abshdy/actions/runs/47545572094) passed Node, backup, APK build, and no-Internet-permission checks; artifact [15943740386](https://github.com/clawahmed-web/abshdy/actions/runs/47545572094/artifacts/15943740386) expires 2026-12-12. Synthetic pages verify the pipeline only, not general OCR accuracy; Tesseract is not installed locally.
 
 ## Original PATCH-046 — bilingual printed OCR evaluation (partial)
 

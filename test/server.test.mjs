@@ -79,6 +79,10 @@ test("serves the responsive entry page with security headers", async () => {
   assert.match(html, /id="ocr-batch-input"[^>]*multiple/);
   assert.match(html, /id="ocr-batch-status"[^>]*role="status"[^>]*aria-live="polite"/);
   assert.match(html, /data-i18n="ocrBatchLimit"/);
+  assert.match(html, /id="image-preview"[^>]*alt=/);
+  assert.match(html, /id="remove-image"[^>]*type="button"/);
+  assert.match(html, /id="image-progress-status"[^>]*role="status"[^>]*aria-live="polite"/);
+  assert.match(html, /id="image-progress"[^>]*aria-hidden="true"/);
   assert.match(html, /data-i18n="sandboxCodeNote"/);
   const appScript = await readFile(path.join(repositoryRoot, "web/app.js"), "utf8");
   const runHandler = appScript.indexOf('$("run-code").addEventListener');
@@ -90,6 +94,11 @@ test("serves the responsive entry page with security headers", async () => {
   assert.match(appScript, /libraryRetentionNote:\s*"Images used in chat, OCR, and 3D/);
   assert.match(appScript, /api\("\/api\/ocr\/pdf"/);
   assert.match(appScript, /ocrBatchProgress/);
+  assert.match(appScript, /URL\.createObjectURL\(file\)/);
+  assert.match(appScript, /URL\.revokeObjectURL/);
+  assert.match(appScript, /imageReadProgress/);
+  assert.match(appScript, /meshReferenceAlt/);
+  assert.match(appScript, /photoLoading/);
   const sqlHandlerStart = appScript.indexOf('$("sql-review-form").addEventListener');
   const sqlHandlerEnd = appScript.indexOf('$("run-code").addEventListener', sqlHandlerStart);
   assert.ok(sqlHandlerStart >= 0 && sqlHandlerEnd > sqlHandlerStart);
