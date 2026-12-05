@@ -17,11 +17,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install local OCR and fixture rendering dependencies
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng python3-pil fonts-dejavu-core libraqm0 poppler-utils
       - run: npm test
       - run: node --test test/ocr-benchmark.test.mjs
-      - name: Install local OCR and fixture rendering dependencies
-        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng python3-pil fonts-dejavu-core libraqm0
       - name: Real Arabic and English OCR fixture report
         env:
           PYTHON_FOR_OCR: /usr/bin/python3
         run: npm run verify:ocr
+      - name: Verify local multi-page PDF OCR
+        run: npm run verify:ocr:pdf

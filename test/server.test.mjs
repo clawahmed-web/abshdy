@@ -76,6 +76,9 @@ test("serves the responsive entry page with security headers", async () => {
   assert.match(html, /id="extrude-surface-selection"/);
   assert.match(html, /id="mesh-extrusion-height"/);
   assert.match(html, /id="library-retention-note"/);
+  assert.match(html, /id="ocr-batch-input"[^>]*multiple/);
+  assert.match(html, /id="ocr-batch-status"[^>]*role="status"[^>]*aria-live="polite"/);
+  assert.match(html, /data-i18n="ocrBatchLimit"/);
   assert.match(html, /data-i18n="sandboxCodeNote"/);
   const appScript = await readFile(path.join(repositoryRoot, "web/app.js"), "utf8");
   const runHandler = appScript.indexOf('$("run-code").addEventListener');
@@ -85,6 +88,8 @@ test("serves the responsive entry page with security headers", async () => {
   assert.match(appScript, /sandboxResultSource/);
   assert.match(appScript, /libraryRetentionNote:\s*"صور الشات وOCR و3D/);
   assert.match(appScript, /libraryRetentionNote:\s*"Images used in chat, OCR, and 3D/);
+  assert.match(appScript, /api\("\/api\/ocr\/pdf"/);
+  assert.match(appScript, /ocrBatchProgress/);
   const sqlHandlerStart = appScript.indexOf('$("sql-review-form").addEventListener');
   const sqlHandlerEnd = appScript.indexOf('$("run-code").addEventListener', sqlHandlerStart);
   assert.ok(sqlHandlerStart >= 0 && sqlHandlerEnd > sqlHandlerStart);

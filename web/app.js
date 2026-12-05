@@ -74,6 +74,12 @@ const words = {
     send: "إرسال", studioTitle: "استوديو المجسمات",
     extractText: "استخراج النص", ocrRunning: "جارٍ استخراج النص…",
     ocrReady: "أُضيف النص المستخرج للمربع لتراجعه قبل الإرسال.", ocrNoText: "لم يظهر نص واضح في الصورة.",
+    ocrBatchLabel: "OCR جماعي", ocrBatchLimit: "حتى 10 ملفات أو صفحات PDF · 20 ميجابايت لكل ملف",
+    ocrBatchRun: "استخراج مجموعة", ocrBatchProgress: "جارٍ استخراج الملف {current} من {total}…",
+    ocrBatchReady: "اتضاف النص المستخرج للمربع؛ راجع الأرقام والجرعات قبل الإرسال.",
+    ocrBatchNoText: "ما ظهرش نص واضح في الملفات المختارة.", ocrBatchLimitError: "الحد الأقصى 10 ملفات، وبحد أقصى 10 صور أو صفحات PDF إجمالًا.",
+    ocrBatchTypeError: "اختَر صور PNG أو JPEG أو WebP، أو ملف PDF.", ocrBatchSizeError: "كل ملف لازم يكون 20 ميجابايت أو أقل.",
+    ocrBatchPartial: "النص طويل؛ اتضاف الجزء الذي يسع مربع الرسالة فقط.",
     studioIntro: "حوّل صورة إلى شكل مبدئي، ثم عدّل نقاط المجسم نفسه وأضف أجزاء أو احذفها وحرّكها قبل التصدير.",
     dragHint: "اسحب لتدوير المعاينة", meshEditDragHint: "اختَر أداة واسحب على سطح المجسم لتعديله", editMesh: "تعديل شكل المجسم",
     finishMeshEdit: "إنهاء تعديل الشكل", vertexEditHint: "اضغط على نقطة ظاهرة من المجسم واسحبها لتغيير شكله، أو عدّل إحداثيات النقطة المحددة.",
@@ -252,6 +258,12 @@ const words = {
     send: "Send", studioTitle: "3D Studio",
     extractText: "Extract text", ocrRunning: "Extracting text…",
     ocrReady: "Extracted text was added to the prompt for review.", ocrNoText: "No readable text was found.",
+    ocrBatchLabel: "Batch OCR", ocrBatchLimit: "Up to 10 files or PDF pages · 20 MB per file",
+    ocrBatchRun: "Extract batch", ocrBatchProgress: "Extracting file {current} of {total}…",
+    ocrBatchReady: "Extracted text was added to the prompt; review numbers and doses before sending.",
+    ocrBatchNoText: "No readable text was found in the selected files.", ocrBatchLimitError: "Select at most 10 files, with no more than 10 images or PDF pages in total.",
+    ocrBatchTypeError: "Choose PNG, JPEG, or WebP images, or a PDF file.", ocrBatchSizeError: "Each file must be 20 MB or smaller.",
+    ocrBatchPartial: "The text is long; only the part that fits in the prompt was added.",
     studioIntro: "Create an initial model from a photo, then edit the mesh itself, add or remove parts, and position them before export.",
     dragHint: "Drag to rotate the preview", meshEditDragHint: "Choose a tool and drag over the mesh surface", editMesh: "Edit the mesh shape",
     finishMeshEdit: "Finish shape editing", vertexEditHint: "Click a visible point on the mesh and drag it to reshape the model, or edit its coordinates.",
@@ -1229,6 +1241,89 @@ $("ocr-image-button").addEventListener("click", async () => {
   finally {
     button.disabled = !state.image;
     button.textContent = t("extractText");
+  }
+});
+
+function getOcrBatchMime(file) {
+  const extension = file.name.toLowerCase().split(".").pop();
+  const byExtension = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", pdf: "application/pdf" };
+  const supported = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+  const mimeType = supported.includes(file.type) ? file.type : byExtension[extension] || "";
+  return supported.includes(mimeType) ? mimeType : "";
+}
+
+$("ocr-batch-input").addEventListener("change", () => {
+  const input = $("ocr-batch-input");
+  const files = Array.from(input.files || []);
+  const status = $("ocr-batch-status");
+  const invalid = files.length > 10 ? "ocrBatchLimitError" :
+    files.some(file => !getOcrBatchMime(file)) ? "ocrBatchTypeError" :
+    files.some(file => file.size > 20 * 1024 * 1024) ? "ocrBatchSizeError" : "";
+  if (invalid) {
+    input.value = "";
+    $("ocr-batch-files").textContent = "";
+    $("ocr-batch-button").disabled = true;
+    status.textContent = t(invalid);
+    return;
+  }
+  $("ocr-batch-files").textContent = files.map(file => file.name).join(" · ");
+  $("ocr-batch-button").disabled = files.length === 0;
+  status.textContent = "";
+});
+
+$("ocr-batch-button").addEventListener("click", async () => {
+  const files = Array.from($("ocr-batch-input").files || []);
+  if (!files.length) return;
+  const button = $("ocr-batch-button");
+  const input = $("ocr-batch-input");
+  const status = $("ocr-batch-status");
+  button.disabled = true;
+  input.disabled = true;
+  const output = [];
+  let completedUnits = 0;
+  try {
+    for (let index = 0; index < files.length; index++) {
+      const file = files[index];
+      const mimeType = getOcrBatchMime(file);
+      if (completedUnits >= 10) throw new Error(t("ocrBatchLimitError"));
+      status.textContent = t("ocrBatchProgress").replace("{current}", String(index + 1)).replace("{total}", String(files.length));
+      const data = await readImage(file);
+      if (mimeType === "application/pdf") {
+        const result = await api("/api/ocr/pdf", {
+          method: "POST",
+          body: JSON.stringify({ mimeType, data, pageLimit: 10 - completedUnits })
+        });
+        completedUnits += result.pageCount;
+        for (const page of result.pages) {
+          if (page.text) output.push("[" + file.name + " · " + (state.lang === "ar" ? "صفحة " : "page ") + page.page + "]\n" + page.text);
+        }
+      } else {
+        const result = await api("/api/ocr", {
+          method: "POST",
+          body: JSON.stringify({ mimeType, data })
+        });
+        completedUnits++;
+        if (result.text) output.push("[" + file.name + "]\n" + result.text);
+      }
+    }
+    if (!output.length) {
+      status.textContent = t("ocrBatchNoText");
+      return;
+    }
+    const prompt = $("prompt");
+    const existing = prompt.value.trim();
+    const heading = state.lang === "ar" ? "النص المستخرج من الملفات:" : "Text extracted from files:";
+    const room = Math.max(0, 20000 - existing.length - heading.length - 4);
+    if (!room) throw new Error(state.lang === "ar" ? "المربع ممتلئ. اختصر السؤال ثم أعد استخراج النص." : "The prompt is full. Shorten it before extracting text.");
+    const combined = output.join("\n\n");
+    prompt.value = [existing, heading, combined.slice(0, room)].filter(Boolean).join("\n\n");
+    prompt.focus();
+    status.textContent = combined.length > room ? t("ocrBatchPartial") : t("ocrBatchReady");
+  } catch (error) {
+    status.textContent = error.message || t("ocrBatchTypeError");
+  } finally {
+    input.disabled = false;
+    button.disabled = !input.files?.length;
   }
 });
 

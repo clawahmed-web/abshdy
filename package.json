@@ -9,6 +9,7 @@
     "dev": "node --watch server.mjs",
     "test": "node --test test/*.test.mjs",
     "verify:ocr": "node scripts/verify-ocr.mjs",
+    "verify:ocr:pdf": "node scripts/verify-ocr-pdf.mjs",
     "verify:sandbox": "node scripts/verify-sandbox.mjs",
     "package": "node scripts/package.mjs",
     "verify:backup": "node scripts/restore-drill.mjs",

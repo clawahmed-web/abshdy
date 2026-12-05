@@ -11,6 +11,7 @@ import { getModePrompt } from "./lib/prompts.mjs";
 import { publicDatabaseProfile, validateDatabaseProfile } from "./lib/database-profiles.mjs";
 import { reviewSql } from "./lib/sql-review.mjs";
 import { validateImagePayload } from "./lib/image-validation.mjs";
+import { validatePdfPayload } from "./lib/pdf-validation.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, "web");
@@ -29,8 +30,13 @@ const MAX_LIBRARY_CONTEXT_BYTES = 64 * 1024;
 const MAX_CONTINUATION_MESSAGES = 16;
 const MAX_CONTINUATION_CHARS = 12000;
 const MAX_OCR_OUTPUT = 16000;
+const MAX_OCR_PDF_PAGES = 10;
+const MAX_OCR_PDF_PAGE_BYTES = 12 * 1024 * 1024;
+const MAX_OCR_PDF_EDGE = 2048;
 const MAX_MESH_OUTPUT = 24 * 1024 * 1024;
 const OCR_TIMEOUT_MS = 30000;
+const PDF_INFO_TIMEOUT_MS = 15000;
+const PDF_RENDER_TIMEOUT_MS = 60000;
 const SANDBOX_CONTAINER_NAME = /^abshdy-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SEARCH_STOP_WORDS = new Set([
   "the", "and", "for", "from", "with", "about", "what", "when", "where", "which", "that", "this",
@@ -597,6 +603,106 @@ async function recognizeImage(bytes, mimeType, options) {
   }
 }
 
+function runPdfCommand(command, args, {
+  timeoutMs,
+  captureLimit = 0,
+  unavailableMessage,
+  timeoutMessage
+}) {
+  return new Promise((resolve, reject) => {
+    let output = "";
+    let timedOut = false;
+    let tooMuchOutput = false;
+    const child = spawn(command, args, {
+      windowsHide: true,
+      stdio: ["ignore", captureLimit ? "pipe" : "ignore", "ignore"]
+    });
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill();
+    }, timeoutMs);
+    if (captureLimit) {
+      child.stdout.on("data", chunk => {
+        if (output.length + chunk.length > captureLimit) {
+          tooMuchOutput = true;
+          child.kill();
+          return;
+        }
+        output += chunk.toString("utf8");
+      });
+    }
+    child.on("error", error => {
+      clearTimeout(timer);
+      reject(Object.assign(new Error(error.code === "ENOENT" ? unavailableMessage : "Local PDF tools could not start."), { status: 503 }));
+    });
+    child.on("close", code => {
+      clearTimeout(timer);
+      if (timedOut) return reject(Object.assign(new Error(timeoutMessage), { status: 504 }));
+      if (tooMuchOutput) return reject(Object.assign(new Error("PDF metadata exceeded the safe limit."), { status: 413 }));
+      if (code !== 0) return reject(Object.assign(new Error("This PDF could not be read or rendered locally."), { status: 422 }));
+      resolve(output);
+    });
+  });
+}
+
+async function recognizePdf(bytes, options, pageLimit) {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "abshdy-ocr-pdf-"));
+  const input = path.join(directory, "input.pdf");
+  const outputPrefix = path.join(directory, "page");
+  try {
+    await fs.writeFile(input, bytes, { flag: "wx", mode: 0o600 });
+    const infoCommand = options.pdfInfoCommand || process.env.PDFINFO_CMD || "pdfinfo";
+    const infoArgs = [...(options.pdfInfoArgs || []), input];
+    const info = await runPdfCommand(infoCommand, infoArgs, {
+      timeoutMs: options.pdfInfoTimeoutMs || PDF_INFO_TIMEOUT_MS,
+      captureLimit: 16 * 1024,
+      unavailableMessage: "PDF OCR needs the local Poppler tools pdfinfo and pdftoppm installed.",
+      timeoutMessage: "Reading PDF page information took too long."
+    });
+    const pageMatch = info.match(/^\s*Pages:\s*(\d+)\s*$/mi);
+    const pageCount = pageMatch ? Number(pageMatch[1]) : 0;
+    if (!Number.isSafeInteger(pageCount) || pageCount < 1) {
+      throw Object.assign(new Error("PDF page count could not be read."), { status: 422 });
+    }
+    if (pageCount > pageLimit) {
+      throw Object.assign(new Error("This selection exceeds the remaining OCR page limit of " + pageLimit + "."), { status: 413 });
+    }
+
+    const renderCommand = options.pdfRendererCommand || process.env.PDFTOPPM_CMD || "pdftoppm";
+    const pages = [];
+    for (let index = 0; index < pageCount; index++) {
+      const pageNumber = index + 1;
+      const renderArgs = [
+        ...(options.pdfRendererArgs || []), "-f", String(pageNumber), "-l", String(pageNumber),
+        "-scale-to", String(MAX_OCR_PDF_EDGE), "-png", input, outputPrefix
+      ];
+      await runPdfCommand(renderCommand, renderArgs, {
+        timeoutMs: options.pdfRenderTimeoutMs || PDF_RENDER_TIMEOUT_MS,
+        unavailableMessage: "PDF OCR needs the local Poppler tools pdfinfo and pdftoppm installed.",
+        timeoutMessage: "Rendering PDF pages took too long."
+      });
+      const renderedPage = path.join(directory, "page-" + pageNumber + ".png");
+      let pageBytes;
+      try {
+        pageBytes = await fs.readFile(renderedPage);
+      } catch {
+        throw Object.assign(new Error("Local PDF rendering did not produce every page."), { status: 422 });
+      }
+      if (pageBytes.length > MAX_OCR_PDF_PAGE_BYTES) {
+        throw Object.assign(new Error("A rendered PDF page exceeded the safe image-size limit."), { status: 413 });
+      }
+      const image = validateImagePayload({ mimeType: "image/png", data: pageBytes.toString("base64") }, MAX_OCR_PDF_PAGE_BYTES);
+      if (image.error) throw Object.assign(new Error(image.error), { status: image.status });
+      const result = await recognizeImage(image.bytes, image.mimeType, options);
+      pages.push({ page: pageNumber, text: result.text, engine: result.engine, languages: result.languages });
+      await fs.rm(renderedPage, { force: true });
+    }
+    return { pageCount, pages, requiresReview: true };
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+}
+
 async function projectContext(runtime, userId, conversation, query) {
   const projectId = conversation?.projectId || null;
   const terms = searchTerms(query);
@@ -1070,6 +1176,21 @@ function makeApp(options = {}) {
       if (image.error) return json(res, image.status, { error: image.error });
       try {
         const result = await recognizeImage(image.bytes, image.mimeType, options);
+        return json(res, 200, result, { "Cache-Control": "no-store" });
+      } catch (error) {
+        return json(res, error.status || 503, { error: error.message });
+      }
+    }
+
+    if (method === "POST" && pathname === "/api/ocr/pdf") {
+      const pdf = validatePdfPayload(body);
+      if (pdf.error) return json(res, pdf.status, { error: pdf.error });
+      const pageLimit = body.pageLimit === undefined ? MAX_OCR_PDF_PAGES : Number(body.pageLimit);
+      if (!Number.isSafeInteger(pageLimit) || pageLimit < 1 || pageLimit > MAX_OCR_PDF_PAGES) {
+        return json(res, 400, { error: "PDF OCR page limit must be between 1 and 10." });
+      }
+      try {
+        const result = await recognizePdf(pdf.bytes, options, pageLimit);
         return json(res, 200, result, { "Cache-Control": "no-store" });
       } catch (error) {
         return json(res, error.status || 503, { error: error.message });

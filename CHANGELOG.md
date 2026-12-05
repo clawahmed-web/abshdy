@@ -1,5 +1,11 @@
 # Changelog
 
+## Original PATCH-048 — batch image and local PDF OCR (partial; real OCR CI pending)
+
+- Added a bilingual batch OCR picker for up to 10 images/files, with a combined cap of 10 image or PDF pages and 20 MiB per file. Files are sent one at a time, progress is exposed through an accessible live status, and extracted text is added to the prompt for review.
+- Added authenticated local PDF page extraction using Poppler `pdfinfo` and `pdftoppm`, rendering and OCRing one page at a time with a 2,048-pixel edge cap. Staged PDFs and page images are removed on success or failure; OCR output is not persisted automatically.
+- Local PDF tests passed 4/4 with real Poppler rendering and a controlled OCR process; the complete Node suite passed 130/130. Syntax and CRLF-aware whitespace checks passed. Real Tesseract PDF recognition is pending GitHub CI because Tesseract is not installed locally.
+
 ## Original PATCH-046 — bilingual printed OCR evaluation (partial)
 
 - Made the four-sample printed Arabic/English OCR benchmark report per-image CER/WER, exact match, coverage, and latency, with separate printed and low-resolution summaries. Only high-quality printed samples use the 30% CER gate; low-resolution results remain visible without an accuracy claim.
@@ -10,7 +16,7 @@
 ## Original PATCH-047 — explicit image retention and deletion
 
 - The library now explains that chat/OCR/3D images are temporary unless the user explicitly saves a copy to the local library. The delete control removes the library's active stored file and its metadata.
-- An image-specific integration test verifies explicit upload, exact local bytes, a metadata-only store record, successful download, active file removal, metadata removal, and a 404 after deletion. Focused UI/storage tests passed 2/2; the full Node suite passed 126/126. CI is pending.
+- An image-specific integration test verifies explicit upload, exact local bytes, a metadata-only store record, successful download, active file removal, metadata removal, and a 404 after deletion. Focused UI/storage tests passed 2/2; the full Node suite passed 126/126. CI run [47542792925](https://github.com/clawahmed-web/abshdy/actions/runs/47542792925) passed Node, backup verification, Android debug build, and the APK no-Internet-permission check; artifact [15942191953](https://github.com/clawahmed-web/abshdy/actions/runs/47542792925/artifacts/15942191953) expires 2026-12-12. OCR workflow [47542792912](https://github.com/clawahmed-web/abshdy/actions/runs/47542792912) passed as well.
 
 ## Original PATCH-045 — harden optional Tesseract OCR (partial)
 
