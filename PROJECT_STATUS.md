@@ -2,9 +2,11 @@
 
 Last reviewed: 2026-12-05
 
-## Current checkpoint — original PATCH-024 same-origin and response headers (2026-12-05)
+## Current checkpoint — original PATCH-025 server-side session expiry (2026-12-05)
 
-- Original PATCH-024 adds consistent frame/referrer protections to JSON and static responses, and tests same-origin plus rejected-origin cases. Local Node tests pass 50/50; GitHub Actions is pending.
+- Original PATCH-025 makes setup/login sessions expire server-side after eight hours and verifies throttle-window reset. Local Node tests pass 51/51; GitHub Actions is pending.
+- PATCH-024 passed GitHub Actions run 47494709009, including 50/50 Node tests, restore checks, Android build/unit tests, and no-Internet-permission verification. Android artifact 15921699865 expires 2026-12-12.
+- The owner tested the relief Site and confirmed it does not meet the full-3D goal: the photo appears as a flat-backed height relief and is not editable as a complete object. The separate local TripoSR route exists, but the local server and model are not configured here, so no real inference has been produced.
 - PATCH-022-B keeps the separate 20 MiB 3D upload cap; chat/OCR remain at 8 MiB. PATCH-022-C's private preview renders filled shaded relief faces instead of tangled lines and remains 2.5D.
 - PATCH-023 code is on develop at 9a0d4bafa04c520709128e072d00a9ae9c348f6c; Android package artifact [15921409010](https://github.com/clawahmed-web/abshdy/actions/runs/47493936075/artifacts/15921409010) expires 2026-12-12 (SHA-256 adbecdb9d71d565cfa5b6b68eb1e698e33317ad661fc137d2a12b98cda06525b).
 - Original PATCH-022 is on develop at commit d70927cb7ae616aa9a87e9b4d8a4e038de1d3835. GitHub Actions [run 47492227731](https://github.com/clawahmed-web/abshdy/actions/runs/47492227731) passed 49/49 Node tests, backup restore, Android unit tests/build, and APK no-Internet-permission verification.
@@ -14,7 +16,7 @@ Last reviewed: 2026-12-05
 - The local suite passed 49/49 and the V1 restore drill verified 6 files / 11,774 bytes. npm was unavailable in this shell; the equivalent Node commands were used. Loopback tests required approved local execution because the sandbox blocked connections to temporary 127.0.0.1 servers.
 - Latest Android package artifact [15920792199](https://github.com/clawahmed-web/abshdy/actions/runs/47492227731/artifacts/15920792199) is a ZIP containing the separate local-chat APK, expires 2026-12-12, and has SHA-256 2e0f3eae5dd3b73860cb007dbb9004fb48b3e5c738b1fa41553e3a0c6997e901. It does not contain the web 3D studio or a bundled model.
 - TripoSR remains unverified on the Lenovo Legion RTX 3060 4 GB and HONOR 400 Pro. No real inference, slicer, or physical print has been tested; CPU fallback may be required.
-- Next original patch: PATCH-025, login throttling and session-expiry review. Inserted 013-A phone verification and 013-B's 5,000-image handwriting benchmark remain open.
+- Next original patch: PATCH-026, multi-user accounts and role access. Owner-priority inserted PATCH-025-A will build the editable 3D workflow before continuing. Inserted 013-A phone verification and 013-B's 5,000-image handwriting benchmark remain open.
 
 ## Earlier checkpoint before Patch 015
 
@@ -29,7 +31,7 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Current release state
 
-**Original PATCH-001 through PATCH-024 and inserted PATCH-022-A/B/C are recorded on develop; V120 is not complete. PATCH-025 is next.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The project directory had no existing Git metadata, so its local history began independently; the remote repository's existing main history was inspected and preserved.
+**Original PATCH-001 through PATCH-025 and inserted PATCH-022-A/B/C are recorded on develop; V120 is not complete. PATCH-026 is next; inserted PATCH-025-A is the immediate owner priority.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The project directory had no existing Git metadata, so its local history began independently; the remote repository's existing main history was inspected and preserved.
 
 ## Verified local environment
 
@@ -104,5 +106,5 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Next work
 
-Continue with original PATCH-025 (login throttling and session-expiry review), then proceed through PATCH-120. Inserted 013-A phone verification and the 013-B 5,000-image handwriting benchmark remain open. The TripoSR model and the HONOR 400 Pro have not been tested. Account recovery, multiple-owner roles, and cross-process setup races remain unimplemented.
+Complete inserted PATCH-025-A (editable 3D workflow) before original PATCH-026, then proceed through PATCH-120. Inserted 013-A phone verification and the 013-B 5,000-image handwriting benchmark remain open. The TripoSR model and the HONOR 400 Pro have not been tested. Account recovery, multiple-owner roles, and cross-process setup races remain unimplemented.
 

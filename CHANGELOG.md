@@ -1,9 +1,15 @@
 # Changelog
 
+## Original PATCH-025 — server-side session expiry and throttle-window verification
+
+- Setup and login sessions now expire on the server after eight hours, matching the cookie. A deterministic clock regression checks expiration, no resurrection, per-address lockout, Retry-After, and throttle reset.
+- Local Node tests passed 51/51; syntax checks passed; the restore drill verified 6 files / 11,774 bytes. GitHub Actions is pending.
+
 ## Original PATCH-024 — same-origin writes and security headers
 
 - JSON/API responses now carry X-Frame-Options and Referrer-Policy; static responses add X-Frame-Options alongside the existing CSP. Tests cover same-origin writes, null origins, foreign hosts, protocol mismatches, and the expected headers.
-- Local Node tests passed 50/50, syntax checks passed, and the restore drill verified 6 files / 11,774 bytes. GitHub Actions is pending.
+- Local Node tests passed 50/50, syntax checks passed, and the restore drill verified 6 files / 11,774 bytes. [GitHub Actions run 47494709009](https://github.com/clawahmed-web/abshdy/actions/runs/47494709009) passed Android and Node checks.
+- Android artifact [15921699865](https://github.com/clawahmed-web/abshdy/actions/runs/47494709009/artifacts/15921699865) expires 2026-12-12; SHA-256 `4fb7329e4a03054b9cfc7cacfa8cdd298a8e81ef74bce0fc288f1ae282c495f6`.
 
 ## Original PATCH-023 — session-cookie security regression coverage
 

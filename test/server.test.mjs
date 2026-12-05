@@ -852,6 +852,52 @@ test("limits repeated password failures from one address", async () => {
   assert.ok(Number(blocked.headers.get("retry-after")) > 0);
 });
 
+test("expires sessions server-side and resets the address throttle after its window", async () => {
+  const fs = await import("node:fs/promises");
+  const root = await mkdtemp(path.join(os.tmpdir(), "abshdy-session-expiry-"));
+  const startTime = Date.now();
+  let now = startTime;
+  const isolated = await startServer({
+    dataDir: path.join(root, "data"), host: "127.0.0.1", port: 0,
+    loginFailureLimit: 2, loginWindowMs: 120_000, now: () => now
+  });
+  const url = "http://127.0.0.1:" + isolated.address.port;
+  const sendJson = (pathname, body, headers = {}) => fetch(url + pathname, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...headers },
+    body: JSON.stringify(body)
+  });
+  try {
+    const setup = await sendJson("/api/auth/setup", {
+      name: "Expiry Owner", password: ownerPassword
+    });
+    assert.equal(setup.status, 201);
+    const sessionCookie = setup.headers.get("set-cookie").split(";")[0];
+    assert.match(setup.headers.get("set-cookie"), /Max-Age=28800/);
+    const me = () => fetch(url + "/api/auth/me", { headers: { Cookie: sessionCookie } });
+    assert.equal((await (await me()).json()).authenticated, true);
+
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const wrong = await sendJson("/api/auth/login", { password: "wrong-password" });
+      assert.equal(wrong.status, 401);
+    }
+    const blocked = await sendJson("/api/auth/login", { password: ownerPassword });
+    assert.equal(blocked.status, 429);
+    assert.equal(blocked.headers.get("retry-after"), "120");
+
+    now += 120_000;
+    const recoveredLogin = await sendJson("/api/auth/login", { password: ownerPassword });
+    assert.equal(recoveredLogin.status, 200);
+    now = startTime + 120_000 + (8 * 60 * 60 * 1000) + 1;
+    assert.equal((await (await me()).json()).authenticated, false);
+    now = startTime + 1;
+    assert.equal((await (await me()).json()).authenticated, false);
+  } finally {
+    if (isolated.server.listening) await new Promise(resolve => isolated.server.close(resolve));
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
 test("builds a valid UTF-8 ZIP and omits secret and runtime paths", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "abshdy-package-test-"));
   try {

@@ -14,6 +14,8 @@ const MAX_BODY = 28 * 1024 * 1024;
 const MAX_IMAGE = 8 * 1024 * 1024;
 const MAX_3D_IMAGE = 20 * 1024 * 1024;
 const COOKIE_NAME = "abshdy_session";
+const SESSION_TTL_SECONDS = 8 * 60 * 60;
+const SESSION_TTL_MS = SESSION_TTL_SECONDS * 1000;
 const PASSWORD_MIN = 12;
 const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_LIBRARY_FILE = 8 * 1024 * 1024;
@@ -219,7 +221,7 @@ function cookieValue(req, name) {
 function cookieHeader(token, req, clear = false) {
   const secure = isSecure(req) ? "; Secure" : "";
   return COOKIE_NAME + "=" + encodeURIComponent(token) +
-    "; Path=/; HttpOnly; SameSite=Strict; Max-Age=" + (clear ? "0" : "28800") + secure;
+    "; Path=/; HttpOnly; SameSite=Strict; Max-Age=" + (clear ? "0" : String(SESSION_TTL_SECONDS)) + secure;
 }
 
 async function readBody(req) {
@@ -670,6 +672,7 @@ function makeApp(options = {}) {
   const dataDir = options.dataDir || process.env.ABSHDY_DATA_DIR || path.join(HERE, "data");
   const sessions = new Map();
   const loginFailures = new Map();
+  const now = typeof options.now === "function" ? options.now : Date.now;
   let meshGenerationActive = false;
   const loginFailureLimit = options.loginFailureLimit || 8;
   const loginWindowMs = options.loginWindowMs || 10 * 60 * 1000;
@@ -717,7 +720,7 @@ function makeApp(options = {}) {
     }
 
     if (method === "GET" && pathname === "/api/auth/me") {
-      const user = currentUser(req, sessions, runtime.store);
+      const user = currentUser(req, sessions, runtime.store, now);
       return json(res, 200, {
         authenticated: Boolean(user),
         setupRequired: runtime.store.users.length === 0,
@@ -749,7 +752,7 @@ function makeApp(options = {}) {
           throw error;
         }
         const token = crypto.randomBytes(32).toString("base64url");
-        sessions.set(token, user.id);
+        sessions.set(token, { userId: user.id, expiresAt: now() + SESSION_TTL_MS });
         return json(res, 201, { user: { id: user.id, name: user.name, role: user.role } },
           { "Set-Cookie": cookieHeader(token, req) });
       } finally {
@@ -760,33 +763,33 @@ function makeApp(options = {}) {
       const user = runtime.store.users[0];
       if (!user) return json(res, 409, { error: "Create the owner account first." });
       const address = req.socket.remoteAddress || "unknown";
-      const now = Date.now();
+      const currentTime = now();
       let failures = loginFailures.get(address);
-      if (failures && failures.resetAt <= now) {
+      if (failures && failures.resetAt <= currentTime) {
         loginFailures.delete(address);
         failures = null;
       }
       if (failures?.count >= loginFailureLimit) {
-        const retryAfter = Math.max(1, Math.ceil((failures.resetAt - now) / 1000));
+        const retryAfter = Math.max(1, Math.ceil((failures.resetAt - currentTime) / 1000));
         return json(res, 429, { error: "Too many sign-in attempts. Try again later." }, { "Retry-After": String(retryAfter) });
       }
       const salt = Buffer.from(user.salt, "base64");
       const candidate = await PASSWORD_SCRYPT(String(body.password || ""), salt);
       const expected = Buffer.from(user.passwordHash, "base64");
       if (candidate.length !== expected.length || !crypto.timingSafeEqual(candidate, expected)) {
-        failures = failures || { count: 0, resetAt: now + loginWindowMs };
+        failures = failures || { count: 0, resetAt: currentTime + loginWindowMs };
         failures.count += 1;
         loginFailures.set(address, failures);
         if (loginFailures.size > 1000) {
           for (const [key, value] of loginFailures) {
-            if (value.resetAt <= now || loginFailures.size > 1000) loginFailures.delete(key);
+            if (value.resetAt <= currentTime || loginFailures.size > 1000) loginFailures.delete(key);
           }
         }
         return json(res, 401, { error: "Password did not match." });
       }
       loginFailures.delete(address);
       const token = crypto.randomBytes(32).toString("base64url");
-      sessions.set(token, user.id);
+      sessions.set(token, { userId: user.id, expiresAt: now() + SESSION_TTL_MS });
       return json(res, 200, { user: { id: user.id, name: user.name, role: user.role } },
         { "Set-Cookie": cookieHeader(token, req) });
     }
@@ -864,7 +867,7 @@ function makeApp(options = {}) {
       return json(res, 404, { error: "Device endpoint not found." });
     }
 
-    const user = currentUser(req, sessions, runtime.store);
+    const user = currentUser(req, sessions, runtime.store, now);
     if (!user) return json(res, 401, { error: "Sign in to continue." });
 
     if (method === "POST" && pathname === "/api/ocr") {
@@ -1512,10 +1515,14 @@ function makeApp(options = {}) {
   return { server, dataDir };
 }
 
-function currentUser(req, sessions, store) {
+function currentUser(req, sessions, store, now = Date.now) {
   const token = cookieValue(req, COOKIE_NAME);
-  const id = sessions.get(token);
-  return store.users.find(user => user.id === id) || null;
+  const session = sessions.get(token);
+  if (!session || session.expiresAt <= now()) {
+    sessions.delete(token);
+    return null;
+  }
+  return store.users.find(user => user.id === session.userId) || null;
 }
 
 export async function startServer(options = {}) {
