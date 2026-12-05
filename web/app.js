@@ -3,9 +3,9 @@ import { parseObjMesh } from "./obj-mesh.js";
 import { packMeshTriangles } from "./mesh-viewer.js";
 import {
   appendMeshObject, combineMeshObjects, createMeshObject, createPrimitiveMesh,
-  applyMeshBrush, createMeshBrushContext, createMeshVertexDragContext, deleteMeshFace,
+  applyMeshBrush, createMeshBrushContext, createMeshVertexDragContext, deleteMeshFace, deleteMeshTriangles,
   duplicateMeshObject, exportObjFromObjects, getMeshVertex, getMeshVertexInView,
-  moveMeshVertexInView, pickMeshSurface, pickMeshVertex, removeMeshObject, setMeshVertex,
+  moveMeshVertexInView, pickMeshSurface, pickMeshVertex, projectMeshTriangles, removeMeshObject, setMeshVertex,
   subdivideMeshObject
 } from "./mesh-editor.js";
 
@@ -18,7 +18,8 @@ const state = {
   hardware: null, busy: false, controller: null, syncingConversation: false, retryPending: false, lastRequest: null,
   mesh: {
     rx: -0.25, ry: 0.52, rz: 0.35, dragging: false, vertexDragging: false, vertexDragContext: null,
-    vertexEditMode: false, surfaceDragging: false, surfaceBrushContext: null, selectedVertexIndex: null,
+    vertexEditMode: false, surfaceDragging: false, surfaceSelecting: false, surfaceBrushContext: null, selectedVertexIndex: null,
+    surfaceSelection: { objectId: "", triangles: [] },
     brushCursor: null, undoStack: [], redoStack: [], transformEditTracked: false,
     photoPixels: null, photoMesh: null,
     generatedMesh: null, generatedObjectId: "", generatedObj: "", generatedCompute: "",
@@ -76,12 +77,16 @@ const words = {
     selectVertex: "اضغط على نقطة ظاهرة من المجسم لتحديدها وسحبها.", vertexEditReady: "اسحب النقطة المحددة لتغيير شكل المجسم.",
     vertexEditError: "تعذر تعديل النقطة:", shape: "شكل جديد", addPart: "إضافة جزء", objectList: "الأجزاء في المجسم",
     surfaceTool: "أداة تعديل السطح", vertexTool: "تحريك نقطة", raiseTool: "رفع السطح", lowerTool: "خفض السطح",
-    smoothTool: "تنعيم السطح", deleteFaceTool: "حذف مثلث من السطح", addMeshDetail: "إضافة تفاصيل للسطح",
+    smoothTool: "تنعيم السطح", selectRegionTool: "تحديد مساحة بالسحب", deleteFaceTool: "حذف مثلث من السطح", addMeshDetail: "إضافة تفاصيل للسطح",
     meshDetailHint: "لو الشكل بسيط ومفيهوش نقاط كفاية، زوّد التفاصيل قبل استخدام الفرشاة. اسحب لفوق أو تحت لتغيير السطح.",
     brushSize: "حجم الفرشاة (مم)", brushStrength: "قوة الفرشاة", meshDetailAdded: "اتضافت نقاط للسطح؛ جرّب فرشاة الرفع أو الخفض.",
     surfaceEditReady: "اسحب رأسيًا على السطح لتعديله. التنعيم يقرب النقاط من جيرانها.",
     surfaceEditError: "تعذر تعديل السطح:", faceDeleted: "اتحذف مثلث من السطح وظهرت فتحة؛ افحصه أو أصلحها قبل الطباعة.",
     faceDeleteWarning: "حذف مثلث يفتح ثقبًا في السطح؛ راجع سلامة المجسم قبل الطباعة.",
+    selectRegionHint: "اسحب فوق مساحة من السطح لتحديد مثلثاتها، ثم احذفها معًا.",
+    clearRegionSelection: "إلغاء التحديد", deleteSurfaceRegion: "حذف المساحة المحددة",
+    regionDeleteWarning: "حذف المساحة يترك فتحة؛ لن يتاح تصدير STL حتى يُصلح المجسم.",
+    regionSelectionCount: "المثلثات المحددة:", regionDeleted: "اتحذفت المثلثات المحددة وظهرت فتحة. أصلحها قبل الطباعة.",
     brushNeedsDetail: "النقاط قليلة في هذا المكان. اضغط إضافة تفاصيل للسطح ثم جرّب تاني.",
     undoEdit: "تراجع", redoEdit: "إعادة", nothingToUndo: "مفيش تعديل سابق للتراجع عنه.", nothingToRedo: "مفيش تعديل لإعادته.",
     objectName: "اسم الجزء", positionX: "موضع X (مم)", positionY: "موضع Y (مم)", positionZ: "موضع Z (مم)",
@@ -178,12 +183,16 @@ const words = {
     selectVertex: "Click a visible mesh point to select and drag it.", vertexEditReady: "Drag the selected point to reshape the mesh.",
     vertexEditError: "Could not edit the point:", shape: "New shape", addPart: "Add part", objectList: "Objects in model",
     surfaceTool: "Surface edit tool", vertexTool: "Move a point", raiseTool: "Raise surface", lowerTool: "Lower surface",
-    smoothTool: "Smooth surface", deleteFaceTool: "Remove a surface triangle", addMeshDetail: "Add surface detail",
+    smoothTool: "Smooth surface", selectRegionTool: "Select a surface area", deleteFaceTool: "Remove a surface triangle", addMeshDetail: "Add surface detail",
     meshDetailHint: "If the shape is too simple for the brush, add surface detail first. Drag up or down to reshape it.",
     brushSize: "Brush size (mm)", brushStrength: "Brush strength", meshDetailAdded: "Surface points added. Try the raise or lower brush.",
     surfaceEditReady: "Drag vertically on the surface to reshape it. Smooth moves points toward their neighbors.",
     surfaceEditError: "Could not edit the surface:", faceDeleted: "A surface triangle was removed, leaving an opening. Check or repair it before printing.",
     faceDeleteWarning: "Removing a triangle opens the surface. Check the mesh before printing.",
+    selectRegionHint: "Drag over a surface area to select its triangles, then delete them together.",
+    clearRegionSelection: "Clear selection", deleteSurfaceRegion: "Delete selected area",
+    regionDeleteWarning: "Deleting an area leaves an opening. STL export stays disabled until the mesh is repaired.",
+    regionSelectionCount: "Selected triangles:", regionDeleted: "Selected triangles were removed and left an opening. Repair the mesh before printing.",
     brushNeedsDetail: "There are too few points here. Add surface detail and try again.",
     undoEdit: "Undo", redoEdit: "Redo", nothingToUndo: "There is no previous edit to undo.", nothingToRedo: "There is no edit to redo.",
     objectName: "Part name", positionX: "Position X (mm)", positionY: "Position Y (mm)", positionZ: "Position Z (mm)",
@@ -1247,6 +1256,8 @@ function restoreMeshEdit(snapshot) {
   state.mesh.surfaceBrushContext = null;
   state.mesh.vertexDragging = false;
   state.mesh.surfaceDragging = false;
+  state.mesh.surfaceSelecting = false;
+  state.mesh.surfaceSelection = { objectId: "", triangles: [] };
   refreshEditorScene();
   syncMeshHistoryButtons();
 }
@@ -1269,6 +1280,62 @@ function redoMeshEdit() {
   restoreMeshEdit(state.mesh.redoStack.pop());
 }
 
+function clearSurfaceSelection(redraw = true) {
+  state.mesh.surfaceSelecting = false;
+  state.mesh.surfaceSelection = { objectId: "", triangles: [] };
+  syncSurfaceRegionControls();
+  if (redraw) drawMesh();
+}
+
+function syncSurfaceRegionControls() {
+  const selection = state.mesh.surfaceSelection;
+  const count = selection?.objectId === state.mesh.selectedObjectId ? selection.triangles.length : 0;
+  const active = state.mesh.vertexEditMode && $("mesh-sculpt-tool")?.value === "select-region";
+  $("mesh-region-controls").hidden = !active;
+  $("surface-selection-count").hidden = count === 0;
+  $("surface-selection-count").textContent = count ? t("regionSelectionCount") + " " + count : "";
+  $("clear-surface-selection").disabled = count === 0;
+  $("delete-surface-selection").disabled = count === 0;
+}
+
+function addSurfaceTriangleSelection(objectId, hit) {
+  const selection = state.mesh.surfaceSelection;
+  if (selection.objectId !== objectId) {
+    selection.objectId = objectId;
+    selection.triangles = [];
+  }
+  const exists = selection.triangles.some(item =>
+    item.faceIndex === hit.faceIndex && item.triangleIndex === hit.triangleIndex);
+  if (exists) return false;
+  selection.triangles.push({ faceIndex: hit.faceIndex, triangleIndex: hit.triangleIndex });
+  syncSurfaceRegionControls();
+  drawMesh();
+  return true;
+}
+
+function drawSurfaceSelectionOverlay(canvas) {
+  const overlay = $("mesh-selection-overlay");
+  const selection = state.mesh.surfaceSelection;
+  overlay.replaceChildren();
+  const visible = state.mesh.vertexEditMode && $("mesh-sculpt-tool").value === "select-region" &&
+    selection.objectId === state.mesh.selectedObjectId && selection.triangles.length > 0;
+  overlay.hidden = !visible;
+  if (!visible) return;
+  overlay.setAttribute("viewBox", "0 0 " + canvas.width + " " + canvas.height);
+  try {
+    const projected = projectMeshTriangles(
+      state.mesh.objects, selection.objectId, meshCamera(), canvas.width, canvas.height, selection.triangles
+    );
+    for (const triangle of projected) {
+      const polygon = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+      polygon.setAttribute("points", triangle.points.map(point => point.join(",")).join(" "));
+      overlay.append(polygon);
+    }
+  } catch {
+    overlay.hidden = true;
+  }
+}
+
 function syncSelectedVertexFields() {
   const object = selectedMeshObject();
   const vertex = object && Number.isSafeInteger(state.mesh.selectedVertexIndex) ?
@@ -1276,7 +1343,7 @@ function syncSelectedVertexFields() {
   const tool = $("mesh-sculpt-tool")?.value || "raise";
   $("vertex-edit-controls").hidden = !state.mesh.vertexEditMode || tool !== "vertex";
   $("surface-edit-controls").hidden = !state.mesh.vertexEditMode;
-  $("mesh-brush-controls").hidden = tool === "vertex" || tool === "delete-face";
+  $("mesh-brush-controls").hidden = ["vertex", "delete-face", "select-region"].includes(tool);
   $("mesh-edit-warning").hidden = tool !== "delete-face" || !state.mesh.vertexEditMode;
   for (const [axis, id] of ["x", "y", "z"].map((axis, index) => [axis, "vertex-" + axis])) {
     $(id).disabled = !vertex;
@@ -1284,10 +1351,12 @@ function syncSelectedVertexFields() {
   }
   $("mesh-edit-toggle").disabled = !object || state.mesh.photoMode;
   $("mesh-edit-toggle").textContent = state.mesh.vertexEditMode ? t("finishMeshEdit") : t("editMesh");
-  const hint = tool === "vertex" ? "meshEditDragHint" : tool === "delete-face" ? "deleteFaceTool" : "surfaceEditReady";
+  const hint = tool === "vertex" ? "meshEditDragHint" : tool === "delete-face" ? "deleteFaceTool" :
+    tool === "select-region" ? "selectRegionHint" : "surfaceEditReady";
   $("canvas-hint").textContent = t(state.mesh.vertexEditMode ? hint : "dragHint");
   $("mesh-canvas").style.cursor = state.mesh.vertexEditMode ? "crosshair" : "grab";
   $("mesh-detail-button").disabled = !object || state.mesh.photoMode;
+  syncSurfaceRegionControls();
   syncMeshHistoryButtons();
 }
 
@@ -1560,11 +1629,13 @@ function drawMesh() {
   requestAnimationFrame(() => {
     meshRenderScheduled = false;
     renderMesh();
+    drawSurfaceSelectionOverlay($("mesh-canvas"));
   });
 }
 
 $("rotation").addEventListener("input", drawMesh);
 $("mesh-object-select").addEventListener("change", () => {
+  clearSurfaceSelection(false);
   state.mesh.selectedObjectId = $("mesh-object-select").value;
   state.mesh.selectedVertexIndex = null;
   state.mesh.vertexDragContext = null;
@@ -1579,6 +1650,7 @@ $("mesh-edit-toggle").addEventListener("click", () => {
   state.mesh.surfaceBrushContext = null;
   state.mesh.brushCursor = null;
   state.mesh.selectedVertexIndex = null;
+  clearSurfaceSelection(false);
   syncSelectedVertexFields();
   drawMesh();
 });
@@ -1588,6 +1660,21 @@ $("mesh-sculpt-tool").addEventListener("change", () => {
   syncSelectedVertexFields();
   drawMesh();
 });
+$("clear-surface-selection").addEventListener("click", () => clearSurfaceSelection());
+$("delete-surface-selection").addEventListener("click", () => {
+  const selection = state.mesh.surfaceSelection;
+  if (!selection.triangles.length || selection.objectId !== state.mesh.selectedObjectId) return;
+  const count = selection.triangles.length;
+  try {
+    rememberMeshEdit();
+    state.mesh.objects = deleteMeshTriangles(state.mesh.objects, selection.objectId, selection.triangles);
+    clearSurfaceSelection(false);
+    refreshEditorScene();
+    setNotice("mesh-status", t("regionDeleted") + " (" + count + ")");
+  } catch (error) {
+    setNotice("mesh-status", t("surfaceEditError") + " " + error.message, true);
+  }
+});
 $("mesh-detail-button").addEventListener("click", () => {
   const object = selectedMeshObject();
   if (!object) return;
@@ -1596,6 +1683,7 @@ $("mesh-detail-button").addEventListener("click", () => {
     rememberMeshEdit();
     state.mesh.objects = detailed;
     state.mesh.selectedVertexIndex = null;
+    clearSurfaceSelection(false);
     refreshEditorScene();
     setNotice("mesh-status", t("meshDetailAdded"));
   } catch (error) {
@@ -1762,6 +1850,16 @@ $("mesh-canvas").addEventListener("pointerdown", event => {
         state.mesh.dragging = false;
         syncSelectedVertexFields();
         setNotice("mesh-status", t("vertexEditReady"));
+      } else if (tool === "select-region") {
+        const hit = pickMeshSurface(state.mesh.objects, object.id, meshCamera(), rect.width, rect.height, x, y);
+        if (!hit) {
+          setNotice("mesh-status", t("surfaceEditError") + " " + t("selectVertex"), true);
+          return;
+        }
+        addSurfaceTriangleSelection(object.id, hit);
+        state.mesh.surfaceSelecting = true;
+        state.mesh.dragging = false;
+        setNotice("mesh-status", t("selectRegionHint"));
       } else if (tool === "delete-face") {
         const hit = pickMeshSurface(state.mesh.objects, object.id, meshCamera(), rect.width, rect.height, x, y);
         if (!hit) {
@@ -1770,6 +1868,7 @@ $("mesh-canvas").addEventListener("pointerdown", event => {
         }
         rememberMeshEdit();
         state.mesh.objects = deleteMeshFace(state.mesh.objects, object.id, hit.faceIndex, hit.triangleIndex);
+        clearSurfaceSelection(false);
         refreshEditorScene();
         setNotice("mesh-status", t("faceDeleted"), true);
         return;
@@ -1798,6 +1897,16 @@ $("mesh-canvas").addEventListener("pointerdown", event => {
   canvas.setPointerCapture(event.pointerId);
 });
 $("mesh-canvas").addEventListener("pointermove", event => {
+  if (state.mesh.surfaceSelecting) {
+    const canvas = $("mesh-canvas");
+    const object = selectedMeshObject();
+    if (!object) return;
+    const rect = canvas.getBoundingClientRect();
+    const hit = pickMeshSurface(state.mesh.objects, object.id, meshCamera(), rect.width, rect.height,
+      event.clientX - rect.left, event.clientY - rect.top);
+    if (hit) addSurfaceTriangleSelection(object.id, hit);
+    return;
+  }
   if (state.mesh.vertexDragging && state.mesh.vertexDragContext) {
     const canvas = $("mesh-canvas");
     const rect = canvas.getBoundingClientRect();
@@ -1842,6 +1951,7 @@ $("mesh-canvas").addEventListener("pointerup", () => {
   state.mesh.dragging = false;
   state.mesh.vertexDragging = false;
   state.mesh.surfaceDragging = false;
+  state.mesh.surfaceSelecting = false;
   state.mesh.vertexDragContext = null;
   state.mesh.surfaceBrushContext = null;
 });
@@ -1849,6 +1959,7 @@ $("mesh-canvas").addEventListener("pointercancel", () => {
   state.mesh.dragging = false;
   state.mesh.vertexDragging = false;
   state.mesh.surfaceDragging = false;
+  state.mesh.surfaceSelecting = false;
   state.mesh.vertexDragContext = null;
   state.mesh.surfaceBrushContext = null;
 });

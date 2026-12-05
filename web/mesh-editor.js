@@ -387,6 +387,36 @@ export function pickMeshSurface(objects, objectId, camera, width, height, x, y) 
   return best;
 }
 
+export function projectMeshTriangles(objects, objectId, camera, width, height, triangles) {
+  if (![width, height].every(Number.isFinite) || width <= 0 || height <= 0 || !Array.isArray(triangles)) {
+    throw new TypeError("Surface selection projection is invalid.");
+  }
+  const object = objects.find(item => item.id === objectId);
+  if (!object) throw new TypeError("Select an object before projecting its surface.");
+  const { center, scale } = sceneProjection(objects, camera);
+  const aspect = height / width;
+  const projected = object.mesh.vertices.map((_, index) => viewVertex(object, index, camera));
+  return triangles.map(selection => {
+    const { faceIndex, triangleIndex } = selection || {};
+    if (!Number.isSafeInteger(faceIndex) || faceIndex < 0 || faceIndex >= object.mesh.faces.length ||
+        !Number.isSafeInteger(triangleIndex) || triangleIndex < 0 ||
+        triangleIndex >= object.mesh.faces[faceIndex].length - 2) {
+      throw new TypeError("Selected surface triangle no longer exists.");
+    }
+    const face = object.mesh.faces[faceIndex];
+    const indices = [face[0], face[triangleIndex + 1], face[triangleIndex + 2]];
+    const points = indices.map(index => {
+      const vertex = projected[index];
+      return [
+        ((vertex[0] - center[0]) * scale * aspect * 0.5 + 0.5) * width,
+        (0.5 - (vertex[1] - center[1]) * scale * 0.5) * height
+      ];
+    });
+    const depth = indices.reduce((sum, index) => sum + projected[index][2], 0) / 3;
+    return { faceIndex, triangleIndex, points, depth };
+  });
+}
+
 function meshVertexNeighbors(mesh) {
   const neighbors = mesh.vertices.map(() => new Set());
   for (const face of mesh.faces) {
@@ -476,27 +506,39 @@ export function applyMeshBrush(objects, context, y, strength = 1) {
   return objects.map(item => item === object ? { ...item, mesh } : item);
 }
 
-export function deleteMeshFace(objects, objectId, faceIndex, triangleIndex = 0) {
+export function deleteMeshTriangles(objects, objectId, triangles) {
   const object = objects.find(item => item.id === objectId);
-  if (!object || !Number.isSafeInteger(faceIndex) || faceIndex < 0 || faceIndex >= object.mesh.faces.length ||
-      !Number.isSafeInteger(triangleIndex) || triangleIndex < 0 || triangleIndex >= object.mesh.faces[faceIndex].length - 2) {
-    throw new TypeError("Select a surface triangle to remove.");
+  if (!object || !Array.isArray(triangles) || triangles.length < 1 || triangles.length > MAX_TRIANGLES) {
+    throw new TypeError("Select one or more surface triangles to remove.");
   }
+  const selected = new Set();
+  for (const selection of triangles) {
+    const { faceIndex, triangleIndex } = selection || {};
+    if (!Number.isSafeInteger(faceIndex) || faceIndex < 0 || faceIndex >= object.mesh.faces.length ||
+        !Number.isSafeInteger(triangleIndex) || triangleIndex < 0 ||
+        triangleIndex >= object.mesh.faces[faceIndex].length - 2) {
+      throw new TypeError("A selected surface triangle no longer exists.");
+    }
+    selected.add(faceIndex + ":" + triangleIndex);
+  }
+  if (!selected.size) throw new TypeError("Select one or more surface triangles to remove.");
   const faces = [];
-  for (let currentFace = 0; currentFace < object.mesh.faces.length; currentFace++) {
-    const face = object.mesh.faces[currentFace];
-    if (currentFace !== faceIndex) {
-      faces.push(face);
-      continue;
-    }
-    for (let triangle = 0; triangle < face.length - 2; triangle++) {
-      if (triangle !== triangleIndex) faces.push([face[0], face[triangle + 1], face[triangle + 2]]);
+  for (let faceIndex = 0; faceIndex < object.mesh.faces.length; faceIndex++) {
+    const face = object.mesh.faces[faceIndex];
+    for (let triangleIndex = 0; triangleIndex < face.length - 2; triangleIndex++) {
+      if (!selected.has(faceIndex + ":" + triangleIndex)) {
+        faces.push([face[0], face[triangleIndex + 1], face[triangleIndex + 2]]);
+      }
     }
   }
-  if (faces.length < 4) throw new TypeError("Keep at least four faces in an editable mesh.");
+  if (faces.length < 4) throw new TypeError("Keep at least four triangles in an editable mesh.");
   const mesh = { vertices: object.mesh.vertices, faces };
   assertMesh(mesh);
   return objects.map(item => item === object ? { ...item, mesh } : item);
+}
+
+export function deleteMeshFace(objects, objectId, faceIndex, triangleIndex = 0) {
+  return deleteMeshTriangles(objects, objectId, [{ faceIndex, triangleIndex }]);
 }
 
 export function combineMeshObjects(objects, camera = null) {

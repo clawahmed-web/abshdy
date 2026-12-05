@@ -113,3 +113,10 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 - Added mesh refinement, visible-face picking, local raise/lower/smooth brushes, surface triangle removal, an adjustable brush cursor, and scene undo/redo. Existing add/remove/position part controls and direct vertex edits remain.
 - The focused mesh suite passed 12/12 and the full Node suite passed 65/65 after permitting temporary loopback test servers. GitHub Actions [run 47508930980](https://github.com/clawahmed-web/abshdy/actions/runs/47508930980) passed Node, backup, Android build/unit, and APK permission checks. Browser interaction stopped at owner setup before credentials were entered.
 - Deleting a triangle leaves a hole and shows a warning. Boolean modeling, automatic repair, mesh segmentation, saved project history, Android 3D editing, and real TripoSR inference remain open. The original patch order is unchanged.
+
+## Inserted PATCH-027-A — select and remove a mesh surface area (2026-12-05)
+
+- Added drag selection for visible surface triangles with an orange overlay, selection count, clear action, and one-step deletion of the selected region. Existing part add/remove/place controls and sculpt brushes remain.
+- Focused mesh tests passed 14/14; full Node suite passed 67/67 after allowing temporary loopback servers. Syntax, whitespace, and backup restore checks passed (6 files / 11,774 bytes). GitHub Actions and live browser review are pending.
+- Deleting selected triangles leaves an opening, so STL export remains disabled until mesh repair. Boolean operations, hole repair, semantic segmentation, saved project history, Android 3D tools, and real TripoSR inference remain open.
+- This inserted request does not change the original 120-patch numbering or order. Original PATCH-028 remains next.

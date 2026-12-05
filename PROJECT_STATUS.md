@@ -2,14 +2,15 @@
 
 Last reviewed: 2026-12-05
 
-## Current checkpoint — original PATCH-027 password recovery (2026-12-05)
+## Current checkpoint — inserted PATCH-027-A mesh region editing (2026-12-05)
 
 - Original PATCH-025 makes setup/login sessions expire server-side after eight hours and verifies throttle-window reset. GitHub Actions run 47496410224 passed 51/51 Node tests, backup restore, Android build/unit tests, and the no-Internet-permission check.
+- Inserted PATCH-027-A adds drag selection and one-step deletion of multiple visible triangles, with a selection overlay and STL blocking when the deletion opens the mesh. Focused tests passed 14/14 and the full Node suite passed 67/67 after permitting temporary loopback tests; backup restore, syntax, and whitespace checks passed. CI and browser review are pending.
 - Inserted PATCH-025-A provides part-level scene editing; PATCH-025-B adds direct per-vertex drag and XYZ editing of the underlying mesh. Focused mesh tests passed 8/8; GitHub Actions run 47503370615 passed Node, backup, Android build/unit, and APK permission checks. Browser interaction remains open.
 - Inserted PATCH-025-C is on `develop` at `529552056fe9e75a2afa6a79a2b31e6fd69b918f`: refine the mesh, select a visible surface, raise/lower/smooth it, remove one surface triangle, and undo/redo edits. Focused tests passed 12/12; GitHub Actions [run 47508930980](https://github.com/clawahmed-web/abshdy/actions/runs/47508930980) passed the 65/65 Node suite, backup restore, Android build/unit, and APK permission checks. Browser review stopped at local owner setup without entering a credential.
 - Original PATCH-026 multi-user accounts are on `develop` at `77b115b994676b550a9334d0c4e6470e69e8d805`; GitHub Actions runs 47503370615 and 47503723280 passed. The local suite passed 60/60 before PATCH-027. `main` remains untouched; account browser QA is open.
 - Original PATCH-027 is on `develop` at code commit `13fcd9a3a681e829afce2adc18ffdde81e19496e`: password change, one-time local recovery codes, generic recovery responses, member code issuance, and session revocation. The full suite passed 61/61; GitHub Actions run 47505350062 passed Node, backup, Android build/unit, and permission checks. Browser review remains open.
-- The mesh editor now has basic face removal and sculpt brushes. Automatic hole repair, semantic splitting of one generated mesh, boolean cut/union, dense-mesh performance review, and saved project history remain open. TripoSR weights/server are not configured, so no actual AI reconstruction was produced.
+- The mesh editor now supports part add/remove/placement, vertex edits, local sculpt brushes, and drag-selected surface removal. Deleted areas leave a hole and block STL export. Automatic hole repair, semantic splitting of one generated mesh, boolean cut/union, dense-mesh performance review, and saved project history remain open. TripoSR weights/server are not configured, so no actual AI reconstruction was produced.
 - PATCH-024 passed GitHub Actions run 47494709009, including 50/50 Node tests, restore checks, Android build/unit tests, and no-Internet-permission verification. Android artifact 15921699865 expires 2026-12-12.
 - The owner tested the relief Site and confirmed it does not meet the full-3D goal: the photo appears as a flat-backed height relief and is not editable as a complete object. The separate local TripoSR route exists, but the local server and model are not configured here, so no real inference has been produced.
 - PATCH-022-B keeps the separate 20 MiB 3D upload cap; chat/OCR remain at 8 MiB. PATCH-022-C's private preview renders filled shaded relief faces instead of tangled lines and remains 2.5D.
@@ -21,7 +22,7 @@ Last reviewed: 2026-12-05
 - The local suite passed 49/49 and the V1 restore drill verified 6 files / 11,774 bytes. npm was unavailable in this shell; the equivalent Node commands were used. Loopback tests required approved local execution because the sandbox blocked connections to temporary 127.0.0.1 servers.
 - Latest Android package artifact [15920792199](https://github.com/clawahmed-web/abshdy/actions/runs/47492227731/artifacts/15920792199) is a ZIP containing the separate local-chat APK, expires 2026-12-12, and has SHA-256 2e0f3eae5dd3b73860cb007dbb9004fb48b3e5c738b1fa41553e3a0c6997e901. It does not contain the web 3D studio or a bundled model.
 - TripoSR remains unverified on the Lenovo Legion RTX 3060 4 GB and HONOR 400 Pro. No real inference, slicer, or physical print has been tested; CPU fallback may be required.
-- Next original patch: PATCH-028, audit and hardening of global/project rules and library. Inserted 013-A phone verification and 013-B's 5,000-image handwriting benchmark remain open.
+- Next original patch after PATCH-027-A: PATCH-028, audit and hardening of global/project rules and library. Inserted 013-A phone verification and 013-B's 5,000-image handwriting benchmark remain open.
 
 ## Earlier checkpoint before Patch 015
 
@@ -35,6 +36,8 @@ Last reviewed: 2026-12-05
 Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restore passed in [GitHub Actions run 47103760633](https://github.com/clawahmed-web/abshdy/actions/runs/47103760633). Corrupted source ranges introduced in Patch 010 were reconstructed using intact Patch 009 code while retaining the available continuation changes. Remote `develop` has not yet been reconciled. Android SDK setup was added after the first build failed; APK and device verification remain pending. Live model/OCR/browser verification remains open.
 
 ## Current release state
+
+Current update: inserted PATCH-027-A is locally verified at 67/67 and awaits CI and fast-forward to develop; original PATCH-028 follows it.
 
 **Original PATCH-001 through PATCH-027 and inserted PATCH-022-A/B/C plus PATCH-025-A/B/C are verified on develop; V120 is not complete. GitHub Actions run 47508930980 passed 65/65 Node tests, backup restore, and Android checks. Original PATCH-028 is next.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The remote repository's existing main history remains untouched.
 

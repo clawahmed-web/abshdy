@@ -170,7 +170,7 @@
       <section class="view studio-view" id="view-studio" hidden>
         <div class="section-heading"><div><p class="eyebrow">ABSHDY · 3D</p><h1 data-i18n="studioTitle">استوديو المجسمات</h1><p data-i18n="studioIntro">حوّل صورة إلى شكل مبدئي محليًا، ثم أضف الأجزاء واحذفها وحرّكها وعدّلها قبل التصدير.</p></div></div>
         <div class="studio-layout">
-          <div class="canvas-wrap"><canvas id="mesh-canvas" width="900" height="560" aria-label="3D mesh preview"></canvas><div id="mesh-vertex-marker" class="mesh-vertex-marker" hidden></div><div id="mesh-brush-marker" class="mesh-brush-marker" hidden></div><div class="canvas-hint" id="canvas-hint" data-i18n="dragHint">اسحب لتدوير المعاينة</div></div>
+          <div class="canvas-wrap"><canvas id="mesh-canvas" width="900" height="560" aria-label="3D mesh preview"></canvas><svg id="mesh-selection-overlay" class="mesh-selection-overlay" viewBox="0 0 900 560" aria-hidden="true" hidden></svg><div id="mesh-vertex-marker" class="mesh-vertex-marker" hidden></div><div id="mesh-brush-marker" class="mesh-brush-marker" hidden></div><div class="canvas-hint" id="canvas-hint" data-i18n="dragHint">اسحب لتدوير المعاينة</div></div>
           <div class="control-panel">
             <div id="primitive-controls">
               <label id="shape-control"><span data-i18n="shape">جزء جديد</span><select id="shape"><option value="Box">Box</option><option value="Sphere">Sphere</option><option value="Cylinder">Cylinder</option></select></label>
@@ -189,7 +189,7 @@
                   </div>
                 </div>
                 <div id="surface-edit-controls" class="surface-edit-controls" hidden>
-                  <label><span data-i18n="surfaceTool">أداة تعديل السطح</span><select id="mesh-sculpt-tool"><option value="raise" data-i18n="raiseTool">رفع السطح</option><option value="lower" data-i18n="lowerTool">خفض السطح</option><option value="smooth" data-i18n="smoothTool">تنعيم السطح</option><option value="delete-face" data-i18n="deleteFaceTool">حذف مثلث من السطح</option><option value="vertex" data-i18n="vertexTool">تحريك نقطة</option></select></label>
+                  <label><span data-i18n="surfaceTool">أداة تعديل السطح</span><select id="mesh-sculpt-tool"><option value="raise" data-i18n="raiseTool">رفع السطح</option><option value="lower" data-i18n="lowerTool">خفض السطح</option><option value="smooth" data-i18n="smoothTool">تنعيم السطح</option><option value="select-region" data-i18n="selectRegionTool">تحديد مساحة بالسحب</option><option value="delete-face" data-i18n="deleteFaceTool">حذف مثلث من السطح</option><option value="vertex" data-i18n="vertexTool">تحريك نقطة</option></select></label>
                   <button class="quiet" id="mesh-detail-button" type="button" data-i18n="addMeshDetail">إضافة تفاصيل للسطح</button>
                   <p class="small-note" data-i18n="meshDetailHint">لو الشكل بسيط ومفيهوش نقاط كفاية، زوّد التفاصيل قبل استخدام الفرشاة. اسحب لفوق أو تحت لتغيير السطح.</p>
                   <div id="mesh-brush-controls" class="brush-controls">
@@ -197,6 +197,14 @@
                     <label><span data-i18n="brushStrength">قوة الفرشاة</span><input id="mesh-brush-strength" type="range" min="0.2" max="4" step="0.1" value="1.2"><output id="mesh-brush-strength-output">1.2</output></label>
                   </div>
                   <p class="small-note" id="mesh-edit-warning" data-i18n="faceDeleteWarning" hidden>حذف مثلث يفتح ثقبًا في السطح؛ راجع سلامة المجسم قبل الطباعة.</p>
+                  <div id="mesh-region-controls" class="surface-region-controls" hidden>
+                    <p class="small-note" id="surface-selection-count" aria-live="polite" hidden></p>
+                    <div class="editor-actions">
+                      <button class="quiet" id="clear-surface-selection" type="button" data-i18n="clearRegionSelection" disabled>إلغاء التحديد</button>
+                      <button class="quiet" id="delete-surface-selection" type="button" data-i18n="deleteSurfaceRegion" disabled>حذف المساحة المحددة</button>
+                    </div>
+                    <p class="small-note" data-i18n="regionDeleteWarning">حذف المساحة يترك فتحة؛ لن يتاح STL حتى يُصلح المجسم.</p>
+                  </div>
                 </div>
                 <div class="editor-actions mesh-history-actions">
                   <button class="quiet" id="undo-mesh-edit" type="button" data-i18n="undoEdit" disabled>تراجع</button>

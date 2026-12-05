@@ -1,5 +1,11 @@
 # Changelog
 
+## Inserted PATCH-027-A — select and remove a mesh surface area
+
+- Added drag selection of visible mesh triangles with a clear action, visible selection overlay, count, and one-step area deletion in the web 3D studio.
+- Focused mesh suite passed 14/14; full Node suite passed 67/67 after allowing temporary loopback test servers. The V1 restore drill, syntax checks, and whitespace check passed.
+- Deleted regions leave openings and continue to block STL export until repaired. CI and browser interaction are pending; no real TripoSR model or Android 3D editor is included.
+
 ## Inserted PATCH-025-C — whole-surface mesh editing
 
 - Added adjustable mesh refinement, visible-face picking, raise/lower/smooth brushes, selected-triangle removal, brush cursor feedback, and undo/redo in the web 3D studio.

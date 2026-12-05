@@ -9,6 +9,7 @@ import {
   createMeshVertexDragContext,
   createMeshObject,
   createPrimitiveMesh,
+  deleteMeshTriangles,
   duplicateMeshObject,
   exportObjFromObjects,
   getMeshVertex,
@@ -16,6 +17,7 @@ import {
   moveMeshVertexInView,
   pickMeshVertex,
   pickMeshSurface,
+  projectMeshTriangles,
   removeMeshObject,
   setMeshVertex,
   subdivideMeshObject,
@@ -144,6 +146,17 @@ test("surface ray picking selects the visible face rather than a projected back 
   assert.equal(Math.hypot(...hit.normal).toFixed(8), "1.00000000");
 });
 
+test("surface selection projects visible triangle coordinates for the canvas overlay", () => {
+  const object = createMeshObject(createPrimitiveMesh("Box"), { id: "shape", name: "Box" });
+  const projected = projectMeshTriangles([object], object.id, null, 900, 560, [{ faceIndex: 0, triangleIndex: 0 }]);
+  assert.equal(projected.length, 1);
+  assert.equal(projected[0].points.length, 3);
+  assert.ok(projected[0].points.flat().every(Number.isFinite));
+  assert.ok(projected[0].points.flat().every(value => value >= 0 && value <= 900));
+  assert.throws(() => projectMeshTriangles([object], object.id, null, 0, 560, []), /projection/i);
+  assert.throws(() => projectMeshTriangles([object], object.id, null, 900, 560, [{ faceIndex: 99, triangleIndex: 0 }]), /no longer exists/i);
+});
+
 test("raise, lower, and smooth brushes change the mesh surface locally", () => {
   const original = createMeshObject(createPrimitiveMesh("Sphere"), { id: "shape", name: "Sphere" });
   const [detailed] = subdivideMeshObject([original], original.id, 1);
@@ -184,4 +197,21 @@ test("removing a selected mesh face changes the actual exported surface", () => 
   const originalTriangleCount = object.mesh.faces.reduce((sum, face) => sum + face.length - 2, 0);
   const remainingTriangleCount = coarse[0].mesh.faces.reduce((sum, face) => sum + face.length - 2, 0);
   assert.equal(remainingTriangleCount, originalTriangleCount - 1, "only the picked triangle is removed from an unrefined polygon");
+});
+
+test("deleting a swept surface region removes all picked triangles in one mesh edit", () => {
+  const original = createMeshObject(createPrimitiveMesh("Box"), { id: "shape", name: "Box" });
+  const [refined] = subdivideMeshObject([original], original.id, 1);
+  const before = exportObjFromObjects([refined]);
+  const edited = deleteMeshTriangles([refined], refined.id, [
+    { faceIndex: 0, triangleIndex: 0 },
+    { faceIndex: 3, triangleIndex: 0 },
+    { faceIndex: 3, triangleIndex: 0 }
+  ]);
+  assert.equal(edited[0].mesh.faces.length, refined.mesh.faces.length - 2, "duplicate selections are removed once");
+  assert.notEqual(exportObjFromObjects(edited), before);
+  assert.equal(validateClosedMesh(combineMeshObjects(edited)).valid, false, "removing a region leaves a hole that blocks STL export");
+  assert.equal(refined.mesh.faces.length, 48, "the source mesh remains unchanged");
+  assert.throws(() => deleteMeshTriangles([refined], refined.id, []), /select one or more/i);
+  assert.throws(() => deleteMeshTriangles([refined], refined.id, [{ faceIndex: -1, triangleIndex: 0 }]), /no longer exists/i);
 });

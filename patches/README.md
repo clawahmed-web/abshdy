@@ -4,6 +4,8 @@ The 120 entries are focused completion items. Each actual patch commit adds a PA
 
 Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
+Current inserted work: PATCH-027-A adds selection and deletion of a surface area; local tests passed, with GitHub CI and browser review pending. Original PATCH-028 follows it.
+
 ## Recovery and release foundation (001–010)
 
 1. [x] Recover V1 baseline and preserve source archive.
