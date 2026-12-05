@@ -144,8 +144,8 @@ h2 { font-size: 17px; margin-bottom: 16px; }
 #mesh-canvas { width: 100%; height: auto; display: block; border-radius: 11px; touch-action: none; }
 .mesh-vertex-marker { position: absolute; z-index: 2; width: 14px; height: 14px; border: 2px solid #fff; border-radius: 50%; background: #e94864; box-shadow: 0 0 0 4px #e9486460, 0 0 14px #000; transform: translate(-50%, -50%); pointer-events: none; }
 .mesh-brush-marker { position: absolute; z-index: 2; border: 1px solid #85f4dc; border-radius: 50%; background: #53d9c51a; box-shadow: 0 0 10px #06101c99; transform: translate(-50%, -50%); pointer-events: none; }
-.mesh-selection-overlay { position: absolute; z-index: 1; inset: 12px; width: auto; height: auto; overflow: visible; pointer-events: none; }
-.mesh-selection-overlay polygon { fill: #ff875b; fill-opacity: .48; stroke: #fff1c9; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.mesh-selection-overlay { position: absolute; z-index: 10; inset: auto; width: 0; height: 0; overflow: visible; pointer-events: none; }
+.mesh-selection-overlay polygon { fill: #ff875b; fill-opacity: .72; stroke: #fff1c9; stroke-width: 3; vector-effect: non-scaling-stroke; }
 .canvas-hint { position: absolute; bottom: 17px; inset-inline-start: 22px; color: #8899b0; font-size: 10px; pointer-events: none; }
 .control-panel, .runner-card, .settings-card { background: #131c29; border: 1px solid #27364a; border-radius: var(--radius); padding: 17px; }
 .control-panel { display: grid; gap: 14px; }

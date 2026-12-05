@@ -5,7 +5,7 @@ Last reviewed: 2026-12-05
 ## Current checkpoint — inserted PATCH-027-A mesh region editing (2026-12-05)
 
 - Original PATCH-025 makes setup/login sessions expire server-side after eight hours and verifies throttle-window reset. GitHub Actions run 47496410224 passed 51/51 Node tests, backup restore, Android build/unit tests, and the no-Internet-permission check.
-- Inserted PATCH-027-A adds drag selection and one-step deletion of multiple visible triangles, with a selection overlay and STL blocking when the deletion opens the mesh. Focused tests passed 14/14 and the full Node suite passed 67/67 after permitting temporary loopback tests; backup restore, syntax, and whitespace checks passed. CI and browser review are pending.
+- Inserted PATCH-027-A adds drag selection and one-step deletion of multiple visible triangles, with a selection overlay and STL blocking when the deletion opens the mesh. Focused tests passed 14/14 and the full Node suite passed 67/67; syntax, whitespace, and backup restore checks passed. Browser smoke test selected two triangles, visibly highlighted them, deleted the area, then restored it with undo. Fixed the SVG `hidden`-attribute handling that initially suppressed the highlight. GitHub Actions is pending.
 - Inserted PATCH-025-A provides part-level scene editing; PATCH-025-B adds direct per-vertex drag and XYZ editing of the underlying mesh. Focused mesh tests passed 8/8; GitHub Actions run 47503370615 passed Node, backup, Android build/unit, and APK permission checks. Browser interaction remains open.
 - Inserted PATCH-025-C is on `develop` at `529552056fe9e75a2afa6a79a2b31e6fd69b918f`: refine the mesh, select a visible surface, raise/lower/smooth it, remove one surface triangle, and undo/redo edits. Focused tests passed 12/12; GitHub Actions [run 47508930980](https://github.com/clawahmed-web/abshdy/actions/runs/47508930980) passed the 65/65 Node suite, backup restore, Android build/unit, and APK permission checks. Browser review stopped at local owner setup without entering a credential.
 - Original PATCH-026 multi-user accounts are on `develop` at `77b115b994676b550a9334d0c4e6470e69e8d805`; GitHub Actions runs 47503370615 and 47503723280 passed. The local suite passed 60/60 before PATCH-027. `main` remains untouched; account browser QA is open.
@@ -37,9 +37,9 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Current release state
 
-Current update: inserted PATCH-027-A is locally verified at 67/67 and awaits CI and fast-forward to develop; original PATCH-028 follows it.
+Current update: inserted PATCH-027-A is browser and locally verified at 67/67 and awaits CI and fast-forward to develop; original PATCH-028 follows it.
 
-**Original PATCH-001 through PATCH-027 and inserted PATCH-022-A/B/C plus PATCH-025-A/B/C are verified on develop; V120 is not complete. GitHub Actions run 47508930980 passed 65/65 Node tests, backup restore, and Android checks. Original PATCH-028 is next.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The remote repository's existing main history remains untouched.
+**Original PATCH-001 through PATCH-027 and inserted PATCH-022-A/B/C plus PATCH-025-A/B/C are on develop; inserted PATCH-027-A is awaiting CI. V120 is not complete. Original PATCH-028 is next after the mesh-overlay verification commit.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The remote repository's existing main history remains untouched.
 
 ## Verified local environment
 
@@ -64,7 +64,7 @@ Current update: inserted PATCH-027-A is locally verified at 67/67 and awaits CI 
 | Programming and DBA | Partial | Mode-specific prompts exist; there is no database connection or DBA execution. |
 | Image understanding/OCR | Partial | Image payload validation is unified across chat, streaming chat, and OCR, including MIME, canonical Base64, byte limit, and file signature checks. Real model OCR, image decoding, and on-device accuracy remain unverified. |
 | Image-to-3D | Partial | Local TripoSR route and a separate browser 2.5D relief preview exist; the real model, device fit, and full-object quality remain unverified. |
-| 3D mesh editing/export | Partial | Added a multi-part object editor with add/delete/duplicate/rename, per-axis transforms, OBJ import, and whole-scene OBJ/STL export. Vertex sculpting, AI mesh segmentation, browser review, slicer checks, and real TripoSR inference remain. |
+| 3D mesh editing/export | Partial | Web editor supports add/delete/duplicate/rename of parts, per-axis transforms, OBJ import/export, vertex editing, local sculpt brushes, and drag-selected surface deletion with undo. Open holes block STL. Boolean operations, hole repair, AI mesh segmentation, real TripoSR inference, slicer checks, and Android 3D editing remain. |
 | Hardware adaptation | Partial | CPU/RAM/NVIDIA VRAM profile and size suggestion exist; no benchmark-driven model router. |
 | Remote jobs/devices | Partial | Encrypted queue, expiring one-use invites, HTTPS enforcement and Ollama worker source exist; multi-device integration/security testing remains. |
 | Code sandbox | Partial | Docker runner is disabled by default; Docker/images are unavailable, so execution is untested. |

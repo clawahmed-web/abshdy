@@ -1,7 +1,7 @@
 # Inserted PATCH-027-A — select and remove a mesh surface area
 
 Date: 2026-12-05  
-State: Implemented and locally verified; CI and browser review pending.
+State: Implemented; local tests and browser interaction passed; CI pending.
 
 ## Delivered
 
@@ -18,7 +18,8 @@ State: Implemented and locally verified; CI and browser review pending.
 - node --check passed for web/app.js, web/mesh-editor.js, and test/mesh-editor.test.mjs.
 - The V1 restore drill verified 6 files / 11,774 bytes and removed its temporary restore.
 - git -c core.whitespace=cr-at-eol diff --check passed.
-- GitHub Actions and browser interaction have not yet run for this inserted patch.
+- Browser smoke test added a box, selected two surface triangles by dragging, visibly highlighted them, deleted the region, and used undo to restore the surface. The first test exposed an SVG `hidden`-attribute bug; visibility now uses explicit attribute toggling and overlay positioning.
+- GitHub Actions is pending for the overlay fix.
 
 ## Remaining
 

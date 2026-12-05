@@ -1319,9 +1319,22 @@ function drawSurfaceSelectionOverlay(canvas) {
   overlay.replaceChildren();
   const visible = state.mesh.vertexEditMode && $("mesh-sculpt-tool").value === "select-region" &&
     selection.objectId === state.mesh.selectedObjectId && selection.triangles.length > 0;
-  overlay.hidden = !visible;
+  overlay.toggleAttribute("hidden", !visible);
+  overlay.style.display = visible ? "block" : "none";
   if (!visible) return;
+  overlay.style.visibility = "visible";
+  overlay.style.opacity = "1";
+  overlay.style.zIndex = "10";
   overlay.setAttribute("viewBox", "0 0 " + canvas.width + " " + canvas.height);
+  overlay.setAttribute("preserveAspectRatio", "none");
+  const wrapper = canvas.parentElement;
+  const canvasRect = canvas.getBoundingClientRect();
+  const wrapperRect = wrapper.getBoundingClientRect();
+  overlay.style.inset = "auto";
+  overlay.style.left = (canvasRect.left - wrapperRect.left - wrapper.clientLeft) + "px";
+  overlay.style.top = (canvasRect.top - wrapperRect.top - wrapper.clientTop) + "px";
+  overlay.style.width = canvasRect.width + "px";
+  overlay.style.height = canvasRect.height + "px";
   try {
     const projected = projectMeshTriangles(
       state.mesh.objects, selection.objectId, meshCamera(), canvas.width, canvas.height, selection.triangles
@@ -1329,10 +1342,17 @@ function drawSurfaceSelectionOverlay(canvas) {
     for (const triangle of projected) {
       const polygon = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
       polygon.setAttribute("points", triangle.points.map(point => point.join(",")).join(" "));
+      polygon.setAttribute("fill", "#ff875b");
+      polygon.setAttribute("fill-opacity", "0.72");
+      polygon.setAttribute("stroke", "#fff1c9");
+      polygon.setAttribute("stroke-width", "3");
+      polygon.setAttribute("vector-effect", "non-scaling-stroke");
       overlay.append(polygon);
     }
-  } catch {
-    overlay.hidden = true;
+  } catch (error) {
+    overlay.toggleAttribute("hidden", true);
+    overlay.style.display = "none";
+    setNotice("mesh-status", t("surfaceEditError") + " " + error.message, true);
   }
 }
 

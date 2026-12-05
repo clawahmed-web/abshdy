@@ -4,7 +4,7 @@ The 120 entries are focused completion items. Each actual patch commit adds a PA
 
 Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
-Current inserted work: PATCH-027-A adds selection and deletion of a surface area; local tests passed, with GitHub CI and browser review pending. Original PATCH-028 follows it.
+Current inserted work: PATCH-027-A adds drag selection and deletion of a surface area. The browser overlay is fixed and was verified with select/delete/undo; local tests and restore passed, with GitHub CI pending. Original PATCH-028 follows it.
 
 ## Recovery and release foundation (001–010)
 
