@@ -1,9 +1,15 @@
 # Changelog
 
+## Inserted PATCH-025-A — editable 3D scene workflow
+
+- Added an editable multi-part scene with box/sphere/cylinder creation, OBJ import, per-part rename/duplicate/delete, XYZ position and rotation, non-uniform scale, and whole-scene OBJ/STL export. TripoSR results append as scene objects; clearing the source photo preserves the scene.
+- Local verification passed 56/56 Node tests, five JavaScript syntax checks, the backup restore drill (6 files / 11,774 bytes), and whitespace checks. GitHub CI and real browser/model testing remain open.
+- This milestone edits parts as objects; vertex sculpting, AI-mesh segmentation, boolean operations, and direct mouse gizmos remain future work. The TripoSR model is not configured here.
+
 ## Original PATCH-025 — server-side session expiry and throttle-window verification
 
 - Setup and login sessions now expire on the server after eight hours, matching the cookie. A deterministic clock regression checks expiration, no resurrection, per-address lockout, Retry-After, and throttle reset.
-- Local Node tests passed 51/51; syntax checks passed; the restore drill verified 6 files / 11,774 bytes. GitHub Actions is pending.
+- Local Node tests passed 51/51; syntax checks passed; the restore drill verified 6 files / 11,774 bytes. GitHub Actions [run 47496410224](https://github.com/clawahmed-web/abshdy/actions/runs/47496410224) passed Android build/tests and the no-Internet-permission check.
 
 ## Original PATCH-024 — same-origin writes and security headers
 
