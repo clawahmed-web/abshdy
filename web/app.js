@@ -543,7 +543,7 @@ function showAuth(setup) {
   $("auth-password-field").hidden = setup;
   $("auth-password").required = !setup;
   $("auth-password").autocomplete = "current-password";
-  $("auth-password").minLength = 1;
+  $("auth-password").minLength = setup ? 0 : 12;
   $("auth-password-label").textContent = state.lang === "ar" ? "كلمة المرور" : "Password";
   $("auth-password-hint").hidden = setup;
   $("auth-password-hint").textContent = t("signInPasswordHint");

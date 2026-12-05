@@ -1,5 +1,11 @@
 # Changelog
 
+## Inserted PATCH-055-A — passwordless owner setup form (local tests passed; CI pending)
+
+- Removed HTML-level password validation during first-owner setup. The UI applies password validation only for an existing-account sign-in, and setup sends no password.
+- Preserved the existing loopback-only, single-use setup, random hashed credential, and one-time recovery-code flow. The API remains compatible with valid passwords from older clients.
+- Focused UI/owner tests passed 3/3 and the full Node suite passed 143/143. Syntax and CRLF-aware whitespace checks passed. GitHub Actions and release publishing remain pending.
+
 ## Original PATCH-055 — OBJ axes and millimeter export (CI and release passed; external viewer pending)
 
 - OBJ output now labels its vertex unit as millimeters; the Web Studio gives the same hint in Arabic and English.

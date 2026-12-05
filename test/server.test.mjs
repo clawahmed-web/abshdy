@@ -100,6 +100,11 @@ test("serves the responsive entry page with security headers", async () => {
   assert.match(html, /id="reset-preview-view"/);
   assert.match(html, /id="auth-password-hint"/);
   assert.match(html, /id="toggle-auth-password"/);
+  const passwordInput = html.match(/<input id="auth-password"([^>]*)>/)?.[1] || "";
+  assert.doesNotMatch(passwordInput, /\b(required|minlength)\b/i);
+  assert.match(appScriptPayload, /\$\("auth-password"\)\.required = !setup;/);
+  assert.match(appScriptPayload, /\$\("auth-password"\)\.minLength = setup \? 0 : 12;/);
+  assert.match(appScriptPayload, /if \(setup\) body\.name = \$\("auth-name"\)\.value \|\| "Owner";\s*else body\.password = \$\("auth-password"\)\.value;/);
   assert.match(html, /id="library-retention-note"/);
   assert.match(html, /id="ocr-batch-input"[^>]*multiple/);
   assert.match(html, /id="ocr-batch-status"[^>]*role="status"[^>]*aria-live="polite"/);

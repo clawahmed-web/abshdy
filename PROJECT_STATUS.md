@@ -2,7 +2,14 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — original PATCH-055 CI/release passed; external viewer review pending
+## Current checkpoint — inserted PATCH-055-A passwordless owner form (local tests passed; CI pending)
+
+- First-owner setup no longer has browser-native password requirements. The setup page hides the password field and does not send a password; sign-in requires at least 12 characters. PATCH-054-B server rules remain intact: loopback-only, one account, random hashed credential, one-time recovery code, and normal password-protected sign-in later.
+- Focused UI/owner tests passed 3/3 and the full Node suite passed 143/143. `node --check` for `server.mjs` and `web/app.js`, plus CRLF-aware `git diff --check`, passed. GitHub Actions and a release for this follow-up remain pending.
+- Manual browser review remains open. If an owner account was already created, save/use its one-time recovery code to set a sign-in password; setup cannot run again after an account exists.
+- Original PATCH-056 follows after this inserted request.
+
+## Previous checkpoint — original PATCH-055 CI/release passed; external viewer review pending
 
 - Added an explicit millimeter-unit comment to OBJ exports and a bilingual Web Studio hint. A separate test reader verified a 10 × 20 × 30 mm asymmetric box retains X/Y/Z order and position, while a second transformed object uses correct one-based face-index offsets.
 - Focused mesh/OBJ tests passed 27/27 and the full Node suite passed 143/143. Syntax and CRLF-aware diff checks passed. GitHub Actions [run 47578506509](https://github.com/clawahmed-web/abshdy/actions/runs/47578506509) passed Node, backup, Android build/tests, offline-permission, and release checks; OCR run [47578506581](https://github.com/clawahmed-web/abshdy/actions/runs/47578506581) passed.

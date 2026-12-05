@@ -149,3 +149,10 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 - Full Node suite passed 142/142, focused setup/recovery integration passed 1/1, and JavaScript syntax plus CRLF-aware whitespace checks passed. GitHub Actions [run 47576978216](https://github.com/clawahmed-web/abshdy/actions/runs/47576978216) passed Node, backup, Android tests/build, offline-permission check, and release publishing; OCR run [47576978191](https://github.com/clawahmed-web/abshdy/actions/runs/47576978191) passed.
 - Release [preview-028db002f065](https://github.com/clawahmed-web/abshdy/releases/tag/preview-028db002f065) contains the complete source ZIP, Android preview APK, and checksums.
 - This suffix is added after original PATCH-054 and inserted PATCH-054-A; original PATCH-055 follows.
+
+## Inserted PATCH-055-A — passwordless owner setup form (2026-12-06)
+
+- Removes the browser-native password requirement from first-owner setup. The setup UI hides the field and sends no password; existing-account sign-in applies the 12-character requirement.
+- Preserves the server's loopback-only, single-use owner setup, random hashed credential, and one-time recovery code. Existing API clients may still supply a valid password; an explicitly supplied short password remains rejected.
+- Focused UI/owner tests passed 3/3; full Node suite passed 143/143; syntax and CRLF-aware whitespace checks passed. GitHub Actions and release checks remain pending.
+- This owner request follows original PATCH-055; original PATCH-056 is next.
