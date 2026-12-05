@@ -104,6 +104,6 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 ## Inserted PATCH-025-B — direct mesh point editing (2026-12-05)
 
 - Added a web editor mode to select a vertex on the chosen mesh, drag it to reshape the geometry, or edit its XYZ coordinates. OBJ export includes the changed points. Existing controls still add, move, duplicate, and remove separate parts.
-- Eight focused mesh-editor tests and the full 60/60 Node suite passed locally. Syntax and restore checks passed; GitHub Actions and browser interaction remain pending.
+- Eight focused mesh-editor tests and the full 60/60 Node suite passed locally. GitHub Actions [run 47503370615](https://github.com/clawahmed-web/abshdy/actions/runs/47503370615) passed the Node suite, backup verification, Android build/unit, and APK permission checks. Browser interaction remains pending.
 - This does not provide face deletion, sculpt brushes, splitting one generated mesh into semantic parts, boolean tools, undo/redo, or depth-aware picking for dense meshes. TripoSR runtime, phone/Android editor, slicer, and physical print remain unverified.
 - Original PATCH-026 multi-user account implementation is continuing; this inserted item does not change the original patch sequence.
