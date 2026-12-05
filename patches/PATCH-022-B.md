@@ -1,7 +1,7 @@
 # PATCH-022-B — local single-image 3D reconstruction
 
 Date: 2026-12-05
-State: Backend and parser passed CI in [run 47485001123](https://github.com/clawahmed-web/abshdy/actions/runs/47485001123). The filled-surface viewer is staged on `chatgpt/patch-022-b-local-triposr`; its CI and real model inference are pending.
+State: CI passed in [run 47486338453](https://github.com/clawahmed-web/abshdy/actions/runs/47486338453): 49/49 Node tests, backup restore, Android unit tests/build, and no-Internet-permission check. Real TripoSR inference, live browser review, phone inference and printing remain unverified.
 
 ## Delivered in this checkpoint
 
@@ -28,7 +28,7 @@ State: Backend and parser passed CI in [run 47485001123](https://github.com/claw
 
 ## Verification limits
 
-- The route, parser, triangle-buffer packing, and mesh guard have regression tests. The owner has not yet visually checked the updated browser build. CI cannot prove TripoSR weights, CUDA fit, image quality, phone inference, or printer fit.
+- The route, parser, triangle-buffer packing, and mesh guard passed the automated checks above. The owner has not yet visually checked the updated browser build. CI cannot prove TripoSR weights, CUDA fit, image quality, phone inference, or printer fit.
 - Upstream documents about 6 GB VRAM for its default single-image settings. This adapter lowers extraction memory and retries on CPU, but the owner's RTX 3060 4 GB VRAM may still fall back to CPU or fail. Measure runtime and quality on the actual Lenovo before claiming compatibility.
 - No real TripoSR image was processed in this checkpoint. No inference has been verified on the HONOR 400 Pro; no slicer or physical print has been tested.
 - This produces a single-view reconstruction estimate, not a guaranteed accurate backside or dimensionally faithful scan. User edits and STL validation remain necessary.
