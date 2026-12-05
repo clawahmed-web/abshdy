@@ -4,11 +4,11 @@ Last reviewed: 2026-12-05
 
 ## Current checkpoint — local 3D reconstruction adapter (2026-12-05)
 
-- `develop` is at `c51e01222a050e27778093ab1aeb2798fa86ecd0`; `main` remains at its preserved baseline. Run 47486338453 passed the solid preview suite; the 20 MiB image cap follow-up is on the feature branch and under CI.
+- `develop` is at `c51e01222a050e27778093ab1aeb2798fa86ecd0`; `main` remains at its preserved baseline. Full CI [run 47488134670](https://github.com/clawahmed-web/abshdy/actions/runs/47488134670) passed 49/49 Node tests, exact 20 MiB boundary, backup restore, Android unit tests/build and APK permission verification. The follow-up is ready to fast-forward.
 - PATCH-022-B adds a local TripoSR endpoint with a 20 MiB 3D image cap (chat/OCR remain 8 MiB), bounded offline processing, CPU retry, and a browser OBJ editor with filled depth-tested surfaces.
 - The model and Python environment are not bundled. The user supplies local paths for TripoSR source, local weights, and its Python interpreter. No cloud inference or hosted image storage is used.
 - The editor normalizes reconstructed meshes to 100 mm on the longest side, supports axis scaling and rotation, exports OBJ, and enables STL only when the mesh passes the closed/outward validator. User screenshot feedback exposed the old tangled wireframe; solid surface rendering is implemented but needs live browser confirmation.
-- CI verifies the mocked API route, OBJ parser and triangle packing; it cannot verify the owner’s installed TripoSR weights, CUDA fit, image quality, phone inference, slicer or physical print. The APK artifact from run 47486338453 expires 2026-12-12 and does not contain the 3D web studio.
+- The 3D route allows images up to 20 MiB while chat/OCR remain 8 MiB. Run 47488134670's APK artifact expires 2026-12-12 and does not contain the web 3D studio. Real model/GPU/browser/image-quality/print checks remain open.
 - The Lenovo RTX 3060 has 4 GB VRAM per owner report; upstream TripoSR's default is about 6 GB. The adapter lowers chunk size/resolution and retries CPU after CUDA OOM, but actual runtime/quality on the Lenovo is still unverified. HONOR 400 Pro inference is also unverified.
 - The separate PATCH-022-A page remains a browser-only 2.5D relief/STL preview and still awaits owner visual review.
 

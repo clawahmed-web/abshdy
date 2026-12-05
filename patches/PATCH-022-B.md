@@ -1,7 +1,7 @@
 # PATCH-022-B — local single-image 3D reconstruction
 
 Date: 2026-12-05
-State: 49/49 Node tests, backup restore, Android unit tests/build, and APK permission verification passed in [run 47486338453](https://github.com/clawahmed-web/abshdy/actions/runs/47486338453). The 20 MiB image cap and its +1-byte rejection are being reverified.
+State: The 20 MiB 3D upload cap, +1-byte rejection, solid viewer, 49/49 Node tests, backup restore, Android build/tests, and permission check passed in [run 47488134670](https://github.com/clawahmed-web/abshdy/actions/runs/47488134670). Real TripoSR, live browser, device inference, and print checks remain.
 
 ## Delivered in this checkpoint
 
@@ -28,7 +28,7 @@ State: 49/49 Node tests, backup restore, Android unit tests/build, and APK permi
 
 ## Verification limits
 
-- Previous CI passed route/parser/triangle-buffer checks. The current rerun includes an exact 20 MiB acceptance and 20 MiB + 1 rejection check; actual TripoSR/GPU/browser quality remains unverified.
+- The route, 20 MiB upload boundary, parser, triangle-buffer packing, and mesh guard passed the automated checks above. The owner has not yet visually checked the updated browser build; CI cannot prove model quality or device fit.
 - Upstream documents about 6 GB VRAM for its default single-image settings. This adapter lowers extraction memory and retries on CPU, but the owner's RTX 3060 4 GB VRAM may still fall back to CPU or fail. Measure runtime and quality on the actual Lenovo before claiming compatibility.
 - No real TripoSR image was processed in this checkpoint. No inference has been verified on the HONOR 400 Pro; no slicer or physical print has been tested.
 - This produces a single-view reconstruction estimate, not a guaranteed accurate backside or dimensionally faithful scan. User edits and STL validation remain necessary.

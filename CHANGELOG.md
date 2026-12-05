@@ -4,7 +4,7 @@
 
 - Added a local-only TripoSR API route with a 20 MiB 3D image cap (chat/OCR remain 8 MiB), optional local source/model configuration, offline model flags, dimension checks and CPU fallback.
 - Added safe OBJ parsing, millimeter normalization, depth-tested solid triangle rendering with a filled Canvas fallback, rotation/scaling controls, OBJ export, and STL export only when the closed/outward validator passes.
-- Regression coverage for the authenticated route, OBJ parsing and solid triangle packing passed 49/49 Node tests before the upload-cap change; the new 20 MiB boundary tests are under CI. Backup restore and Android checks also passed in [run 47486338453](https://github.com/clawahmed-web/abshdy/actions/runs/47486338453).
+- Regression coverage for the authenticated route, OBJ parsing, solid triangle packing, and the exact 20 MiB upload boundary passed 49/49 Node tests; backup restore, Android unit tests/build and no-Internet-permission verification also passed in [run 47488134670](https://github.com/clawahmed-web/abshdy/actions/runs/47488134670). Real TripoSR inference remains unverified.
 - The owner reports an RTX 3060 with 4 GB VRAM. TripoSR's upstream default is about 6 GB; reduced memory settings and CPU fallback are implemented, but device fit/quality and timing remain unverified.
 - Source/model are not bundled. Local model files must be configured before launch; inference runs offline and images are removed from temporary storage after each request.
 
