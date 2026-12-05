@@ -239,6 +239,99 @@ test("creates the first owner and restricts anonymous conversation access", asyn
   assert.doesNotMatch(loginCookie, /; Secure(?:;|$)/i);
 });
 
+test("owner-created accounts have named logins, isolated data, and revocable sessions", async () => {
+  const fs = await import("node:fs/promises");
+  const root = await mkdtemp(path.join(os.tmpdir(), "abshdy-multi-user-"));
+  const isolated = await startServer({ dataDir: root, host: "127.0.0.1", port: 0 });
+  const url = "http://127.0.0.1:" + isolated.address.port;
+  const password = "abshdy-member-test-password";
+  const send = (pathname, method = "GET", body, session = "") => fetch(url + pathname, {
+    method,
+    headers: {
+      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      ...(session ? { Cookie: session } : {})
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) })
+  });
+  try {
+    const setup = await send("/api/auth/setup", "POST", {
+      name: "Workspace Owner", username: "owner.one", password: ownerPassword
+    });
+    assert.equal(setup.status, 201);
+    const ownerCookie = setup.headers.get("set-cookie").split(";")[0];
+    const created = await send("/api/admin/users", "POST", {
+      name: "Private Member", username: "member.one", password
+    }, ownerCookie);
+    assert.equal(created.status, 201);
+    const member = (await created.json()).user;
+    assert.equal(member.username, "member.one");
+    assert.equal(member.role, "member");
+    assert.equal(member.active, true);
+    assert.equal(Object.hasOwn(member, "passwordHash"), false);
+    assert.equal((await send("/api/admin/users", "POST", {
+      name: "Duplicate", username: "MEMBER.ONE", password
+    }, ownerCookie)).status, 409);
+
+    const passwordOnly = await send("/api/auth/login", "POST", { password: ownerPassword });
+    assert.equal(passwordOnly.status, 401);
+    const memberLogin = await send("/api/auth/login", "POST", {
+      username: "MEMBER.ONE", password
+    });
+    assert.equal(memberLogin.status, 200);
+    const memberCookie = memberLogin.headers.get("set-cookie").split(";")[0];
+    assert.equal((await memberLogin.json()).user.role, "member");
+    assert.equal((await send("/api/admin/users", "GET", undefined, memberCookie)).status, 403);
+    assert.equal((await send("/api/admin/users", "POST", {
+      name: "Unauthorized", username: "unauthorized", password
+    }, memberCookie)).status, 403);
+    assert.equal((await send("/api/admin/settings", "GET", undefined, memberCookie)).status, 403);
+    assert.equal((await send("/api/execute", "POST", { language: "javascript", source: "1 + 1" }, memberCookie)).status, 403);
+
+    const memberProjectResponse = await send("/api/projects", "POST", { name: "Member project" }, memberCookie);
+    assert.equal(memberProjectResponse.status, 201);
+    const memberProject = (await memberProjectResponse.json()).project;
+    const memberConversationResponse = await send("/api/conversations", "POST", {
+      title: "Member private chat", projectId: memberProject.id
+    }, memberCookie);
+    assert.equal(memberConversationResponse.status, 201);
+    const memberConversation = (await memberConversationResponse.json()).conversation;
+    const memberRuleResponse = await send("/api/library/rules", "POST", {
+      content: "Private member rule", projectId: memberProject.id
+    }, memberCookie);
+    assert.equal(memberRuleResponse.status, 201);
+    const memberRule = (await memberRuleResponse.json()).rule;
+
+    const ownerConversationResponse = await send("/api/conversations", "POST", { title: "Owner private chat" }, ownerCookie);
+    assert.equal(ownerConversationResponse.status, 201);
+    const ownerConversation = (await ownerConversationResponse.json()).conversation;
+    assert.deepEqual((await (await send("/api/conversations", "GET", undefined, ownerCookie)).json())
+      .conversations.map(item => item.id), [ownerConversation.id]);
+    assert.equal((await send("/api/conversations/" + memberConversation.id, "GET", undefined, ownerCookie)).status, 404);
+    assert.equal((await send("/api/conversations/" + ownerConversation.id, "GET", undefined, memberCookie)).status, 404);
+    assert.deepEqual((await (await send("/api/projects", "GET", undefined, ownerCookie)).json())
+      .projects.map(item => item.id), []);
+    assert.equal((await send("/api/library/rules/" + memberRule.id, "GET", undefined, ownerCookie)).status, 404);
+    assert.deepEqual((await (await send("/api/library", "GET", undefined, ownerCookie)).json()).rules, []);
+
+    const disabled = await send("/api/admin/users/" + member.id, "PATCH", { enabled: false }, ownerCookie);
+    assert.equal(disabled.status, 200);
+    assert.equal((await disabled.json()).user.active, false);
+    assert.equal((await send("/api/projects", "GET", undefined, memberCookie)).status, 401);
+    const disabledLogin = await send("/api/auth/login", "POST", { username: "member.one", password });
+    assert.equal(disabledLogin.status, 401);
+    const reenabled = await send("/api/admin/users/" + member.id, "PATCH", { enabled: true }, ownerCookie);
+    assert.equal((await reenabled.json()).user.active, true);
+
+    const saved = JSON.parse(await readFile(path.join(root, "store.json"), "utf8"));
+    assert.equal(saved.users.length, 2);
+    assert.equal(saved.users.find(item => item.id === member.id).password, undefined);
+    assert.ok(!JSON.stringify(saved.users).includes(password));
+  } finally {
+    if (isolated.server.listening) await new Promise(resolve => isolated.server.close(resolve));
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
 test("marks session cookies Secure behind a trusted HTTPS proxy", async () => {
   const previousTrustProxy = process.env.ABSHDY_TRUST_PROXY;
   const previousCookie = cookie;
@@ -1375,4 +1468,3 @@ test("surfaces errors emitted inside an OpenAI-compatible event stream", async (
     await jsonRequest("/api/admin/settings", "POST", { paidEnabled: false });
   }
 });
-
