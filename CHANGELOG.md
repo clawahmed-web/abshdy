@@ -1,14 +1,14 @@
 # Changelog
 
-## Original PATCH-026 — multi-user accounts and role access (CI pending)
+## Original PATCH-026 — multi-user accounts and role access
 
 - Added named username login, owner-created member accounts, role-safe public user data, enable/disable controls with active-session revocation, and owner-only administration/sandbox access.
-- Added cross-account checks for private conversations, projects, rules, login, session revocation, and password-hash-only persistence. The combined Node suite passed 60/60; CI is pending.
+- Added cross-account checks for private conversations, projects, rules, login, session revocation, and password-hash-only persistence. Local Node tests passed 60/60 and [GitHub Actions run 47503370615](https://github.com/clawahmed-web/abshdy/actions/runs/47503370615) passed Node, backup, Android build/unit, and no-Internet-permission checks.
 
 ## Inserted PATCH-025-B — direct mesh point editing
 
 - Added web mesh edit mode with click-and-drag vertex reshaping and direct XYZ vertex fields. Geometry changes flow through OBJ export; part add/remove controls remain.
-- Focused mesh tests passed 8/8; the full 60/60 Node suite, restore drill, syntax checks, and whitespace checks passed. GitHub Actions and browser QA are pending.
+- Focused mesh tests passed 8/8; the full 60/60 Node suite, restore drill, syntax checks, and whitespace checks passed. GitHub Actions [run 47503370615](https://github.com/clawahmed-web/abshdy/actions/runs/47503370615) also passed Node, backup, Android build/unit, and APK permission checks; browser QA remains open.
 - Face/topology editing, sculpt brushes, mesh segmentation, boolean modeling, depth-aware picking, and undo remain open. No real local TripoSR run is configured.
 
 ## Inserted PATCH-025-A — editable 3D scene workflow
