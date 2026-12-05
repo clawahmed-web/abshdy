@@ -201,5 +201,5 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 - PATCH-022-B.md — local TripoSR route with a 20 MiB 3D image cap, safe OBJ handling, solid depth-tested surface preview and conditional STL; full CI passed in run 47488134670, with real browser/model/device checks still open.
 
 - PATCH-022-C.md — private Site repair: filled shaded relief preview and 20 MiB upload limit; deployment and a mocked boundary/render smoke check passed. Owner interaction and true 360-degree reconstruction remain open.
-- PATCH-025-A.md — adds a web multi-part editor with per-part transforms, add/remove/duplicate, OBJ import/export, and checked whole-scene STL. Local tests pass 56/56; browser interaction and real TripoSR inference remain open.
+- PATCH-025-A.md — adds a web multi-part editor with per-part transforms, add/remove/duplicate, OBJ import/export, and checked whole-scene STL. Local tests and [GitHub Actions run 47499809214](https://github.com/clawahmed-web/abshdy/actions/runs/47499809214) pass 56/56 plus Android checks; browser interaction and real TripoSR inference remain open.
 
