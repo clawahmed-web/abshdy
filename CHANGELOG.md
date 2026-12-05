@@ -1,10 +1,10 @@
 # Changelog
 
-## Original PATCH-027 — password change and recovery (CI pending)
+## Original PATCH-027 — password change and recovery
 
 - Added authenticated password change with current-password validation, all-session revocation and current-session rotation. Recovery codes are random one-time local secrets; only hashes are stored.
 - Added generic account-recovery responses, member code issuance, self-service code rotation, and Arabic/English UI. No email or cloud identity service is involved.
-- Full Node suite passed 61/61; syntax, whitespace, and backup restore checks passed. GitHub Actions and browser QA are pending.
+- Full Node suite passed 61/61; syntax, whitespace, and backup restore checks passed. GitHub Actions [run 47505350062](https://github.com/clawahmed-web/abshdy/actions/runs/47505350062) passed Node, backup, Android build/unit, and APK permission checks; browser QA remains open.
 
 ## Original PATCH-026 — multi-user accounts and role access
 
