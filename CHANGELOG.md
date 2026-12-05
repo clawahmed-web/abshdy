@@ -1,10 +1,17 @@
 # Changelog
 
+## Original PATCH-046 — bilingual printed OCR evaluation (partial)
+
+- Made the four-sample printed Arabic/English OCR benchmark report per-image CER/WER, exact match, coverage, and latency, with separate printed and low-resolution summaries. Only high-quality printed samples use the 30% CER gate; low-resolution results remain visible without an accuracy claim.
+- Added a Windows-native GDI+ renderer so the benchmark runs without Python/Pillow on the owner's Windows PC, and added `npm run verify:ocr`. GitHub Actions now runs real local Tesseract on `develop` using synthetic images only.
+- The focused OCR benchmark tests passed 5/5, including four distinct PNGs generated on Windows and a visual RTL inspection. Full Node suite passed 125/125; JavaScript syntax and CRLF-aware whitespace checks passed. Real Tesseract CI result is pending.
+
 ## Original PATCH-045 — harden optional Tesseract OCR (partial)
 
 - Kept the 30-second production timeout and made the internal server option overridable for fast timeout tests. Added integration checks for nonzero exit, missing Arabic language data, timeout, output overflow, and missing executable; each verifies temporary image cleanup, and process diagnostics are not returned to the user.
 - The OCR endpoint tests passed 3/3; the full Node suite passed 123/123. JavaScript syntax and CRLF-aware whitespace checks passed.
-- No Tesseract executable or Arabic/English language pack is installed here, so real-engine OCR quality and throughput remain unverified. Original PATCH-046 is next.
+- No Tesseract executable or Arabic/English language pack is installed here, so real-engine OCR quality and throughput remain unverified. Original PATCH-046 follows.
+- GitHub Actions [run 47539867446](https://github.com/clawahmed-web/abshdy/actions/runs/47539867446) passed Node, backup verification, Android build, and APK no-Internet-permission checks. APK artifact [15940787589](https://github.com/clawahmed-web/abshdy/actions/runs/47539867446/artifacts/15940787589) expires 2026-12-12.
 
 ## Inserted PATCH-042-A — raise chat/OCR image uploads to 20 MiB
 

@@ -1,9 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { distance, validateManifest, evaluate } from "../scripts/benchmark-handwriting.mjs";
+import { scorePrintedFixture, summarizePrintedResults } from "../lib/printed-ocr-metrics.mjs";
+
+const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 test("edit distance handles Arabic and English substitutions", () => {
   assert.equal(distance(Array.from("كتاب"), Array.from("كتات")), 1);
@@ -47,4 +52,48 @@ test("reports aggregate metrics and penalizes failures without exposing transcri
   assert.equal(result.arabic.exactMatch,1);
   assert.ok(!JSON.stringify(result).includes("كتاب"));
   assert.ok(!JSON.stringify(result).includes("private"));
+});
+
+test("printed OCR metrics report CER, WER, coverage, latency, and separate low-resolution results", () => {
+  const arabic = { name: "arabic-printed", text: "هذا كتاب على الرف", quality: "printed" };
+  const low = { name: "arabic-low-resolution", text: "هذا كتاب على الرف", quality: "low-resolution" };
+  const printedResult = scorePrintedFixture(arabic, "هذا كتاب على الرف", { latencyMs: 10.4 });
+  const lowResult = scorePrintedFixture(low, "هذا كتاب", { latencyMs: 20.2 });
+  const summary = summarizePrintedResults([printedResult, lowResult]);
+  assert.equal(printedResult.CER, 0);
+  assert.equal(printedResult.WER, 0);
+  assert.equal(printedResult.latencyMs, 10);
+  assert.equal(summary.printed.passesGate, true);
+  assert.equal(summary.lowResolution.passesGate, undefined);
+  assert.equal(summary.lowResolution.coverage, 1);
+  assert.ok(summary.lowResolution.CER > 0);
+  assert.equal(summary.all.images, 2);
+});
+
+test("native Windows OCR fixture renderer generates four distinct PNG files", {
+  skip: process.platform !== "win32"
+}, async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "abshdy-rendered-ocr-"));
+  try {
+    const renderer = path.join(repositoryRoot, "scripts", "render-ocr-fixtures.ps1");
+    const result = spawnSync("powershell.exe", [
+      "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned", "-File", renderer,
+      "-OutputDirectory", root
+    ], { encoding: "utf8", timeout: 20000, windowsHide: true });
+    assert.equal(result.error, undefined, result.error?.message);
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    const names = ["english-printed.png", "arabic-printed.png", "english-low-resolution.png", "arabic-low-resolution.png"];
+    const hashes = new Set();
+    for (const name of names) {
+      const bytes = await readFile(path.join(root, name));
+      assert.equal(bytes.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+      assert.equal(bytes.readUInt32BE(16), 1600);
+      assert.equal(bytes.readUInt32BE(20), 220);
+      assert.ok(bytes.length > 500, name + " should contain rendered glyphs");
+      hashes.add(bytes.toString("hex"));
+    }
+    assert.equal(hashes.size, names.length);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });

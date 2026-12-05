@@ -2,11 +2,18 @@
 
 Last reviewed: 2026-12-05
 
+## Current checkpoint — original PATCH-046 (partial; real OCR CI pending)
+
+- Expanded the four synthetic printed fixtures into a bilingual evaluation report with per-image CER/WER, exact match, coverage, latency, and separate high-resolution/low-resolution groups. High-resolution printed samples have a 30% CER gate; low-resolution samples are reported without a general accuracy claim.
+- Added a Windows-native System.Drawing/GDI+ fixture renderer and `npm run verify:ocr`. Windows generated four distinct PNGs; the Arabic RTL fixture was visually inspected. The focused OCR benchmark tests passed 5/5; the full Node suite passed 125/125. JavaScript syntax and CRLF-aware whitespace checks passed.
+- CI now runs the real Tesseract check on synthetic images for pushes to `develop`; result is pending. Tesseract is not installed in this local environment, so no local OCR score is claimed.
+- Original PATCH-045's CI run [47539867446](https://github.com/clawahmed-web/abshdy/actions/runs/47539867446) passed Node, backup verification, Android build, and APK permission checks; artifact [15940787589](https://github.com/clawahmed-web/abshdy/actions/runs/47539867446/artifacts/15940787589) expires 2026-12-12. Original PATCH-047 follows.
+
 ## Current checkpoint — original PATCH-045 (partial)
 
 - Hardened the optional Tesseract adapter checks: generic process failure does not expose stderr; missing Arabic language data, timeout, output overflow, and missing executable return bounded errors; temporary image files are removed on each tested path. Production timeout remains 30 seconds; the internal test option shortens it for deterministic coverage.
 - OCR-focused integration tests passed 3/3; the full Node suite passed 123/123. JavaScript syntax and CRLF-aware whitespace checks passed. The suite ran directly with Node 24.22.3 because `npm` is unavailable in this environment.
-- Tesseract and its Arabic/English language packs are not installed, so real-engine text quality and throughput remain unverified. Original PATCH-046 is next.
+- Tesseract and its Arabic/English language packs are not installed locally, so local real-engine text quality and throughput remain unverified. The dedicated real OCR workflow now runs on `develop`; see PATCH-046.
 
 ## Current checkpoint — original PATCH-044 (partial)
 

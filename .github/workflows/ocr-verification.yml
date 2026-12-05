@@ -1,9 +1,11 @@
-name: Patch 013 real OCR verification
+name: Local real OCR verification
 on:
   push:
     branches:
+      - develop
       - chatgpt/patch-013
       - chatgpt/patch-013-b
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -22,4 +24,4 @@ jobs:
       - name: Real Arabic and English OCR fixture report
         env:
           PYTHON_FOR_OCR: /usr/bin/python3
-        run: node scripts/verify-ocr.mjs
+        run: npm run verify:ocr
