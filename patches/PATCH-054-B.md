@@ -11,12 +11,14 @@
 
 - Added an integration test that creates an owner without a password, confirms a blank password cannot log in, verifies the recovery code is not stored in plaintext, uses that code to set a password, and confirms the one-time setup cannot be repeated.
 - Full Node suite passed 142/142. Focused passwordless-owner integration test passed 1/1. `node --check server.mjs`, `node --check web/app.js`, and CRLF-aware `git diff --check` passed.
-- GitHub Actions and the permanent release build are pending publication of this commit. No browser refresh was performed while the owner was testing the local 3D page.
+- GitHub Actions [run 47576978216](https://github.com/clawahmed-web/abshdy/actions/runs/47576978216) passed the 142/142 Node suite, backup verification, Android tests/build, no-Internet-permission check, and release publishing. OCR run [47576978191](https://github.com/clawahmed-web/abshdy/actions/runs/47576978191) passed.
+- Permanent release [preview-028db002f065](https://github.com/clawahmed-web/abshdy/releases/tag/preview-028db002f065) published the complete source ZIP, Android APK, and checksums. The APK is the separate local-chat app; owner password setup is a web/server feature.
+- The local preview answers `/api/auth/me` with HTTP 200 and `setupRequired: true`. No browser interaction was performed; manual visual review remains with the owner.
 
 ## Still open
 
 - Keep the recovery code somewhere private. It is shown only once and is needed to set a password if the owner signs out before setting one.
-- Remote CI and release packaging have not yet run for this insertion.
+- The one-time recovery code still needs to be saved by the owner during the manual test. Browser review remains open.
 
 ## Next
 

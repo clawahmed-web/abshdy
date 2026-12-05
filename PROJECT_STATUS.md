@@ -2,10 +2,11 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — original PATCH-054 plus inserted PATCH-054-A/B (B local checks passed; CI and phone review pending)
+## Current checkpoint — original PATCH-054 plus inserted PATCH-054-A/B (B CI/release passed; phone review pending)
 
 - Added mouse/touch viewport orbit, two-finger pinch and wheel zoom, a 50–200% slider, arrow-key orbit, `+`/`-` zoom, and Home/reset. Preview zoom changes only the camera projection; geometry, dimensions, history, and export output remain unchanged.
-- Inserted PATCH-054-B allows the first owner to be created without entering a password. Setup is still loopback-only and single-use. A random credential is hashed internally, a one-time recovery code is shown to set a password later, and blank-password sign-in remains rejected. Full Node suite passed 142/142 locally; GitHub CI/release is pending.
+- Inserted PATCH-054-B allows the first owner to be created without entering a password. Setup is still loopback-only and single-use. A random credential is hashed internally, a one-time recovery code is shown to set a password later, and blank-password sign-in remains rejected. The full Node suite passed 142/142 locally and in [GitHub Actions run 47576978216](https://github.com/clawahmed-web/abshdy/actions/runs/47576978216); backup verification, Android tests/build, offline-permission check, and release publishing passed too. OCR run [47576978191](https://github.com/clawahmed-web/abshdy/actions/runs/47576978191) passed.
+- Release [preview-028db002f065](https://github.com/clawahmed-web/abshdy/releases/tag/preview-028db002f065) contains the full source ZIP, Android preview APK, and checksums. The APK remains the local-chat app; this owner-setup change is in the web app and server.
 - PATCH-054's usual sign-in password field still has show/hide controls. The 12-character requirement remains for passwords entered when creating member accounts, resetting passwords, or changing passwords.
 - Full Node suite passed 141/141 on Node 24.22.3; syntax and CRLF-aware diff checks passed. Android unit tests, APK build, and no-Internet-permission verification passed. The first release attempt exposed an artifact-path mismatch, which inserted PATCH-054-A fixed.
 - Corrected GitHub Actions [run 47575057102](https://github.com/clawahmed-web/abshdy/actions/runs/47575057102) passed all checks and published the latest APK, full source ZIP, and checksums at [GitHub Releases](https://github.com/clawahmed-web/abshdy/releases/latest).

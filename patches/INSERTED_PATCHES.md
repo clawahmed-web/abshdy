@@ -146,5 +146,6 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 
 - The initial owner may be created without entering a password. The API remains loopback-only and single-use. It hashes a server-generated random credential; no passwordless login is enabled.
 - The interface shows a one-time recovery code after setup. Use it to set a password if signing in again later; empty-password sign-in remains rejected.
-- Full Node suite passed 142/142, focused setup/recovery integration passed 1/1, and JavaScript syntax plus CRLF-aware whitespace checks passed. GitHub CI/release is pending publication.
+- Full Node suite passed 142/142, focused setup/recovery integration passed 1/1, and JavaScript syntax plus CRLF-aware whitespace checks passed. GitHub Actions [run 47576978216](https://github.com/clawahmed-web/abshdy/actions/runs/47576978216) passed Node, backup, Android tests/build, offline-permission check, and release publishing; OCR run [47576978191](https://github.com/clawahmed-web/abshdy/actions/runs/47576978191) passed.
+- Release [preview-028db002f065](https://github.com/clawahmed-web/abshdy/releases/tag/preview-028db002f065) contains the complete source ZIP, Android preview APK, and checksums.
 - This suffix is added after original PATCH-054 and inserted PATCH-054-A; original PATCH-055 follows.

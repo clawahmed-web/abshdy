@@ -1,10 +1,10 @@
 # Changelog
 
-## Inserted PATCH-054-B — temporary passwordless owner setup (local checks passed; CI pending)
+## Inserted PATCH-054-B — temporary passwordless owner setup (CI and release passed)
 
 - Owner setup can omit the password. The endpoint remains restricted to loopback and the first account only; normal password login is still required afterward.
 - A random credential is hashed privately, and the one-time recovery code lets the owner set a password for later sign-ins. The bilingual setup form hides the password field and explains the recovery step.
-- Full Node suite passed 142/142; focused integration passed 1/1; syntax and CRLF-aware whitespace checks passed. GitHub CI/release will be recorded after publication.
+- Full Node suite passed 142/142; focused integration passed 1/1; syntax and CRLF-aware whitespace checks passed. GitHub Actions [run 47576978216](https://github.com/clawahmed-web/abshdy/actions/runs/47576978216) passed Node, backup, Android tests/build, offline-permission check, and release publishing; OCR run [47576978191](https://github.com/clawahmed-web/abshdy/actions/runs/47576978191) passed. Release [preview-028db002f065](https://github.com/clawahmed-web/abshdy/releases/tag/preview-028db002f065) contains the full source ZIP, APK, and checksums.
 
 ## Inserted PATCH-054-A — fix permanent preview asset packaging (verified)
 
