@@ -53,7 +53,7 @@ The worker processes text inference only. It does not execute code or run databa
 - If the model reports that a chat exceeded its context limit, the app shows the limit and offers to continue in a new chat. It copies up to the latest 16 messages and 12,000 characters, keeps the same project, and leaves the original chat unchanged.
 - A shared library stores owner rules globally or for one project, plus files that can be downloaded later. Rules and files can be edited or removed; matching text or code excerpts from the 40 newest eligible files (up to 64 KB each) can be added to chat context. Each upload is limited to 8 MB.
 - Hardware profile from CPU and RAM, plus NVIDIA VRAM when nvidia-smi is available. The model-size suggestion is advisory.
-- Editable box, sphere, and cylinder meshes with pointer rotation and OBJ export.
+- Multi-part 3D scene editor: add box/sphere/cylinder or import OBJ parts; rename, duplicate, delete, move, rotate, and resize each part; export the scene as OBJ or a checked closed-solid STL. TripoSR full-object inference requires separately installed local model files.
 - Optional Docker-based JavaScript/Python runner. It is disabled by default and only starts after explicit owner approval and local sandbox images are available.
 - One-time device enrollment, HTTPS-only remote worker API, encrypted queued job payloads/results, and a Node.js Ollama worker.
 - Native Android local chat with private conversation history, bounded recent context, model import, and local image/OCR preview; plus an installable web-app shell.
@@ -128,3 +128,4 @@ This file is a persistent handoff, not a live messaging channel. A commit cannot
 The web app can use Ollama running on the same computer. On the Lenovo Legion 5 profile reported by the owner (RTX 3060 with 4 GB VRAM, 16 GB RAM, 12th-gen i7), Qwen3 4B Q4 is an optional starting point: Ollama lists it at about 2.5 GB. This is a size-based suggestion, not a fit or speed guarantee; keep context modest if memory is tight. Model source: https://ollama.com/library/qwen3:4b.
 
 After Ollama is running and the model is installed, run `npm run verify:ollama`. The check contacts only loopback on this PC, confirms a real chat reply using a fixed non-private prompt, and prints the model and elapsed time without saving the prompt or answer. It does not download a model. The Android app has its own local LiteRT-LM path and does not require this PC to stay on.
+
