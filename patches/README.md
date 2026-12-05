@@ -32,7 +32,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
 ## Authentication and security (021–030)
 
-21. [~] First owner setup remains loopback-only; Patch 021 serializes concurrent attempts and verifies only one owner is persisted. Recovery and deployment preparation remain open.
+21. [~] First-owner setup remains loopback-only; Patch 021 serializes concurrent attempts and verifies one persisted owner. CI passed 39/39 Node tests and built the Android preview in run 47409467943; recovery and deployment prep remain open.
 22. [x] Scrypt password hashing and timing-safe verification.
 23. [x] HttpOnly, SameSite session cookie.
 24. [x] Same-origin write guard and security headers.

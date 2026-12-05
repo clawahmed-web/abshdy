@@ -2,12 +2,12 @@
 
 Last reviewed: 2026-12-04
 
-## Current continuation checkpoint — Patch 021 in progress
+## Current continuation checkpoint — Patch 021 verified
 
-- Patch 020 is verified at `develop` code commit `230ddf773d6281ebdd6091590cf9b779b23b8854`; its evidence commit is `c6ad2097384df95a86929203b5882781415d50e5`. `main` remains `18717b21da43a7d922d7f9684b7ae573c0c18f88`; open PR #1 remains untouched.
-- GitHub Actions [run 47408222159](https://github.com/clawahmed-web/abshdy/actions/runs/47408222159) passed 38/38 Node tests, syntax checks, backup restore, Android unit tests/build, and APK permission verification. Preview artifact [15880616276](https://github.com/clawahmed-web/abshdy/actions/runs/47408222159/artifacts/15880616276) expires 2026-12-11.
-- Patch 021 adds a one-process owner-setup gate with a concurrent-request regression; CI is pending.
-- Continue original Patch 022 only after Patch 021 passes, keeping `main` unchanged.
+- `develop` is at `e6363d17d0573196a6e6c6e65af4664391020b16`; `main` remains `18717b21da43a7d922d7f9684b7ae573c0c18f88`. Open PR #1 remains untouched and unmerged.
+- GitHub Actions [run 47409467943](https://github.com/clawahmed-web/abshdy/actions/runs/47409467943) passed 39/39 Node tests, syntax checks, backup restore (6 files / 11,774 bytes), Android unit tests, debug APK build, and APK no-Internet-permission verification.
+- Android preview artifact [15881451107](https://github.com/clawahmed-web/abshdy/actions/runs/47409467943/artifacts/15881451107) expires 2026-12-11; artifact ZIP SHA-256 is `8f767254f84346a2f324b549274fa46d4ff81a6e8f92e2906e1d4af366416543`.
+- The in-process setup race is covered. Account recovery and cross-process setup protection remain open. Continue original Patch 022 on `develop`, leaving `main` unchanged.
 
 
 ## Earlier checkpoint before Patch 015
@@ -98,4 +98,4 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Next work
 
-Patch 021 is awaiting CI. Once it passes, continue original Patch 022. Account recovery and multi-process setup protection remain open.
+Continue original Patch 022 from the verified `develop` checkpoint. Account recovery, multiple-owner roles, and cross-process setup races remain unimplemented.
