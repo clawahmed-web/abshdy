@@ -73,7 +73,7 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 ## 022-A — owner-priority photo-to-2.5D relief preview — 2026-12-05
 
 - Added the static preview at [Abshdy Photo Relief Preview](https://abshdy-photo-relief-preview.iridescentapple5.chatgpt.site). Site deployment status is succeeded and access is owner-only; browser interaction remains pending owner sign-in.
-- The browser accepts JPEG/PNG/WebP up to 8 MiB and 12 MP, samples image brightness into a closed relief mesh, and exposes physical width/height, base/relief height, contrast, and invert controls. It exports binary STL in millimeters. Uploaded image pixels are processed locally in the browser; no model inference or hosted file storage is used.
+- The browser accepts JPEG/PNG/WebP up to 20 MiB and 12 MP, samples image brightness into a closed relief mesh, and exposes physical width/height, base/relief height, contrast, and invert controls. It exports binary STL in millimeters. Inserted PATCH-022-C replaced edge-only wireframe with filled shaded faces. Uploaded image pixels are processed locally in the browser; no model inference or hosted file storage is used.
 - This is a 2.5D relief, not complete 360-degree photo-to-object AI, advanced sculpting, or printer-ready verification. No slicer, physical print, phone model inference, or full-app website test has run.
 - Four focused photo-relief tests passed. Code CI [run 47474321665](https://github.com/clawahmed-web/abshdy/actions/runs/47474321665) and develop CI [run 47477961739](https://github.com/clawahmed-web/abshdy/actions/runs/47477961739) passed the 43/43 Node suite, syntax checks, backup restore, Android unit tests/build, and the no-Internet-permission check. The latest Android artifact [15914526988](https://github.com/clawahmed-web/abshdy/actions/runs/47477961739/artifacts/15914526988) expires 2026-12-12 and contains the separate local-chat APK, not the 3D web page.
 - The original 120-item list remains unchanged; this inserted preview does not complete the next original patch or any full image-to-3D requirement.
@@ -85,3 +85,11 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 - OBJ parser normalizes the longest side to 100 mm, supports scaling/rotation, and allows STL only after the closed/outward check. Slicer and physical-print checks remain open.
 - No real TripoSR model, Lenovo inference, HONOR 400 Pro inference, slicer or printer has been tested. Live browser review remains open; 20 MiB applies only to the local 3D route.
 - This inserted patch does not change the order or completion status of the original 120 items.
+
+## 022-C — solid relief preview and 20 MiB upload repair — 2026-12-05
+
+- Replaced edge-only rendering with filled, shaded triangle surfaces and raised the private browser preview limit to 20 MiB. The chat/OCR routes remain at 8 MiB and the 12 MP bound is unchanged.
+- Site source commit a80fcfdf49161380c702aff4737bcbce638a58bb; deployment succeeded at [Abshdy Photo Relief Preview](https://abshdy-photo-relief-preview.iridescentapple5.chatgpt.site), with owner-only access retained.
+- node --check and git diff --check passed; mocked smoke check accepted 20 MiB, rejected +1 byte before image decode, and recorded 12,540 filled faces.
+- Owner visual interaction, a real photo, slicer, physical print, and the full TripoSR route are not covered by this static page.
+- Resume with original PATCH-022; the inserted repair does not count toward the original 120.

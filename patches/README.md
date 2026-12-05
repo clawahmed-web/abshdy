@@ -59,7 +59,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 ## Image understanding and OCR (041–050)
 
 41. [~] JPEG/PNG/WebP payload validation unified across chat, streaming, and OCR; actual image decoding and broader malformed-file fixtures remain.
-42. [x] 8 MiB image limit; exact-boundary rejection verified.
+42. [x] 8 MiB chat/OCR image limit; exact-boundary rejection verified. The separate 3D route accepts 20 MiB.
 43. [~] Forward image to local vision model.
 44. [ ] Test image comprehension with known fixtures.
 45. [~] Add optional local Tesseract OCR adapter with validation, timeout, output cap, and temp cleanup; real engine not installed here.
@@ -195,6 +195,8 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 - PATCH-017.md — adds owner-scoped reversible archive/restore plus a separate archived list; [GitHub Actions run 47358386704](https://github.com/clawahmed-web/abshdy/actions/runs/47358386704) passed 34/34 Node tests and Android preview checks. Browser QA remains pending.
 
 - PATCH-018.md — verifies permanent deletion removes only the selected chat from saved storage, preserves a sibling, and rejects repeated deletion; browser UI review remains open.
-- PATCH-022-A.md — private browser-only photo-to-2.5D relief and STL preview; 4 focused tests passed and develop run 47477961739 passed the 43/43 Node suite plus Android CI. Owner-only live review, slicer/printer checks, and true full-object reconstruction remain open.
+- PATCH-022-A.md — private browser-only photo-to-2.5D relief and STL preview; inserted PATCH-022-C raises its limit to 20 MiB and replaces the wireframe with filled shaded faces. Owner live interaction and slicer/printer checks remain open.
 
 - PATCH-022-B.md — local TripoSR route with a 20 MiB 3D image cap, safe OBJ handling, solid depth-tested surface preview and conditional STL; full CI passed in run 47488134670, with real browser/model/device checks still open.
+
+- PATCH-022-C.md — private Site repair: filled shaded relief preview and 20 MiB upload limit; deployment and a mocked boundary/render smoke check passed. Owner interaction and true 360-degree reconstruction remain open.
