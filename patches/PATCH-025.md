@@ -1,7 +1,7 @@
 # PATCH-025 — server-side session expiry and login throttle window
 
 Date: 2026-12-05  
-State: Verified locally; GitHub Actions pending.
+State: Verified locally and in GitHub Actions.
 
 ## Delivered
 
@@ -16,7 +16,7 @@ State: Verified locally; GitHub Actions pending.
 - `node --test test/*.test.mjs` passed 51/51, including expiry and throttle-reset coverage.
 - `node scripts/restore-drill.mjs` passed: 6 files / 11,774 bytes restored and verified; temporary output removed.
 - `git -c core.whitespace=cr-at-eol diff --check` passed.
-- GitHub Actions is pending the develop update.
+- GitHub Actions [run 47496410224](https://github.com/clawahmed-web/abshdy/actions/runs/47496410224) passed 51/51 Node tests, backup restore, Android build/unit tests, and the no-Internet-permission check.
 
 ## Remaining
 
