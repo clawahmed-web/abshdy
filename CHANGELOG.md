@@ -1,5 +1,13 @@
 # Changelog
 
+## Inserted PATCH-022-A — photo relief and printable STL preview
+
+- Added browser-local photo-to-2.5D relief generation for JPEG/PNG/WebP images up to 8 MiB and 12 MP, with size, base, relief, contrast, and invert controls plus binary STL export in millimeters.
+- Mesh checks cover finite vertices, closed edges with consistent winding, outward signed volume, and STL facet normals. This is a deterministic brightness relief, not AI reconstruction of a complete object.
+- The private static preview is deployed at [Abshdy Photo Relief Preview](https://abshdy-photo-relief-preview.iridescentapple5.chatgpt.site); owner sign-in is required, and live interaction review is pending.
+- Unit tests passed 4/4; GitHub Actions [run 47474321665](https://github.com/clawahmed-web/abshdy/actions/runs/47474321665) passed 43/43 Node tests, syntax checks, backup restore, Android unit tests/build, and APK permission verification.
+- Android artifact [15913088504](https://github.com/clawahmed-web/abshdy/actions/runs/47474321665/artifacts/15913088504) contains a separate local-chat APK and expires 2026-12-12. No physical printer, slicer, phone inference, or full-3D model has been tested.
+
 ## Patch 021 — First-owner setup race protection
 
 - Initial owner setup now uses an in-process gate so overlapping requests cannot both pass the empty-store check. Save failure rolls back the in-memory owner entry.

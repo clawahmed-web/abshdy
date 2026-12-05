@@ -173,6 +173,13 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 - PATCH-012.md — exact image-size boundary coverage and source repair; 22/22 Node tests passed on the isolated ChatGPT branch; develop reconciliation remains open.
 - PATCH-013.md — 22 Node tests and four real Tesseract printed fixture checks passed. See HANDWRITING_OCR_PLAN.md for owner-requested extended benchmark.
 - PATCH-014.md — unified image payload validation across regular chat, streaming chat, and OCR; local 28/28 tests and [GitHub Actions run 47343486869](https://github.com/clawahmed-web/abshdy/actions/runs/47343486869) passed.
+- PATCH-015.md — adds loopback-only Ollama smoke verification and mocked regressions; run 47355570313 passed 31/31 Node tests and Android checks. Real local inference on the owner's laptop remains open.
+- PATCH-016.md — recovers a complete interrupted JSON snapshot and checks 12 concurrent writes; run 47357005331 passed 33/33 Node tests and Android checks.
+- PATCH-017.md — adds owner-scoped archive/restore; run 47358386704 passed 34/34 Node tests and Android checks. Browser review remains open.
+- PATCH-018.md — tests deletion of only the selected conversation while preserving a sibling; run 47359478880 passed CI. Browser list refresh remains open.
+- PATCH-019.md — surfaces local/provider stream failures and preserves interrupted partial replies; run 47363213613 passed 37/37 Node tests and Android checks.
+- PATCH-020.md — tests same-owner refresh, stale-response protection, and scroll preservation; run 47408222159 passed 38/38 Node tests and Android checks. Browser QA and multi-user roles remain open.
+- PATCH-021.md — serializes first-owner setup attempts; run 47409467943 passed 39/39 Node tests and Android checks. Account recovery and cross-process races remain open.
 
 ## Inserted patch notes
 
@@ -188,3 +195,4 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 - PATCH-017.md — adds owner-scoped reversible archive/restore plus a separate archived list; [GitHub Actions run 47358386704](https://github.com/clawahmed-web/abshdy/actions/runs/47358386704) passed 34/34 Node tests and Android preview checks. Browser QA remains pending.
 
 - PATCH-018.md — verifies permanent deletion removes only the selected chat from saved storage, preserves a sibling, and rejects repeated deletion; browser UI review remains open.
+- PATCH-022-A.md — private browser-only photo-to-2.5D relief and STL preview; 4 focused tests and Actions run 47474321665 (43/43 Node tests plus Android CI) passed. Owner-only live review, slicer/printer checks, and true full-object reconstruction remain open.
