@@ -1,5 +1,10 @@
 # Changelog
 
+## Original PATCH-023 — session-cookie security regression coverage
+
+- Setup/login/logout cookie checks now cover Path, HttpOnly, SameSite, lifetime, Domain omission, and HTTPS-only `Secure` behavior behind the trusted proxy; logout must invalidate the session.
+- Local Node tests passed 50/50, JavaScript syntax checks passed, and the restore drill verified 6 files / 11,774 bytes. GitHub Actions is pending.
+
 ## Original PATCH-022 — Scrypt password-storage regression coverage
 
 - Added persisted-store assertions for the 16-byte salt and 64-byte Scrypt digest, correct and wrong password derivation, no plaintext storage, and successful/failed login responses.
@@ -202,3 +207,4 @@
 - Required a stable parent `documentId` in every benchmark manifest row and reject crops of the same document appearing in different splits.
 - Added tests for missing parent IDs and cross-split document reuse. [GitHub Actions run 47348837557](https://github.com/clawahmed-web/abshdy/actions/runs/47348837557) passed Node 28/28, backup verification, Android debug APK build, and the no-Internet-permission check.
 - No dataset acquisition, 5,000-image evaluation, or model training is claimed.
+

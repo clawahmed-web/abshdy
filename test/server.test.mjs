@@ -188,8 +188,13 @@ test("creates the first owner and restricts anonymous conversation access", asyn
     name: "Test Owner", password: ownerPassword
   }, false);
   assert.equal(setup.status, 201);
-  assert.match(setup.headers.get("set-cookie"), /HttpOnly/);
-  assert.match(setup.headers.get("set-cookie"), /SameSite=Strict/);
+  const setupCookie = setup.headers.get("set-cookie");
+  assert.match(setupCookie, /; Path=\//);
+  assert.match(setupCookie, /; HttpOnly(?:;|$)/);
+  assert.match(setupCookie, /; SameSite=Strict(?:;|$)/);
+  assert.match(setupCookie, /; Max-Age=28800(?:;|$)/);
+  assert.doesNotMatch(setupCookie, /; Secure(?:;|$)/i);
+  assert.doesNotMatch(setupCookie, /; Domain=/i);
   const owner = await setup.json();
   assert.equal(owner.user.role, "owner");
   assert.match(cookie, /^abshdy_session=/);
@@ -203,10 +208,64 @@ test("creates the first owner and restricts anonymous conversation access", asyn
   assert.equal(badLogin.status, 401);
   const logout = await jsonRequest("/api/auth/logout", "POST", {});
   assert.equal(logout.status, 200);
+  const clearedCookie = logout.headers.get("set-cookie");
+  assert.match(clearedCookie, /; Path=\//);
+  assert.match(clearedCookie, /; HttpOnly(?:;|$)/);
+  assert.match(clearedCookie, /; SameSite=Strict(?:;|$)/);
+  assert.match(clearedCookie, /; Max-Age=0(?:;|$)/);
+  assert.doesNotMatch(clearedCookie, /; Secure(?:;|$)/i);
+  assert.doesNotMatch(clearedCookie, /; Domain=/i);
   const signedOut = await request("/api/conversations", {}, false);
   assert.equal(signedOut.status, 401);
   const login = await jsonRequest("/api/auth/login", "POST", { password: ownerPassword }, false);
   assert.equal(login.status, 200);
+  const loginCookie = login.headers.get("set-cookie");
+  assert.match(loginCookie, /; Path=\//);
+  assert.match(loginCookie, /; HttpOnly(?:;|$)/);
+  assert.match(loginCookie, /; SameSite=Strict(?:;|$)/);
+  assert.match(loginCookie, /; Max-Age=28800(?:;|$)/);
+  assert.doesNotMatch(loginCookie, /; Secure(?:;|$)/i);
+});
+
+test("marks session cookies Secure behind a trusted HTTPS proxy", async () => {
+  const previousTrustProxy = process.env.ABSHDY_TRUST_PROXY;
+  const previousCookie = cookie;
+  process.env.ABSHDY_TRUST_PROXY = "true";
+  const origin = "https://" + new URL(baseUrl).host;
+  const proxyHeaders = { Origin: origin, "X-Forwarded-Proto": "https" };
+  try {
+    const login = await jsonRequest("/api/auth/login", "POST", {
+      password: ownerPassword
+    }, false, proxyHeaders);
+    assert.equal(login.status, 200);
+    const issuedCookie = login.headers.get("set-cookie");
+    assert.match(issuedCookie, /; Path=\//);
+    assert.match(issuedCookie, /; HttpOnly(?:;|$)/);
+    assert.match(issuedCookie, /; SameSite=Strict(?:;|$)/);
+    assert.match(issuedCookie, /; Max-Age=28800(?:;|$)/);
+    assert.match(issuedCookie, /; Secure(?:;|$)/);
+    assert.doesNotMatch(issuedCookie, /; Domain=/i);
+
+    const sessionCookie = issuedCookie.split(";")[0];
+    const logout = await jsonRequest("/api/auth/logout", "POST", {}, false, {
+      ...proxyHeaders, Cookie: sessionCookie
+    });
+    assert.equal(logout.status, 200);
+    const clearedCookie = logout.headers.get("set-cookie");
+    assert.match(clearedCookie, /; Path=\//);
+    assert.match(clearedCookie, /; HttpOnly(?:;|$)/);
+    assert.match(clearedCookie, /; SameSite=Strict(?:;|$)/);
+    assert.match(clearedCookie, /; Max-Age=0(?:;|$)/);
+    assert.match(clearedCookie, /; Secure(?:;|$)/);
+    const invalidated = await request("/api/auth/me", {
+      headers: { ...proxyHeaders, Cookie: sessionCookie }
+    }, false);
+    assert.equal((await invalidated.json()).authenticated, false);
+  } finally {
+    if (previousTrustProxy === undefined) delete process.env.ABSHDY_TRUST_PROXY;
+    else process.env.ABSHDY_TRUST_PROXY = previousTrustProxy;
+    cookie = previousCookie;
+  }
 });
 
 test("rejects cross-origin writes", async () => {
@@ -1246,3 +1305,4 @@ test("surfaces errors emitted inside an OpenAI-compatible event stream", async (
     await jsonRequest("/api/admin/settings", "POST", { paidEnabled: false });
   }
 });
+
