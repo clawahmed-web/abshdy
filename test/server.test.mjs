@@ -84,6 +84,10 @@ test("serves the responsive entry page with security headers", async () => {
   assert.match(html, /id="sphere-diameter-x"[^>]*min="0\.5"[^>]*max="1000"/);
   assert.match(html, /id="sphere-diameter-y"[^>]*min="0\.5"[^>]*max="1000"/);
   assert.match(html, /id="sphere-diameter-z"[^>]*min="0\.5"[^>]*max="1000"/);
+  assert.match(html, /id="cylinder-dimension-controls"[^>]*hidden/);
+  assert.match(html, /id="cylinder-diameter-x"[^>]*min="0\.5"[^>]*max="1000"/);
+  assert.match(html, /id="cylinder-height-y"[^>]*min="0\.5"[^>]*max="1000"/);
+  assert.match(html, /id="cylinder-diameter-z"[^>]*min="0\.5"[^>]*max="1000"/);
   assert.match(html, /id="library-retention-note"/);
   assert.match(html, /id="ocr-batch-input"[^>]*multiple/);
   assert.match(html, /id="ocr-batch-status"[^>]*role="status"[^>]*aria-live="polite"/);
@@ -116,6 +120,9 @@ test("serves the responsive entry page with security headers", async () => {
   assert.match(appScript, /getSphereDimensions, setSphereDimensions/);
   assert.match(appScript, /sphereResized:\s*"تم تعديل أبعاد الكرة\."/);
   assert.match(appScript, /sphereResized:\s*"Sphere dimensions updated\."/);
+  assert.match(appScript, /getCylinderDimensions, setCylinderDimensions/);
+  assert.match(appScript, /cylinderResized:\s*"تم تعديل أبعاد الأسطوانة\."/);
+  assert.match(appScript, /cylinderResized:\s*"Cylinder dimensions updated\."/);
   assert.match(appScript, /localOnlyTitle/);
   assert.doesNotMatch(appScript, /paid-form|provider-key|paidEnabled:\s*true/);
   const sqlHandlerStart = appScript.indexOf('$("sql-review-form").addEventListener');

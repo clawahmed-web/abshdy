@@ -11,6 +11,7 @@ import {
   createPrimitiveMesh,
   getBoxDimensions,
   getSphereDimensions,
+  getCylinderDimensions,
   deleteMeshTriangles,
   duplicateMeshObject,
   extrudeMeshTriangles,
@@ -25,6 +26,7 @@ import {
   setMeshVertex,
   setBoxDimensions,
   setSphereDimensions,
+  setCylinderDimensions,
   subdivideMeshObject,
   deleteMeshFace
 } from "../web/mesh-editor.js";
@@ -108,6 +110,45 @@ test("Sphere diameter editing rejects a different primitive and unsafe values", 
   assert.throws(() => setSphereDimensions([box], box.id, [20, 20, 20]), /select a Sphere/i);
   for (const values of [[0, 20, 20], [1000.5, 20, 20], [20, Infinity, 20]]) {
     assert.throws(() => setSphereDimensions([sphere], sphere.id, values), /between 0\.5 and 1000 mm/i);
+  }
+});
+
+test("Cylinder has a dense capped mesh with editable diameter and height", () => {
+  const cylinder = createMeshObject(createPrimitiveMesh("Cylinder"), {
+    id: "cylinder", name: "Cylinder", kind: "primitive", primitiveShape: "Cylinder"
+  });
+  cylinder.transform.scale = [2, 1, 0.5];
+  assert.equal(cylinder.mesh.vertices.length, 96);
+  assert.equal(cylinder.mesh.faces.length, 50);
+  assert.deepEqual(getCylinderDimensions(cylinder), [40, 20, 10]);
+
+  const resized = setCylinderDimensions([cylinder], cylinder.id, [50, 30, 15]);
+  assert.deepEqual(getCylinderDimensions(resized[0]), [50, 30, 15]);
+  assert.deepEqual(getCylinderDimensions(cylinder), [40, 20, 10], "the input cylinder remains unchanged");
+  const combined = combineMeshObjects(resized);
+  assert.equal(combined.faces.length, 188, "side quads and both caps triangulate into solid geometry");
+  assert.equal(validateClosedMesh(combined).valid, true);
+
+  const exportedFaces = exportObjFromObjects(resized).split(/\r?\n/).filter(line => line.startsWith("f "));
+  assert.equal(exportedFaces.length, 50);
+  assert.equal(exportedFaces.filter(line => line.split(/\s+/).length === 49).length, 2, "OBJ retains both n-gon caps");
+  assert.ok(exportedFaces.every(line => line.split(/\s+/).slice(1).every(token => {
+    const index = Number(token);
+    return Number.isSafeInteger(index) && index >= 1 && index <= 96;
+  })), "exported face indexes stay inside the cylinder's vertex array");
+});
+
+test("Cylinder dimensions reject another primitive and unsafe millimeter values", () => {
+  const cylinder = createMeshObject(createPrimitiveMesh("Cylinder"), {
+    id: "cylinder", name: "Cylinder", kind: "primitive", primitiveShape: "Cylinder"
+  });
+  const sphere = createMeshObject(createPrimitiveMesh("Sphere"), {
+    id: "sphere", name: "Sphere", kind: "primitive", primitiveShape: "Sphere"
+  });
+  assert.equal(getCylinderDimensions(sphere), null);
+  assert.throws(() => setCylinderDimensions([sphere], sphere.id, [20, 20, 20]), /select a Cylinder/i);
+  for (const values of [[0, 20, 20], [20, 1000.5, 20], [20, 20, Infinity]]) {
+    assert.throws(() => setCylinderDimensions([cylinder], cylinder.id, values), /between 0\.5 and 1000 mm/i);
   }
 });
 

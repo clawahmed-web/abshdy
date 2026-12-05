@@ -1,9 +1,15 @@
 # Changelog
 
-## Original PATCH-052 — editable Sphere geometry (local tests passed; CI pending)
+## Original PATCH-053 — editable Cylinder dimensions and caps (local tests passed; CI pending)
+
+- Increased Cylinder radial segments to 48 and added X/Z diameters plus Y height controls in millimeters. The controls modify the actual mesh while preserving both polygon caps, side topology, scaling, export geometry, and undo support.
+- Focused mesh editor/viewer tests passed 26/26 and the full Node suite passed 140/140 on Node 24.22.3; `node --check web/app.js` and CRLF-aware whitespace checks passed. CI will be recorded after publication.
+- Browser/touch review, slicer validation, and real TripoSR output remain open.
+
+## Original PATCH-052 — editable Sphere geometry (local tests and CI passed)
 
 - Increased the default Sphere surface density to 482 vertices and 960 triangles; added X/Y/Z millimeter diameter controls that edit the mesh into a sphere or ellipsoid while preserving a closed surface and affecting exports.
-- Focused mesh editor/viewer tests passed 24/24 and the full Node suite passed 138/138 on Node 24.22.3; `node --check web/app.js` and CRLF-aware whitespace checks passed. CI will be recorded after publication.
+- Focused mesh editor/viewer tests passed 24/24 and the full Node suite passed 138/138 on Node 24.22.3; `node --check web/app.js` and CRLF-aware whitespace checks passed. GitHub Actions [run 47554811963](https://github.com/clawahmed-web/abshdy/actions/runs/47554811963) passed Node tests, backup verification, Android debug APK build, and the no-Internet-permission check; artifact [15947905210](https://github.com/clawahmed-web/abshdy/actions/runs/47554811963/artifacts/15947905210) expires 2026-12-12. OCR workflow [47554812024](https://github.com/clawahmed-web/abshdy/actions/runs/47554812024) passed.
 - Browser/touch review and real TripoSR output remain open; no claim is made that primitive editing repairs a generated mesh.
 
 ## Original PATCH-051 — editable Box dimensions (local tests and CI passed)

@@ -47,7 +47,7 @@ function makeUvSphere() {
 function makeCylinder() {
   const vertices = [];
   const faces = [];
-  const columns = 32;
+  const columns = 48;
   for (let ring = 0; ring < 2; ring++) {
     for (let column = 0; column < columns; column++) {
       const angle = 2 * Math.PI * column / columns;
@@ -204,6 +204,10 @@ export function getSphereDimensions(object) {
   return getPrimitiveDimensions(object, "Sphere");
 }
 
+export function getCylinderDimensions(object) {
+  return getPrimitiveDimensions(object, "Cylinder");
+}
+
 function setPrimitiveDimensions(objects, objectId, dimensions, shape) {
   const object = objects.find(item => item.id === objectId);
   if (!object || object.primitiveShape !== shape) throw new TypeError("Select a " + shape + " primitive to edit its dimensions.");
@@ -232,6 +236,10 @@ export function setBoxDimensions(objects, objectId, dimensions) {
 
 export function setSphereDimensions(objects, objectId, dimensions) {
   return setPrimitiveDimensions(objects, objectId, dimensions, "Sphere");
+}
+
+export function setCylinderDimensions(objects, objectId, dimensions) {
+  return setPrimitiveDimensions(objects, objectId, dimensions, "Cylinder");
 }
 
 function inverseRotateRadians([x0, y0, z0], [rx, ry, rz]) {

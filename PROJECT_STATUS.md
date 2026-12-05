@@ -2,12 +2,18 @@
 
 Last reviewed: 2026-12-05
 
-## Current checkpoint — original PATCH-052 (local mesh checks passed; browser review pending)
+## Current checkpoint — original PATCH-053 (local mesh checks passed; browser review pending)
 
-- Increased the Sphere mesh to 482 vertices and 960 triangles and added X/Y/Z diameter controls in millimeters. The controls reshape the actual mesh into a sphere or ellipsoid, respect the existing axis scale, preserve the local center and topology, affect export, and use the existing undo stack.
-- Focused mesh editor/viewer tests passed 24/24 and the full Node suite passed 138/138 on Node 24.22.3; `node --check web/app.js` and CRLF-aware whitespace checks passed. CI for PATCH-052 is pending.
+- Increased the Cylinder to 48 radial segments and added editable X/Z diameter plus Y height fields in millimeters. These controls modify the actual mesh and keep two caps, side faces, local center, and export geometry intact; edits use the existing undo history.
+- Focused mesh editor/viewer tests passed 26/26 and the full Node suite passed 140/140 on Node 24.22.3; `node --check web/app.js` and CRLF-aware whitespace checks passed. CI for PATCH-053 is pending.
 - Browser and touch layout checks remain open while the owner is testing the 3D page. Primitive editing does not establish that TripoSR output is untangled or visually accurate; real local-model output and slicer validation remain open.
-- Original PATCH-053 is next: improve editable Cylinder geometry.
+- Original PATCH-054 is next: direct viewport rotation and scaling.
+
+## Previous checkpoint — original PATCH-052 (CI passed; browser review pending)
+
+- Increased Sphere mesh density to 482 vertices and 960 triangles; added X/Y/Z millimeter diameter controls that modify the actual mesh and exports while preserving a closed surface.
+- Focused mesh editor/viewer tests passed 24/24 and full Node suite passed 138/138 on Node 24.22.3. CI [run 47554811963](https://github.com/clawahmed-web/abshdy/actions/runs/47554811963) passed Node, backup verification, Android APK build, and the no-Internet-permission check; artifact [15947905210](https://github.com/clawahmed-web/abshdy/actions/runs/47554811963/artifacts/15947905210) expires 2026-12-12. OCR workflow [47554812024](https://github.com/clawahmed-web/abshdy/actions/runs/47554812024) passed.
+- Browser/touch review remains open.
 
 ## Previous checkpoint — original PATCH-051 (CI passed; browser review pending)
 

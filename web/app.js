@@ -5,7 +5,8 @@ import { reviewSql } from "./sql-review.js";
 import { diagnoseDatabaseError, reviewExecutionPlan } from "./db-diagnostics.js";
 import {
   appendMeshObject, combineMeshObjects, createMeshObject, createPrimitiveMesh,
-  getBoxDimensions, getSphereDimensions, setBoxDimensions, setSphereDimensions,
+  getBoxDimensions, getSphereDimensions, getCylinderDimensions,
+  setBoxDimensions, setSphereDimensions, setCylinderDimensions,
   applyMeshBrush, createMeshBrushContext, createMeshVertexDragContext, deleteMeshFace, deleteMeshTriangles,
   extrudeMeshTriangles,
   duplicateMeshObject, exportObjFromObjects, getMeshVertex, getMeshVertexInView,
@@ -113,6 +114,8 @@ const words = {
     boxResized: "تم تعديل أبعاد الصندوق.", boxDimensionError: "تعذر تعديل أبعاد الصندوق:",
     sphereDimensions: "أقطار الكرة (مم)", sphereDiameterX: "القطر X", sphereDiameterY: "القطر Y", sphereDiameterZ: "القطر Z",
     sphereResized: "تم تعديل أبعاد الكرة.", sphereDimensionError: "تعذر تعديل أبعاد الكرة:",
+    cylinderDimensions: "أبعاد الأسطوانة (مم)", cylinderDiameterX: "قطر X", cylinderHeightY: "ارتفاع Y", cylinderDiameterZ: "قطر Z",
+    cylinderResized: "تم تعديل أبعاد الأسطوانة.", cylinderDimensionError: "تعذر تعديل أبعاد الأسطوانة:",
     positionX: "موضع X (مم)", positionY: "موضع Y (مم)", positionZ: "موضع Z (مم)",
     rotationX: "دوران X (°)", rotationY: "دوران Y (°)", rotationZ: "دوران Z (°)",
     duplicatePart: "نسخ الجزء", deletePart: "حذف الجزء", importObj: "إضافة ملف OBJ كمجسم",
@@ -304,6 +307,8 @@ const words = {
     boxResized: "Box dimensions updated.", boxDimensionError: "Could not edit the box dimensions:",
     sphereDimensions: "Sphere diameters (mm)", sphereDiameterX: "Diameter X", sphereDiameterY: "Diameter Y", sphereDiameterZ: "Diameter Z",
     sphereResized: "Sphere dimensions updated.", sphereDimensionError: "Could not edit the sphere dimensions:",
+    cylinderDimensions: "Cylinder dimensions (mm)", cylinderDiameterX: "Diameter X", cylinderHeightY: "Height Y", cylinderDiameterZ: "Diameter Z",
+    cylinderResized: "Cylinder dimensions updated.", cylinderDimensionError: "Could not edit the cylinder dimensions:",
     positionX: "Position X (mm)", positionY: "Position Y (mm)", positionZ: "Position Z (mm)",
     rotationX: "Rotation X (°)", rotationY: "Rotation Y (°)", rotationZ: "Rotation Z (°)",
     duplicatePart: "Duplicate part", deletePart: "Delete part", importObj: "Add OBJ file as a model",
@@ -1782,6 +1787,12 @@ function syncMeshEditorControls() {
     $(id).disabled = !sphereDimensions;
     $(id).value = sphereDimensions ? String(Number(sphereDimensions[axis].toFixed(3))) : "20";
   }
+  const cylinderDimensions = object?.primitiveShape === "Cylinder" ? getCylinderDimensions(object) : null;
+  $("cylinder-dimension-controls").hidden = !cylinderDimensions;
+  for (const [id, axis] of [["cylinder-diameter-x", 0], ["cylinder-height-y", 1], ["cylinder-diameter-z", 2]]) {
+    $(id).disabled = !cylinderDimensions;
+    $(id).value = cylinderDimensions ? String(Number(cylinderDimensions[axis].toFixed(3))) : "20";
+  }
   $("add-shape").disabled = state.mesh.objects.length >= 64;
   $("duplicate-object").disabled = !object || state.mesh.objects.length >= 64;
   $("delete-object").disabled = !object;
@@ -2185,6 +2196,8 @@ bindPrimitiveDimensionFields("Box", [["box-width", 0], ["box-height", 1], ["box-
   getBoxDimensions, setBoxDimensions, "boxResized", "boxDimensionError");
 bindPrimitiveDimensionFields("Sphere", [["sphere-diameter-x", 0], ["sphere-diameter-y", 1], ["sphere-diameter-z", 2]],
   getSphereDimensions, setSphereDimensions, "sphereResized", "sphereDimensionError");
+bindPrimitiveDimensionFields("Cylinder", [["cylinder-diameter-x", 0], ["cylinder-height-y", 1], ["cylinder-diameter-z", 2]],
+  getCylinderDimensions, setCylinderDimensions, "cylinderResized", "cylinderDimensionError");
 $("add-shape").addEventListener("click", () => {
   try {
     const count = state.mesh.objects.length;
