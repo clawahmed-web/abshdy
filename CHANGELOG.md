@@ -1,5 +1,13 @@
 # Changelog
 
+## Inserted PATCH-022-B — local single-image 3D reconstruction
+
+- Added a local-only TripoSR API route, optional local source/model configuration, offline model flags, image dimension limits, bounded processing, and CPU fallback after CUDA out-of-memory.
+- Added safe OBJ parsing, millimeter normalization, browser preview and transforms, OBJ export, and STL export only for meshes that pass the closed/outward validator.
+- Regression coverage exercises the authenticated route with a mock model runner and parser fixtures. CI and real local model inference are pending.
+- The owner reports an RTX 3060 with 4 GB VRAM. TripoSR's upstream default is about 6 GB; reduced memory settings and CPU fallback are implemented, but device fit/quality and timing remain unverified.
+- Source/model are not bundled. Local model files must be configured before launch; inference runs offline and images are removed from temporary storage after each request.
+
 ## Inserted PATCH-022-A — photo relief and printable STL preview
 
 - Added browser-local photo-to-2.5D relief generation for JPEG/PNG/WebP images up to 8 MiB and 12 MP, with size, base, relief, contrast, and invert controls plus binary STL export in millimeters.

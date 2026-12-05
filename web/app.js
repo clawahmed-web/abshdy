@@ -1,11 +1,12 @@
 import { buildPhotoRelief, exportBinaryStl, validateClosedMesh } from "./photo-relief.js";
+import { parseObjMesh } from "./obj-mesh.js";
 
 const $ = id => document.getElementById(id);
 const state = {
   lang: "ar", view: "chat", mode: "chat", user: null,
   conversations: [], projects: [], currentProjectId: "all", currentId: null, currentUpdatedAt: null, currentContinuation: null, currentArchivedAt: null, showArchived: false, image: null,
   hardware: null, busy: false, controller: null, syncingConversation: false, retryPending: false, lastRequest: null,
-  mesh: { rx: -0.25, ry: 0.52, rz: 0.35, dragging: false, photoPixels: null, photoMesh: null, photoUrl: "", photoName: "" }
+  mesh: { rx: -0.25, ry: 0.52, rz: 0.35, dragging: false, photoPixels: null, photoMesh: null, generatedMesh: null, generatedObj: "", generatedCompute: "", photoUrl: "", photoName: "" }
 };
 
 const words = {
@@ -44,6 +45,12 @@ const words = {
     dragHint: "اسحب لتدوير المعاينة", shape: "شكل أساسي", scaleX: "العرض", scaleY: "الارتفاع",
     scaleZ: "العمق", rotation: "دوران المعاينة", exportObj: "تصدير OBJ", imageRef: "ارفع صورة",
     meshLimit: "الصورة تُعالج داخل المتصفح فقط. الناتج نقش بارز من درجات السطوع، وليس إعادة بناء لجسم كامل من صورة واحدة.",
+    reconstruct3d: "إعادة بناء مجسم كامل محليًا", reconstructing3d: "جارٍ إنشاء المجسم محليًا…",
+    triposrNote: "يتطلب تثبيت TripoSR وملفاته على هذا الكمبيوتر. الصورة تذهب إلى خادمك المحلي فقط؛ لا يوجد استدلال سحابي.",
+    generatedMeshReady: "تم إنشاء مجسم TripoSR محليًا. افحص الشكل والمقاس قبل الطباعة.",
+    generatedMeshError: "تعذر إنشاء المجسم المحلي:", cpuProcessing: "المعالجة تمت على المعالج.",
+    cpuFallback: "ذاكرة كارت الشاشة لم تكفِ؛ اكتمل على المعالج.", gpuProcessing: "المعالجة تمت على كارت الشاشة.",
+    stlMeshNeedsRepair: "المجسم الناتج غير مغلق بالكامل؛ تصدير STL مقفول حتى إصلاحه.",
     photoMeshLabel: "نقش بارز من الصورة", photoWidth: "عرض المجسم (مم)", photoHeight: "ارتفاع المجسم (مم)",
     photoRelief: "ارتفاع التفاصيل (مم)", photoBase: "سمك القاعدة (مم)", photoContrast: "وضوح التفاصيل",
     photoInvert: "عكس الارتفاعات", photoControls: "إعدادات الطباعة", exportStl: "تصدير STL للطباعة",
@@ -106,6 +113,12 @@ const words = {
     dragHint: "Drag to rotate the preview", shape: "Primitive", scaleX: "Width", scaleY: "Height",
     scaleZ: "Depth", rotation: "Preview rotation", exportObj: "Export OBJ", imageRef: "Upload a photo",
     meshLimit: "The image stays in this browser. The result is a brightness-based relief, not a full object reconstruction from one photo.",
+    reconstruct3d: "Reconstruct a full 3D object locally", reconstructing3d: "Reconstructing locally…",
+    triposrNote: "TripoSR and its model files must be installed on this computer. The image goes only to your local server; inference is not cloud-hosted.",
+    generatedMeshReady: "Local TripoSR reconstruction finished. Inspect the shape and dimensions before printing.",
+    generatedMeshError: "Local reconstruction failed:", cpuProcessing: "Processed on the CPU.",
+    cpuFallback: "GPU memory was insufficient; completed on the CPU.", gpuProcessing: "Processed on the GPU.",
+    stlMeshNeedsRepair: "The generated mesh is not closed; STL export stays disabled until it is repaired.",
     photoMeshLabel: "Photo relief", photoWidth: "Model width (mm)", photoHeight: "Model height (mm)",
     photoRelief: "Relief height (mm)", photoBase: "Base thickness (mm)", photoContrast: "Detail contrast",
     photoInvert: "Invert raised areas", photoControls: "Print settings", exportStl: "Export printable STL",
@@ -1046,6 +1059,21 @@ function meshGeometry() {
     });
     return { vertices, faces: state.mesh.photoMesh.faces, topFaceCount: state.mesh.photoMesh.topFaceCount };
   }
+  if (state.mesh.generatedMesh) {
+    const sx = Number($("scale-x").value), sy = Number($("scale-y").value), sz = Number($("scale-z").value);
+    const rz = Number($("rotation").value) * Math.PI / 180;
+    const vertices = state.mesh.generatedMesh.vertices.map(([x0, y0, z0]) => {
+      let x = x0 * sx, y = y0 * sy, z = z0 * sz;
+      const x1 = x * Math.cos(state.mesh.rx) - y * Math.sin(state.mesh.rx);
+      const y1 = x * Math.sin(state.mesh.rx) + y * Math.cos(state.mesh.rx);
+      x = x1; y = y1;
+      const y2 = y * Math.cos(state.mesh.ry) - z * Math.sin(state.mesh.ry);
+      const z2 = y * Math.sin(state.mesh.ry) + z * Math.cos(state.mesh.ry);
+      y = y2; z = z2;
+      return [x * Math.cos(rz) - y * Math.sin(rz), x * Math.sin(rz) + y * Math.cos(rz), z];
+    });
+    return { vertices, faces: state.mesh.generatedMesh.faces };
+  }
   const shape = $("shape").value;
   const vertices = [];
   const faces = [];
@@ -1133,30 +1161,31 @@ function drawMesh() {
   ctx.globalAlpha = 1;
   const mesh = meshGeometry();
   const centerX = width / 2, centerY = height / 2;
-  const xs = mesh.vertices.map(vertex => vertex[0]);
-  const ys = mesh.vertices.map(vertex => vertex[1]);
-  const zs = mesh.vertices.map(vertex => vertex[2]);
-  const middle = [
-    (Math.min(...xs) + Math.max(...xs)) / 2,
-    (Math.min(...ys) + Math.max(...ys)) / 2,
-    (Math.min(...zs) + Math.max(...zs)) / 2
-  ];
-  const span = Math.max(
-    Math.max(...xs) - Math.min(...xs),
-    Math.max(...ys) - Math.min(...ys),
-    Math.max(...zs) - Math.min(...zs),
-    0.001
-  );
-  const scale = Math.min(width, height) * 0.78 / span;
+  const minimum = [Infinity, Infinity, Infinity];
+  const maximum = [-Infinity, -Infinity, -Infinity];
+  for (const vertex of mesh.vertices) {
+    for (let axis = 0; axis < 3; axis++) {
+      minimum[axis] = Math.min(minimum[axis], vertex[axis]);
+      maximum[axis] = Math.max(maximum[axis], vertex[axis]);
+    }
+  }
+  const middle = minimum.map((value, axis) => (value + maximum[axis]) / 2);
+  const span = Math.max(maximum[0] - minimum[0], maximum[1] - minimum[1], maximum[2] - minimum[2], 0.001);
+  const scale = Math.min(width, height) * 0.94 / span;
   const projected = mesh.vertices.map(([x, y, z]) => {
-    x = (x - middle[0]) * scale; y = (y - middle[1]) * scale; z = (z - middle[2]) * scale;
-    const distance = 4.7 - z;
-    const perspective = 3.4 / distance;
-    return [centerX + x * perspective, centerY - y * perspective, z];
+    const normalizedDepth = (z - middle[2]) / span;
+    const perspective = 3.4 / (4.7 - normalizedDepth * 2.4);
+    return [
+      centerX + (x - middle[0]) * scale * perspective,
+      centerY - (y - middle[1]) * scale * perspective,
+      normalizedDepth
+    ];
   });
   const edges = new Set();
   const renderFaces = mesh.topFaceCount ? mesh.faces.slice(0, mesh.topFaceCount) : mesh.faces;
-  for (const face of renderFaces) {
+  const faceStride = Math.max(1, Math.ceil(renderFaces.length / 20000));
+  for (let faceIndex = 0; faceIndex < renderFaces.length; faceIndex += faceStride) {
+    const face = renderFaces[faceIndex];
     for (let i = 0; i < face.length; i++) {
       const a = face[i], b = face[(i + 1) % face.length];
       edges.add(Math.min(a, b) + ":" + Math.max(a, b));
@@ -1213,12 +1242,30 @@ $("export-obj").addEventListener("click", () => {
 });
 function setPhotoMode(enabled) {
   $("primitive-controls").hidden = enabled;
+  $("shape-control").hidden = false;
   $("photo-controls").hidden = !enabled;
   $("export-obj").hidden = enabled;
   $("export-stl").hidden = !enabled;
   $("clear-photo").hidden = !enabled;
+  $("generate-3d").hidden = !enabled;
+  $("triposr-note").hidden = !enabled;
   $("photo-note").textContent = t("meshLimit");
   if (enabled) setNotice("mesh-status", t("photoReady"));
+}
+function setGeneratedMode(enabled) {
+  $("primitive-controls").hidden = false;
+  $("shape-control").hidden = enabled;
+  $("photo-controls").hidden = true;
+  $("generate-3d").hidden = !Boolean(state.mesh.photoPixels);
+  $("triposr-note").hidden = !Boolean(state.mesh.photoPixels);
+  $("export-obj").hidden = !enabled;
+  $("clear-photo").hidden = !enabled;
+  $("photo-note").textContent = enabled ? t("generatedMeshReady") : t("meshLimit");
+  const check = enabled && state.mesh.generatedMesh ? validateClosedMesh(meshGeometry()) : null;
+  const printable = Boolean(check?.valid);
+  $("export-stl").hidden = !printable;
+  $("export-stl").disabled = !printable;
+  if (enabled && !printable) setNotice("mesh-status", t("stlMeshNeedsRepair"), true);
 }
 function refreshPhotoRelief() {
   if (!state.mesh.photoPixels) return;
@@ -1245,6 +1292,19 @@ function refreshPhotoRelief() {
 $("mesh-image").addEventListener("change", async () => {
   const file = $("mesh-image").files[0];
   if (!file) return;
+  state.mesh.photoPixels = null;
+  state.mesh.photoMesh = null;
+  state.mesh.generatedMesh = null;
+  state.mesh.generatedObj = "";
+  state.mesh.generatedCompute = "";
+  state.mesh.photoName = "";
+  if (state.mesh.photoUrl) URL.revokeObjectURL(state.mesh.photoUrl);
+  state.mesh.photoUrl = "";
+  $("mesh-reference").hidden = true;
+  $("mesh-reference").removeAttribute("src");
+  setPhotoMode(false);
+  setGeneratedMode(false);
+  drawMesh();
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 8 * 1024 * 1024) {
     alert(t("photoBadType"));
     $("mesh-image").value = "";
@@ -1264,6 +1324,9 @@ $("mesh-image").addEventListener("change", async () => {
     if (!context) throw new Error(t("photoDecodeError"));
     context.drawImage(bitmap, 0, 0, columns, rows);
     state.mesh.photoPixels = { width: columns, height: rows, data: context.getImageData(0, 0, columns, rows).data };
+    state.mesh.generatedMesh = null;
+    state.mesh.generatedObj = "";
+    state.mesh.generatedCompute = "";
     if (state.mesh.photoUrl) URL.revokeObjectURL(state.mesh.photoUrl);
     state.mesh.photoUrl = URL.createObjectURL(file);
     $("mesh-reference").src = state.mesh.photoUrl;
@@ -1279,18 +1342,68 @@ $("mesh-image").addEventListener("change", async () => {
   } catch (error) {
     state.mesh.photoPixels = null;
     state.mesh.photoMesh = null;
+    state.mesh.generatedMesh = null;
+    state.mesh.generatedObj = "";
+    state.mesh.generatedCompute = "";
     setPhotoMode(false);
+    setGeneratedMode(false);
     alert(error instanceof RangeError ? error.message : t("photoDecodeError"));
   } finally {
     if (bitmap) bitmap.close();
   }
 });
+$("generate-3d").addEventListener("click", async () => {
+  const file = $("mesh-image").files[0];
+  if (!file || !state.mesh.photoPixels) return;
+  const button = $("generate-3d");
+  button.disabled = true;
+  button.textContent = t("reconstructing3d");
+  setNotice("mesh-status", t("reconstructing3d"));
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let binary = "";
+    for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+    }
+    const response = await fetch("/api/mesh/reconstruct", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mimeType: file.type, data: btoa(binary) })
+    });
+    if (!response.ok) {
+      let message = "HTTP " + response.status;
+      try { message = (await response.json()).error || message; } catch {}
+      throw new Error(message);
+    }
+    const obj = await response.text();
+    const mesh = parseObjMesh(obj);
+    state.mesh.generatedMesh = mesh;
+    state.mesh.generatedObj = obj;
+    state.mesh.generatedCompute = response.headers.get("x-abshdy-compute") || "unknown";
+    state.mesh.photoMesh = null;
+    setPhotoMode(false);
+    setGeneratedMode(true);
+    drawMesh();
+    const computeMessage = state.mesh.generatedCompute === "cpu" ? t("cpuProcessing") :
+      state.mesh.generatedCompute === "cpu-fallback" ? t("cpuFallback") :
+      state.mesh.generatedCompute === "cuda-low-memory" ? t("gpuProcessing") : "";
+    if (validateClosedMesh(meshGeometry()).valid) {
+      setNotice("mesh-status", t("generatedMeshReady") + " " + computeMessage);
+    }
+  } catch (error) {
+    setNotice("mesh-status", t("generatedMeshError") + " " + error.message, true);
+  } finally {
+    button.disabled = false;
+    button.textContent = t("reconstruct3d");
+  }
+});
 $("export-stl").addEventListener("click", () => {
   try {
-    if (!state.mesh.photoMesh) throw new TypeError(t("stlError"));
-    const check = validateClosedMesh(state.mesh.photoMesh);
+    const mesh = state.mesh.photoMesh || (state.mesh.generatedMesh ? meshGeometry() : null);
+    if (!mesh) throw new TypeError(t("stlError"));
+    const check = validateClosedMesh(mesh);
     if (!check.valid) throw new TypeError(check.errors.join(" "));
-    const bytes = exportBinaryStl(state.mesh.photoMesh);
+    const bytes = exportBinaryStl(mesh);
     const blob = new Blob([bytes], { type: "model/stl" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
@@ -1305,9 +1418,14 @@ $("export-stl").addEventListener("click", () => {
 $("clear-photo").addEventListener("click", () => {
   state.mesh.photoPixels = null;
   state.mesh.photoMesh = null;
+  state.mesh.generatedMesh = null;
+  state.mesh.generatedObj = "";
+  state.mesh.generatedCompute = "";
   state.mesh.photoName = "";
   if (state.mesh.photoUrl) URL.revokeObjectURL(state.mesh.photoUrl);
   state.mesh.photoUrl = "";
+  $("generate-3d").hidden = true;
+  $("triposr-note").hidden = true;
   $("mesh-reference").hidden = true;
   $("mesh-reference").removeAttribute("src");
   $("mesh-image").value = "";

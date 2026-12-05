@@ -63,6 +63,71 @@ test("reports local hardware and Ollama availability without exposing secrets", 
 });
 
 
+test("runs authenticated local image-to-3D reconstruction without persisting the image", async () => {
+  const fs = await import("node:fs/promises");
+  const root = await mkdtemp(path.join(os.tmpdir(), "abshdy-mesh-api-"));
+  const calls = [];
+  const mock = await startServer({
+    dataDir: path.join(root, "data"),
+    host: "127.0.0.1",
+    port: 0,
+    imageToMeshRunner: async (bytes, mimeType) => {
+      calls.push({ bytes: Buffer.from(bytes), mimeType });
+      return {
+        mesh: Buffer.from("# local fixture\nv 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\nf 1 2 3\nf 1 4 2\nf 2 4 3\nf 3 4 1\n"),
+        compute: "cpu"
+      };
+    }
+  });
+  const base = "http://127.0.0.1:" + mock.address.port;
+  const bytes = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0]);
+  const payload = { mimeType: "image/png", data: bytes.toString("base64") };
+  try {
+    const anonymous = await fetch(base + "/api/mesh/reconstruct", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    assert.equal(anonymous.status, 401);
+    assert.deepEqual(calls, []);
+
+    const setup = await fetch(base + "/api/auth/setup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Mesh owner", password: ownerPassword })
+    });
+    assert.equal(setup.status, 201);
+    const session = setup.headers.get("set-cookie").split(";")[0];
+
+    const invalid = await fetch(base + "/api/mesh/reconstruct", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: session },
+      body: JSON.stringify({ mimeType: "image/gif", data: payload.data })
+    });
+    assert.equal(invalid.status, 415);
+    assert.deepEqual(calls, []);
+
+    const response = await fetch(base + "/api/mesh/reconstruct", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: session },
+      body: JSON.stringify(payload)
+    });
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-disposition"), /abshdy-reconstruction\.obj/);
+    assert.equal(response.headers.get("x-abshdy-3d-engine"), "TripoSR");
+    assert.equal(response.headers.get("x-abshdy-compute"), "cpu");
+    assert.match(await response.text(), /^# local fixture/m);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].mimeType, "image/png");
+    assert.deepEqual(calls[0].bytes, bytes);
+    const saved = await readFile(path.join(root, "data", "store.json"), "utf8");
+    assert.equal(saved.includes(payload.data), false);
+  } finally {
+    if (mock.server.listening) await new Promise(resolve => mock.server.close(resolve));
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
 test("allows only one simultaneous first-owner setup", async () => {
   const fs = await import("node:fs/promises");
   const setupDir = await mkdtemp(path.join(os.tmpdir(), "abshdy-owner-setup-race-"));
@@ -866,7 +931,11 @@ test("enforces the exact 8 MiB image boundary before OCR, model requests or pers
     await new Promise(resolve => mock.listen(0, "127.0.0.1", resolve));
     process.env.OLLAMA_URL = "http://127.0.0.1:" + mock.address().port;
     boundaryApp = await startServer({ dataDir: dataPath, host: "127.0.0.1", port: 0,
-      tesseractCommand: process.execPath, tesseractArgs: [command, receipt] });
+      tesseractCommand: process.execPath, tesseractArgs: [command, receipt],
+    imageToMeshRunner: async bytes => ({
+      mesh: Buffer.from("# mesh\nv 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\nf 1 2 3\nf 1 4 2\nf 2 4 3\nf 3 4 1\n"),
+      compute: "cpu"
+    }) });
     const base = "http://127.0.0.1:" + boundaryApp.address.port;
     let session = "";
     const post = (url, body) => fetch(base + url, {
@@ -885,7 +954,7 @@ test("enforces the exact 8 MiB image boundary before OCR, model requests or pers
     const store = () => readFile(path.join(dataPath, "store.json"), "utf8");
     const baseline = await store();
 
-    for (const endpoint of [route, route + "/stream"]) {
+    for (const endpoint of [route, route + "/stream", "/api/mesh/reconstruct"]) {
       const denied = await post(endpoint, input(aboveLimit));
       assert.equal(denied.status, 413, endpoint);
       await denied.text();
@@ -903,7 +972,7 @@ test("enforces the exact 8 MiB image boundary before OCR, model requests or pers
       { image: { mimeType: "image/gif", data: Buffer.from("GIF89a").toString("base64") }, status: 415 }
     ];
     for (const invalid of invalidImages) {
-      for (const endpoint of [route, route + "/stream"]) {
+      for (const endpoint of [route, route + "/stream", "/api/mesh/reconstruct"]) {
         const rejected = await post(endpoint, input(invalid.image));
         assert.equal(rejected.status, invalid.status, endpoint);
         await rejected.json();
@@ -911,6 +980,9 @@ test("enforces the exact 8 MiB image boundary before OCR, model requests or pers
       const rejectedOcr = await post("/api/ocr", invalid.image);
       assert.equal(rejectedOcr.status, invalid.status, "/api/ocr");
       await rejectedOcr.json();
+      const rejectedMesh = await post("/api/mesh/reconstruct", invalid.image);
+      assert.equal(rejectedMesh.status, invalid.status, "/api/mesh/reconstruct");
+      await rejectedMesh.json();
     }
     assert.deepEqual(seen, [], "invalid images must not reach the model");
     await assert.rejects(access(receipt), "invalid images must not reach OCR");
@@ -928,6 +1000,9 @@ test("enforces the exact 8 MiB image boundary before OCR, model requests or pers
     const ocrAccepted = await post("/api/ocr", atLimit);
     assert.equal(ocrAccepted.status, 200);
     assert.equal((await ocrAccepted.json()).text, "OCR boundary accepted");
+    const meshAccepted = await post("/api/mesh/reconstruct", atLimit);
+    assert.equal(meshAccepted.status, 200);
+    assert.match(await meshAccepted.text(), /^# mesh/m);
     assert.equal(await readFile(receipt, "utf8"), String(limit) + "\n");
     const saved = await store();
     assert.equal(saved.includes(atLimit.data), false);

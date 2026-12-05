@@ -144,6 +144,8 @@
             <label class="upload-label"><span data-i18n="imageRef">ارفع صورة</span><input id="mesh-image" type="file" accept="image/jpeg,image/png,image/webp"></label>
             <img id="mesh-reference" class="reference-image" alt="" hidden>
             <p class="small-note" id="photo-note" data-i18n="meshLimit">الصورة تُعالج داخل المتصفح فقط. الناتج نقش بارز من درجات السطوع، وليس إعادة بناء لجسم كامل من صورة واحدة.</p>
+            <button class="primary" id="generate-3d" type="button" data-i18n="reconstruct3d" hidden>إعادة بناء مجسم كامل محليًا</button>
+            <p class="small-note" id="triposr-note" data-i18n="triposrNote" hidden>يتطلب تثبيت TripoSR وملفاته على هذا الكمبيوتر. الصورة تذهب إلى خادمك المحلي فقط؛ لا يوجد استدلال سحابي.</p>
             <div id="photo-controls" class="photo-controls" hidden>
               <h2 data-i18n="photoControls">إعدادات الطباعة</h2>
               <label><span data-i18n="photoWidth">عرض المجسم (مم)</span><input id="photo-width" type="range" min="30" max="200" step="1" value="100"><output id="photo-width-output"></output></label>

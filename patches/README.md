@@ -196,3 +196,5 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
 - PATCH-018.md — verifies permanent deletion removes only the selected chat from saved storage, preserves a sibling, and rejects repeated deletion; browser UI review remains open.
 - PATCH-022-A.md — private browser-only photo-to-2.5D relief and STL preview; 4 focused tests passed and develop run 47477961739 passed the 43/43 Node suite plus Android CI. Owner-only live review, slicer/printer checks, and true full-object reconstruction remain open.
+
+- PATCH-022-B.md — added a local-only TripoSR integration and OBJ preview/editor with offline model loading and CPU fallback; CI/mock verification and actual Lenovo inference remain pending. STL is offered only when topology validation passes.

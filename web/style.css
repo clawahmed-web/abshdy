@@ -147,6 +147,9 @@ h2 { font-size: 17px; margin-bottom: 16px; }
 .control-panel { display: grid; gap: 14px; }
 #primitive-controls, .photo-controls { display: grid; gap: 12px; }
 .photo-controls h2 { font-size: 14px; margin: 2px 0; }
+#generate-3d { white-space: normal; }
+#generate-3d:disabled { cursor: wait; }
+#triposr-note { line-height: 1.7; }
 .photo-controls output { color: var(--accent); font-size: 11px; }
 .check-control { grid-template-columns: auto 1fr; align-items: center; }
 .check-control input { accent-color: var(--accent); }

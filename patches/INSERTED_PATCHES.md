@@ -52,7 +52,7 @@ Original Patch 014 is now implemented: `/api/conversations/:id/messages`, its `/
 - BHCP-DOC has 893 English/Urdu prescription documents, requires an author contact for access, limits use to academic/non-commercial research, and prohibits redistribution without permission. It misses the Arabic requirement and 1,500-document target. No email was sent.
 - No source was downloaded. The full target still needs licensed modern Arabic, English, and consented/de-identified prescription cohorts, writer/document-disjoint splits, and local evaluation. See `HANDWRITING_OCR_PLAN.md`.
 
-Patch 015 is not started. The documented owner ordering requires completion of inserted 013-A and 013-B before resuming the original patch sequence. Patch 014 is preserved as implemented; no code was reverted.
+Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not started, while inserted 013-A and 013-B were still open. Later work implemented original PATCH-015 through PATCH-021 and inserted PATCH-022-A; do not use that older sentence as the current release state. PATCH-013-A device verification and PATCH-013-B's 5,000-image benchmark remain open.
 
 ## 013-B follow-up source review — 2026-12-04
 
@@ -77,3 +77,11 @@ Patch 015 is not started. The documented owner ordering requires completion of i
 - This is a 2.5D relief, not complete 360-degree photo-to-object AI, advanced sculpting, or printer-ready verification. No slicer, physical print, phone model inference, or full-app website test has run.
 - Four focused photo-relief tests passed. Code CI [run 47474321665](https://github.com/clawahmed-web/abshdy/actions/runs/47474321665) and develop CI [run 47477961739](https://github.com/clawahmed-web/abshdy/actions/runs/47477961739) passed the 43/43 Node suite, syntax checks, backup restore, Android unit tests/build, and the no-Internet-permission check. The latest Android artifact [15914526988](https://github.com/clawahmed-web/abshdy/actions/runs/47477961739/artifacts/15914526988) expires 2026-12-12 and contains the separate local-chat APK, not the 3D web page.
 - The original 120-item list remains unchanged; this inserted preview does not complete the next original patch or any full image-to-3D requirement.
+
+## 022-B — local TripoSR reconstruction adapter
+
+- Added an optional authenticated local endpoint and browser control. TripoSR source/model files must be installed locally; the endpoint sets offline flags, uses a temporary image, enforces 12 MP and output limits, and does not download weights or send images to hosted inference.
+- Low-memory settings use chunk size 256 and marching-cubes resolution 128; CUDA out-of-memory retries on CPU. On the owner's 4 GB RTX 3060, actual device fit is not guaranteed; model/runtime/quality testing remains pending.
+- OBJ parser normalizes the longest dimension to 100 mm, supports scaling/rotation, and limits STL export to a mesh that passes closed/outward validation. Slicer and physical print checks remain open.
+- CI and code-level model mocks are pending; no actual TripoSR model, Lenovo, HONOR 400 Pro, or printer was tested in this checkpoint.
+- This inserted patch does not change the order or completion status of the original 120 items.

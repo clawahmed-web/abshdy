@@ -6,6 +6,7 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { spawn, spawnSync } from "node:child_process";
 import { recognizeLocalOcr } from "./lib/local-ocr.mjs";
+import { reconstructLocalMesh } from "./lib/local-triposr.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, "web");
@@ -20,6 +21,7 @@ const MAX_LIBRARY_CONTEXT_BYTES = 64 * 1024;
 const MAX_CONTINUATION_MESSAGES = 16;
 const MAX_CONTINUATION_CHARS = 12000;
 const MAX_OCR_OUTPUT = 16000;
+const MAX_MESH_OUTPUT = 24 * 1024 * 1024;
 const OCR_TIMEOUT_MS = 30000;
 const SEARCH_STOP_WORDS = new Set([
   "the", "and", "for", "from", "with", "about", "what", "when", "where", "which", "that", "this",
@@ -663,6 +665,7 @@ function makeApp(options = {}) {
   const dataDir = options.dataDir || process.env.ABSHDY_DATA_DIR || path.join(HERE, "data");
   const sessions = new Map();
   const loginFailures = new Map();
+  let meshGenerationActive = false;
   const loginFailureLimit = options.loginFailureLimit || 8;
   const loginWindowMs = options.loginWindowMs || 10 * 60 * 1000;
   const handler = async (req, res, runtime) => {
@@ -703,7 +706,8 @@ function makeApp(options = {}) {
         hardware,
         recommendation: recommended?.name || null,
         settings: safeSettings(runtime.store.settings),
-        limitations: ["Hardware profile is advisory; it does not benchmark models.", "Image-to-mesh generation is not available in this build."]
+        localImageToMeshConfigured: Boolean(process.env.ABSHDY_TRIPOSR_DIR && process.env.ABSHDY_TRIPOSR_MODEL_DIR),
+        limitations: ["Hardware profile is advisory; it does not benchmark models.", "Full image-to-3D reconstruction requires an optional local TripoSR installation; image inference stays offline."]
       });
     }
 
@@ -866,6 +870,42 @@ function makeApp(options = {}) {
         return json(res, 200, result, { "Cache-Control": "no-store" });
       } catch (error) {
         return json(res, error.status || 503, { error: error.message });
+      }
+    }
+
+    if (method === "POST" && pathname === "/api/mesh/reconstruct") {
+      const image = validateImagePayload(body);
+      if (image.error) return json(res, image.status, { error: image.error });
+      if (meshGenerationActive) return json(res, 409, { error: "A local 3D reconstruction is already running." });
+      meshGenerationActive = true;
+      try {
+        const result = options.imageToMeshRunner ?
+          await options.imageToMeshRunner(image.bytes, image.mimeType) :
+          await reconstructLocalMesh(image.bytes, image.mimeType, options);
+        const mesh = Buffer.isBuffer(result?.mesh) ? result.mesh :
+          typeof result?.mesh === "string" ? Buffer.from(result.mesh, "utf8") : null;
+        if (!mesh || mesh.length > MAX_MESH_OUTPUT) {
+          return json(res, 413, { error: "Generated OBJ exceeds the safe output limit." });
+        }
+        const source = mesh.toString("utf8");
+        if (!/^\s*v\s/m.test(source) || !/^\s*f\s/m.test(source)) {
+          return json(res, 502, { error: "Local 3D reconstruction returned an invalid OBJ mesh." });
+        }
+        const compute = new Set(["cuda-low-memory", "cpu", "cpu-fallback"]).has(result.compute) ? result.compute : "unknown";
+        res.writeHead(200, {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Content-Length": mesh.length,
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff",
+          "Content-Disposition": 'attachment; filename="abshdy-reconstruction.obj"',
+          "X-Abshdy-3D-Engine": "TripoSR",
+          "X-Abshdy-Compute": compute
+        });
+        return res.end(mesh);
+      } catch (error) {
+        return json(res, error.status || 503, { error: error.message || "Local 3D reconstruction failed." });
+      } finally {
+        meshGenerationActive = false;
       }
     }
 

@@ -2,14 +2,15 @@
 
 Last reviewed: 2026-12-05
 
-## Current checkpoint — photo-to-2.5D relief preview (2026-12-05)
+## Current checkpoint — local 3D reconstruction adapter (2026-12-05)
 
-- PATCH-022-A code commit `88df2e3706debb729529664a69b322e9e9fd7e1a` and documentation checkpoint `0edaf1a7794365f8f5addb6da134a4466f3ab85a` were fast-forwarded into `develop`; `main` remains unchanged. The 120 original checklist entries remain in place.
-- Code-level Actions [run 47474321665](https://github.com/clawahmed-web/abshdy/actions/runs/47474321665) passed 43/43 Node tests; the same checks passed again on `develop` in [run 47477961739](https://github.com/clawahmed-web/abshdy/actions/runs/47477961739), including syntax, backup restore, Android unit tests/build, and APK no-Internet-permission verification.
-- Latest APK artifact [15914526988](https://github.com/clawahmed-web/abshdy/actions/runs/47477961739/artifacts/15914526988) is a ZIP containing the separate local-chat APK; it expires 2026-12-12. ZIP SHA-256: `dc77404fec99d7f90111e39282091ba9b7f2502bb7921e0c000c374643be51f0`. The APK does not contain the web 3D studio.
-- A static owner-only preview is deployed at [Abshdy Photo Relief Preview](https://abshdy-photo-relief-preview.iridescentapple5.chatgpt.site). Deployment succeeded; the live page currently requires the owner to sign in before visual interaction can be checked.
-- The page turns an uploaded brightness image into a flat-backed 2.5D relief with adjustable size/base/relief/contrast/invert and STL export. Image processing runs in the browser. This is not full 360-degree AI object reconstruction, sculpting, or printer/slicer verification.
-- Next: owner review of the private preview, then continue the untouched original patch sequence and build toward real local image-to-3D reconstruction. Real model inference on the HONOR 400 Pro and Lenovo Legion remains unverified.
+- Feature branch \`codex/patch-022-b-local-triposr\` is based on current \`develop\` commit \`e4b8961e5eeef2c81183bfd426e89e798e327747\`; \`main\` remains untouched. CI is pending.
+- PATCH-022-B adds an optional local TripoSR endpoint, image preflight, temporary-file cleanup, bounded local process, offline model loading, low-memory CUDA settings, CPU fallback for CUDA out-of-memory, and a browser OBJ preview/editor path.
+- The model and Python environment are not bundled. The user supplies local paths for TripoSR source, local weights, and its Python interpreter. No cloud inference or hosted image storage is used.
+- The editor normalizes the reconstructed mesh to 100 mm on its longest side, allows axis scaling and rotation, exports OBJ, and offers STL only when the generated mesh passes the closed/outward validator.
+- GitHub Actions will verify mocked API, OBJ parser, Node suite, backup restore and Android build. It cannot verify the owner's TripoSR model, CUDA fit, image quality, phone inference, slicer, or physical print.
+- The Lenovo RTX 3060 has 4 GB VRAM per owner report; upstream TripoSR's default is about 6 GB. The adapter lowers chunk size/resolution and retries CPU after CUDA OOM, but actual runtime/quality on the Lenovo is still unverified. HONOR 400 Pro inference is also unverified.
+- The separate PATCH-022-A page remains a browser-only 2.5D relief/STL preview and still awaits owner visual review.
 
 ## Earlier checkpoint before Patch 015
 
@@ -24,7 +25,7 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Current release state
 
-**Patches 001–018 are recorded as separate commits on the remote develop branch; V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The project directory had no existing Git metadata, so its local history began independently; the remote repository's existing main history was inspected and preserved.
+**Original PATCH-001 through PATCH-021 and inserted PATCH-022-A are recorded on remote develop; V120 is not complete. PATCH-022-B is on a feature branch pending CI.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The project directory had no existing Git metadata, so its local history began independently; the remote repository's existing main history was inspected and preserved.
 
 ## Verified local environment
 
@@ -99,4 +100,4 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Next work
 
-Continue original Patch 022 from the verified `develop` checkpoint. Account recovery, multiple-owner roles, and cross-process setup races remain unimplemented.
+Finish PATCH-022-B CI and test the local adapter on the Lenovo when the local model is installed; then continue the remaining inserted work and original patches toward PATCH-120. Account recovery, multiple-owner roles, and cross-process setup races remain unimplemented.
