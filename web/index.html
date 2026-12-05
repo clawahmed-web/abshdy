@@ -128,20 +128,34 @@
       </section>
 
       <section class="view studio-view" id="view-studio" hidden>
-        <div class="section-heading"><div><p class="eyebrow">ABSHDY · 3D</p><h1 data-i18n="studioTitle">استوديو المجسمات</h1><p data-i18n="studioIntro">أنشئ مجسمًا بسيطًا، حرّكه، وصدّره بصيغة OBJ.</p></div></div>
+        <div class="section-heading"><div><p class="eyebrow">ABSHDY · 3D</p><h1 data-i18n="studioTitle">استوديو المجسمات</h1><p data-i18n="studioIntro">ارفع صورة وحوّلها محليًا إلى نقش بارز قابل للتعديل والطباعة.</p></div></div>
         <div class="studio-layout">
-          <div class="canvas-wrap"><canvas id="mesh-canvas" width="900" height="560" aria-label="3D mesh preview"></canvas><div class="canvas-hint" data-i18n="dragHint">اسحب لتدوير المجسم</div></div>
+          <div class="canvas-wrap"><canvas id="mesh-canvas" width="900" height="560" aria-label="3D mesh preview"></canvas><div class="canvas-hint" data-i18n="dragHint">اسحب لتدوير المعاينة</div></div>
           <div class="control-panel">
-            <label><span data-i18n="shape">الشكل</span><select id="shape"><option value="Box">Box</option><option value="Sphere">Sphere</option><option value="Cylinder">Cylinder</option></select></label>
-            <label><span data-i18n="scaleX">العرض</span><input id="scale-x" type="range" min="0.3" max="3" step="0.1" value="1"></label>
-            <label><span data-i18n="scaleY">الارتفاع</span><input id="scale-y" type="range" min="0.3" max="3" step="0.1" value="1"></label>
-            <label><span data-i18n="scaleZ">العمق</span><input id="scale-z" type="range" min="0.3" max="3" step="0.1" value="1"></label>
-            <label><span data-i18n="rotation">الدوران</span><input id="rotation" type="range" min="0" max="360" value="28"></label>
-            <button class="primary" id="export-obj" data-i18n="exportObj">تصدير OBJ</button>
+            <div id="primitive-controls">
+              <label id="shape-control"><span data-i18n="shape">شكل أساسي</span><select id="shape"><option value="Box">Box</option><option value="Sphere">Sphere</option><option value="Cylinder">Cylinder</option></select></label>
+              <label><span data-i18n="scaleX">العرض</span><input id="scale-x" type="range" min="0.3" max="3" step="0.1" value="1"></label>
+              <label><span data-i18n="scaleY">الارتفاع</span><input id="scale-y" type="range" min="0.3" max="3" step="0.1" value="1"></label>
+              <label><span data-i18n="scaleZ">العمق</span><input id="scale-z" type="range" min="0.3" max="3" step="0.1" value="1"></label>
+              <button class="primary" id="export-obj" data-i18n="exportObj">تصدير OBJ</button>
+            </div>
+            <label id="rotation-control"><span data-i18n="rotation">دوران المعاينة</span><input id="rotation" type="range" min="0" max="360" value="28"></label>
             <hr>
-            <label class="upload-label"><span data-i18n="imageRef">صورة مرجعية</span><input id="mesh-image" type="file" accept="image/jpeg,image/png,image/webp"></label>
+            <label class="upload-label"><span data-i18n="imageRef">ارفع صورة</span><input id="mesh-image" type="file" accept="image/jpeg,image/png,image/webp"></label>
             <img id="mesh-reference" class="reference-image" alt="" hidden>
-            <p class="small-note" data-i18n="meshLimit">معاينة الصورة هنا للرجوع إليها فقط. التحويل الآلي من صورة إلى مجسم غير متاح في هذه النسخة.</p>
+            <p class="small-note" id="photo-note" data-i18n="meshLimit">الصورة تُعالج داخل المتصفح فقط. الناتج نقش بارز من درجات السطوع، وليس إعادة بناء لجسم كامل من صورة واحدة.</p>
+            <div id="photo-controls" class="photo-controls" hidden>
+              <h2 data-i18n="photoControls">إعدادات الطباعة</h2>
+              <label><span data-i18n="photoWidth">عرض المجسم (مم)</span><input id="photo-width" type="range" min="30" max="200" step="1" value="100"><output id="photo-width-output"></output></label>
+              <label><span data-i18n="photoHeight">ارتفاع المجسم (مم)</span><input id="photo-height" type="range" min="30" max="200" step="1" value="100"><output id="photo-height-output"></output></label>
+              <label><span data-i18n="photoRelief">ارتفاع التفاصيل (مم)</span><input id="photo-relief" type="range" min="0.5" max="15" step="0.5" value="5"><output id="photo-relief-output"></output></label>
+              <label><span data-i18n="photoBase">سمك القاعدة (مم)</span><input id="photo-base" type="range" min="0.8" max="6" step="0.2" value="2"><output id="photo-base-output"></output></label>
+              <label><span data-i18n="photoContrast">وضوح التفاصيل</span><input id="photo-contrast" type="range" min="0.5" max="2.5" step="0.1" value="1.3"><output id="photo-contrast-output"></output></label>
+              <label class="check-control"><input id="photo-invert" type="checkbox"><span data-i18n="photoInvert">عكس الارتفاعات</span></label>
+            </div>
+            <button class="primary" id="export-stl" data-i18n="exportStl" hidden>تصدير STL للطباعة</button>
+            <button class="quiet" id="clear-photo" type="button" data-i18n="clearPhoto" hidden>العودة للأشكال الأساسية</button>
+            <p class="notice" id="mesh-status" role="status" aria-live="polite"></p>
           </div>
         </div>
       </section>
@@ -200,6 +214,6 @@
       <footer class="app-footer"><span id="footer-note" data-i18n="footer">نسخة محلية تجريبية · V120 foundation</span><span>© Abshdy</span></footer>
     </main>
   </div>
-  <script src="/app.js"></script>
+  <script type="module" src="/app.js"></script>
 </body>
 </html>

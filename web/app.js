@@ -1,9 +1,11 @@
+import { buildPhotoRelief, exportBinaryStl, validateClosedMesh } from "./photo-relief.js";
+
 const $ = id => document.getElementById(id);
 const state = {
   lang: "ar", view: "chat", mode: "chat", user: null,
   conversations: [], projects: [], currentProjectId: "all", currentId: null, currentUpdatedAt: null, currentContinuation: null, currentArchivedAt: null, showArchived: false, image: null,
   hardware: null, busy: false, controller: null, syncingConversation: false, retryPending: false, lastRequest: null,
-  mesh: { rx: -0.25, ry: 0.52, rz: 0.35, dragging: false }
+  mesh: { rx: -0.25, ry: 0.52, rz: 0.35, dragging: false, photoPixels: null, photoMesh: null, photoUrl: "", photoName: "" }
 };
 
 const words = {
@@ -38,10 +40,21 @@ const words = {
     send: "إرسال", studioTitle: "استوديو المجسمات",
     extractText: "استخراج النص", ocrRunning: "جارٍ استخراج النص…",
     ocrReady: "أُضيف النص المستخرج للمربع لتراجعه قبل الإرسال.", ocrNoText: "لم يظهر نص واضح في الصورة.",
-    studioIntro: "أنشئ مجسمًا بسيطًا، حرّكه، وصدّره بصيغة OBJ.",
-    dragHint: "اسحب لتدوير المجسم", shape: "الشكل", scaleX: "العرض", scaleY: "الارتفاع",
-    scaleZ: "العمق", rotation: "الدوران", exportObj: "تصدير OBJ", imageRef: "صورة مرجعية",
-    meshLimit: "معاينة الصورة هنا للرجوع إليها فقط. التحويل الآلي من صورة إلى مجسم غير متاح في هذه النسخة.",
+    studioIntro: "ارفع صورة وحوّلها محليًا إلى نقش بارز قابل للتعديل والطباعة.",
+    dragHint: "اسحب لتدوير المعاينة", shape: "شكل أساسي", scaleX: "العرض", scaleY: "الارتفاع",
+    scaleZ: "العمق", rotation: "دوران المعاينة", exportObj: "تصدير OBJ", imageRef: "ارفع صورة",
+    meshLimit: "الصورة تُعالج داخل المتصفح فقط. الناتج نقش بارز من درجات السطوع، وليس إعادة بناء لجسم كامل من صورة واحدة.",
+    photoMeshLabel: "نقش بارز من الصورة", photoWidth: "عرض المجسم (مم)", photoHeight: "ارتفاع المجسم (مم)",
+    photoRelief: "ارتفاع التفاصيل (مم)", photoBase: "سمك القاعدة (مم)", photoContrast: "وضوح التفاصيل",
+    photoInvert: "عكس الارتفاعات", photoControls: "إعدادات الطباعة", exportStl: "تصدير STL للطباعة",
+    clearPhoto: "العودة للأشكال الأساسية", vertices: "نقطة", photoReady: "المجسم جاهز. يمكنك تدوير المعاينة وضبط أبعاد الطباعة.",
+    photoBadType: "اختر صورة JPEG أو PNG أو WebP لا يتجاوز حجمها 8 ميجابايت.",
+    photoTooLarge: "دقة الصورة أكبر من الحد الآمن (12 ميجابكسل). اختر نسخة أصغر.",
+    photoDecodeError: "تعذر قراءة الصورة. جرّب ملف صورة آخر.",
+    stlReady: "تم تصدير ملف STL بوحدة المليمتر؛ افحص المقاس والاتجاه في برنامج التقطيع قبل الطباعة.",
+    stlError: "تعذر تجهيز ملف STL صالح.", photoFileLimit: "صورة حتى 8 ميجابايت",
+    photoWidthValue: "العرض", photoHeightValue: "الارتفاع", photoReliefValue: "الارتفاع البارز", photoBaseValue: "سمك القاعدة",
+    meshStatus: "حالة المجسم",
     sandboxTitle: "تشغيل كود داخل حاوية معزولة",
     sandboxIntro: "التشغيل اختياري ومغلق افتراضيًا؛ يتطلب Docker وصورة تشغيل محمّلة مسبقًا وموافقة المالك.",
     language: "اللغة", runCode: "تشغيل معزول", adminTitle: "إعدادات المالك",
@@ -89,10 +102,21 @@ const words = {
     send: "Send", studioTitle: "3D Studio",
     extractText: "Extract text", ocrRunning: "Extracting text…",
     ocrReady: "Extracted text was added to the prompt for review.", ocrNoText: "No readable text was found.",
-    studioIntro: "Create a simple mesh, rotate it, and export it as OBJ.",
-    dragHint: "Drag to rotate the mesh", shape: "Shape", scaleX: "Width", scaleY: "Height",
-    scaleZ: "Depth", rotation: "Rotation", exportObj: "Export OBJ", imageRef: "Reference image",
-    meshLimit: "The image preview is for reference only. Automatic image-to-mesh conversion is not available in this build.",
+    studioIntro: "Upload a photo and turn it locally into an editable relief for 3D printing.",
+    dragHint: "Drag to rotate the preview", shape: "Primitive", scaleX: "Width", scaleY: "Height",
+    scaleZ: "Depth", rotation: "Preview rotation", exportObj: "Export OBJ", imageRef: "Upload a photo",
+    meshLimit: "The image stays in this browser. The result is a brightness-based relief, not a full object reconstruction from one photo.",
+    photoMeshLabel: "Photo relief", photoWidth: "Model width (mm)", photoHeight: "Model height (mm)",
+    photoRelief: "Relief height (mm)", photoBase: "Base thickness (mm)", photoContrast: "Detail contrast",
+    photoInvert: "Invert raised areas", photoControls: "Print settings", exportStl: "Export printable STL",
+    clearPhoto: "Return to primitives", vertices: "vertices", photoReady: "Model ready. Rotate the preview and adjust its print dimensions.",
+    photoBadType: "Choose a JPEG, PNG, or WebP image no larger than 8 MB.",
+    photoTooLarge: "Image resolution exceeds the safe limit (12 megapixels). Choose a smaller image.",
+    photoDecodeError: "The image could not be read. Try another image file.",
+    stlReady: "STL exported in millimeters. Check its size and orientation in your slicer before printing.",
+    stlError: "Could not prepare a valid STL file.", photoFileLimit: "Image up to 8 MB",
+    photoWidthValue: "Width", photoHeightValue: "Height", photoReliefValue: "Relief", photoBaseValue: "Base thickness",
+    meshStatus: "Mesh status",
     sandboxTitle: "Run code in an isolated container",
     sandboxIntro: "Execution is optional and disabled by default. It needs Docker, a preloaded image, and owner approval.",
     language: "Language", runCode: "Run in sandbox", adminTitle: "Owner settings",
@@ -125,6 +149,7 @@ function applyLanguage() {
   $("language-toggle").textContent = state.lang === "ar" ? "EN" : "عربي";
   updateSendButton();
   updateArchiveControls();
+  drawMesh();
 }
 
 function updateSendButton() {
@@ -1007,6 +1032,20 @@ document.querySelectorAll(".module").forEach(button => {
 $("mode").addEventListener("change", () => { state.mode = $("mode").value; });
 
 function meshGeometry() {
+  if (state.mesh.photoMesh) {
+    const rz = Number($("rotation").value) * Math.PI / 180;
+    const vertices = state.mesh.photoMesh.vertices.map(([x0, y0, z0]) => {
+      let x = x0, y = y0, z = z0;
+      const x1 = x * Math.cos(state.mesh.rx) - y * Math.sin(state.mesh.rx);
+      const y1 = x * Math.sin(state.mesh.rx) + y * Math.cos(state.mesh.rx);
+      x = x1; y = y1;
+      const y2 = y * Math.cos(state.mesh.ry) - z * Math.sin(state.mesh.ry);
+      const z2 = y * Math.sin(state.mesh.ry) + z * Math.cos(state.mesh.ry);
+      y = y2; z = z2;
+      return [x * Math.cos(rz) - y * Math.sin(rz), x * Math.sin(rz) + y * Math.cos(rz), z];
+    });
+    return { vertices, faces: state.mesh.photoMesh.faces, topFaceCount: state.mesh.photoMesh.topFaceCount };
+  }
   const shape = $("shape").value;
   const vertices = [];
   const faces = [];
@@ -1094,14 +1133,30 @@ function drawMesh() {
   ctx.globalAlpha = 1;
   const mesh = meshGeometry();
   const centerX = width / 2, centerY = height / 2;
-  const scale = Math.min(width, height) * .29;
+  const xs = mesh.vertices.map(vertex => vertex[0]);
+  const ys = mesh.vertices.map(vertex => vertex[1]);
+  const zs = mesh.vertices.map(vertex => vertex[2]);
+  const middle = [
+    (Math.min(...xs) + Math.max(...xs)) / 2,
+    (Math.min(...ys) + Math.max(...ys)) / 2,
+    (Math.min(...zs) + Math.max(...zs)) / 2
+  ];
+  const span = Math.max(
+    Math.max(...xs) - Math.min(...xs),
+    Math.max(...ys) - Math.min(...ys),
+    Math.max(...zs) - Math.min(...zs),
+    0.001
+  );
+  const scale = Math.min(width, height) * 0.78 / span;
   const projected = mesh.vertices.map(([x, y, z]) => {
+    x = (x - middle[0]) * scale; y = (y - middle[1]) * scale; z = (z - middle[2]) * scale;
     const distance = 4.7 - z;
     const perspective = 3.4 / distance;
-    return [centerX + x * scale * perspective, centerY - y * scale * perspective, z];
+    return [centerX + x * perspective, centerY - y * perspective, z];
   });
   const edges = new Set();
-  for (const face of mesh.faces) {
+  const renderFaces = mesh.topFaceCount ? mesh.faces.slice(0, mesh.topFaceCount) : mesh.faces;
+  for (const face of renderFaces) {
     for (let i = 0; i < face.length; i++) {
       const a = face[i], b = face[(i + 1) % face.length];
       edges.add(Math.min(a, b) + ":" + Math.max(a, b));
@@ -1118,11 +1173,14 @@ function drawMesh() {
   }
   ctx.globalAlpha = 1;
   ctx.fillStyle = "#94b5ca"; ctx.font = "11px system-ui";
-  ctx.fillText($("shape").value + " · " + mesh.vertices.length + " vertices", 14, height - 15);
+  ctx.fillText((state.mesh.photoMesh ? t("photoMeshLabel") : $("shape").value) + " · " + mesh.vertices.length + " " + t("vertices"), 14, height - 15);
 }
 
 ["shape", "scale-x", "scale-y", "scale-z", "rotation"].forEach(id => {
   $(id).addEventListener("input", drawMesh);
+});
+["photo-width", "photo-height", "photo-relief", "photo-base", "photo-contrast", "photo-invert"].forEach(id => {
+  $(id).addEventListener("input", refreshPhotoRelief);
 });
 $("mesh-canvas").addEventListener("pointerdown", event => {
   state.mesh.dragging = true;
@@ -1153,15 +1211,108 @@ $("export-obj").addEventListener("click", () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1500);
 });
-$("mesh-image").addEventListener("change", () => {
+function setPhotoMode(enabled) {
+  $("primitive-controls").hidden = enabled;
+  $("photo-controls").hidden = !enabled;
+  $("export-obj").hidden = enabled;
+  $("export-stl").hidden = !enabled;
+  $("clear-photo").hidden = !enabled;
+  $("photo-note").textContent = t("meshLimit");
+  if (enabled) setNotice("mesh-status", t("photoReady"));
+}
+function refreshPhotoRelief() {
+  if (!state.mesh.photoPixels) return;
+  state.mesh.photoMesh = buildPhotoRelief(state.mesh.photoPixels, {
+    widthMm: Number($("photo-width").value),
+    heightMm: Number($("photo-height").value),
+    reliefMm: Number($("photo-relief").value),
+    baseMm: Number($("photo-base").value),
+    contrast: Number($("photo-contrast").value),
+    invert: $("photo-invert").checked,
+    samples: 56
+  });
+  for (const [inputId, outputId, labelKey] of [
+    ["photo-width", "photo-width-output", "photoWidthValue"],
+    ["photo-height", "photo-height-output", "photoHeightValue"],
+    ["photo-relief", "photo-relief-output", "photoReliefValue"],
+    ["photo-base", "photo-base-output", "photoBaseValue"]
+  ]) {
+    $(outputId).textContent = t(labelKey) + ": " + $(inputId).value + " mm";
+  }
+  $("photo-contrast-output").textContent = t("photoContrast") + ": " + $("photo-contrast").value;
+  drawMesh();
+}
+$("mesh-image").addEventListener("change", async () => {
   const file = $("mesh-image").files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    $("mesh-reference").src = String(reader.result);
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 8 * 1024 * 1024) {
+    alert(t("photoBadType"));
+    $("mesh-image").value = "";
+    return;
+  }
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+    if (bitmap.width * bitmap.height > 12_000_000) throw new RangeError(t("photoTooLarge"));
+    const longest = 56;
+    const columns = Math.max(2, Math.round(longest * Math.min(1, bitmap.width / bitmap.height)));
+    const rows = Math.max(2, Math.round(longest * Math.min(1, bitmap.height / bitmap.width)));
+    const downsample = document.createElement("canvas");
+    downsample.width = columns;
+    downsample.height = rows;
+    const context = downsample.getContext("2d", { willReadFrequently: true });
+    if (!context) throw new Error(t("photoDecodeError"));
+    context.drawImage(bitmap, 0, 0, columns, rows);
+    state.mesh.photoPixels = { width: columns, height: rows, data: context.getImageData(0, 0, columns, rows).data };
+    if (state.mesh.photoUrl) URL.revokeObjectURL(state.mesh.photoUrl);
+    state.mesh.photoUrl = URL.createObjectURL(file);
+    $("mesh-reference").src = state.mesh.photoUrl;
     $("mesh-reference").hidden = false;
-  };
-  reader.readAsDataURL(file);
+    state.mesh.photoName = file.name.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "photo-relief";
+    const widthMm = 100;
+    $("photo-width").value = String(widthMm);
+    $("photo-height").value = String(Math.max(30, Math.min(200, Math.round(widthMm * bitmap.height / bitmap.width))));
+    state.mesh.rx = -0.35;
+    state.mesh.ry = 0.46;
+    setPhotoMode(true);
+    refreshPhotoRelief();
+  } catch (error) {
+    state.mesh.photoPixels = null;
+    state.mesh.photoMesh = null;
+    setPhotoMode(false);
+    alert(error instanceof RangeError ? error.message : t("photoDecodeError"));
+  } finally {
+    if (bitmap) bitmap.close();
+  }
+});
+$("export-stl").addEventListener("click", () => {
+  try {
+    if (!state.mesh.photoMesh) throw new TypeError(t("stlError"));
+    const check = validateClosedMesh(state.mesh.photoMesh);
+    if (!check.valid) throw new TypeError(check.errors.join(" "));
+    const bytes = exportBinaryStl(state.mesh.photoMesh);
+    const blob = new Blob([bytes], { type: "model/stl" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = (state.mesh.photoName || "photo-relief") + ".stl";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+    setNotice("mesh-status", t("stlReady"));
+  } catch (error) {
+    setNotice("mesh-status", t("stlError") + " " + error.message, true);
+  }
+});
+$("clear-photo").addEventListener("click", () => {
+  state.mesh.photoPixels = null;
+  state.mesh.photoMesh = null;
+  state.mesh.photoName = "";
+  if (state.mesh.photoUrl) URL.revokeObjectURL(state.mesh.photoUrl);
+  state.mesh.photoUrl = "";
+  $("mesh-reference").hidden = true;
+  $("mesh-reference").removeAttribute("src");
+  $("mesh-image").value = "";
+  setPhotoMode(false);
+  drawMesh();
 });
 
 $("run-code").addEventListener("click", async () => {
