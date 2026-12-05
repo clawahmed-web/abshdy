@@ -2,10 +2,10 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — inserted PATCH-055-A passwordless owner form (local tests passed; CI pending)
+## Current checkpoint — inserted PATCH-055-A passwordless owner form (CI/release passed)
 
 - First-owner setup no longer has browser-native password requirements. The setup page hides the password field and does not send a password; sign-in requires at least 12 characters. PATCH-054-B server rules remain intact: loopback-only, one account, random hashed credential, one-time recovery code, and normal password-protected sign-in later.
-- Focused UI/owner tests passed 3/3 and the full Node suite passed 143/143. `node --check` for `server.mjs` and `web/app.js`, plus CRLF-aware `git diff --check`, passed. GitHub Actions and a release for this follow-up remain pending.
+- Focused UI/owner tests passed 3/3 and the full Node suite passed 143/143. GitHub Actions [run 47581574298](https://github.com/clawahmed-web/abshdy/actions/runs/47581574298) passed Node, backup, Android build/tests, offline-permission, and release jobs; OCR run [47581574286](https://github.com/clawahmed-web/abshdy/actions/runs/47581574286) passed. Release [preview-ff49c08853b5](https://github.com/clawahmed-web/abshdy/releases/tag/preview-ff49c08853b5) contains the full source ZIP, APK, and checksums.
 - Manual browser review remains open. If an owner account was already created, save/use its one-time recovery code to set a sign-in password; setup cannot run again after an account exists.
 - Original PATCH-056 follows after this inserted request.
 

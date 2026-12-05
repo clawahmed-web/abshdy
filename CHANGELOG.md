@@ -1,10 +1,10 @@
 # Changelog
 
-## Inserted PATCH-055-A — passwordless owner setup form (local tests passed; CI pending)
+## Inserted PATCH-055-A — passwordless owner setup form (CI and release passed)
 
 - Removed HTML-level password validation during first-owner setup. The UI applies password validation only for an existing-account sign-in, and setup sends no password.
 - Preserved the existing loopback-only, single-use setup, random hashed credential, and one-time recovery-code flow. The API remains compatible with valid passwords from older clients.
-- Focused UI/owner tests passed 3/3 and the full Node suite passed 143/143. Syntax and CRLF-aware whitespace checks passed. GitHub Actions and release publishing remain pending.
+- Focused UI/owner tests passed 3/3 and the full Node suite passed 143/143. GitHub Actions [run 47581574298](https://github.com/clawahmed-web/abshdy/actions/runs/47581574298) passed Node, backup, Android build/tests, offline-permission, and release jobs; OCR run [47581574286](https://github.com/clawahmed-web/abshdy/actions/runs/47581574286) passed. Release [preview-ff49c08853b5](https://github.com/clawahmed-web/abshdy/releases/tag/preview-ff49c08853b5) contains the full source ZIP, APK, and checksums.
 
 ## Original PATCH-055 — OBJ axes and millimeter export (CI and release passed; external viewer pending)
 

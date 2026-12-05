@@ -10,7 +10,7 @@
 
 - Added static UI assertions that the HTML input has no browser-native password requirement, sign-in mode applies the 12-character requirement, and setup omits the password from its request.
 - Focused UI and owner-setup tests passed 3/3; full Node suite passed 143/143. `node --check server.mjs`, `node --check web/app.js`, and CRLF-aware `git diff --check` passed.
-- GitHub Actions and release checks have not yet run for this follow-up. Manual browser review remains open.
+- GitHub Actions [run 47581574298](https://github.com/clawahmed-web/abshdy/actions/runs/47581574298) passed Node, backup, Android build/tests, offline-permission, and release jobs; OCR run [47581574286](https://github.com/clawahmed-web/abshdy/actions/runs/47581574286) passed. Release [preview-ff49c08853b5](https://github.com/clawahmed-web/abshdy/releases/tag/preview-ff49c08853b5) contains the full source ZIP, APK, and checksums. Manual browser review remains open.
 
 ## Next
 
