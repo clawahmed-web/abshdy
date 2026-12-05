@@ -1,0 +1,95 @@
+# Owner instructions — inserted patches
+
+2026-12-03
+
+Keep original V120 patch numbering, scope and order unchanged. New owner requests are separate inserted patches, identified by a suffix on the most recent original patch (for example 013-A, 013-B). Implement and verify these additions before resuming the next original patch (014 in this example). Do not renumber or replace the original 120, and track inserted patches separately from original progress.
+
+A private test page is now deployed: [Abshdy Photo Relief Preview](https://abshdy-photo-relief-preview.iridescentapple5.chatgpt.site). It requires the owner's ChatGPT sign-in; deployment is confirmed, while live interaction review awaits sign-in. It is only a browser-local 2.5D relief/STL prototype, not the full app or full AI reconstruction. The CI debug APK is in [artifact 15913088504](https://github.com/clawahmed-web/abshdy/actions/runs/47474321665/artifacts/15913088504), a ZIP that expires 2026-12-12; the APK is a separate local-chat preview and does not include this 3D page. Continue to label server/model requirements accurately. No public exposure of a private server or repository; no paid infrastructure without approval.
+
+Inserted scope: 013-A Android testable preview (build, install, connection validation); 013-B handwritten OCR data acquisition/training and held-out 5,000-image test, as specified in HANDWRITING_OCR_PLAN.md (split into further suffixes if needed). The original Patch 014 remains unchanged and follows the inserted work. Neither inserted scope is complete until its corresponding real checks pass.
+
+## 013-A — owner phone test follow-up
+
+- Initial debug APK successfully built and installed/launched on the owner's physical Android device. Owner screenshot shows status-bar overlap (Connect inaccessible) and emulator-only 10.0.2.2 endpoint failure. Live AI use is not verified.
+- Reworked Android connection layout with safe window insets, stacked full-width 52dp controls, keyboard Go handling, visible connection errors, and no emulator default on real phones. HTTPS is required on physical devices; no SSL bypass. Navigation restricted to selected scheme/host/port. Build and device retest pending.
+- Bluetooth connection is not implemented in the present wrapper. Any future Bluetooth connection control must use the same safe layout; transport design and permission handling remain separate unverified work.
+- The HTTPS server requirement applied to the earlier WebView preview. After the local-only decision, the replacement native app does not need a remote server, but it still needs a compatible model and actual phone testing. Do not mark 013-A complete until mobile use is verified. Original Patch 014 remains after inserted work.
+
+## Final add-on — PATCH-120-A (after original 120)
+
+Owner instruction: leave all 120 original patches in their existing order. Put the expanded language and speech scope at the very end, as a separate PATCH-120-A; do not count it as one of the original 120. Keep the earlier 013-B handwriting/prescription baseline and 5,000-image requirement, but reserve expanded dialect-aware OCR and speech work for 120-A.
+
+- OCR: recognize printed and handwritten Arabic (including Egyptian colloquial Arabic and connected/cursive handwriting), English cursive, Arabic diacritics including shadda, and difficult legible handwriting. Retain literal transcription alongside optional interpreted/normalized text; flag uncertainty rather than guessing. Preserve Arabic/English mixed text and numbers. Prescription transcription must require human verification.
+- Speech-to-text: Egyptian Arabic, Modern Standard Arabic, English and representative regional Arabic dialects (Levantine, Gulf, Iraqi, Maghrebi, Sudanese); evaluate separately including code-switching, noisy recordings and different speakers. Distinguish recognition from understanding/translation. No claimed coverage before testing.
+- Add accessible Android/web recording and file upload, permissions, review/edit before sending, explicit retention/delete controls; prefer local free models. Use consented/licensed audio, speaker-disjoint test sets, and report WER/CER per dialect. No paid services without approval.
+- This final add-on is not implemented or verified yet.
+
+## Owner decision — local-only architecture (supersedes cloud proposal)
+
+- 013-C: verified Nuqta 0.8B via actual local Ollama and authenticated OCR API. Five identical SAQR Arabic handwriting lines: Tesseract CER 69.46%, Nuqta CER 6.38%, Nuqta WER 29.63%, exact match 1/5. Node 28/28 and APK build passed. Evidence: runs 47146374874 and 47146374666. Limited sample; not the 5,000-image evaluation.
+- 013-D cloud experiment is shelved and must not be merged from chatgpt/patch-013-d-cloud. Its Node checks failed; no live provider request was verified. No OpenRouter/Gemini, hosted AI, API keys, or hosted storage in the default local-only version. Preserve that branch for history, do not delete it.
+- Replace proposed 013-D/013-E cloud work with a local device runtime and persistence workstream. Android must run its own model inference and local data storage without a PC or an always-on remote server. Website may continue as a localhost app on a device running the backend; do not promise a standalone browser engine unless implemented and tested. Initial optional model downloads do not constitute cloud inference. No auto-upload of images or private records.
+- Preserve earlier original 120 patches and the final 120-A scope. Do not count this scope decision as a completed implementation. Earlier Android preview code was a server-dependent WebView wrapper; the current preview is a native local app, but compatible-model inference and offline device testing remain open.
+
+## Verification update — 2026-12-04
+
+- **013-B — handwriting benchmark:** local benchmark/scoring plus writer- and document-disjoint split checks are implemented; the document-guard regression passed in [GitHub Actions run 47348837557](https://github.com/clawahmed-web/abshdy/actions/runs/47348837557) (Node suite 28/28). GitHub Actions used the public CC-BY SAQR test split for a 100-line Arabic handwritten pilot and an exploratory comparison on 25 identical lines. The specialized TrOCR candidate performed worse than Tesseract and was not adopted. This is not training and does not satisfy the 5,000-image held-out target; English cursive and consented/de-identified prescription cohorts remain unverified. See [pilot run](https://github.com/clawahmed-web/abshdy/actions/runs/47140855480) and `HANDWRITING_OCR_PLAN.md`.
+- **013-C — local Nuqta OCR:** actual local Ollama run on five SAQR handwriting lines: Tesseract CER 69.46%, Nuqta CER 6.38%, Nuqta WER 29.63%, exact match 1/5. This limited pilot is not the 5,000-image benchmark. Evidence: [run 47146374874](https://github.com/clawahmed-web/abshdy/actions/runs/47146374874).
+- **013-D/E — native Android local chat and context:** LiteRT-LM local text inference, private transcript, bounded recent context (four recent pairs / 3,000 characters), and regression tests were merged. Android build/test evidence is in [run 47156660566](https://github.com/clawahmed-web/abshdy/actions/runs/47156660566). Real model inference on the owner's phone remains unverified; no model is bundled.
+- **013-F — local image tasks:** added local image selection for OCR or image description, JPEG/PNG/WebP type checks, 8 MiB and dimension limits, and human-review messaging. [Run 47162199802](https://github.com/clawahmed-web/abshdy/actions/runs/47162199802) passed 28/28 Node tests, backup verification, Android unit tests/build, and the no-Internet-permission check. Its [debug APK artifact](https://github.com/clawahmed-web/abshdy/actions/runs/47162199802) does not bundle a compatible multimodal model. Real on-device vision/OCR is not verified.
+- The 013-F code fast-forward landed at `ec7e5ce0354bba64cc4c8bd04dce9f8dcf82de88`; `main` was not changed. The separate `codex/resume-probe` PR was inspected and left open without merging.
+- Original Patch 014's scope remains unchanged; its implementation is recorded in `patches/PATCH-014.md`. The inserted 013-A physical-device checks and 013-B 5,000-image evaluation are still open; suffix patches do not increment the original 120 count.
+
+## Original Patch 014 update — 2026-12-04
+
+Original Patch 014 is now implemented: `/api/conversations/:id/messages`, its `/stream` route, and `/api/ocr` share the same MIME, Base64, byte-size, and file-signature checks. Local integration tests reject malformed inputs before inference, OCR, or persistence; [GitHub Actions run 47343486869](https://github.com/clawahmed-web/abshdy/actions/runs/47343486869) passed the Node, backup, and Android build/permission checks. This does not complete either inserted 013-A or 013-B.
+
+## 013-B data-source review — 2026-12-04
+
+- KHATT is a possible modern Arabic source, but it uses the LDC non-member agreement and the catalog hides the applicable fee until login; it was not acquired under the no-paid-services constraint.
+- IAM provides English handwriting and a writer-independent 1,861-line test set, but requires registration and is restricted to non-commercial research. It is a possible English-only evaluation source if the owner obtains access and confirms the terms fit the intended use.
+- Muharaf provides 24,495 Arabic manuscript lines under CC BY-NC-SA 4.0; it is historical writing and cannot stand in for modern or prescription handwriting.
+- BHCP-DOC has 893 English/Urdu prescription documents, requires an author contact for access, limits use to academic/non-commercial research, and prohibits redistribution without permission. It misses the Arabic requirement and 1,500-document target. No email was sent.
+- No source was downloaded. The full target still needs licensed modern Arabic, English, and consented/de-identified prescription cohorts, writer/document-disjoint splits, and local evaluation. See `HANDWRITING_OCR_PLAN.md`.
+
+Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not started, while inserted 013-A and 013-B were still open. Later work implemented original PATCH-015 through PATCH-021 and inserted PATCH-022-A; do not use that older sentence as the current release state. PATCH-013-A device verification and PATCH-013-B's 5,000-image benchmark remain open.
+
+## 013-B follow-up source review — 2026-12-04
+
+- AHAWP is a free-to-access controlled Arabic alphabet/word/paragraph corpus (Mendeley lists 53,199 letters, 8,144 words, 241 paragraphs from 82 writers; CC BY-NC 3.0). Its 241 paragraph images contain only three fixed texts, so they do not replace a broad Arabic handwriting test cohort.
+- The Arabic Documents OCR Dataset advertises 10,000 CC0 pages, but access requires a form and full Arabic text is provided only for titles; line annotations are boxes without transcription.
+- RxHandBD supplies 5,578 English prescription-word crops and a 1,115-image test split under MIT on Zenodo v1. It is not a full-page prescription benchmark and the published record does not establish writer/document independence.
+- Mendeley lists 1,000 anonymized Bangla-English prescription pages under CC BY 4.0 and another 200 de-identified Bangla-English pages with medicine-region boxes. They are supplementary only: Bangla is not Arabic, and the 200-page set does not include full text transcriptions.
+- No files were downloaded. These sources add possible supplementary evaluation data but do not close 013-B's Arabic/English/clinical prescription requirement or the held-out 5,000-image target.
+
+
+
+## 013-A device-targeted model guide — 2026-12-04
+
+- Owner device is HONOR 400 Pro (owner reports the OS is updated). Added an optional source guide for Qwen3 0.6B INT4 LiteRT-LM; this is a text-only candidate, not a verified phone build. The app disables its image/OCR action for that exact imported file.
+- Model weights remain outside Git and are not bundled. The APK has no Internet permission; downloading the optional model is an explicit browser action. After import, local chat is designed to run without a PC/server.
+- Official device/model sources and caveats are recorded in patches/PATCH-013-A.md. CI [run 47354090986](https://github.com/clawahmed-web/abshdy/actions/runs/47354090986) passed Node tests, backup restore, Android unit tests/build, and no-Internet-permission verification. Debug APK artifact [15852205825](https://github.com/clawahmed-web/abshdy/actions/runs/47354090986/artifacts/15852205825) expires 2026-12-11. Physical-phone tests remain open; do not mark 013-A complete yet.
+
+## 022-A — owner-priority photo-to-2.5D relief preview — 2026-12-05
+
+- Added the static preview at [Abshdy Photo Relief Preview](https://abshdy-photo-relief-preview.iridescentapple5.chatgpt.site). Site deployment status is succeeded and access is owner-only; browser interaction remains pending owner sign-in.
+- The browser accepts JPEG/PNG/WebP up to 20 MiB and 12 MP, samples image brightness into a closed relief mesh, and exposes physical width/height, base/relief height, contrast, and invert controls. It exports binary STL in millimeters. Inserted PATCH-022-C replaced edge-only wireframe with filled shaded faces. Uploaded image pixels are processed locally in the browser; no model inference or hosted file storage is used.
+- This is a 2.5D relief, not complete 360-degree photo-to-object AI, advanced sculpting, or printer-ready verification. No slicer, physical print, phone model inference, or full-app website test has run.
+- Four focused photo-relief tests passed. Code CI [run 47474321665](https://github.com/clawahmed-web/abshdy/actions/runs/47474321665) and develop CI [run 47477961739](https://github.com/clawahmed-web/abshdy/actions/runs/47477961739) passed the 43/43 Node suite, syntax checks, backup restore, Android unit tests/build, and the no-Internet-permission check. The latest Android artifact [15914526988](https://github.com/clawahmed-web/abshdy/actions/runs/47477961739/artifacts/15914526988) expires 2026-12-12 and contains the separate local-chat APK, not the 3D web page.
+- The original 120-item list remains unchanged; this inserted preview does not complete the next original patch or any full image-to-3D requirement.
+
+## 022-B — local TripoSR reconstruction adapter
+
+- Added an authenticated local endpoint with a 20 MiB 3D image cap (chat/OCR remain 8 MiB) and a filled depth-tested renderer; it does not draw the object as tangled wireframe.
+- Low-memory settings use chunk size 256 and marching-cubes resolution 128; CUDA out-of-memory retries on CPU. Full CI [run 47488134670](https://github.com/clawahmed-web/abshdy/actions/runs/47488134670) passed 49/49 Node tests including the 20 MiB boundary, backup restore, Android build/tests and permission verification.
+- OBJ parser normalizes the longest side to 100 mm, supports scaling/rotation, and allows STL only after the closed/outward check. Slicer and physical-print checks remain open.
+- No real TripoSR model, Lenovo inference, HONOR 400 Pro inference, slicer or printer has been tested. Live browser review remains open; 20 MiB applies only to the local 3D route.
+- This inserted patch does not change the order or completion status of the original 120 items.
+
+## 022-C — solid relief preview and 20 MiB upload repair — 2026-12-05
+
+- Replaced edge-only rendering with filled, shaded triangle surfaces and raised the private browser preview limit to 20 MiB. The chat/OCR routes remain at 8 MiB and the 12 MP bound is unchanged.
+- Site source commit a80fcfdf49161380c702aff4737bcbce638a58bb; deployment succeeded at [Abshdy Photo Relief Preview](https://abshdy-photo-relief-preview.iridescentapple5.chatgpt.site), with owner-only access retained.
+- node --check and git diff --check passed; mocked smoke check accepted 20 MiB, rejected +1 byte before image decode, and recorded 12,540 filled faces.
+- Owner visual interaction, a real photo, slicer, physical print, and the full TripoSR route are not covered by this static page.
+- Resume with original PATCH-022; the inserted repair does not count toward the original 120.

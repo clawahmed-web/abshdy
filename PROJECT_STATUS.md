@@ -2,16 +2,15 @@
 
 Last reviewed: 2026-12-05
 
-## Current checkpoint — local 3D reconstruction adapter (2026-12-05)
+## Current checkpoint — PATCH-022-B reconstruction and preview repair (2026-12-05)
 
-- `develop` is at `c51e01222a050e27778093ab1aeb2798fa86ecd0`; `main` remains at its preserved baseline. Full CI [run 47488134670](https://github.com/clawahmed-web/abshdy/actions/runs/47488134670) passed 49/49 Node tests, exact 20 MiB boundary, backup restore, Android unit tests/build and APK permission verification. The follow-up is ready to fast-forward.
-- PATCH-022-B adds a local TripoSR endpoint with a 20 MiB 3D image cap (chat/OCR remain 8 MiB), bounded offline processing, CPU retry, and a browser OBJ editor with filled depth-tested surfaces.
-- The model and Python environment are not bundled. The user supplies local paths for TripoSR source, local weights, and its Python interpreter. No cloud inference or hosted image storage is used.
-- The editor normalizes reconstructed meshes to 100 mm on the longest side, supports axis scaling and rotation, exports OBJ, and enables STL only when the mesh passes the closed/outward validator. User screenshot feedback exposed the old tangled wireframe; solid surface rendering is implemented but needs live browser confirmation.
-- The 3D route allows images up to 20 MiB while chat/OCR remain 8 MiB. Run 47488134670's APK artifact expires 2026-12-12 and does not contain the web 3D studio. Real model/GPU/browser/image-quality/print checks remain open.
-- The Lenovo RTX 3060 has 4 GB VRAM per owner report; upstream TripoSR's default is about 6 GB. The adapter lowers chunk size/resolution and retries CPU after CUDA OOM, but actual runtime/quality on the Lenovo is still unverified. HONOR 400 Pro inference is also unverified.
-- The separate PATCH-022-A page remains a browser-only 2.5D relief/STL preview and still awaits owner visual review.
-
+- develop is at 988760cf65b120628bfdc88e673a53de63aac15f; main remains at preserved baseline 18717b21da43a7d922d7f9684b7ae573c0c18f88. GitHub Actions run 47488524049 passed 49/49 Node tests, backup restore, Android unit tests/build, and APK no-Internet-permission verification. It also covers the 20 MiB 3D boundary and +1-byte rejection.
+- PATCH-022-B is merged to develop. It adds a local TripoSR API route and solid filled/depth-tested OBJ viewer. Images are processed offline on the computer running the server; source and weights are not bundled or downloaded.
+- The private browser relief page was repaired in inserted PATCH-022-C: filled shaded triangles replace tangled edges, and its local file limit is 20 MiB. Chat/OCR remain 8 MiB. The page is still a browser-only 2.5D relief, not full AI reconstruction. Deployment succeeded at [Abshdy Photo Relief Preview](https://abshdy-photo-relief-preview.iridescentapple5.chatgpt.site), preserving owner-only access.
+- The Site mock smoke check accepted 20 MiB, rejected +1 byte before decoding, and counted 12,540 filled face draws. node --check and git diff --check passed. Owner live interaction review remains open.
+- Android preview artifact [15918944656](https://github.com/clawahmed-web/abshdy/actions/runs/47488524049/artifacts/15918944656) is a ZIP containing the separate local-chat APK, expires 2026-12-12, and has SHA-256 49b617157c71c57bb2d84d428614eb524c4013a2c84b7a127445fa8067c2dcfa. It does not contain the web 3D studio or a bundled model.
+- The model is not verified on the Lenovo Legion RTX 3060 4 GB or HONOR 400 Pro. No real TripoSR inference, slicer, or physical print has been tested. TripoSR may fall back to CPU.
+- The inserted PATCH-022-A/B/C work does not alter the original 120-item plan; original PATCH-022 is next.
 ## Earlier checkpoint before Patch 015
 
 - The 013-B document-split hardening is on `develop` at code commit `d5f5294b19795e69f8179f68c13db09dfffa3c75`; `main` remains `18717b21da43a7d922d7f9684b7ae573c0c18f88`. Open PR #1 remains untouched and unmerged.
@@ -25,7 +24,7 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Current release state
 
-**Original PATCH-001 through PATCH-021 and inserted PATCH-022-A are recorded on remote develop; V120 is not complete. PATCH-022-B is on a feature branch pending CI.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The project directory had no existing Git metadata, so its local history began independently; the remote repository's existing main history was inspected and preserved.
+**Original PATCH-001 through PATCH-021 and inserted PATCH-022-A/B/C are recorded on remote develop; V120 is not complete. Original PATCH-022 is next.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The project directory had no existing Git metadata, so its local history began independently; the remote repository's existing main history was inspected and preserved.
 
 ## Verified local environment
 
@@ -49,8 +48,8 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 | Context-limit continuation | Implemented, API-tested | Recognizable provider context-limit errors show a bilingual notice and an explicit action to continue in a new chat. The new chat keeps the project and copies the newest 16 messages / 12,000 characters with new IDs; the source remains unchanged. Provider wording and browser QA remain open; image bytes are not copied. |
 | Programming and DBA | Partial | Mode-specific prompts exist; there is no database connection or DBA execution. |
 | Image understanding/OCR | Partial | Image payload validation is unified across chat, streaming chat, and OCR, including MIME, canonical Base64, byte limit, and file signature checks. Real model OCR, image decoding, and on-device accuracy remain unverified. |
-| Image-to-3D | Not started | Reference image preview only; no reconstruction model. |
-| 3D mesh editing/export | Partial | Primitive meshes, rotation, scaling and OBJ export exist; no advanced sculpting or image reconstruction. |
+| Image-to-3D | Partial | Local TripoSR route and a separate browser 2.5D relief preview exist; the real model, device fit, and full-object quality remain unverified. |
+| 3D mesh editing/export | Partial | Primitive and image meshes, solid surface preview, rotation/scaling, OBJ export and conditional STL validation exist; live model/browser/slicer checks remain. |
 | Hardware adaptation | Partial | CPU/RAM/NVIDIA VRAM profile and size suggestion exist; no benchmark-driven model router. |
 | Remote jobs/devices | Partial | Encrypted queue, expiring one-use invites, HTTPS enforcement and Ollama worker source exist; multi-device integration/security testing remains. |
 | Code sandbox | Partial | Docker runner is disabled by default; Docker/images are unavailable, so execution is untested. |
@@ -100,4 +99,4 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Next work
 
-Finish PATCH-022-B CI and test the local adapter on the Lenovo when the local model is installed; then continue the remaining inserted work and original patches toward PATCH-120. Account recovery, multiple-owner roles, and cross-process setup races remain unimplemented.
+Resume with original PATCH-022 (scrypt password-storage regression coverage), then continue original patches through 120. Inserted 013-A phone verification and the 013-B 5,000-image handwriting benchmark remain open. The TripoSR model and the HONOR 400 Pro have not been tested. Account recovery, multiple-owner roles, and cross-process setup races remain unimplemented.

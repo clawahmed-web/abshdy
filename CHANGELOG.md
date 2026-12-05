@@ -1,5 +1,11 @@
 # Changelog
 
+## Inserted PATCH-022-C — solid relief preview and 20 MiB upload repair
+
+- Replaced the private browser preview's edge-only wireframe with filled, shaded faces and increased its image limit to 20 MiB. Chat/OCR remain at 8 MiB.
+- The browser continues to process photos locally; the separate static preview remains a 2.5D relief, not the TripoSR full-object reconstruction.
+- Private deployment succeeded at [Abshdy Photo Relief Preview](https://abshdy-photo-relief-preview.iridescentapple5.chatgpt.site), preserving owner-only access.
+- A mocked browser smoke check accepted exactly 20 MiB, rejected +1 byte before decode, and observed 12,540 filled faces. JavaScript syntax and whitespace checks passed. Owner live review remains open.
 ## Inserted PATCH-022-B — local single-image 3D reconstruction
 
 - Added a local-only TripoSR API route with a 20 MiB 3D image cap (chat/OCR remain 8 MiB), optional local source/model configuration, offline model flags, dimension checks and CPU fallback.

@@ -1,0 +1,202 @@
+# V120 patch sequence — 120 items
+
+The 120 entries are focused completion items. Each actual patch commit adds a PATCH-NNN.md note describing verified work, checks, unfinished items, and the next ID. The list is a plan and progress ledger, not a claim that all 120 patches are done.
+
+Status key: [x] verified, [~] partial or pending verification, [ ] not started.
+
+## Recovery and release foundation (001–010)
+
+1. [x] Recover V1 baseline and preserve source archive.
+2. [x] Add versioned V120 project structure and run scripts.
+3. [x] Add dependency-free Node API and secure loopback default.
+4. [~] Add responsive web shell.
+5. [~] Add bilingual Arabic/English interface.
+6. [x] Add resumable patch notes and truthful status reporting.
+7. [x] Inspect existing remote and establish a safe main/develop branch setup (main existed; develop was created from it).
+8. [~] Document per-patch Git workflow; automatic commit/push tooling remains open.
+9. [x] Build a cumulative release ZIP with embedded test report, per-file SHA-256 manifest, archive SHA-256 sidecar, and in-memory entry verification.
+10. [x] Restore the preserved V1 ZIP into a temporary folder, compare every restored file, and remove only that folder; final release review remains open.
+
+## Website, chat, and persistence (011–020)
+
+11. [~] Responsive desktop/mobile navigation.
+12. [~] Chat modes and local model picker.
+13. [~] Natural Egyptian Arabic system prompt.
+14. [~] English system prompt and language toggle.
+15. [~] Local Ollama chat adapter.
+16. [x] Server-side conversation persistence.
+17. [~] Rename, search and Markdown export added; archive and browser QA remain.
+18. [~] New conversation and delete API tested; GitHub Actions run 47359478880 passed; browser confirmation and list-refresh review remain.
+19. [x] Stream replies with stop, partial persistence, retry, and idempotency; Patch 019 tests local/provider stream errors and preserves interrupted partial output. CI passed 37/37 Node tests and built the Android preview in run 47363213613.
+20. [~] Same-owner sync and context continuation are implemented; Patch 020 protects scroll and rejects stale poll results, with a second-session API test. CI passed 38/38 and built the Android preview in run 47408222159. Browser verification and multi-user roles remain open.
+
+## Authentication and security (021–030)
+
+21. [~] First-owner setup remains loopback-only; Patch 021 serializes concurrent attempts and verifies one persisted owner. CI passed 39/39 Node tests and built the Android preview in run 47409467943; recovery and deployment prep remain open.
+22. [x] Scrypt password hashing and timing-safe verification.
+23. [x] HttpOnly, SameSite session cookie.
+24. [x] Same-origin write guard and security headers.
+25. [~] Same-origin writes and per-address login throttling are tested; broader brute-force controls and session-expiry tests remain open.
+26. [ ] Multi-user accounts and role-based access.
+27. [ ] Password change and recovery.
+28. [~] Add global/project owner rules and a scoped file library with rule editing/deletion and file removal; administrator audit log remains open.
+29. [~] Ignore local secrets, runtime data, and build outputs.
+30. [ ] Independent security review and threat model.
+
+## Coding and DBA (031–040)
+
+31. [~] Multilingual coding assistant prompt.
+32. [~] SQL/DBA guidance prompt.
+33. [~] Explicit separation of generated code from executed code.
+34. [~] Optional JavaScript container runner.
+35. [~] Optional Python container runner.
+36. [ ] Verify Docker no-network, read-only, resource and timeout limits.
+37. [ ] Add SQL query lint/explain mode.
+38. [ ] Add database connection profiles with read-only defaults.
+39. [ ] Add query-plan and error analysis.
+40. [ ] Add execution logs, cancellation, and approval prompts.
+
+## Image understanding and OCR (041–050)
+
+41. [~] JPEG/PNG/WebP payload validation unified across chat, streaming, and OCR; actual image decoding and broader malformed-file fixtures remain.
+42. [x] 8 MiB chat/OCR image limit; exact-boundary rejection verified. The separate 3D route accepts 20 MiB.
+43. [~] Forward image to local vision model.
+44. [ ] Test image comprehension with known fixtures.
+45. [~] Add optional local Tesseract OCR adapter with validation, timeout, output cap, and temp cleanup; real engine not installed here.
+46. [~] Arabic/English OCR tested on four synthetic printed fixtures; 5,000-image handwriting/prescription benchmark pending.
+47. [ ] Image retention and deletion controls.
+48. [ ] Multiple-image and PDF page extraction.
+49. [ ] Accessible image preview and progress states.
+50. [ ] Privacy/security review for uploaded media.
+
+## 3D Studio and image-to-mesh (051–060)
+
+51. [~] Box primitive editing.
+52. [~] Sphere primitive editing.
+53. [~] Cylinder primitive editing.
+54. [~] Pointer orbit and scale controls.
+55. [~] OBJ mesh export.
+56. [ ] Import OBJ/GLB and preserve materials.
+57. [ ] Mesh selection and transform gizmos.
+58. [ ] Undo/redo and project save/load.
+59. [~] Local image-to-mesh adapter and solid surface preview added; model installation, browser review, Lenovo runtime/quality and phone inference remain.
+60. [~] Generated mesh validation and conditional STL export added; independent slicer and physical print review remain.
+
+## Hardware and model routing (061–070)
+
+61. [~] Detect CPU threads and system RAM.
+62. [~] Detect NVIDIA VRAM when available.
+63. [~] Low-end/balanced/high-memory profiles.
+64. [~] Advisory model-size recommendation.
+65. [ ] Benchmark model latency and memory use.
+66. [ ] Automatic model routing across local devices.
+67. [ ] Apple/AMD GPU and unified-memory detection.
+68. [ ] Model-download size and disk-space checks.
+69. [ ] User override and routing explanation.
+70. [ ] Test recommendations across low/high hardware fixtures.
+
+## Secure multi-device scheduler (071–080)
+
+71. [~] One-use expiring enrollment invitation.
+72. [x] Hashed device token at rest.
+73. [~] HTTPS requirement for remote workers.
+74. [x] Encrypted job payload/result storage.
+75. [x] Job queue, claim and result API.
+76. [~] Local Ollama worker client.
+77. [ ] Device heartbeat/reconnect integration tests.
+78. [ ] Multi-worker load, timeout, retry and cancellation.
+79. [ ] Worker identity rotation and revocation tests.
+80. [ ] Production TLS proxy and deployment review.
+
+## Admin and provider controls (081–090)
+
+81. [x] Owner-only settings API.
+82. [x] Owner-editable app name and accent.
+83. [x] Paid provider off by default.
+84. [x] Exact approval phrase before enabling paid calls.
+85. [x] Encrypt provider credentials locally.
+86. [ ] Usage/cost limits and request budget.
+87. [ ] Provider allowlist and endpoint SSRF protections.
+88. [ ] Model enable/disable and routing controls.
+89. [ ] Account/session/device admin dashboard.
+90. [ ] Admin audit history and export.
+
+## Android and web installability (091–100)
+
+91. [~] Android Studio WebView project source.
+92. [~] Configurable backend URL.
+93. [~] Restrict cleartext to emulator gateway.
+94. [ ] Gradle wrapper scripts and checksum.
+95. [ ] Build debug APK.
+96. [ ] Android emulator smoke test.
+97. [ ] Physical-device HTTPS test.
+98. [~] PWA manifest and shell cache.
+99. [ ] Offline/online behavior tests.
+100. [ ] Accessibility and small-screen QA.
+
+## Testing, docs, packaging, and sync (101–120)
+
+101. [x] Node API syntax and integration tests; patches 001–011 passed, including archive integrity, continuation, and restore coverage.
+102. [x] Owner setup/login/logout and repeated-failure throttling tests.
+103. [x] Conversation persistence/restart test.
+104. [x] Provider-approval and secret redaction tests.
+105. [x] Exact size boundary, MIME/Base64/signature rejection across chat, stream, and OCR, no provider invocation on rejected inputs, and non-persistence verified using mocks; real image/OCR accuracy remains separate.
+106. [x] Scheduler authorization/encryption tests.
+107. [~] Sandbox-disabled test passes; runtime/limit behavior still needs Docker.
+108. [ ] Frontend browser smoke tests.
+109. [ ] Arabic/English UI review.
+110. [ ] Android build/test report.
+111. [x] README and AGENTS instructions.
+112. [x] Changelog and project status.
+113. [~] Original patch notes 001–014 are recorded; future patch notes remain. Inserted suffixes are documented separately.
+114. [ ] Verify 120 checklist statuses against tests.
+115. [x] Inspect remote first; preserve existing main and create develop from its baseline.
+116. [x] Preserve the existing README and add project files without replacing remote content.
+117. [~] Upload each verified original patch to develop as a separate commit; original patches 001–014 are recorded separately, and work continues through patch 120. Inserted suffixes remain separate.
+118. [ ] Review and merge the completed release to main.
+119. [x] Build cumulative archive and test-results report; checkpoint 011 created and verified.
+120. [~] Checkpoint ZIP, SHA-256 manifest/sidecar, preserved backup entry, and temporary restore drill are verified; final V120 release review remains.
+
+## Completed patch notes
+
+- PATCH-001.md — passed local Node integration and syntax checks; see limitations in the note.
+- PATCH-002.md — rename/delete API tests pass; sidebar search/export need browser verification.
+- PATCH-003.md — streaming, cancellation and retry tests pass; live model/browser checks remain open.
+- PATCH-004.md — same-owner cross-session sync is tested; multi-account isolation remains open.
+- PATCH-005.md — project chats, related-chat recall, scoped rules, and file library pass API integration checks; browser review and document extraction remain open.
+- PATCH-006.md — local OCR route and review-before-send control pass mocked integration checks; real Tesseract and Arabic/English accuracy remain open.
+- PATCH-007.md — editing/deleting project library rules and deleting stored files with cleanup pass API integration tests.
+- PATCH-008.md — repeated sign-in failures are throttled by source address; distributed rate limits remain open.
+- PATCH-009.md — cumulative ZIP, embedded test report, SHA-256 file manifest, archive sidecar, and CRC/hash validation are implemented; backup restoration remains open.
+- PATCH-010.md — recognizable context-limit errors prompt a bilingual continuation action; the new same-project chat receives bounded recent messages while the original remains unchanged.
+- PATCH-011.md — safely restores the original V1 archive to a unique temporary folder, compares each extracted file, rejects traversal paths, and removes its own temporary output.
+- PATCH-012.md — exact image-size boundary coverage and source repair; 22/22 Node tests passed on the isolated ChatGPT branch; develop reconciliation remains open.
+- PATCH-013.md — 22 Node tests and four real Tesseract printed fixture checks passed. See HANDWRITING_OCR_PLAN.md for owner-requested extended benchmark.
+- PATCH-014.md — unified image payload validation across regular chat, streaming chat, and OCR; local 28/28 tests and [GitHub Actions run 47343486869](https://github.com/clawahmed-web/abshdy/actions/runs/47343486869) passed.
+- PATCH-015.md — adds loopback-only Ollama smoke verification and mocked regressions; run 47355570313 passed 31/31 Node tests and Android checks. Real local inference on the owner's laptop remains open.
+- PATCH-016.md — recovers a complete interrupted JSON snapshot and checks 12 concurrent writes; run 47357005331 passed 33/33 Node tests and Android checks.
+- PATCH-017.md — adds owner-scoped archive/restore; run 47358386704 passed 34/34 Node tests and Android checks. Browser review remains open.
+- PATCH-018.md — tests deletion of only the selected conversation while preserving a sibling; run 47359478880 passed CI. Browser list refresh remains open.
+- PATCH-019.md — surfaces local/provider stream failures and preserves interrupted partial replies; run 47363213613 passed 37/37 Node tests and Android checks.
+- PATCH-020.md — tests same-owner refresh, stale-response protection, and scroll preservation; run 47408222159 passed 38/38 Node tests and Android checks. Browser QA and multi-user roles remain open.
+- PATCH-021.md — serializes first-owner setup attempts; run 47409467943 passed 39/39 Node tests and Android checks. Account recovery and cross-process races remain open.
+
+## Inserted patch notes
+
+- PATCH-013-B.md — OCR benchmark manifest tooling now requires stable parent-document IDs and prevents writer/document overlap across train/validation/test splits. the manifest regression and full CI passed in [GitHub Actions run 47348837557](https://github.com/clawahmed-web/abshdy/actions/runs/47348837557) (Node suite 28/28). Dataset acquisition and the 5,000-image run remain open.
+- PATCH-013-F.md — local Android image/OCR/vision preview; Android CI tests, APK build, and offline-permission check passed. Real on-device model inference remains open. Inserted-patch status and prior 013-A through 013-E evidence are tracked in `INSERTED_PATCHES.md`.
+
+- PATCH-013-A.md — added an HONOR 400 Pro-targeted optional text-model guide and text-only image-task guard; CI run 47354090986 passed Android tests/build and no-Internet-permission verification; physical phone inference and offline validation remain open.
+
+- PATCH-015.md — adds a loopback-only real Ollama chat smoke command and mocked regression tests; [GitHub Actions run 47355570313](https://github.com/clawahmed-web/abshdy/actions/runs/47355570313) passed 31/31 Node tests and the Android preview checks. Actual Ollama inference on the owner's laptop remains open.
+
+- PATCH-016.md — hardens atomic JSON persistence with recovery from a complete interrupted temp snapshot and tests 12 concurrent conversation writes; [GitHub Actions run 47357005331](https://github.com/clawahmed-web/abshdy/actions/runs/47357005331) passed 33/33 Node tests and Android checks.
+
+- PATCH-017.md — adds owner-scoped reversible archive/restore plus a separate archived list; [GitHub Actions run 47358386704](https://github.com/clawahmed-web/abshdy/actions/runs/47358386704) passed 34/34 Node tests and Android preview checks. Browser QA remains pending.
+
+- PATCH-018.md — verifies permanent deletion removes only the selected chat from saved storage, preserves a sibling, and rejects repeated deletion; browser UI review remains open.
+- PATCH-022-A.md — private browser-only photo-to-2.5D relief and STL preview; inserted PATCH-022-C raises its limit to 20 MiB and replaces the wireframe with filled shaded faces. Owner live interaction and slicer/printer checks remain open.
+
+- PATCH-022-B.md — local TripoSR route with a 20 MiB 3D image cap, safe OBJ handling, solid depth-tested surface preview and conditional STL; full CI passed in run 47488134670, with real browser/model/device checks still open.
+
+- PATCH-022-C.md — private Site repair: filled shaded relief preview and 20 MiB upload limit; deployment and a mocked boundary/render smoke check passed. Owner interaction and true 360-degree reconstruction remain open.
