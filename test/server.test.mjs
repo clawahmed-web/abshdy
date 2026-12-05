@@ -67,6 +67,7 @@ test("serves the responsive entry page with security headers", async () => {
   assert.doesNotMatch(policy, /script-src[^;]*unsafe-inline/);
   const html = await response.text();
   assert.match(html, /Abshdy AI/);
+  assert.match(html, /option value="dba">DBA \/ SQL/);
   assert.match(html, /id="extrude-surface-selection"/);
   assert.match(html, /id="mesh-extrusion-height"/);
 });
@@ -920,12 +921,14 @@ test("scopes projects, rules, and library files while retrieving related project
     });
     const currentId = (await current.json()).conversation.id;
     const stream = await jsonRequest("/api/conversations/" + currentId + "/messages/stream", "POST", {
-      content: "What did I say about the Falcon release in Atlas?",
-      mode: "chat", model: "mock", clientMessageId: "33333333-3333-4333-8333-333333333333"
+      content: "Write a read-only query to inspect Atlas's release date.",
+      mode: "dba", model: "mock", clientMessageId: "33333333-3333-4333-8333-333333333333"
     });
     assert.equal(stream.status, 200);
     assert.match(await stream.text(), /I found the saved project detail/);
     const systemContext = upstreamBody.messages[0].content;
+    assert.match(systemContext, /Assume there is no live database connection/);
+    assert.match(systemContext, /Prefer read-only catalog queries and SELECT examples/);
     assert.match(systemContext, /Keep saved answers concise/);
     assert.match(systemContext, /Atlas uses Falcon/);
     assert.match(systemContext, /Falcon is planned for June 12/);

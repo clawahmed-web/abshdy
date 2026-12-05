@@ -1,5 +1,11 @@
 # Changelog
 
+## Original PATCH-032 — database guidance without assumed connectivity (partial)
+
+- Added a separate DBA/SQL chat mode that assumes no live connection, asks for dialect/schema, favors read-only inspection, and labels all unexecuted SQL. Production changes call for previews plus backup/rollback review.
+- Eight prompt regression checks and the UI-to-model DBA integration check passed; syntax checks passed; full Node suite passed 80/80 using direct `node --test` because npm is absent in this shell.
+- SQL correctness and real local-model answers for backup/migration cases remain unverified; no database driver or connection was added.
+
 ## Original PATCH-031 — clearer multilingual coding assistance (partial)
 
 - Code mode now requires language matching, explicit assumptions and explanations, truthful execution claims, careful SQL/production-write guidance, and secret placeholders. Chat and vision prompts were left unchanged.

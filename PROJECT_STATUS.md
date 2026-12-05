@@ -2,6 +2,12 @@
 
 Last reviewed: 2026-12-05
 
+## Current checkpoint — original PATCH-032 (partial)
+
+- Added a separate DBA / SQL mode that does not assume a database connection. It asks for engine/version and schema, prefers read-only inspection, avoids claiming query execution, and requires careful review for production changes.
+- Prompt tests: 8/8; integration confirms the UI's DBA mode reaches the local model with the safety guidance; syntax checks and full Node suite passed (80/80). Actual SQL-answer accuracy against the local model and database examples remains untested.
+- Original PATCH-033 is next. The 3D editor remains the top product priority, and the active user test was left untouched.
+
 ## Current checkpoint — original PATCH-031 (partial)
 
 - Code mode now directs Abshdy to match the user's language, explain assumptions and steps, avoid claiming unverified execution, and handle production SQL carefully. Five prompt regression tests passed.

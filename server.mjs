@@ -1535,7 +1535,7 @@ function makeApp(options = {}) {
         id: crypto.randomUUID(), deviceId: device.id,
         payload: runtime.encrypt({
           model: String(body.model || "").slice(0, 160),
-          mode: ["chat", "code", "vision"].includes(body.mode) ? body.mode : "chat",
+          mode: ["chat", "code", "dba", "vision"].includes(body.mode) ? body.mode : "chat",
           prompt
         }),
         result: null, status: "queued", error: null,
@@ -1696,7 +1696,7 @@ function makeApp(options = {}) {
           if (imagePayload.error) return json(res, imagePayload.status, { error: imagePayload.error });
           images = [imagePayload.bytes.toString("base64")];
         }
-        const mode = ["chat", "code", "vision"].includes(body.mode) ? body.mode : "chat";
+        const mode = ["chat", "code", "dba", "vision"].includes(body.mode) ? body.mode : "chat";
         const model = String(body.model || "").slice(0, 160);
         if (!model && !runtime.store.settings.paidEnabled) return json(res, 400, { error: "Choose an installed local model." });
         const rawClientId = String(body.clientMessageId || "");
@@ -1809,7 +1809,7 @@ function makeApp(options = {}) {
           if (imagePayload.error) return json(res, imagePayload.status, { error: imagePayload.error });
           images = [imagePayload.bytes.toString("base64")];
         }
-        const mode = ["chat", "code", "vision"].includes(body.mode) ? body.mode : "chat";
+        const mode = ["chat", "code", "dba", "vision"].includes(body.mode) ? body.mode : "chat";
         const model = String(body.model || "").slice(0, 160);
         if (!model && !runtime.store.settings.paidEnabled) return json(res, 400, { error: "Choose an installed local model." });
         conversation.messages.push({
