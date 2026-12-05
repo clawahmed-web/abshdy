@@ -1,5 +1,11 @@
 # Changelog
 
+## Original PATCH-034 — verify the JavaScript Docker plan (partial)
+
+- Refactored the JavaScript/Python Docker argument construction into a shared plan that is directly testable. Added checks for offline/read-only/non-root/resource-limited execution and stdin-based JavaScript source delivery.
+- Full Node suite passed 83/83; V1 restore drill passed (6 files / 11,774 bytes); syntax and whitespace checks passed.
+- Docker is not installed in the current shell, so actual execution and enforcement remain unverified.
+
 ## Original PATCH-033 — separate writing from execution (partial)
 
 - The sandbox UI now distinguishes writing/generating code from running it, previews the exact source in the editor, asks for confirmation per run, and identifies results as local Docker output with exit status/stdout/stderr.

@@ -712,14 +712,11 @@ function dockerImageExists(image) {
   return result.status === 0;
 }
 
-function runSandbox(language, source) {
+export function buildSandboxPlan(language, source) {
   if (!["javascript", "python"].includes(language)) {
     throw Object.assign(new Error("Only JavaScript and Python runners are configured."), { status: 400 });
   }
   const image = language === "python" ? "python:3.12-alpine" : "node:20-alpine";
-  if (!dockerImageExists(image)) {
-    throw Object.assign(new Error("Sandbox image is not available locally. Install Docker and preload " + image + "."), { status: 503 });
-  }
   const args = [
     "run", "--rm", "--pull=never", "-i", "--network=none", "--read-only",
     "--cap-drop=ALL", "--security-opt=no-new-privileges", "--memory=128m",
@@ -728,11 +725,24 @@ function runSandbox(language, source) {
   ];
   if (language === "python") args.push("python", "-I", "-S", "-c", source);
   else args.push("node", "--disable-proto=throw", "-");
-  const result = spawnSync("docker", args, {
-    input: language === "javascript" ? source : undefined,
+  return {
+    image, args,
+    stdin: language === "javascript" ? source : undefined,
+    timeoutMs: 7000,
+    maxBuffer: 96 * 1024
+  };
+}
+
+function runSandbox(language, source) {
+  const plan = buildSandboxPlan(language, source);
+  if (!dockerImageExists(plan.image)) {
+    throw Object.assign(new Error("Sandbox image is not available locally. Install Docker and preload " + plan.image + "."), { status: 503 });
+  }
+  const result = spawnSync("docker", plan.args, {
+    input: plan.stdin,
     encoding: "utf8",
-    timeout: 7000,
-    maxBuffer: 96 * 1024,
+    timeout: plan.timeoutMs,
+    maxBuffer: plan.maxBuffer,
     windowsHide: true
   });
   if (result.error) {

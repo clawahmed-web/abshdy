@@ -2,6 +2,12 @@
 
 Last reviewed: 2026-12-05
 
+## Current checkpoint — original PATCH-034 (partial)
+
+- Added direct tests for the Docker command plan used by JavaScript execution: offline network, read-only root, dropped capabilities, no privilege escalation, non-root identity, resource caps, bounded timeout/output, and stdin source transport.
+- Full Node suite passed 83/83; V1 restore verified 6 files / 11,774 bytes; syntax/whitespace checks passed. Docker is absent here, so runtime isolation and execution remain unverified.
+- Original PATCH-035 is next. The user's active 3D test remains untouched and the 3D editing priority is unchanged.
+
 ## Current checkpoint — original PATCH-033 (partial)
 
 - The sandbox page now distinguishes generated/written code from execution, requires a separate confirmation for every run, and labels the exit status, stdout, stderr, and local Docker provenance. Arabic and English instructions are included.

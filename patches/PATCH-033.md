@@ -11,6 +11,7 @@
 
 - Static UI integration assertions verify the explanation is present, confirmation occurs before the `/api/execute` request, and result provenance is shown.
 - JavaScript syntax checks and the full Node suite passed (80/80); `git diff --check` passed with the repository's CRLF whitespace setting.
+- GitHub Actions [run 47527164286](https://github.com/clawahmed-web/abshdy/actions/runs/47527164286) passed Node, backup restore, Android build/unit, and APK no-Internet-permission checks.
 
 ## Remaining work
 
