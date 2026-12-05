@@ -75,6 +75,7 @@ test("serves the responsive entry page with security headers", async () => {
   assert.match(html, /id="db-error-form"/);
   assert.match(html, /id="extrude-surface-selection"/);
   assert.match(html, /id="mesh-extrusion-height"/);
+  assert.match(html, /id="library-retention-note"/);
   assert.match(html, /data-i18n="sandboxCodeNote"/);
   const appScript = await readFile(path.join(repositoryRoot, "web/app.js"), "utf8");
   const runHandler = appScript.indexOf('$("run-code").addEventListener');
@@ -82,6 +83,8 @@ test("serves the responsive entry page with security headers", async () => {
   const executeRequest = appScript.indexOf('api("/api/execute"', runHandler);
   assert.ok(runHandler >= 0 && runConfirmation > runHandler && executeRequest > runConfirmation);
   assert.match(appScript, /sandboxResultSource/);
+  assert.match(appScript, /libraryRetentionNote:\s*"صور الشات وOCR و3D/);
+  assert.match(appScript, /libraryRetentionNote:\s*"Images used in chat, OCR, and 3D/);
   const sqlHandlerStart = appScript.indexOf('$("sql-review-form").addEventListener');
   const sqlHandlerEnd = appScript.indexOf('$("run-code").addEventListener', sqlHandlerStart);
   assert.ok(sqlHandlerStart >= 0 && sqlHandlerEnd > sqlHandlerStart);
@@ -1369,6 +1372,53 @@ test("edits and removes only the owner's library rules and files", async () => {
   assert.equal(deletedRule.status, 200);
   const library = await request("/api/library?projectId=" + project.id);
   assert.equal((await library.json()).rules.some(item => item.id === rule.id), false);
+});
+
+test("retains an image only when saved to the library and verifies local deletion", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "abshdy-image-retention-"));
+  const dataPath = path.join(root, "data");
+  const isolated = await startServer({ dataDir: dataPath, host: "127.0.0.1", port: 0 });
+  const base = "http://127.0.0.1:" + isolated.address.port;
+  let cookie = "";
+  const sendJson = (pathname, method, body) => fetch(base + pathname, {
+    method,
+    headers: { "Content-Type": "application/json", ...(cookie ? { Cookie: cookie } : {}) },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) })
+  });
+  try {
+    const setup = await sendJson("/api/auth/setup", "POST", { name: "Image retention owner", password: ownerPassword });
+    assert.equal(setup.status, 201);
+    cookie = setup.headers.get("set-cookie").split(";")[0];
+    const imageBytes = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/kL8AAAAASUVORK5CYII=", "base64");
+    const upload = await sendJson("/api/library/files", "POST", {
+      name: "kept-image.png", mimeType: "image/png", data: imageBytes.toString("base64")
+    });
+    assert.equal(upload.status, 201);
+    const { file } = await upload.json();
+    const diskPath = path.join(dataPath, "library", file.id + ".bin");
+    assert.deepEqual(await readFile(diskPath), imageBytes);
+    const persisted = await readFile(path.join(dataPath, "store.json"), "utf8");
+    assert.equal(persisted.includes(imageBytes.toString("base64")), false);
+    assert.ok(JSON.parse(persisted).libraryFiles.some(item => item.id === file.id));
+
+    const download = await sendJson("/api/library/files/" + file.id, "GET");
+    assert.equal(download.status, 200);
+    assert.deepEqual(Buffer.from(await download.arrayBuffer()), imageBytes);
+
+    const deletion = await sendJson("/api/library/files/" + file.id, "DELETE");
+    assert.equal(deletion.status, 200);
+    await assert.rejects(access(diskPath));
+    const remainingFiles = await readdir(path.join(dataPath, "library"));
+    assert.equal(remainingFiles.includes(file.id + ".bin"), false);
+    const afterDelete = JSON.parse(await readFile(path.join(dataPath, "store.json"), "utf8"));
+    assert.equal(afterDelete.libraryFiles.some(item => item.id === file.id), false);
+    const missing = await sendJson("/api/library/files/" + file.id, "GET");
+    assert.equal(missing.status, 404);
+  } finally {
+    if (isolated.server.listening) await new Promise(resolve => isolated.server.close(resolve));
+    const fs = await import("node:fs/promises");
+    await fs.rm(root, { recursive: true, force: true });
+  }
 });
 
 test("owner audit history is scoped, paginated, exportable, and excludes submitted secrets", async () => {

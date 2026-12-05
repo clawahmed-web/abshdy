@@ -4,7 +4,13 @@
 
 - Made the four-sample printed Arabic/English OCR benchmark report per-image CER/WER, exact match, coverage, and latency, with separate printed and low-resolution summaries. Only high-quality printed samples use the 30% CER gate; low-resolution results remain visible without an accuracy claim.
 - Added a Windows-native GDI+ renderer so the benchmark runs without Python/Pillow on the owner's Windows PC, and added `npm run verify:ocr`. GitHub Actions now runs real local Tesseract on `develop` using synthetic images only.
-- The focused OCR benchmark tests passed 5/5, including four distinct PNGs generated on Windows and a visual RTL inspection. Full Node suite passed 125/125; JavaScript syntax and CRLF-aware whitespace checks passed. Real Tesseract CI result is pending.
+- The focused OCR benchmark tests passed 5/5, including four distinct PNGs generated on Windows and a visual RTL inspection. Full Node suite passed 125/125; JavaScript syntax and CRLF-aware whitespace checks passed. GitHub Actions [run 47541853578](https://github.com/clawahmed-web/abshdy/actions/runs/47541853578) ran Tesseract 5.5.0: all four synthetic fixtures were exact matches, CER/WER 0, coverage 100%, and mean latency 152 ms. These samples do not establish general accuracy.
+- Preview CI [run 47541853647](https://github.com/clawahmed-web/abshdy/actions/runs/47541853647) also passed Node, backup, Android build, and no-Internet-permission checks; APK artifact [15941776820](https://github.com/clawahmed-web/abshdy/actions/runs/47541853647/artifacts/15941776820) expires 2026-12-12.
+
+## Original PATCH-047 — explicit image retention and deletion
+
+- The library now explains that chat/OCR/3D images are temporary unless the user explicitly saves a copy to the local library. The delete control removes the library's active stored file and its metadata.
+- An image-specific integration test verifies explicit upload, exact local bytes, a metadata-only store record, successful download, active file removal, metadata removal, and a 404 after deletion. Focused UI/storage tests passed 2/2; the full Node suite passed 126/126. CI is pending.
 
 ## Original PATCH-045 — harden optional Tesseract OCR (partial)
 

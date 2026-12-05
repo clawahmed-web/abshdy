@@ -2,11 +2,18 @@
 
 Last reviewed: 2026-12-05
 
-## Current checkpoint — original PATCH-046 (partial; real OCR CI pending)
+## Current checkpoint — original PATCH-047 (local verification passed; CI pending)
+
+- The library now states that chat/OCR/3D images are temporary unless users explicitly save them to the local library. The image deletion flow removes the saved binary from active app storage and deletes its metadata.
+- Image-specific integration coverage verifies upload/download bytes, metadata does not contain the image, deletion removes the `.bin` file and metadata, and later download returns 404. The focused UI/storage tests passed 2/2; the full Node suite passed 126/126. JavaScript syntax and CRLF-aware whitespace checks passed.
+- Chat/OCR/3D default non-retention remains covered by existing tests. This verifies deletion from active app storage, not erasure from filesystem backups or forensic recovery. Original PATCH-048 follows.
+
+## Current checkpoint — original PATCH-046 (partial; four synthetic fixtures)
 
 - Expanded the four synthetic printed fixtures into a bilingual evaluation report with per-image CER/WER, exact match, coverage, latency, and separate high-resolution/low-resolution groups. High-resolution printed samples have a 30% CER gate; low-resolution samples are reported without a general accuracy claim.
 - Added a Windows-native System.Drawing/GDI+ fixture renderer and `npm run verify:ocr`. Windows generated four distinct PNGs; the Arabic RTL fixture was visually inspected. The focused OCR benchmark tests passed 5/5; the full Node suite passed 125/125. JavaScript syntax and CRLF-aware whitespace checks passed.
-- CI now runs the real Tesseract check on synthetic images for pushes to `develop`; result is pending. Tesseract is not installed in this local environment, so no local OCR score is claimed.
+- CI run [47541853578](https://github.com/clawahmed-web/abshdy/actions/runs/47541853578) ran real Tesseract 5.5.0 on four synthetic images: exact match 4/4, CER/WER 0, coverage 100%, mean latency 152 ms. This validates only those printed samples; Tesseract is not installed locally and broader image quality remains unverified.
+- Preview CI [run 47541853647](https://github.com/clawahmed-web/abshdy/actions/runs/47541853647) passed Node, backup, Android build, and APK no-Internet-permission checks; artifact [15941776820](https://github.com/clawahmed-web/abshdy/actions/runs/47541853647/artifacts/15941776820) expires 2026-12-12.
 - Original PATCH-045's CI run [47539867446](https://github.com/clawahmed-web/abshdy/actions/runs/47539867446) passed Node, backup verification, Android build, and APK permission checks; artifact [15940787589](https://github.com/clawahmed-web/abshdy/actions/runs/47539867446/artifacts/15940787589) expires 2026-12-12. Original PATCH-047 follows.
 
 ## Current checkpoint — original PATCH-045 (partial)

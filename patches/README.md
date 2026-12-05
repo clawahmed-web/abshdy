@@ -65,8 +65,8 @@ Current 3D work: PATCH-029-A adds true mesh extrusion for a drag-selected surfac
 43. [~] Forward image to local Ollama in normal and streamed chat; local protocol and no-persistence tests pass. GitHub Actions [run 47537122882](https://github.com/clawahmed-web/abshdy/actions/runs/47537122882) also passed APK and offline-permission checks. A real vision model and known-image quality checks are still pending.
 44. [~] Local benchmark generates three decoded PNG fixtures (English/Arabic) and reports accuracy, coverage, and latency without saving model answers. Mock tests pass; a real-model evaluation is still pending.
 45. [~] Harden the optional Tesseract OCR adapter; tests cover process errors, missing language data, timeout, output cap, missing executable, and temp cleanup. Real Tesseract and Arabic/English language packs are not installed.
-46. [~] Four synthetic Arabic/English printed fixtures now report CER/WER, exact match, coverage, and latency separately for high and low resolution. Windows fixture generation is covered locally; real Tesseract CI on `develop` is pending. The 5,000-image handwriting/prescription benchmark remains separate.
-47. [ ] Image retention and deletion controls.
+46. [~] Four synthetic Arabic/English printed fixtures report CER/WER, exact match, coverage, and latency for high and low resolution. Windows generation passed locally; Tesseract 5.5.0 in CI run 47541853578 achieved 4/4 exact matches with CER/WER 0, 100% coverage, and 152 ms mean latency. This is not general-accuracy evidence; the 5,000-image handwriting/prescription benchmark remains separate.
+47. [x] Images stay temporary in chat/OCR/3D unless the user explicitly saves a local library copy; the bilingual library note explains retention. Image integration tests verify bytes, metadata-only state, physical app-file removal, and a post-delete 404.
 48. [ ] Multiple-image and PDF page extraction.
 49. [ ] Accessible image preview and progress states.
 50. [ ] Privacy/security review for uploaded media.
