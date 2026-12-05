@@ -1,7 +1,7 @@
 # Inserted PATCH-025-A — editable 3D scene workflow
 
 Date: 2026-12-05  
-State: Implemented and locally verified; GitHub CI and real browser/model checks remain pending.
+State: Implemented and CI verified; live browser/model checks remain open.
 
 ## Delivered
 
@@ -18,11 +18,12 @@ State: Implemented and locally verified; GitHub CI and real browser/model checks
 - node scripts/restore-drill.mjs restored and verified 6 files / 11,774 bytes from 8 archive entries, then removed the temporary restore.
 - git -c core.whitespace=cr-at-eol diff --check passed.
 - The local machine has no npm executable, so tests were run with Node directly. GitHub Actions for PATCH-025-A has not run yet.
+- GitHub Actions [run 47499809214](https://github.com/clawahmed-web/abshdy/actions/runs/47499809214) passed the 56-test Node suite, backup verification, Android unit/build, and no-Internet-permission check.
 
 ## Remaining
 
 - This is part-level scene editing. It does not yet provide vertex/face sculpting, splitting one AI mesh into editable sub-parts, boolean cut/union tools, or a mouse gizmo for direct dragging.
 - The full editor is web-only; the Android local-chat APK does not contain the 3D studio.
 - The TripoSR model/server is not configured in this environment. No real image-to-3D inference, browser interaction, slicer validation, or physical print was tested.
-- Next: publish safely to develop, verify CI and give the owner a live local test; then continue original PATCH-026.
+- Next: give the owner a live local editor test and continue original PATCH-026. TripoSR inference still needs a locally configured model.
 
