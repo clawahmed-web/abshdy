@@ -61,8 +61,8 @@ Current 3D work: PATCH-029-A adds true mesh extrusion for a drag-selected surfac
 ## Image understanding and OCR (041–050)
 
 41. [~] JPEG/PNG/WebP payload validation unified across chat, streaming, and OCR; actual image decoding and broader malformed-file fixtures remain.
-42. [x] 8 MiB chat/OCR image limit; exact-boundary rejection verified. The separate 3D route accepts 20 MiB.
-43. [~] Forward image to local vision model.
+42. [x] Verified original 8 MiB chat/OCR boundary before inserted PATCH-042-A raised chat/stream/OCR to 20 MiB; the 3D route remains at 20 MiB.
+43. [~] Forward image to local Ollama in normal and streamed chat; local protocol and no-persistence tests pass. A real vision model and known-image quality checks are still pending.
 44. [ ] Test image comprehension with known fixtures.
 45. [~] Add optional local Tesseract OCR adapter with validation, timeout, output cap, and temp cleanup; real engine not installed here.
 46. [~] Arabic/English OCR tested on four synthetic printed fixtures; 5,000-image handwriting/prescription benchmark pending.

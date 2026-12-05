@@ -701,6 +701,84 @@ test("persists conversations and does not store uploaded image bytes", async () 
   assert.equal(disk.includes(Buffer.from("test-image").toString("base64")), false);
 });
 
+test("forwards vision images to local Ollama in regular and streamed chat without saving image bytes", async () => {
+  const previousUrl = process.env.OLLAMA_URL;
+  const requests = [];
+  const mock = createServer((req, res) => {
+    const chunks = [];
+    req.on("data", chunk => chunks.push(chunk));
+    req.on("end", () => {
+      const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+      requests.push({ path: req.url, body });
+      if (body.stream) {
+        res.writeHead(200, { "Content-Type": "application/x-ndjson" });
+        res.end(JSON.stringify({ message: { content: "Local vision fixture reply." }, done: true }) + "\n");
+      } else {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ message: { content: "Local vision fixture reply." } }));
+      }
+    });
+  });
+  await new Promise(resolve => mock.listen(0, "127.0.0.1", resolve));
+  process.env.OLLAMA_URL = "http://127.0.0.1:" + mock.address().port;
+  try {
+    if (!cookie) {
+      const setup = await jsonRequest("/api/auth/setup", "POST", {
+        name: "Vision fixture owner", password: ownerPassword
+      }, false);
+      assert.equal(setup.status, 201);
+    }
+    const created = await jsonRequest("/api/conversations", "POST", { title: "Local vision fixture" });
+    assert.equal(created.status, 201);
+    const id = (await created.json()).conversation.id;
+    const imageBytes = Buffer.concat([
+      Buffer.from("89504e470d0a1a0a", "hex"), Buffer.from("private-vision-fixture")
+    ]);
+    const imageData = imageBytes.toString("base64");
+    const payload = {
+      content: "Describe the visible object.", mode: "vision", model: "local-vision-fixture",
+      image: { mimeType: "image/png", name: "fixture.png", data: imageData }
+    };
+
+    const regular = await jsonRequest("/api/conversations/" + id + "/messages", "POST", payload);
+    assert.equal(regular.status, 200);
+    assert.equal((await regular.json()).message.content, "Local vision fixture reply.");
+
+    const streamed = await jsonRequest("/api/conversations/" + id + "/messages/stream", "POST", {
+      ...payload, clientMessageId: "33333333-3333-4333-8333-333333333333"
+    });
+    assert.equal(streamed.status, 200);
+    const frames = (await streamed.text()).split("\n\n").filter(frame => frame.startsWith("data: "));
+    const events = frames.map(frame => JSON.parse(frame.slice(6)));
+    assert.equal(events.at(-1).type, "done");
+    assert.equal(events.at(-1).message.content, "Local vision fixture reply.");
+
+    assert.equal(requests.length, 2);
+    for (const [index, received] of requests.entries()) {
+      assert.equal(received.path, "/api/chat");
+      assert.equal(received.body.model, "local-vision-fixture");
+      assert.equal(received.body.stream, index === 1);
+      assert.match(received.body.messages[0].content, /inspect the supplied image/i);
+      assert.match(received.body.messages[0].content, /Do not infer hidden details/i);
+      const userMessage = received.body.messages.at(-1);
+      assert.equal(userMessage.role, "user");
+      assert.equal(userMessage.content, "Describe the visible object.");
+      assert.deepEqual(userMessage.images, [imageData]);
+    }
+
+    const saved = (await (await request("/api/conversations/" + id)).json()).conversation;
+    const imageMessages = saved.messages.filter(message => message.attachment?.name === "fixture.png");
+    assert.equal(imageMessages.length, 2);
+    assert.ok(imageMessages.every(message => !Object.hasOwn(message, "data") && !Object.hasOwn(message, "images")));
+    const disk = await readFile(path.join(dataDir, "store.json"), "utf8");
+    assert.equal(disk.includes(imageData), false);
+  } finally {
+    if (previousUrl === undefined) delete process.env.OLLAMA_URL;
+    else process.env.OLLAMA_URL = previousUrl;
+    await new Promise(resolve => mock.close(resolve));
+  }
+});
+
 test("requires an approval phrase for paid services and encrypts the API key", async () => {
   const denied = await jsonRequest("/api/admin/settings", "POST", {
     paidEnabled: true, providerUrl: "https://provider.example", model: "example", apiKey: "test-secret"

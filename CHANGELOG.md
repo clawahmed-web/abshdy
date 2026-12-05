@@ -4,6 +4,12 @@
 
 - Raised chat, streaming chat, and OCR image limits from 8 MiB to 20 MiB, matching existing 3D reconstruction. Library file uploads remain 8 MiB.
 - Updated the bilingual picker hint and the 20 MiB/+1 byte endpoint boundary checks. Full Node suite passed 116/116; decoder-level validation remains open.
+- GitHub Actions [run 47535555408](https://github.com/clawahmed-web/abshdy/actions/runs/47535555408) passed Node, backup, Android APK, and no-Internet-permission checks; artifact [15939317333](https://github.com/clawahmed-web/abshdy/actions/runs/47535555408/artifacts/15939317333) is available until 2026-12-12.
+
+## Original PATCH-043 — verify local vision image forwarding (partial)
+
+- Added regression coverage for image forwarding through normal and streamed Ollama chat, vision instructions, and exclusion of image bytes from saved conversation data. The fixture targets a local protocol stub; it does not measure vision quality.
+- Targeted integration test passed 1/1; full Node suite passed 117/117; syntax and whitespace checks passed. No Ollama CLI/model is installed in the current test environment, so real inference and known-image evaluation remain open.
 
 ## Original PATCH-042 — verify image upload boundaries
 

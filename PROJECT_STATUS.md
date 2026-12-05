@@ -2,10 +2,17 @@
 
 Last reviewed: 2026-12-05
 
+## Current checkpoint — original PATCH-043 (partial)
+
+- Verified normal and streamed local Ollama requests include the validated image bytes and vision system prompt. A new local integration test also confirms image bytes are absent from saved conversation data.
+- Targeted test passed 1/1; full Node suite passed 117/117; syntax and whitespace checks passed. The npm command is unavailable here, so the suite was run directly with Node over every test/*.test.mjs file.
+- The test uses a loopback mock, not a real vision model. Ollama is not installed in the current test environment; real image descriptions, quality checks, and latency are still unverified. Original PATCH-044 is next.
+
 ## Current checkpoint — inserted PATCH-042-A (owner request)
 
 - Raised chat, streaming chat, and OCR image uploads from 8 MiB to 20 MiB, matching the existing 3D reconstruction endpoint. Library files remain at 8 MiB. The picker hint and error message now show the larger limit.
 - Exact 20 MiB acceptance and +1 rejection are covered across chat, stream, OCR, and 3D; malformed inputs remain rejected before processing or persistence. Full Node suite passed 116/116.
+- GitHub Actions [run 47535555408](https://github.com/clawahmed-web/abshdy/actions/runs/47535555408) passed Node, backup, Android APK, and no-Internet-permission checks; APK artifact [15939317333](https://github.com/clawahmed-web/abshdy/actions/runs/47535555408/artifacts/15939317333) expires 2026-12-12.
 - The user should retry the larger image once this build is available. Original numbering is unchanged; original PATCH-043 follows.
 
 ## Current checkpoint — original PATCH-042 (verified baseline)
