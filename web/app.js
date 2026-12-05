@@ -4,7 +4,7 @@ import { packMeshTriangles } from "./mesh-viewer.js";
 import { reviewSql } from "./sql-review.js";
 import { diagnoseDatabaseError, reviewExecutionPlan } from "./db-diagnostics.js";
 import {
-  appendMeshObject, combineMeshObjects, createMeshObject, createPrimitiveMesh,
+  appendMeshObject, combineMeshObjects, createMeshObject, createPrimitiveMesh, getBoxDimensions, setBoxDimensions,
   applyMeshBrush, createMeshBrushContext, createMeshVertexDragContext, deleteMeshFace, deleteMeshTriangles,
   extrudeMeshTriangles,
   duplicateMeshObject, exportObjFromObjects, getMeshVertex, getMeshVertexInView,
@@ -108,7 +108,9 @@ const words = {
     regionExtrudeError: "ماقدرتش أضيف البروز:",
     brushNeedsDetail: "النقاط قليلة في هذا المكان. اضغط إضافة تفاصيل للسطح ثم جرّب تاني.",
     undoEdit: "تراجع", redoEdit: "إعادة", nothingToUndo: "مفيش تعديل سابق للتراجع عنه.", nothingToRedo: "مفيش تعديل لإعادته.",
-    objectName: "اسم الجزء", positionX: "موضع X (مم)", positionY: "موضع Y (مم)", positionZ: "موضع Z (مم)",
+    objectName: "اسم الجزء", boxDimensions: "أبعاد الصندوق (مم)", boxWidth: "عرض X", boxHeight: "ارتفاع Y", boxDepth: "عمق Z",
+    boxResized: "تم تعديل أبعاد الصندوق.", boxDimensionError: "تعذر تعديل أبعاد الصندوق:",
+    positionX: "موضع X (مم)", positionY: "موضع Y (مم)", positionZ: "موضع Z (مم)",
     rotationX: "دوران X (°)", rotationY: "دوران Y (°)", rotationZ: "دوران Z (°)",
     duplicatePart: "نسخ الجزء", deletePart: "حذف الجزء", importObj: "إضافة ملف OBJ كمجسم",
     scaleX: "مقياس X", scaleY: "مقياس Y", scaleZ: "مقياس Z", rotation: "دوران المعاينة",
@@ -295,7 +297,9 @@ const words = {
     regionExtrudeError: "Could not extrude the surface area:",
     brushNeedsDetail: "There are too few points here. Add surface detail and try again.",
     undoEdit: "Undo", redoEdit: "Redo", nothingToUndo: "There is no previous edit to undo.", nothingToRedo: "There is no edit to redo.",
-    objectName: "Part name", positionX: "Position X (mm)", positionY: "Position Y (mm)", positionZ: "Position Z (mm)",
+    objectName: "Part name", boxDimensions: "Box dimensions (mm)", boxWidth: "Width X", boxHeight: "Height Y", boxDepth: "Depth Z",
+    boxResized: "Box dimensions updated.", boxDimensionError: "Could not edit the box dimensions:",
+    positionX: "Position X (mm)", positionY: "Position Y (mm)", positionZ: "Position Z (mm)",
     rotationX: "Rotation X (°)", rotationY: "Rotation Y (°)", rotationZ: "Rotation Z (°)",
     duplicatePart: "Duplicate part", deletePart: "Delete part", importObj: "Add OBJ file as a model",
     scaleX: "Scale X", scaleY: "Scale Y", scaleZ: "Scale Z", rotation: "Preview rotation",
@@ -1761,6 +1765,12 @@ function syncMeshEditorControls() {
     $(id).disabled = !object;
     $(id).value = object ? String(object.transform[group][axis]) : (group === "scale" ? "1" : "0");
   }
+  const boxDimensions = object?.primitiveShape === "Box" ? getBoxDimensions(object) : null;
+  $("box-dimension-controls").hidden = !boxDimensions;
+  for (const [id, axis] of [["box-width", 0], ["box-height", 1], ["box-depth", 2]]) {
+    $(id).disabled = !boxDimensions;
+    $(id).value = boxDimensions ? String(Number(boxDimensions[axis].toFixed(3))) : "20";
+  }
   $("add-shape").disabled = state.mesh.objects.length >= 64;
   $("duplicate-object").disabled = !object || state.mesh.objects.length >= 64;
   $("delete-object").disabled = !object;
@@ -2138,11 +2148,33 @@ for (const [id, group, axis] of objectTransformFields) {
   });
   $(id).addEventListener("change", () => { state.mesh.transformEditTracked = false; });
 }
+const boxDimensionFields = [["box-width", 0], ["box-height", 1], ["box-depth", 2]];
+for (const [id] of boxDimensionFields) {
+  $(id).addEventListener("change", () => {
+    const object = selectedMeshObject();
+    if (!object || object.primitiveShape !== "Box") return;
+    const dimensions = boxDimensionFields.map(([fieldId]) => $(fieldId).valueAsNumber);
+    try {
+      const current = getBoxDimensions(object);
+      const unchanged = current.every((value, index) => Math.abs(value - dimensions[index]) < 1e-9);
+      if (unchanged) return;
+      const updated = setBoxDimensions(state.mesh.objects, object.id, dimensions);
+      rememberMeshEdit();
+      state.mesh.objects = updated;
+      refreshEditorScene();
+      setNotice("mesh-status", t("boxResized"));
+    } catch (error) {
+      syncMeshEditorControls();
+      setNotice("mesh-status", t("boxDimensionError") + " " + error.message, true);
+    }
+  });
+}
 $("add-shape").addEventListener("click", () => {
   try {
     const count = state.mesh.objects.length;
-    const object = createMeshObject(createPrimitiveMesh($("shape").value), {
-      id: newMeshObjectId(), name: (state.lang === "ar" ? "جزء " : "Part ") + (count + 1), kind: "primitive"
+    const shape = $("shape").value;
+    const object = createMeshObject(createPrimitiveMesh(shape), {
+      id: newMeshObjectId(), name: (state.lang === "ar" ? "جزء " : "Part ") + (count + 1), kind: "primitive", primitiveShape: shape
     });
     object.transform.position = [(count % 8) * 25, Math.floor(count / 8) * 25, 0];
     rememberMeshEdit();

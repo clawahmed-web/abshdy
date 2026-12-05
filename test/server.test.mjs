@@ -75,6 +75,11 @@ test("serves the responsive entry page with security headers", async () => {
   assert.match(html, /id="db-error-form"/);
   assert.match(html, /id="extrude-surface-selection"/);
   assert.match(html, /id="mesh-extrusion-height"/);
+  assert.match(html, /id="box-dimension-controls"[^>]*hidden/);
+  assert.match(html, /data-i18n="boxDimensions"/);
+  assert.match(html, /id="box-width"[^>]*min="0\.5"[^>]*max="1000"/);
+  assert.match(html, /id="box-height"[^>]*min="0\.5"[^>]*max="1000"/);
+  assert.match(html, /id="box-depth"[^>]*min="0\.5"[^>]*max="1000"/);
   assert.match(html, /id="library-retention-note"/);
   assert.match(html, /id="ocr-batch-input"[^>]*multiple/);
   assert.match(html, /id="ocr-batch-status"[^>]*role="status"[^>]*aria-live="polite"/);
@@ -101,6 +106,9 @@ test("serves the responsive entry page with security headers", async () => {
   assert.match(appScript, /imageReadProgress/);
   assert.match(appScript, /meshReferenceAlt/);
   assert.match(appScript, /photoLoading/);
+  assert.match(appScript, /setBoxDimensions\(/);
+  assert.match(appScript, /boxResized:\s*"تم تعديل أبعاد الصندوق\."/);
+  assert.match(appScript, /boxResized:\s*"Box dimensions updated\."/);
   assert.match(appScript, /localOnlyTitle/);
   assert.doesNotMatch(appScript, /paid-form|provider-key|paidEnabled:\s*true/);
   const sqlHandlerStart = appScript.indexOf('$("sql-review-form").addEventListener');

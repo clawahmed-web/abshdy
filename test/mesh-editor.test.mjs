@@ -9,6 +9,7 @@ import {
   createMeshVertexDragContext,
   createMeshObject,
   createPrimitiveMesh,
+  getBoxDimensions,
   deleteMeshTriangles,
   duplicateMeshObject,
   extrudeMeshTriangles,
@@ -21,6 +22,7 @@ import {
   projectMeshTriangles,
   removeMeshObject,
   setMeshVertex,
+  setBoxDimensions,
   subdivideMeshObject,
   deleteMeshFace
 } from "../web/mesh-editor.js";
@@ -32,6 +34,48 @@ test("cube, sphere, and cylinder primitives are closed printable solids", () => 
     const mesh = combineMeshObjects([object]);
     assert.equal(validateClosedMesh(mesh).valid, true, kind + " should have closed outward geometry");
   }
+});
+
+test("Box dimensions edit the actual mesh, respect scale, and preserve a printable solid", () => {
+  const box = createMeshObject(createPrimitiveMesh("Box"), {
+    id: "box", name: "Box", kind: "primitive", primitiveShape: "Box"
+  });
+  box.transform.scale = [2, 1, 0.5];
+  assert.deepEqual(getBoxDimensions(box), [40, 20, 10]);
+
+  const resized = setBoxDimensions([box], box.id, [40, 30, 12.5]);
+  const updated = resized[0];
+  assert.notEqual(updated, box);
+  assert.deepEqual(getBoxDimensions(updated), [40, 30, 12.5]);
+  assert.deepEqual(updated.transform.scale, [2, 1, 0.5]);
+  assert.equal(updated.mesh.faces, box.mesh.faces, "dimension changes retain face topology");
+  assert.deepEqual(getBoxDimensions(box), [40, 20, 10], "the source mesh stays unchanged");
+
+  const combined = combineMeshObjects(resized);
+  assert.equal(validateClosedMesh(combined).valid, true);
+  const exportedVertices = exportObjFromObjects(resized).split(/\r?\n/)
+    .filter(line => line.startsWith("v "))
+    .map(line => line.split(/\s+/).slice(1).map(Number));
+  const exportedDimensions = [0, 1, 2].map(axis =>
+    Math.max(...exportedVertices.map(vertex => vertex[axis])) - Math.min(...exportedVertices.map(vertex => vertex[axis])));
+  assert.deepEqual(exportedDimensions, [40, 30, 12.5]);
+});
+
+test("Box dimensions reject unsupported shapes and unsafe millimeter values", () => {
+  const box = createMeshObject(createPrimitiveMesh("Box"), {
+    id: "box", name: "Box", kind: "primitive", primitiveShape: "Box"
+  });
+  const sphere = createMeshObject(createPrimitiveMesh("Sphere"), {
+    id: "sphere", name: "Sphere", kind: "primitive", primitiveShape: "Sphere"
+  });
+  assert.equal(getBoxDimensions(sphere), null);
+  assert.throws(() => setBoxDimensions([sphere], sphere.id, [20, 20, 20]), /select a Box/i);
+  for (const values of [[0, 20, 20], [0.49, 20, 20], [1000.5, 20, 20], [20, NaN, 20]]) {
+    assert.throws(() => setBoxDimensions([box], box.id, values), /between 0\.5 and 1000 mm/i);
+  }
+  assert.throws(() => createMeshObject(createPrimitiveMesh("Box"), {
+    id: "bad", primitiveShape: "not-a-shape"
+  }), /supported primitive/i);
 });
 
 test("scene editing adds, duplicates, transforms, combines, and removes separate objects", () => {

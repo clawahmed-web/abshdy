@@ -18,7 +18,7 @@
 
 - The wider media/security review remains partial. PATCH-030 F-1 (reverse-proxy owner setup), F-4 (library quota), and F-5 (plaintext data at rest) remain open. F-3 is mitigated by a two-reader cap and receive timeout, but the app still parses request bodies before route authentication.
 - Chat/OCR/3D image decoding and pixel-bomb validation remain open; the current validation checks MIME, Base64, signatures, and byte/pixel limits only where each route already provides them.
-- This was local integration testing only. No browser review or CI run was performed; the owner is still testing the 3D page.
+- GitHub Actions [run 47552137629](https://github.com/clawahmed-web/abshdy/actions/runs/47552137629) passed Node tests, backup verification, Android debug APK build, and the no-Internet-permission check. APK artifact [15945794421](https://github.com/clawahmed-web/abshdy/actions/runs/47552137629/artifacts/15945794421) expires 2026-12-12. OCR workflow [47552137613](https://github.com/clawahmed-web/abshdy/actions/runs/47552137613) succeeded. No browser review was performed because the owner is still testing the 3D page.
 
 ## Next
 

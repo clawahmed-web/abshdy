@@ -2,12 +2,19 @@
 
 Last reviewed: 2026-12-05
 
-## Current checkpoint — original PATCH-050 (local checks passed; security review partial)
+## Current checkpoint — original PATCH-051 (local geometry checks passed; browser review pending)
+
+- Added direct Box width, height, and depth editing in millimeters. The controls modify the underlying mesh, respect the part's existing axis scale, keep its local center and face topology, affect export, and use the existing undo stack.
+- Mesh editor/viewer tests passed 22/22 and the full Node suite passed 136/136 on Node 24.22.3; `node --check web/app.js` and CRLF-aware whitespace checks passed. CI for PATCH-051 is pending.
+- Browser and touch layout checks remain open while the owner is testing the 3D page. This patch does not establish that TripoSR output is untangled or visually accurate; real local-model output and slicer validation remain open.
+- Original PATCH-052 is next: verify and improve editable Sphere geometry.
+
+## Previous checkpoint — original PATCH-050 (CI passed; security review partial)
 
 - Removed the external-provider settings form and blocked provider activation in the API. Startup migrates old settings by disabling and erasing encrypted provider configuration.
 - Regular and streamed chat use only Ollama at literal HTTP loopback addresses (`127.0.0.1` or `::1`); remote endpoints and redirects are rejected. A regression test included a private image and verified no external fetch or stored image bytes.
 - Request bodies remain capped at 28 MiB. Two body reads maximum may be active, each with a 30-second absolute receive timeout; excess uploads are rejected with HTTP 429.
-- Six focused Node tests and two Python unit tests passed; the full Node integration suite passed 134/134 on Node 24.22.3. Syntax and CRLF-aware whitespace checks passed. No CI run or browser interaction was performed.
+- Six focused Node tests and two Python unit tests passed; the full Node integration suite passed 134/134 on Node 24.22.3. Syntax and CRLF-aware whitespace checks passed. GitHub Actions [run 47552137629](https://github.com/clawahmed-web/abshdy/actions/runs/47552137629) passed Node, backup verification, Android APK build, and the no-Internet-permission check; artifact [15945794421](https://github.com/clawahmed-web/abshdy/actions/runs/47552137629/artifacts/15945794421) expires 2026-12-12. OCR workflow [47552137613](https://github.com/clawahmed-web/abshdy/actions/runs/47552137613) also passed.
 - PATCH-030 F-2 is resolved and F-3 is partially mitigated. Reverse-proxy setup exposure (F-1), library quota (F-4), plaintext local data (F-5), body parsing before authentication, and image decoder/pixel limits remain open. Original PATCH-051 is next.
 
 ## Previous checkpoint — original PATCH-049 (automated checks passed; browser review pending)

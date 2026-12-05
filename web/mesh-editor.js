@@ -97,14 +97,18 @@ function assertMesh(mesh) {
   }
 }
 
-export function createMeshObject(mesh, { id, name = "Object", kind = "mesh" } = {}) {
+export function createMeshObject(mesh, { id, name = "Object", kind = "mesh", primitiveShape = null } = {}) {
   if (typeof id !== "string" || !id || id.length > 100) throw new TypeError("A mesh object ID is required.");
+  if (primitiveShape !== null && !["Box", "Sphere", "Cylinder"].includes(primitiveShape)) {
+    throw new TypeError("Choose a supported primitive shape.");
+  }
   assertMesh(mesh);
   const safeName = String(name).replace(/[\r\n\u0000-\u001f]/g, " ").trim().slice(0, 60) || "Object";
   return {
     id,
     name: safeName,
     kind,
+    primitiveShape,
     mesh,
     transform: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] }
   };
@@ -170,6 +174,48 @@ function transformObjectVertex(vertex, transform) {
   const scaled = vertex.slice(0, 3).map((value, axis) => value * scale[axis]);
   const rotated = rotateRadians(scaled, rotation.map(value => value * Math.PI / 180));
   return rotated.map((value, axis) => value + position[axis]);
+}
+
+function getMeshBounds(mesh) {
+  assertMesh(mesh);
+  const minimum = [Infinity, Infinity, Infinity];
+  const maximum = [-Infinity, -Infinity, -Infinity];
+  for (const vertex of mesh.vertices) {
+    for (let axis = 0; axis < 3; axis++) {
+      minimum[axis] = Math.min(minimum[axis], vertex[axis]);
+      maximum[axis] = Math.max(maximum[axis], vertex[axis]);
+    }
+  }
+  return { minimum, maximum, center: minimum.map((value, axis) => (value + maximum[axis]) / 2) };
+}
+
+export function getBoxDimensions(object) {
+  if (!object || object.primitiveShape !== "Box") return null;
+  transformObjectVertex([0, 0, 0], object.transform);
+  const { minimum, maximum } = getMeshBounds(object.mesh);
+  return minimum.map((value, axis) => (maximum[axis] - value) * object.transform.scale[axis]);
+}
+
+export function setBoxDimensions(objects, objectId, dimensions) {
+  const object = objects.find(item => item.id === objectId);
+  if (!object || object.primitiveShape !== "Box") throw new TypeError("Select a Box primitive to edit its dimensions.");
+  if (!Array.isArray(dimensions) || dimensions.length !== 3 ||
+      dimensions.some(value => !Number.isFinite(value) || value < 0.5 || value > 1000)) {
+    throw new TypeError("Box dimensions must be between 0.5 and 1000 mm.");
+  }
+  transformObjectVertex([0, 0, 0], object.transform);
+  const { minimum, maximum, center } = getMeshBounds(object.mesh);
+  const current = minimum.map((value, axis) => (maximum[axis] - value) * object.transform.scale[axis]);
+  if (current.some(value => !Number.isFinite(value) || value <= 0)) {
+    throw new TypeError("Box has no measurable dimensions.");
+  }
+  const factors = dimensions.map((value, axis) => value / current[axis]);
+  const mesh = {
+    vertices: object.mesh.vertices.map(vertex => vertex.map((value, axis) => center[axis] + (value - center[axis]) * factors[axis])),
+    faces: object.mesh.faces
+  };
+  assertMesh(mesh);
+  return objects.map(item => item === object ? { ...item, mesh } : item);
 }
 
 function inverseRotateRadians([x0, y0, z0], [rx, ry, rz]) {

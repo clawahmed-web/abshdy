@@ -1,11 +1,18 @@
 # Changelog
 
+## Original PATCH-051 — editable Box dimensions (local tests passed; CI pending)
+
+- Added X/Y/Z millimeter dimension inputs for Box primitives. The edit changes mesh vertices, preserves local center, transforms, and topology, updates exports, and is undoable. Non-Box objects do not show these controls.
+- Mesh editor/viewer tests passed 22/22 and the full Node suite passed 136/136 on Node 24.22.3; `node --check web/app.js` and CRLF-aware whitespace checks passed. CI will be recorded after publication.
+- Browser/touch review and testing the current TripoSR image result remain open; this patch does not claim to repair generated meshes.
+
 ## Original PATCH-050 — media privacy and local inference security (partial)
 
 - Removed the external-provider settings UI and blocked provider activation in the API. Startup migration clears legacy encrypted provider settings. A shared URL validator protects the Node server, legacy Python preview, worker, and verification scripts; Ollama accepts only HTTP loopback URLs and refuses redirects.
 - Limited concurrent request-body reads to two and added a 30-second absolute receive timeout; excess uploads get HTTP 429. Existing per-request size limit remains 28 MiB.
 - Six focused Node tests and two Python unit tests passed for local-only URL checks, remote-inference rejection, legacy-setting erasure, concurrent-body limits/timeouts, and redirect blocking. Full Node suite passed 134/134 on Node 24.22.3; JavaScript syntax and CRLF-aware whitespace checks passed.
-- Remaining security findings include reverse-proxy setup exposure, unbounded aggregate library storage, plaintext local data at rest, body parsing before authentication, and incomplete image decoder/pixel limits. Browser review and CI remain pending while the owner tests 3D.
+- GitHub Actions [run 47552137629](https://github.com/clawahmed-web/abshdy/actions/runs/47552137629) passed Node tests, backup verification, Android debug APK build, and the APK no-Internet-permission check. APK artifact [15945794421](https://github.com/clawahmed-web/abshdy/actions/runs/47552137629/artifacts/15945794421) expires 2026-12-12. OCR verification [run 47552137613](https://github.com/clawahmed-web/abshdy/actions/runs/47552137613) also succeeded.
+- Remaining security findings include reverse-proxy setup exposure, unbounded aggregate library storage, plaintext local data at rest, body parsing before authentication, and incomplete image decoder/pixel limits. Browser review remains pending while the owner tests 3D.
 
 ## Original PATCH-049 — accessible image preview and progress (partial)
 
