@@ -4,12 +4,19 @@ import { validateClosedMesh } from "../web/photo-relief.js";
 import {
   appendMeshObject,
   combineMeshObjects,
+  createMeshVertexDragContext,
   createMeshObject,
   createPrimitiveMesh,
   duplicateMeshObject,
   exportObjFromObjects,
-  removeMeshObject
+  getMeshVertex,
+  getMeshVertexInView,
+  moveMeshVertexInView,
+  pickMeshVertex,
+  removeMeshObject,
+  setMeshVertex
 } from "../web/mesh-editor.js";
+import { packMeshTriangles } from "../web/mesh-viewer.js";
 
 test("cube, sphere, and cylinder primitives are closed printable solids", () => {
   for (const kind of ["Box", "Sphere", "Cylinder"]) {
@@ -68,3 +75,48 @@ test("duplicate stays inside the editable position limits", () => {
   assert.doesNotThrow(() => combineMeshObjects(copy));
 });
 
+test("mesh vertex selection and canvas dragging change the underlying geometry", () => {
+  const object = createMeshObject(createPrimitiveMesh("Box"), { id: "shape", name: "Shape" });
+  const objects = [object];
+  const selected = pickMeshVertex(objects, object.id, null, 100, 100, 91.25, 8.75, 2);
+  assert.equal(selected.index, 6);
+  const context = createMeshVertexDragContext(objects, object.id, selected.index, null);
+  const edited = moveMeshVertexInView(objects, context, 80, 20, 100, 100);
+  const expected = 0.6 / (1.65 / 20);
+  const movedVertex = getMeshVertex(edited, object.id, 6);
+  assert.ok(Math.abs(movedVertex[0] - expected) < 1e-9);
+  assert.ok(Math.abs(movedVertex[1] - expected) < 1e-9);
+  assert.equal(movedVertex[2], 10);
+  assert.notDeepEqual(edited[0].mesh.vertices, object.mesh.vertices);
+  assert.match(exportObjFromObjects(edited), new RegExp("v " + expected.toFixed(5) + " " + expected.toFixed(5) + " 10\\.00000"));
+});
+
+test("coordinate editing validates finite bounded values and retains mesh topology", () => {
+  const object = createMeshObject(createPrimitiveMesh("Box"), { id: "shape", name: "Shape" });
+  const edited = setMeshVertex([object], object.id, 6, [4, 5, 6]);
+  assert.deepEqual(getMeshVertex(edited, object.id, 6), [4, 5, 6]);
+  assert.deepEqual(edited[0].mesh.faces, object.mesh.faces);
+  assert.throws(() => setMeshVertex(edited, object.id, 6, [0, Infinity, 0]), /finite/i);
+  assert.throws(() => setMeshVertex(edited, object.id, 6, [0, 1001, 0]), /1000/i);
+});
+
+test("dragging a point keeps the same geometry under object and camera rotations", () => {
+  const object = createMeshObject(createPrimitiveMesh("Box"), { id: "shape", name: "Shape" });
+  object.transform.position = [12, -8, 3];
+  object.transform.rotation = [20, -30, 15];
+  object.transform.scale = [1.2, 0.8, 1.4];
+  const camera = { rx: 0.25, ry: -0.12, rz: 0.3 };
+  const objects = [object];
+  const view = getMeshVertexInView(objects, object.id, 6, camera);
+  const packed = packMeshTriangles(combineMeshObjects(objects, camera), 1);
+  const x = ((view[0] - packed.center[0]) * packed.scale * 0.5 + 0.5) * 100;
+  const y = (0.5 - (view[1] - packed.center[1]) * packed.scale * 0.5) * 100;
+  const selected = pickMeshVertex(objects, object.id, camera, 100, 100, x, y, 2);
+  assert.equal(selected.index, 6);
+  const edited = moveMeshVertexInView(objects,
+    createMeshVertexDragContext(objects, object.id, selected.index, camera),
+    selected.x, selected.y, 100, 100);
+  const original = getMeshVertex(objects, object.id, 6);
+  const restored = getMeshVertex(edited, object.id, 6);
+  assert.ok(restored.every((value, axis) => Math.abs(value - original[axis]) < 1e-9));
+});
