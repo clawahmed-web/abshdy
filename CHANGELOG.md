@@ -3,7 +3,8 @@
 ## Original PATCH-023 — session-cookie security regression coverage
 
 - Setup/login/logout cookie checks now cover Path, HttpOnly, SameSite, lifetime, Domain omission, and HTTPS-only `Secure` behavior behind the trusted proxy; logout must invalidate the session.
-- Local Node tests passed 50/50, JavaScript syntax checks passed, and the restore drill verified 6 files / 11,774 bytes. GitHub Actions is pending.
+- Local Node tests passed 50/50, JavaScript syntax checks passed, and the restore drill verified 6 files / 11,774 bytes. [GitHub Actions run 47493936075](https://github.com/clawahmed-web/abshdy/actions/runs/47493936075) passed the 50/50 Node suite, backup restore, Android unit/build and no-Internet-permission checks.
+- Android package artifact [15921409010](https://github.com/clawahmed-web/abshdy/actions/runs/47493936075/artifacts/15921409010) expires 2026-12-12; SHA-256 `adbecdb9d71d565cfa5b6b68eb1e698e33317ad661fc137d2a12b98cda06525b`.
 
 ## Original PATCH-022 — Scrypt password-storage regression coverage
 

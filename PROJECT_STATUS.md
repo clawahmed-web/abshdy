@@ -4,8 +4,9 @@ Last reviewed: 2026-12-05
 
 ## Current checkpoint — original PATCH-023 session-cookie security (2026-12-05)
 
-- Original PATCH-023 now covers cookie scope, HttpOnly, SameSite, lifetime, logout clearing, and Secure behavior over trusted HTTPS proxy headers. Local Node tests pass 50/50; GitHub Actions is pending.
+- Original PATCH-023 now covers cookie scope, HttpOnly, SameSite, lifetime, logout clearing, and Secure behavior over trusted HTTPS proxy headers. Local Node tests pass 50/50; GitHub Actions [run 47493936075](https://github.com/clawahmed-web/abshdy/actions/runs/47493936075) passed Node tests, backup restore, Android unit tests/build, and the APK no-Internet-permission check.
 - PATCH-022-B keeps the separate 20 MiB 3D upload cap; chat/OCR remain at 8 MiB. PATCH-022-C's private preview renders filled shaded relief faces instead of tangled lines and remains 2.5D.
+- PATCH-023 code is on develop at 9a0d4bafa04c520709128e072d00a9ae9c348f6c; Android package artifact [15921409010](https://github.com/clawahmed-web/abshdy/actions/runs/47493936075/artifacts/15921409010) expires 2026-12-12 (SHA-256 adbecdb9d71d565cfa5b6b68eb1e698e33317ad661fc137d2a12b98cda06525b).
 - Original PATCH-022 is on develop at commit d70927cb7ae616aa9a87e9b4d8a4e038de1d3835. GitHub Actions [run 47492227731](https://github.com/clawahmed-web/abshdy/actions/runs/47492227731) passed 49/49 Node tests, backup restore, Android unit tests/build, and APK no-Internet-permission verification.
 - PATCH-022-B adds the local TripoSR API route with a 20 MiB 3D-only cap, offline model handling, CPU fallback, and a filled/depth-tested OBJ viewer. Chat/OCR remain capped at 8 MiB.
 - Inserted PATCH-022-C repaired the private browser relief page: filled shaded faces replace tangled edges, and the preview accepts 20 MiB while processing image pixels locally. Deployment succeeded at [Abshdy Photo Relief Preview](https://abshdy-photo-relief-preview.iridescentapple5.chatgpt.site), with owner-only access retained. It remains a 2.5D relief, not full AI reconstruction.

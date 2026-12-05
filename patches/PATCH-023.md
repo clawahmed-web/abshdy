@@ -1,7 +1,7 @@
 # PATCH-023 — session-cookie security regression coverage
 
 Date: 2026-12-05  
-State: Verified locally; GitHub Actions result pending.
+State: Verified locally and in GitHub Actions run 47493936075.
 
 ## Delivered
 
@@ -15,7 +15,9 @@ State: Verified locally; GitHub Actions result pending.
 - `node --check server.mjs`, `node --check web/app.js`, and `node --check test/server.test.mjs` passed.
 - `node --test test/*.test.mjs` passed 50/50, including the new plain-HTTP and trusted-proxy cookie cases. Loopback access required approved local test execution.
 - `node scripts/restore-drill.mjs` passed: 6 files / 11,774 bytes restored and verified; temporary output removed.
-- `git diff --check` passed. GitHub Actions is pending the develop update.
+- GitHub Actions [run 47493936075](https://github.com/clawahmed-web/abshdy/actions/runs/47493936075) passed 50/50 Node tests, syntax checks, backup restore, Android unit tests/build, and the APK no-Internet-permission check.
+- APK package artifact [15921409010](https://github.com/clawahmed-web/abshdy/actions/runs/47493936075/artifacts/15921409010) expires 2026-12-12; SHA-256 `adbecdb9d71d565cfa5b6b68eb1e698e33317ad661fc137d2a12b98cda06525b`.
+- `git diff --check` passed.
 
 ## Remaining
 

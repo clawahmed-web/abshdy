@@ -34,7 +34,7 @@ Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
 21. [~] First-owner setup remains loopback-only; Patch 021 serializes concurrent attempts and verifies one persisted owner. CI passed 39/39 Node tests and built the Android preview in run 47409467943; recovery and deployment prep remain open.
 22. [x] Scrypt password hashing and timing-safe verification; persisted salt/hash and correct/wrong login regression passed locally and in run 47492227731 (49/49 Node tests).
-23. [x] Verify session cookie Path, HttpOnly, SameSite, lifetime, logout clearing, and Secure behavior behind a trusted HTTPS proxy; 50/50 Node tests pass locally, GitHub Actions pending.
+23. [x] Verify session cookie Path, HttpOnly, SameSite, lifetime, logout clearing, and Secure behavior behind a trusted HTTPS proxy; 50/50 tests and Android checks passed in run 47493936075.
 24. [x] Same-origin write guard and security headers.
 25. [~] Same-origin writes and per-address login throttling are tested; broader brute-force controls and session-expiry tests remain open.
 26. [ ] Multi-user accounts and role-based access.
