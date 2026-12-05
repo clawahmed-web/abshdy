@@ -22,6 +22,14 @@
         <label>كلمة المرور<input id="auth-password" type="password" autocomplete="current-password" minlength="12" required></label>
         <button class="primary" id="auth-submit">دخول</button>
       </form>
+      <button class="quiet auth-recovery-link" id="show-recovery" type="button" data-i18n="forgotPassword">نسيت كلمة المرور؟ عندك رمز استعادة</button>
+      <form id="recovery-form" hidden>
+        <label><span data-i18n="accountUsername">اسم الدخول</span><input id="recovery-username" autocomplete="username" minlength="3" maxlength="40" required></label>
+        <label><span data-i18n="recoveryCode">رمز الاستعادة</span><input id="recovery-code" autocomplete="off" required></label>
+        <label><span data-i18n="newPassword">كلمة المرور الجديدة</span><input id="recovery-new-password" type="password" autocomplete="new-password" minlength="12" maxlength="1024" required></label>
+        <button class="primary" type="submit" data-i18n="recoverPassword">إعادة تعيين</button>
+        <button class="quiet" id="cancel-recovery" type="button" data-i18n="backToLogin">العودة للدخول</button>
+      </form>
       <p class="notice" id="auth-notice" role="status"></p>
     </section>
   </div>
@@ -39,6 +47,8 @@
       <div class="conversation-list" id="conversation-list"></div>
       <div class="side-footer">
         <div class="connection-dot"><span></span><span id="status">جارٍ الاتصال…</span></div>
+        <button class="quiet" id="open-password-change" type="button" data-i18n="changePassword">تغيير كلمة المرور</button>
+        <button class="quiet" id="open-recovery-code" type="button" data-i18n="createRecoveryCode">إنشاء رمز استعادة</button>
         <button class="quiet" id="sign-out" data-i18n="signOut">تسجيل الخروج</button>
       </div>
     </aside>
@@ -253,6 +263,35 @@
         </div>
         <p class="notice" id="admin-notice" role="status"></p>
       </section>
+      <dialog class="secret-dialog" id="secret-code-dialog">
+        <h2 id="secret-code-title"></h2>
+        <p id="secret-code-description" class="small-note"></p>
+        <pre class="run-result secret-code-value" id="secret-code-value" dir="ltr"></pre>
+        <div class="inline-actions">
+          <button class="primary" id="copy-secret-code" type="button" data-i18n="copyCode">نسخ الرمز</button>
+          <button class="quiet" id="close-secret-code" type="button" data-i18n="close">إغلاق</button>
+        </div>
+        <p class="notice" id="secret-code-notice" role="status"></p>
+      </dialog>
+      <dialog class="secret-dialog" id="password-change-dialog">
+        <h2 data-i18n="changePassword">تغيير كلمة المرور</h2>
+        <form id="password-change-form">
+          <label><span data-i18n="currentPassword">كلمة المرور الحالية</span><input id="current-password" type="password" autocomplete="current-password" required></label>
+          <label><span data-i18n="newPassword">كلمة المرور الجديدة</span><input id="new-password" type="password" autocomplete="new-password" minlength="12" maxlength="1024" required></label>
+          <label><span data-i18n="confirmPassword">تأكيد كلمة المرور</span><input id="confirm-password" type="password" autocomplete="new-password" minlength="12" maxlength="1024" required></label>
+          <div class="inline-actions"><button class="primary" type="submit" data-i18n="savePassword">حفظ كلمة المرور</button><button class="quiet" id="cancel-password-change" type="button" data-i18n="close">إغلاق</button></div>
+        </form>
+        <p class="notice" id="password-change-notice" role="status"></p>
+      </dialog>
+      <dialog class="secret-dialog" id="recovery-code-dialog">
+        <h2 data-i18n="createRecoveryCode">إنشاء رمز استعادة</h2>
+        <p class="small-note" data-i18n="recoveryCodePasswordNote">أكّد كلمة مرورك الحالية لتدوير رمز الاستعادة.</p>
+        <form id="recovery-code-form">
+          <label><span data-i18n="currentPassword">كلمة المرور الحالية</span><input id="recovery-code-current-password" type="password" autocomplete="current-password" required></label>
+          <div class="inline-actions"><button class="primary" type="submit" data-i18n="continue">متابعة</button><button class="quiet" id="cancel-recovery-code" type="button" data-i18n="close">إغلاق</button></div>
+        </form>
+        <p class="notice" id="recovery-code-notice" role="status"></p>
+      </dialog>
       <footer class="app-footer"><span id="footer-note" data-i18n="footer">نسخة محلية تجريبية · V120 foundation</span><span>© Abshdy</span></footer>
     </main>
   </div>
