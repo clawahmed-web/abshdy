@@ -41,6 +41,17 @@ const words = {
     projectLabel: "مشروع", globalLabel: "عام", ruleSaved: "تم حفظ القاعدة.",
     fileSaved: "تم حفظ الملف.", noSearchResults: "لا توجد نتائج مطابقة.",
     newChat: "محادثة جديدة", recent: "المحادثات الأخيرة", archivedChats: "المحادثات المؤرشفة", showArchived: "الأرشيف", showRecent: "المحادثات الأخيرة", archiveChat: "أرشفة المحادثة", restoreChat: "استعادة المحادثة", signOut: "تسجيل الخروج",
+    forgotPassword: "نسيت كلمة المرور؟ عندك رمز استعادة", recoveryCode: "رمز الاستعادة", newPassword: "كلمة المرور الجديدة",
+    currentPassword: "كلمة المرور الحالية", confirmPassword: "تأكيد كلمة المرور", recoverPassword: "تغيير كلمة المرور بالرمز",
+    backToLogin: "العودة للدخول", changePassword: "تغيير كلمة المرور", savePassword: "حفظ كلمة المرور",
+    createRecoveryCode: "إنشاء رمز استعادة", recoveryCodePasswordNote: "أكّد كلمة مرورك الحالية لتغيير رمز الاستعادة.",
+    continue: "متابعة", close: "إغلاق", copyCode: "نسخ الرمز", copied: "تم نسخ الرمز.",
+    recoveryResultTitle: "نتيجة محاولة الاستعادة", recoveryResultDescription: "لو كان اسم الدخول والرمز صحيحين، تم تغيير كلمة المرور. الرمز الظاهر بديل جديد؛ احفظه. لو لم يعمل الدخول، لم تنطبق الاستعادة.",
+    ownerRecoveryTitle: "رمز استعادة المالك", ownerRecoveryDescription: "احفظ هذا الرمز في مكان خاص. لن يظهر مرة أخرى.",
+    memberRecoveryTitle: "رمز استعادة العضو", memberRecoveryDescription: "انسخ الرمز وسلّمه للعضو عبر وسيلة خاصة. لن يظهر مرة أخرى.",
+    personalRecoveryTitle: "رمز الاستعادة الخاص بك", personalRecoveryDescription: "احفظ الرمز الجديد في مكان خاص. الرمز السابق لم يعد صالحًا.",
+    passwordRecoveryDescription: "تم تغيير كلمة المرور وتدوير رمز الاستعادة. احفظ الرمز الجديد في مكان خاص.",
+    passwordMismatch: "كلمتا المرور الجديدة غير متطابقتين.", passwordChanged: "تم تغيير كلمة المرور. احفظ رمز الاستعادة الجديد.",
     searchChat: "ابحث في المحادثات", renameChat: "إعادة تسمية",
     exportChat: "تصدير المحادثة", deleteChat: "حذف المحادثة",
     contextLimitNotice: "وصل الطلب إلى حد السياق الذي يقبله الموديل. المحادثة الأصلية محفوظة.",
@@ -123,6 +134,17 @@ const words = {
     projectLabel: "Project", globalLabel: "Global", ruleSaved: "Rule saved.",
     fileSaved: "File saved.", noSearchResults: "No matching results.",
     newChat: "New chat", recent: "Recent conversations", archivedChats: "Archived conversations", showArchived: "Archive", showRecent: "Recent", archiveChat: "Archive chat", restoreChat: "Restore chat", signOut: "Sign out",
+    forgotPassword: "Forgot your password? Use a recovery code", recoveryCode: "Recovery code", newPassword: "New password",
+    currentPassword: "Current password", confirmPassword: "Confirm password", recoverPassword: "Reset with recovery code",
+    backToLogin: "Back to sign in", changePassword: "Change password", savePassword: "Save password",
+    createRecoveryCode: "Create recovery code", recoveryCodePasswordNote: "Confirm your current password to rotate the recovery code.",
+    continue: "Continue", close: "Close", copyCode: "Copy code", copied: "Code copied.",
+    recoveryResultTitle: "Recovery result", recoveryResultDescription: "If the username and code matched, the password changed. Save the displayed replacement code. If sign-in still fails, recovery did not apply.",
+    ownerRecoveryTitle: "Owner recovery code", ownerRecoveryDescription: "Save this code somewhere private. It will not be shown again.",
+    memberRecoveryTitle: "Member recovery code", memberRecoveryDescription: "Copy the code and give it to the member privately. It will not be shown again.",
+    personalRecoveryTitle: "Your recovery code", personalRecoveryDescription: "Save the new code somewhere private. The previous code no longer works.",
+    passwordRecoveryDescription: "The password changed and the recovery code rotated. Save the new code somewhere private.",
+    passwordMismatch: "The new passwords do not match.", passwordChanged: "Password changed. Save the new recovery code.",
     searchChat: "Search conversations", renameChat: "Rename",
     exportChat: "Export chat", deleteChat: "Delete chat",
     contextLimitNotice: "The model reached its context limit. The original conversation is saved.",
@@ -236,6 +258,14 @@ function setNotice(id, message, isError = false) {
   node.style.color = isError ? "var(--danger)" : "var(--accent)";
 }
 
+function showSecretCode(title, description, code) {
+  $("secret-code-title").textContent = title;
+  $("secret-code-description").textContent = description;
+  $("secret-code-value").textContent = String(code || "");
+  const dialog = $("secret-code-dialog");
+  if (typeof dialog.showModal === "function") dialog.showModal();
+}
+
 function showAuth(setup) {
   $("auth-screen").hidden = false;
   $("app-shell").setAttribute("aria-hidden", "true");
@@ -255,6 +285,9 @@ function showAuth(setup) {
   $("auth-submit").textContent = setup ? (state.lang === "ar" ? "إنشاء الحساب" : "Create account") :
     (state.lang === "ar" ? "دخول" : "Sign in");
   $("auth-form").dataset.setup = setup ? "true" : "false";
+  $("auth-form").hidden = false;
+  $("recovery-form").hidden = true;
+  $("show-recovery").hidden = setup;
 }
 
 async function initializeAuth() {
@@ -277,7 +310,7 @@ $("auth-form").addEventListener("submit", async event => {
   if (setup) body.name = $("auth-name").value || "Owner";
   $("auth-submit").disabled = true;
   try {
-    await api(setup ? "/api/auth/setup" : "/api/auth/login", {
+    const result = await api(setup ? "/api/auth/setup" : "/api/auth/login", {
       method: "POST", body: JSON.stringify(body)
     });
     $("auth-username").value = "";
@@ -288,10 +321,47 @@ $("auth-form").addEventListener("submit", async event => {
     await loadProjects();
     await loadConversations();
     await refreshStatus();
+    if (setup && result.recoveryCode) showSecretCode(t("ownerRecoveryTitle"), t("ownerRecoveryDescription"), result.recoveryCode);
   } catch (error) {
     setNotice("auth-notice", error.message, true);
   } finally {
     $("auth-submit").disabled = false;
+  }
+});
+
+$("show-recovery").addEventListener("click", () => {
+  $("recovery-username").value = $("auth-username").value;
+  $("auth-form").hidden = true;
+  $("show-recovery").hidden = true;
+  $("recovery-form").hidden = false;
+  setNotice("auth-notice", "");
+});
+$("cancel-recovery").addEventListener("click", () => {
+  $("recovery-form").reset();
+  $("recovery-form").hidden = true;
+  $("auth-form").hidden = false;
+  $("show-recovery").hidden = false;
+  setNotice("auth-notice", "");
+});
+$("recovery-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const submit = $("recovery-form").querySelector("button[type=submit]");
+  submit.disabled = true;
+  try {
+    const result = await api("/api/auth/recover", {
+      method: "POST",
+      body: JSON.stringify({
+        username: $("recovery-username").value,
+        recoveryCode: $("recovery-code").value,
+        newPassword: $("recovery-new-password").value
+      })
+    });
+    $("recovery-form").reset();
+    showSecretCode(t("recoveryResultTitle"), t("recoveryResultDescription"), result.recoveryCode);
+  } catch (error) {
+    setNotice("auth-notice", error.message, true);
+  } finally {
+    submit.disabled = false;
   }
 });
 
@@ -1827,6 +1897,24 @@ async function loadMembers() {
     label.textContent = member.name + " · @" + member.username + " · " + role + " · " + status;
     row.append(label);
     if (member.role === "member") {
+      const recovery = document.createElement("button");
+      recovery.type = "button";
+      recovery.className = "quiet";
+      recovery.textContent = t("createRecoveryCode");
+      recovery.addEventListener("click", async () => {
+        recovery.disabled = true;
+        try {
+          const result = await api("/api/admin/users/" + encodeURIComponent(member.id) + "/recovery-code", {
+            method: "POST", body: "{}"
+          });
+          showSecretCode(t("memberRecoveryTitle"), t("memberRecoveryDescription"), result.recoveryCode);
+        } catch (error) {
+          setNotice("admin-notice", error.message, true);
+        } finally {
+          recovery.disabled = false;
+        }
+      });
+      row.append(recovery);
       const toggle = document.createElement("button");
       toggle.type = "button";
       toggle.className = "quiet";
@@ -1898,7 +1986,7 @@ $("account-form").addEventListener("submit", async event => {
   const button = $("account-form").querySelector("button[type=submit]");
   button.disabled = true;
   try {
-    await api("/api/admin/users", {
+    const result = await api("/api/admin/users", {
       method: "POST",
       body: JSON.stringify({
         name: $("account-name").value,
@@ -1911,10 +1999,73 @@ $("account-form").addEventListener("submit", async event => {
     $("account-password").value = "";
     setNotice("admin-notice", t("memberCreated"));
     await loadMembers();
+    if (result.recoveryCode) showSecretCode(t("memberRecoveryTitle"), t("memberRecoveryDescription"), result.recoveryCode);
   } catch (error) {
     setNotice("admin-notice", error.message, true);
   } finally {
     button.disabled = false;
+  }
+});
+
+$("close-secret-code").addEventListener("click", () => $("secret-code-dialog").close());
+$("copy-secret-code").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("secret-code-value").textContent);
+    setNotice("secret-code-notice", t("copied"));
+  } catch {
+    $("secret-code-value").focus();
+  }
+});
+$("open-password-change").addEventListener("click", () => {
+  $("password-change-form").reset();
+  setNotice("password-change-notice", "");
+  $("password-change-dialog").showModal();
+});
+$("cancel-password-change").addEventListener("click", () => $("password-change-dialog").close());
+$("password-change-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const currentPassword = $("current-password").value;
+  const newPassword = $("new-password").value;
+  if (newPassword !== $("confirm-password").value) {
+    setNotice("password-change-notice", t("passwordMismatch"), true);
+    return;
+  }
+  const submit = $("password-change-form").querySelector("button[type=submit]");
+  submit.disabled = true;
+  try {
+    const result = await api("/api/auth/password/change", {
+      method: "POST", body: JSON.stringify({ currentPassword, newPassword })
+    });
+    $("password-change-form").reset();
+    $("password-change-dialog").close();
+    showSecretCode(t("passwordChanged"), t("passwordRecoveryDescription"), result.recoveryCode);
+  } catch (error) {
+    setNotice("password-change-notice", error.message, true);
+  } finally {
+    submit.disabled = false;
+  }
+});
+$("open-recovery-code").addEventListener("click", () => {
+  $("recovery-code-form").reset();
+  setNotice("recovery-code-notice", "");
+  $("recovery-code-dialog").showModal();
+});
+$("cancel-recovery-code").addEventListener("click", () => $("recovery-code-dialog").close());
+$("recovery-code-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const submit = $("recovery-code-form").querySelector("button[type=submit]");
+  submit.disabled = true;
+  try {
+    const result = await api("/api/auth/recovery-code", {
+      method: "POST", body: JSON.stringify({ currentPassword: $("recovery-code-current-password").value })
+    });
+    $("recovery-code-form").reset();
+    $("recovery-code-dialog").close();
+    showSecretCode(t("personalRecoveryTitle"), t("personalRecoveryDescription"), result.recoveryCode);
+  } catch (error) {
+    setNotice("recovery-code-notice", error.message, true);
+  } finally {
+    submit.disabled = false;
   }
 });
 
