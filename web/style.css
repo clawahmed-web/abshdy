@@ -153,6 +153,15 @@ h2 { font-size: 17px; margin-bottom: 16px; }
 .mesh-selection-overlay { position: absolute; z-index: 10; inset: auto; width: 0; height: 0; overflow: visible; pointer-events: none; }
 .mesh-selection-overlay polygon { fill: #ff875b; fill-opacity: .72; stroke: #fff1c9; stroke-width: 3; vector-effect: non-scaling-stroke; }
 .canvas-hint { position: absolute; bottom: 17px; inset-inline-start: 22px; color: #8899b0; font-size: 10px; pointer-events: none; }
+.canvas-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; margin: 10px 2px 0; }
+.canvas-controls label { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; min-width: 0; color: var(--muted); font-size: 12px; }
+.canvas-controls input[type="range"] { grid-column: 1 / -1; width: 100%; }
+.canvas-controls output { color: var(--text); font-variant-numeric: tabular-nums; }
+.canvas-zoom-note { grid-column: 1 / -1; margin: 0; }
+.auth-password-hint { margin: -8px 0 0; }
+.auth-password-toggle { justify-self: start; padding-inline: 0; }
+#mesh-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 600px) { .canvas-controls { grid-template-columns: 1fr; } .canvas-controls button { width: 100%; } }
 .control-panel, .runner-card, .settings-card { background: #131c29; border: 1px solid #27364a; border-radius: var(--radius); padding: 17px; }
 .control-panel { display: grid; gap: 14px; }
 #primitive-controls, .photo-controls { display: grid; gap: 12px; }

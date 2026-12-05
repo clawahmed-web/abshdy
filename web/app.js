@@ -16,6 +16,8 @@ import {
 
 let meshRenderer;
 let meshRenderScheduled = false;
+const meshPointers = new Map();
+let meshPinchDistance = 0;
 const $ = id => document.getElementById(id);
 const state = {
   lang: "ar", view: "chat", mode: "chat", user: null,
@@ -87,7 +89,9 @@ const words = {
     imageSending: "جارٍ إرسال الصورة للمعالجة على الجهاز…", imageOcrProgress: "جارٍ استخراج النص من الصورة…", imageProgress: "تقدم معالجة الصورة",
     meshReferenceAlt: "الصورة الأصلية المستخدمة كبداية للمجسم", photoLoading: "جارٍ تجهيز الصورة ومعاينتها…",
     studioIntro: "حوّل صورة إلى شكل مبدئي، ثم عدّل نقاط المجسم نفسه وأضف أجزاء أو احذفها وحرّكها قبل التصدير.",
-    dragHint: "اسحب لتدوير المعاينة", meshEditDragHint: "اختَر أداة واسحب على سطح المجسم لتعديله", editMesh: "تعديل شكل المجسم",
+    dragHint: "اسحب للدوران · الأسهم للتدوير · +/- للتكبير", meshEditDragHint: "اختَر أداة واسحب على سطح المجسم لتعديله", editMesh: "تعديل شكل المجسم",
+    previewZoom: "تكبير المعاينة فقط", resetPreviewView: "إعادة ضبط العرض", zoomPreviewHint: "التكبير للعرض فقط ولا يغيّر أبعاد المجسم أو ملف التصدير.",
+    showPassword: "إظهار كلمة المرور", hidePassword: "إخفاء كلمة المرور", setupPasswordHint: "كلمة المرور مطلوبة لحماية بيانات المالك، ويجب أن تكون 12 حرفًا أو أكثر.", signInPasswordHint: "اكتب كلمة مرور حسابك.",
     finishMeshEdit: "إنهاء تعديل الشكل", vertexEditHint: "اضغط على نقطة ظاهرة من المجسم واسحبها لتغيير شكله، أو عدّل إحداثيات النقطة المحددة.",
     vertexX: "إحداثي النقطة X", vertexY: "إحداثي النقطة Y", vertexZ: "إحداثي النقطة Z",
     selectVertex: "اضغط على نقطة ظاهرة من المجسم لتحديدها وسحبها.", vertexEditReady: "اسحب النقطة المحددة لتغيير شكل المجسم.",
@@ -280,7 +284,9 @@ const words = {
     imageSending: "Sending the image for local processing…", imageOcrProgress: "Extracting text from the image…", imageProgress: "Image processing progress",
     meshReferenceAlt: "Source image used to start the model", photoLoading: "Preparing the image preview…",
     studioIntro: "Create an initial model from a photo, then edit the mesh itself, add or remove parts, and position them before export.",
-    dragHint: "Drag to rotate the preview", meshEditDragHint: "Choose a tool and drag over the mesh surface", editMesh: "Edit the mesh shape",
+    dragHint: "Drag to rotate · Arrow keys rotate · +/- zoom", meshEditDragHint: "Choose a tool and drag over the mesh surface", editMesh: "Edit the mesh shape",
+    previewZoom: "Preview zoom only", resetPreviewView: "Reset view", zoomPreviewHint: "Preview zoom only; it does not change the model dimensions or exported file.",
+    showPassword: "Show password", hidePassword: "Hide password", setupPasswordHint: "A password protects the owner data and must contain at least 12 characters.", signInPasswordHint: "Enter your account password.",
     finishMeshEdit: "Finish shape editing", vertexEditHint: "Click a visible point on the mesh and drag it to reshape the model, or edit its coordinates.",
     vertexX: "Point X", vertexY: "Point Y", vertexZ: "Point Z",
     selectVertex: "Click a visible mesh point to select and drag it.", vertexEditReady: "Drag the selected point to reshape the mesh.",
@@ -432,6 +438,7 @@ function applyLanguage() {
   document.querySelectorAll("[data-i18n-placeholder]").forEach(node => {
     node.placeholder = t(node.dataset.i18nPlaceholder);
   });
+  if ($("auth-screen") && !$("auth-screen").hidden) showAuth($("auth-form").dataset.setup === "true");
   if (state.image) $("image-preview").alt = t("imagePreview") + ": " + state.image.name;
   $("image-progress").setAttribute("aria-label", t("imageProgress"));
   if (state.mesh.photoSourceName) $("mesh-reference").alt = t("meshReferenceAlt") + ": " + state.mesh.photoSourceName;
@@ -533,6 +540,12 @@ function showAuth(setup) {
   $("name-label").textContent = state.lang === "ar" ? "اسم العرض" : "Display name";
   $("auth-password").autocomplete = setup ? "new-password" : "current-password";
   $("auth-password").minLength = setup ? 12 : 1;
+  $("auth-password-label").textContent = setup ?
+    (state.lang === "ar" ? "كلمة مرور المالك (12 حرفًا على الأقل)" : "Owner password (at least 12 characters)") :
+    (state.lang === "ar" ? "كلمة المرور" : "Password");
+  $("auth-password-hint").textContent = t(setup ? "setupPasswordHint" : "signInPasswordHint");
+  $("auth-password").type = "password";
+  $("toggle-auth-password").textContent = t("showPassword");
   $("auth-submit").textContent = setup ? (state.lang === "ar" ? "إنشاء الحساب" : "Create account") :
     (state.lang === "ar" ? "دخول" : "Sign in");
   $("auth-form").dataset.setup = setup ? "true" : "false";
@@ -574,10 +587,19 @@ $("auth-form").addEventListener("submit", async event => {
     await refreshStatus();
     if (setup && result.recoveryCode) showSecretCode(t("ownerRecoveryTitle"), t("ownerRecoveryDescription"), result.recoveryCode);
   } catch (error) {
-    setNotice("auth-notice", error.message, true);
+    const message = /password with at least 12 characters/i.test(error.message) ? t("setupPasswordHint") : error.message;
+    setNotice("auth-notice", message, true);
   } finally {
     $("auth-submit").disabled = false;
   }
+});
+
+$("toggle-auth-password").addEventListener("click", () => {
+  const input = $("auth-password");
+  const showing = input.type === "text";
+  input.type = showing ? "password" : "text";
+  $("toggle-auth-password").textContent = t(showing ? "showPassword" : "hidePassword");
+  input.focus();
 });
 
 $("show-recovery").addEventListener("click", () => {
@@ -1572,11 +1594,34 @@ function selectedMeshObject() {
   return state.mesh.objects.find(object => object.id === state.mesh.selectedObjectId) || null;
 }
 
+function setPreviewZoom(value) {
+  if (!Number.isFinite(Number(value))) return;
+  const slider = $("preview-zoom");
+  const minimum = Number(slider.min), maximum = Number(slider.max), step = Number(slider.step) || 1;
+  const clamped = Math.max(minimum, Math.min(maximum, Number(value)));
+  slider.value = String(Math.round(clamped / step) * step);
+  $("preview-zoom-output").textContent = slider.value + "%";
+  drawMesh();
+}
+
+function activeTouchDistance() {
+  const points = [...meshPointers.values()].slice(0, 2);
+  return points.length === 2 ? Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y) : 0;
+}
+
+function resetPreviewView() {
+  state.mesh.rx = -0.25;
+  state.mesh.ry = 0.52;
+  $("rotation").value = "28";
+  setPreviewZoom(100);
+}
+
 function meshCamera() {
   return {
     rx: state.mesh.ry,
     ry: 0,
-    rz: state.mesh.rx + Number($("rotation").value) * Math.PI / 180
+    rz: state.mesh.rx + Number($("rotation").value) * Math.PI / 180,
+    zoom: Number($("preview-zoom").value) / 100
   };
 }
 
@@ -1993,7 +2038,7 @@ function renderMesh() {
   }
   let packed;
   try {
-    packed = packMeshTriangles(mesh, canvas.height / canvas.width);
+    packed = packMeshTriangles(mesh, canvas.height / canvas.width, meshCamera().zoom);
   } catch (error) {
     setNotice("mesh-status", t("meshRendererUnavailable") + " " + error.message, true);
     return;
@@ -2038,6 +2083,11 @@ function drawMesh() {
 }
 
 $("rotation").addEventListener("input", drawMesh);
+$("preview-zoom").addEventListener("input", () => {
+  $("preview-zoom-output").textContent = $("preview-zoom").value + "%";
+  drawMesh();
+});
+$("reset-preview-view").addEventListener("click", resetPreviewView);
 $("mesh-object-select").addEventListener("change", () => {
   clearSurfaceSelection(false);
   state.mesh.selectedObjectId = $("mesh-object-select").value;
@@ -2341,6 +2391,19 @@ $("mesh-canvas").addEventListener("pointerdown", event => {
     canvas.setPointerCapture(event.pointerId);
     return;
   }
+  if (event.pointerType === "touch") {
+    meshPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    canvas.setPointerCapture(event.pointerId);
+    if (meshPointers.size === 1) {
+      state.mesh.dragging = true;
+      state.mesh.lastX = event.clientX;
+      state.mesh.lastY = event.clientY;
+    } else {
+      state.mesh.dragging = false;
+      meshPinchDistance = activeTouchDistance();
+    }
+    return;
+  }
   state.mesh.dragging = true;
   state.mesh.lastX = event.clientX;
   state.mesh.lastY = event.clientY;
@@ -2390,6 +2453,24 @@ $("mesh-canvas").addEventListener("pointermove", event => {
     moveMeshBrushMarker(event);
     return;
   }
+  if (event.pointerType === "touch" && meshPointers.has(event.pointerId)) {
+    const point = { x: event.clientX, y: event.clientY };
+    meshPointers.set(event.pointerId, point);
+    if (meshPointers.size > 1) {
+      const distance = activeTouchDistance();
+      if (meshPinchDistance > 0 && distance > 0) {
+        setPreviewZoom(Number($("preview-zoom").value) * distance / meshPinchDistance);
+      }
+      meshPinchDistance = distance;
+    } else {
+      state.mesh.ry += (point.x - state.mesh.lastX) * .009;
+      state.mesh.rx += (point.y - state.mesh.lastY) * .009;
+      state.mesh.lastX = point.x;
+      state.mesh.lastY = point.y;
+      drawMesh();
+    }
+    return;
+  }
   if (!state.mesh.dragging) return;
   state.mesh.ry += (event.clientX - state.mesh.lastX) * .009;
   state.mesh.rx += (event.clientY - state.mesh.lastY) * .009;
@@ -2397,22 +2478,42 @@ $("mesh-canvas").addEventListener("pointermove", event => {
   state.mesh.lastY = event.clientY;
   drawMesh();
 });
-$("mesh-canvas").addEventListener("pointerup", () => {
+function finishMeshPointer(event) {
+  const wasTouch = meshPointers.delete(event.pointerId);
+  const resumeSingleTouch = wasTouch && meshPointers.size === 1;
   state.mesh.dragging = false;
   state.mesh.vertexDragging = false;
   state.mesh.surfaceDragging = false;
   state.mesh.surfaceSelecting = false;
   state.mesh.vertexDragContext = null;
   state.mesh.surfaceBrushContext = null;
+  meshPinchDistance = 0;
+  if (resumeSingleTouch) {
+    const remaining = [...meshPointers.values()][0];
+    state.mesh.dragging = true;
+    state.mesh.lastX = remaining.x;
+    state.mesh.lastY = remaining.y;
+  }
+}
+$("mesh-canvas").addEventListener("pointerup", finishMeshPointer);
+$("mesh-canvas").addEventListener("pointercancel", finishMeshPointer);
+$("mesh-canvas").addEventListener("keydown", event => {
+  const key = event.key;
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "+", "=", "-", "_", "Home"].includes(key)) event.preventDefault();
+  if (key === "ArrowLeft") state.mesh.ry += 0.12;
+  else if (key === "ArrowRight") state.mesh.ry -= 0.12;
+  else if (key === "ArrowUp") state.mesh.rx -= 0.12;
+  else if (key === "ArrowDown") state.mesh.rx += 0.12;
+  else if (key === "+" || key === "=") { setPreviewZoom(Number($("preview-zoom").value) + 10); return; }
+  else if (key === "-" || key === "_") { setPreviewZoom(Number($("preview-zoom").value) - 10); return; }
+  else if (key === "Home") { resetPreviewView(); return; }
+  else return;
+  drawMesh();
 });
-$("mesh-canvas").addEventListener("pointercancel", () => {
-  state.mesh.dragging = false;
-  state.mesh.vertexDragging = false;
-  state.mesh.surfaceDragging = false;
-  state.mesh.surfaceSelecting = false;
-  state.mesh.vertexDragContext = null;
-  state.mesh.surfaceBrushContext = null;
-});
+$("mesh-canvas").addEventListener("wheel", event => {
+  event.preventDefault();
+  setPreviewZoom(Number($("preview-zoom").value) * Math.exp(-event.deltaY * 0.001));
+}, { passive: false });
 $("mesh-canvas").addEventListener("pointerleave", () => {
   if (!state.mesh.surfaceDragging) {
     state.mesh.brushCursor = null;

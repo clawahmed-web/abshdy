@@ -254,6 +254,8 @@ function inverseRotateRadians([x0, y0, z0], [rx, ry, rz]) {
 }
 
 function sceneProjection(objects, camera = null) {
+  const zoom = camera?.zoom ?? 1;
+  if (!Number.isFinite(zoom) || zoom < 0.5 || zoom > 2) throw new TypeError("Preview zoom must be between 0.5 and 2.");
   if (!Array.isArray(objects) || objects.length > MAX_OBJECTS) throw new TypeError("Scene object list is invalid.");
   const minimum = [Infinity, Infinity, Infinity];
   const maximum = [-Infinity, -Infinity, -Infinity];
@@ -273,7 +275,7 @@ function sceneProjection(objects, camera = null) {
   const center = minimum.map((value, axis) => (value + maximum[axis]) / 2);
   const span = Math.max(...maximum.map((value, axis) => value - minimum[axis]));
   if (!Number.isFinite(span) || span <= 1e-9) throw new TypeError("Mesh has no measurable 3D size.");
-  return { center, span, scale: 1.65 / span };
+  return { center, span, scale: 1.65 / span * zoom };
 }
 
 function viewVertex(object, index, camera = null) {

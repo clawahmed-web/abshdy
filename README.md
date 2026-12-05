@@ -20,9 +20,11 @@ ollama pull qwen2.5:3b
 
 ## Android local preview
 
-The current Android preview is a native local-chat app. Its debug APK is built by GitHub Actions and is available from [run 47343486869](https://github.com/clawahmed-web/abshdy/actions/runs/47343486869) as artifact `Abshdy-Android-preview` (artifact ID `15844708309`, available until 2026-12-11). It imports a compatible `.litertlm` model into private app storage and runs text inference on the device. The APK has no Internet permission. A compatible model file is not bundled; image understanding and OCR also require a compatible multimodal LiteRT-LM model.
+Every successful build from `develop` publishes the Android APK, full Web/Android source ZIP, and SHA-256 checksums to [the latest preview release](https://github.com/clawahmed-web/abshdy/releases/latest). Direct downloads: [Android APK](https://github.com/clawahmed-web/abshdy/releases/latest/download/Abshdy-Android-preview.apk) · [Full project source ZIP](https://github.com/clawahmed-web/abshdy/releases/latest/download/Abshdy-V120-source.zip) · [Checksums](https://github.com/clawahmed-web/abshdy/releases/latest/download/SHA256SUMS.txt).
 
-The APK build and automated tests passed, but real model inference and image OCR have not yet been verified on a physical phone. The website remains a separate local Node/Ollama app and is not a standalone browser inference runtime.
+The current Android APK is a native local-chat app. It imports a compatible `.litertlm` model into private app storage and runs text inference on the device; the APK has no Internet permission. A compatible model file is not bundled. The browser-based 3D Studio is part of the Web app and is not yet inside the Android APK.
+
+The complete source ZIP contains the Web app and Android project. Run the Web app on a computer with Node.js 20 or later using `npm start`, then open http://127.0.0.1:8787. It remains a local Node app and does not require a hosted inference service. Real model inference and image OCR on a physical phone have not yet been verified.
 
 ## Add an owner-controlled Ollama worker
 

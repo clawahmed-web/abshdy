@@ -2,12 +2,18 @@
 
 Last reviewed: 2026-12-05
 
-## Current checkpoint — original PATCH-053 (local mesh checks passed; browser review pending)
+## Current checkpoint — original PATCH-054 (local tests passed; Android/release CI pending)
 
-- Increased the Cylinder to 48 radial segments and added editable X/Z diameter plus Y height fields in millimeters. These controls modify the actual mesh and keep two caps, side faces, local center, and export geometry intact; edits use the existing undo history.
-- Focused mesh editor/viewer tests passed 26/26 and the full Node suite passed 140/140 on Node 24.22.3; `node --check web/app.js` and CRLF-aware whitespace checks passed. CI for PATCH-053 is pending.
-- Browser and touch layout checks remain open while the owner is testing the 3D page. Primitive editing does not establish that TripoSR output is untangled or visually accurate; real local-model output and slicer validation remain open.
-- Original PATCH-054 is next: direct viewport rotation and scaling.
+- Added mouse/touch viewport orbit, two-finger pinch and wheel zoom, a 50–200% slider, arrow-key orbit, `+`/`-` zoom, and Home/reset. Preview zoom changes only the camera projection; geometry, dimensions, history, and export output remain unchanged.
+- Clarified the owner's 12-character password requirement and added a show/hide control. Password authentication remains enabled.
+- The `develop` Actions workflow now packages the full Web/Android source ZIP and, after tests and Android build pass, publishes it with the APK and checksums to the permanent latest GitHub Release. CI for this commit is pending.
+- Full Node suite passed 141/141 on Node 24.22.3; syntax and CRLF-aware diff checks passed. Browser and HONOR 400 Pro touch/keyboard review remain open while the owner tests. Actual TripoSR quality and slicer validation remain open.
+
+## Previous checkpoint — original PATCH-053 (CI passed; browser review pending)
+
+- Increased the Cylinder to 48 radial segments and added editable X/Z diameter plus Y height fields in millimeters. Controls modify the actual mesh, preserve two caps and topology, and use undo history.
+- Focused mesh tests passed 26/26; full Node suite passed 140/140. GitHub Actions [run 47555826399](https://github.com/clawahmed-web/abshdy/actions/runs/47555826399) passed Node, backup, Android build, and offline-permission checks. OCR run [47555826384](https://github.com/clawahmed-web/abshdy/actions/runs/47555826384) also passed.
+- Browser/touch layout, actual TripoSR output, and slicer validation remain open.
 
 ## Previous checkpoint — original PATCH-052 (CI passed; browser review pending)
 

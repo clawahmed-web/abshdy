@@ -1,6 +1,13 @@
 # Changelog
 
-## Original PATCH-053 — editable Cylinder dimensions and caps (local tests passed; CI pending)
+## Original PATCH-054 — touch/keyboard 3D view and permanent downloads (local tests passed; CI pending)
+
+- Added one-finger viewport orbit, two-finger pinch zoom, mouse-wheel zoom, a 50–200% accessible preview slider, arrow-key rotation, `+`/`-` zoom, and Home/reset view. Preview zoom is camera-only; mesh geometry and exports are unchanged.
+- Clarified the owner setup form's 12-character password minimum and added a show/hide control; authentication remains required.
+- The `develop` workflow now packages the complete Web/Android source and, after all checks and the offline APK build pass, publishes the source ZIP, Android APK, and checksums to a permanent latest GitHub Release.
+- Full Node suite passed 141/141; JavaScript syntax and CRLF-aware whitespace checks passed. Physical phone/browser review and release CI are pending.
+
+## Original PATCH-053 — editable Cylinder dimensions and caps (local tests and CI passed)
 
 - Increased Cylinder radial segments to 48 and added X/Z diameters plus Y height controls in millimeters. The controls modify the actual mesh while preserving both polygon caps, side topology, scaling, export geometry, and undo support.
 - Focused mesh editor/viewer tests passed 26/26 and the full Node suite passed 140/140 on Node 24.22.3; `node --check web/app.js` and CRLF-aware whitespace checks passed. CI will be recorded after publication.

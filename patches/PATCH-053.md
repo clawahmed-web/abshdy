@@ -11,7 +11,7 @@
 - Focused mesh editor/viewer tests passed 26/26. They verify all 96 vertices, both cap polygons, 188 triangulated faces, closed topology after dimensions change, exported OBJ indexes/caps, and invalid values.
 - Full Node suite passed 140/140 on Node 24.22.3.
 - `node --check web/app.js` and CRLF-aware `git diff --check` passed.
-- CI results will be recorded after this checkpoint is published.
+- GitHub Actions [run 47555826399](https://github.com/clawahmed-web/abshdy/actions/runs/47555826399) succeeded: Node tests, backup verification, Android unit tests/debug APK, and APK no-Internet-permission check. APK artifact [15947837156](https://github.com/clawahmed-web/abshdy/actions/runs/47555826399/artifacts/15947837156) is available until 2026-12-12. Local OCR [run 47555826384](https://github.com/clawahmed-web/abshdy/actions/runs/47555826384) also succeeded.
 - PATCH-052 CI passed in GitHub Actions [run 47554811963](https://github.com/clawahmed-web/abshdy/actions/runs/47554811963): Node tests, backup verification, Android debug APK build, and APK no-Internet-permission check. Artifact [15947905210](https://github.com/clawahmed-web/abshdy/actions/runs/47554811963/artifacts/15947905210) expires 2026-12-12. OCR verification [run 47554812024](https://github.com/clawahmed-web/abshdy/actions/runs/47554812024) also succeeded.
 
 ## Remaining

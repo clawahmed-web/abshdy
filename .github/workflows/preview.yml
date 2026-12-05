@@ -22,6 +22,17 @@ jobs:
       - run: node --check server.mjs && node --check web/app.js
       - run: npm test
       - run: npm run verify:backup
+      - name: Package the full Web and Android source
+        run: |
+          mkdir -p dist
+          git archive --format=zip --output dist/Abshdy-V120-source.zip "$GITHUB_SHA"
+      - name: Upload full project source
+        uses: actions/upload-artifact@v4
+        with:
+          name: Abshdy-V120-source
+          path: dist/Abshdy-V120-source.zip
+          if-no-files-found: error
+          retention-days: 7
   android-preview:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -57,3 +68,36 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
+  publish-preview:
+    if: github.ref == 'refs/heads/develop'
+    needs: [node-tests, android-preview]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Abshdy-Android-preview
+          path: release-assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: Abshdy-V120-source
+          path: release-assets
+      - name: Create checksums and publish a permanent preview release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sha256sum release-assets/Abshdy-Android-preview.apk release-assets/Abshdy-V120-source.zip > release-assets/SHA256SUMS.txt
+          cat > release-notes.md <<'EOF'
+          Test preview from the `develop` branch. This is the complete project source plus the current Android APK.
+
+          The Web app runs locally with Node.js 20 or later (`npm start`) at http://127.0.0.1:8787. It does not use a hosted inference service. The current Android APK is a separate local-chat app; the 3D Studio currently runs in the Web app.
+
+          Install the APK only if you want to test this preview. Verify downloaded files with `SHA256SUMS.txt`.
+          EOF
+          tag="preview-${GITHUB_SHA:0:12}"
+          gh release create "$tag" release-assets/Abshdy-Android-preview.apk release-assets/Abshdy-V120-source.zip release-assets/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Abshdy V120 preview (${GITHUB_SHA:0:7})" \
+            --notes-file release-notes.md --latest

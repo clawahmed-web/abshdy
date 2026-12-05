@@ -1,11 +1,11 @@
 const MAX_TRIANGLES = 250000;
 const MAX_VERTICES = 250000;
 
-export function packMeshTriangles(mesh, aspect = 1) {
+export function packMeshTriangles(mesh, aspect = 1, zoom = 1) {
   if (!mesh || !Array.isArray(mesh.vertices) || !Array.isArray(mesh.faces) ||
       !mesh.vertices.length || mesh.vertices.length > MAX_VERTICES || !mesh.faces.length ||
-      !Number.isFinite(aspect) || aspect <= 0) {
-    throw new TypeError("A non-empty 3D mesh and positive aspect ratio are required.");
+      !Number.isFinite(aspect) || aspect <= 0 || !Number.isFinite(zoom) || zoom < 0.5 || zoom > 2) {
+    throw new TypeError("A non-empty 3D mesh, positive aspect ratio, and preview zoom from 0.5 to 2 are required.");
   }
   let triangleCount = 0;
   for (const face of mesh.faces) {
@@ -28,7 +28,7 @@ export function packMeshTriangles(mesh, aspect = 1) {
   const center = minimum.map((value, axis) => (value + maximum[axis]) / 2);
   const span = Math.max(maximum[0] - minimum[0], maximum[1] - minimum[1], maximum[2] - minimum[2]);
   if (!Number.isFinite(span) || span <= 1e-9) throw new TypeError("Mesh has no measurable 3D size.");
-  const scale = 1.65 / span;
+  const scale = 1.65 / span * zoom;
   const data = new Float32Array(triangleCount * 18);
   let offset = 0;
   const writeVertex = (vertex, normal) => {

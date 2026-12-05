@@ -40,6 +40,25 @@ test("cube, sphere, and cylinder primitives are closed printable solids", () => 
   }
 });
 
+test("preview zoom enlarges selection geometry without changing the exported mesh", () => {
+  const object = createMeshObject(createPrimitiveMesh("Box"), { id: "zoom-box", name: "Zoom box" });
+  const savedVertices = structuredClone(object.mesh.vertices);
+  const savedExport = exportObjFromObjects([object]);
+  const baseline = projectMeshTriangles([object], object.id, { zoom: 1 }, 200, 200, [{ faceIndex: 0, triangleIndex: 0 }])[0];
+  const enlarged = projectMeshTriangles([object], object.id, { zoom: 1.5 }, 200, 200, [{ faceIndex: 0, triangleIndex: 0 }])[0];
+  const width = points => Math.max(...points.map(point => point[0])) - Math.min(...points.map(point => point[0]));
+  assert.ok(Math.abs(width(enlarged.points) / width(baseline.points) - 1.5) < 1e-9);
+  assert.ok(pickMeshSurface([object], object.id, { zoom: 1.5 }, 200, 200,
+    enlarged.points.reduce((sum, point) => sum + point[0], 0) / 3,
+    enlarged.points.reduce((sum, point) => sum + point[1], 0) / 3));
+  const normalPack = packMeshTriangles(combineMeshObjects([object]), 1, 1);
+  const zoomPack = packMeshTriangles(combineMeshObjects([object]), 1, 1.5);
+  assert.equal(zoomPack.scale / normalPack.scale, 1.5);
+  assert.deepEqual(object.mesh.vertices, savedVertices);
+  assert.equal(exportObjFromObjects([object]), savedExport);
+  assert.throws(() => packMeshTriangles(combineMeshObjects([object]), 1, 2.1), /preview zoom/);
+});
+
 test("Box dimensions edit the actual mesh, respect scale, and preserve a printable solid", () => {
   const box = createMeshObject(createPrimitiveMesh("Box"), {
     id: "box", name: "Box", kind: "primitive", primitiveShape: "Box"

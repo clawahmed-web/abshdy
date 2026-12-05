@@ -19,7 +19,9 @@
       <form id="auth-form">
         <label id="username-field"><span id="username-label">اسم المستخدم</span><input id="auth-username" autocomplete="username" minlength="3" maxlength="40" required></label>
         <label id="name-field" hidden><span id="name-label">اسم العرض</span><input id="auth-name" autocomplete="name" maxlength="60"></label>
-        <label>كلمة المرور<input id="auth-password" type="password" autocomplete="current-password" minlength="12" required></label>
+        <label><span id="auth-password-label">كلمة المرور</span><input id="auth-password" type="password" autocomplete="current-password" minlength="12" required></label>
+        <p class="small-note auth-password-hint" id="auth-password-hint" aria-live="polite"></p>
+        <button class="quiet auth-password-toggle" id="toggle-auth-password" type="button">إظهار كلمة المرور</button>
         <button class="primary" id="auth-submit">دخول</button>
       </form>
       <button class="quiet auth-recovery-link" id="show-recovery" type="button" data-i18n="forgotPassword">نسيت كلمة المرور؟ عندك رمز استعادة</button>
@@ -203,7 +205,7 @@
       <section class="view studio-view" id="view-studio" hidden>
         <div class="section-heading"><div><p class="eyebrow">ABSHDY · 3D</p><h1 data-i18n="studioTitle">استوديو المجسمات</h1><p data-i18n="studioIntro">حوّل صورة إلى شكل مبدئي محليًا، ثم أضف الأجزاء واحذفها وحرّكها وعدّلها قبل التصدير.</p></div></div>
         <div class="studio-layout">
-          <div class="canvas-wrap"><canvas id="mesh-canvas" width="900" height="560" aria-label="3D mesh preview"></canvas><svg id="mesh-selection-overlay" class="mesh-selection-overlay" viewBox="0 0 900 560" aria-hidden="true" hidden></svg><div id="mesh-vertex-marker" class="mesh-vertex-marker" hidden></div><div id="mesh-brush-marker" class="mesh-brush-marker" hidden></div><div class="canvas-hint" id="canvas-hint" data-i18n="dragHint">اسحب لتدوير المعاينة</div></div>
+          <div class="canvas-wrap"><canvas id="mesh-canvas" width="900" height="560" tabindex="0" aria-label="3D mesh preview" aria-describedby="canvas-hint"></canvas><svg id="mesh-selection-overlay" class="mesh-selection-overlay" viewBox="0 0 900 560" aria-hidden="true" hidden></svg><div id="mesh-vertex-marker" class="mesh-vertex-marker" hidden></div><div id="mesh-brush-marker" class="mesh-brush-marker" hidden></div><div class="canvas-hint" id="canvas-hint" data-i18n="dragHint">اسحب للدوران · الأسهم للتدوير · +/- للتكبير</div><div class="canvas-controls"><label><span data-i18n="previewZoom">تكبير المعاينة</span><input id="preview-zoom" type="range" min="50" max="200" step="5" value="100" aria-describedby="preview-zoom-output"><output id="preview-zoom-output" for="preview-zoom">100%</output></label><button class="quiet" id="reset-preview-view" type="button" data-i18n="resetPreviewView">إعادة ضبط العرض</button><small class="small-note canvas-zoom-note" data-i18n="zoomPreviewHint">التكبير للعرض فقط ولا يغيّر أبعاد المجسم أو ملف التصدير.</small></div></div>
           <div class="control-panel">
             <div id="primitive-controls">
               <label id="shape-control"><span data-i18n="shape">جزء جديد</span><select id="shape"><option value="Box">Box</option><option value="Sphere">Sphere</option><option value="Cylinder">Cylinder</option></select></label>

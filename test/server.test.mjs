@@ -88,6 +88,11 @@ test("serves the responsive entry page with security headers", async () => {
   assert.match(html, /id="cylinder-diameter-x"[^>]*min="0\.5"[^>]*max="1000"/);
   assert.match(html, /id="cylinder-height-y"[^>]*min="0\.5"[^>]*max="1000"/);
   assert.match(html, /id="cylinder-diameter-z"[^>]*min="0\.5"[^>]*max="1000"/);
+  assert.match(html, /id="mesh-canvas"[^>]*tabindex="0"[^>]*aria-describedby="canvas-hint"/);
+  assert.match(html, /id="preview-zoom"[^>]*type="range"[^>]*min="50"[^>]*max="200"/);
+  assert.match(html, /id="reset-preview-view"/);
+  assert.match(html, /id="auth-password-hint"/);
+  assert.match(html, /id="toggle-auth-password"/);
   assert.match(html, /id="library-retention-note"/);
   assert.match(html, /id="ocr-batch-input"[^>]*multiple/);
   assert.match(html, /id="ocr-batch-status"[^>]*role="status"[^>]*aria-live="polite"/);
@@ -98,6 +103,11 @@ test("serves the responsive entry page with security headers", async () => {
   assert.match(html, /id="image-progress"[^>]*aria-hidden="true"/);
   assert.match(html, /data-i18n="sandboxCodeNote"/);
   assert.match(html, /id="local-only-settings"/);
+  const previewWorkflow = await readFile(path.join(repositoryRoot, ".github/workflows/preview.yml"), "utf8");
+  assert.match(previewWorkflow, /publish-preview:/);
+  assert.match(previewWorkflow, /Abshdy-Android-preview\.apk/);
+  assert.match(previewWorkflow, /Abshdy-V120-source\.zip/);
+  assert.match(previewWorkflow, /--latest/);
   assert.doesNotMatch(html, /id="paid-form"|id="provider-key"/);
   const appScript = await readFile(path.join(repositoryRoot, "web/app.js"), "utf8");
   const runHandler = appScript.indexOf('$("run-code").addEventListener');
@@ -277,6 +287,11 @@ test("allows only one simultaneous first-owner setup", async () => {
 test("creates the first owner and restricts anonymous conversation access", async () => {
   const beforeSetup = await request("/api/auth/me", {}, false);
   assert.equal((await beforeSetup.json()).setupRequired, true);
+  const weakPassword = await jsonRequest("/api/auth/setup", "POST", {
+    name: "Test Owner", password: "short"
+  }, false);
+  assert.equal(weakPassword.status, 400);
+  assert.match((await weakPassword.json()).error, /at least 12 characters/);
   const setup = await jsonRequest("/api/auth/setup", "POST", {
     name: "Test Owner", password: ownerPassword
   }, false);

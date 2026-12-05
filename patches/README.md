@@ -75,8 +75,8 @@ Current 3D work: inserted PATCH-027-A adds true mesh extrusion for a selected su
 
 51. [~] Box primitive editing; numeric X/Y/Z dimensions modify actual mesh geometry in millimeters. The focused editor/viewer tests passed 22/22 and full Node suite 136/136; browser/touch layout and phone review remain open.
 52. [~] Sphere primitive editing; increased mesh density and added editable X/Y/Z diameters in millimeters, with closed-mesh and dimension tests. Focused tests passed 24/24; browser/touch and export review remain open.
-53. [~] Cylinder primitive editing; increased to 48 radial facets and added X/Z diameter and Y height controls. Tests verify capped topology and exported face indexes; focused tests passed 26/26, while browser/mobile and slicer review remain open.
-54. [~] Pointer orbit and scale controls; direct mesh-point edits were added by inserted PATCH-025-B.
+53. [~] Cylinder primitive editing; increased to 48 radial facets and added X/Z diameter and Y height controls. Focused tests 26/26, full suite 140/140, and GitHub Actions run 47555826399 passed Node/backup/Android build/offline permission; physical browser/mobile and slicer review remain open.
+54. [~] Pointer/touch orbit and camera zoom, keyboard arrows/+/-/Home, and an accessible zoom slider. The preview-only zoom leaves mesh/export data unchanged; full Node suite 141/141 passed. Workflow now publishes the full source ZIP, APK, and checksums as permanent latest GitHub Release assets after successful CI; this commit's release CI and physical phone review are pending.
 55. [~] OBJ mesh export.
 56. [~] OBJ import is available; GLB and material preservation remain.
 57. [~] Select and drag individual mesh vertices; full face selection and transform gizmos remain.
