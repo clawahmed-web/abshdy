@@ -1,5 +1,10 @@
 # Changelog
 
+## Original PATCH-042 — verify image upload boundaries
+
+- Verified exact 8 MiB chat/stream/OCR and 20 MiB 3D boundaries. Invalid or oversized images are rejected before inference/OCR and are not persisted; library file uploads remain 8 MiB.
+- Full Node suite passed 116/116. PATCH-042-A follows the owner's request to raise chat/OCR image uploads to 20 MiB.
+
 ## Original PATCH-041 — shared image payload validation (partial)
 
 - Extracted MIME, standard base64, JPEG/PNG/WebP signature, and caller-supplied byte-limit checks into a shared module used by chat, streaming chat, OCR, and 3D reconstruction. Chat/OCR remain 8 MiB and 3D remains 20 MiB.

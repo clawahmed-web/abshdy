@@ -2,6 +2,11 @@
 
 Last reviewed: 2026-12-05
 
+## Current checkpoint — original PATCH-042 (verified baseline)
+
+- The current backend rejects chat/stream/OCR images above 8 MiB and 3D reconstruction images above 20 MiB. Boundary tests confirm exact-limit acceptance, +1 rejection, and no model/OCR invocation or image persistence for invalid inputs.
+- Full Node suite passed 116/116. The user requested a larger chat upload cap; PATCH-042-A is next and will raise chat/OCR to 20 MiB while leaving the separate library cap at 8 MiB.
+
 ## Current checkpoint — original PATCH-041 (partial)
 
 - Extracted a single image validator used for chat, streaming, OCR, and 3D. It checks declared JPEG/PNG/WebP MIME, standard base64, matching signatures, and per-route size limits (8 MiB chat/OCR; 20 MiB 3D).
