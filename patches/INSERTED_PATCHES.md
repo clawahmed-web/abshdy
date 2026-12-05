@@ -80,8 +80,8 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 
 ## 022-B — local TripoSR reconstruction adapter
 
-- Added an authenticated local endpoint and a browser renderer that fills triangle faces with depth testing; no tangled wireframe is drawn. TripoSR source/model files must be installed locally; the endpoint stays offline and uses temporary image files.
-- Low-memory settings use chunk size 256 and marching-cubes resolution 128; CUDA out-of-memory retries on CPU. GitHub Actions [run 47486338453](https://github.com/clawahmed-web/abshdy/actions/runs/47486338453) passed 49/49 Node tests, backup restore, Android build/tests and permission verification. On the owner’s 4 GB RTX 3060, actual fit, runtime and quality remain unverified.
+- Added an authenticated local endpoint with a 20 MiB 3D image cap (chat/OCR remain 8 MiB) and a filled depth-tested renderer; it does not draw the object as tangled wireframe.
+- Low-memory settings use chunk size 256 and marching-cubes resolution 128; CUDA out-of-memory retries on CPU. Previous CI passed run 47486338453; the new 20 MiB boundary is under CI.
 - OBJ parser normalizes the longest side to 100 mm, supports scaling/rotation, and allows STL only after the closed/outward check. Slicer and physical-print checks remain open.
-- No real TripoSR model, Lenovo inference, HONOR 400 Pro inference, slicer or printer has been tested. Live browser rendering of the new filled surface also remains unverified; the 8 MiB image cap remains in force.
+- No real TripoSR model, Lenovo inference, HONOR 400 Pro inference, slicer or printer has been tested. Live browser review remains open; 20 MiB applies only to the local 3D route.
 - This inserted patch does not change the order or completion status of the original 120 items.

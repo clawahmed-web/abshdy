@@ -4,8 +4,8 @@ Last reviewed: 2026-12-05
 
 ## Current checkpoint — local 3D reconstruction adapter (2026-12-05)
 
-- Feature branch `chatgpt/patch-022-b-local-triposr` is based on current `develop` commit `e4b8961e5eeef2c81183bfd426e89e798e327747`; `main` remains untouched. GitHub Actions [run 47486338453](https://github.com/clawahmed-web/abshdy/actions/runs/47486338453) passed 49/49 Node tests, backup restore, Android unit tests/build, and APK no-Internet-permission verification. The code remains on the feature branch pending fast-forward.
-- PATCH-022-B adds an optional local TripoSR endpoint, image preflight, temporary-file cleanup, bounded offline processing, low-memory CUDA settings and CPU retry. The browser OBJ editor now draws filled triangles with depth-tested WebGL and a filled Canvas fallback.
+- `develop` is at `c51e01222a050e27778093ab1aeb2798fa86ecd0`; `main` remains at its preserved baseline. Run 47486338453 passed the solid preview suite; the 20 MiB image cap follow-up is on the feature branch and under CI.
+- PATCH-022-B adds a local TripoSR endpoint with a 20 MiB 3D image cap (chat/OCR remain 8 MiB), bounded offline processing, CPU retry, and a browser OBJ editor with filled depth-tested surfaces.
 - The model and Python environment are not bundled. The user supplies local paths for TripoSR source, local weights, and its Python interpreter. No cloud inference or hosted image storage is used.
 - The editor normalizes reconstructed meshes to 100 mm on the longest side, supports axis scaling and rotation, exports OBJ, and enables STL only when the mesh passes the closed/outward validator. User screenshot feedback exposed the old tangled wireframe; solid surface rendering is implemented but needs live browser confirmation.
 - CI verifies the mocked API route, OBJ parser and triangle packing; it cannot verify the owner’s installed TripoSR weights, CUDA fit, image quality, phone inference, slicer or physical print. The APK artifact from run 47486338453 expires 2026-12-12 and does not contain the 3D web studio.

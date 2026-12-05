@@ -1,13 +1,13 @@
 # PATCH-022-B — local single-image 3D reconstruction
 
 Date: 2026-12-05
-State: CI passed in [run 47486338453](https://github.com/clawahmed-web/abshdy/actions/runs/47486338453): 49/49 Node tests, backup restore, Android unit tests/build, and no-Internet-permission check. Real TripoSR inference, live browser review, phone inference and printing remain unverified.
+State: 49/49 Node tests, backup restore, Android unit tests/build, and APK permission verification passed in [run 47486338453](https://github.com/clawahmed-web/abshdy/actions/runs/47486338453). The 20 MiB image cap and its +1-byte rejection are being reverified.
 
 ## Delivered in this checkpoint
 
-- Added an authenticated \`POST /api/mesh/reconstruct\` endpoint that applies the existing JPEG/PNG/WebP, canonical Base64, 8 MiB, and file-signature checks before any model process starts.
+- Added an authenticated `POST /api/mesh/reconstruct` endpoint that accepts JPEG/PNG/WebP up to 20 MiB (chat/OCR remain 8 MiB), checks canonical Base64 and file signatures, and bounds the decoded image before model startup.
 - Added an optional TripoSR adapter that requires the upstream source and model weights to already exist on the computer. It never downloads model files and starts child processes with Hugging Face offline flags. The submitted image is written to a private temporary folder and removed after the request.
-- Added image-dimension preflight (12 MP maximum), one-generation-at-a-time protection, a bounded diagnostic output, a 20 minute process timeout, 24 MiB OBJ output limit, low-memory CUDA settings (chunk size 256 / marching-cubes resolution 128), and CPU retry after a CUDA out-of-memory failure.
+- Added image-dimension preflight (12 MP maximum), a 28 MiB JSON request ceiling to carry Base64 safely, one-generation-at-a-time protection, bounded diagnostics, a 20 minute process timeout, 24 MiB OBJ limit, low-memory CUDA settings, and CPU retry after CUDA out-of-memory.
 - Added an OBJ parser that rejects malformed/non-finite/out-of-range geometry, limits vertices and triangles, triangulates polygon faces, and scales the longest side to 100 mm for the editor.
 - Added browser controls to request local reconstruction and render filled triangle faces with WebGL depth buffering; a filled Canvas fallback is used when WebGL is unavailable. Rotation/scaling, OBJ export, and conditional STL export remain available. The preview no longer draws the object as crossing wireframe lines.
 - No model weights are included in Git or the APK. The Python model process is local to the computer running Abshdy; Android still does not run this Python model.
@@ -28,7 +28,7 @@ State: CI passed in [run 47486338453](https://github.com/clawahmed-web/abshdy/ac
 
 ## Verification limits
 
-- The route, parser, triangle-buffer packing, and mesh guard passed the automated checks above. The owner has not yet visually checked the updated browser build. CI cannot prove TripoSR weights, CUDA fit, image quality, phone inference, or printer fit.
+- Previous CI passed route/parser/triangle-buffer checks. The current rerun includes an exact 20 MiB acceptance and 20 MiB + 1 rejection check; actual TripoSR/GPU/browser quality remains unverified.
 - Upstream documents about 6 GB VRAM for its default single-image settings. This adapter lowers extraction memory and retries on CPU, but the owner's RTX 3060 4 GB VRAM may still fall back to CPU or fail. Measure runtime and quality on the actual Lenovo before claiming compatibility.
 - No real TripoSR image was processed in this checkpoint. No inference has been verified on the HONOR 400 Pro; no slicer or physical print has been tested.
 - This produces a single-view reconstruction estimate, not a guaranteed accurate backside or dimensionally faithful scan. User edits and STL validation remain necessary.

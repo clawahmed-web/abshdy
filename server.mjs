@@ -10,8 +10,9 @@ import { reconstructLocalMesh } from "./lib/local-triposr.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, "web");
-const MAX_BODY = 12 * 1024 * 1024;
+const MAX_BODY = 28 * 1024 * 1024;
 const MAX_IMAGE = 8 * 1024 * 1024;
+const MAX_3D_IMAGE = 20 * 1024 * 1024;
 const COOKIE_NAME = "abshdy_session";
 const PASSWORD_MIN = 12;
 const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -221,12 +222,12 @@ function cookieHeader(token, req, clear = false) {
 
 async function readBody(req) {
   const declared = Number(req.headers["content-length"] || 0);
-  if (declared > MAX_BODY) throw Object.assign(new Error("Request exceeds 12 MB."), { status: 413 });
+  if (declared > MAX_BODY) throw Object.assign(new Error("Request exceeds 28 MB."), { status: 413 });
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > MAX_BODY) throw Object.assign(new Error("Request exceeds 12 MB."), { status: 413 });
+    if (size > MAX_BODY) throw Object.assign(new Error("Request exceeds 28 MB."), { status: 413 });
     chunks.push(chunk);
   }
   if (!size) return {};
@@ -442,19 +443,21 @@ function matchesImageSignature(bytes, mimeType) {
   return false;
 }
 
-function validateImagePayload(payload) {
+function validateImagePayload(payload, maxBytes = MAX_IMAGE) {
   const mimeType = typeof payload?.mimeType === "string" ? payload.mimeType : "";
   if (!ALLOWED_IMAGE_TYPES.has(mimeType)) {
     return { status: 415, error: "Use a JPEG, PNG, or WebP image." };
   }
   const encoded = typeof payload?.data === "string" ? payload.data : "";
-  if (encoded.length > Math.ceil(MAX_IMAGE / 3) * 4) {
-    return { status: 413, error: "Image must be 8 MB or smaller." };
+  const maxMegabytes = Math.floor(maxBytes / 1024 / 1024);
+  const sizeError = "Image must be " + maxMegabytes + " MB or smaller.";
+  if (encoded.length > Math.ceil(maxBytes / 3) * 4) {
+    return { status: 413, error: sizeError };
   }
   if (!encoded) return { status: 400, error: "Image data is invalid." };
 
   const bytes = Buffer.from(encoded, "base64");
-  if (bytes.length > MAX_IMAGE) return { status: 413, error: "Image must be 8 MB or smaller." };
+  if (bytes.length > maxBytes) return { status: 413, error: sizeError };
   const canonical = bytes.toString("base64");
   if (!bytes.length || (encoded !== canonical && encoded !== canonical.replace(/=+$/, ""))) {
     return { status: 400, error: "Image data is invalid." };
@@ -874,7 +877,7 @@ function makeApp(options = {}) {
     }
 
     if (method === "POST" && pathname === "/api/mesh/reconstruct") {
-      const image = validateImagePayload(body);
+      const image = validateImagePayload(body, MAX_3D_IMAGE);
       if (image.error) return json(res, image.status, { error: image.error });
       if (meshGenerationActive) return json(res, 409, { error: "A local 3D reconstruction is already running." });
       meshGenerationActive = true;

@@ -58,11 +58,11 @@ const words = {
     photoRelief: "ارتفاع التفاصيل (مم)", photoBase: "سمك القاعدة (مم)", photoContrast: "وضوح التفاصيل",
     photoInvert: "عكس الارتفاعات", photoControls: "إعدادات الطباعة", exportStl: "تصدير STL للطباعة",
     clearPhoto: "العودة للأشكال الأساسية", vertices: "نقطة", photoReady: "المجسم جاهز. يمكنك تدوير المعاينة وضبط أبعاد الطباعة.",
-    photoBadType: "اختر صورة JPEG أو PNG أو WebP لا يتجاوز حجمها 8 ميجابايت.",
+    photoBadType: "اختر صورة JPEG أو PNG أو WebP لا يتجاوز حجمها 20 ميجابايت.",
     photoTooLarge: "دقة الصورة أكبر من الحد الآمن (12 ميجابكسل). اختر نسخة أصغر.",
     photoDecodeError: "تعذر قراءة الصورة. جرّب ملف صورة آخر.",
     stlReady: "تم تصدير ملف STL بوحدة المليمتر؛ افحص المقاس والاتجاه في برنامج التقطيع قبل الطباعة.",
-    stlError: "تعذر تجهيز ملف STL صالح.", photoFileLimit: "صورة حتى 8 ميجابايت",
+    stlError: "تعذر تجهيز ملف STL صالح.", photoFileLimit: "صورة حتى 20 ميجابايت",
     photoWidthValue: "العرض", photoHeightValue: "الارتفاع", photoReliefValue: "الارتفاع البارز", photoBaseValue: "سمك القاعدة",
     meshStatus: "حالة المجسم",
     sandboxTitle: "تشغيل كود داخل حاوية معزولة",
@@ -126,11 +126,11 @@ const words = {
     photoRelief: "Relief height (mm)", photoBase: "Base thickness (mm)", photoContrast: "Detail contrast",
     photoInvert: "Invert raised areas", photoControls: "Print settings", exportStl: "Export printable STL",
     clearPhoto: "Return to primitives", vertices: "vertices", photoReady: "Model ready. Rotate the preview and adjust its print dimensions.",
-    photoBadType: "Choose a JPEG, PNG, or WebP image no larger than 8 MB.",
+    photoBadType: "Choose a JPEG, PNG, or WebP image no larger than 20 MB.",
     photoTooLarge: "Image resolution exceeds the safe limit (12 megapixels). Choose a smaller image.",
     photoDecodeError: "The image could not be read. Try another image file.",
     stlReady: "STL exported in millimeters. Check its size and orientation in your slicer before printing.",
-    stlError: "Could not prepare a valid STL file.", photoFileLimit: "Image up to 8 MB",
+    stlError: "Could not prepare a valid STL file.", photoFileLimit: "Image up to 20 MB",
     photoWidthValue: "Width", photoHeightValue: "Height", photoReliefValue: "Relief", photoBaseValue: "Base thickness",
     meshStatus: "Mesh status",
     sandboxTitle: "Run code in an isolated container",
@@ -1392,7 +1392,7 @@ $("mesh-image").addEventListener("change", async () => {
   setPhotoMode(false);
   setGeneratedMode(false);
   drawMesh();
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 8 * 1024 * 1024) {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 20 * 1024 * 1024) {
     alert(t("photoBadType"));
     $("mesh-image").value = "";
     return;

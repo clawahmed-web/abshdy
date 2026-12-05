@@ -959,9 +959,10 @@ test("enforces the exact 8 MiB image boundary before OCR, model requests or pers
       assert.equal(denied.status, 413, endpoint);
       await denied.text();
     }
-    const meshDenied = await post("/api/mesh/reconstruct", aboveLimit);
+    const meshLimit = 20 * 1024 * 1024;
+    const meshDenied = await post("/api/mesh/reconstruct", imageAt(meshLimit + 1));
     assert.equal(meshDenied.status, 413, "/api/mesh/reconstruct");
-    await meshDenied.text();
+    assert.match((await meshDenied.json()).error, /20 MB or smaller/i);
     const ocrDenied = await post("/api/ocr", aboveLimit);
     assert.equal(ocrDenied.status, 413);
     await ocrDenied.text();
@@ -1003,7 +1004,7 @@ test("enforces the exact 8 MiB image boundary before OCR, model requests or pers
     const ocrAccepted = await post("/api/ocr", atLimit);
     assert.equal(ocrAccepted.status, 200);
     assert.equal((await ocrAccepted.json()).text, "OCR boundary accepted");
-    const meshAccepted = await post("/api/mesh/reconstruct", atLimit);
+    const meshAccepted = await post("/api/mesh/reconstruct", imageAt(20 * 1024 * 1024));
     assert.equal(meshAccepted.status, 200);
     assert.match(await meshAccepted.text(), /^# mesh/m);
     assert.equal(await readFile(receipt, "utf8"), String(limit) + "\n");
