@@ -1,7 +1,7 @@
 # Inserted PATCH-025-B — direct mesh point editing
 
 Date: 2026-12-05  
-State: Implemented locally; GitHub Actions and browser review pending.
+State: Implemented and CI verified; browser review pending.
 
 ## Delivered
 
@@ -17,7 +17,7 @@ State: Implemented locally; GitHub Actions and browser review pending.
 - Full Node suite: 60/60 passed.
 - Backup restore drill verified 6 files / 11,774 bytes and removed its temporary restore.
 - JavaScript syntax checks and `git -c core.whitespace=cr-at-eol diff --check` passed.
-- GitHub Actions and browser interaction remain pending.
+- GitHub Actions [run 47503370615](https://github.com/clawahmed-web/abshdy/actions/runs/47503370615) passed the Node suite, backup verification, Android unit/build, and APK no-Internet-permission check. Browser interaction remains pending.
 
 ## Remaining
 
