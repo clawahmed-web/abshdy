@@ -1,5 +1,16 @@
 # Changelog
 
+## Original PATCH-026 — multi-user accounts and role access (CI pending)
+
+- Added named username login, owner-created member accounts, role-safe public user data, enable/disable controls with active-session revocation, and owner-only administration/sandbox access.
+- Added cross-account checks for private conversations, projects, rules, login, session revocation, and password-hash-only persistence. The combined Node suite passed 60/60; CI is pending.
+
+## Inserted PATCH-025-B — direct mesh point editing
+
+- Added web mesh edit mode with click-and-drag vertex reshaping and direct XYZ vertex fields. Geometry changes flow through OBJ export; part add/remove controls remain.
+- Focused mesh tests passed 8/8; the full 60/60 Node suite, restore drill, syntax checks, and whitespace checks passed. GitHub Actions and browser QA are pending.
+- Face/topology editing, sculpt brushes, mesh segmentation, boolean modeling, depth-aware picking, and undo remain open. No real local TripoSR run is configured.
+
 ## Inserted PATCH-025-A — editable 3D scene workflow
 
 - Added an editable multi-part scene with box/sphere/cylinder creation, OBJ import, per-part rename/duplicate/delete, XYZ position and rotation, non-uniform scale, and whole-scene OBJ/STL export. TripoSR results append as scene objects; clearing the source photo preserves the scene.
@@ -225,4 +236,3 @@
 - Required a stable parent `documentId` in every benchmark manifest row and reject crops of the same document appearing in different splits.
 - Added tests for missing parent IDs and cross-split document reuse. [GitHub Actions run 47348837557](https://github.com/clawahmed-web/abshdy/actions/runs/47348837557) passed Node 28/28, backup verification, Android debug APK build, and the no-Internet-permission check.
 - No dataset acquisition, 5,000-image evaluation, or model training is claimed.
-
