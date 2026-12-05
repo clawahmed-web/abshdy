@@ -111,5 +111,5 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 ## Inserted PATCH-025-C — whole-surface mesh editing (2026-12-05)
 
 - Added mesh refinement, visible-face picking, local raise/lower/smooth brushes, surface triangle removal, an adjustable brush cursor, and scene undo/redo. Existing add/remove/position part controls and direct vertex edits remain.
-- The focused mesh suite passed 12/12 and the full Node suite passed 65/65 after permitting temporary loopback test servers. Syntax and whitespace checks passed. GitHub Actions and browser interaction are pending.
+- The focused mesh suite passed 12/12 and the full Node suite passed 65/65 after permitting temporary loopback test servers. GitHub Actions [run 47508930980](https://github.com/clawahmed-web/abshdy/actions/runs/47508930980) passed Node, backup, Android build/unit, and APK permission checks. Browser interaction stopped at owner setup before credentials were entered.
 - Deleting a triangle leaves a hole and shows a warning. Boolean modeling, automatic repair, mesh segmentation, saved project history, Android 3D editing, and real TripoSR inference remain open. The original patch order is unchanged.

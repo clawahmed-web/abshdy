@@ -3,7 +3,7 @@
 ## Inserted PATCH-025-C — whole-surface mesh editing
 
 - Added adjustable mesh refinement, visible-face picking, raise/lower/smooth brushes, selected-triangle removal, brush cursor feedback, and undo/redo in the web 3D studio.
-- Focused mesh tests passed 12/12 and the full Node suite passed 65/65. GitHub Actions and interactive browser QA are pending.
+- Focused mesh tests passed 12/12 and the full Node suite passed 65/65. GitHub Actions [run 47508930980](https://github.com/clawahmed-web/abshdy/actions/runs/47508930980) passed Node, backup, Android build/unit, and APK permission checks. Browser review stopped at local owner setup before credentials were entered.
 
 ## Original PATCH-027 — password change and recovery
 

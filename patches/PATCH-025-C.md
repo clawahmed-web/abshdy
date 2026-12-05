@@ -15,11 +15,12 @@ Owner clarification: generated models need editing across the mesh itself. Part 
 - `node --test test/mesh-editor.test.mjs`: 12/12 passed, including watertight subdivision, visible surface selection, localized brush behavior, OBJ changes, and open-hole detection.
 - `node --test test/*.test.mjs`: 65/65 passed after allowing the integration tests to open temporary loopback servers.
 - JavaScript syntax checks and `git diff --check` passed for the editor files.
-- GitHub Actions and an interactive browser session have not yet verified this checkpoint.
+- GitHub Actions [run 47508930980](https://github.com/clawahmed-web/abshdy/actions/runs/47508930980) passed the full 65-test Node suite, backup restore, Android unit/build, and APK no-Internet-permission checks.
+- Interactive browser review stopped at the local owner-account setup screen. No password or account credential was entered; the mesh controls were not exercised in a live browser.
 
 ## Still open
 
 - Triangle deletion leaves a hole; automatic hole filling, boolean union/cut, semantic splitting of a generated model, and dense-mesh editing performance remain future work.
 - Undo history is temporary. Saving and reopening a 3D project is still pending.
-- No TripoSR model inference, local slicer check, physical print, Android 3D editor, or HONOR 400 Pro test is included.
+- No TripoSR model inference, local slicer check, physical print, Android 3D editor, or HONOR 400 Pro test is included. The successful APK is the existing local-chat preview, not an Android 3D editor.
 - Original PATCH-028 and the rest of the original plan remain incomplete; this inserted feature does not change their order or completion count.
