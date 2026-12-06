@@ -9,7 +9,7 @@ import { diagnoseDatabaseError, reviewExecutionPlan } from "./db-diagnostics.js"
 import {
   appendMeshObject, combineMeshObjects, createMeshObject, createPrimitiveMesh,
   getBoxDimensions, getSphereDimensions, getCylinderDimensions,
-  getMeshAxisBounds,
+  getMeshPlaneBounds,
   setBoxDimensions, setSphereDimensions, setCylinderDimensions,
   applyMeshBrush, createMeshBrushContext, createMeshObjectDragContext, createMeshVertexDragContext, deleteMeshFace, deleteMeshTriangles,
   extrudeMeshTriangles,
@@ -151,9 +151,9 @@ const words = {
     positionX: "موضع X (مم)", positionY: "موضع Y (مم)", positionZ: "موضع Z (مم)",
     rotationX: "دوران X (°)", rotationY: "دوران Y (°)", rotationZ: "دوران Z (°)",
     duplicatePart: "نسخ الجزء", deletePart: "حذف الجزء", importObj: "استيراد OBJ أو GLB",
-    splitPrintTitle: "تقسيم المجسم للطباعة", splitPrintHint: "اقسم جزءًا مغلقًا على محور محلي إلى قطعتين مستقلتين، مع إغلاق سطح القص وفحص كل قطعة. المقاطع المجوفة والأوجه المقعرة أو غير المستوية غير مدعومة حاليًا؛ غيّر موضع القص لو مرّ برأس موجود أو قلل التفاصيل لو الحد معقد جدًا.",
-    cutAxis: "محور القص المحلي", cutPosition: "موضع القص المحلي (مم)", cutGap: "المسافة بين القطعتين (مم)",
-    cutRange: "مدى هذا الجزء على المحور: {min} إلى {max} مم.",
+    splitPrintTitle: "تقسيم المجسم للطباعة", splitPrintHint: "اقسم جزءًا مغلقًا على مستوى محلي باتجاه تحدده متجهة X/Y/Z، إلى قطعتين مستقلتين مع إغلاق سطح القص وفحص كل قطعة. المقاطع المجوفة والأوجه المقعرة أو غير المستوية غير مدعومة حاليًا؛ غيّر موضع القص لو مرّ برأس موجود أو قلل التفاصيل لو الحد معقد جدًا.",
+    cutAxis: "اتجاه مستوى القص", customDirection: "مخصص", cutNormalX: "متجهة القص X", cutNormalY: "متجهة القص Y", cutNormalZ: "متجهة القص Z", cutPosition: "موضع مستوى القص (مم)", cutGap: "المسافة بين القطعتين (مم)",
+    cutRange: "مدى الإسقاط على متجهة القص: {min} إلى {max} مم.", cutNormalInvalid: "خلي كل مركبة بين ‎-1 و1، ومتخليش المركبات كلها صفر.",
     splitPrintable: "قصّ الجزء إلى قطعتين قابلتين للطباعة", exportSelectedStl: "تصدير الجزء المحدد STL",
     splitSuccess: "اتقسم الجزء إلى قطعتين، واتحقق إن كل قطعة مغلقة. اختَر كل قطعة وصدّرها STL منفصلًا.",
     splitError: "تعذر تقسيم الجزء:", selectedStlNeedsRepair: "الجزء المحدد غير مغلق أو أوجهه غير سليمة؛ لن يُصدّر STL.",
@@ -395,9 +395,9 @@ const words = {
     positionX: "Position X (mm)", positionY: "Position Y (mm)", positionZ: "Position Z (mm)",
     rotationX: "Rotation X (°)", rotationY: "Rotation Y (°)", rotationZ: "Rotation Z (°)",
     duplicatePart: "Duplicate part", deletePart: "Delete part", importObj: "Import OBJ or GLB",
-    splitPrintTitle: "Split the model for printing", splitPrintHint: "Cut a closed part along a local axis into two independent pieces, cap the cut, and validate each piece. Hollow cross-sections and concave or non-planar faces are not supported yet; move the cut if it passes through an existing vertex, or reduce mesh detail if the boundary is too complex.",
-    cutAxis: "Local cut axis", cutPosition: "Local cut position (mm)", cutGap: "Gap between pieces (mm)",
-    cutRange: "Part range on this axis: {min} to {max} mm.",
+    splitPrintTitle: "Split the model for printing", splitPrintHint: "Cut a closed part on a local plane in a direction set by the X/Y/Z normal vector, cap the cut, and validate each piece. Hollow cross-sections and concave or non-planar faces are not supported yet; move the cut if it passes through an existing vertex, or reduce mesh detail if the boundary is too complex.",
+    cutAxis: "Cut-plane direction", customDirection: "Custom", cutNormalX: "Cut normal X", cutNormalY: "Cut normal Y", cutNormalZ: "Cut normal Z", cutPosition: "Cut-plane position (mm)", cutGap: "Gap between pieces (mm)",
+    cutRange: "Projection range along the cut direction: {min} to {max} mm.", cutNormalInvalid: "Keep every component between -1 and 1, and do not set all of them to zero.",
     splitPrintable: "Cut this part into two printable pieces", exportSelectedStl: "Export selected part as STL",
     splitSuccess: "The part was cut into two pieces and both passed the closed-mesh check. Select each piece and export its own STL.",
     splitError: "Could not split the part:", selectedStlNeedsRepair: "The selected part is open or has invalid winding; STL was not exported.",
@@ -1921,10 +1921,16 @@ function syncSelectedVertexFields() {
   syncMeshHistoryButtons();
 }
 
-function suggestSafeCutOffset(object, axis) {
-  const axisIndex = { x: 0, y: 1, z: 2 }[axis];
-  if (!object || axisIndex === undefined || !object.mesh.vertices.length) return 0;
-  const coordinates = object.mesh.vertices.map(vertex => vertex[axisIndex]).sort((a, b) => a - b);
+function selectedCutNormal() {
+  const normal = ["split-normal-x", "split-normal-y", "split-normal-z"].map(id => $(id).valueAsNumber);
+  if (!normal.every(Number.isFinite) || normal.some(value => value < -1 || value > 1)) return null;
+  const length = Math.hypot(...normal);
+  return length >= 1e-8 ? normal.map(value => value / length) : null;
+}
+
+function suggestSafeCutOffset(object, normal) {
+  if (!object || !normal || !object.mesh.vertices.length) return 0;
+  const coordinates = object.mesh.vertices.map(vertex => vertex[0] * normal[0] + vertex[1] * normal[1] + vertex[2] * normal[2]).sort((a, b) => a - b);
   const unique = coordinates.filter((value, index) => index === 0 || Math.abs(value - coordinates[index - 1]) > 1e-8);
   const minimum = unique[0], maximum = unique.at(-1), center = (minimum + maximum) / 2;
   const intervals = [];
@@ -1937,8 +1943,7 @@ function suggestSafeCutOffset(object, axis) {
 }
 
 function syncSplitPrintControls(object = selectedMeshObject(), { resetOffset = false } = {}) {
-  const axis = $("split-axis").value || "z";
-  const axisIndex = { x: 0, y: 1, z: 2 }[axis];
+  const normal = selectedCutNormal();
   const offsetField = $("split-offset");
   const rangeNote = $("split-cut-range");
   $("selected-part-print-note").textContent = t("selectedPartPrintNote");
@@ -1949,18 +1954,23 @@ function syncSplitPrintControls(object = selectedMeshObject(), { resetOffset = f
     $("selected-part-print-report").textContent = t("noSelectedPartPrint");
     return;
   }
-  const { minimum, maximum } = getMeshAxisBounds(object.mesh, axis);
-  $("split-mesh-object").disabled = maximum - minimum <= 1e-7;
-  offsetField.min = String(minimum);
-  offsetField.max = String(maximum);
-  const currentOffset = offsetField.valueAsNumber;
-  const tooCloseToVertex = object.mesh.vertices.some(vertex => Math.abs(vertex[axisIndex] - currentOffset) <= 1e-7);
-  if (resetOffset || state.mesh.splitOffsetObjectId !== object.id || !Number.isFinite(currentOffset) ||
-      currentOffset <= minimum || currentOffset >= maximum || tooCloseToVertex) {
-    offsetField.value = String(Number(suggestSafeCutOffset(object, axis).toFixed(4)));
+  if (!normal) {
+    $("split-mesh-object").disabled = true;
+    rangeNote.textContent = t("cutNormalInvalid");
+  } else {
+    const { minimum, maximum } = getMeshPlaneBounds(object.mesh, normal);
+    $("split-mesh-object").disabled = maximum - minimum <= 1e-7;
+    offsetField.min = String(minimum);
+    offsetField.max = String(maximum);
+    const currentOffset = offsetField.valueAsNumber;
+    const tooCloseToVertex = object.mesh.vertices.some(vertex => Math.abs(vertex[0] * normal[0] + vertex[1] * normal[1] + vertex[2] * normal[2] - currentOffset) <= 1e-7);
+    if (resetOffset || state.mesh.splitOffsetObjectId !== object.id || !Number.isFinite(currentOffset) ||
+        currentOffset <= minimum || currentOffset >= maximum || tooCloseToVertex) {
+      offsetField.value = String(Number(suggestSafeCutOffset(object, normal).toFixed(4)));
+    }
+    state.mesh.splitOffsetObjectId = object.id;
+    rangeNote.textContent = t("cutRange").replace("{min}", minimum.toFixed(2)).replace("{max}", maximum.toFixed(2));
   }
-  state.mesh.splitOffsetObjectId = object.id;
-  rangeNote.textContent = t("cutRange").replace("{min}", minimum.toFixed(2)).replace("{max}", maximum.toFixed(2));
   try {
     const report = inspectMeshForPrint(state.mesh.objects, object.id);
     const template = t(report.valid ? "selectedPartPrintValid" : "selectedPartPrintInvalid");
@@ -2299,7 +2309,19 @@ $("mesh-object-select").addEventListener("change", () => {
   state.mesh.surfaceBrushContext = null;
   refreshEditorScene();
 });
-$("split-axis").addEventListener("change", () => syncSplitPrintControls(selectedMeshObject(), { resetOffset: true }));
+$("split-axis").addEventListener("change", () => {
+  const axisIndex = { x: 0, y: 1, z: 2 }[$("split-axis").value];
+  if (axisIndex !== undefined) {
+    ["split-normal-x", "split-normal-y", "split-normal-z"].forEach((id, index) => { $(id).value = index === axisIndex ? "1" : "0"; });
+  }
+  syncSplitPrintControls(selectedMeshObject(), { resetOffset: true });
+});
+for (const id of ["split-normal-x", "split-normal-y", "split-normal-z"]) {
+  $(id).addEventListener("change", () => {
+    $("split-axis").value = "custom";
+    syncSplitPrintControls(selectedMeshObject(), { resetOffset: true });
+  });
+}
 $("mesh-edit-toggle").addEventListener("click", () => {
   state.mesh.vertexEditMode = !state.mesh.vertexEditMode;
   state.mesh.objectMoveMode = false;
@@ -3259,6 +3281,7 @@ $("split-mesh-object").addEventListener("click", () => {
   try {
     const split = splitMeshObjectAtPlane(state.mesh.objects, source.id, {
       axis: $("split-axis").value,
+      normal: selectedCutNormal(),
       offset: $("split-offset").valueAsNumber,
       gap: $("split-gap").valueAsNumber,
       negativeId: newMeshObjectId(),

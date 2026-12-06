@@ -13,3 +13,12 @@ test("3D editor can color a selected surface region and export its face material
   assert.match(app, /exportObjMtlPackage\(state\.mesh\.objects\)/);
   assert.match(app, /surfacePaintColor:[\s\S]*paintSurfaceSelection:[\s\S]*surfacePainted:/);
 });
+
+
+test("3D print splitter exposes a custom local plane normal", () => {
+  for (const axis of ["x", "y", "z"]) assert.match(page, new RegExp(`id="split-normal-${axis}"`));
+  assert.match(page, /option value="custom" data-i18n="customDirection"/);
+  assert.match(app, /getMeshPlaneBounds\(object\.mesh, normal\)/);
+  assert.match(app, /normal: selectedCutNormal\(\)/);
+  assert.match(app, /split-normal-x[\s\S]*split-normal-y[\s\S]*split-normal-z/);
+});

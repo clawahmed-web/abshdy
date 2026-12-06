@@ -19,6 +19,7 @@ import {
   extrudeMeshTriangles,
   exportObjFromObjects,
   getMeshAxisBounds,
+  getMeshPlaneBounds,
   getMeshVertex,
   getMeshVertexInView,
   moveMeshObjectInView,
@@ -279,6 +280,25 @@ test("plane cuts produce two separately printable closed parts on all axes", () 
     axis: "x", offset: 0, gap: 4, negativeId: "rotated-a", positiveId: "rotated-b"
   });
   assert.deepEqual(moved.objects.map(object => object.transform.position), [[5, 2, 7], [5, 10, 7]]);
+});
+
+test("custom oblique plane cuts produce capped printable pieces", () => {
+  const source = createMeshObject(createPrimitiveMesh("Box"), { id: "oblique-source", name: "Angled print body" });
+  const normal = [1, 2, 3];
+  const range = getMeshPlaneBounds(source.mesh, normal);
+  assert.ok(range.minimum < -15.9 && range.maximum > 15.9);
+  const result = splitMeshObjectAtPlane([source], source.id, {
+    axis: "custom", normal, offset: 1.5, gap: 4, negativeId: "oblique-a", positiveId: "oblique-b"
+  });
+  assert.equal(result.cutAxis, "custom");
+  assert.ok(Math.abs(Math.hypot(...result.cutNormal) - 1) < 1e-12);
+  for (const object of result.objects) assert.equal(validateClosedMesh(combineMeshObjects([object])).valid, true);
+  assert.equal(validateClosedMesh(combineMeshObjects(result.objects)).valid, true);
+  const displacement = result.objects[1].transform.position.map((value, index) => value - result.objects[0].transform.position[index]);
+  for (let index = 0; index < 3; index++) assert.ok(Math.abs(displacement[index] - result.cutNormal[index] * 4) < 1e-9);
+  assert.throws(() => splitMeshObjectAtPlane([source], source.id, {
+    axis: "custom", normal: [0, 0, 0], offset: 1.5, negativeId: "zero-a", positiveId: "zero-b"
+  }), /normal cannot be zero/i);
 });
 
 test("plane cuts cap a dense triangle mesh and reject unsafe or unsupported cuts", () => {

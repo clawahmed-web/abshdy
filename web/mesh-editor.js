@@ -305,12 +305,38 @@ function triangulateCutLoop(points) {
   return triangles;
 }
 
-function cutLoopCoordinates(mesh, edgeKeys, axis) {
-  const axes = axis === 0 ? [1, 2] : axis === 1 ? [2, 0] : [0, 1];
+function dot3(first, second) {
+  return first[0] * second[0] + first[1] * second[1] + first[2] * second[2];
+}
+
+function normalizeCutNormal(normal) {
+  if (!Array.isArray(normal) || normal.length !== 3 || !normal.every(Number.isFinite)) {
+    throw new TypeError("Provide three finite values for the cut-plane normal.");
+  }
+  const length = Math.hypot(...normal);
+  if (length < 1e-8) throw new TypeError("The cut-plane normal cannot be zero.");
+  return normal.map(value => value / length);
+}
+
+function cutPlaneBasis(normal) {
+  const reference = Math.abs(normal[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
+  const cross = (first, second) => [
+    first[1] * second[2] - first[2] * second[1],
+    first[2] * second[0] - first[0] * second[2],
+    first[0] * second[1] - first[1] * second[0]
+  ];
+  const first = cross(reference, normal);
+  const length = Math.hypot(...first);
+  const u = first.map(value => value / length);
+  const v = cross(normal, u);
+  return [u, v];
+}
+
+function cutLoopCoordinates(mesh, edgeKeys, basis) {
   return edgeKeys.map(key => {
     const index = mesh.vertexMap.get(key);
     if (!Number.isSafeInteger(index)) throw new TypeError("The cut boundary is incomplete.");
-    return axes.map(component => mesh.vertices[index][component]);
+    return basis.map(direction => dot3(mesh.vertices[index], direction));
   });
 }
 
@@ -378,15 +404,17 @@ function buildCutLoops(segments) {
   return loops;
 }
 
-function appendClippedTriangle(context, triangle, axis, offset, keepPositive, getIntersection) {
+function appendClippedTriangle(context, triangle, normal, offset, keepPositive, getIntersection) {
   const polygon = [];
   for (let index = 0; index < triangle.length; index++) {
     const currentIndex = triangle[index];
     const previousIndex = triangle[(index + triangle.length - 1) % triangle.length];
     const current = { key: "v" + currentIndex, position: context.source.vertices[currentIndex] };
     const previous = { key: "v" + previousIndex, position: context.source.vertices[previousIndex] };
-    const currentInside = keepPositive ? current.position[axis] > offset : current.position[axis] < offset;
-    const previousInside = keepPositive ? previous.position[axis] > offset : previous.position[axis] < offset;
+    const currentDistance = dot3(current.position, normal) - offset;
+    const previousDistance = dot3(previous.position, normal) - offset;
+    const currentInside = keepPositive ? currentDistance > 0 : currentDistance < 0;
+    const previousInside = keepPositive ? previousDistance > 0 : previousDistance < 0;
     if (currentInside) {
       if (!previousInside) polygon.push(getIntersection(previousIndex, currentIndex));
       polygon.push(current);
@@ -407,12 +435,13 @@ function appendClippedTriangle(context, triangle, axis, offset, keepPositive, ge
 }
 
 export function splitMeshObjectAtPlane(objects, objectId, {
-  axis = "z", offset, gap = 3, negativeId, positiveId
+  axis = "z", normal: normalInput, offset, gap = 3, negativeId, positiveId
 } = {}) {
   const source = objects.find(object => object.id === objectId);
   if (!source) throw new TypeError("Select a mesh part before splitting it.");
   const axisIndex = { x: 0, y: 1, z: 2 }[axis];
-  if (axisIndex === undefined) throw new TypeError("Choose X, Y, or Z as the cut axis.");
+  if (axisIndex === undefined && normalInput === undefined) throw new TypeError("Choose X, Y, or Z or enter a custom cut-plane normal.");
+  const normal = normalizeCutNormal(normalInput ?? [0, 0, 0].map((_, index) => index === axisIndex ? 1 : 0));
   if (!Number.isFinite(offset) || !Number.isFinite(gap) || gap < 0 || gap > 50) {
     throw new TypeError("Choose a finite cut position and a gap between 0 and 50 mm.");
   }
@@ -420,13 +449,13 @@ export function splitMeshObjectAtPlane(objects, objectId, {
       negativeId === positiveId || objects.some(object => object.id === negativeId || object.id === positiveId)) {
     throw new TypeError("The split parts need two new unique IDs.");
   }
-  const { minimum, maximum } = getMeshAxisBounds(source.mesh, axis);
+  const { minimum, maximum } = getMeshPlaneBounds(source.mesh, normal);
   transformObjectVertex([0, 0, 0], source.transform);
   const epsilon = Math.max(1e-8, (maximum - minimum) * 1e-9);
   if (offset <= minimum + epsilon || offset >= maximum - epsilon) {
     throw new TypeError("Place the cut position strictly inside the part's local bounds.");
   }
-  if (source.mesh.vertices.some(vertex => Math.abs(vertex[axisIndex] - offset) <= epsilon)) {
+  if (source.mesh.vertices.some(vertex => Math.abs(dot3(vertex, normal) - offset) <= epsilon)) {
     throw new TypeError("Move the cut position slightly so it does not pass through an existing vertex.");
   }
 
@@ -442,10 +471,9 @@ export function splitMeshObjectAtPlane(objects, objectId, {
     const key = cutEdgeKey(first, second);
     if (intersectionCache.has(key)) return intersectionCache.get(key);
     const a = triangulatedSource.vertices[first], b = triangulatedSource.vertices[second];
-    const amount = (offset - a[axisIndex]) / (b[axisIndex] - a[axisIndex]);
+    const amount = (offset - dot3(a, normal)) / (dot3(b, normal) - dot3(a, normal));
     const point = a.map((value, axis) => value + (b[axis] - value) * amount);
-    point[axisIndex] = offset;
-    const result = { key: "e" + key, position: point };
+     const result = { key: "e" + key, position: point };
     intersectionCache.set(key, result);
     return result;
   };
@@ -453,17 +481,18 @@ export function splitMeshObjectAtPlane(objects, objectId, {
     const crossing = [];
     for (let index = 0; index < 3; index++) {
       const first = triangle[index], second = triangle[(index + 1) % 3];
-      const a = triangulatedSource.vertices[first][axisIndex] - offset;
-      const b = triangulatedSource.vertices[second][axisIndex] - offset;
+      const a = dot3(triangulatedSource.vertices[first], normal) - offset;
+      const b = dot3(triangulatedSource.vertices[second], normal) - offset;
       if (Math.sign(a) !== Math.sign(b)) crossing.push("e" + cutEdgeKey(first, second));
     }
     if (crossing.length === 2) segments.push(crossing);
     else if (crossing.length !== 0) throw new TypeError("The cut intersects an ambiguous triangle; move the cut position slightly.");
-    appendClippedTriangle(negative, triangle, axisIndex, offset, false, getIntersection);
-    appendClippedTriangle(positive, triangle, axisIndex, offset, true, getIntersection);
+    appendClippedTriangle(negative, triangle, normal, offset, false, getIntersection);
+    appendClippedTriangle(positive, triangle, normal, offset, true, getIntersection);
   }
   const loops = buildCutLoops(segments);
-  const loopCoordinates = loops.map(loop => cutLoopCoordinates(positive, loop, axisIndex));
+  const basis = cutPlaneBasis(normal);
+  const loopCoordinates = loops.map(loop => cutLoopCoordinates(positive, loop, basis));
   for (let first = 0; first < loopCoordinates.length; first++) {
     for (let second = first + 1; second < loopCoordinates.length; second++) {
       if (pointInPolygon2d(loopCoordinates[first][0], loopCoordinates[second]) ||
@@ -504,8 +533,7 @@ export function splitMeshObjectAtPlane(objects, objectId, {
   }
 
   const splitTransform = direction => {
-    const local = [0, 0, 0];
-    local[axisIndex] = direction * gap / 2;
+    const local = normal.map(value => value * direction * gap / 2);
     const scaled = local.map((value, axis) => value * source.transform.scale[axis]);
     const rotation = source.transform.rotation.map(value => value * Math.PI / 180);
     const world = rotateRadians(scaled, rotation);
@@ -527,7 +555,7 @@ export function splitMeshObjectAtPlane(objects, objectId, {
   let result = objects.filter(object => object !== source);
   result = appendMeshObject(result, negativePart);
   result = appendMeshObject(result, positivePart);
-  return { objects: result, negativeId, positiveId, cutAxis: axis, cutOffset: offset };
+  return { objects: result, negativeId, positiveId, cutAxis: axisIndex === undefined ? "custom" : axis, cutNormal: normal, cutOffset: offset };
 }
 
 export function getMeshAxisBounds(mesh, axis) {
@@ -539,6 +567,20 @@ export function getMeshAxisBounds(mesh, axis) {
   for (const vertex of mesh.vertices) {
     minimum = Math.min(minimum, vertex[axisIndex]);
     maximum = Math.max(maximum, vertex[axisIndex]);
+  }
+  return { minimum, maximum };
+}
+
+export function getMeshPlaneBounds(mesh, normalInput) {
+  const normal = normalizeCutNormal(normalInput);
+  if (!mesh || !Array.isArray(mesh.vertices) || !mesh.vertices.length) {
+    throw new TypeError("A mesh with vertices is required to measure the cut plane.");
+  }
+  let minimum = Infinity, maximum = -Infinity;
+  for (const vertex of mesh.vertices) {
+    const projection = dot3(vertex, normal);
+    minimum = Math.min(minimum, projection);
+    maximum = Math.max(maximum, projection);
   }
   return { minimum, maximum };
 }
