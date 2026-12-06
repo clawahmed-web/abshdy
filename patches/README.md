@@ -4,14 +4,14 @@ The 120 entries are focused completion items. Each actual patch commit adds a PA
 
 Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
-See [PATCH-065.md](PATCH-065.md) and inserted [PATCH-065-A.md](PATCH-065-A.md) through [PATCH-065-K.md](PATCH-065-K.md) for implementation, checks, and remaining verification.
+See [PATCH-065.md](PATCH-065.md) and inserted [PATCH-065-A.md](PATCH-065-A.md) through [PATCH-065-L.md](PATCH-065-L.md) for implementation, checks, and remaining verification.
 
-Current 3D focus: true local TripoSR reconstruction remains the target, with 2.5D relief optional. The editor supports surface/vertex shaping, per-part and face colors, arbitrary-plane cuts, 2–12 capped pieces, Boolean union/subtract/intersect, simple planar-hole repair, project save/load with undo/redo, generated-part print checks, multi-object 3MF color export, separate validated STL files in one ZIP, printer-bed fit checking, orientation suggestions, and undoable orientation application. No real TripoSR inference, slicer import/color check, or physical print has run; keep 3D first, then OCR, then chat.
+Current 3D focus: true local TripoSR reconstruction remains the target, with 2.5D relief optional. The editor supports surface/vertex shaping, per-part and face colors, arbitrary-plane cuts, 2–12 capped pieces, Boolean union/subtract/intersect, simple planar-hole repair, project save/load with undo/redo, generated-part print checks, multi-object 3MF color export, separate validated STL files in one ZIP, printer-bed fit checking, orientation suggestions and application, and centered/corner bed placement for the selected part. No real TripoSR inference, slicer import/color check, or physical print has run; keep 3D first, then OCR, then chat.
 
 
 ## Latest inserted 3D patch
 
-PATCH-065-K lets the user apply a fitting 90-degree orientation to the selected part in the editor, preserving its center, scale, mesh, and colors; the action is undoable. Focused tests passed 61/61; full Node CI [47624163783](https://github.com/clawahmed-web/abshdy/actions/runs/47624163783), OCR [47624163778](https://github.com/clawahmed-web/abshdy/actions/runs/47624163778), and preview [preview-9301045b32e8](https://github.com/clawahmed-web/abshdy/releases/tag/preview-9301045b32e8) passed. Slicer validation and physical printing remain open. PATCH-065-L is next for bed placement with a selectable coordinate origin.
+PATCH-065-L adds selected-part placement on a printer bed, with centered and corner origin choices. It requires a closed part that fits current orientation and changes only its position; undo restores the prior scene. Focused tests 63/63, full CI [47624946696](https://github.com/clawahmed-web/abshdy/actions/runs/47624946696), OCR [47624946690](https://github.com/clawahmed-web/abshdy/actions/runs/47624946690), and preview [preview-6fa019f63b9a](https://github.com/clawahmed-web/abshdy/releases/tag/preview-6fa019f63b9a) passed. Slicer validation and physical printing remain open. PATCH-065-M is next for a local CPU-only PyTorch setup path.
 
 
 ## Recovery and release foundation (001–010)

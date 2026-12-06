@@ -2,14 +2,19 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — inserted PATCH-065-K apply printer orientation (CI and preview passed)
+## Current checkpoint — inserted PATCH-065-L printer-bed placement (CI and preview passed)
 
-- Added an orientation selector and action in the 3D editor. Applying one fitting 90-degree axis permutation preserves the part's center, scale, mesh, and colors and is undoable; project save keeps the new transform.
-- Focused mesh/editor/print tests passed 61/61 locally and JavaScript syntax checks passed. Full Node CI [47624163783](https://github.com/clawahmed-web/abshdy/actions/runs/47624163783), OCR [47624163778](https://github.com/clawahmed-web/abshdy/actions/runs/47624163778), Android build, and Preview publishing passed.
-- Preview [preview-9301045b32e8](https://github.com/clawahmed-web/abshdy/releases/tag/preview-9301045b32e8) contains the [APK](https://github.com/clawahmed-web/abshdy/releases/download/preview-9301045b32e8/Abshdy-Android-preview.apk), [source ZIP](https://github.com/clawahmed-web/abshdy/releases/download/preview-9301045b32e8/Abshdy-V120-source.zip), and [SHA-256 sums](https://github.com/clawahmed-web/abshdy/releases/download/preview-9301045b32e8/SHA256SUMS.txt).
-- Next: PATCH-065-L will place a selected, fitting part on the bed using a user-chosen centered or corner origin. Model weights and real TripoSR inference, browser/device review, slicer validation, and physical printing remain unverified.
+- Added centered and corner bed-origin choices. The action places only the selected closed part that fits the entered dimensions, preserves its geometry and material, and is undoable and saved with the project.
+- Focused mesh/print/UI tests passed 63/63 locally and JavaScript syntax checks passed. Full Node CI [47624946696](https://github.com/clawahmed-web/abshdy/actions/runs/47624946696), OCR [47624946690](https://github.com/clawahmed-web/abshdy/actions/runs/47624946690), Android build, and Preview publishing passed.
+- Preview [preview-6fa019f63b9a](https://github.com/clawahmed-web/abshdy/releases/tag/preview-6fa019f63b9a) contains the [APK](https://github.com/clawahmed-web/abshdy/releases/download/preview-6fa019f63b9a/Abshdy-Android-preview.apk), [source ZIP](https://github.com/clawahmed-web/abshdy/releases/download/preview-6fa019f63b9a/Abshdy-V120-source.zip), and [SHA-256 sums](https://github.com/clawahmed-web/abshdy/releases/download/preview-6fa019f63b9a/SHA256SUMS.txt).
+- Next: PATCH-065-M will add a local CPU PyTorch setup path for Windows systems without CUDA. TripoSR weights and real inference, browser/device review, slicer validation, and physical printing remain unverified.
 
-## Previous checkpoint — inserted PATCH-065-J 90-degree orientation suggestions (CI and preview passed)
+## Previous checkpoint — inserted PATCH-065-K apply printer orientation (CI and preview passed)
+
+- The user can apply one fitting 90-degree axis permutation to the selected part and undo it. Focused tests 61/61; CI [47624163783](https://github.com/clawahmed-web/abshdy/actions/runs/47624163783), OCR [47624163778](https://github.com/clawahmed-web/abshdy/actions/runs/47624163778), and preview [preview-9301045b32e8](https://github.com/clawahmed-web/abshdy/releases/tag/preview-9301045b32e8) passed.
+- Center, scale, mesh, and colors stay intact; no slicer or physical print was tested.
+
+## Earlier checkpoint — inserted PATCH-065-J orientation suggestions (CI and preview passed)
 
 - The print fit check evaluates all six X/Y/Z axis permutations and lists those that fit the entered bed. Focused tests 8/8; CI [47623269710](https://github.com/clawahmed-web/abshdy/actions/runs/47623269710), OCR [47623269711](https://github.com/clawahmed-web/abshdy/actions/runs/47623269711), and preview [preview-9cd5a23ba349](https://github.com/clawahmed-web/abshdy/releases/tag/preview-9cd5a23ba349) passed.
 - The suggestions do not rotate the mesh automatically; they exclude angled rotations, supports, slicer margins, and material settings.
@@ -449,4 +454,4 @@ Current update: develop includes original PATCH-061 with full Node/backup/source
 
 ## Next work
 
-Continue inserted 3D work before non-3D items. PATCH-065-L will let the user place a selected part on the bed using a centered or corner origin. Then validate the exports in a slicer and return to the local photo-to-editable-3D path; run TripoSR when its files are installed and verify output quality on the target computer. Verify part splitting, added geometry, colors, slicer setup, and a physical print when available. No slicer, printer, model inference, or target-device run has been completed. Keep original PATCH-066 through PATCH-120 intact; return to OCR and chat after the 3D goals.
+Continue inserted 3D work before non-3D items. PATCH-065-M will add a local CPU PyTorch installation path for Windows systems without CUDA. Then validate the exports in a slicer and return to the local photo-to-editable-3D path; run TripoSR when its files are installed and verify output quality on the target computer. Verify part splitting, added geometry, colors, slicer setup, and a physical print when available. No slicer, printer, model inference, or target-device run has been completed. Keep original PATCH-066 through PATCH-120 intact; return to OCR and chat after the 3D goals.

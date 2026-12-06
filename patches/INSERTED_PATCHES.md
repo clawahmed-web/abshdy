@@ -4,6 +4,13 @@
 
 Keep original V120 patch numbering, scope and order unchanged. New owner requests are separate inserted patches, identified by a suffix on the most recent original patch (for example 013-A, 013-B). Implement and verify these additions before resuming the next original patch (014 in this example). Do not renumber or replace the original 120, and track inserted patches separately from original progress.
 
+## Inserted PATCH-065-L — place the selected part on the printer bed
+
+- Added centered or corner printer-bed origins. Placement requires a closed part that fits the entered bed size in its current orientation and moves only the selected part; geometry/material stay unchanged and undo/redo is recorded.
+- Focused mesh/print/UI tests passed 63/63 locally. Full Node CI [47624946696](https://github.com/clawahmed-web/abshdy/actions/runs/47624946696), OCR [47624946690](https://github.com/clawahmed-web/abshdy/actions/runs/47624946690), and preview [preview-6fa019f63b9a](https://github.com/clawahmed-web/abshdy/releases/tag/preview-6fa019f63b9a) passed. The preview contains the [APK](https://github.com/clawahmed-web/abshdy/releases/download/preview-6fa019f63b9a/Abshdy-Android-preview.apk), [source ZIP](https://github.com/clawahmed-web/abshdy/releases/download/preview-6fa019f63b9a/Abshdy-V120-source.zip), and [SHA-256 sums](https://github.com/clawahmed-web/abshdy/releases/download/preview-6fa019f63b9a/SHA256SUMS.txt).
+- No slicer import, physical print, TripoSR inference, or target-device run was performed.
+- PATCH-065-M will provide a local CPU PyTorch setup path for Windows systems without CUDA. Original PATCH numbering and main remain unchanged.
+
 ## Inserted PATCH-065-K — apply printer orientation in the 3D editor
 
 - Added a selector and action to apply one fitting 90-degree axis permutation to the selected part. The world-space center, scale, mesh, and colors are preserved; undo/redo and project save retain the orientation.

@@ -1,5 +1,12 @@
 # Changelog
 
+## Inserted PATCH-065-L — place a selected part on the printer bed (CI and preview passed)
+
+- Added centered and corner bed-origin options. Placement requires a closed part that fits the entered dimensions in its current orientation; it translates only the selected part, preserves its mesh and material, and is undoable.
+- Focused mesh/print/UI tests passed 63/63 locally and JavaScript syntax checks passed. Full Node CI [47624946696](https://github.com/clawahmed-web/abshdy/actions/runs/47624946696), OCR [47624946690](https://github.com/clawahmed-web/abshdy/actions/runs/47624946690), Android build, and Preview publishing passed.
+- Preview [preview-6fa019f63b9a](https://github.com/clawahmed-web/abshdy/releases/tag/preview-6fa019f63b9a) contains the [APK](https://github.com/clawahmed-web/abshdy/releases/download/preview-6fa019f63b9a/Abshdy-Android-preview.apk), [source ZIP](https://github.com/clawahmed-web/abshdy/releases/download/preview-6fa019f63b9a/Abshdy-V120-source.zip), and [SHA-256 sums](https://github.com/clawahmed-web/abshdy/releases/download/preview-6fa019f63b9a/SHA256SUMS.txt).
+- No slicer validation, physical print, TripoSR inference, or target-device run was performed.
+
 ## Inserted PATCH-065-K — apply printer orientation in the 3D editor (CI and preview passed)
 
 - Added a selector and action to apply a fitting 90-degree axis permutation to the selected part. The updated transform preserves the part's world-space center, scale, mesh, and colors, and records the change for undo/redo and project save.
