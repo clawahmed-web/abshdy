@@ -284,7 +284,8 @@
                   <button class="quiet" id="delete-object" type="button" data-i18n="deletePart">حذف الجزء</button>
                 </div>
               </div>
-              <label class="upload-label"><span data-i18n="importObj">استيراد جزء OBJ</span><input id="mesh-obj-file" type="file" accept=".obj,text/plain"></label>
+              <label class="upload-label"><span data-i18n="importObj">استيراد ملف OBJ أو GLB</span><input id="mesh-import-files" type="file" accept=".obj,.mtl,.glb,model/gltf-binary,text/plain" multiple></label>
+              <p class="small-note" data-i18n="modelImportHint">اختَر ملف GLB أو ملف OBJ ومعه MTL. المعاينة تعرض ألوان الخامات وتحفظ بياناتها، لكنها لا تطبق صور الخامات المضمّنة حاليًا.</p>
               <p class="small-note" data-i18n="objUnitsHint">تصدير OBJ يحفظ محاور المشهد وأبعاده بالملليمتر.</p>
               <button class="primary" id="export-obj" data-i18n="exportObj">تصدير كل الأجزاء OBJ</button>
             </div>

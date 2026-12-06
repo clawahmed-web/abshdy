@@ -2,6 +2,12 @@
 
 Last reviewed: 2026-12-06
 
+## Current checkpoint — Original PATCH-056 local model import (focused tests passed; CI pending)
+
+- Web Studio accepts a GLB file or an OBJ with an optional MTL; keeps imported parts editable and displays base-color materials. Embedded GLB texture bytes stay attached to the part but are not mapped onto its surface in the preview.
+- Focused importer/editor tests passed 39/39 and app/parser syntax checks passed. Local full-suite validation is inconclusive because this managed Windows session denied loopback server tests with `EACCES`; GitHub CI remains pending.
+- The original plan item is partially complete. Real user-file review, embedded texture rendering, complete material appearance, and slicer validation are still open. Main remains unchanged.
+
 ## Current checkpoint — inserted PATCH-055-A passwordless owner form (CI/release passed)
 
 - First-owner setup no longer has browser-native password requirements. The setup page hides the password field and does not send a password; sign-in requires at least 12 characters. PATCH-054-B server rules remain intact: loopback-only, one account, random hashed credential, one-time recovery code, and normal password-protected sign-in later.

@@ -12,6 +12,8 @@ test("packs a closed triangle mesh as filled, depth-tested triangles", () => {
   assert.equal(packed.triangleCount, 4);
   assert.equal(packed.vertexCount, 12);
   assert.equal(packed.data.length, 72);
+  assert.equal(packed.colors.length, 36);
+  assert.ok([0.3, 0.91, 0.83].every((value, index) => Math.abs(packed.colors[index] - value) < 1e-6));
   assert.ok([...packed.data].every(Number.isFinite));
   let maximum = 0;
   for (let offset = 0; offset < packed.data.length; offset += 6) {
@@ -29,6 +31,19 @@ test("triangulates polygon faces into a continuous solid surface", () => {
   });
   assert.equal(packed.triangleCount, 2);
   assert.equal(packed.vertexCount, 6);
+});
+
+test("packs per-face base colors alongside the editable solid preview", () => {
+  const packed = packMeshTriangles({
+    vertices: tetrahedron.vertices,
+    faces: [tetrahedron.faces[0], tetrahedron.faces[1]],
+    faceColors: [[1, 0, 0, 1], [0.1, 0.2, 0.9, 1]]
+  });
+  assert.ok(new Array(3).fill([1, 0, 0]).flat().every((value, index) => Math.abs(packed.colors[index] - value) < 1e-6));
+  assert.ok(new Array(3).fill([0.1, 0.2, 0.9]).flat().every((value, index) => Math.abs(packed.colors[index + 9] - value) < 1e-6));
+  assert.throws(() => packMeshTriangles({
+    vertices: tetrahedron.vertices, faces: [tetrahedron.faces[0]], faceColors: [[2, 0, 0]]
+  }), /color/i);
 });
 
 test("rejects invalid faces and meshes outside the renderer limits", () => {

@@ -1,5 +1,6 @@
 import { buildPhotoRelief, exportBinaryStl, validateClosedMesh } from "./photo-relief.js";
-import { parseObjMesh } from "./obj-mesh.js";
+import { parseObjMesh, parseObjScene } from "./obj-mesh.js";
+import { parseGlbScene } from "./glb-mesh.js";
 import { packMeshTriangles } from "./mesh-viewer.js";
 import { reviewSql } from "./sql-review.js";
 import { diagnoseDatabaseError, reviewExecutionPlan } from "./db-diagnostics.js";
@@ -123,7 +124,8 @@ const words = {
     cylinderResized: "تم تعديل أبعاد الأسطوانة.", cylinderDimensionError: "تعذر تعديل أبعاد الأسطوانة:",
     positionX: "موضع X (مم)", positionY: "موضع Y (مم)", positionZ: "موضع Z (مم)",
     rotationX: "دوران X (°)", rotationY: "دوران Y (°)", rotationZ: "دوران Z (°)",
-    duplicatePart: "نسخ الجزء", deletePart: "حذف الجزء", importObj: "إضافة ملف OBJ كمجسم",
+    duplicatePart: "نسخ الجزء", deletePart: "حذف الجزء", importObj: "استيراد OBJ أو GLB",
+    modelImportHint: "اختَر ملف GLB أو ملف OBJ ومعه MTL لو موجود. ألوان الخامات تظهر في المعاينة؛ صور الخامات المضمّنة تُحفظ لكن لا تُرسم حاليًا.",
     scaleX: "مقياس X", scaleY: "مقياس Y", scaleZ: "مقياس Z", rotation: "دوران المعاينة",
     exportObj: "تصدير كل الأجزاء OBJ", objUnitsHint: "تصدير OBJ يحفظ محاور المشهد وأبعاده بالملليمتر.", imageRef: "ارفع صورة", emptyScene: "المشهد فاضي. أضف شكلًا أو استورد ملف OBJ، وبعدها عدّل كل جزء منفصلًا.",
     meshLimit: "الصورة تُعالج داخل المتصفح فقط. الناتج نقش بارز من درجات السطوع، وليس إعادة بناء لجسم كامل من صورة واحدة.",
@@ -138,7 +140,7 @@ const words = {
     photoInvert: "عكس الارتفاعات", photoControls: "إعدادات الطباعة", exportStl: "تصدير STL للطباعة",
     clearPhoto: "إخفاء صورة المصدر", vertices: "نقطة", photoReady: "هذه معاينة نقش 2.5D فقط؛ استخدم إعادة البناء المحلي لإنشاء شكل TripoSR.",
     partAdded: "تمت إضافة الجزء.", partDuplicated: "تم نسخ الجزء.", partDeleted: "تم حذف الجزء.", sceneReady: "المشهد قابل للتحرير. اختَر أي جزء وعدّل مكانه وشكله أو أضف واحذف أجزاء.", transformLimit: "الموضع من ‎-1000 إلى 1000 مم، والدوران حتى ‎±3600°، والمقياس أكبر من صفر وحتى 100.",
-    objImported: "تمت إضافة ملف OBJ إلى قائمة الأجزاء.", objImportError: "تعذر استيراد OBJ:",
+    modelImported: "تمت إضافة أجزاء النموذج إلى المشهد:", objImportError: "تعذر استيراد النموذج:",
     photoBadType: "اختر صورة JPEG أو PNG أو WebP لا يتجاوز حجمها 20 ميجابايت.",
     photoTooLarge: "دقة الصورة أكبر من الحد الآمن (12 ميجابكسل). اختر نسخة أصغر.",
     photoDecodeError: "تعذر قراءة الصورة. جرّب ملف صورة آخر.",
@@ -319,7 +321,8 @@ const words = {
     cylinderResized: "Cylinder dimensions updated.", cylinderDimensionError: "Could not edit the cylinder dimensions:",
     positionX: "Position X (mm)", positionY: "Position Y (mm)", positionZ: "Position Z (mm)",
     rotationX: "Rotation X (°)", rotationY: "Rotation Y (°)", rotationZ: "Rotation Z (°)",
-    duplicatePart: "Duplicate part", deletePart: "Delete part", importObj: "Add OBJ file as a model",
+    duplicatePart: "Duplicate part", deletePart: "Delete part", importObj: "Import OBJ or GLB",
+    modelImportHint: "Choose a GLB, or an OBJ and its MTL file. Material colors show in the preview; embedded texture images are stored but not rendered yet.",
     scaleX: "Scale X", scaleY: "Scale Y", scaleZ: "Scale Z", rotation: "Preview rotation",
     exportObj: "Export all parts as OBJ", objUnitsHint: "OBJ exports use the scene axes and millimeter dimensions.", imageRef: "Upload a photo", emptyScene: "The scene is empty. Add a shape or import an OBJ, then edit each part separately.",
     meshLimit: "The image stays in this browser. The result is a brightness-based relief, not a full object reconstruction from one photo.",
@@ -334,7 +337,7 @@ const words = {
     photoInvert: "Invert raised areas", photoControls: "Print settings", exportStl: "Export printable STL",
     clearPhoto: "Hide source photo", vertices: "vertices", photoReady: "This is only a 2.5D relief preview; use local reconstruction to create a TripoSR model.",
     partAdded: "Part added.", partDuplicated: "Part duplicated.", partDeleted: "Part deleted.", sceneReady: "The scene is editable. Select any part to reshape or move it, or add and remove parts.", transformLimit: "Position must be within ±1000 mm, rotation within ±3600°, and scale above 0 up to 100.",
-    objImported: "OBJ file added to the object list.", objImportError: "Could not import OBJ:",
+    modelImported: "Model parts added to the scene:", objImportError: "Could not import model:",
     photoBadType: "Choose a JPEG, PNG, or WebP image no larger than 20 MB.",
     photoTooLarge: "Image resolution exceeds the safe limit (12 megapixels). Choose a smaller image.",
     photoDecodeError: "The image could not be read. Try another image file.",
@@ -1884,43 +1887,49 @@ function createMeshRenderer(canvas) {
   const vertex = compile(gl.VERTEX_SHADER, [
     "attribute vec3 aPosition;",
     "attribute vec3 aNormal;",
+    "attribute vec3 aColor;",
     "uniform float uAspect;",
     "varying float vLight;",
+    "varying vec3 vColor;",
     "void main() {",
     "  gl_Position = vec4(aPosition.x * uAspect, aPosition.y, aPosition.z, 1.0);",
     "  vec3 lightDirection = normalize(vec3(-0.35, 0.62, 0.70));",
     "  float diffuse = abs(dot(normalize(aNormal), lightDirection));",
     "  vLight = 0.24 + 0.76 * diffuse;",
-    "}"
+    "  vColor = aColor;",
+    "}",
   ].join("\n"));
   const fragment = compile(gl.FRAGMENT_SHADER, [
     "precision mediump float;",
     "varying float vLight;",
+    "varying vec3 vColor;",
     "void main() {",
-    "  vec3 shadow = vec3(0.055, 0.17, 0.24);",
-    "  vec3 surface = vec3(0.30, 0.91, 0.83);",
-    "  gl_FragColor = vec4(mix(shadow, surface, vLight), 1.0);",
-    "}"
+    "  vec3 shadow = vColor * 0.20;",
+    "  gl_FragColor = vec4(mix(shadow, vColor, vLight), 1.0);",
+    "}",
   ].join("\n"));
   const program = gl.createProgram();
   gl.attachShader(program, vertex);
   gl.attachShader(program, fragment);
   gl.bindAttribLocation(program, 0, "aPosition");
   gl.bindAttribLocation(program, 1, "aNormal");
+  gl.bindAttribLocation(program, 2, "aColor");
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     throw new Error(gl.getProgramInfoLog(program) || "3D shader linking failed.");
   }
   const buffer = gl.createBuffer();
   if (!buffer) throw new Error("Could not allocate a 3D preview buffer.");
+  const colorBuffer = gl.createBuffer();
+  if (!colorBuffer) throw new Error("Could not allocate a 3D material buffer.");
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
   gl.disable(gl.CULL_FACE);
   gl.clearColor(0.035, 0.067, 0.105, 1);
-  return { gl, program, buffer, aspect: gl.getUniformLocation(program, "uAspect") };
+  return { gl, program, buffer, colorBuffer, aspect: gl.getUniformLocation(program, "uAspect") };
 }
 
-function drawMeshCanvasFallback(canvas, data, vertexCount) {
+function drawMeshCanvasFallback(canvas, data, colors, vertexCount) {
   const context = canvas.getContext("2d");
   if (!context) return false;
   const width = canvas.width, height = canvas.height;
@@ -1936,19 +1945,16 @@ function drawMeshCanvasFallback(canvas, data, vertexCount) {
     order[triangle] = triangle;
   }
   order.sort((a, b) => depth[b] - depth[a]);
-  const palette = Array.from({ length: 12 }, (_, index) => {
-    const amount = index / 11;
-    const red = Math.round(18 + amount * 68);
-    const green = Math.round(62 + amount * 170);
-    const blue = Math.round(84 + amount * 150);
-    return "rgb(" + red + " " + green + " " + blue + ")";
-  });
   for (const triangle of order) {
     const offset = triangle * 18;
     const normalX = data[offset + 3], normalY = data[offset + 4], normalZ = data[offset + 5];
     const light = Math.abs(normalX * -0.35 + normalY * 0.62 + normalZ * 0.70);
-    const shade = Math.max(0, Math.min(11, Math.round(light * 11)));
-    context.fillStyle = palette[shade];
+    const colorOffset = triangle * 9;
+    const shade = 0.2 + 0.8 * light;
+    const red = Math.round(Math.min(1, colors[colorOffset]) * shade * 255);
+    const green = Math.round(Math.min(1, colors[colorOffset + 1]) * shade * 255);
+    const blue = Math.round(Math.min(1, colors[colorOffset + 2]) * shade * 255);
+    context.fillStyle = "rgb(" + red + " " + green + " " + blue + ")";
     context.beginPath();
     for (let corner = 0; corner < 3; corner++) {
       const x = (data[offset + corner * 6] * 0.5 + 0.5) * width;
@@ -2057,7 +2063,7 @@ function renderMesh() {
     }
   }
   if (meshRenderer) {
-    const { gl, program, buffer, aspect } = meshRenderer;
+    const { gl, program, buffer, colorBuffer, aspect } = meshRenderer;
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(program);
@@ -2067,11 +2073,15 @@ function renderMesh() {
     gl.enableVertexAttribArray(1);
     gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
     gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+    gl.bindBuffer(gl.ARRAY_BUFFER, colorBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, packed.colors, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 12, 0);
     gl.uniform1f(aspect, canvas.height / canvas.width);
     gl.drawArrays(gl.TRIANGLES, 0, packed.vertexCount);
     return;
   }
-  if (!drawMeshCanvasFallback(canvas, packed.data, packed.vertexCount)) {
+  if (!drawMeshCanvasFallback(canvas, packed.data, packed.colors, packed.vertexCount)) {
     setNotice("mesh-status", t("meshRendererUnavailable"), true);
   }
 }
@@ -2302,30 +2312,51 @@ $("delete-object").addEventListener("click", () => {
     setNotice("mesh-status", error.message, true);
   }
 });
-$("mesh-obj-file").addEventListener("change", async () => {
-  const file = $("mesh-obj-file").files[0];
-  if (!file) return;
+$("mesh-import-files").addEventListener("change", async () => {
+  const files = Array.from($("mesh-import-files").files || []);
+  if (!files.length) return;
   try {
-    if (file.size > 24 * 1024 * 1024) throw new TypeError("OBJ files must be 24 MiB or smaller.");
-    const mesh = parseObjMesh(await file.text());
-    const object = createMeshObject(mesh, {
-      id: newMeshObjectId(),
-      name: file.name.replace(/\.[^.]+$/, "").slice(0, 60) || "Imported OBJ",
-      kind: "imported"
-    });
+    if (files.reduce((sum, file) => sum + file.size, 0) > 24 * 1024 * 1024) throw new TypeError("The selected model files must total 24 MiB or less.");
+    const grouped = files.map(file => ({ file, extension: file.name.split(".").at(-1)?.toLowerCase() || "" }));
+    const glb = grouped.filter(item => item.extension === "glb");
+    let parts;
+    let modelName;
+    if (glb.length === 1 && grouped.length === 1) {
+      const file = glb[0].file;
+      parts = parseGlbScene(await file.arrayBuffer()).objects;
+      modelName = file.name.replace(/\.[^.]+$/, "").slice(0, 40) || "Imported GLB";
+    } else {
+      const obj = grouped.filter(item => item.extension === "obj");
+      const mtl = grouped.filter(item => item.extension === "mtl");
+      if (glb.length || obj.length !== 1 || mtl.length > 1 || grouped.length !== obj.length + mtl.length) throw new TypeError("Choose one GLB, or one OBJ with at most one matching MTL file.");
+      const objFile = obj[0].file;
+      const mtlText = mtl.length ? await mtl[0].file.text() : "";
+      parts = parseObjScene(await objFile.text(), mtlText);
+      modelName = objFile.name.replace(/\.[^.]+$/, "").slice(0, 40) || "Imported OBJ";
+    }
+    if (!parts.length || parts.length > 64) throw new TypeError("The model must contain between one and 64 editable parts.");
+    let nextObjects = state.mesh.objects;
+    let lastId = "";
+    for (const part of parts) {
+      const id = newMeshObjectId();
+      const partName = part.name && part.name !== "Imported OBJ" ? modelName + " · " + part.name : modelName;
+      const object = createMeshObject(part.mesh, { id, name: partName, kind: "imported", material: part.material || null });
+      nextObjects = appendMeshObject(nextObjects, object);
+      lastId = id;
+    }
     rememberMeshEdit();
-    state.mesh.objects = appendMeshObject(state.mesh.objects, object);
+    state.mesh.objects = nextObjects;
     state.mesh.editorInitialized = true;
-    state.mesh.selectedObjectId = object.id;
+    state.mesh.selectedObjectId = lastId;
     state.mesh.selectedVertexIndex = null;
     state.mesh.photoMesh = null;
     setPhotoMode(false);
     refreshEditorScene();
-    setNotice("mesh-status", t("objImported"));
+    setNotice("mesh-status", t("modelImported") + " " + parts.length);
   } catch (error) {
     setNotice("mesh-status", t("objImportError") + " " + error.message, true);
   } finally {
-    $("mesh-obj-file").value = "";
+    $("mesh-import-files").value = "";
   }
 });
 ["photo-width", "photo-height", "photo-relief", "photo-base", "photo-contrast", "photo-invert"].forEach(id => {

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseObjMesh } from "../web/obj-mesh.js";
+import { parseObjMesh, parseObjScene } from "../web/obj-mesh.js";
 
 test("parses OBJ vertices and triangulates polygon faces", () => {
   const mesh = parseObjMesh([
@@ -32,4 +32,34 @@ test("rejects invalid and non-finite OBJ geometry", () => {
     "f 1 2 99", "f 1 3 4", "f 1 4 5", "f 1 2 5"
   ].join("\n")), /out of range/i);
   assert.throws(() => parseObjMesh("# no geometry"), /usable 3D mesh/i);
+});
+
+test("imports OBJ material groups with MTL colors and PBR hints", () => {
+  const obj = [
+    "v 0 0 0", "v 1 0 0", "v 1 1 0", "v 0 1 0", "v 0 0 1",
+    "usemtl Red paint", "f 1 2 5", "f 2 3 5",
+    "usemtl Blue paint", "f 3 4 5", "f 4 1 5"
+  ].join("\n");
+  const mtl = [
+    "newmtl Red paint", "Kd 1 0.1 0.05", "Pm 0.25", "Pr 0.4", "d 0.75",
+    "newmtl Blue paint", "Kd 0.05 0.2 1"
+  ].join("\n");
+  const parts = parseObjScene(obj, mtl);
+  assert.equal(parts.length, 2);
+  assert.equal(parts[0].name, "Red paint");
+  assert.equal(parts[0].mesh.faces.length, 2);
+  assert.deepEqual(parts[0].material.baseColorFactor, [1, 0.1, 0.05, 0.75]);
+  assert.equal(parts[0].material.alphaMode, "BLEND");
+  assert.equal(parts[0].material.metallicFactor, 0.25);
+  assert.equal(parts[0].material.roughnessFactor, 0.4);
+  assert.deepEqual(parts[1].material.baseColorFactor, [0.05, 0.2, 1, 1]);
+  assert.ok(parts.every(part => Math.max(...part.mesh.vertices.flat().map(Math.abs)) <= 50));
+});
+
+test("rejects invalid MTL colors and still imports OBJ without a material file", () => {
+  const obj = [
+    "v 0 0 0", "v 1 0 0", "v 1 1 0", "f 1 2 3"
+  ].join("\n");
+  assert.equal(parseObjScene(obj)[0].material, null);
+  assert.throws(() => parseObjScene(obj, "newmtl Bad\nKd 2 0 0"), /diffuse color/i);
 });

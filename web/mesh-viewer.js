@@ -30,7 +30,12 @@ export function packMeshTriangles(mesh, aspect = 1, zoom = 1) {
   if (!Number.isFinite(span) || span <= 1e-9) throw new TypeError("Mesh has no measurable 3D size.");
   const scale = 1.65 / span * zoom;
   const data = new Float32Array(triangleCount * 18);
+  if (mesh.faceColors !== undefined && (!Array.isArray(mesh.faceColors) || mesh.faceColors.length !== mesh.faces.length)) {
+    throw new TypeError("Mesh face material colors do not match its faces.");
+  }
+  const colors = new Float32Array(triangleCount * 9);
   let offset = 0;
+  let colorOffset = 0;
   const writeVertex = (vertex, normal) => {
     data[offset++] = (vertex[0] - center[0]) * scale * aspect;
     data[offset++] = (vertex[1] - center[1]) * scale;
@@ -39,7 +44,12 @@ export function packMeshTriangles(mesh, aspect = 1, zoom = 1) {
     data[offset++] = normal[1];
     data[offset++] = normal[2];
   };
-  for (const face of mesh.faces) {
+  for (let faceIndex = 0; faceIndex < mesh.faces.length; faceIndex++) {
+    const face = mesh.faces[faceIndex];
+    const faceColor = mesh.faceColors?.[faceIndex] || [0.3, 0.91, 0.83];
+    if (!Array.isArray(faceColor) || faceColor.length < 3 || faceColor.slice(0, 3).some(value => !Number.isFinite(value) || value < 0 || value > 1)) {
+      throw new TypeError("Mesh face material color is invalid.");
+    }
     for (let index = 1; index < face.length - 1; index++) {
       const indices = [face[0], face[index], face[index + 1]];
       if (indices.some(vertexIndex => !Number.isSafeInteger(vertexIndex) ||
@@ -60,8 +70,13 @@ export function packMeshTriangles(mesh, aspect = 1, zoom = 1) {
       } else {
         normal[0] = 0; normal[1] = 0; normal[2] = 1;
       }
-      for (const vertexIndex of indices) writeVertex(mesh.vertices[vertexIndex], normal);
+      for (const vertexIndex of indices) {
+        writeVertex(mesh.vertices[vertexIndex], normal);
+        colors[colorOffset++] = faceColor[0];
+        colors[colorOffset++] = faceColor[1];
+        colors[colorOffset++] = faceColor[2];
+      }
     }
   }
-  return { data, vertexCount: data.length / 6, triangleCount, center, span, scale };
+  return { data, colors, vertexCount: data.length / 6, triangleCount, center, span, scale };
 }

@@ -40,6 +40,25 @@ test("cube, sphere, and cylinder primitives are closed printable solids", () => 
   }
 });
 
+test("keeps imported material metadata and embedded bytes attached to editable parts", () => {
+  const object = createMeshObject({
+    vertices: [[0, 0, 0], [10, 0, 0], [0, 10, 0]], faces: [[0, 1, 2]]
+  }, {
+    id: "material-triangle", name: "Material triangle", kind: "imported",
+    material: {
+      name: "Paint", baseColorFactor: [0.8, 0.2, 0.1, 0.75], metallicFactor: 0.4, roughnessFactor: 0.3,
+      alphaMode: "BLEND", baseColorTexture: { mimeType: "image/png", bytes: new Uint8Array([1, 2, 3]), texCoord: 0 }
+    }
+  });
+  const duplicated = duplicateMeshObject([object], object.id, "material-copy")[1];
+  assert.deepEqual(duplicated.material.baseColorFactor, [0.8, 0.2, 0.1, 0.75]);
+  assert.deepEqual([...duplicated.material.baseColorTexture.bytes], [1, 2, 3]);
+  assert.deepEqual(combineMeshObjects([object]).faceColors, [[0.8, 0.2, 0.1]]);
+  assert.throws(() => createMeshObject(object.mesh, {
+    id: "bad-material", material: { baseColorFactor: [2, 0, 0, 1] }
+  }), /color/i);
+});
+
 test("preview zoom enlarges selection geometry without changing the exported mesh", () => {
   const object = createMeshObject(createPrimitiveMesh("Box"), { id: "zoom-box", name: "Zoom box" });
   const savedVertices = structuredClone(object.mesh.vertices);

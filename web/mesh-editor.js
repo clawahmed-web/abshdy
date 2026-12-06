@@ -78,7 +78,7 @@ export function createPrimitiveMesh(shape) {
 
 function assertMesh(mesh) {
   if (!mesh || !Array.isArray(mesh.vertices) || !Array.isArray(mesh.faces) ||
-      mesh.vertices.length < 4 || mesh.faces.length < 4 ||
+      mesh.vertices.length < 3 || mesh.faces.length < 1 ||
       mesh.vertices.length > MAX_VERTICES || mesh.faces.length > MAX_TRIANGLES) {
     throw new TypeError("Choose a usable mesh within the editor limits.");
   }
@@ -97,7 +97,43 @@ function assertMesh(mesh) {
   }
 }
 
-export function createMeshObject(mesh, { id, name = "Object", kind = "mesh", primitiveShape = null } = {}) {
+function normalizeMeshMaterial(material) {
+  if (material === null || material === undefined) return null;
+  if (!material || typeof material !== "object" || Array.isArray(material)) {
+    throw new TypeError("Mesh material data is invalid.");
+  }
+  const color = material.baseColorFactor ?? [0.3, 0.91, 0.83, 1];
+  if (!Array.isArray(color) || color.length !== 4 || color.some(value => !Number.isFinite(value) || value < 0 || value > 1)) {
+    throw new TypeError("Mesh material color must contain four values from zero to one.");
+  }
+  const metallicFactor = material.metallicFactor ?? 0;
+  const roughnessFactor = material.roughnessFactor ?? 1;
+  if (![metallicFactor, roughnessFactor].every(value => Number.isFinite(value) && value >= 0 && value <= 1)) {
+    throw new TypeError("Mesh metallic and roughness values must be from zero to one.");
+  }
+  const alphaMode = material.alphaMode ?? "OPAQUE";
+  const alphaCutoff = material.alphaCutoff ?? 0.5;
+  if (!["OPAQUE", "MASK", "BLEND"].includes(alphaMode) || !Number.isFinite(alphaCutoff) || alphaCutoff < 0 || alphaCutoff > 1) {
+    throw new TypeError("Mesh material alpha settings are invalid.");
+  }
+  let baseColorTexture = null;
+  if (material.baseColorTexture !== null && material.baseColorTexture !== undefined) {
+    const texture = material.baseColorTexture;
+    if (!texture || typeof texture !== "object" || !["image/png", "image/jpeg", "image/webp"].includes(texture.mimeType) ||
+        !(texture.bytes instanceof Uint8Array) || texture.bytes.length > 8 * 1024 * 1024 ||
+        !Number.isSafeInteger(texture.texCoord ?? 0) || (texture.texCoord ?? 0) < 0) {
+      throw new TypeError("Embedded mesh texture data is invalid or too large.");
+    }
+    baseColorTexture = { mimeType: texture.mimeType, bytes: texture.bytes.slice(), texCoord: texture.texCoord ?? 0 };
+  }
+  return {
+    name: String(material.name || "").replace(/[\r\n\u0000-\u001f]/g, " ").slice(0, 60),
+    baseColorFactor: color.slice(), metallicFactor, roughnessFactor, alphaMode, alphaCutoff,
+    doubleSided: material.doubleSided === true, baseColorTexture
+  };
+}
+
+export function createMeshObject(mesh, { id, name = "Object", kind = "mesh", primitiveShape = null, material = null } = {}) {
   if (typeof id !== "string" || !id || id.length > 100) throw new TypeError("A mesh object ID is required.");
   if (primitiveShape !== null && !["Box", "Sphere", "Cylinder"].includes(primitiveShape)) {
     throw new TypeError("Choose a supported primitive shape.");
@@ -109,6 +145,7 @@ export function createMeshObject(mesh, { id, name = "Object", kind = "mesh", pri
     name: safeName,
     kind,
     primitiveShape,
+    material: normalizeMeshMaterial(material),
     mesh,
     transform: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] }
   };
@@ -718,6 +755,7 @@ export function combineMeshObjects(objects, camera = null) {
   if (!Array.isArray(objects) || objects.length > MAX_OBJECTS) throw new TypeError("Scene object list is invalid.");
   const vertices = [];
   const faces = [];
+  const faceColors = [];
   let triangles = 0;
   for (const object of objects) {
     assertMesh(object.mesh);
@@ -734,10 +772,11 @@ export function combineMeshObjects(objects, camera = null) {
       if (triangles > MAX_TRIANGLES) throw new TypeError("Scene has too many triangles.");
       for (let index = 1; index < face.length - 1; index++) {
         faces.push([face[0] + offset, face[index] + offset, face[index + 1] + offset]);
+        faceColors.push(object.material?.baseColorFactor?.slice(0, 3) || [0.3, 0.91, 0.83]);
       }
     }
   }
-  return { vertices, faces };
+  return { vertices, faces, faceColors };
 }
 
 export function exportObjFromObjects(objects) {

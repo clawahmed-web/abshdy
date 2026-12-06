@@ -1,5 +1,12 @@
 # Changelog
 
+## Original PATCH-056 — OBJ/MTL and GLB material import (focused tests pass; CI pending)
+
+- Added browser-local import for one GLB, or one OBJ plus an optional MTL. GLB scene transforms are applied and meter coordinates become millimeters; import is capped at 24 MiB, 64 parts, 250,000 vertices, and 250,000 triangles.
+- Kept each GLB primitive and each OBJ material group as a separately editable part. GLB base colors appear in WebGL and Canvas previews; OBJ MTL diffuse colors, opacity, metallic, and roughness values are retained. Embedded GLB base-color image bytes are kept with the material, but images are not mapped in the preview; material images in MTL are not imported.
+- Added generated GLB geometry/material fixtures and malformed header, external-buffer, accessor-range, alpha, primitive-mode, OBJ/MTL, editor-color, and UI-wiring checks. Focused mesh/import tests passed 39/39; `node --check web/app.js` and `node --check web/glb-mesh.js` passed.
+- The full local suite could not provide a pass in this managed Windows session: loopback server tests were denied with `EACCES`. Full GitHub CI is pending. Real user-model review, texture rendering, alpha/PBR preview, and slicer validation remain open.
+
 ## Inserted PATCH-055-A — passwordless owner setup form (CI and release passed)
 
 - Removed HTML-level password validation during first-owner setup. The UI applies password validation only for an existing-account sign-in, and setup sends no password.
