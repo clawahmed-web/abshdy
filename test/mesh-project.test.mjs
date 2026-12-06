@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
-import { createMeshObject, createPrimitiveMesh } from "../web/mesh-editor.js";
+import { createMeshObject, createPrimitiveMesh, setMeshFaceColors } from "../web/mesh-editor.js";
 import { deserializeMeshProject, serializeMeshProject } from "../web/mesh-project.js";
 
 function makeObject(id, color = [0.2, 0.6, 0.9, 0.75]) {
@@ -36,6 +36,14 @@ test("3D project round-trip keeps editable geometry, transforms, PBR material, a
   assert.deepEqual(restored.objects[0].transform, object.transform);
   assert.deepEqual(restored.objects[0].material, object.material);
   assert.equal(restored.historyTruncated, false);
+});
+
+test("3D project round-trip keeps painted colors for individual surface faces", () => {
+  const source = makeObject("painted-part");
+  const object = setMeshFaceColors([source], source.id, [0, 2], "#ff8040")[0];
+  const encoded = serializeMeshProject({ objects: [object], selectedObjectId: object.id });
+  const restored = deserializeMeshProject(encoded.content);
+  assert.deepEqual(restored.objects[0].material.faceColors, object.material.faceColors);
 });
 
 test("3D project round-trip keeps selected part and undo/redo scenes", () => {

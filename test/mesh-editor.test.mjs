@@ -33,6 +33,7 @@ import {
   setBoxDimensions,
   setSphereDimensions,
   setCylinderDimensions,
+  setMeshFaceColors,
   setMeshObjectColor,
   subdivideMeshObject,
   deleteMeshFace
@@ -343,6 +344,22 @@ test("part color editing changes only that object's material and preserves alpha
   assert.throws(() => setMeshObjectColor([first], "missing", "#ffffff"), /select a mesh part/i);
 });
 
+test("surface painting changes selected faces only and feeds the solid preview colors", () => {
+  const object = createMeshObject(createPrimitiveMesh("Box"), {
+    id: "painted-surface", name: "Painted surface", material: { baseColorFactor: [0.1, 0.2, 0.3, 0.8] }
+  });
+  const painted = setMeshFaceColors([object], object.id, [0, 0, 2], "#ff8000")[0];
+  assert.deepEqual(painted.material.faceColors[0], [1, 128 / 255, 0]);
+  assert.deepEqual(painted.material.faceColors[2], [1, 128 / 255, 0]);
+  assert.deepEqual(painted.material.faceColors[1], [0.1, 0.2, 0.3]);
+  assert.equal(object.material.faceColors, null, "the source object is not mutated");
+  const preview = combineMeshObjects([painted]);
+  assert.deepEqual(preview.faceColors.slice(0, 2), [[1, 128 / 255, 0], [1, 128 / 255, 0]]);
+  assert.deepEqual(preview.faceColors.slice(2, 4), [[0.1, 0.2, 0.3], [0.1, 0.2, 0.3]]);
+  assert.throws(() => setMeshFaceColors([object], object.id, [999], "#ffffff"), /valid mesh faces/i);
+  assert.throws(() => setMeshFaceColors([object], object.id, [0], "orange"), /six-digit HTML color/i);
+});
+
 test("OBJ plus MTL package exports a separate flat color for each part", () => {
   const first = createMeshObject(createPrimitiveMesh("Box"), {
     id: "colored-one", name: "Colored one", material: { baseColorFactor: [1, 0.5, 0, 1] }
@@ -357,6 +374,17 @@ test("OBJ plus MTL package exports a separate flat color for each part", () => {
   assert.match(pack.obj, /usemtl part_2_colored-two/);
   assert.match(pack.mtl, /newmtl part_1_colored-one[\s\S]*Kd 1\.00000 0\.50000 0\.00000[\s\S]*d 1\.00000/);
   assert.match(pack.mtl, /newmtl part_2_colored-two[\s\S]*Kd 0\.00000 0\.25000 1\.00000[\s\S]*d 0\.75000/);
+});
+
+test("OBJ plus MTL package preserves painted surface colors by face", () => {
+  const object = createMeshObject(createPrimitiveMesh("Box"), {
+    id: "painted-surface", name: "Painted surface", material: { baseColorFactor: [0.2, 0.3, 0.4, 1] }
+  });
+  const painted = setMeshFaceColors([object], object.id, [0], "#ff0000");
+  const pack = exportObjMtlPackage(painted);
+  assert.match(pack.obj, /usemtl part_1_painted-surface_surface_1[\s\S]*f /);
+  assert.match(pack.mtl, /newmtl part_1_painted-surface_surface_1[\s\S]*Kd 1\.00000 0\.00000 0\.00000/);
+  assert.match(pack.mtl, /newmtl part_1_painted-surface[\s\S]*Kd 0\.20000 0\.30000 0\.40000/);
 });
 
 test("OBJ export includes named objects and their editable world transforms", () => {

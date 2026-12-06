@@ -101,7 +101,7 @@ function assertMesh(mesh) {
   }
 }
 
-function normalizeMeshMaterial(material) {
+function normalizeMeshMaterial(material, faceCount = null) {
   if (material === null || material === undefined) return null;
   if (!material || typeof material !== "object" || Array.isArray(material)) {
     throw new TypeError("Mesh material data is invalid.");
@@ -130,13 +130,27 @@ function normalizeMeshMaterial(material) {
     }
     baseColorTexture = { mimeType: texture.mimeType, bytes: texture.bytes.slice(), texCoord: texture.texCoord ?? 0 };
   }
+  let faceColors = null;
+  if (material.faceColors !== null && material.faceColors !== undefined) {
+    if (!Array.isArray(material.faceColors) || material.faceColors.length > MAX_TRIANGLES) {
+      throw new TypeError("Mesh face colors are invalid or exceed the editor limit.");
+    }
+    if (faceCount === null || material.faceColors.length === faceCount) {
+      faceColors = material.faceColors.map(faceColor => {
+        if (!Array.isArray(faceColor) || faceColor.length !== 3 ||
+            faceColor.some(value => !Number.isFinite(value) || value < 0 || value > 1)) {
+          throw new TypeError("Mesh face colors must contain three values from zero to one.");
+        }
+        return faceColor.slice();
+      });
+    }
+  }
   return {
     name: String(material.name || "").replace(/[\r\n\u0000-\u001f]/g, " ").slice(0, 60),
     baseColorFactor: color.slice(), metallicFactor, roughnessFactor, alphaMode, alphaCutoff,
-    doubleSided: material.doubleSided === true, baseColorTexture
+    doubleSided: material.doubleSided === true, baseColorTexture, faceColors
   };
 }
-
 export function createMeshObject(mesh, { id, name = "Object", kind = "mesh", primitiveShape = null, material = null } = {}) {
   if (typeof id !== "string" || !id || id.length > 100) throw new TypeError("A mesh object ID is required.");
   if (primitiveShape !== null && !["Box", "Sphere", "Cylinder"].includes(primitiveShape)) {
@@ -149,7 +163,7 @@ export function createMeshObject(mesh, { id, name = "Object", kind = "mesh", pri
     name: safeName,
     kind,
     primitiveShape,
-    material: normalizeMeshMaterial(material),
+    material: normalizeMeshMaterial(material, mesh.faces.length),
     mesh,
     transform: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] }
   };
@@ -633,6 +647,26 @@ export function setMeshObjectColor(objects, objectId, hexColor) {
     ...previous,
     baseColorFactor: [...color, previous.baseColorFactor[3]]
   });
+  return objects.map(object => object === source ? { ...object, material } : object);
+}
+
+export function setMeshFaceColors(objects, objectId, faceIndexes, hexColor) {
+  if (typeof hexColor !== "string" || !/^#[0-9a-f]{6}$/i.test(hexColor)) {
+    throw new TypeError("Choose a six-digit HTML color for the selected surface.");
+  }
+  const source = objects.find(object => object.id === objectId);
+  if (!source) throw new TypeError("Select a mesh part before coloring its surface.");
+  if (!Array.isArray(faceIndexes) || !faceIndexes.length || faceIndexes.length > MAX_TRIANGLES ||
+      faceIndexes.some(index => !Number.isSafeInteger(index) || index < 0 || index >= source.mesh.faces.length)) {
+    throw new TypeError("Select one or more valid mesh faces to color.");
+  }
+  const previous = normalizeMeshMaterial(source.material || { baseColorFactor: [0.3, 0.91, 0.83, 1] }, source.mesh.faces.length);
+  const baseColor = previous.baseColorFactor.slice(0, 3);
+  const faceColors = previous.faceColors ? previous.faceColors.map(faceColor => faceColor.slice()) :
+    source.mesh.faces.map(() => baseColor.slice());
+  const color = [1, 3, 5].map(start => parseInt(hexColor.slice(start, start + 2), 16) / 255);
+  for (const index of new Set(faceIndexes)) faceColors[index] = color.slice();
+  const material = normalizeMeshMaterial({ ...previous, faceColors }, source.mesh.faces.length);
   return objects.map(object => object === source ? { ...object, material } : object);
 }
 
@@ -1180,12 +1214,17 @@ export function combineMeshObjects(objects, camera = null) {
     }
     const offset = vertices.length;
     vertices.push(...transformed);
-    for (const face of object.mesh.faces) {
+    const partFaceColors = Array.isArray(object.material?.faceColors) &&
+      object.material.faceColors.length === object.mesh.faces.length ? object.material.faceColors : null;
+    const baseColor = object.material?.baseColorFactor?.slice(0, 3) || [0.3, 0.91, 0.83];
+    for (let faceIndex = 0; faceIndex < object.mesh.faces.length; faceIndex++) {
+      const face = object.mesh.faces[faceIndex];
+      const faceColor = partFaceColors?.[faceIndex] || baseColor;
       triangles += face.length - 2;
       if (triangles > MAX_TRIANGLES) throw new TypeError("Scene has too many triangles.");
       for (let index = 1; index < face.length - 1; index++) {
         faces.push([face[0] + offset, face[index] + offset, face[index + 1] + offset]);
-        faceColors.push(object.material?.baseColorFactor?.slice(0, 3) || [0.3, 0.91, 0.83]);
+        faceColors.push(faceColor);
       }
     }
   }
@@ -1215,23 +1254,11 @@ export function exportObjMtlPackage(objects) {
   if (!Array.isArray(objects) || objects.length > MAX_OBJECTS) throw new TypeError("Scene object list is invalid.");
   const materialLibraryName = "abshdy-scene.mtl";
   const objLines = ["# Abshdy editable 3D scene", "# Units: mm (all exported vertices)", "mtllib " + materialLibraryName];
-  const mtlLines = ["# Abshdy per-part base colors"];
-  let vertexOffset = 0;
-  for (let index = 0; index < objects.length; index++) {
-    const object = objects[index];
-    assertMesh(object.mesh);
-    const objectName = String(object.name || "Object").replace(/[\r\n\u0000-\u001f]/g, " ").trim().replace(/\s+/g, "_").slice(0, 60) || "Object_" + (index + 1);
-    const materialName = "part_" + (index + 1) + "_" + objIdentifier(object.id || objectName, "material");
-    const material = normalizeMeshMaterial(object.material || { baseColorFactor: [0.3, 0.91, 0.83, 1] });
-    const [red, green, blue, alpha] = material.baseColorFactor;
-    objLines.push("o " + objectName, "usemtl " + materialName);
-    for (const vertex of object.mesh.vertices) {
-      objLines.push("v " + transformObjectVertex(vertex, object.transform).map(value => value.toFixed(5)).join(" "));
-    }
-    for (const face of object.mesh.faces) objLines.push("f " + face.map(faceIndex => faceIndex + vertexOffset + 1).join(" "));
-    vertexOffset += object.mesh.vertices.length;
+  const mtlLines = ["# Abshdy per-part and per-face colors"];
+  const addMaterial = (name, color) => {
+    const [red, green, blue, alpha] = color;
     mtlLines.push(
-      "newmtl " + materialName,
+      "newmtl " + name,
       "Ka 0.00000 0.00000 0.00000",
       "Kd " + [red, green, blue].map(value => value.toFixed(5)).join(" "),
       "Ks 0.00000 0.00000 0.00000",
@@ -1239,6 +1266,43 @@ export function exportObjMtlPackage(objects) {
       "illum 2",
       ""
     );
+  };
+  let vertexOffset = 0;
+  for (let index = 0; index < objects.length; index++) {
+    const object = objects[index];
+    assertMesh(object.mesh);
+    const objectName = String(object.name || "Object").replace(/[\r\n\u0000-\u001f]/g, " ").trim().replace(/\s+/g, "_").slice(0, 60) || "Object_" + (index + 1);
+    const materialName = "part_" + (index + 1) + "_" + objIdentifier(object.id || objectName, "material");
+    const material = normalizeMeshMaterial(object.material || { baseColorFactor: [0.3, 0.91, 0.83, 1] }, object.mesh.faces.length);
+    const baseColor = material.baseColorFactor;
+    const baseRgb = baseColor.slice(0, 3);
+    objLines.push("o " + objectName, "usemtl " + materialName);
+    for (const vertex of object.mesh.vertices) {
+      objLines.push("v " + transformObjectVertex(vertex, object.transform).map(value => value.toFixed(5)).join(" "));
+    }
+    addMaterial(materialName, baseColor);
+    const faceMaterialNames = new Map();
+    let activeMaterial = materialName;
+    for (let faceIndex = 0; faceIndex < object.mesh.faces.length; faceIndex++) {
+      const face = object.mesh.faces[faceIndex];
+      const faceColor = material.faceColors?.[faceIndex];
+      let faceMaterialName = materialName;
+      if (faceColor && faceColor.some((value, axis) => Math.abs(value - baseRgb[axis]) > 1e-8)) {
+        const key = faceColor.map(value => value.toFixed(5)).join(",");
+        faceMaterialName = faceMaterialNames.get(key);
+        if (!faceMaterialName) {
+          faceMaterialName = materialName + "_surface_" + (faceMaterialNames.size + 1);
+          faceMaterialNames.set(key, faceMaterialName);
+          addMaterial(faceMaterialName, [...faceColor, baseColor[3]]);
+        }
+      }
+      if (faceMaterialName !== activeMaterial) {
+        objLines.push("usemtl " + faceMaterialName);
+        activeMaterial = faceMaterialName;
+      }
+      objLines.push("f " + face.map(faceIndex => faceIndex + vertexOffset + 1).join(" "));
+    }
+    vertexOffset += object.mesh.vertices.length;
   }
   return {
     obj: objLines.join("\n") + "\n",

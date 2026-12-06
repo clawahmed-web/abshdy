@@ -15,7 +15,7 @@ import {
   extrudeMeshTriangles,
   duplicateMeshObject, exportObjMtlPackage, getMeshVertex, getMeshVertexInView,
   moveMeshObjectInView, moveMeshVertexInView, pickMeshObject, pickMeshSurface, pickMeshVertex, projectMeshTriangles, removeMeshObject, setMeshVertex,
-  setMeshObjectColor,
+  setMeshFaceColors, setMeshObjectColor,
   splitMeshObjectAtPlane,
   subdivideMeshObject
 } from "./mesh-editor.js";
@@ -126,6 +126,7 @@ const words = {
     clearRegionSelection: "إلغاء التحديد", deleteSurfaceRegion: "حذف المساحة المحددة",
     regionDeleteWarning: "حذف المساحة يترك فتحة؛ لن يتاح تصدير STL حتى يُصلح المجسم.",
     regionSelectionCount: "المثلثات المحددة:", regionDeleted: "اتحذفت المثلثات المحددة وظهرت فتحة. أصلحها قبل الطباعة.",
+    surfacePaintColor: "لون السطح", paintSurfaceSelection: "تلوين المساحة المحددة", surfacePainted: "اتلوّن السطح المحدد.",
     extrusionHeight: "ارتفاع الإضافة (مم)", extrudeSurfaceRegion: "بروز المساحة المحددة",
     extrusionHint: "اختَر مساحة من السطح وحدد ارتفاع بروزها للخارج. لو باقي المجسم فيه فتحة، تصدير STL هيفضل مقفول لحد الإصلاح.",
     regionExtruded: "اتضاف بروز من السطح المحدد والمجسم لسه مغلق.",
@@ -165,7 +166,7 @@ const words = {
     modelImportHint: "اختَر ملف GLB أو ملف OBJ ومعه MTL لو موجود. ألوان الخامات تظهر في المعاينة؛ صور الخامات المضمّنة تُحفظ لكن لا تُرسم حاليًا.",
     scaleX: "مقياس X", scaleY: "مقياس Y", scaleZ: "مقياس Z", rotation: "دوران المعاينة",
     exportObj: "تصدير الأجزاء OBJ + MTL", objUnitsHint: "تصدير OBJ يحفظ محاور المشهد وأبعاده بالملليمتر.",
-    objColorHint: "ملف MTL يحفظ اللون المسطح لكل جزء. STL لا يحمل اللون، وصور الخامات المضمّنة لا تُصدّر.", objPackageReady: "تم تنزيل ملفي OBJ وMTL. احتفظ بهما في المجلد نفسه لعرض الألوان.", objExportError: "تعذر تجهيز ملفي OBJ وMTL:",
+    objColorHint: "ملف MTL يحفظ لون كل جزء والمساحات الملوّنة. STL لا يحمل اللون، وصور الخامات المضمّنة لا تُصدّر.", objPackageReady: "تم تنزيل ملفي OBJ وMTL. احتفظ بهما في المجلد نفسه لعرض الألوان.", objExportError: "تعذر تجهيز ملفي OBJ وMTL:",
     imageRef: "ارفع صورة", emptyScene: "المشهد فاضي. أضف شكلًا أو استورد ملف OBJ، وبعدها عدّل كل جزء منفصلًا.",
     meshLimit: "رفع الصورة يحاول إنشاء مجسم كامل عبر TripoSR المحلي. نقش 2.5D خيار منفصل لصورة بارزة مسطحة، وليس بديلًا عن إعادة بناء الجسم.",
     checkingTripoSR: "بفحص ملفات TripoSR المحلية…",
@@ -369,6 +370,7 @@ const words = {
     clearRegionSelection: "Clear selection", deleteSurfaceRegion: "Delete selected area",
     regionDeleteWarning: "Deleting an area leaves an opening. STL export stays disabled until the mesh is repaired.",
     regionSelectionCount: "Selected triangles:", regionDeleted: "Selected triangles were removed and left an opening. Repair the mesh before printing.",
+    surfacePaintColor: "Surface color", paintSurfaceSelection: "Color selected area", surfacePainted: "Selected surface area colored.",
     extrusionHeight: "Extrusion height (mm)", extrudeSurfaceRegion: "Raise selected surface area",
     extrusionHint: "Select a surface area and set how far it rises. STL export still checks the entire mesh for open surfaces.",
     regionExtruded: "The selected surface was extruded and the solid remains closed.",
@@ -408,7 +410,7 @@ const words = {
     modelImportHint: "Choose a GLB, or an OBJ and its MTL file. Material colors show in the preview; embedded texture images are stored but not rendered yet.",
     scaleX: "Scale X", scaleY: "Scale Y", scaleZ: "Scale Z", rotation: "Preview rotation",
     exportObj: "Export parts as OBJ + MTL", objUnitsHint: "OBJ exports use the scene axes and millimeter dimensions.",
-    objColorHint: "The MTL file stores each part's flat color. STL does not store color, and embedded texture images are not exported.", objPackageReady: "OBJ and MTL files downloaded. Keep them in the same folder to show the colors.", objExportError: "Could not prepare the OBJ and MTL files:",
+    objColorHint: "The MTL file stores each part's color and painted surface areas. STL does not store color, and embedded texture images are not exported.", objPackageReady: "OBJ and MTL files downloaded. Keep them in the same folder to show the colors.", objExportError: "Could not prepare the OBJ and MTL files:",
     imageRef: "Upload a photo", emptyScene: "The scene is empty. Add a shape or import an OBJ, then edit each part separately.",
     meshLimit: "Uploading a photo tries full local reconstruction with TripoSR. A 2.5D relief is an optional flat-backed photo print, not a replacement for full object reconstruction.",
     checkingTripoSR: "Checking local TripoSR files…",
@@ -1831,6 +1833,7 @@ function syncSurfaceRegionControls() {
   $("clear-surface-selection").disabled = count === 0;
   $("delete-surface-selection").disabled = count === 0;
   $("extrude-surface-selection").disabled = count === 0;
+  $("paint-surface-selection").disabled = count === 0;
 }
 
 function addSurfaceTriangleSelection(objectId, hit) {
@@ -2337,6 +2340,21 @@ $("mesh-sculpt-tool").addEventListener("change", () => {
   drawMesh();
 });
 $("clear-surface-selection").addEventListener("click", () => clearSurfaceSelection());
+$("paint-surface-selection").addEventListener("click", () => {
+  const object = selectedMeshObject();
+  const selection = state.mesh.surfaceSelection;
+  if (!object || selection?.objectId !== object.id || !selection.triangles.length) return;
+  const faceIndexes = [...new Set(selection.triangles.map(item => item.faceIndex))];
+  try {
+    rememberMeshEdit();
+    state.mesh.objects = setMeshFaceColors(state.mesh.objects, object.id, faceIndexes, $("mesh-surface-color").value);
+    clearSurfaceSelection(false);
+    refreshEditorScene();
+    setNotice("mesh-status", t("surfacePainted"));
+  } catch (error) {
+    setNotice("mesh-status", t("surfaceEditError") + " " + error.message, true);
+  }
+});
 $("delete-surface-selection").addEventListener("click", () => {
   const selection = state.mesh.surfaceSelection;
   if (!selection.triangles.length || selection.objectId !== state.mesh.selectedObjectId) return;
