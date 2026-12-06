@@ -14,6 +14,13 @@
 - Focused editor, project, UI, viewer, and TripoSR UI checks passed 58/58. GitHub Actions [47610306406](https://github.com/clawahmed-web/abshdy/actions/runs/47610306406) passed Node tests, backup/package checks, Android build, and the no-Internet-permission check; OCR [47610306402](https://github.com/clawahmed-web/abshdy/actions/runs/47610306402) passed. Preview [preview-a747a86cca5e](https://github.com/clawahmed-web/abshdy/releases/tag/preview-a747a86cca5e) includes APK, source ZIP, and SHA-256 sums.
 - Face selection currently paints whole source faces, so polygon triangulation may color more than one visible triangle. Real TripoSR inference, browser review, slicer import, and a physical print remain unverified.
 
+## Inserted PATCH-065-B — arbitrary-angle printable mesh cuts (CI and preview passed)
+
+- The 3D splitter now accepts a local plane normal (X/Y/Z components) and a position along that normal. X, Y, and Z presets remain; the preview shows the projected position range and rejects a zero/invalid normal.
+- The mesh is clipped on both sides, the cut contour is projected into a plane basis and capped, and both output pieces must pass the closed-mesh validation before the edit is accepted. Each piece remains editable and can be exported as its own STL.
+- The focused editor, UI, print, project, viewer, and TripoSR UI checks passed 64/64. GitHub Actions [47611798221](https://github.com/clawahmed-web/abshdy/actions/runs/47611798221) passed Node tests, backup/package checks, Android build, and offline-permission checks; OCR [47611798215](https://github.com/clawahmed-web/abshdy/actions/runs/47611798215) passed. Preview [preview-381a52477f87](https://github.com/clawahmed-web/abshdy/releases/tag/preview-381a52477f87) contains the APK, source ZIP, and SHA-256 sums.
+- It still creates two pieces per cut. Open or hollow cross-sections, cuts through existing vertices, and some ambiguous/complex contours are rejected. No slicer or physical print was tested; Boolean union/subtract is the next 3D gap.
+
 ## Original PATCH-064 — explicit local model-fit advisory (CI and preview passed)
 
 - The status API now reports whether its model-size ceiling comes from GPU VRAM or effective system RAM, the estimated byte budget, reserved headroom, and an explicit advisory flag. It chooses the largest installed model under that estimate; the estimate does not guarantee speed or exact GPU offload.

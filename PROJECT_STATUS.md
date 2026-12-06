@@ -2,7 +2,13 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — inserted PATCH-065-A selected surface coloring (CI and preview passed)
+## Current checkpoint — inserted PATCH-065-B arbitrary-angle printable cuts (CI and preview passed)
+
+- The local 3D editor can split a closed part using either the X/Y/Z presets or a custom plane normal and offset. It caps both pieces, validates each closed mesh, and keeps each part editable for separate STL export.
+- Focused checks passed 64/64. CI [47611798221](https://github.com/clawahmed-web/abshdy/actions/runs/47611798221) passed Node tests, backup/package, APK build, and offline-permission checks; OCR [47611798215](https://github.com/clawahmed-web/abshdy/actions/runs/47611798215) passed. Preview [preview-381a52477f87](https://github.com/clawahmed-web/abshdy/releases/tag/preview-381a52477f87) has APK, source ZIP, and checksums.
+- The cut still produces two pieces per operation; ambiguous or hollow contours are rejected. Boolean solid operations, slicer validation, physical printing, and TripoSR inference remain open. Keep moving 3D first, then OCR, then chat.
+
+## Previous checkpoint — inserted PATCH-065-A selected surface coloring (CI and preview passed)
 
 - The 3D editor now paints selected mesh faces, saves their colors in local project files, supports undo/redo, and exports painted faces as per-face materials in OBJ+MTL. STL carries geometry only.
 - Focused checks passed 58/58. CI [47610306406](https://github.com/clawahmed-web/abshdy/actions/runs/47610306406) passed Node, backup/package, Android build, and offline-permission checks; OCR [47610306402](https://github.com/clawahmed-web/abshdy/actions/runs/47610306402) passed. Preview [preview-a747a86cca5e](https://github.com/clawahmed-web/abshdy/releases/tag/preview-a747a86cca5e) includes APK, source ZIP, and checksums.
