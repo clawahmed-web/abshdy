@@ -6,7 +6,7 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { spawn, spawnSync } from "node:child_process";
 import { recognizeLocalOcr } from "./lib/local-ocr.mjs";
-import { reconstructLocalMesh } from "./lib/local-triposr.mjs";
+import { inspectLocalTripoSR, reconstructLocalMesh } from "./lib/local-triposr.mjs";
 import { getModePrompt } from "./lib/prompts.mjs";
 import { publicDatabaseProfile, validateDatabaseProfile } from "./lib/database-profiles.mjs";
 import { reviewSql } from "./lib/sql-review.mjs";
@@ -887,6 +887,11 @@ function makeApp(options = {}) {
         localImageToMeshConfigured: Boolean(process.env.ABSHDY_TRIPOSR_DIR && process.env.ABSHDY_TRIPOSR_MODEL_DIR),
         limitations: ["Hardware profile is advisory; it does not benchmark models.", "Full image-to-3D reconstruction requires an optional local TripoSR installation; image inference stays offline."]
       });
+    }
+
+    if (method === "GET" && pathname === "/api/mesh/status") {
+      const status = await inspectLocalTripoSR(options);
+      return json(res, 200, status);
     }
 
     if (method === "GET" && pathname === "/api/auth/me") {

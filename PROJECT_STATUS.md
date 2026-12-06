@@ -2,11 +2,18 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — Original PATCH-056 local model import (focused tests passed; CI pending)
+## Previous checkpoint — Original PATCH-056 local model import (focused tests passed; CI pending)
 
 - Web Studio accepts a GLB file or an OBJ with an optional MTL; keeps imported parts editable and displays base-color materials. Embedded GLB texture bytes stay attached to the part but are not mapped onto its surface in the preview.
 - Focused importer/editor tests passed 39/39 and app/parser syntax checks passed. Local full-suite validation is inconclusive because this managed Windows session denied loopback server tests with `EACCES`; GitHub CI remains pending.
 - The original plan item is partially complete. Real user-file review, embedded texture rendering, complete material appearance, and slicer validation are still open. Main remains unchanged.
+
+## Current checkpoint — inserted PATCH-056-A local 3D readiness (CI pending)
+
+- Added `GET /api/mesh/status`, which reports whether the configured TripoSR source/model files are present and returns missing setting/file names without exposing paths. Photo upload now starts full local reconstruction when ready; 2.5D relief must be selected explicitly.
+- The Web Studio viewport is larger and the canvas buffer follows its actual rendered height. Chat status now distinguishes Ollama offline from no installed model, gives the local `ollama pull qwen2.5:3b` command, and disables send without a selected model.
+- Node syntax checks passed. Readiness helper tests passed 2/2 and UI checks passed 4/4. The API integration test was denied loopback access with `EACCES` in this managed Windows session; CI is pending.
+- TripoSR is still not configured in the available environment, so full 3D inference, phone/browser interaction, and slicer review remain unverified. Original PATCH-057 is next; main is unchanged.
 
 ## Current checkpoint — inserted PATCH-055-A passwordless owner form (CI/release passed)
 
@@ -276,8 +283,8 @@ Current update: inserted PATCH-029-A is browser, local, and CI verified; origina
 | Context-limit continuation | Implemented, API-tested | Recognizable provider context-limit errors show a bilingual notice and an explicit action to continue in a new chat. The new chat keeps the project and copies the newest 16 messages / 12,000 characters with new IDs; the source remains unchanged. Provider wording and browser QA remain open; image bytes are not copied. |
 | Programming and DBA | Partial | Mode-specific prompts exist; there is no database connection or DBA execution. |
 | Image understanding/OCR | Partial | Image payload validation is unified across chat, streaming chat, and OCR, including MIME, canonical Base64, byte limit, and file signature checks. Real model OCR, image decoding, and on-device accuracy remain unverified. |
-| Image-to-3D | Partial | Local TripoSR route and a separate browser 2.5D relief preview exist; the real model, device fit, and full-object quality remain unverified. |
-| 3D mesh editing/export | Partial | Web editor supports add/delete/duplicate/rename of parts, per-axis transforms, OBJ import/export, vertex editing, local sculpt brushes, and drag-selected surface deletion with undo. Open holes block STL. Boolean operations, hole repair, AI mesh segmentation, real TripoSR inference, slicer checks, and Android 3D editing remain. |
+| Image-to-3D | Partial | Photo upload checks local TripoSR file readiness and starts full reconstruction when ready; 2.5D relief is opt-in. The TripoSR model is not configured here, so real inference, device fit, and full-object quality remain unverified. |
+| 3D mesh editing/export | Partial | Web editor supports add/delete/duplicate/rename of parts, per-axis transforms, OBJ/GLB import, OBJ/STL export, vertex editing, local sculpt brushes, and drag-selected surface deletion/extrusion with undo. Open holes block STL. Boolean operations, hole repair, AI mesh segmentation, saved projects, slicer checks, and Android 3D editing remain. |
 | Hardware adaptation | Partial | CPU/RAM/NVIDIA VRAM profile and size suggestion exist; no benchmark-driven model router. |
 | Remote jobs/devices | Partial | Encrypted queue, expiring one-use invites, HTTPS enforcement and Ollama worker source exist; multi-device integration/security testing remains. |
 | Code sandbox | Partial | Docker runner is disabled by default; Docker/images are unavailable, so execution is untested. |
@@ -327,4 +334,4 @@ Current update: inserted PATCH-029-A is browser, local, and CI verified; origina
 
 ## Next work
 
-Finish PATCH-025-A CI and browser checks, then continue original PATCH-026 through PATCH-120. Inserted 013-A phone verification and the 013-B 5,000-image handwriting benchmark remain open. The TripoSR model and the HONOR 400 Pro have not been tested. Account recovery, multiple-owner roles, and cross-process setup races remain unimplemented.
+Complete CI/release validation for inserted PATCH-056-A, then continue original PATCH-057 through PATCH-120. Keep 3D mesh editing, cutting/adding geometry, printable mesh splitting, real TripoSR inference, and slicer checks as the main product priorities. Inserted 013-A phone verification and the 013-B 5,000-image handwriting benchmark remain open. The TripoSR model and the HONOR 400 Pro have not been tested.

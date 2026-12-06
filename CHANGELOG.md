@@ -1,5 +1,11 @@
 # Changelog
 
+## Inserted PATCH-056-A — local 3D readiness and image flow (local checks passed; CI pending)
+
+- Added a TripoSR readiness API that returns only missing setting/file names. Photo upload now checks readiness, starts full local reconstruction when available, and leaves the 2.5D brightness relief as an explicit separate option.
+- Expanded the 3D Studio canvas and size calculation to use its actual rendered height. Chat now distinguishes Ollama offline from Ollama running without a model, shows the local `ollama pull qwen2.5:3b` setup command, and blocks sending until a model is selected.
+- Node syntax checks passed. Readiness helper tests passed 2/2 and UI checks passed 4/4. The API integration test was blocked locally by loopback `EACCES`; GitHub CI is pending. No real TripoSR inference or slicer review has been performed.
+
 ## Original PATCH-056 — OBJ/MTL and GLB material import (focused tests pass; CI pending)
 
 - Added browser-local import for one GLB, or one OBJ plus an optional MTL. GLB scene transforms are applied and meter coordinates become millimeters; import is capped at 24 MiB, 64 parts, 250,000 vertices, and 250,000 triangles.

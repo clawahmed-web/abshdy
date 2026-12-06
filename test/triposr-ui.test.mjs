@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readFile } from "node:fs/promises";
+
+const page = await readFile(new URL("../web/index.html", import.meta.url), "utf8");
+const app = await readFile(new URL("../web/app.js", import.meta.url), "utf8");
+const styles = await readFile(new URL("../web/style.css", import.meta.url), "utf8");
+
+test("photo upload checks TripoSR and does not activate the 2.5D relief", () => {
+  const start = app.indexOf('$(' + '"mesh-image").addEventListener("change", async () => {');
+  const end = app.indexOf('$(' + '"generate-3d").addEventListener("click"', start);
+  assert.ok(start >= 0 && end > start);
+  const uploadHandler = app.slice(start, end);
+  assert.match(uploadHandler, /await refreshTripoSRStatus\(\{ file, autoGenerate: true \}\)/);
+  assert.doesNotMatch(uploadHandler, /setPhotoMode\(true\)|refreshPhotoRelief\(\)/);
+  assert.match(app, /api\("\/api\/mesh\/status"\)/);
+  assert.match(app, /autoGenerate && file && \$\("mesh-image"\)\.files\[0\] === file/);
+});
+
+test("2.5D relief is an explicit separate action and installation guidance is present", () => {
+  assert.match(page, /id="build-photo-relief"[^>]*data-i18n="usePhotoRelief"[^>]*hidden/);
+  assert.match(page, /id="triposr-guide"[^>]*hidden/);
+  assert.match(page, /ABSHDY_TRIPOSR_MODEL_DIR/);
+  assert.match(app, /\$\("build-photo-relief"\)\.addEventListener\("click"/);
+});
+
+test("3D viewport uses its actual enlarged canvas height", () => {
+  assert.match(app, /targetHeight = Math\.max\(1, Math\.round\(rect\.height \* ratio\)\)/);
+  assert.match(styles, /\.view\.studio-view\s*\{[^}]*1540px/s);
+  assert.match(styles, /#mesh-canvas\s*\{[^}]*72vh/s);
+});
+
+test("TripoSR readiness note refreshes in the selected language", () => {
+  const languageHandler = app.match(/function applyLanguage\(\) \{([\s\S]*?)\n\}/)?.[1] || "";
+  assert.match(languageHandler, /renderTripoSRNote\(\)/);
+  assert.match(app, /function renderTripoSRNote\(\)[\s\S]*?triposrChecking[\s\S]*?triposrUnavailable[\s\S]*?triposrReady[\s\S]*?triposrMissing/);
+});
+
+test("chat distinguishes Ollama states and disables sending without an installed model", () => {
+  assert.match(app, /ollamaNoModels/);
+  assert.match(app, /ollamaOffline/);
+  assert.match(app, /ollama pull qwen2\.5:3b/);
+  assert.match(app, /button\.disabled = !state\.busy && !\$\("model"\)\.value/);
+  assert.match(app, /if \(!\$\("model"\)\.value\)[\s\S]{0,160}chatNeedsModel/);
+});

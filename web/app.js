@@ -29,7 +29,8 @@ const state = {
     vertexEditMode: false, surfaceDragging: false, surfaceSelecting: false, surfaceBrushContext: null, selectedVertexIndex: null,
     surfaceSelection: { objectId: "", triangles: [] },
     brushCursor: null, undoStack: [], redoStack: [], transformEditTracked: false,
-    photoPixels: null, photoMesh: null,
+    photoPixels: null, photoMesh: null, triposrReady: false, triposrMissing: [],
+    triposrChecking: false, triposrUnavailable: false, generating: false,
     generatedMesh: null, generatedObjectId: "", generatedObj: "", generatedCompute: "",
     photoUrl: "", photoName: "", photoSourceName: "", objects: [], selectedObjectId: "", editorInitialized: false, photoMode: false
   }
@@ -76,6 +77,12 @@ const words = {
     chat: "الشات", studio: "استوديو 3D", sandbox: "تنفيذ معزول", admin: "الإدارة",
     assistant: "مساعدك المحلي", welcome: "أهلاً، أبدأ من هنا", model: "الموديل المحلي",
     empty: "اكتب سؤالك بالعربي أو بالإنجليزي.", localNote: "يُحفظ سجل المحادثات على هذا الخادم المحلي.",
+    modelOnline: "Ollama شغال والموديل جاهز", ollamaOffline: "Ollama غير متصل",
+    ollamaNoModels: "Ollama شغال، بس مفيش موديلات متثبتة",
+    ollamaOfflineHint: "شغّل Ollama على نفس الجهاز واضغط تحديث. الشات منفصل عن تحويل الصور لـ3D.",
+    ollamaNoModelsHint: "للمحادثة المحلية فقط: افتح PowerShell واكتب ollama pull qwen2.5:3b، وبعدها اضغط تحديث. ده منفصل عن تحويل الصور لـ3D.",
+    chatNeedsModel: "اختَر موديل محلي مثبت قبل الإرسال. تثبيت موديل الشات منفصل عن TripoSR وتحويل 3D.",
+    refreshStatus: "تحديث حالة Ollama",
     placeholder: "اسأل أبشدي…", image: "صورة", imageUploadLimit: "حتى 20 ميجابايت", privacy: "الصورة لا تُحفظ في سجل المحادثة.",
     send: "إرسال", studioTitle: "استوديو المجسمات",
     extractText: "استخراج النص", ocrRunning: "جارٍ استخراج النص…",
@@ -128,7 +135,14 @@ const words = {
     modelImportHint: "اختَر ملف GLB أو ملف OBJ ومعه MTL لو موجود. ألوان الخامات تظهر في المعاينة؛ صور الخامات المضمّنة تُحفظ لكن لا تُرسم حاليًا.",
     scaleX: "مقياس X", scaleY: "مقياس Y", scaleZ: "مقياس Z", rotation: "دوران المعاينة",
     exportObj: "تصدير كل الأجزاء OBJ", objUnitsHint: "تصدير OBJ يحفظ محاور المشهد وأبعاده بالملليمتر.", imageRef: "ارفع صورة", emptyScene: "المشهد فاضي. أضف شكلًا أو استورد ملف OBJ، وبعدها عدّل كل جزء منفصلًا.",
-    meshLimit: "الصورة تُعالج داخل المتصفح فقط. الناتج نقش بارز من درجات السطوع، وليس إعادة بناء لجسم كامل من صورة واحدة.",
+    meshLimit: "رفع الصورة يحاول إنشاء مجسم كامل عبر TripoSR المحلي. نقش 2.5D خيار منفصل لصورة بارزة مسطحة، وليس بديلًا عن إعادة بناء الجسم.",
+    checkingTripoSR: "بفحص ملفات TripoSR المحلية…",
+    triposrReady: "ملفات TripoSR الأساسية موجودة. هبدأ إعادة بناء مجسم كامل محليًا.",
+    triposrMissing: "إعادة البناء الكامل غير جاهزة. الملفات أو الإعدادات الناقصة: ",
+    triposrUnavailable: "تعذر فحص جاهزية TripoSR. تأكد إن خادم أبشدي المحلي شغال ثم أعد الفحص.",
+    refreshTripoSR: "إعادة فحص TripoSR", usePhotoRelief: "إنشاء نقش 2.5D اختياري",
+    triposrGuideTitle: "تجهيز TripoSR على الكمبيوتر",
+    triposrGuide: "ثبّت TripoSR وPython مع Pillow وPyTorch محليًا، وجهّز config.yaml وmodel.ckpt. ضع المسارات الصحيحة في أوامر PowerShell التالية ثم أعد تشغيل أبشدي وأعد الفحص. أبشدي لا ينزّل أوزان موديل تلقائيًا.",
     reconstruct3d: "إعادة بناء مجسم كامل محليًا", reconstructing3d: "جارٍ إنشاء المجسم محليًا…",
     triposrNote: "يتطلب تثبيت TripoSR وملفاته على هذا الكمبيوتر. الصورة تذهب إلى خادمك المحلي فقط؛ لا يوجد استدلال سحابي.",
     generatedMeshReady: "تم إنشاء شكل TripoSR مبدئي محليًا. يمكنك تعديل نقاط الشكل نفسه وإضافة أجزاء أو حذفها قبل التصدير.",
@@ -273,6 +287,12 @@ const words = {
     chat: "Chat", studio: "3D Studio", sandbox: "Sandbox", admin: "Admin",
     assistant: "Your local assistant", welcome: "Welcome, start here", model: "Local model",
     empty: "Ask in Arabic or English.", localNote: "Conversation history is stored on this local server.",
+    modelOnline: "Ollama is running with a model", ollamaOffline: "Ollama is not connected",
+    ollamaNoModels: "Ollama is running, but no models are installed",
+    ollamaOfflineHint: "Start Ollama on this computer and refresh. Chat is separate from image-to-3D.",
+    ollamaNoModelsHint: "For local chat only, open PowerShell and run ollama pull qwen2.5:3b, then refresh. This is separate from image-to-3D.",
+    chatNeedsModel: "Choose an installed local model before sending. The chat model is separate from TripoSR and 3D reconstruction.",
+    refreshStatus: "Refresh Ollama status",
     placeholder: "Ask Abshdy…", image: "Image", imageUploadLimit: "Up to 20 MB", privacy: "Images are not saved in conversation history.",
     send: "Send", studioTitle: "3D Studio",
     extractText: "Extract text", ocrRunning: "Extracting text…",
@@ -325,7 +345,14 @@ const words = {
     modelImportHint: "Choose a GLB, or an OBJ and its MTL file. Material colors show in the preview; embedded texture images are stored but not rendered yet.",
     scaleX: "Scale X", scaleY: "Scale Y", scaleZ: "Scale Z", rotation: "Preview rotation",
     exportObj: "Export all parts as OBJ", objUnitsHint: "OBJ exports use the scene axes and millimeter dimensions.", imageRef: "Upload a photo", emptyScene: "The scene is empty. Add a shape or import an OBJ, then edit each part separately.",
-    meshLimit: "The image stays in this browser. The result is a brightness-based relief, not a full object reconstruction from one photo.",
+    meshLimit: "Uploading a photo tries full local reconstruction with TripoSR. A 2.5D relief is an optional flat-backed photo print, not a replacement for full object reconstruction.",
+    checkingTripoSR: "Checking local TripoSR files…",
+    triposrReady: "The main TripoSR files are present. Starting full local reconstruction.",
+    triposrMissing: "Full reconstruction is not ready. Missing files or settings: ",
+    triposrUnavailable: "Could not check TripoSR readiness. Make sure the local Abshdy server is running, then check again.",
+    refreshTripoSR: "Recheck TripoSR", usePhotoRelief: "Create optional 2.5D relief",
+    triposrGuideTitle: "Set up TripoSR on this computer",
+    triposrGuide: "Install TripoSR and local Python with Pillow and PyTorch, and prepare config.yaml and model.ckpt. Set the correct paths in the PowerShell commands below, restart Abshdy, then check again. Abshdy does not download model weights automatically.",
     reconstruct3d: "Reconstruct a full 3D object locally", reconstructing3d: "Reconstructing locally…",
     triposrNote: "TripoSR and its model files must be installed on this computer. The image goes only to your local server; inference is not cloud-hosted.",
     generatedMeshReady: "The initial TripoSR model was created locally. Edit mesh points or add and remove parts before export.",
@@ -451,6 +478,7 @@ function applyLanguage() {
   updateSendButton();
   updateArchiveControls();
   syncSelectedVertexFields();
+  renderTripoSRNote();
   drawMesh();
 }
 
@@ -458,7 +486,7 @@ function updateSendButton() {
   const button = $("send-button");
   const label = button.querySelector("[data-i18n='send']");
   if (label) label.textContent = state.busy ? t("cancel") : state.retryPending ? t("retry") : t("send");
-  button.disabled = false;
+  button.disabled = !state.busy && !$("model").value;
   button.setAttribute("aria-label", state.busy ? t("cancel") : state.retryPending ? t("retry") : t("send"));
 }
 
@@ -654,11 +682,11 @@ async function refreshStatus() {
       hardware.profile + " · " + hardware.totalRamGb + " GB RAM" +
       (hardware.vramGb ? " · " + hardware.vramGb + " GB VRAM" : "");
     const dot = $("status").parentElement;
-    dot.classList.toggle("online", data.online);
-    dot.classList.toggle("error", !data.online);
-    $("status").textContent = data.online ?
-      (state.lang === "ar" ? "الموديل متصل" : "Model online") :
-      (state.lang === "ar" ? "Ollama غير متصل" : "Ollama offline");
+    const hasModels = data.models.length > 0;
+    dot.classList.toggle("online", data.online && hasModels);
+    dot.classList.toggle("error", !data.online || !hasModels);
+    $("status").textContent = !data.online ? t("ollamaOffline") :
+      hasModels ? t("modelOnline") : t("ollamaNoModels");
     const modelSelect = $("model");
     const current = modelSelect.value;
     modelSelect.replaceChildren();
@@ -669,17 +697,24 @@ async function refreshStatus() {
       data.models.forEach(item => modelSelect.add(new Option(item.name, item.name)));
       if (data.recommendation) modelSelect.value = data.models.some(m => m.name === current) ? current : data.recommendation;
     }
-    $("model-note").textContent = data.recommendation ?
-      (state.lang === "ar" ? "اقتراح حسب الذاكرة: " : "Memory-based suggestion: ") + data.recommendation :
-      (state.lang === "ar" ? "توصية الحجم تقريبية فقط." : "Model fit is only an estimate.");
+    $("model-note").textContent = !data.online ? t("ollamaOfflineHint") :
+      !hasModels ? t("ollamaNoModelsHint") : data.recommendation ?
+        (state.lang === "ar" ? "اقتراح حسب الذاكرة: " : "Memory-based suggestion: ") + data.recommendation :
+        (state.lang === "ar" ? "توصية الحجم تقريبية فقط." : "Model fit is only an estimate.");
     document.documentElement.style.setProperty("--accent", data.settings.accent || "#72d9d1");
     document.title = data.settings.appName || "Abshdy AI";
     if (state.user?.role === "owner") $("admin-tab").hidden = false;
+    $("refresh-status").setAttribute("aria-label", t("refreshStatus"));
+    updateSendButton();
   } catch (error) {
     $("status").textContent = state.lang === "ar" ? "الخادم غير متصل" : "Server offline";
     $("status").parentElement.classList.add("error");
+    $("model-note").textContent = t("ollamaOfflineHint");
+    updateSendButton();
   }
 }
+
+$("model").addEventListener("change", updateSendButton);
 
 async function loadConversations() {
   if (!state.user) return;
@@ -1446,6 +1481,11 @@ $("send-form").addEventListener("submit", async event => {
     state.controller?.abort();
     return;
   }
+  if (!$("model").value) {
+    $("model-note").textContent = t("chatNeedsModel");
+    $("model").focus();
+    return;
+  }
   const text = $("prompt").value.trim();
   const file = state.image;
   if (!text && !file) return;
@@ -2027,7 +2067,7 @@ function renderMesh() {
   if (!rect.width) return;
   const ratio = window.devicePixelRatio || 1;
   const targetWidth = Math.max(1, Math.round(rect.width * ratio));
-  const targetHeight = Math.max(1, Math.round(rect.width * 0.62 * ratio));
+  const targetHeight = Math.max(1, Math.round(rect.height * ratio));
   if (canvas.width !== targetWidth) canvas.width = targetWidth;
   if (canvas.height !== targetHeight) canvas.height = targetHeight;
   const mesh = meshGeometry();
@@ -2566,6 +2606,43 @@ $("export-obj").addEventListener("click", () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1500);
 });
+function syncPhotoActions() {
+  const hasPhoto = Boolean(state.mesh.photoPixels);
+  $("photo-controls").hidden = !state.mesh.photoMode;
+  $("build-photo-relief").hidden = !hasPhoto || state.mesh.photoMode;
+  $("generate-3d").hidden = !hasPhoto || !state.mesh.triposrReady;
+  $("generate-3d").disabled = !state.mesh.triposrReady || state.mesh.generating;
+  $("refresh-triposr").hidden = !hasPhoto;
+  $("triposr-guide").hidden = !hasPhoto;
+  $("triposr-note").hidden = !hasPhoto;
+  $("clear-photo").hidden = !hasPhoto;
+  renderTripoSRNote();
+}
+
+function renderTripoSRNote() {
+  const note = $("triposr-note");
+  if (!note) return;
+  const mesh = state.mesh;
+  if (!mesh.photoPixels) {
+    note.hidden = true;
+    return;
+  }
+  note.hidden = false;
+  if (mesh.triposrChecking) {
+    note.textContent = t("checkingTripoSR");
+  } else if (mesh.generating) {
+    note.textContent = t("reconstructing3d");
+  } else if (mesh.triposrUnavailable) {
+    note.textContent = t("triposrUnavailable");
+  } else if (mesh.triposrReady) {
+    note.textContent = t("triposrReady");
+  } else {
+    const detail = mesh.triposrMissing.join(", ") ||
+      (state.lang === "ar" ? "إعداد TripoSR" : "TripoSR setup");
+    note.textContent = t("triposrMissing") + detail;
+  }
+}
+
 function setPhotoMode(enabled) {
   state.mesh.photoMode = enabled;
   if (enabled) {
@@ -2579,13 +2656,10 @@ function setPhotoMode(enabled) {
   }
   $("primitive-controls").hidden = enabled;
   $("shape-control").hidden = false;
-  $("photo-controls").hidden = !enabled;
   $("export-obj").hidden = enabled || state.mesh.objects.length === 0;
   $("export-stl").hidden = !enabled;
-  $("clear-photo").hidden = !enabled;
-  $("generate-3d").hidden = !enabled;
-  $("triposr-note").hidden = !enabled;
   $("photo-note").textContent = t("meshLimit");
+  syncPhotoActions();
   syncMeshEditorControls();
   syncSelectedVertexFields();
   if (enabled) setNotice("mesh-status", t("photoReady"));
@@ -2593,11 +2667,7 @@ function setPhotoMode(enabled) {
 function setGeneratedMode(enabled) {
   $("primitive-controls").hidden = false;
   $("shape-control").hidden = false;
-  $("photo-controls").hidden = true;
-  $("generate-3d").hidden = !Boolean(state.mesh.photoPixels);
-  $("triposr-note").hidden = !Boolean(state.mesh.photoPixels);
   $("export-obj").hidden = state.mesh.objects.length === 0;
-  $("clear-photo").hidden = !Boolean(state.mesh.photoPixels);
   $("photo-note").textContent = enabled ? t("generatedMeshReady") :
     state.mesh.objects.length ? t("sceneReady") : t("meshLimit");
   let check = null;
@@ -2607,6 +2677,7 @@ function setGeneratedMode(enabled) {
   const printable = Boolean(check?.valid);
   $("export-stl").hidden = !printable;
   $("export-stl").disabled = !printable;
+  syncPhotoActions();
   if (enabled && !printable) setNotice("mesh-status", t("stlMeshNeedsRepair"), true);
 }
 function refreshPhotoRelief() {
@@ -2631,6 +2702,103 @@ function refreshPhotoRelief() {
   $("photo-contrast-output").textContent = t("photoContrast") + ": " + $("photo-contrast").value;
   drawMesh();
 }
+
+async function refreshTripoSRStatus({ file = null, autoGenerate = false } = {}) {
+  $("refresh-triposr").disabled = true;
+  state.mesh.triposrChecking = true;
+  state.mesh.triposrUnavailable = false;
+  renderTripoSRNote();
+  setNotice("mesh-status", t("checkingTripoSR"));
+  try {
+    const status = await api("/api/mesh/status");
+    state.mesh.triposrReady = Boolean(status.ready);
+    state.mesh.triposrMissing = Array.isArray(status.missing) ? status.missing : [];
+    state.mesh.triposrUnavailable = false;
+    syncPhotoActions();
+    if (!state.mesh.triposrReady) {
+      const detail = state.mesh.triposrMissing.join(", ") || (state.lang === "ar" ? "إعداد TripoSR" : "TripoSR setup");
+      setNotice("mesh-status", t("triposrMissing") + detail, true);
+      return status;
+    }
+    if (autoGenerate && file && $("mesh-image").files[0] === file) {
+      await reconstructPhotoImage(file);
+    } else {
+      setNotice("mesh-status", t("triposrReady"));
+    }
+    return status;
+  } catch (error) {
+    state.mesh.triposrReady = false;
+    state.mesh.triposrMissing = [];
+    state.mesh.triposrUnavailable = true;
+    syncPhotoActions();
+    setNotice("mesh-status", t("triposrUnavailable") + " " + error.message, true);
+    return null;
+  } finally {
+    state.mesh.triposrChecking = false;
+    $("refresh-triposr").disabled = false;
+    renderTripoSRNote();
+  }
+}
+
+async function reconstructPhotoImage(file) {
+  if (!file || !state.mesh.photoPixels || !state.mesh.triposrReady || state.mesh.generating) return false;
+  state.mesh.generating = true;
+  syncPhotoActions();
+  $("generate-3d").textContent = t("reconstructing3d");
+  setNotice("mesh-status", t("reconstructing3d"));
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let binary = "";
+    for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+    }
+    const response = await fetch("/api/mesh/reconstruct", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mimeType: file.type, data: btoa(binary) })
+    });
+    if (!response.ok) {
+      let message = "HTTP " + response.status;
+      try { message = (await response.json()).error || message; } catch {}
+      throw new Error(message);
+    }
+    const obj = await response.text();
+    if ($("mesh-image").files[0] !== file) return false;
+    const mesh = parseObjMesh(obj);
+    const generatedId = newMeshObjectId();
+    const generatedName = file.name.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "AI model";
+    const generatedObject = createMeshObject(mesh, { id: generatedId, name: generatedName, kind: "ai" });
+    state.mesh.objects = appendMeshObject(state.mesh.objects, generatedObject);
+    state.mesh.selectedObjectId = generatedId;
+    state.mesh.selectedVertexIndex = null;
+    state.mesh.editorInitialized = true;
+    state.mesh.generatedObjectId = generatedId;
+    state.mesh.generatedMesh = mesh;
+    state.mesh.generatedObj = obj;
+    state.mesh.generatedCompute = response.headers.get("x-abshdy-compute") || "unknown";
+    state.mesh.photoMesh = null;
+    setPhotoMode(false);
+    syncMeshEditorControls();
+    setGeneratedMode(true);
+    drawMesh();
+    const computeMessage = state.mesh.generatedCompute === "cpu" ? t("cpuProcessing") :
+      state.mesh.generatedCompute === "cpu-fallback" ? t("cpuFallback") :
+      state.mesh.generatedCompute === "cuda-low-memory" ? t("gpuProcessing") : "";
+    if (validateClosedMesh(meshGeometry()).valid) {
+      setNotice("mesh-status", t("generatedMeshReady") + " " + computeMessage);
+    }
+    return true;
+  } catch (error) {
+    setNotice("mesh-status", t("generatedMeshError") + " " + error.message, true);
+    return false;
+  } finally {
+    state.mesh.generating = false;
+    $("generate-3d").textContent = t("reconstruct3d");
+    syncPhotoActions();
+    renderTripoSRNote();
+  }
+}
+
 $("mesh-image").addEventListener("change", async () => {
   const file = $("mesh-image").files[0];
   if (!file) return;
@@ -2681,8 +2849,9 @@ $("mesh-image").addEventListener("change", async () => {
     $("photo-height").value = String(Math.max(30, Math.min(200, Math.round(widthMm * bitmap.height / bitmap.width))));
     state.mesh.rx = -0.35;
     state.mesh.ry = 0.46;
-    setPhotoMode(true);
-    refreshPhotoRelief();
+    setPhotoMode(false);
+    setGeneratedMode(false);
+    await refreshTripoSRStatus({ file, autoGenerate: true });
   } catch (error) {
     state.mesh.photoPixels = null;
     state.mesh.photoMesh = null;
@@ -2701,59 +2870,14 @@ $("mesh-image").addEventListener("change", async () => {
     if (bitmap) bitmap.close();
   }
 });
-$("generate-3d").addEventListener("click", async () => {
-  const file = $("mesh-image").files[0];
-  if (!file || !state.mesh.photoPixels) return;
-  const button = $("generate-3d");
-  button.disabled = true;
-  button.textContent = t("reconstructing3d");
-  setNotice("mesh-status", t("reconstructing3d"));
-  try {
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    let binary = "";
-    for (let offset = 0; offset < bytes.length; offset += 0x8000) {
-      binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
-    }
-    const response = await fetch("/api/mesh/reconstruct", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mimeType: file.type, data: btoa(binary) })
-    });
-    if (!response.ok) {
-      let message = "HTTP " + response.status;
-      try { message = (await response.json()).error || message; } catch {}
-      throw new Error(message);
-    }
-    const obj = await response.text();
-    const mesh = parseObjMesh(obj);
-    const generatedId = newMeshObjectId();
-    const generatedName = file.name.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "AI model";
-    const generatedObject = createMeshObject(mesh, { id: generatedId, name: generatedName, kind: "ai" });
-    state.mesh.objects = appendMeshObject(state.mesh.objects, generatedObject);
-    state.mesh.selectedObjectId = generatedId;
-    state.mesh.selectedVertexIndex = null;
-    state.mesh.editorInitialized = true;
-    state.mesh.generatedObjectId = generatedId;
-    state.mesh.generatedMesh = mesh;
-    state.mesh.generatedObj = obj;
-    state.mesh.generatedCompute = response.headers.get("x-abshdy-compute") || "unknown";
-    state.mesh.photoMesh = null;
-    setPhotoMode(false);
-    syncMeshEditorControls();
-    setGeneratedMode(true);
-    drawMesh();
-    const computeMessage = state.mesh.generatedCompute === "cpu" ? t("cpuProcessing") :
-      state.mesh.generatedCompute === "cpu-fallback" ? t("cpuFallback") :
-      state.mesh.generatedCompute === "cuda-low-memory" ? t("gpuProcessing") : "";
-    if (validateClosedMesh(meshGeometry()).valid) {
-      setNotice("mesh-status", t("generatedMeshReady") + " " + computeMessage);
-    }
-  } catch (error) {
-    setNotice("mesh-status", t("generatedMeshError") + " " + error.message, true);
-  } finally {
-    button.disabled = false;
-    button.textContent = t("reconstruct3d");
-  }
+$("generate-3d").addEventListener("click", () => reconstructPhotoImage($("mesh-image").files[0]));
+$("refresh-triposr").addEventListener("click", () => refreshTripoSRStatus({
+  file: $("mesh-image").files[0], autoGenerate: Boolean(state.mesh.photoPixels)
+}));
+$("build-photo-relief").addEventListener("click", () => {
+  if (!state.mesh.photoPixels) return;
+  setPhotoMode(true);
+  refreshPhotoRelief();
 });
 $("export-stl").addEventListener("click", () => {
   try {

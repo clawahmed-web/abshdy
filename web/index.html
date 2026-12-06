@@ -294,8 +294,18 @@
             <label class="upload-label"><span data-i18n="imageRef">ارفع صورة</span><input id="mesh-image" type="file" accept="image/jpeg,image/png,image/webp"></label>
             <img id="mesh-reference" class="reference-image" alt="" hidden>
             <p class="small-note" id="photo-note" data-i18n="meshLimit">الصورة تُعالج داخل المتصفح فقط. الناتج نقش بارز من درجات السطوع، وليس إعادة بناء لجسم كامل من صورة واحدة.</p>
-            <button class="primary" id="generate-3d" type="button" data-i18n="reconstruct3d" hidden>إعادة بناء مجسم كامل محليًا</button>
             <p class="small-note" id="triposr-note" data-i18n="triposrNote" hidden>يتطلب تثبيت TripoSR وملفاته على هذا الكمبيوتر. الصورة تذهب إلى خادمك المحلي فقط؛ لا يوجد استدلال سحابي.</p>
+            <button class="quiet" id="refresh-triposr" type="button" data-i18n="refreshTripoSR" hidden>إعادة فحص TripoSR</button>
+            <button class="primary" id="generate-3d" type="button" data-i18n="reconstruct3d" hidden>إعادة بناء مجسم كامل محليًا</button>
+            <button class="quiet" id="build-photo-relief" type="button" data-i18n="usePhotoRelief" hidden>إنشاء نقش 2.5D اختياري</button>
+            <details id="triposr-guide" class="triposr-guide" hidden>
+              <summary data-i18n="triposrGuideTitle">تجهيز TripoSR على الكمبيوتر</summary>
+              <p class="small-note" data-i18n="triposrGuide">ثبّت TripoSR وPython مع Pillow وPyTorch محليًا، وجهّز config.yaml وmodel.ckpt. ضع المسارات الصحيحة في أوامر PowerShell التالية ثم أعد تشغيل أبشدي وأعد الفحص. أبشدي لا ينزّل أوزان موديل تلقائيًا.</p>
+              <a href="https://github.com/VAST-AI-Research/TripoSR" target="_blank" rel="noreferrer">TripoSR source and installation</a>
+              <pre class="run-result" dir="ltr">$env:ABSHDY_TRIPOSR_DIR = "C:\AI\TripoSR"
+$env:ABSHDY_TRIPOSR_MODEL_DIR = "C:\AI\models\TripoSR"
+$env:ABSHDY_PYTHON = "C:\AI\TripoSR\.venv\Scripts\python.exe"</pre>
+            </details>
             <div id="photo-controls" class="photo-controls" hidden>
               <h2 data-i18n="photoControls">إعدادات الطباعة</h2>
               <label><span data-i18n="photoWidth">عرض المجسم (مم)</span><input id="photo-width" type="range" min="30" max="200" step="1" value="100"><output id="photo-width-output"></output></label>

@@ -156,3 +156,17 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 - Preserves the server's loopback-only, single-use owner setup, random hashed credential, and one-time recovery code. Existing API clients may still supply a valid password; an explicitly supplied short password remains rejected.
 - Focused UI/owner tests passed 3/3; full Node suite passed 143/143; syntax and CRLF-aware whitespace checks passed. GitHub Actions [run 47581574298](https://github.com/clawahmed-web/abshdy/actions/runs/47581574298) and OCR [run 47581574286](https://github.com/clawahmed-web/abshdy/actions/runs/47581574286) passed. Release [preview-ff49c08853b5](https://github.com/clawahmed-web/abshdy/releases/tag/preview-ff49c08853b5) contains the full source, APK, and checksums.
 - This owner request follows original PATCH-055. Original PATCH-056 is recorded in [PATCH-056.md](PATCH-056.md); it keeps the original patch numbering intact.
+
+## Inserted PATCH-056-A — local 3D readiness and photo flow (2026-12-06)
+
+- Adds `GET /api/mesh/status` to report only TripoSR readiness and missing setting/file names, never configured paths.
+- Photo upload checks readiness and starts full local TripoSR reconstruction automatically when the required source/model files are present. If setup is incomplete, the UI reports missing requirements and shows a local installation guide. The brightness relief remains an explicitly selected 2.5D option.
+- Expands the 3D viewport, sizes the canvas from its actual rendered height, distinguishes Ollama offline from Ollama with no models, and blocks chat sending until a local model is selected.
+- Node syntax checks passed; readiness helper tests passed 2/2 and UI tests passed 4/4. The local API integration test could not connect because loopback access returned `EACCES`; CI remains pending.
+- No TripoSR source/model is configured in this environment. Real inference, browser/device interaction, and slicer or print validation remain unverified. Original PATCH-057 is next; the original 120-item numbering is unchanged.
+
+### Owner acceptance criteria for remaining 3D work
+
+- A reconstructed mesh must remain editable as geometry. Selection, cut, and add operations must change actual vertices/faces; color controls must apply to individual parts.
+- The owner also wants a generated object split into independent printable parts. Validate each exported part and assembly in a slicer; an OBJ preview or a 2.5D relief does not count as full reconstruction.
+- Track these acceptance criteria across original PATCH-057 onward without renumbering the 120-item plan. Boolean operations, durable project/history, full-mesh segmentation, hole repair, real TripoSR inference, and slicer/print checks remain open until verified.
