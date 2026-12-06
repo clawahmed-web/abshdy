@@ -1,4 +1,4 @@
-# Original PATCH-064 — explicit local model-fit advisory
+# Original PATCH-064 — explicit local model-fit advisory (CI and preview passed)
 
 ## Implemented
 
@@ -9,7 +9,7 @@
 ## Verification
 
 - Hardware helper tests passed 10/10. node --check passed for server.mjs, lib/hardware-info.mjs, and both changed test files.
-- The local /api/status integration test could not connect to loopback because Windows returned EACCES. GitHub CI and preview are pending.
+- The local /api/status integration test could not connect to loopback because Windows returned EACCES. CI [47607164682](https://github.com/clawahmed-web/abshdy/actions/runs/47607164682), OCR [47607164662](https://github.com/clawahmed-web/abshdy/actions/runs/47607164662), and release [preview-0b3af6a1381e](https://github.com/clawahmed-web/abshdy/releases/tag/preview-0b3af6a1381e) passed. The release contains APK, source ZIP, and checksums.
 - No local Ollama model, target device, browser, or TripoSR inference was run.
 
 ## Next

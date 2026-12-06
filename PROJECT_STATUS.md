@@ -2,10 +2,10 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — original PATCH-064 model-fit advisory (CI pending)
+## Current checkpoint — original PATCH-064 model-fit advisory (CI and preview passed)
 
 - The local status API now distinguishes its model-size ceiling based on detected NVIDIA VRAM (80% headroom budget) from an effective-system-RAM estimate (35%). It reports the basis, byte ceiling, reserved headroom, and that the estimate is advisory, then selects the largest already-installed model below that ceiling.
-- The focused hardware suite passed 10/10 and syntax checks passed. The local status API integration test could not connect to loopback due Windows EACCES; GitHub CI is pending. No chat UI was changed, and this estimate does not predict latency or exact GPU offload.
+- The focused hardware suite passed 10/10 and syntax checks passed. The local status API integration test could not connect to loopback because Windows returned EACCES. CI [47607164682](https://github.com/clawahmed-web/abshdy/actions/runs/47607164682) passed Node tests, backup verification, Android build, packaging, and preview publishing; OCR [47607164662](https://github.com/clawahmed-web/abshdy/actions/runs/47607164662) passed. Release [preview-0b3af6a1381e](https://github.com/clawahmed-web/abshdy/releases/tag/preview-0b3af6a1381e) contains APK, source ZIP, and SHA-256 sums. No local Ollama model or TripoSR inference was run.
 
 ## Previous checkpoint — original PATCH-063 RAM and TripoSR VRAM guidance (CI and preview passed; inference remains untested)
 
