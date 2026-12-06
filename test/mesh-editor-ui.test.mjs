@@ -23,6 +23,15 @@ test("3D editor offers a localized multi-part 3MF export with slicer color limit
   assert.match(app, /model\/3mf/);
 });
 
+test("3D editor can download all printable scene parts as separate STL files in one ZIP", () => {
+  assert.match(page, /id="export-stl-zip"[^>]*data-i18n="exportStlBundle"/);
+  assert.match(page, /data-i18n="stlBundleHint"/);
+  assert.match(app, /exportStlBundle\(state\.mesh\.objects\)/);
+  assert.match(app, /export-stl-zip"\)\.addEventListener\("click"/);
+  assert.match(app, /application\/zip/);
+  assert.match(app, /stlBundleReady:[\s\S]*stlBundleError:[\s\S]*stlBundleNeedsRepair:/);
+});
+
 test("3D print splitter exposes a custom local plane normal", () => {
   for (const axis of ["x", "y", "z"]) assert.match(page, new RegExp(`id="split-normal-${axis}"`));
   assert.match(page, /option value="custom" data-i18n="customDirection"/);

@@ -5,6 +5,7 @@ import { packMeshTriangles } from "./mesh-viewer.js";
 import { deserializeMeshProject, MAX_MESH_PROJECT_BYTES, serializeMeshProject } from "./mesh-project.js";
 import { inspectMeshForPrint } from "./mesh-print.js";
 import { exportThreeMfPackage } from "./mesh-3mf.js";
+import { exportStlBundle } from "./mesh-stl-bundle.js";
 import { reviewSql } from "./sql-review.js";
 import { diagnoseDatabaseError, reviewExecutionPlan } from "./db-diagnostics.js";
 import {
@@ -180,6 +181,8 @@ const words = {
     exportObj: "تصدير الأجزاء OBJ + MTL", objUnitsHint: "تصدير OBJ يحفظ محاور المشهد وأبعاده بالملليمتر.",
     exportThreeMf: "تصدير المشهد 3MF للطباعة", threeMfHint: "يجمع القطع كأجسام منفصلة داخل ملف واحد وبوحدة المليمتر. لازم كل قطعة تكون شبكة مغلقة وسليمة. ألوان السطح قد تحتاج برنامج تقطيع يدعم امتداد ألوان 3MF؛ صور الخامات المضمّنة لا تُصدّر.",
     threeMfReady: "تم تنزيل ملف 3MF بكل القطع المنفصلة. راجع الألوان واتجاه القطع والدعامات وإعدادات الطابعة والخامة في برنامج التقطيع.", threeMfError: "تعذر تجهيز ملف 3MF:", threeMfNeedsRepair: "تصدير الطباعة متوقف: لازم كل قطعة تكون مغلقة وسليمة. أصلح الفتحات البسيطة أو عدّل المجسم، ثم أعد المحاولة.",
+    exportStlBundle: "تنزيل كل قطع STL داخل ZIP", stlBundleHint: "يحمل كل جزء صالح في ملف STL مستقل داخل ZIP واحد وبوحدة المليمتر. STL لا يحفظ الألوان؛ استخدم 3MF لو برنامج التقطيع يدعم ألوان المواد.",
+    stlBundleReady: "تم تنزيل ملف ZIP بكل القطع. كل ملف STL يمثل جزءًا منفصلًا؛ راجع الاتجاه والدعامات والخامة قبل الطباعة.", stlBundleError: "تعذر تجهيز ملفات STL:", stlBundleNeedsRepair: "تصدير دفعة STL متوقف: لازم كل قطعة تكون شبكة مغلقة وسليمة. أصلح الجزء أو احذفه ثم أعد المحاولة.",
     objColorHint: "ملف MTL يحفظ لون كل جزء والمساحات الملوّنة. STL لا يحمل اللون، وصور الخامات المضمّنة لا تُصدّر.", objPackageReady: "تم تنزيل ملفي OBJ وMTL. احتفظ بهما في المجلد نفسه لعرض الألوان.", objExportError: "تعذر تجهيز ملفي OBJ وMTL:",
     imageRef: "ارفع صورة", emptyScene: "المشهد فاضي. أضف شكلًا أو استورد ملف OBJ، وبعدها عدّل كل جزء منفصلًا.",
     meshLimit: "رفع الصورة يحاول إنشاء مجسم كامل عبر TripoSR المحلي. نقش 2.5D خيار منفصل لصورة بارزة مسطحة، وليس بديلًا عن إعادة بناء الجسم.",
@@ -436,6 +439,8 @@ const words = {
     exportObj: "Export parts as OBJ + MTL", objUnitsHint: "OBJ exports use the scene axes and millimeter dimensions.",
     exportThreeMf: "Export scene as printable 3MF", threeMfHint: "Keeps scene parts as separate objects in one file using millimeter units. Every part must be a valid closed mesh. Surface colors may need a slicer that supports the 3MF Materials extension; embedded texture images are not exported.",
     threeMfReady: "Downloaded one 3MF file with the parts kept separate. Review colors, part orientation, supports, printer, and material settings in your slicer.", threeMfError: "Could not prepare the 3MF file:", threeMfNeedsRepair: "Print export stopped: every part must be a valid closed mesh. Repair simple openings or edit the mesh, then try again.",
+    exportStlBundle: "Download all STL parts as ZIP", stlBundleHint: "Packages each valid scene part as a separate STL file in millimeters. STL does not preserve colors; use 3MF when your slicer supports material colors.",
+    stlBundleReady: "Downloaded a ZIP with every part. Each STL is a separate piece; review orientation, supports, and material before printing.", stlBundleError: "Could not prepare the STL files:", stlBundleNeedsRepair: "STL bundle export stopped: every part must be a valid closed mesh. Repair or remove the part, then try again.",
     objColorHint: "The MTL file stores each part's color and painted surface areas. STL does not store color, and embedded texture images are not exported.", objPackageReady: "OBJ and MTL files downloaded. Keep them in the same folder to show the colors.", objExportError: "Could not prepare the OBJ and MTL files:",
     imageRef: "Upload a photo", emptyScene: "The scene is empty. Add a shape or import an OBJ, then edit each part separately.",
     meshLimit: "Uploading a photo tries full local reconstruction with TripoSR. A 2.5D relief is an optional flat-backed photo print, not a replacement for full object reconstruction.",
@@ -2117,6 +2122,7 @@ function syncMeshEditorControls() {
   syncSelectedVertexFields();
   $("export-obj").hidden = state.mesh.photoMode || state.mesh.objects.length === 0;
   $("export-3mf").hidden = state.mesh.photoMode || state.mesh.objects.length === 0;
+  $("export-stl-zip").hidden = state.mesh.photoMode || state.mesh.objects.length === 0;
 }
 
 function ensureInitialMeshObject() {
@@ -3098,6 +3104,22 @@ $("export-3mf").addEventListener("click", () => {
     setNotice("mesh-status", isOpenMesh ? t("threeMfNeedsRepair") : t("threeMfError") + " " + error.message, true);
   }
 });
+$("export-stl-zip").addEventListener("click", () => {
+  if (!state.mesh.objects.length) return;
+  try {
+    const bytes = exportStlBundle(state.mesh.objects);
+    const blob = new Blob([bytes], { type: "application/zip" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "abshdy-printable-parts-stl.zip";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+    setNotice("mesh-status", t("stlBundleReady"));
+  } catch (error) {
+    const isOpenMesh = /closed|non-manifold|orientation|degenerate/i.test(error.message);
+    setNotice("mesh-status", isOpenMesh ? t("stlBundleNeedsRepair") : t("stlBundleError") + " " + error.message, true);
+  }
+});
 function syncPhotoActions() {
   const hasPhoto = Boolean(state.mesh.photoPixels);
   $("photo-controls").hidden = !state.mesh.photoMode;
@@ -3174,6 +3196,7 @@ function setPhotoMode(enabled) {
   $("shape-control").hidden = false;
   $("export-obj").hidden = enabled || state.mesh.objects.length === 0;
   $("export-3mf").hidden = enabled || state.mesh.objects.length === 0;
+  $("export-stl-zip").hidden = enabled || state.mesh.objects.length === 0;
   $("export-stl").hidden = !enabled;
   $("photo-note").textContent = t("meshLimit");
   syncPhotoActions();
@@ -3186,6 +3209,7 @@ function setGeneratedMode(enabled) {
   $("shape-control").hidden = false;
   $("export-obj").hidden = state.mesh.objects.length === 0;
   $("export-3mf").hidden = state.mesh.objects.length === 0;
+  $("export-stl-zip").hidden = state.mesh.objects.length === 0;
   $("photo-note").textContent = enabled ? t("generatedMeshReady") :
     state.mesh.objects.length ? t("sceneReady") : t("meshLimit");
   let check = null;

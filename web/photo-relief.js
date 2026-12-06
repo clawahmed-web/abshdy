@@ -131,12 +131,13 @@ export function validateClosedMesh(mesh) {
   return { valid: errors.length === 0, errors, triangles: mesh.faces.length, checkedEdges: edges.size, signedVolumeMm3: signedVolume };
 }
 
-export function exportBinaryStl(mesh) {
+export function exportBinaryStl(mesh, { header = "Abshdy photo relief; units=mm" } = {}) {
   const validation = validateClosedMesh(mesh);
   if (!validation.valid) throw new TypeError(validation.errors.join(" "));
   if (mesh.faces.length > 0xffffffff) throw new RangeError("Mesh has too many triangles for binary STL.");
+  if (typeof header !== "string" || header.length > 4096) throw new TypeError("STL header text is invalid.");
   const bytes = new Uint8Array(84 + mesh.faces.length * 50);
-  bytes.set(new TextEncoder().encode("Abshdy photo relief; units=mm").subarray(0, 80));
+  bytes.set(new TextEncoder().encode(header).subarray(0, 80));
   const view = new DataView(bytes.buffer);
   view.setUint32(80, mesh.faces.length, true);
   let offset = 84;

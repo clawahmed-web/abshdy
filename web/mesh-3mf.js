@@ -1,7 +1,7 @@
 import { combineMeshObjects } from "./mesh-editor.js";
 import { validateClosedMesh } from "./photo-relief.js";
+import { createStoredZip } from "./zip-store.js";
 
-const encoder = new TextEncoder();
 const CORE_NAMESPACE = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02";
 const MATERIAL_NAMESPACE = "http://schemas.microsoft.com/3dmanufacturing/material/2015/02";
 const MAX_3MF_PARTS = 64;
@@ -30,94 +30,6 @@ function rgbaHex(color, alpha = 1) {
   const rgb = Array.isArray(color) ? color : [];
   if (rgb.length < 3) throw new TypeError("A 3MF surface color must have three channels.");
   return "#" + hexChannel(rgb[0]) + hexChannel(rgb[1]) + hexChannel(rgb[2]) + hexChannel(alpha);
-}
-
-function crc32(bytes) {
-  let crc = 0xFFFFFFFF;
-  for (const byte of bytes) {
-    crc ^= byte;
-    for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (0xEDB88320 & -(crc & 1));
-  }
-  return (crc ^ 0xFFFFFFFF) >>> 0;
-}
-
-function storedZip(entries) {
-  if (!Array.isArray(entries) || entries.length < 1 || entries.length > 0xFFFF) {
-    throw new TypeError("3MF package entry count is outside the supported limit.");
-  }
-  const prepared = entries.map(entry => ({
-    name: encoder.encode(entry.name),
-    data: encoder.encode(entry.content)
-  }));
-  const total = prepared.reduce((sum, entry) => sum + 30 + entry.name.length + entry.data.length + 46 + entry.name.length, 22);
-  if (total > MAX_3MF_PACKAGE_BYTES || total > 0xFFFFFFFF || prepared.some(entry =>
-    entry.name.length > 0xFFFF || entry.data.length > 0xFFFFFFFF)) {
-    throw new TypeError("The 3MF file exceeds the safe export size.");
-  }
-
-  const localParts = [], centralParts = [];
-  let localOffset = 0, centralSize = 0;
-  for (const entry of prepared) {
-    const checksum = crc32(entry.data);
-    const local = new Uint8Array(30 + entry.name.length);
-    const localView = new DataView(local.buffer);
-    localView.setUint32(0, 0x04034B50, true);
-    localView.setUint16(4, 20, true);
-    localView.setUint16(6, 0x0800, true);
-    localView.setUint16(8, 0, true);
-    localView.setUint16(10, 0, true);
-    localView.setUint16(12, 0x0021, true);
-    localView.setUint32(14, checksum, true);
-    localView.setUint32(18, entry.data.length, true);
-    localView.setUint32(22, entry.data.length, true);
-    localView.setUint16(26, entry.name.length, true);
-    localView.setUint16(28, 0, true);
-    local.set(entry.name, 30);
-    localParts.push(local, entry.data);
-
-    const central = new Uint8Array(46 + entry.name.length);
-    const centralView = new DataView(central.buffer);
-    centralView.setUint32(0, 0x02014B50, true);
-    centralView.setUint16(4, 20, true);
-    centralView.setUint16(6, 20, true);
-    centralView.setUint16(8, 0x0800, true);
-    centralView.setUint16(10, 0, true);
-    centralView.setUint16(12, 0, true);
-    centralView.setUint16(14, 0x0021, true);
-    centralView.setUint32(16, checksum, true);
-    centralView.setUint32(20, entry.data.length, true);
-    centralView.setUint32(24, entry.data.length, true);
-    centralView.setUint16(28, entry.name.length, true);
-    centralView.setUint16(30, 0, true);
-    centralView.setUint16(32, 0, true);
-    centralView.setUint16(34, 0, true);
-    centralView.setUint16(36, 0, true);
-    centralView.setUint32(38, 0, true);
-    centralView.setUint32(42, localOffset, true);
-    central.set(entry.name, 46);
-    centralParts.push(central);
-    localOffset += local.length + entry.data.length;
-    centralSize += central.length;
-  }
-
-  const end = new Uint8Array(22);
-  const endView = new DataView(end.buffer);
-  endView.setUint32(0, 0x06054B50, true);
-  endView.setUint16(4, 0, true);
-  endView.setUint16(6, 0, true);
-  endView.setUint16(8, prepared.length, true);
-  endView.setUint16(10, prepared.length, true);
-  endView.setUint32(12, centralSize, true);
-  endView.setUint32(16, localOffset, true);
-  endView.setUint16(20, 0, true);
-
-  const output = new Uint8Array(total);
-  let offset = 0;
-  for (const part of [...localParts, ...centralParts, end]) {
-    output.set(part, offset);
-    offset += part.length;
-  }
-  return output;
 }
 
 function preparePart(object, objectIndex) {
@@ -200,9 +112,9 @@ export function exportThreeMfPackage(objects) {
   const model = makeModelXml(parts);
   const contentTypes = `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/3D/3dmodel.model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>`;
   const rootRelationships = `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel-0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>`;
-  return storedZip([
+  return createStoredZip([
     { name: "[Content_Types].xml", content: contentTypes },
     { name: "_rels/.rels", content: rootRelationships },
     { name: "3D/3dmodel.model", content: model }
-  ]);
+  ], { maxBytes: MAX_3MF_PACKAGE_BYTES, maxEntries: 8 });
 }
