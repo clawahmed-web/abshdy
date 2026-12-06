@@ -2,7 +2,14 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — inserted PATCH-065-C multiple printable pieces (CI and preview passed)
+## Current checkpoint — inserted PATCH-065-D Boolean solid editing (CI and preview passed)
+
+- The 3D editor now combines two closed parts with union, subtraction, or intersection using their world-space transforms. Each result is validated as a closed editable mesh before the target updates; source surface colors remain, the cutting tool is removed only after success, and the operation is one undo step.
+- The local BSP operation is bounded to 10,000 triangles per input. Invalid/open meshes, empty intersections, and over-complex outputs are rejected without changing the scene.
+- Focused editor/print/project/viewer/TripoSR UI checks passed 70/70; local syntax checks passed. The full local Windows run had 159/212 passing; 53 failures included loopback tests blocked with EACCES and a dependent vision-benchmark failure. `npm` is unavailable locally; GitHub CI ran the Node suite successfully.
+- CI [47615808134](https://github.com/clawahmed-web/abshdy/actions/runs/47615808134) and OCR [47615808113](https://github.com/clawahmed-web/abshdy/actions/runs/47615808113) passed. Preview [preview-4f28a569c030](https://github.com/clawahmed-web/abshdy/releases/tag/preview-4f28a569c030) contains APK, source ZIP, and checksums.
+- Browser/device use, TripoSR inference, slicer import, and physical printing remain unverified. Next: close 3D mesh-editing gaps before returning to OCR/chat.
+
 
 - The local 3D editor now divides one supported closed mesh into 2–12 separately editable, capped parts in one undoable operation. The user chooses the custom cut-plane normal, starting offset, and gap; later cuts are distributed across the remaining extent, and unsafe cut positions are shifted away from vertices.
 - Every piece must pass closed-mesh validation before the edit is accepted. Existing face colors stay with their surfaces, caps use the base material color, and each piece exports as its own STL.
