@@ -1,10 +1,16 @@
 # Changelog
 
-## Original PATCH-059 — reliable local TripoSR setup on Windows (focused checks passed; CI pending)
+## Original PATCH-060 — per-part 3D print inspection (focused tests passed; CI pending)
+
+- Added a selected-part print report: world-space X/Y/Z dimensions in millimeters, triangulated face count, closed-surface/winding validation, and approximate volume when valid.
+- STL export is disabled for open or malformed selected geometry. The bilingual UI says this check does not replace slicer review of orientation, supports, printer, and material.
+- Focused mesh/editor/print tests passed 37/37; app and report-module syntax checks passed. The local Node suite reported 134/187 passing and 53 failures, including Windows loopback EACCES and a dependent vision-benchmark assertion. npm is unavailable in this shell. CI and preview are pending; no slicer or physical print was tested.
+
+## Original PATCH-059 — reliable local TripoSR setup on Windows (CI and preview passed)
 
 - The setup helper now prefers Python 3.11 or 3.10 through the Windows `py` launcher, while retaining the existing Python 3.8+ fallback with a compatibility warning.
 - After the owner installs GPU-enabled PyTorch in the isolated environment, setup installs the current `torchmcubes` build tools and builds that extension with `--no-build-isolation`, so it sees the same PyTorch/CUDA environment. It gives a clear Windows C++ Build Tools/Windows SDK error and warns that, without CUDA Toolkit 12+, surface extraction may use CPU even when PyTorch inference can use CUDA.
-- Focused mesh/project/TripoSR UI checks passed 49/49, including 10 installer/readiness checks; `node --check web/app.js` passed and the PowerShell script parsed. No package or model weights were installed; no inference was run. CI is pending.
+- Focused mesh/project/TripoSR UI checks passed 49/49, including 10 installer/readiness checks; `node --check web/app.js` passed and the PowerShell script parsed. GitHub Actions [47600723338](https://github.com/clawahmed-web/abshdy/actions/runs/47600723338) passed Node tests, backup verification, Android APK build/offline-permission checks, source packaging, and preview publishing; OCR [47600723415](https://github.com/clawahmed-web/abshdy/actions/runs/47600723415) passed. Release [preview-1000fe30a259](https://github.com/clawahmed-web/abshdy/releases/tag/preview-1000fe30a259) contains the APK, source ZIP, and SHA-256 sums. No package or model weights were installed and no inference was run.
 
 ## Original PATCH-058 — local 3D project save/load (CI and preview passed)
 

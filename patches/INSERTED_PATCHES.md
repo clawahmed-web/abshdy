@@ -4,6 +4,11 @@
 
 Keep original V120 patch numbering, scope and order unchanged. New owner requests are separate inserted patches, identified by a suffix on the most recent original patch (for example 013-A, 013-B). Implement and verify these additions before resuming the next original patch (014 in this example). Do not renumber or replace the original 120, and track inserted patches separately from original progress.
 
+## Current continuation priority (guidance only; no new patch number)
+
+- The owner prioritizes a real local image-to-full-3D result whose complete geometry can be edited, extended, cut, colored, split into print pieces, and exported. A 2.5D photo relief remains an optional flat-backed effect, never a full 3D reconstruction.
+- Continue 3D and print work before chat improvements. Keep model files local and do not claim real inference, slicer compatibility, or a physical print without evidence.
+
 A private test page is now deployed: [Abshdy Photo Relief Preview](https://abshdy-photo-relief-preview.iridescentapple5.chatgpt.site). It requires the owner's ChatGPT sign-in; deployment is confirmed, while live interaction review awaits sign-in. It is only a browser-local 2.5D relief/STL prototype, not the full app or full AI reconstruction. The CI debug APK is in [artifact 15913088504](https://github.com/clawahmed-web/abshdy/actions/runs/47474321665/artifacts/15913088504), a ZIP that expires 2026-12-12; the APK is a separate local-chat preview and does not include this 3D page. Continue to label server/model requirements accurately. No public exposure of a private server or repository; no paid infrastructure without approval.
 
 Inserted scope: 013-A Android testable preview (build, install, connection validation); 013-B handwritten OCR data acquisition/training and held-out 5,000-image test, as specified in HANDWRITING_OCR_PLAN.md (split into further suffixes if needed). The original Patch 014 remains unchanged and follows the inserted work. Neither inserted scope is complete until its corresponding real checks pass.

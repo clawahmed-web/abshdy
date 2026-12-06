@@ -2,13 +2,17 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — original PATCH-059 TripoSR Windows setup (focused checks passed; CI pending)
+## Current checkpoint — original PATCH-060 per-part 3D print inspection (focused tests passed; CI pending)
 
-- Updated the setup helper to prefer Python 3.11/3.10 when available, prepare native build tools in the isolated environment, and compile `torchmcubes` without build isolation after GPU-enabled PyTorch is installed.
-- The helper now explains that Windows may need Visual Studio C++ Build Tools and the Windows SDK; without CUDA Toolkit 12+, TripoSR can still use CUDA PyTorch while surface extraction may run on CPU.
-- Focused mesh/project/TripoSR UI checks passed 49/49, including the 10 installer/readiness UI checks; `node --check web/app.js` and PowerShell parsing passed. No packages or model weights were downloaded; inference was not run. GitHub CI is pending.
-- The full PATCH-058 CI and preview already passed at [run 47599712418](https://github.com/clawahmed-web/abshdy/actions/runs/47599712418), with OCR [47599712404](https://github.com/clawahmed-web/abshdy/actions/runs/47599712404). The latest release is [preview-f4e287dd29df](https://github.com/clawahmed-web/abshdy/releases/tag/preview-f4e287dd29df). Main remains unchanged.
+- Added a selected-part report with world-space X/Y/Z dimensions in millimeters, triangulated face count, closed-surface/winding validation, and approximate volume when the geometry is valid. Open or malformed parts cannot be exported as STL.
+- Focused mesh/editor/print tests passed 37/37; app and report-module syntax checks passed. npm is unavailable. The full local Node run reported 134/187 passing and 53 failing, including Windows loopback EACCES and a dependent vision-benchmark assertion; PATCH-060 CI is pending.
+- Geometry validation does not establish slicer compatibility or a successful physical print. No browser, TripoSR weights/inference, slicer, or printer was used. main remains unchanged.
 
+## Previous checkpoint — original PATCH-059 TripoSR Windows setup (CI and preview passed)
+
+- The setup helper prefers Python 3.11/3.10, prepares native build tools in its isolated environment, and builds torchmcubes after GPU-enabled PyTorch. Windows C++ Build Tools/Windows SDK requirements and the optional CUDA Toolkit 12+ path are explained.
+- Focused mesh/project/TripoSR UI checks passed 49/49, including 10 installer/readiness checks; app syntax and PowerShell parsing passed. GitHub Actions [47600723338](https://github.com/clawahmed-web/abshdy/actions/runs/47600723338) passed Node tests, backup, Android build/offline-permission checks, packaging, and preview publishing; OCR [47600723415](https://github.com/clawahmed-web/abshdy/actions/runs/47600723415) passed.
+- Release [preview-1000fe30a259](https://github.com/clawahmed-web/abshdy/releases/tag/preview-1000fe30a259) contains the APK, source ZIP, and SHA-256 sums. No model weights were downloaded or inference run. main remains unchanged.
 ## Previous checkpoint — original PATCH-058 local 3D project save/load (CI and preview passed)
 
 - Added a versioned local JSON project file for editable mesh geometry, part names, materials, embedded texture bytes, transforms, selection, and bounded undo/redo history. Older history is trimmed safely when needed; files larger than 64 MiB or invalid meshes/transforms are rejected.
@@ -287,7 +291,7 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Current release state
 
-Current update: inserted PATCH-029-A is browser, local, and CI verified; original PATCH-028 and PATCH-029 are CI verified.
+Current update: develop includes original PATCH-059, whose CI/OCR/Android preview release is [preview-1000fe30a259](https://github.com/clawahmed-web/abshdy/releases/tag/preview-1000fe30a259); original PATCH-060 is the active 3D print-inspection change with CI pending. main remains at its original baseline; V120 is incomplete.
 
 **Original PATCH-001 through PATCH-029, inserted PATCH-022-A/B/C plus PATCH-025-A/B/C, PATCH-027-A, and PATCH-029-A are on develop. V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The remote repository's existing main history remains untouched.
 

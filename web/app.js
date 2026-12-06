@@ -3,6 +3,7 @@ import { parseObjMesh, parseObjScene } from "./obj-mesh.js";
 import { parseGlbScene } from "./glb-mesh.js";
 import { packMeshTriangles } from "./mesh-viewer.js";
 import { deserializeMeshProject, MAX_MESH_PROJECT_BYTES, serializeMeshProject } from "./mesh-project.js";
+import { inspectMeshForPrint } from "./mesh-print.js";
 import { reviewSql } from "./sql-review.js";
 import { diagnoseDatabaseError, reviewExecutionPlan } from "./db-diagnostics.js";
 import {
@@ -156,6 +157,11 @@ const words = {
     splitSuccess: "اتقسم الجزء إلى قطعتين، واتحقق إن كل قطعة مغلقة. اختَر كل قطعة وصدّرها STL منفصلًا.",
     splitError: "تعذر تقسيم الجزء:", selectedStlNeedsRepair: "الجزء المحدد غير مغلق أو أوجهه غير سليمة؛ لن يُصدّر STL.",
     selectedStlReady: "تم تصدير الجزء المحدد STL بوحدة المليمتر.",
+    noSelectedPartPrint: "اختَر جزءًا من المجسم عشان تشوف مقاسه وفحصه قبل التصدير.",
+    selectedPartPrintValid: "فحص القطعة: {x} × {y} × {z} مم، {triangles} مثلث، وحجم تقريبي {volume} مم³. الشبكة مغلقة وسليمة هندسيًا.",
+    selectedPartPrintInvalid: "فحص القطعة: {x} × {y} × {z} مم، {triangles} مثلث. الشبكة مفتوحة أو فيها أوجه غير سليمة؛ تصدير STL متوقف.",
+    selectedPartPrintUnavailable: "تعذر فحص الجزء المحدد؛ لن يتاح تصدير STL.",
+    selectedPartPrintNote: "فحص الإغلاق لا يضمن نجاح الطباعة؛ راجع اتجاه القطعة والدعامات وإعدادات الطابعة والخامة في برنامج التقطيع.",
     modelImportHint: "اختَر ملف GLB أو ملف OBJ ومعه MTL لو موجود. ألوان الخامات تظهر في المعاينة؛ صور الخامات المضمّنة تُحفظ لكن لا تُرسم حاليًا.",
     scaleX: "مقياس X", scaleY: "مقياس Y", scaleZ: "مقياس Z", rotation: "دوران المعاينة",
     exportObj: "تصدير الأجزاء OBJ + MTL", objUnitsHint: "تصدير OBJ يحفظ محاور المشهد وأبعاده بالملليمتر.",
@@ -389,6 +395,11 @@ const words = {
     splitSuccess: "The part was cut into two pieces and both passed the closed-mesh check. Select each piece and export its own STL.",
     splitError: "Could not split the part:", selectedStlNeedsRepair: "The selected part is open or has invalid winding; STL was not exported.",
     selectedStlReady: "Selected part exported as an STL in millimeters.",
+    noSelectedPartPrint: "Select a model part to see its size and print check before export.",
+    selectedPartPrintValid: "Part check: {x} × {y} × {z} mm, {triangles} triangles, about {volume} mm³. The mesh is closed with valid face orientation.",
+    selectedPartPrintInvalid: "Part check: {x} × {y} × {z} mm, {triangles} triangles. The mesh is open or has invalid faces; STL export is disabled.",
+    selectedPartPrintUnavailable: "Could not inspect the selected part; STL export is disabled.",
+    selectedPartPrintNote: "A closed-mesh check does not guarantee a successful print; review part orientation, supports, printer, and material settings in your slicer.",
     modelImportHint: "Choose a GLB, or an OBJ and its MTL file. Material colors show in the preview; embedded texture images are stored but not rendered yet.",
     scaleX: "Scale X", scaleY: "Scale Y", scaleZ: "Scale Z", rotation: "Preview rotation",
     exportObj: "Export parts as OBJ + MTL", objUnitsHint: "OBJ exports use the scene axes and millimeter dimensions.",
@@ -1914,10 +1925,12 @@ function syncSplitPrintControls(object = selectedMeshObject(), { resetOffset = f
   const axisIndex = { x: 0, y: 1, z: 2 }[axis];
   const offsetField = $("split-offset");
   const rangeNote = $("split-cut-range");
+  $("selected-part-print-note").textContent = t("selectedPartPrintNote");
   $("split-mesh-object").disabled = !object;
   if (!object) {
     $("export-selected-stl").disabled = true;
     rangeNote.textContent = "";
+    $("selected-part-print-report").textContent = t("noSelectedPartPrint");
     return;
   }
   const { minimum, maximum } = getMeshAxisBounds(object.mesh, axis);
@@ -1933,12 +1946,22 @@ function syncSplitPrintControls(object = selectedMeshObject(), { resetOffset = f
   state.mesh.splitOffsetObjectId = object.id;
   rangeNote.textContent = t("cutRange").replace("{min}", minimum.toFixed(2)).replace("{max}", maximum.toFixed(2));
   try {
-    $("export-selected-stl").disabled = !validateClosedMesh(combineMeshObjects([object])).valid;
+    const report = inspectMeshForPrint(state.mesh.objects, object.id);
+    const template = t(report.valid ? "selectedPartPrintValid" : "selectedPartPrintInvalid");
+    const values = {
+      x: report.dimensionsMm[0].toFixed(2),
+      y: report.dimensionsMm[1].toFixed(2),
+      z: report.dimensionsMm[2].toFixed(2),
+      triangles: report.triangles.toLocaleString(state.lang === "ar" ? "ar-EG" : "en-US"),
+      volume: report.volumeMm3 === null ? "—" : report.volumeMm3.toLocaleString(state.lang === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 2 })
+    };
+    $("selected-part-print-report").textContent = template.replace(/\{(x|y|z|triangles|volume)\}/g, (_, key) => values[key]);
+    $("export-selected-stl").disabled = !report.valid;
   } catch {
     $("export-selected-stl").disabled = true;
+    $("selected-part-print-report").textContent = t("selectedPartPrintUnavailable");
   }
 }
-
 function meshObjectColorHex(object) {
   const color = object?.material?.baseColorFactor || [0.3, 0.91, 0.83, 1];
   return "#" + color.slice(0, 3).map(value => Math.round(value * 255).toString(16).padStart(2, "0")).join("");

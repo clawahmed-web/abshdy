@@ -12,7 +12,7 @@
 - Focused mesh/project/TripoSR UI tests passed 49/49, including stable-Python preference, dependency-build ordering, and user-visible Windows/CUDA notes (10/10 TripoSR UI/setup checks).
 - `node --check web/app.js` passed and PowerShell parsed `scripts/setup-triposr.ps1` without errors.
 - The setup script was not executed; no packages or model weights were downloaded. No real TripoSR inference, target-PC test, slicer import, or print was performed.
-- GitHub CI and preview are pending.
+- GitHub Actions [47600723338](https://github.com/clawahmed-web/abshdy/actions/runs/47600723338) passed Node tests, backup verification, Android APK build/offline-permission checks, source packaging, and preview publishing; OCR [47600723415](https://github.com/clawahmed-web/abshdy/actions/runs/47600723415) passed. Release [preview-1000fe30a259](https://github.com/clawahmed-web/abshdy/releases/tag/preview-1000fe30a259) contains the APK, source ZIP, and SHA-256 sums.
 
 ## Limits and next work
 
