@@ -4,14 +4,14 @@ The 120 entries are focused completion items. Each actual patch commit adds a PA
 
 Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
-See [PATCH-065.md](PATCH-065.md) and inserted [PATCH-065-A.md](PATCH-065-A.md) through [PATCH-065-O.md](PATCH-065-O.md) for implementation, checks, and remaining verification.
+See [PATCH-065.md](PATCH-065.md) and inserted [PATCH-065-A.md](PATCH-065-A.md) through [PATCH-065-P.md](PATCH-065-P.md) for implementation, checks, and remaining verification.
 
 Current 3D focus: true local TripoSR reconstruction remains the target, with 2.5D relief optional. The editor supports surface/vertex shaping, per-part and face colors, arbitrary-plane cuts, 2–12 capped pieces, Boolean union/subtract/intersect, simple planar-hole repair, project save/load with undo/redo, generated-part print checks, multi-object 3MF color export, separate validated STL files in one ZIP, printer-bed fit checking, orientation suggestions and application, and centered/corner bed placement for the selected part. Windows TripoSR setup now has an explicit CPU-only PyTorch option when PyTorch is unavailable; it does not verify real inference. No slicer import/color check or physical print has run; keep 3D first, then OCR, then chat.
 
 
 ## Latest inserted 3D patch
 
-[PATCH-065-O](PATCH-065-O.md) prepares the offline DINO encoder configuration and offers prebuilt CPU surface extraction for Windows. The Windows-focused suite passed 23/23, including the local readiness endpoint and a missing/present DINO configuration fixture. The setup parser, three path-guard cases, and relevant JavaScript and Python syntax checks passed. [CI 47629336216](https://github.com/clawahmed-web/abshdy/actions/runs/47629336216) passed on attempt 2 after Maven Central returned HTTP 429 to the APK build in attempt 1. [OCR 47629336293](https://github.com/clawahmed-web/abshdy/actions/runs/47629336293) passed. [Preview preview-3b562fa5ae58](https://github.com/clawahmed-web/abshdy/releases/tag/preview-3b562fa5ae58) includes [Web source ZIP](https://github.com/clawahmed-web/abshdy/releases/download/preview-3b562fa5ae58/Abshdy-V120-source.zip), [Android APK](https://github.com/clawahmed-web/abshdy/releases/download/preview-3b562fa5ae58/Abshdy-Android-preview.apk), and [SHA-256](https://github.com/clawahmed-web/abshdy/releases/download/preview-3b562fa5ae58/SHA256SUMS.txt). The real Windows run is waiting for the checkpoint and dependencies.
+[PATCH-065-P](PATCH-065-P.md) keeps generated OBJ colors as editable surface colors and adds an undoable whole-part recolor. 62/62 focused mesh, OBJ, and UI tests and JavaScript syntax checks passed. [CI 47630215740](https://github.com/clawahmed-web/abshdy/actions/runs/47630215740), [OCR 47630215724](https://github.com/clawahmed-web/abshdy/actions/runs/47630215724), and [Preview preview-5b62752e3463](https://github.com/clawahmed-web/abshdy/releases/tag/preview-5b62752e3463) passed. The official TripoSR checkpoint is downloaded and matches its published SHA-256. The Windows dependency install is still running. The smoke run, slicer review, and physical print are pending.
 
 ## Recovery and release foundation (001–010)
 

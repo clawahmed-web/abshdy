@@ -2,7 +2,14 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — inserted PATCH-065-O offline TripoSR setup
+## Current checkpoint — inserted PATCH-065-P editable reconstruction colors
+
+- The editor imports normalized RGB from colored OBJ vertices, including TripoSR output, into editable per-face colors. The existing surface paint and print export retain those colors. An explicit whole-part color action is undoable.
+- 62/62 focused mesh, OBJ, and UI tests and JavaScript syntax checks passed. [CI 47630215740](https://github.com/clawahmed-web/abshdy/actions/runs/47630215740), [OCR 47630215724](https://github.com/clawahmed-web/abshdy/actions/runs/47630215724), and [Preview preview-5b62752e3463](https://github.com/clawahmed-web/abshdy/releases/tag/preview-5b62752e3463) passed.
+- [Web source ZIP](https://github.com/clawahmed-web/abshdy/releases/download/preview-5b62752e3463/Abshdy-V120-source.zip), [Android APK](https://github.com/clawahmed-web/abshdy/releases/download/preview-5b62752e3463/Abshdy-Android-preview.apk), and [SHA-256](https://github.com/clawahmed-web/abshdy/releases/download/preview-5b62752e3463/SHA256SUMS.txt).
+- The official TripoSR checkpoint is downloaded and matches its published SHA-256. The Windows dependency install is still running. The smoke run, slicer review, and physical print are pending. Next: expand printer-fit splitting to multiple world axes.
+
+## Previous checkpoint — inserted PATCH-065-O offline TripoSR setup
 
 - Windows setup caches the DINO encoder configuration for offline TripoSR. Reconstruction and readiness share the same cache. A new optional CPU surface extractor uses a prebuilt wheel, and the setup uses compatible Python packages.
 - The Windows-focused suite passed 23/23, including the local readiness endpoint and a missing/present DINO configuration fixture. The setup parser, three path-guard cases, and relevant JavaScript and Python syntax checks passed. [CI 47629336216](https://github.com/clawahmed-web/abshdy/actions/runs/47629336216) passed on attempt 2 after Maven Central returned HTTP 429 to the APK build in attempt 1. [OCR 47629336293](https://github.com/clawahmed-web/abshdy/actions/runs/47629336293) passed.
