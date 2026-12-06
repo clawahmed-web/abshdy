@@ -697,6 +697,87 @@ function getMeshBounds(mesh) {
   return { minimum, maximum, center: minimum.map((value, axis) => (value + maximum[axis]) / 2) };
 }
 
+function rotationMatrix(rotationDegrees) {
+  const rotation = rotationDegrees.map(value => value * Math.PI / 180);
+  const columns = [
+    rotateRadians([1, 0, 0], rotation),
+    rotateRadians([0, 1, 0], rotation),
+    rotateRadians([0, 0, 1], rotation)
+  ];
+  return [0, 1, 2].map(row => columns.map(column => column[row]));
+}
+
+function multiplyMatrix3(left, right) {
+  return [0, 1, 2].map(row => [0, 1, 2].map(column =>
+    left[row][0] * right[0][column] + left[row][1] * right[1][column] + left[row][2] * right[2][column]
+  ));
+}
+
+function multiplyMatrixVector3(matrix, vector) {
+  return matrix.map(row => row[0] * vector[0] + row[1] * vector[1] + row[2] * vector[2]);
+}
+
+function eulerRotationFromMatrix(matrix) {
+  const y = Math.asin(Math.max(-1, Math.min(1, -matrix[2][0])));
+  const cosineY = Math.cos(y);
+  let x, z;
+  if (Math.abs(cosineY) > 1e-8) {
+    x = Math.atan2(matrix[2][1], matrix[2][2]);
+    z = Math.atan2(matrix[1][0], matrix[0][0]);
+  } else {
+    x = Math.atan2(-matrix[1][2], matrix[1][1]);
+    z = 0;
+  }
+  const normalizeDegrees = value => {
+    const normalized = ((value * 180 / Math.PI + 180) % 360 + 360) % 360 - 180;
+    return Math.abs(normalized) < 1e-10 ? 0 : normalized;
+  };
+  return [x, y, z].map(normalizeDegrees);
+}
+
+export function applyMeshObjectAxisPermutation(objects, objectId, sourceAxes) {
+  if (!Array.isArray(objects) || typeof objectId !== "string") {
+    throw new TypeError("Choose a mesh part before applying an orientation.");
+  }
+  const source = objects.find(object => object.id === objectId);
+  if (!source) throw new TypeError("The selected mesh part is no longer in the scene.");
+  const axes = ["X", "Y", "Z"];
+  if (!Array.isArray(sourceAxes) || sourceAxes.length !== 3 ||
+      sourceAxes.some(axis => !axes.includes(axis)) || new Set(sourceAxes).size !== 3) {
+    throw new TypeError("Choose each of the X, Y, and Z source axes exactly once.");
+  }
+
+  const sourceIndices = sourceAxes.map(axis => axes.indexOf(axis));
+  let inversions = 0;
+  for (let first = 0; first < 3; first++) {
+    for (let second = first + 1; second < 3; second++) {
+      if (sourceIndices[first] > sourceIndices[second]) inversions++;
+    }
+  }
+  const signs = [inversions % 2 ? -1 : 1, 1, 1];
+  const worldPermutation = [0, 1, 2].map(axis => {
+    const row = [0, 0, 0];
+    row[sourceIndices[axis]] = signs[axis];
+    return row;
+  });
+  const currentRotation = rotationMatrix(source.transform.rotation);
+  const nextRotation = multiplyMatrix3(worldPermutation, currentRotation);
+  const bounds = getMeshBounds(source.mesh);
+  const scaledCenter = bounds.center.map((value, axis) => value * source.transform.scale[axis]);
+  const oldWorldCenter = multiplyMatrixVector3(currentRotation, scaledCenter)
+    .map((value, axis) => value + source.transform.position[axis]);
+  const newPosition = multiplyMatrixVector3(nextRotation, scaledCenter)
+    .map((value, axis) => oldWorldCenter[axis] - value);
+  const transform = {
+    position: newPosition,
+    rotation: eulerRotationFromMatrix(nextRotation),
+    scale: [...source.transform.scale]
+  };
+  transformObjectVertex(bounds.center, transform);
+  const oriented = { ...source, transform };
+  return objects.map(object => object === source ? oriented : object);
+}
+
 function getPrimitiveDimensions(object, shape) {
   if (!object || object.primitiveShape !== shape) return null;
   transformObjectVertex([0, 0, 0], object.transform);
@@ -1892,3 +1973,4 @@ export function exportObjMtlPackage(objects) {
     materialLibraryName
   };
 }
+

@@ -11,6 +11,7 @@ import { diagnoseDatabaseError, reviewExecutionPlan } from "./db-diagnostics.js"
 import {
   appendMeshObject, applyMeshBoolean, combineMeshObjects, createMeshObject, createPrimitiveMesh,
   getBoxDimensions, getSphereDimensions, getCylinderDimensions,
+  applyMeshObjectAxisPermutation,
   getMeshPlaneBounds,
   setBoxDimensions, setSphereDimensions, setCylinderDimensions,
   applyMeshBrush, createMeshBrushContext, createMeshObjectDragContext, createMeshVertexDragContext, deleteMeshFace, deleteMeshTriangles,
@@ -176,13 +177,14 @@ const words = {
     selectedPartPrintInvalid: "فحص القطعة: {x} × {y} × {z} مم، {triangles} مثلث. الشبكة مفتوحة أو فيها أوجه غير سليمة؛ تصدير STL متوقف.",
     selectedPartPrintUnavailable: "تعذر فحص الجزء المحدد؛ لن يتاح تصدير STL.",
     selectedPartPrintNote: "فحص الإغلاق لا يضمن نجاح الطباعة؛ راجع اتجاه القطعة والدعامات وإعدادات الطابعة والخامة في برنامج التقطيع.",
-    printerFitTitle: "مقاس سرير الطابعة", printerFitHint: "اكتب المقاس المتاح في X/Y/Z بالملليمتر. الفحص يقارن أبعاد الجزء في اتجاهه الحالي فقط؛ لا يعيد تدويره ولا يضمن نجاح الطباعة.",
+    printerFitTitle: "مقاس سرير الطابعة", printerFitHint: "اكتب المقاس المتاح في X/Y/Z بالملليمتر. الفحص يبدأ من اتجاه الجزء الحالي ويقترح تبديلات محاور 90°؛ لا يضمن نجاح الطباعة.",
     printerFitX: "العرض X (مم)", printerFitY: "العمق Y (مم)", printerFitZ: "الارتفاع Z (مم)",
     printerFitEnter: "اكتب أبعاد السرير الثلاثة لبدء فحص المقاس.", printerFitInvalid: "اكتب لكل محور قيمة بين 1 و10000 مم.", printerFitNeedsClosed: "لا يمكن فحص ملاءمة قطعة مفتوحة؛ أصلحها أو أغلقها أولًا.", printerFitNoPart: "اختَر قطعة لفحص مقاسها.",
     printerFitFits: "أبعاد القطعة {x} × {y} × {z} مم وتناسب السرير المدخل في اتجاهها الحالي.",
     printerFitTooLarge: "أبعاد القطعة {x} × {y} × {z} مم؛ السرير المدخل {bx} × {by} × {bz} مم. المحاور الأكبر من السرير: {axes}.",
-    printerFitAlternatives: "تدويرات محاور 90° الأخرى التي تدخل: {options}. ترتيب X/Y/Z هنا يوضح المحاور الأصلية التي ستقابلها؛ نفّذ التدوير في برنامج التقطيع. المجسم نفسه لم يتغير.",
+    printerFitAlternatives: "تدويرات محاور 90° الأخرى التي تدخل: {options}. ترتيب X/Y/Z يوضح المحاور الأصلية التي ستقابلها؛ اختَر اتجاهًا من القائمة وطبّقه هنا أو في برنامج التقطيع.",
     printerFitNoAlternative: "لا يوجد تبديل محاور بزاوية 90° يدخل القطعة. قسّمها أو استخدم سريرًا أكبر؛ الدوران المائل غير محسوب.",
+    printerFitApplyLabel: "الاتجاه البديل", printerFitApplyButton: "تطبيق الاتجاه على الجزء", printerFitApplied: "اتطبق الاتجاه المختار على الجزء؛ تقدر تتراجع عنه.", printerFitApplyError: "تعذر تطبيق الاتجاه:",
     modelImportHint: "اختَر ملف GLB أو ملف OBJ ومعه MTL لو موجود. ألوان الخامات تظهر في المعاينة؛ صور الخامات المضمّنة تُحفظ لكن لا تُرسم حاليًا.",
     scaleX: "مقياس X", scaleY: "مقياس Y", scaleZ: "مقياس Z", rotation: "دوران المعاينة",
     exportObj: "تصدير الأجزاء OBJ + MTL", objUnitsHint: "تصدير OBJ يحفظ محاور المشهد وأبعاده بالملليمتر.",
@@ -444,13 +446,14 @@ const words = {
     selectedPartPrintInvalid: "Part check: {x} × {y} × {z} mm, {triangles} triangles. The mesh is open or has invalid faces; STL export is disabled.",
     selectedPartPrintUnavailable: "Could not inspect the selected part; STL export is disabled.",
     selectedPartPrintNote: "A closed-mesh check does not guarantee a successful print; review part orientation, supports, printer, and material settings in your slicer.",
-    printerFitTitle: "Printer bed size", printerFitHint: "Enter the usable X/Y/Z dimensions in millimeters. This compares the part in its current orientation; it does not rotate it or guarantee a successful print.",
+    printerFitTitle: "Printer bed size", printerFitHint: "Enter the usable X/Y/Z dimensions in millimeters. The check starts from the current orientation and suggests 90° axis permutations; it does not guarantee a successful print.",
     printerFitX: "Width X (mm)", printerFitY: "Depth Y (mm)", printerFitZ: "Height Z (mm)",
     printerFitEnter: "Enter all three bed dimensions to check fit.", printerFitInvalid: "Enter a value from 1 to 10000 mm for each axis.", printerFitNeedsClosed: "An open part cannot pass the fit check; repair or close it first.", printerFitNoPart: "Select a part to check its size.",
     printerFitFits: "The part is {x} × {y} × {z} mm and fits the entered bed in its current orientation.",
     printerFitTooLarge: "The part is {x} × {y} × {z} mm; the entered bed is {bx} × {by} × {bz} mm. Oversized axes: {axes}.",
-    printerFitAlternatives: "Other fitting 90° axis permutations: {options}. The X/Y/Z order shows which original part axes supply each bed axis. Rotate it in your slicer; the mesh is unchanged.",
+    printerFitAlternatives: "Other fitting 90° axis permutations: {options}. The X/Y/Z order shows which original axes map to the bed axes; choose one and apply it here or in your slicer.",
     printerFitNoAlternative: "No 90° axis permutation fits. Split the part or use a larger bed; angled rotations are not checked.",
+    printerFitApplyLabel: "Alternative orientation", printerFitApplyButton: "Apply orientation to part", printerFitApplied: "Applied the selected orientation to the part. You can undo this edit.", printerFitApplyError: "Could not apply orientation:",
     modelImportHint: "Choose a GLB, or an OBJ and its MTL file. Material colors show in the preview; embedded texture images are stored but not rendered yet.",
     scaleX: "Scale X", scaleY: "Scale Y", scaleZ: "Scale Z", rotation: "Preview rotation",
     exportObj: "Export parts as OBJ + MTL", objUnitsHint: "OBJ exports use the scene axes and millimeter dimensions.",
@@ -2049,9 +2052,15 @@ function syncSplitPrintControls(object = selectedMeshObject(), { resetOffset = f
 function updateBuildVolumeFit(report) {
   const result = $("selected-part-fit-report");
   const orientationResult = $("selected-part-fit-orientations");
+  const orientationControls = $("printer-fit-orientation-controls");
+  const orientationSelect = $("printer-fit-orientation");
+  const applyOrientation = $("apply-printer-fit-orientation");
   const inputs = ["printer-bed-x", "printer-bed-y", "printer-bed-z"].map(id => $(id));
   const entered = inputs.map(input => input.value.trim());
   orientationResult.textContent = "";
+  orientationControls.hidden = true;
+  orientationSelect.replaceChildren();
+  applyOrientation.disabled = true;
   if (!entered.some(Boolean)) {
     result.textContent = report ? t("printerFitEnter") : t("printerFitNoPart");
     return;
@@ -2087,6 +2096,14 @@ function updateBuildVolumeFit(report) {
         `${orientation.sourceAxes.join("/")} (${orientation.dimensionsMm.map(value => value.toFixed(2)).join(" × ")} mm)`
       ).join("; ");
       orientationResult.textContent = t("printerFitAlternatives").replace("{options}", options);
+      for (const orientation of alternatives) {
+        const option = document.createElement("option");
+        option.value = orientation.sourceAxes.join("/");
+        option.textContent = `${option.value} (${orientation.dimensionsMm.map(value => value.toFixed(2)).join(" × ")} mm)`;
+        orientationSelect.append(option);
+      }
+      orientationControls.hidden = false;
+      applyOrientation.disabled = false;
     } else if (!fit.fits) {
       orientationResult.textContent = t("printerFitNoAlternative");
     }
@@ -2099,6 +2116,21 @@ function updateBuildVolumeFit(report) {
 for (const id of ["printer-bed-x", "printer-bed-y", "printer-bed-z"]) {
   $(id).addEventListener("input", () => syncSplitPrintControls());
 }
+
+$("apply-printer-fit-orientation").addEventListener("click", () => {
+  const object = selectedMeshObject();
+  if (!object) return;
+  try {
+    const sourceAxes = $("printer-fit-orientation").value.split("/");
+    const objects = applyMeshObjectAxisPermutation(state.mesh.objects, object.id, sourceAxes);
+    rememberMeshEdit();
+    state.mesh.objects = objects;
+    refreshEditorScene();
+    setNotice("mesh-status", t("printerFitApplied"));
+  } catch (error) {
+    setNotice("mesh-status", t("printerFitApplyError") + " " + error.message, true);
+  }
+});
 
 function meshObjectColorHex(object) {
   const color = object?.material?.baseColorFactor || [0.3, 0.91, 0.83, 1];

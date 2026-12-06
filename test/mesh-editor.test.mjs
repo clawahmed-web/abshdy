@@ -4,6 +4,7 @@ import { validateClosedMesh } from "../web/photo-relief.js";
 import { exportThreeMfPackage } from "../web/mesh-3mf.js";
 import {
   appendMeshObject,
+  applyMeshObjectAxisPermutation,
   applyMeshBoolean,
   applyMeshBrush,
   combineMeshObjects,
@@ -52,6 +53,37 @@ test("cube, sphere, and cylinder primitives are closed printable solids", () => 
     const mesh = combineMeshObjects([object]);
     assert.equal(validateClosedMesh(mesh).valid, true, kind + " should have closed outward geometry");
   }
+});
+
+test("applying a 90-degree axis permutation preserves world center, scale, and printable winding", () => {
+  const source = createMeshObject(createPrimitiveMesh("Box"), { id: "oriented", name: "Test part" });
+  source.transform = { position: [14, -9, 22], rotation: [29, -37, 11], scale: [2, 1, 0.5] };
+  const beforeMesh = combineMeshObjects([source]);
+  const measure = mesh => {
+    const minimum = [Infinity, Infinity, Infinity], maximum = [-Infinity, -Infinity, -Infinity];
+    for (const vertex of mesh.vertices) for (let axis = 0; axis < 3; axis++) {
+      minimum[axis] = Math.min(minimum[axis], vertex[axis]);
+      maximum[axis] = Math.max(maximum[axis], vertex[axis]);
+    }
+    return { dimensions: minimum.map((value, axis) => maximum[axis] - value), center: minimum.map((value, axis) => (value + maximum[axis]) / 2) };
+  };
+  const before = measure(beforeMesh);
+  for (const sourceAxes of [["X", "Y", "Z"], ["X", "Z", "Y"], ["Y", "X", "Z"], ["Y", "Z", "X"], ["Z", "X", "Y"], ["Z", "Y", "X"]]) {
+    const order = sourceAxes.map(axis => ["X", "Y", "Z"].indexOf(axis));
+    const oriented = applyMeshObjectAxisPermutation([source], source.id, sourceAxes)[0];
+    const after = measure(combineMeshObjects([oriented]));
+    assert.ok(after.dimensions.every((value, axis) => Math.abs(value - before.dimensions[order[axis]]) < 1e-7), sourceAxes.join("/"));
+    assert.ok(after.center.every((value, axis) => Math.abs(value - before.center[axis]) < 1e-7), sourceAxes.join("/") + " center");
+    assert.equal(validateClosedMesh(combineMeshObjects([oriented])).valid, true, sourceAxes.join("/") + " winding");
+    assert.deepEqual(oriented.transform.scale, source.transform.scale);
+  }
+  assert.deepEqual(source.transform.rotation, [29, -37, 11], "the source object stays unchanged");
+});
+
+test("axis permutation validates the selection and requires each axis exactly once", () => {
+  const part = createMeshObject(createPrimitiveMesh("Box"), { id: "part", name: "Part" });
+  assert.throws(() => applyMeshObjectAxisPermutation([part], part.id, ["X", "X", "Z"]), /each of the X, Y, and Z/i);
+  assert.throws(() => applyMeshObjectAxisPermutation([part], "missing", ["X", "Y", "Z"]), /no longer in the scene/i);
 });
 
 test("keeps imported material metadata and embedded bytes attached to editable parts", () => {
@@ -914,3 +946,4 @@ test("mesh extrusion height stays in world millimeters on rotated and scaled par
   assert.ok(cap.every(vertex => Math.abs(vertex[1] - 25) < 1e-8), "the rotated side moves outward by 5 world mm");
   assert.equal(validateClosedMesh(after).valid, true);
 });
+

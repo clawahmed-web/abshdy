@@ -62,3 +62,13 @@ test("3D editor exposes a localized, limited planar hole-repair action", () => {
   assert.match(app, /repairHolesNonPlanar:[\s\S]*repairHolesUnsafe:/);
   assert.match(app, /repairHolesError:\s*"Could not cap the openings:/);
 });
+
+test("printer fit suggestions can be applied to the selected part as an undoable edit", () => {
+  assert.match(page, /id="printer-fit-orientation-controls" hidden/);
+  assert.match(page, /id="printer-fit-orientation"/);
+  assert.match(page, /id="apply-printer-fit-orientation"[^>]*disabled/);
+  assert.match(app, /applyMeshObjectAxisPermutation\(state\.mesh\.objects, object\.id, sourceAxes\)/);
+  assert.match(app, /const objects = applyMeshObjectAxisPermutation[\s\S]*rememberMeshEdit\(\)[\s\S]*state\.mesh\.objects = objects/);
+  assert.match(app, /printerFitApplied:[\s\S]*printerFitApplyError:/);
+});
+
