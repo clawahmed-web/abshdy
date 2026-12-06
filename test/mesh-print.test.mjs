@@ -148,10 +148,11 @@ test("build-volume split stages closed pieces in world millimeters for a rotated
   const plan = planBuildVolumeSplit(scene, box.id, bed, () => `split-${++id}`);
 
   assert.equal(plan.status, "ready");
-  assert.equal(plan.axis, "Y");
+  assert.equal(plan.cuts.length, 1);
+  assert.equal(plan.cuts[0].axis, "Y");
   assert.equal(plan.partIds.length, 3);
-  assert.ok(Math.abs(plan.cutPositionsMm[0] + 15) < 1e-8);
-  assert.ok(Math.abs(plan.cutPositionsMm[1] - 5) < 1e-8);
+  assert.ok(Math.abs(plan.cuts[0].cutPositionsMm[0] + 15) < 1e-8);
+  assert.ok(Math.abs(plan.cuts[0].cutPositionsMm[1] - 5) < 1e-8);
   assert.ok(plan.reports.every(piece => piece.valid && checkBuildVolumeFit(piece, bed).fits));
   assert.ok(Math.abs(plan.reports.reduce((total, part) => total + part.volumeMm3, 0) - 12000) < 1e-6);
   assert.ok(plan.objects.find(part => part.id === plan.partIds[0]).material.faceColors.some(color => color[0] === 0.8));
@@ -164,7 +165,45 @@ test("build-volume split does not stage cuts for parts that fit or exceed the su
   const open = createMeshObject({ vertices: [[0, 0, 0], [1, 0, 0], [0, 1, 0]], faces: [[0, 1, 2]] }, { id: "open" });
   const id = () => assert.fail("No new IDs should be allocated");
   assert.deepEqual(planBuildVolumeSplit([box], box.id, [20, 20, 20], id), { status: "fits" });
-  assert.deepEqual(planBuildVolumeSplit([box], box.id, [19, 20, 19], id), { status: "multiple-axes" });
   assert.deepEqual(planBuildVolumeSplit([box], box.id, [1, 20, 20], id), { status: "piece-limit" });
   assert.deepEqual(planBuildVolumeSplit([open], open.id, [12, 12, 12], id), { status: "open" });
+});
+
+test("a part oversized on two axes produces separate closed pieces with intact volume", () => {
+  const box = createMeshObject(createPrimitiveMesh("Box"), { id: "wide", name: "Wide part" });
+  box.transform.scale = [3, 2.4, 0.5];
+  const bed = [32, 30, 12];
+  const original = inspectMeshForPrint([box], box.id);
+  let id = 0;
+  const plan = planBuildVolumeSplit([box], box.id, bed, () => "piece-" + (++id));
+  assert.equal(plan.status, "ready");
+  assert.deepEqual(new Set(plan.cuts.map(cut => cut.axis)), new Set(["X", "Y"]));
+  assert.ok(plan.partIds.length >= 4 && plan.partIds.length <= 12);
+  assert.ok(plan.reports.every(piece => piece.valid && checkBuildVolumeFit(piece, bed).fits));
+  const sum = plan.reports.reduce((total, piece) => total + piece.volumeMm3, 0);
+  assert.ok(Math.abs(sum - original.volumeMm3) < 1e-6);
+  assert.equal(box.name, "Wide part");
+  assert.equal(plan.objects.find(part => part.id === plan.partIds[0]).name, "Wide part · 1");
+  assert.equal(plan.reports[0].name, "Wide part · 1");
+});
+
+test("a multi-axis split that would exceed the piece cap leaves the entire scene intact", () => {
+  const box = createMeshObject(createPrimitiveMesh("Box"), { id: "large" });
+  const scene = [box];
+  const original = structuredClone(scene);
+  let id = 0;
+  const plan = planBuildVolumeSplit(scene, box.id, [5.25, 5.25, 20], () => "piece-" + (++id));
+  assert.deepEqual(plan, { status: "piece-limit" });
+  assert.deepEqual(scene, original);
+});
+
+test("all three printer axes can be cut in the same preview", () => {
+  const box = createMeshObject(createPrimitiveMesh("Box"), { id: "cube" });
+  let id = 0;
+  const bed = [15, 15, 15];
+  const plan = planBuildVolumeSplit([box], box.id, bed, () => "piece-" + (++id));
+  assert.equal(plan.status, "ready");
+  assert.equal(plan.partIds.length, 8);
+  assert.deepEqual(new Set(plan.cuts.map(cut => cut.axis)), new Set(["X", "Y", "Z"]));
+  assert.ok(plan.reports.every(part => part.valid && checkBuildVolumeFit(part, bed).fits));
 });

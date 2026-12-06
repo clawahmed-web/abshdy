@@ -188,11 +188,10 @@ const words = {
     printerFitApplyLabel: "الاتجاه البديل", printerFitApplyButton: "تطبيق الاتجاه على الجزء", printerFitApplied: "اتطبق الاتجاه المختار على الجزء؛ تقدر تتراجع عنه.", printerFitApplyError: "تعذر تطبيق الاتجاه:",
     printerBedOriginLabel: "أصل سرير الطابعة", printerBedOriginCentered: "المنتصف: مركز القطعة عند X/Y=0", printerBedOriginCorner: "الزاوية: أقل X/Y يبدأ من 0",
     printerFitPlaceButton: "وضع الجزء على السرير", printerFitPlaced: "اتحط الجزء على السرير حسب الأصل المختار؛ تقدر تتراجع.", printerFitAlreadyPlaced: "الجزء موجود بالفعل عند أصل السرير المختار.", printerFitPlaceError: "تعذر وضع الجزء على السرير:", printerFitPlaceHint: "ينقل الجزء المحدد فقط ويضع قاعدته عند Z=0؛ الأجزاء الأخرى تظل في مكانها.",
-    printerSplitPreview: "معاينة قص حسب المقاس", printerSplitApply: "تنفيذ القص", printerSplitPlan: "{count} قطع. مستويات القص على محور {axis} عند {positions} مم.",
+    printerSplitPreview: "معاينة قص حسب المقاس", printerSplitApply: "تنفيذ القص", printerSplitPlan: "عدد القطع {count}. مواضع القص حسب محور الطابعة (مم): {cuts}.",
     printerFitAlreadyFits: "الجزء مناسب للمقاس المدخل بالفعل.",
     printerSplitApplied: "اتقسم المجسم إلى {count} قطع بتناسب المقاس المدخل. تقدر تتراجع.",
-    printerSplitMultiple: "المجسم أكبر من المقاس في أكتر من محور. استخدم القص اليدوي على كل محور.",
-    printerSplitLimit: "القص على المحور ده محتاج أكتر من 12 قطعة.",
+    printerSplitLimit: "خطة القص دي محتاجة أكتر من 12 قطعة. جرّب تدوير المجسم أو قصّه يدويًا أولًا.",
     printerSplitManual: "ما اتعملتش قطع مغلقة بتناسب المقاس بخطة القص دي. جرّب تغيّر الاتجاه أو تقص يدويًا.",
     modelImportHint: "اختَر ملف GLB أو ملف OBJ ومعه MTL لو موجود. ألوان الخامات تظهر في المعاينة؛ صور الخامات المضمّنة تُحفظ لكن لا تُرسم حاليًا.",
     scaleX: "مقياس X", scaleY: "مقياس Y", scaleZ: "مقياس Z", rotation: "دوران المعاينة",
@@ -467,11 +466,10 @@ const words = {
     printerFitApplyLabel: "Alternative orientation", printerFitApplyButton: "Apply orientation to part", printerFitApplied: "Applied the selected orientation to the part. You can undo this edit.", printerFitApplyError: "Could not apply orientation:",
     printerBedOriginLabel: "Printer bed origin", printerBedOriginCentered: "Centered: part center at X/Y=0", printerBedOriginCorner: "Corner: minimum X/Y starts at 0",
     printerFitPlaceButton: "Place part on bed", printerFitPlaced: "Placed the part using the selected bed origin. You can undo this edit.", printerFitAlreadyPlaced: "The part is already at the selected bed origin.", printerFitPlaceError: "Could not place part on bed:", printerFitPlaceHint: "Moves only the selected part and puts its lowest Z at 0; other parts stay where they are.",
-    printerSplitPreview: "Preview cuts to fit", printerSplitApply: "Apply cuts", printerSplitPlan: "{count} pieces. Cut planes on {axis} at {positions} mm.",
+    printerSplitPreview: "Preview cuts to fit", printerSplitApply: "Apply cuts", printerSplitPlan: "{count} pieces. Cut positions by printer axis (mm): {cuts}.",
     printerFitAlreadyFits: "The selected part already fits.",
     printerSplitApplied: "Split into {count} pieces that fit the entered dimensions. You can undo the edit.",
-    printerSplitMultiple: "The part is too large on more than one axis. Use manual cuts on each axis.",
-    printerSplitLimit: "Splitting along this axis would require more than 12 pieces.",
+    printerSplitLimit: "This plan needs more than 12 pieces. Try rotating the part or cutting it manually first.",
     printerSplitManual: "This plan could not create closed pieces that fit. Try a different orientation or cut manually.",
     modelImportHint: "Choose a GLB, or an OBJ and its MTL file. Material colors show in the preview; embedded texture images are stored but not rendered yet.",
     scaleX: "Scale X", scaleY: "Scale Y", scaleZ: "Scale Z", rotation: "Preview rotation",
@@ -2169,16 +2167,21 @@ $("preview-printer-split").addEventListener("click", () => {
       const message = {
         "open": "printerFitNeedsClosed",
         "fits": "printerFitAlreadyFits",
-        "multiple-axes": "printerSplitMultiple",
         "piece-limit": "printerSplitLimit",
         "manual-cut": "printerSplitManual"
       }[plan.status];
       summary.textContent = t(message);
       return;
     }
-    const positions = plan.cutPositionsMm.map(position => position.toFixed(2)).join(", ");
-    summary.textContent = t("printerSplitPlan").replace("{count}", plan.partIds.length)
-      .replace("{axis}", plan.axis).replace("{positions}", positions);
+    const cutsByAxis = new Map();
+    for (const { axis, cutPositionsMm } of plan.cuts) {
+      if (!cutsByAxis.has(axis)) cutsByAxis.set(axis, new Set());
+      for (const position of cutPositionsMm) cutsByAxis.get(axis).add(position.toFixed(2));
+    }
+    const cuts = [...cutsByAxis].map(([axis, positions]) =>
+      axis + " " + [...positions].sort((first, second) => Number(first) - Number(second)).join(", ")
+    ).join(" • ");
+    summary.textContent = t("printerSplitPlan").replace("{count}", plan.partIds.length).replace("{cuts}", cuts);
     for (const report of plan.reports) {
       const item = document.createElement("li");
       item.textContent = report.dimensionsMm.map(size => size.toFixed(2)).join(" × ") + " mm";
