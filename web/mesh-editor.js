@@ -1,6 +1,10 @@
+import { validateClosedMesh } from "./photo-relief.js";
+
 const MAX_OBJECTS = 64;
 const MAX_VERTICES = 250000;
 const MAX_TRIANGLES = 250000;
+const MAX_CUT_BOUNDARY_VERTICES = 2048;
+const MAX_CUT_TRIANGULATION_CHECKS = 4000000;
 
 function makeUvSphere() {
   const vertices = [[0, 10, 0]];
@@ -185,6 +189,344 @@ export function duplicateMeshObject(objects, id, newId) {
 export function removeMeshObject(objects, id) {
   if (!objects.some(object => object.id === id)) throw new TypeError("Select an object to remove.");
   return objects.filter(object => object.id !== id);
+}
+
+function triangulateConvexFace(mesh, face) {
+  if (face.length === 3) return [face.slice()];
+  const origin = mesh.vertices[face[0]];
+  let normal = null;
+  for (let first = 1; first < face.length - 1 && !normal; first++) {
+    for (let second = first + 1; second < face.length; second++) {
+      const a = mesh.vertices[face[first]].map((value, axis) => value - origin[axis]);
+      const b = mesh.vertices[face[second]].map((value, axis) => value - origin[axis]);
+      const cross = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const length = Math.hypot(...cross);
+      if (length > 1e-10) normal = cross.map(value => value / length);
+    }
+  }
+  if (!normal) throw new TypeError("The cut only supports non-degenerate polygon faces.");
+  let scale = 1;
+  for (const index of face) {
+    const point = mesh.vertices[index];
+    for (const value of point) scale = Math.max(scale, Math.abs(value));
+    const distance = point.reduce((sum, value, axis) => sum + (value - origin[axis]) * normal[axis], 0);
+    if (Math.abs(distance) > scale * 1e-7) throw new TypeError("The cut only supports planar polygon faces; triangulate this mesh first.");
+  }
+  let orientation = 0;
+  for (let index = 0; index < face.length; index++) {
+    const previous = mesh.vertices[face[(index + face.length - 1) % face.length]];
+    const current = mesh.vertices[face[index]];
+    const next = mesh.vertices[face[(index + 1) % face.length]];
+    const a = previous.map((value, axis) => value - current[axis]);
+    const b = next.map((value, axis) => value - current[axis]);
+    const turn = (a[1] * b[2] - a[2] * b[1]) * normal[0] +
+      (a[2] * b[0] - a[0] * b[2]) * normal[1] +
+      (a[0] * b[1] - a[1] * b[0]) * normal[2];
+    if (Math.abs(turn) <= 1e-10) continue;
+    const sign = Math.sign(turn);
+    if (orientation && sign !== orientation) throw new TypeError("The cut only supports convex polygon faces; triangulate this mesh first.");
+    orientation = sign;
+  }
+  if (!orientation) throw new TypeError("The cut only supports non-degenerate polygon faces.");
+  return Array.from({ length: face.length - 2 }, (_, index) => [face[0], face[index + 1], face[index + 2]]);
+}
+
+function cutEdgeKey(first, second) {
+  return first < second ? first + ":" + second : second + ":" + first;
+}
+
+function cross2d(a, b, c) {
+  return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+}
+
+function pointInTriangleInclusive(point, a, b, c, epsilon) {
+  const first = cross2d(a, b, point), second = cross2d(b, c, point), third = cross2d(c, a, point);
+  return first >= -epsilon && second >= -epsilon && third >= -epsilon;
+}
+
+function triangulateCutLoop(points) {
+  if (points.length > MAX_CUT_BOUNDARY_VERTICES) {
+    throw new TypeError("The cut boundary has too many points; reduce mesh detail before splitting.");
+  }
+  const epsilon = Math.max(1e-12, Math.max(...points.flatMap(point => point.map(Math.abs))) ** 2 * 1e-12);
+  let order = points.map((_, index) => index);
+  let area = 0;
+  for (let index = 0; index < order.length; index++) {
+    const current = order[index], next = order[(index + 1) % order.length];
+    area += points[current][0] * points[next][1] - points[next][0] * points[current][1];
+  }
+  area /= 2;
+  if (Math.abs(area) <= epsilon) throw new TypeError("The cut boundary has zero area.");
+  if (area < 0) order.reverse();
+  const triangles = [];
+  let guard = order.length * order.length;
+  let checks = 0;
+  while (order.length > 3 && guard-- > 0) {
+    let ear = -1;
+    for (let index = 0; index < order.length; index++) {
+      const previous = order[(index + order.length - 1) % order.length];
+      const current = order[index];
+      const next = order[(index + 1) % order.length];
+      if (cross2d(points[previous], points[current], points[next]) <= epsilon) continue;
+      let containsVertex = false;
+      for (const candidate of order) {
+        if (++checks > MAX_CUT_TRIANGULATION_CHECKS) {
+          throw new TypeError("The cut boundary is too complex to cap safely; reduce mesh detail before splitting.");
+        }
+        if (candidate === previous || candidate === current || candidate === next) continue;
+        if (pointInTriangleInclusive(points[candidate], points[previous], points[current], points[next], epsilon)) {
+          containsVertex = true;
+          break;
+        }
+      }
+      if (!containsVertex) { ear = index; triangles.push([previous, current, next]); break; }
+    }
+    if (ear < 0) throw new TypeError("The cut boundary is not a simple polygon that can be capped safely.");
+    order.splice(ear, 1);
+  }
+  if (order.length !== 3 || cross2d(points[order[0]], points[order[1]], points[order[2]]) <= epsilon) {
+    throw new TypeError("The cut boundary could not be capped safely.");
+  }
+  triangles.push(order.slice());
+  return triangles;
+}
+
+function cutLoopCoordinates(mesh, edgeKeys, axis) {
+  const axes = axis === 0 ? [1, 2] : axis === 1 ? [2, 0] : [0, 1];
+  return edgeKeys.map(key => {
+    const index = mesh.vertexMap.get(key);
+    if (!Number.isSafeInteger(index)) throw new TypeError("The cut boundary is incomplete.");
+    return axes.map(component => mesh.vertices[index][component]);
+  });
+}
+
+function pointInPolygon2d(point, polygon, epsilon = 1e-9) {
+  let inside = false;
+  for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index++) {
+    const a = polygon[previous], b = polygon[index];
+    if (Math.abs(cross2d(a, b, point)) <= epsilon &&
+        point[0] >= Math.min(a[0], b[0]) - epsilon && point[0] <= Math.max(a[0], b[0]) + epsilon &&
+        point[1] >= Math.min(a[1], b[1]) - epsilon && point[1] <= Math.max(a[1], b[1]) + epsilon) return true;
+    if ((a[1] > point[1]) !== (b[1] > point[1]) &&
+        point[0] < (b[0] - a[0]) * (point[1] - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+  }
+  return inside;
+}
+
+function cutSegmentsIntersect2d(a, b, c, d, epsilon = 1e-9) {
+  const first = cross2d(a, b, c), second = cross2d(a, b, d);
+  const third = cross2d(c, d, a), fourth = cross2d(c, d, b);
+  const onSegment = (start, end, point) => point[0] >= Math.min(start[0], end[0]) - epsilon &&
+    point[0] <= Math.max(start[0], end[0]) + epsilon && point[1] >= Math.min(start[1], end[1]) - epsilon &&
+    point[1] <= Math.max(start[1], end[1]) + epsilon;
+  if (Math.abs(first) <= epsilon && onSegment(a, b, c)) return true;
+  if (Math.abs(second) <= epsilon && onSegment(a, b, d)) return true;
+  if (Math.abs(third) <= epsilon && onSegment(c, d, a)) return true;
+  if (Math.abs(fourth) <= epsilon && onSegment(c, d, b)) return true;
+  return Math.sign(first) !== Math.sign(second) && Math.sign(third) !== Math.sign(fourth);
+}
+
+function buildCutLoops(segments) {
+  const neighbors = new Map();
+  const unused = new Set();
+  for (const [first, second] of segments) {
+    const firstSet = neighbors.get(first) || new Set();
+    const secondSet = neighbors.get(second) || new Set();
+    firstSet.add(second); secondSet.add(first);
+    neighbors.set(first, firstSet); neighbors.set(second, secondSet);
+    unused.add(first < second ? first + "|" + second : second + "|" + first);
+  }
+  if (!unused.size || [...neighbors.values()].some(items => items.size !== 2)) {
+    throw new TypeError("The cut did not produce closed contours. Repair the mesh before splitting it.");
+  }
+  const loops = [];
+  const edgeName = (first, second) => first < second ? first + "|" + second : second + "|" + first;
+  while (unused.size) {
+    const [start, next] = unused.values().next().value.split("|");
+    const loop = [start, next];
+    unused.delete(edgeName(start, next));
+    let previous = start, current = next;
+    for (let step = 0; current !== start && step <= neighbors.size; step++) {
+      const following = [...neighbors.get(current)].find(item => item !== previous);
+      if (!following || !unused.has(edgeName(current, following)) && following !== start) {
+        throw new TypeError("The cut contour could not be traced safely.");
+      }
+      unused.delete(edgeName(current, following));
+      previous = current; current = following;
+      if (current !== start) loop.push(current);
+    }
+    if (current !== start || loop.length < 3) throw new TypeError("The cut produced an invalid boundary loop.");
+    loops.push(loop);
+  }
+  if (loops.length > 32 || loops.reduce((sum, loop) => sum + loop.length, 0) > MAX_CUT_BOUNDARY_VERTICES) {
+    throw new TypeError("The cut has too many separate contour points; reduce mesh detail before splitting.");
+  }
+  return loops;
+}
+
+function appendClippedTriangle(context, triangle, axis, offset, keepPositive, getIntersection) {
+  const polygon = [];
+  for (let index = 0; index < triangle.length; index++) {
+    const currentIndex = triangle[index];
+    const previousIndex = triangle[(index + triangle.length - 1) % triangle.length];
+    const current = { key: "v" + currentIndex, position: context.source.vertices[currentIndex] };
+    const previous = { key: "v" + previousIndex, position: context.source.vertices[previousIndex] };
+    const currentInside = keepPositive ? current.position[axis] > offset : current.position[axis] < offset;
+    const previousInside = keepPositive ? previous.position[axis] > offset : previous.position[axis] < offset;
+    if (currentInside) {
+      if (!previousInside) polygon.push(getIntersection(previousIndex, currentIndex));
+      polygon.push(current);
+    } else if (previousInside) {
+      polygon.push(getIntersection(previousIndex, currentIndex));
+    }
+  }
+  if (polygon.length < 3) return;
+  const indices = polygon.map(vertex => {
+    if (context.vertexMap.has(vertex.key)) return context.vertexMap.get(vertex.key);
+    if (context.vertices.length >= MAX_VERTICES) throw new TypeError("Splitting exceeds the safe vertex limit.");
+    const index = context.vertices.length;
+    context.vertices.push(vertex.position.slice());
+    context.vertexMap.set(vertex.key, index);
+    return index;
+  });
+  for (let index = 1; index < indices.length - 1; index++) context.faces.push([indices[0], indices[index], indices[index + 1]]);
+}
+
+export function splitMeshObjectAtPlane(objects, objectId, {
+  axis = "z", offset, gap = 3, negativeId, positiveId
+} = {}) {
+  const source = objects.find(object => object.id === objectId);
+  if (!source) throw new TypeError("Select a mesh part before splitting it.");
+  const axisIndex = { x: 0, y: 1, z: 2 }[axis];
+  if (axisIndex === undefined) throw new TypeError("Choose X, Y, or Z as the cut axis.");
+  if (!Number.isFinite(offset) || !Number.isFinite(gap) || gap < 0 || gap > 50) {
+    throw new TypeError("Choose a finite cut position and a gap between 0 and 50 mm.");
+  }
+  if (![negativeId, positiveId].every(value => typeof value === "string" && value.length > 0 && value.length <= 100) ||
+      negativeId === positiveId || objects.some(object => object.id === negativeId || object.id === positiveId)) {
+    throw new TypeError("The split parts need two new unique IDs.");
+  }
+  const { minimum, maximum } = getMeshAxisBounds(source.mesh, axis);
+  transformObjectVertex([0, 0, 0], source.transform);
+  const epsilon = Math.max(1e-8, (maximum - minimum) * 1e-9);
+  if (offset <= minimum + epsilon || offset >= maximum - epsilon) {
+    throw new TypeError("Place the cut position strictly inside the part's local bounds.");
+  }
+  if (source.mesh.vertices.some(vertex => Math.abs(vertex[axisIndex] - offset) <= epsilon)) {
+    throw new TypeError("Move the cut position slightly so it does not pass through an existing vertex.");
+  }
+
+  const triangles = source.mesh.faces.flatMap(face => triangulateConvexFace(source.mesh, face));
+  const triangulatedSource = { vertices: source.mesh.vertices.map(vertex => vertex.slice(0, 3)), faces: triangles };
+  const sourceCheck = validateClosedMesh(triangulatedSource);
+  if (!sourceCheck.valid) throw new TypeError("Repair the source part before cutting: " + sourceCheck.errors.join(" "));
+  const negative = { source: triangulatedSource, vertices: [], faces: [], vertexMap: new Map() };
+  const positive = { source: triangulatedSource, vertices: [], faces: [], vertexMap: new Map() };
+  const segments = [];
+  const intersectionCache = new Map();
+  const getIntersection = (first, second) => {
+    const key = cutEdgeKey(first, second);
+    if (intersectionCache.has(key)) return intersectionCache.get(key);
+    const a = triangulatedSource.vertices[first], b = triangulatedSource.vertices[second];
+    const amount = (offset - a[axisIndex]) / (b[axisIndex] - a[axisIndex]);
+    const point = a.map((value, axis) => value + (b[axis] - value) * amount);
+    point[axisIndex] = offset;
+    const result = { key: "e" + key, position: point };
+    intersectionCache.set(key, result);
+    return result;
+  };
+  for (const triangle of triangles) {
+    const crossing = [];
+    for (let index = 0; index < 3; index++) {
+      const first = triangle[index], second = triangle[(index + 1) % 3];
+      const a = triangulatedSource.vertices[first][axisIndex] - offset;
+      const b = triangulatedSource.vertices[second][axisIndex] - offset;
+      if (Math.sign(a) !== Math.sign(b)) crossing.push("e" + cutEdgeKey(first, second));
+    }
+    if (crossing.length === 2) segments.push(crossing);
+    else if (crossing.length !== 0) throw new TypeError("The cut intersects an ambiguous triangle; move the cut position slightly.");
+    appendClippedTriangle(negative, triangle, axisIndex, offset, false, getIntersection);
+    appendClippedTriangle(positive, triangle, axisIndex, offset, true, getIntersection);
+  }
+  const loops = buildCutLoops(segments);
+  const loopCoordinates = loops.map(loop => cutLoopCoordinates(positive, loop, axisIndex));
+  for (let first = 0; first < loopCoordinates.length; first++) {
+    for (let second = first + 1; second < loopCoordinates.length; second++) {
+      if (pointInPolygon2d(loopCoordinates[first][0], loopCoordinates[second]) ||
+          pointInPolygon2d(loopCoordinates[second][0], loopCoordinates[first])) {
+        throw new TypeError("Cuts through hollow or nested cross-sections are not supported yet.");
+      }
+      const a = loopCoordinates[first], b = loopCoordinates[second];
+      for (let firstEdge = 0; firstEdge < a.length; firstEdge++) {
+        for (let secondEdge = 0; secondEdge < b.length; secondEdge++) {
+          if (cutSegmentsIntersect2d(a[firstEdge], a[(firstEdge + 1) % a.length],
+            b[secondEdge], b[(secondEdge + 1) % b.length])) {
+            throw new TypeError("Overlapping cut contours are not supported; repair the source mesh first.");
+          }
+        }
+      }
+    }
+  }
+  for (let loopIndex = 0; loopIndex < loops.length; loopIndex++) {
+    const loop = loops[loopIndex];
+    const points = loopCoordinates[loopIndex];
+    const trianglesOnCap = triangulateCutLoop(points);
+    const negativeIndices = loop.map(key => negative.vertexMap.get(key));
+    const positiveIndices = loop.map(key => positive.vertexMap.get(key));
+    if (negativeIndices.some(index => !Number.isSafeInteger(index)) || positiveIndices.some(index => !Number.isSafeInteger(index))) {
+      throw new TypeError("The cut did not create matching printable boundaries.");
+    }
+    for (const triangle of trianglesOnCap) {
+      negative.faces.push(triangle.map(index => negativeIndices[index]));
+      positive.faces.push(triangle.slice().reverse().map(index => positiveIndices[index]));
+    }
+  }
+  const negativeMesh = { vertices: negative.vertices, faces: negative.faces };
+  const positiveMesh = { vertices: positive.vertices, faces: positive.faces };
+  for (const mesh of [negativeMesh, positiveMesh]) {
+    assertMesh(mesh);
+    const check = validateClosedMesh(mesh);
+    if (!check.valid) throw new TypeError("The cut did not produce two closed printable parts: " + check.errors.join(" "));
+  }
+
+  const splitTransform = direction => {
+    const local = [0, 0, 0];
+    local[axisIndex] = direction * gap / 2;
+    const scaled = local.map((value, axis) => value * source.transform.scale[axis]);
+    const rotation = source.transform.rotation.map(value => value * Math.PI / 180);
+    const world = rotateRadians(scaled, rotation);
+    const position = source.transform.position.map((value, axis) => value + world[axis]);
+    const result = { position, rotation: [...source.transform.rotation], scale: [...source.transform.scale] };
+    transformObjectVertex([0, 0, 0], result);
+    return result;
+  };
+  const negativePart = createMeshObject(negativeMesh, {
+    id: negativeId, name: (source.name + " · A").slice(0, 60), kind: source.kind,
+    primitiveShape: null, material: source.material
+  });
+  negativePart.transform = splitTransform(-1);
+  const positivePart = createMeshObject(positiveMesh, {
+    id: positiveId, name: (source.name + " · B").slice(0, 60), kind: source.kind,
+    primitiveShape: null, material: source.material
+  });
+  positivePart.transform = splitTransform(1);
+  let result = objects.filter(object => object !== source);
+  result = appendMeshObject(result, negativePart);
+  result = appendMeshObject(result, positivePart);
+  return { objects: result, negativeId, positiveId, cutAxis: axis, cutOffset: offset };
+}
+
+export function getMeshAxisBounds(mesh, axis) {
+  const axisIndex = { x: 0, y: 1, z: 2 }[axis];
+  if (axisIndex === undefined) throw new TypeError("Choose X, Y, or Z as the mesh axis.");
+  assertMesh(mesh);
+  let minimum = Infinity;
+  let maximum = -Infinity;
+  for (const vertex of mesh.vertices) {
+    minimum = Math.min(minimum, vertex[axisIndex]);
+    maximum = Math.max(maximum, vertex[axisIndex]);
+  }
+  return { minimum, maximum };
 }
 
 function rotateRadians([x0, y0, z0], [rx, ry, rz]) {

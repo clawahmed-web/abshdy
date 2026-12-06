@@ -17,6 +17,7 @@ import {
   duplicateMeshObject,
   extrudeMeshTriangles,
   exportObjFromObjects,
+  getMeshAxisBounds,
   getMeshVertex,
   getMeshVertexInView,
   moveMeshObjectInView,
@@ -26,6 +27,7 @@ import {
   pickMeshSurface,
   projectMeshTriangles,
   removeMeshObject,
+  splitMeshObjectAtPlane,
   setMeshVertex,
   setBoxDimensions,
   setSphereDimensions,
@@ -244,6 +246,83 @@ test("view-plane object movement follows camera rotation and respects transform 
   const edgeContext = createMeshObjectDragContext([edge], edge.id, { zoom: 1 }, 200, 200, 100, 100);
   assert.throws(() => moveMeshObjectInView([edge], edgeContext, 120, 100, 200, 200), /editor limits/i);
   assert.deepEqual(edge.transform.position, [1000, 0, 0]);
+});
+
+test("plane cuts produce two separately printable closed parts on all axes", () => {
+  const source = createMeshObject(createPrimitiveMesh("Box"), {
+    id: "cut-source", name: "Print body", kind: "primitive", primitiveShape: "Box",
+    material: { name: "Blue", baseColorFactor: [0.2, 0.4, 0.8, 1] }
+  });
+  for (const [index, axis] of ["x", "y", "z"].entries()) {
+    const result = splitMeshObjectAtPlane([source], source.id, {
+      axis, offset: 0, gap: 4, negativeId: "negative-" + index, positiveId: "positive-" + index
+    });
+    assert.equal(result.objects.length, 2);
+    assert.deepEqual(result.objects.map(object => object.id), [result.negativeId, result.positiveId]);
+    for (const object of result.objects) {
+      assert.equal(validateClosedMesh(combineMeshObjects([object])).valid, true);
+      assert.equal(object.material.name, "Blue");
+      assert.ok(object.mesh.faces.length >= 4);
+    }
+    assert.equal(validateClosedMesh(combineMeshObjects(result.objects)).valid, true);
+  }
+  assert.deepEqual(source.transform.position, [0, 0, 0]);
+
+  const transformed = createMeshObject(createPrimitiveMesh("Box"), { id: "rotated-cut", name: "Rotated cut" });
+  transformed.transform.position = [5, 6, 7];
+  transformed.transform.rotation = [0, 0, 90];
+  transformed.transform.scale = [2, 1, 1];
+  const moved = splitMeshObjectAtPlane([transformed], transformed.id, {
+    axis: "x", offset: 0, gap: 4, negativeId: "rotated-a", positiveId: "rotated-b"
+  });
+  assert.deepEqual(moved.objects.map(object => object.transform.position), [[5, 2, 7], [5, 10, 7]]);
+});
+
+test("plane cuts cap a dense triangle mesh and reject unsafe or unsupported cuts", () => {
+  const sphere = createMeshObject(createPrimitiveMesh("Sphere"), { id: "sphere-cut", name: "Sphere" });
+  const split = splitMeshObjectAtPlane([sphere], sphere.id, {
+    axis: "x", offset: 0.25, gap: 2, negativeId: "sphere-a", positiveId: "sphere-b"
+  });
+  for (const object of split.objects) assert.equal(validateClosedMesh(combineMeshObjects([object])).valid, true);
+
+  assert.throws(() => splitMeshObjectAtPlane([sphere], sphere.id, {
+    axis: "x", offset: 10, negativeId: "bad-a", positiveId: "bad-b"
+  }), /strictly inside/i);
+  assert.throws(() => splitMeshObjectAtPlane([sphere], sphere.id, {
+    axis: "x", offset: 0, negativeId: "bad-a", positiveId: "bad-b"
+  }), /existing vertex/i);
+  assert.throws(() => splitMeshObjectAtPlane([sphere], sphere.id, {
+    axis: "q", offset: 0.25, negativeId: "bad-a", positiveId: "bad-b"
+  }), /choose X, Y, or Z/i);
+  assert.equal(sphere.mesh.faces.length, 960, "failed cuts leave the source mesh untouched");
+
+  const corners = [[-8, -8], [8, -8], [8, 8], [-8, 8]];
+  const vertices = [
+    ...corners.map(([x, y]) => [x, y, -10]),
+    ...corners.map(([x, y]) => [x, y, 10]),
+    ...corners.map(([x, y]) => [x * 0.5, y * 0.5, -10]),
+    ...corners.map(([x, y]) => [x * 0.5, y * 0.5, 10])
+  ];
+  const faces = [];
+  for (let index = 0; index < 4; index++) {
+    const next = (index + 1) % 4;
+    faces.push([index, next, 4 + next, 4 + index]);
+    faces.push([8 + index, 12 + index, 12 + next, 8 + next]);
+    faces.push([4 + index, 4 + next, 12 + next, 12 + index]);
+    faces.push([index, 8 + index, 8 + next, next]);
+  }
+  const hollow = createMeshObject({ vertices, faces }, { id: "hollow", name: "Hollow tube" });
+  assert.equal(validateClosedMesh(combineMeshObjects([hollow])).valid, true);
+  assert.throws(() => splitMeshObjectAtPlane([hollow], hollow.id, {
+    axis: "z", offset: 0, negativeId: "hollow-a", positiveId: "hollow-b"
+  }), /hollow or nested cross-sections/i);
+});
+
+test("mesh axis bounds handle the editor's large vertex limit without argument overflow", () => {
+  const mesh = createPrimitiveMesh("Box");
+  mesh.vertices = mesh.vertices.concat(Array.from({ length: 140_000 }, () => [0.3, 0, 0]));
+  assert.deepEqual(getMeshAxisBounds(mesh, "x"), { minimum: -10, maximum: 10 });
+  assert.throws(() => getMeshAxisBounds(mesh, "q"), /choose X, Y, or Z/i);
 });
 
 test("OBJ export includes named objects and their editable world transforms", () => {

@@ -1,10 +1,16 @@
 # Changelog
 
-## Original PATCH-057 — direct object selection and movement (focused tests passed; CI pending)
+## Inserted PATCH-057-A — split closed meshes for printing (focused tests passed; CI pending)
+
+- Added a local X/Y/Z plane cut that turns one selected closed part into two separately editable parts with triangulated caps. The optional separation gap is applied in world millimeters, and each selected part can be exported as its own STL after closed-mesh validation.
+- Added safe offset selection, visible local-axis bounds, and localized error reporting for unsupported meshes. Simple closed cross-sections are supported; hollow/nested contours, overlapping boundaries, vertices on the plane, non-planar or concave polygon faces, and overly complex cuts are rejected.
+- Focused mesh and 3D UI checks passed 38/38. Syntax checks passed for `web/app.js`, `web/mesh-editor.js`, and both changed test files. GitHub CI is pending. TripoSR inference, browser/touch review, slicer import, and printing remain unverified.
+
+## Original PATCH-057 — direct object selection and movement (CI and release passed)
 
 - Added depth-aware selection of a visible model part in the 3D preview and a drag-to-move mode. Dragging moves the selected part in the view plane with camera rotation compensation; existing X/Y/Z, rotation, and scale controls remain available for exact positioning.
-- Movement is bounded by the editor's millimeter limits and records one undo snapshot per drag. Focused geometry and UI checks passed 34/34; browser/touch review and CI remain open.
-- Planned inserted PATCH-057-A before original PATCH-058 to split a model into separate printable parts without changing the original numbering.
+- Movement is bounded by the editor's millimeter limits and records one undo snapshot per drag. Focused geometry and UI checks passed 34/34; GitHub Actions [run 47591611639](https://github.com/clawahmed-web/abshdy/actions/runs/47591611639) and OCR run [47591611619](https://github.com/clawahmed-web/abshdy/actions/runs/47591611619) passed. Release [preview-24e2c7a8d3df](https://github.com/clawahmed-web/abshdy/releases/tag/preview-24e2c7a8d3df) includes the APK, source ZIP, and checksums. Browser/touch review remains open.
+- Inserted PATCH-057-A adds plane-based splitting before original PATCH-058 without changing the original numbering.
 
 ## Inserted PATCH-056-A — local 3D readiness and image flow (CI and release passed)
 

@@ -45,6 +45,16 @@ test("3D parts can be selected and dragged directly in the preview", () => {
   assert.match(app, /function finishMeshPointer[\s\S]*objectMoved[\s\S]*refreshEditorScene/);
 });
 
+test("3D parts can be split on a local axis and exported as separate validated STL files", () => {
+  assert.match(page, /id="split-axis"[\s\S]*value="x"[\s\S]*value="y"[\s\S]*value="z"/);
+  assert.match(page, /id="split-mesh-object"/);
+  assert.match(page, /id="export-selected-stl"/);
+  assert.match(app, /splitMeshObjectAtPlane\(state\.mesh\.objects, source\.id/);
+  assert.match(app, /getMeshAxisBounds\(object\.mesh, axis\)/);
+  assert.match(app, /const mesh = combineMeshObjects\(\[object\]\);[\s\S]*?validateClosedMesh\(mesh\)/);
+  assert.match(app, /splitSuccess/);
+});
+
 test("chat distinguishes Ollama states and disables sending without an installed model", () => {
   assert.match(app, /ollamaNoModels/);
   assert.match(app, /ollamaOffline/);

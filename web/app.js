@@ -7,11 +7,13 @@ import { diagnoseDatabaseError, reviewExecutionPlan } from "./db-diagnostics.js"
 import {
   appendMeshObject, combineMeshObjects, createMeshObject, createPrimitiveMesh,
   getBoxDimensions, getSphereDimensions, getCylinderDimensions,
+  getMeshAxisBounds,
   setBoxDimensions, setSphereDimensions, setCylinderDimensions,
   applyMeshBrush, createMeshBrushContext, createMeshObjectDragContext, createMeshVertexDragContext, deleteMeshFace, deleteMeshTriangles,
   extrudeMeshTriangles,
   duplicateMeshObject, exportObjFromObjects, getMeshVertex, getMeshVertexInView,
   moveMeshObjectInView, moveMeshVertexInView, pickMeshObject, pickMeshSurface, pickMeshVertex, projectMeshTriangles, removeMeshObject, setMeshVertex,
+  splitMeshObjectAtPlane,
   subdivideMeshObject
 } from "./mesh-editor.js";
 
@@ -32,6 +34,7 @@ const state = {
     brushCursor: null, undoStack: [], redoStack: [], transformEditTracked: false,
     photoPixels: null, photoMesh: null, triposrReady: false, triposrMissing: [],
     triposrChecking: false, triposrUnavailable: false, generating: false,
+    splitOffsetObjectId: "",
     generatedMesh: null, generatedObjectId: "", generatedObj: "", generatedCompute: "",
     photoUrl: "", photoName: "", photoSourceName: "", objects: [], selectedObjectId: "", editorInitialized: false, photoMode: false
   }
@@ -136,6 +139,13 @@ const words = {
     positionX: "موضع X (مم)", positionY: "موضع Y (مم)", positionZ: "موضع Z (مم)",
     rotationX: "دوران X (°)", rotationY: "دوران Y (°)", rotationZ: "دوران Z (°)",
     duplicatePart: "نسخ الجزء", deletePart: "حذف الجزء", importObj: "استيراد OBJ أو GLB",
+    splitPrintTitle: "تقسيم المجسم للطباعة", splitPrintHint: "اقسم جزءًا مغلقًا على محور محلي إلى قطعتين مستقلتين، مع إغلاق سطح القص وفحص كل قطعة. المقاطع المجوفة والأوجه المقعرة أو غير المستوية غير مدعومة حاليًا؛ غيّر موضع القص لو مرّ برأس موجود أو قلل التفاصيل لو الحد معقد جدًا.",
+    cutAxis: "محور القص المحلي", cutPosition: "موضع القص المحلي (مم)", cutGap: "المسافة بين القطعتين (مم)",
+    cutRange: "مدى هذا الجزء على المحور: {min} إلى {max} مم.",
+    splitPrintable: "قصّ الجزء إلى قطعتين قابلتين للطباعة", exportSelectedStl: "تصدير الجزء المحدد STL",
+    splitSuccess: "اتقسم الجزء إلى قطعتين، واتحقق إن كل قطعة مغلقة. اختَر كل قطعة وصدّرها STL منفصلًا.",
+    splitError: "تعذر تقسيم الجزء:", selectedStlNeedsRepair: "الجزء المحدد غير مغلق أو أوجهه غير سليمة؛ لن يُصدّر STL.",
+    selectedStlReady: "تم تصدير الجزء المحدد STL بوحدة المليمتر.",
     modelImportHint: "اختَر ملف GLB أو ملف OBJ ومعه MTL لو موجود. ألوان الخامات تظهر في المعاينة؛ صور الخامات المضمّنة تُحفظ لكن لا تُرسم حاليًا.",
     scaleX: "مقياس X", scaleY: "مقياس Y", scaleZ: "مقياس Z", rotation: "دوران المعاينة",
     exportObj: "تصدير كل الأجزاء OBJ", objUnitsHint: "تصدير OBJ يحفظ محاور المشهد وأبعاده بالملليمتر.", imageRef: "ارفع صورة", emptyScene: "المشهد فاضي. أضف شكلًا أو استورد ملف OBJ، وبعدها عدّل كل جزء منفصلًا.",
@@ -349,6 +359,13 @@ const words = {
     positionX: "Position X (mm)", positionY: "Position Y (mm)", positionZ: "Position Z (mm)",
     rotationX: "Rotation X (°)", rotationY: "Rotation Y (°)", rotationZ: "Rotation Z (°)",
     duplicatePart: "Duplicate part", deletePart: "Delete part", importObj: "Import OBJ or GLB",
+    splitPrintTitle: "Split the model for printing", splitPrintHint: "Cut a closed part along a local axis into two independent pieces, cap the cut, and validate each piece. Hollow cross-sections and concave or non-planar faces are not supported yet; move the cut if it passes through an existing vertex, or reduce mesh detail if the boundary is too complex.",
+    cutAxis: "Local cut axis", cutPosition: "Local cut position (mm)", cutGap: "Gap between pieces (mm)",
+    cutRange: "Part range on this axis: {min} to {max} mm.",
+    splitPrintable: "Cut this part into two printable pieces", exportSelectedStl: "Export selected part as STL",
+    splitSuccess: "The part was cut into two pieces and both passed the closed-mesh check. Select each piece and export its own STL.",
+    splitError: "Could not split the part:", selectedStlNeedsRepair: "The selected part is open or has invalid winding; STL was not exported.",
+    selectedStlReady: "Selected part exported as an STL in millimeters.",
     modelImportHint: "Choose a GLB, or an OBJ and its MTL file. Material colors show in the preview; embedded texture images are stored but not rendered yet.",
     scaleX: "Scale X", scaleY: "Scale Y", scaleZ: "Scale Z", rotation: "Preview rotation",
     exportObj: "Export all parts as OBJ", objUnitsHint: "OBJ exports use the scene axes and millimeter dimensions.", imageRef: "Upload a photo", emptyScene: "The scene is empty. Add a shape or import an OBJ, then edit each part separately.",
@@ -485,6 +502,7 @@ function applyLanguage() {
   updateSendButton();
   updateArchiveControls();
   syncSelectedVertexFields();
+  syncSplitPrintControls();
   renderTripoSRNote();
   drawMesh();
 }
@@ -1848,6 +1866,51 @@ function syncSelectedVertexFields() {
   syncMeshHistoryButtons();
 }
 
+function suggestSafeCutOffset(object, axis) {
+  const axisIndex = { x: 0, y: 1, z: 2 }[axis];
+  if (!object || axisIndex === undefined || !object.mesh.vertices.length) return 0;
+  const coordinates = object.mesh.vertices.map(vertex => vertex[axisIndex]).sort((a, b) => a - b);
+  const unique = coordinates.filter((value, index) => index === 0 || Math.abs(value - coordinates[index - 1]) > 1e-8);
+  const minimum = unique[0], maximum = unique.at(-1), center = (minimum + maximum) / 2;
+  const intervals = [];
+  for (let index = 0; index < unique.length - 1; index++) {
+    const width = unique[index + 1] - unique[index];
+    if (width > 1e-7) intervals.push({ width, center: (unique[index] + unique[index + 1]) / 2 });
+  }
+  intervals.sort((a, b) => b.width - a.width || Math.abs(a.center - center) - Math.abs(b.center - center));
+  return Math.max(minimum + 1e-6, Math.min(maximum - 1e-6, intervals[0]?.center ?? center));
+}
+
+function syncSplitPrintControls(object = selectedMeshObject(), { resetOffset = false } = {}) {
+  const axis = $("split-axis").value || "z";
+  const axisIndex = { x: 0, y: 1, z: 2 }[axis];
+  const offsetField = $("split-offset");
+  const rangeNote = $("split-cut-range");
+  $("split-mesh-object").disabled = !object;
+  if (!object) {
+    $("export-selected-stl").disabled = true;
+    rangeNote.textContent = "";
+    return;
+  }
+  const { minimum, maximum } = getMeshAxisBounds(object.mesh, axis);
+  $("split-mesh-object").disabled = maximum - minimum <= 1e-7;
+  offsetField.min = String(minimum);
+  offsetField.max = String(maximum);
+  const currentOffset = offsetField.valueAsNumber;
+  const tooCloseToVertex = object.mesh.vertices.some(vertex => Math.abs(vertex[axisIndex] - currentOffset) <= 1e-7);
+  if (resetOffset || state.mesh.splitOffsetObjectId !== object.id || !Number.isFinite(currentOffset) ||
+      currentOffset <= minimum || currentOffset >= maximum || tooCloseToVertex) {
+    offsetField.value = String(Number(suggestSafeCutOffset(object, axis).toFixed(4)));
+  }
+  state.mesh.splitOffsetObjectId = object.id;
+  rangeNote.textContent = t("cutRange").replace("{min}", minimum.toFixed(2)).replace("{max}", maximum.toFixed(2));
+  try {
+    $("export-selected-stl").disabled = !validateClosedMesh(combineMeshObjects([object])).valid;
+  } catch {
+    $("export-selected-stl").disabled = true;
+  }
+}
+
 function syncMeshEditorControls() {
   const select = $("mesh-object-select");
   if (!select) return;
@@ -1898,6 +1961,7 @@ function syncMeshEditorControls() {
   $("add-shape").disabled = state.mesh.objects.length >= 64;
   $("duplicate-object").disabled = !object || state.mesh.objects.length >= 64;
   $("delete-object").disabled = !object;
+  syncSplitPrintControls(object);
   syncSelectedVertexFields();
   $("export-obj").hidden = state.mesh.photoMode || state.mesh.objects.length === 0;
 }
@@ -2160,6 +2224,7 @@ $("mesh-object-select").addEventListener("change", () => {
   state.mesh.surfaceBrushContext = null;
   refreshEditorScene();
 });
+$("split-axis").addEventListener("change", () => syncSplitPrintControls(selectedMeshObject(), { resetOffset: true }));
 $("mesh-edit-toggle").addEventListener("click", () => {
   state.mesh.vertexEditMode = !state.mesh.vertexEditMode;
   state.mesh.objectMoveMode = false;
@@ -2967,6 +3032,52 @@ $("build-photo-relief").addEventListener("click", () => {
   if (!state.mesh.photoPixels) return;
   setPhotoMode(true);
   refreshPhotoRelief();
+});
+$("split-mesh-object").addEventListener("click", () => {
+  const source = selectedMeshObject();
+  if (!source) return;
+  try {
+    const split = splitMeshObjectAtPlane(state.mesh.objects, source.id, {
+      axis: $("split-axis").value,
+      offset: $("split-offset").valueAsNumber,
+      gap: $("split-gap").valueAsNumber,
+      negativeId: newMeshObjectId(),
+      positiveId: newMeshObjectId()
+    });
+    rememberMeshEdit();
+    state.mesh.objects = split.objects;
+    state.mesh.selectedObjectId = split.positiveId;
+    state.mesh.selectedVertexIndex = null;
+    state.mesh.objectMoveMode = false;
+    state.mesh.objectDragging = false;
+    state.mesh.objectDragContext = null;
+    if (state.mesh.generatedObjectId === source.id) state.mesh.generatedObjectId = split.positiveId;
+    clearSurfaceSelection(false);
+    refreshEditorScene();
+    setNotice("mesh-status", t("splitSuccess"));
+  } catch (error) {
+    setNotice("mesh-status", t("splitError") + " " + error.message, true);
+  }
+});
+$("export-selected-stl").addEventListener("click", () => {
+  const object = selectedMeshObject();
+  if (!object) return;
+  try {
+    const mesh = combineMeshObjects([object]);
+    const check = validateClosedMesh(mesh);
+    if (!check.valid) throw new TypeError(check.errors.join(" "));
+    const bytes = exportBinaryStl(mesh);
+    const blob = new Blob([bytes], { type: "model/stl" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    const baseName = object.name.replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "abshdy-part";
+    link.download = baseName + ".stl";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+    setNotice("mesh-status", t("selectedStlReady"));
+  } catch (error) {
+    setNotice("mesh-status", t("selectedStlNeedsRepair") + " " + error.message, true);
+  }
 });
 $("export-stl").addEventListener("click", () => {
   try {

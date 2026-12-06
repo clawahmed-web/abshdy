@@ -163,10 +163,19 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 - Photo upload checks readiness and starts full local TripoSR reconstruction automatically when the required source/model files are present. If setup is incomplete, the UI reports missing requirements and shows a local installation guide. The brightness relief remains an explicitly selected 2.5D option.
 - Expands the 3D viewport, sizes the canvas from its actual rendered height, distinguishes Ollama offline from Ollama with no models, and blocks chat sending until a local model is selected.
 - Node syntax checks passed; readiness helper tests passed 2/2 and UI tests passed 5/5. The local API integration test could not connect because loopback access returned `EACCES`; it passed in GitHub CI. Preview run 47590527271 and OCR run 47590527287 passed, and release preview-8eb37e5bb731 contains the APK, source ZIP, and checksums.
-- No TripoSR source/model is configured in this environment. Real inference, browser/device interaction, and slicer or print validation remain unverified. Original PATCH-057 is next; the original 120-item numbering is unchanged.
+- No TripoSR source/model is configured in this environment. Real inference, browser/device interaction, and slicer or print validation remain unverified. Original PATCH-057 follows; the original 120-item numbering is unchanged.
+
+## Inserted PATCH-057-A — plane splitting for printable parts (2026-12-06)
+
+- Added a local X/Y/Z plane cut that replaces one selected closed mesh with two capped, independently editable parts. Each cut contour is triangulated and the outputs must pass closed-mesh validation before they enter the scene.
+- The optional separation gap is applied in world millimeters after accounting for part scale and rotation. Each selected part can be exported as a separate binary STL after a second closed-mesh check.
+- Added axis-range display, a safe default cut position, explicit errors for unsupported contours/faces, and large-mesh bounds that do not expand every coordinate into a function argument.
+- Focused geometry and UI checks pass 38/38; syntax checks passed for the app, mesh editor, and both changed test files. GitHub CI is pending.
+- Current limits: only simple closed cross-sections are supported. Hollow/nested contours, overlapping contours, cuts through existing vertices, non-planar or concave polygon faces, and overly complex cut boundaries are rejected. This does not provide arbitrary Boolean add/subtract, semantic AI part segmentation, or per-part color controls. TripoSR inference, browser/touch use, slicer import, and physical print remain unverified.
+- Original PATCH-058 remains next in the 120-item numbering after this insert; user-requested color and Boolean editing remain 3D priorities. No numbering was changed.
 
 ### Owner acceptance criteria for remaining 3D work
 
 - A reconstructed mesh must remain editable as geometry. Selection, cut, and add operations must change actual vertices/faces; color controls must apply to individual parts.
-- The owner also wants a generated object split into independent printable parts. Validate each exported part and assembly in a slicer; an OBJ preview or a 2.5D relief does not count as full reconstruction.
-- Track these acceptance criteria across original PATCH-057 onward without renumbering the 120-item plan. The next inserted work, PATCH-057-A, prioritizes splitting the reconstructed object into separately exportable parts for printing before original PATCH-058. Boolean operations, durable project/history, hole repair, real TripoSR inference, and slicer/print checks remain open until verified.
+- The owner also wants a generated object split into independent printable parts. PATCH-057-A now adds simple capped plane cuts and separate validated STL export; slicer import of each part and the assembly remains required before claiming print readiness.
+- Track these acceptance criteria across original PATCH-057 onward without renumbering the 120-item plan. Per-part color controls, arbitrary Boolean operations, semantic segmentation, durable project/history, hole repair, real TripoSR inference, and slicer/print checks remain open until verified.

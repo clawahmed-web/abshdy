@@ -2,18 +2,24 @@
 
 Last reviewed: 2026-12-06
 
-## Previous checkpoint — Original PATCH-056 local model import (focused tests passed; CI/release passed)
+## Earlier checkpoint — Original PATCH-056 local model import (focused tests passed; CI/release passed)
 
 - Web Studio accepts a GLB file or an OBJ with an optional MTL; keeps imported parts editable and displays base-color materials. Embedded GLB texture bytes stay attached to the part but are not mapped onto its surface in the preview.
 - Focused importer/editor tests passed 39/39 and app/parser syntax checks passed. The original PATCH-056 commit is included in release [preview-d31ed7eeac97](https://github.com/clawahmed-web/abshdy/releases/tag/preview-d31ed7eeac97); CI passed, while local full-suite validation is inconclusive because this managed Windows session denied loopback server tests with `EACCES`.
 - The original plan item is partially complete. Real user-file review, embedded texture rendering, complete material appearance, and slicer validation are still open. Main remains unchanged.
 
-## Current checkpoint — original PATCH-057 direct 3D part selection (CI pending)
+## Current checkpoint — inserted PATCH-057-A plane splitting for print (focused tests passed; CI pending)
 
-- Added depth-aware clicking to select an individual visible object in the 3D preview, plus a dedicated drag-to-move mode. Dragging moves the selected part in the view plane with camera rotation compensation; the existing numeric X/Y/Z, rotation, and scale controls remain available for precise edits.
-- One undo snapshot is recorded per successful drag. Geometry tests cover front-part picking, camera-aligned movement, transform limits, and source immutability. Focused mesh tests passed 28/28 and the combined mesh/UI checks passed 34/34; JavaScript syntax checks passed.
-- GitHub CI is pending. Manual browser/touch interaction, real TripoSR inference, slicer import, and print validation are not verified. Inserted PATCH-057-A is planned next to split a model into separate printable parts before returning to original PATCH-058.
-- Main remains unchanged.
+- Added a local X/Y/Z plane cut that replaces one selected closed part with two capped, independently editable parts. Each side keeps its material and transforms; the optional gap is applied in world millimeters. The selected part can be exported separately as STL after closed-mesh validation.
+- Cut controls show the local axis range and choose a safe default plane. Unsupported source meshes fail with an explanation instead of returning open cut surfaces. Focused mesh/UI checks passed 38/38, including all axes, rotated/scaled spacing, dense closed meshes, unsupported hollow contours, and large-mesh bounds. Four `node --check` checks passed.
+- CI has not run for this insert yet. The cut supports simple closed cross-sections and explicitly rejects hollow/nested contours and certain complex faces. It does not yet provide arbitrary Boolean operations, semantic part separation, per-part color controls, slicer review, or print validation.
+- TripoSR is not configured here, so real image-to-mesh inference and browser/device review remain unverified. Main remains unchanged.
+
+## Previous checkpoint — original PATCH-057 direct 3D part selection (CI and release passed)
+
+- Added depth-aware part selection and view-plane dragging with camera-rotation compensation; numeric transforms remain available. One undo snapshot is recorded per drag.
+- The focused geometry/UI checks passed 34/34. Preview CI [47591611639](https://github.com/clawahmed-web/abshdy/actions/runs/47591611639) and OCR CI [47591611619](https://github.com/clawahmed-web/abshdy/actions/runs/47591611619) passed; release [preview-24e2c7a8d3df](https://github.com/clawahmed-web/abshdy/releases/tag/preview-24e2c7a8d3df) contains the APK, source ZIP, and checksums.
+- Manual browser/touch interaction, TripoSR inference, slicer import, and physical print checks remain unverified. Main remains unchanged.
 
 ## Previous checkpoint — inserted PATCH-056-A local 3D readiness (CI/release passed)
 
