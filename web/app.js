@@ -322,7 +322,7 @@ const words = {
     approvalSandbox: "اكتب عبارة الموافقة للتفعيل", enableSandbox: "تفعيل Docker sandbox",
     devices: "الأجهزة والمهام",
     devicesLimit: "سجّل جهازًا كعامل Ollama. الاتصالات من خارج هذا الجهاز تتطلب HTTPS.",
-    deviceInvite: "إنشاء رمز تسجيل لمرة واحدة", device: "الجهاز", jobPrompt: "المهمة",
+    deviceInvite: "إنشاء رمز تسجيل لمرة واحدة", device: "الجهاز", jobPrompt: "المهمة", jobAutoDevice: "اختيار جهاز محلي تلقائيًا", jobAutoAssigned: "اتختار {device} لتشغيل {model}.",
     sendJob: "إرسال مهمة آمنة",
     footer: "نسخة محلية تجريبية · V120 foundation"
   },
@@ -600,7 +600,7 @@ const words = {
     approvalSandbox: "Enter the approval phrase to enable", enableSandbox: "Enable Docker sandbox",
     devices: "Devices and jobs",
     devicesLimit: "Enroll a device as an Ollama worker. Connections from other devices require HTTPS.",
-    deviceInvite: "Create one-time enrollment invite", device: "Device", jobPrompt: "Task",
+    deviceInvite: "Create one-time enrollment invite", device: "Device", jobPrompt: "Task", jobAutoDevice: "Choose a local device automatically", jobAutoAssigned: "Assigned {model} to {device}.",
     sendJob: "Queue secure task",
     footer: "Local prototype · V120 foundation"
   }
@@ -4062,7 +4062,8 @@ async function loadDevices() {
     device.name + (device.online ? " · online" : " · offline"),
     device.id
   )));
-  if (active.some(device => device.id === selected)) select.value = selected;
+  if (active.length) select.add(new Option(t("jobAutoDevice"), "auto"));
+  if (active.some(device => device.id === selected) || (selected === "auto" && active.length)) select.value = selected;
   const list = $("device-list");
   list.replaceChildren();
   active.forEach(device => {
@@ -4203,7 +4204,10 @@ $("job-form").addEventListener("submit", async event => {
       })
     });
     $("job-prompt").value = "";
-    setNotice("admin-notice", (state.lang === "ar" ? "تمت إضافة المهمة: " : "Task queued: ") + data.job.id.slice(0, 8));
+    const notice = data.routing ?
+      t("jobAutoAssigned").replace(/\{(device|model)\}/g, (_, key) => key === "device" ? data.routing.deviceName : data.routing.model) :
+      (state.lang === "ar" ? "تمت إضافة المهمة: " : "Task queued: ") + data.job.id.slice(0, 8);
+    setNotice("admin-notice", notice);
     await Promise.all([loadDevices(), loadJobs()]);
   } catch (error) { setNotice("admin-notice", error.message, true); }
 });

@@ -1,5 +1,9 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import os from "node:os";
+import { spawnSync } from "node:child_process";
+import { estimateLocalModelMemoryBudget, getHardwareResources, getNvidiaVramGb } from "../lib/hardware-info.mjs";
+import { normalizeWorkerRoutingProfile } from "../lib/local-job-routing.mjs";
 import { localOllamaBase } from "../lib/local-ollama-url.mjs";
 
 const dataDir = process.env.ABSHDY_DATA_DIR || path.resolve("data");
@@ -32,6 +36,39 @@ async function sendResult(jobId, output, error) {
   });
   if (!response.ok) throw new Error("Could not submit job result (" + response.status + ").");
 }
+
+const hardware = await getHardwareResources({
+  platform: process.platform,
+  hostMemoryBytes: os.totalmem(),
+  visibleCpuThreads: os.availableParallelism()
+}).catch(() => ({}));
+const vramGb = getNvidiaVramGb(spawnSync("nvidia-smi", ["--query-gpu=memory.total", "--format=csv,noheader,nounits"],
+  { encoding: "utf8", timeout: 3000, windowsHide: true }));
+const memoryBudgetBytes = estimateLocalModelMemoryBudget({ ...hardware, vramGb }).budgetBytes;
+let heartbeatPending = false;
+async function sendRoutingHeartbeat() {
+  if (heartbeatPending) return;
+  heartbeatPending = true;
+  try {
+    const inventory = await fetch(ollamaUrl + "/api/tags", {
+      signal: AbortSignal.timeout(5000), redirect: "error"
+    }).then(response => response.ok ? response.json() : null).catch(() => null);
+    const available = Array.isArray(inventory?.models);
+    const models = available ? inventory.models.slice(0, 128).map(model => ({ name: model?.name, sizeBytes: model?.size })) : [];
+    const routingProfile = normalizeWorkerRoutingProfile({ available, models, memoryBudgetBytes });
+    const response = await fetch(new URL("/api/devices/heartbeat", serverUrl), {
+      method: "POST", headers: authHeaders, redirect: "error",
+      body: JSON.stringify({ routingProfile }), signal: AbortSignal.timeout(5000)
+    });
+    if (!response.ok) throw new Error("Scheduler returned HTTP " + response.status);
+  } catch (error) {
+    console.error("Worker heartbeat problem: " + error.message);
+  } finally {
+    heartbeatPending = false;
+  }
+}
+void sendRoutingHeartbeat();
+setInterval(sendRoutingHeartbeat, 20000).unref();
 
 console.log("Abshdy worker online as " + token.deviceName + ".");
 while (true) {

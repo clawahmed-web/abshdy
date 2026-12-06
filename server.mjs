@@ -8,6 +8,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { recognizeLocalOcr } from "./lib/local-ocr.mjs";
 import { inspectLocalTripoSR, reconstructLocalMesh } from "./lib/local-triposr.mjs";
 import { getModePrompt } from "./lib/prompts.mjs";
+import { chooseWorkerForJob, normalizeWorkerRoutingProfile } from "./lib/local-job-routing.mjs";
 import { publicDatabaseProfile, validateDatabaseProfile } from "./lib/database-profiles.mjs";
 import { reviewSql } from "./lib/sql-review.mjs";
 import { validateImagePayload } from "./lib/image-validation.mjs";
@@ -1081,6 +1082,10 @@ function makeApp(options = {}) {
         if (Array.isArray(body.capabilities)) {
           device.capabilities = body.capabilities.slice(0, 20).map(x => String(x).slice(0, 40));
         }
+        if ("routingProfile" in body) {
+          device.routingProfile = normalizeWorkerRoutingProfile(body.routingProfile);
+          device.routingUpdatedAt = device.lastSeen;
+        }
         await runtime.save();
         return json(res, 200, { ok: true, deviceId: device.id, serverTime: device.lastSeen });
       }
@@ -1775,7 +1780,13 @@ function makeApp(options = {}) {
     }
     if (method === "POST" && pathname === "/api/admin/jobs") {
       if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
-      const device = runtime.store.devices.find(item => item.id === body.deviceId && !item.revokedAt);
+      const auto = body.deviceId === "auto";
+      const mode = ["chat", "code", "dba", "vision"].includes(body.mode) ? body.mode : "chat";
+      const requestedModel = String(body.model || "").trim().slice(0, 160);
+      if (auto && mode === "vision") return json(res, 400, { error: "Automatic routing currently supports text tasks only." });
+      const route = auto ? chooseWorkerForJob(runtime.store.devices, runtime.store.jobs, { requestedModel }) : null;
+      if (auto && !route) return json(res, 409, { error: "No online worker has a compatible installed model. Check enrolled workers or choose a device manually." });
+      const device = route?.device || runtime.store.devices.find(item => item.id === body.deviceId && !item.revokedAt);
       if (!device) return json(res, 404, { error: "Choose an enrolled device." });
       if (Date.now() - Date.parse(device.lastSeen) >= 60000) return json(res, 409, { error: "The selected device is offline." });
       const prompt = String(body.prompt || "").trim();
@@ -1783,8 +1794,8 @@ function makeApp(options = {}) {
       const job = {
         id: crypto.randomUUID(), deviceId: device.id,
         payload: runtime.encrypt({
-          model: String(body.model || "").slice(0, 160),
-          mode: ["chat", "code", "dba", "vision"].includes(body.mode) ? body.mode : "chat",
+          model: route?.model || requestedModel,
+          mode,
           prompt
         }),
         result: null, status: "queued", error: null,
@@ -1792,7 +1803,10 @@ function makeApp(options = {}) {
       };
       runtime.store.jobs.push(job);
       await runtime.save();
-      return json(res, 201, { job: { id: job.id, status: job.status, deviceId: device.id } });
+      return json(res, 201, {
+        job: { id: job.id, status: job.status, deviceId: device.id },
+        ...(route ? { routing: { deviceName: device.name, model: route.model, pendingJobs: route.pendingJobs } } : {})
+      });
     }
     if (method === "GET" && pathname === "/api/admin/jobs") {
       if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
