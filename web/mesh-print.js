@@ -78,3 +78,46 @@ export function suggestBuildVolumeOrientations(report, bedDimensionsMm) {
   };
 }
 
+export function placeMeshObjectOnBuildPlate(objects, objectId, bedDimensionsMm, bedOrigin = "centered") {
+  const object = Array.isArray(objects) ? objects.find(item => item.id === objectId) : null;
+  if (!object) throw new TypeError("Choose a mesh part before placing it on the build plate.");
+  if (bedOrigin !== "centered" && bedOrigin !== "corner") {
+    throw new TypeError("Choose a centered or corner printer-bed origin.");
+  }
+  const report = inspectMeshForPrint(objects, objectId);
+  if (!report.valid) throw new TypeError("Only a closed printable mesh can be placed on the build plate.");
+  if (!checkBuildVolumeFit(report, bedDimensionsMm).fits) {
+    throw new TypeError("The selected part does not fit the entered build volume in this orientation.");
+  }
+
+  const worldMesh = combineMeshObjects([object]);
+  const minimum = [Infinity, Infinity, Infinity];
+  const maximum = [-Infinity, -Infinity, -Infinity];
+  for (const vertex of worldMesh.vertices) {
+    for (let axis = 0; axis < 3; axis++) {
+      minimum[axis] = Math.min(minimum[axis], vertex[axis]);
+      maximum[axis] = Math.max(maximum[axis], vertex[axis]);
+    }
+  }
+  const delta = bedOrigin === "centered" ? [
+    -(minimum[0] + maximum[0]) / 2,
+    -(minimum[1] + maximum[1]) / 2,
+    -minimum[2]
+  ] : [-minimum[0], -minimum[1], -minimum[2]];
+  if (delta.every(value => Math.abs(value) < 1e-9)) return objects;
+
+  const position = object.transform.position.map((value, axis) => value + delta[axis]);
+  if (position.some(value => !Number.isFinite(value) || Math.abs(value) > 1000)) {
+    throw new TypeError("The placed part would exceed the editor position limits.");
+  }
+  const placed = {
+    ...object,
+    transform: {
+      position,
+      rotation: [...object.transform.rotation],
+      scale: [...object.transform.scale]
+    }
+  };
+  return objects.map(item => item === object ? placed : item);
+}
+

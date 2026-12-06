@@ -326,6 +326,14 @@
                     <label><span data-i18n="printerFitApplyLabel">الاتجاه البديل</span><select id="printer-fit-orientation"></select></label>
                     <button class="quiet" id="apply-printer-fit-orientation" type="button" data-i18n="printerFitApplyButton" disabled>تطبيق الاتجاه على الجزء</button>
                   </div>
+                  <div id="printer-fit-placement-controls" hidden>
+                    <label><span data-i18n="printerBedOriginLabel">أصل سرير الطابعة</span><select id="printer-bed-origin">
+                      <option value="centered" data-i18n="printerBedOriginCentered">المنتصف: مركز القطعة عند X/Y=0</option>
+                      <option value="corner" data-i18n="printerBedOriginCorner">الزاوية: أقل X/Y يبدأ من 0</option>
+                    </select></label>
+                    <p class="small-note" data-i18n="printerFitPlaceHint">ينقل الجزء المحدد فقط ويضع قاعدته عند Z=0؛ الأجزاء الأخرى تظل في مكانها.</p>
+                    <button class="quiet" id="place-printer-fit-part" type="button" data-i18n="printerFitPlaceButton" disabled>وضع الجزء على السرير</button>
+                  </div>
                 </div>
                 <div id="mesh-boolean-controls" class="split-print-controls mesh-boolean-controls" hidden>
                   <h3 data-i18n="booleanTitle">دمج وقصّ مجسمات فعلية</h3>

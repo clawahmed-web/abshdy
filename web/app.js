@@ -3,7 +3,7 @@ import { parseObjMesh, parseObjScene } from "./obj-mesh.js";
 import { parseGlbScene } from "./glb-mesh.js";
 import { packMeshTriangles } from "./mesh-viewer.js";
 import { deserializeMeshProject, MAX_MESH_PROJECT_BYTES, serializeMeshProject } from "./mesh-project.js";
-import { checkBuildVolumeFit, inspectMeshForPrint, suggestBuildVolumeOrientations } from "./mesh-print.js";
+import { checkBuildVolumeFit, inspectMeshForPrint, placeMeshObjectOnBuildPlate, suggestBuildVolumeOrientations } from "./mesh-print.js";
 import { exportThreeMfPackage } from "./mesh-3mf.js";
 import { exportStlBundle } from "./mesh-stl-bundle.js";
 import { reviewSql } from "./sql-review.js";
@@ -185,6 +185,8 @@ const words = {
     printerFitAlternatives: "تدويرات محاور 90° الأخرى التي تدخل: {options}. ترتيب X/Y/Z يوضح المحاور الأصلية التي ستقابلها؛ اختَر اتجاهًا من القائمة وطبّقه هنا أو في برنامج التقطيع.",
     printerFitNoAlternative: "لا يوجد تبديل محاور بزاوية 90° يدخل القطعة. قسّمها أو استخدم سريرًا أكبر؛ الدوران المائل غير محسوب.",
     printerFitApplyLabel: "الاتجاه البديل", printerFitApplyButton: "تطبيق الاتجاه على الجزء", printerFitApplied: "اتطبق الاتجاه المختار على الجزء؛ تقدر تتراجع عنه.", printerFitApplyError: "تعذر تطبيق الاتجاه:",
+    printerBedOriginLabel: "أصل سرير الطابعة", printerBedOriginCentered: "المنتصف: مركز القطعة عند X/Y=0", printerBedOriginCorner: "الزاوية: أقل X/Y يبدأ من 0",
+    printerFitPlaceButton: "وضع الجزء على السرير", printerFitPlaced: "اتحط الجزء على السرير حسب الأصل المختار؛ تقدر تتراجع.", printerFitAlreadyPlaced: "الجزء موجود بالفعل عند أصل السرير المختار.", printerFitPlaceError: "تعذر وضع الجزء على السرير:", printerFitPlaceHint: "ينقل الجزء المحدد فقط ويضع قاعدته عند Z=0؛ الأجزاء الأخرى تظل في مكانها.",
     modelImportHint: "اختَر ملف GLB أو ملف OBJ ومعه MTL لو موجود. ألوان الخامات تظهر في المعاينة؛ صور الخامات المضمّنة تُحفظ لكن لا تُرسم حاليًا.",
     scaleX: "مقياس X", scaleY: "مقياس Y", scaleZ: "مقياس Z", rotation: "دوران المعاينة",
     exportObj: "تصدير الأجزاء OBJ + MTL", objUnitsHint: "تصدير OBJ يحفظ محاور المشهد وأبعاده بالملليمتر.",
@@ -454,6 +456,8 @@ const words = {
     printerFitAlternatives: "Other fitting 90° axis permutations: {options}. The X/Y/Z order shows which original axes map to the bed axes; choose one and apply it here or in your slicer.",
     printerFitNoAlternative: "No 90° axis permutation fits. Split the part or use a larger bed; angled rotations are not checked.",
     printerFitApplyLabel: "Alternative orientation", printerFitApplyButton: "Apply orientation to part", printerFitApplied: "Applied the selected orientation to the part. You can undo this edit.", printerFitApplyError: "Could not apply orientation:",
+    printerBedOriginLabel: "Printer bed origin", printerBedOriginCentered: "Centered: part center at X/Y=0", printerBedOriginCorner: "Corner: minimum X/Y starts at 0",
+    printerFitPlaceButton: "Place part on bed", printerFitPlaced: "Placed the part using the selected bed origin. You can undo this edit.", printerFitAlreadyPlaced: "The part is already at the selected bed origin.", printerFitPlaceError: "Could not place part on bed:", printerFitPlaceHint: "Moves only the selected part and puts its lowest Z at 0; other parts stay where they are.",
     modelImportHint: "Choose a GLB, or an OBJ and its MTL file. Material colors show in the preview; embedded texture images are stored but not rendered yet.",
     scaleX: "Scale X", scaleY: "Scale Y", scaleZ: "Scale Z", rotation: "Preview rotation",
     exportObj: "Export parts as OBJ + MTL", objUnitsHint: "OBJ exports use the scene axes and millimeter dimensions.",
@@ -2055,12 +2059,16 @@ function updateBuildVolumeFit(report) {
   const orientationControls = $("printer-fit-orientation-controls");
   const orientationSelect = $("printer-fit-orientation");
   const applyOrientation = $("apply-printer-fit-orientation");
+  const placementControls = $("printer-fit-placement-controls");
+  const placeOnBed = $("place-printer-fit-part");
   const inputs = ["printer-bed-x", "printer-bed-y", "printer-bed-z"].map(id => $(id));
   const entered = inputs.map(input => input.value.trim());
   orientationResult.textContent = "";
   orientationControls.hidden = true;
   orientationSelect.replaceChildren();
   applyOrientation.disabled = true;
+  placementControls.hidden = true;
+  placeOnBed.disabled = true;
   if (!entered.some(Boolean)) {
     result.textContent = report ? t("printerFitEnter") : t("printerFitNoPart");
     return;
@@ -2088,6 +2096,10 @@ function updateBuildVolumeFit(report) {
     };
     const template = t(fit.fits ? "printerFitFits" : "printerFitTooLarge");
     result.textContent = template.replace(/\{(x|y|z|bx|by|bz|axes)\}/g, (_, key) => values[key]);
+    if (fit.fits) {
+      placementControls.hidden = false;
+      placeOnBed.disabled = false;
+    }
     const alternatives = orientationFit.orientations.filter(orientation =>
       orientation.fits && orientation.sourceAxes.join("/") !== "X/Y/Z"
     );
@@ -2129,6 +2141,26 @@ $("apply-printer-fit-orientation").addEventListener("click", () => {
     setNotice("mesh-status", t("printerFitApplied"));
   } catch (error) {
     setNotice("mesh-status", t("printerFitApplyError") + " " + error.message, true);
+  }
+});
+
+$("place-printer-fit-part").addEventListener("click", () => {
+  const object = selectedMeshObject();
+  if (!object) return;
+  try {
+    const bed = ["printer-bed-x", "printer-bed-y", "printer-bed-z"].map(id => $(id).valueAsNumber);
+    const origin = $("printer-bed-origin").value;
+    const objects = placeMeshObjectOnBuildPlate(state.mesh.objects, object.id, bed, origin);
+    if (objects === state.mesh.objects) {
+      setNotice("mesh-status", t("printerFitAlreadyPlaced"));
+      return;
+    }
+    rememberMeshEdit();
+    state.mesh.objects = objects;
+    refreshEditorScene();
+    setNotice("mesh-status", t("printerFitPlaced"));
+  } catch (error) {
+    setNotice("mesh-status", t("printerFitPlaceError") + " " + error.message, true);
   }
 });
 
