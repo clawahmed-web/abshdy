@@ -14,7 +14,6 @@ test("3D editor can color a selected surface region and export its face material
   assert.match(app, /surfacePaintColor:[\s\S]*paintSurfaceSelection:[\s\S]*surfacePainted:/);
 });
 
-
 test("3D print splitter exposes a custom local plane normal", () => {
   for (const axis of ["x", "y", "z"]) assert.match(page, new RegExp(`id="split-normal-${axis}"`));
   assert.match(page, /option value="custom" data-i18n="customDirection"/);
@@ -23,4 +22,16 @@ test("3D print splitter exposes a custom local plane normal", () => {
   assert.match(app, /split-normal-x[\s\S]*split-normal-y[\s\S]*split-normal-z/);
   assert.match(page, /id="split-part-count"[^>]*min="2"[^>]*max="12"/);
   assert.match(app, /splitMeshObjectIntoEqualParts[\s\S]*parts: \$\("split-part-count"\)\.valueAsNumber/);
+});
+
+test("3D editor exposes local union, subtraction, and intersection controls", () => {
+  assert.match(page, /id="mesh-boolean-controls"[^>]*hidden/);
+  assert.match(page, /id="mesh-boolean-target"/);
+  assert.match(page, /id="mesh-boolean-tool"/);
+  assert.match(page, /id="mesh-boolean-operation"[\s\S]*value="union"[\s\S]*value="subtract"[\s\S]*value="intersect"/);
+  assert.match(page, /id="mesh-boolean-apply"/);
+  assert.match(app, /appendMeshObject, applyMeshBoolean, combineMeshObjects/);
+  assert.match(app, /function syncMeshBooleanControls\(\)/);
+  assert.match(app, /mesh-boolean-apply"\)\.addEventListener\("click"[\s\S]*applyMeshBoolean\(/);
+  assert.match(app, /booleanTitle:[\s\S]*booleanHint:[\s\S]*booleanSuccess:[\s\S]*booleanError:/);
 });

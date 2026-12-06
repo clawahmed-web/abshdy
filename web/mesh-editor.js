@@ -136,12 +136,11 @@ function normalizeMeshMaterial(material, faceCount = null) {
       throw new TypeError("Mesh face colors are invalid or exceed the editor limit.");
     }
     if (faceCount === null || material.faceColors.length === faceCount) {
-      faceColors = material.faceColors.map(faceColor => {
-        if (!Array.isArray(faceColor) || faceColor.length !== 3 ||
-            faceColor.some(value => !Number.isFinite(value) || value < 0 || value > 1)) {
+      faceColors = material.faceColors.map(color => {
+        if (!Array.isArray(color) || color.length !== 3 || color.some(value => !Number.isFinite(value) || value < 0 || value > 1)) {
           throw new TypeError("Mesh face colors must contain three values from zero to one.");
         }
-        return faceColor.slice();
+        return color.slice();
       });
     }
   }
@@ -151,6 +150,7 @@ function normalizeMeshMaterial(material, faceCount = null) {
     doubleSided: material.doubleSided === true, baseColorTexture, faceColors
   };
 }
+
 export function createMeshObject(mesh, { id, name = "Object", kind = "mesh", primitiveShape = null, material = null } = {}) {
   if (typeof id !== "string" || !id || id.length > 100) throw new TypeError("A mesh object ID is required.");
   if (primitiveShape !== null && !["Box", "Sphere", "Cylinder"].includes(primitiveShape)) {
@@ -484,7 +484,7 @@ export function splitMeshObjectAtPlane(objects, objectId, {
     const a = triangulatedSource.vertices[first], b = triangulatedSource.vertices[second];
     const amount = (offset - dot3(a, normal)) / (dot3(b, normal) - dot3(a, normal));
     const point = a.map((value, axis) => value + (b[axis] - value) * amount);
-     const result = { key: "e" + key, position: point };
+    const result = { key: "e" + key, position: point };
     intersectionCache.set(key, result);
     return result;
   };
@@ -777,7 +777,7 @@ export function setMeshFaceColors(objects, objectId, faceIndexes, hexColor) {
   }
   const previous = normalizeMeshMaterial(source.material || { baseColorFactor: [0.3, 0.91, 0.83, 1] }, source.mesh.faces.length);
   const baseColor = previous.baseColorFactor.slice(0, 3);
-  const faceColors = previous.faceColors ? previous.faceColors.map(faceColor => faceColor.slice()) :
+  const faceColors = previous.faceColors ? previous.faceColors.map(color => color.slice()) :
     source.mesh.faces.map(() => baseColor.slice());
   const color = [1, 3, 5].map(start => parseInt(hexColor.slice(start, start + 2), 16) / 255);
   for (const index of new Set(faceIndexes)) faceColors[index] = color.slice();
@@ -1344,6 +1344,346 @@ export function combineMeshObjects(objects, camera = null) {
     }
   }
   return { vertices, faces, faceColors };
+}
+
+const BOOLEAN_EPSILON = 1e-5;
+const MAX_BOOLEAN_INPUT_TRIANGLES = 10000;
+const MAX_BOOLEAN_OUTPUT_POLYGONS = 30000;
+const MAX_BOOLEAN_SPLITS = 100000;
+const MAX_BOOLEAN_DEPTH = 512;
+
+function booleanSubtract(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+function booleanDot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+function booleanCross(a, b) {
+  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+}
+
+function createBooleanPolygon(vertices, color, preserveCollinear = false) {
+  const clean = [];
+  for (const vertex of vertices) {
+    const previous = clean.at(-1);
+    if (!previous || Math.hypot(...booleanSubtract(vertex, previous)) > BOOLEAN_EPSILON * 0.1) clean.push(vertex.slice());
+  }
+  if (clean.length > 2 && Math.hypot(...booleanSubtract(clean[0], clean.at(-1))) <= BOOLEAN_EPSILON * 0.1) clean.pop();
+  if (clean.length < 3) return null;
+  let removedCollinear = !preserveCollinear;
+  while (removedCollinear && clean.length > 3) {
+    removedCollinear = false;
+    for (let index = 0; index < clean.length; index++) {
+      const previous = clean[(index + clean.length - 1) % clean.length];
+      const current = clean[index];
+      const next = clean[(index + 1) % clean.length];
+      const first = booleanSubtract(current, previous), second = booleanSubtract(next, current);
+      const cross = booleanCross(first, second);
+      if (Math.hypot(...cross) <= 1e-10 && booleanDot(first, second) >= -1e-10) {
+        clean.splice(index, 1);
+        removedCollinear = true;
+        break;
+      }
+    }
+  }
+  let normal = null;
+  for (let first = 1; first < clean.length - 1 && !normal; first++) {
+    for (let second = first + 1; second < clean.length; second++) {
+      const candidate = booleanCross(booleanSubtract(clean[first], clean[0]), booleanSubtract(clean[second], clean[0]));
+      const magnitude = Math.hypot(...candidate);
+      if (magnitude > 1e-10) { normal = candidate.map(value => value / magnitude); break; }
+    }
+  }
+  if (!normal) return null;
+  return { vertices: clean, color: color.slice(0, 3), plane: { normal, w: booleanDot(normal, clean[0]) } };
+}
+
+function flipBooleanPolygon(polygon) {
+  polygon.vertices.reverse();
+  polygon.plane.normal = polygon.plane.normal.map(value => -value);
+  polygon.plane.w = -polygon.plane.w;
+  return polygon;
+}
+
+function chooseBooleanPlane(polygons) {
+  if (polygons.length < 16) return polygons[0].plane;
+  const candidates = new Map();
+  const sampleCount = Math.min(9, polygons.length);
+  for (let sample = 0; sample < sampleCount; sample++) {
+    const plane = polygons[Math.floor(sample * (polygons.length - 1) / Math.max(1, sampleCount - 1))].plane;
+    candidates.set(plane.normal.map(value => Math.round(value * 1e6)).join(",") + ":" + Math.round(plane.w * 1e6), plane);
+  }
+  for (let axis = 0; axis < 3; axis++) {
+    const coordinates = polygons.map(polygon => polygon.vertices.reduce((sum, vertex) => sum + vertex[axis], 0) / polygon.vertices.length)
+      .sort((first, second) => first - second);
+    const plane = { normal: [0, 0, 0], w: coordinates[Math.floor(coordinates.length / 2)] };
+    plane.normal[axis] = 1;
+    candidates.set("axis-" + axis, plane);
+  }
+  let bestPlane = polygons[0].plane;
+  let bestScore = Infinity;
+  for (const plane of candidates.values()) {
+    let front = 0, back = 0, spanning = 0;
+    for (const polygon of polygons) {
+      let hasFront = false, hasBack = false;
+      for (const vertex of polygon.vertices) {
+        const distance = booleanDot(plane.normal, vertex) - plane.w;
+        hasFront ||= distance > BOOLEAN_EPSILON;
+        hasBack ||= distance < -BOOLEAN_EPSILON;
+        if (hasFront && hasBack) break;
+      }
+      if (hasFront && hasBack) spanning++;
+      else if (hasFront) front++;
+      else if (hasBack) back++;
+    }
+    const score = spanning * 4 + Math.abs(front - back);
+    if (score < bestScore) { bestScore = score; bestPlane = plane; }
+  }
+  return bestPlane;
+}
+
+function splitBooleanPolygon(plane, polygon, coplanarFront, coplanarBack, front, back, budget) {
+  const COPLANAR = 0, FRONT = 1, BACK = 2, SPANNING = 3;
+  let polygonType = COPLANAR;
+  const types = polygon.vertices.map(vertex => {
+    const distance = booleanDot(plane.normal, vertex) - plane.w;
+    const type = distance < -BOOLEAN_EPSILON ? BACK : distance > BOOLEAN_EPSILON ? FRONT : COPLANAR;
+    polygonType |= type;
+    return { type, distance };
+  });
+  if (polygonType === COPLANAR) {
+    (booleanDot(plane.normal, polygon.plane.normal) >= 0 ? coplanarFront : coplanarBack).push(polygon);
+    return;
+  }
+  if (polygonType === FRONT) { front.push(polygon); return; }
+  if (polygonType === BACK) { back.push(polygon); return; }
+  budget.splits++;
+  if (budget.splits > MAX_BOOLEAN_SPLITS) throw new TypeError("The solid operation exceeded its safe intersection limit.");
+  const frontVertices = [], backVertices = [];
+  for (let index = 0; index < polygon.vertices.length; index++) {
+    const next = (index + 1) % polygon.vertices.length;
+    const currentVertex = polygon.vertices[index], nextVertex = polygon.vertices[next];
+    const currentType = types[index].type, nextType = types[next].type;
+    if (currentType !== BACK) frontVertices.push(currentVertex);
+    if (currentType !== FRONT) backVertices.push(currentVertex);
+    if ((currentType | nextType) === SPANNING) {
+      const direction = booleanSubtract(nextVertex, currentVertex);
+      const amount = (plane.w - booleanDot(plane.normal, currentVertex)) / booleanDot(plane.normal, direction);
+      const point = currentVertex.map((value, axis) => value + direction[axis] * amount);
+      frontVertices.push(point);
+      backVertices.push(point);
+    }
+  }
+  const first = createBooleanPolygon(frontVertices, polygon.color);
+  const second = createBooleanPolygon(backVertices, polygon.color);
+  if (first) front.push(first);
+  if (second) back.push(second);
+}
+
+class BooleanBspNode {
+  constructor(budget) { this.plane = null; this.polygons = []; this.front = null; this.back = null; this.budget = budget; }
+  invert(depth = 0) {
+    if (depth > MAX_BOOLEAN_DEPTH) throw new TypeError("The solid operation tree is too deep to process safely.");
+    this.polygons = this.polygons.map(flipBooleanPolygon);
+    if (this.plane) this.plane = { normal: this.plane.normal.map(value => -value), w: -this.plane.w };
+    if (this.front) this.front.invert(depth + 1);
+    if (this.back) this.back.invert(depth + 1);
+    [this.front, this.back] = [this.back, this.front];
+  }
+  clipPolygons(polygons, depth = 0) {
+    if (depth > MAX_BOOLEAN_DEPTH) throw new TypeError("The solid operation tree is too deep to process safely.");
+    if (!this.plane) return polygons;
+    let front = [], back = [];
+    for (const polygon of polygons) splitBooleanPolygon(this.plane, polygon, front, back, front, back, this.budget);
+    if (this.front) front = this.front.clipPolygons(front, depth + 1);
+    if (this.back) back = this.back.clipPolygons(back, depth + 1);
+    else back = [];
+    if (front.length + back.length > MAX_BOOLEAN_OUTPUT_POLYGONS) throw new TypeError("The solid operation produced too many surface polygons.");
+    return front.concat(back);
+  }
+  clipTo(node, depth = 0) {
+    if (depth > MAX_BOOLEAN_DEPTH) throw new TypeError("The solid operation tree is too deep to process safely.");
+    this.polygons = node.clipPolygons(this.polygons, depth + 1);
+    if (this.front) this.front.clipTo(node, depth + 1);
+    if (this.back) this.back.clipTo(node, depth + 1);
+  }
+  allPolygons(depth = 0) {
+    if (depth > MAX_BOOLEAN_DEPTH) throw new TypeError("The solid operation tree is too deep to process safely.");
+    let result = this.polygons.slice();
+    if (this.front) result = result.concat(this.front.allPolygons(depth + 1));
+    if (this.back) result = result.concat(this.back.allPolygons(depth + 1));
+    if (result.length > MAX_BOOLEAN_OUTPUT_POLYGONS) throw new TypeError("The solid operation produced too many surface polygons.");
+    return result;
+  }
+  build(polygons, depth = 0) {
+    if (!polygons.length) return;
+    if (depth > MAX_BOOLEAN_DEPTH) throw new TypeError("The solid operation tree is too deep to process safely.");
+    if (!this.plane) {
+      const selected = chooseBooleanPlane(polygons);
+      this.plane = { normal: selected.normal.slice(), w: selected.w };
+    }
+    const front = [], back = [];
+    for (const polygon of polygons) splitBooleanPolygon(this.plane, polygon, this.polygons, this.polygons, front, back, this.budget);
+    if (front.length) {
+      if (!this.front) this.front = new BooleanBspNode(this.budget);
+      this.front.build(front, depth + 1);
+    }
+    if (back.length) {
+      if (!this.back) this.back = new BooleanBspNode(this.budget);
+      this.back.build(back, depth + 1);
+    }
+  }
+}
+
+function meshBooleanPolygons(object, budget) {
+  assertMesh(object.mesh);
+  let triangleCount = 0;
+  const polygons = [];
+  const vertices = object.mesh.vertices.map(vertex => transformObjectVertex(vertex, object.transform));
+  const triangles = [];
+  for (let faceIndex = 0; faceIndex < object.mesh.faces.length; faceIndex++) {
+    const face = object.mesh.faces[faceIndex];
+    const color = object.material?.faceColors?.[faceIndex] || object.material?.baseColorFactor?.slice(0, 3) || [0.3, 0.91, 0.83];
+    for (const triangle of triangulateConvexFace(object.mesh, face)) {
+      triangleCount++;
+      if (triangleCount > MAX_BOOLEAN_INPUT_TRIANGLES) throw new TypeError("Each selected part must have at most 10,000 triangles for a solid operation.");
+      triangles.push(triangle);
+      const polygon = createBooleanPolygon(triangle.map(index => vertices[index]), color);
+      if (polygon) polygons.push(polygon);
+    }
+  }
+  if (!polygons.length) throw new TypeError("The selected part has no valid surface triangles.");
+  if (budget.polygonCount + polygons.length > MAX_BOOLEAN_OUTPUT_POLYGONS) throw new TypeError("The solid operation input exceeds its safe surface limit.");
+  budget.polygonCount += polygons.length;
+  const check = validateClosedMesh({ vertices, faces: triangles });
+  if (!check.valid) throw new TypeError("Repair both parts before a solid operation: " + check.errors.join(" "));
+  return polygons;
+}
+
+function runBooleanOperation(firstPolygons, secondPolygons, operation, budget) {
+  const first = new BooleanBspNode(budget), second = new BooleanBspNode(budget);
+  first.build(firstPolygons);
+  second.build(secondPolygons);
+  if (operation === "union") {
+    first.clipTo(second); second.clipTo(first); second.invert(); second.clipTo(first); second.invert();
+    first.build(second.allPolygons());
+    return first.allPolygons();
+  }
+  if (operation === "subtract") {
+    first.invert(); first.clipTo(second); second.clipTo(first); second.invert(); second.clipTo(first);
+    second.invert(); first.build(second.allPolygons()); first.invert();
+    return first.allPolygons();
+  }
+  if (operation === "intersect") {
+    first.invert(); second.clipTo(first); second.invert(); first.clipTo(second); second.clipTo(first);
+    first.build(second.allPolygons()); first.invert();
+    return first.allPolygons();
+  }
+  throw new TypeError("Choose union, subtract, or intersect for the solid operation.");
+}
+
+function conformBooleanPolygons(polygons) {
+  const coordinateMap = new Map();
+  const vertices = [];
+  const identity = point => point.map(value => Math.round(value * 1e7)).join(",");
+  const indexFor = point => {
+    const key = identity(point);
+    if (coordinateMap.has(key)) return coordinateMap.get(key);
+    const index = vertices.length;
+    vertices.push(point);
+    coordinateMap.set(key, index);
+    return index;
+  };
+  const polygonIndexes = polygons.map(polygon => polygon.vertices.map(indexFor));
+  const sorted = [0, 1, 2].map(axis => vertices.map((point, index) => ({ value: point[axis], index }))
+    .sort((first, second) => first.value - second.value));
+  let checks = 0;
+  const lowerBound = (list, value) => {
+    let low = 0, high = list.length;
+    while (low < high) { const middle = (low + high) >> 1; if (list[middle].value < value) low = middle + 1; else high = middle; }
+    return low;
+  };
+  const result = [];
+  for (let polygonIndex = 0; polygonIndex < polygons.length; polygonIndex++) {
+    const polygon = polygons[polygonIndex], indexes = polygonIndexes[polygonIndex], expanded = [];
+    for (let edgeIndex = 0; edgeIndex < indexes.length; edgeIndex++) {
+      const startIndex = indexes[edgeIndex], endIndex = indexes[(edgeIndex + 1) % indexes.length];
+      const start = vertices[startIndex], end = vertices[endIndex];
+      expanded.push(start);
+      const direction = booleanSubtract(end, start);
+      const axis = direction.reduce((best, value, index) => Math.abs(value) > Math.abs(direction[best]) ? index : best, 0);
+      const lengthSquared = booleanDot(direction, direction);
+      if (lengthSquared <= 1e-16) continue;
+      const list = sorted[axis];
+      const low = lowerBound(list, Math.min(start[axis], end[axis]) - BOOLEAN_EPSILON);
+      const high = lowerBound(list, Math.max(start[axis], end[axis]) + BOOLEAN_EPSILON);
+      const interior = [];
+      for (let itemIndex = low; itemIndex < high; itemIndex++) {
+        checks++;
+        if (checks > 5000000) throw new TypeError("The solid operation exceeded its safe edge-repair limit.");
+        const candidateIndex = list[itemIndex].index;
+        if (candidateIndex === startIndex || candidateIndex === endIndex) continue;
+        const point = vertices[candidateIndex];
+        const amount = booleanDot(booleanSubtract(point, start), direction) / lengthSquared;
+        if (amount <= 1e-8 || amount >= 1 - 1e-8) continue;
+        const projected = start.map((value, axisIndex) => value + direction[axisIndex] * amount);
+        if (Math.hypot(...booleanSubtract(point, projected)) <= BOOLEAN_EPSILON) interior.push({ amount, point });
+      }
+      interior.sort((first, second) => first.amount - second.amount);
+      for (const item of interior) expanded.push(item.point);
+    }
+    const conformed = createBooleanPolygon(expanded, polygon.color, true);
+    if (conformed) result.push(conformed);
+  }
+  return result;
+}
+
+export function applyMeshBoolean(objects, targetId, toolId, operation, { resultName } = {}) {
+  if (!Array.isArray(objects) || objects.length > MAX_OBJECTS) throw new TypeError("Scene object list is invalid.");
+  if (typeof targetId !== "string" || typeof toolId !== "string" || targetId === toolId) {
+    throw new TypeError("Choose two different mesh parts for the solid operation.");
+  }
+  const target = objects.find(object => object.id === targetId), tool = objects.find(object => object.id === toolId);
+  if (!target || !tool) throw new TypeError("Both selected mesh parts must still exist in the scene.");
+  if (!["union", "subtract", "intersect"].includes(operation)) throw new TypeError("Choose union, subtract, or intersect for the solid operation.");
+  const budget = { splits: 0, polygonCount: 0 };
+  const material = target.material || { baseColorFactor: [0.3, 0.91, 0.83, 1] };
+  const rawPolygons = runBooleanOperation(meshBooleanPolygons(target, budget), meshBooleanPolygons(tool, budget), operation, budget);
+  const polygons = conformBooleanPolygons(rawPolygons);
+  if (!polygons.length) throw new TypeError("The solid operation produced no overlapping printable volume.");
+  const vertices = [], faces = [], faceColors = [], vertexMap = new Map();
+  let triangles = 0;
+  for (const polygon of polygons) {
+    if (polygon.vertices.length < 3) continue;
+    const face = polygon.vertices.map(vertex => {
+      const key = vertex.map(value => Math.round(value * 1e7)).join(",");
+      if (vertexMap.has(key)) return vertexMap.get(key);
+      if (vertices.length >= MAX_VERTICES) throw new TypeError("The solid operation exceeds the editor vertex limit.");
+      const index = vertices.length;
+      vertices.push(vertex.slice());
+      vertexMap.set(key, index);
+      return index;
+    });
+    if (new Set(face).size < 3) continue;
+    triangles += face.length;
+    if (triangles > MAX_TRIANGLES) throw new TypeError("The solid operation exceeds the editor triangle limit.");
+    const center = polygon.vertices.reduce((sum, vertex) => sum.map((value, axis) => value + vertex[axis]), [0, 0, 0])
+      .map(value => value / polygon.vertices.length);
+    const centerIndex = vertices.length;
+    vertices.push(center);
+    for (let index = 0; index < face.length; index++) {
+      faces.push([centerIndex, face[index], face[(index + 1) % face.length]]);
+      faceColors.push(polygon.color.slice(0, 3));
+    }
+  }
+  const mesh = { vertices, faces };
+  assertMesh(mesh);
+  const check = validateClosedMesh(mesh);
+  if (!check.valid) {
+    throw new TypeError("The solid operation did not produce a consistently closed mesh. " + check.errors.join(" "));
+  }
+  const result = createMeshObject(mesh, {
+    id: target.id, name: resultName || target.name, kind: "mesh", primitiveShape: null,
+    material: { ...material, faceColors }
+  });
+  const remaining = objects.filter(object => object.id !== targetId && object.id !== toolId);
+  return appendMeshObject(remaining, result);
 }
 
 export function exportObjFromObjects(objects) {

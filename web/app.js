@@ -7,7 +7,7 @@ import { inspectMeshForPrint } from "./mesh-print.js";
 import { reviewSql } from "./sql-review.js";
 import { diagnoseDatabaseError, reviewExecutionPlan } from "./db-diagnostics.js";
 import {
-  appendMeshObject, combineMeshObjects, createMeshObject, createPrimitiveMesh,
+  appendMeshObject, applyMeshBoolean, combineMeshObjects, createMeshObject, createPrimitiveMesh,
   getBoxDimensions, getSphereDimensions, getCylinderDimensions,
   getMeshPlaneBounds,
   setBoxDimensions, setSphereDimensions, setCylinderDimensions,
@@ -153,10 +153,16 @@ const words = {
     duplicatePart: "نسخ الجزء", deletePart: "حذف الجزء", importObj: "استيراد OBJ أو GLB",
     splitPrintTitle: "تقسيم المجسم للطباعة", splitPrintHint: "اقسم جزءًا مغلقًا إلى قطعتين أو أكثر على مستوى محلي باتجاه تحدده متجهة X/Y/Z. سطح كل قص بيتقفل وكل قطعة بتتفحص. المقاطع المجوفة والأوجه المقعرة أو غير المستوية غير مدعومة حاليًا.",
     cutAxis: "اتجاه مستوى القص", customDirection: "مخصص", cutNormalX: "متجهة القص X", cutNormalY: "متجهة القص Y", cutNormalZ: "متجهة القص Z", cutPosition: "موضع مستوى القص (مم)", cutGap: "المسافة بين القطعتين (مم)",
-    cutRange: "Projection range along the cut direction: {min} to {max} mm.", cutNormalInvalid: "Keep every component between -1 and 1, and do not set all of them to zero.", cutPieceCount: "Number of pieces (2–12)",
+    cutRange: "مدى الإسقاط على متجهة القص: {min} إلى {max} مم.", cutNormalInvalid: "خلي كل مركبة بين ‎-1 و1، ومتخليش المركبات كلها صفر.", cutPieceCount: "عدد القطع (2–12)",
     splitPrintable: "تقسيم الجزء لقطع قابلة للطباعة", exportSelectedStl: "تصدير الجزء المحدد STL",
     splitSuccess: "اتقسم الجزء إلى {count} قطع مغلقة. اختَر كل قطعة وصدّرها STL منفصلًا.",
     splitError: "تعذر تقسيم الجزء:", selectedStlNeedsRepair: "الجزء المحدد غير مغلق أو أوجهه غير سليمة؛ لن يُصدّر STL.",
+    booleanTitle: "دمج وقصّ مجسمات فعلية", booleanHint: "اختَر جزأين مغلقين، على ألا يزيد كل جزء عن ١٠ آلاف مثلث. الدمج يوحّد الشكلين، والطرح يزيل أداة القص من الجزء الأساسي، والتقاطع يحتفظ بالحجم المشترك. النتيجة شبكة جديدة قابلة للتعديل.",
+    booleanTarget: "الجزء الأساسي", booleanTool: "الجزء الثاني / أداة القص", booleanOperation: "العملية الهندسية",
+    booleanUnion: "دمج الجزأين", booleanSubtract: "طرح أداة القص", booleanIntersect: "الجزء المشترك",
+    booleanApply: "تنفيذ العملية", booleanSuccess: "اتنفذت العملية وبقت النتيجة جزءًا قابلًا للتعديل.", booleanError: "تعذر تنفيذ العملية:",
+    booleanTriangleLimit: "قلّل تفاصيل كل جزء لأقل من ١٠ آلاف مثلث.", booleanClosedRequired: "لازم الجزآن يكونوا شبكتين مغلقتين وصح قبل العملية.",
+    booleanNoOverlap: "مفيش حجم مشترك بين الجزأين عشان التقاطع يطلع نتيجة.", booleanComplex: "العملية أكبر من الحد الآمن؛ قلّل تفاصيل المجسمات أو استخدم أجزاء أبسط.",
     selectedStlReady: "تم تصدير الجزء المحدد STL بوحدة المليمتر.",
     noSelectedPartPrint: "اختَر جزءًا من المجسم عشان تشوف مقاسه وفحصه قبل التصدير.",
     selectedPartPrintValid: "فحص القطعة: {x} × {y} × {z} مم، {triangles} مثلث، وحجم تقريبي {volume} مم³. الشبكة مغلقة وسليمة هندسيًا.",
@@ -397,10 +403,16 @@ const words = {
     duplicatePart: "Duplicate part", deletePart: "Delete part", importObj: "Import OBJ or GLB",
     splitPrintTitle: "Split the model for printing", splitPrintHint: "Split a closed part into two or more pieces on a local plane whose direction is set by its X/Y/Z normal vector. Each cut is capped and every piece is checked. Hollow cross-sections and concave or non-planar faces are not supported yet.",
     cutAxis: "Cut-plane direction", customDirection: "Custom", cutNormalX: "Cut normal X", cutNormalY: "Cut normal Y", cutNormalZ: "Cut normal Z", cutPosition: "Cut-plane position (mm)", cutGap: "Gap between pieces (mm)",
-    cutRange: "Projection range along the cut direction: {min} to {max} mm.", cutNormalInvalid: "Keep every component between -1 and 1, and do not set all of them to zero.",
+    cutRange: "Projection range along the cut direction: {min} to {max} mm.", cutNormalInvalid: "Keep every component between -1 and 1, and do not set all of them to zero.", cutPieceCount: "Number of pieces (2–12)",
     splitPrintable: "Split this part into printable pieces", exportSelectedStl: "Export selected part as STL",
     splitSuccess: "The part was split into {count} closed pieces. Select each piece and export its own STL.",
     splitError: "Could not split the part:", selectedStlNeedsRepair: "The selected part is open or has invalid winding; STL was not exported.",
+    booleanTitle: "Combine or cut solid meshes", booleanHint: "Choose two closed parts with at most 10,000 triangles each. Union joins their shapes, subtraction removes the tool from the target, and intersection keeps their shared volume. The result is a new editable mesh.",
+    booleanTarget: "Target part", booleanTool: "Second part / cutting tool", booleanOperation: "Solid operation",
+    booleanUnion: "Union both parts", booleanSubtract: "Subtract the tool", booleanIntersect: "Keep the intersection",
+    booleanApply: "Apply operation", booleanSuccess: "Operation complete. The result is an editable part.", booleanError: "Could not apply the operation:",
+    booleanTriangleLimit: "Reduce each part to fewer than 10,000 triangles.", booleanClosedRequired: "Both parts must be valid closed meshes before this operation.",
+    booleanNoOverlap: "The parts share no volume, so intersection has no result.", booleanComplex: "The operation exceeded its safe processing limit. Reduce mesh detail or use simpler parts.",
     selectedStlReady: "Selected part exported as an STL in millimeters.",
     noSelectedPartPrint: "Select a model part to see its size and print check before export.",
     selectedPartPrintValid: "Part check: {x} × {y} × {z} mm, {triangles} triangles, about {volume} mm³. The mesh is closed with valid face orientation.",
@@ -1994,6 +2006,43 @@ function meshObjectColorHex(object) {
   return "#" + color.slice(0, 3).map(value => Math.round(value * 255).toString(16).padStart(2, "0")).join("");
 }
 
+function meshBooleanErrorMessage(error) {
+  const message = String(error?.message || "");
+  if (/at most 10,000 triangles/i.test(message)) return t("booleanTriangleLimit");
+  if (/repair both parts before a solid operation/i.test(message)) return t("booleanClosedRequired");
+  if (/no overlapping printable volume/i.test(message)) return t("booleanNoOverlap");
+  if (/safe .*limit|too many surface polygons|tree is too deep|exceeds the editor (triangle|vertex) limit/i.test(message)) {
+    return t("booleanComplex");
+  }
+  return message;
+}
+
+function syncMeshBooleanControls() {
+  const section = $("mesh-boolean-controls");
+  if (!section) return;
+  const targetSelect = $("mesh-boolean-target"), toolSelect = $("mesh-boolean-tool");
+  const previousTarget = targetSelect.value;
+  const previousTool = toolSelect.value;
+  for (const select of [targetSelect, toolSelect]) {
+    select.replaceChildren();
+    for (const object of state.mesh.objects) {
+      const option = document.createElement("option");
+      option.value = object.id;
+      option.textContent = object.name;
+      select.append(option);
+    }
+  }
+  const first = state.mesh.objects[0]?.id || "";
+  const targetId = state.mesh.objects.some(object => object.id === previousTarget) ? previousTarget :
+    (state.mesh.objects.some(object => object.id === state.mesh.selectedObjectId) ? state.mesh.selectedObjectId : first);
+  const toolId = state.mesh.objects.some(object => object.id === previousTool && object.id !== targetId) ? previousTool :
+    (state.mesh.objects.find(object => object.id !== targetId)?.id || "");
+  targetSelect.value = targetId;
+  toolSelect.value = toolId;
+  section.hidden = state.mesh.objects.length < 2 || state.mesh.photoMode;
+  $("mesh-boolean-apply").disabled = state.mesh.objects.length < 2 || !targetId || !toolId || targetId === toolId || state.mesh.photoMode;
+}
+
 function syncMeshEditorControls() {
   const select = $("mesh-object-select");
   if (!select) return;
@@ -2047,6 +2096,7 @@ function syncMeshEditorControls() {
   $("duplicate-object").disabled = !object || state.mesh.objects.length >= 64;
   $("delete-object").disabled = !object;
   syncSplitPrintControls(object);
+  syncMeshBooleanControls();
   syncSelectedVertexFields();
   $("export-obj").hidden = state.mesh.photoMode || state.mesh.objects.length === 0;
 }
@@ -2308,6 +2358,37 @@ $("mesh-object-select").addEventListener("change", () => {
   state.mesh.vertexDragContext = null;
   state.mesh.surfaceBrushContext = null;
   refreshEditorScene();
+});
+$("mesh-boolean-target").addEventListener("change", syncMeshBooleanControls);
+$("mesh-boolean-tool").addEventListener("change", syncMeshBooleanControls);
+$("mesh-boolean-apply").addEventListener("click", () => {
+  const targetId = $("mesh-boolean-target").value;
+  const toolId = $("mesh-boolean-tool").value;
+  const target = state.mesh.objects.find(object => object.id === targetId);
+  if (!target || !toolId || targetId === toolId) return;
+  try {
+    const objects = applyMeshBoolean(state.mesh.objects, targetId, toolId, $("mesh-boolean-operation").value, {
+      resultName: target.name
+    });
+    const result = objects.find(object => object.id === targetId);
+    if (!result) throw new TypeError("The solid operation did not return its editable result.");
+    rememberMeshEdit();
+    state.mesh.objects = objects;
+    state.mesh.selectedObjectId = targetId;
+    state.mesh.vertexEditMode = false;
+    state.mesh.objectMoveMode = false;
+    state.mesh.objectDragging = false;
+    state.mesh.objectDragContext = null;
+    state.mesh.selectedVertexIndex = null;
+    if (state.mesh.generatedObjectId === targetId || state.mesh.generatedObjectId === toolId) {
+      state.mesh.generatedObjectId = targetId;
+    }
+    clearSurfaceSelection(false);
+    refreshEditorScene();
+    setNotice("mesh-status", t("booleanSuccess"));
+  } catch (error) {
+    setNotice("mesh-status", t("booleanError") + " " + meshBooleanErrorMessage(error), true);
+  }
 });
 $("split-axis").addEventListener("change", () => {
   const axisIndex = { x: 0, y: 1, z: 2 }[$("split-axis").value];
@@ -3170,13 +3251,13 @@ async function reconstructPhotoImage(file) {
     syncMeshEditorControls();
     setGeneratedMode(true);
     drawMesh();
+    const inferenceMessage = state.mesh.generatedInferenceDurationMs === null ? "" : " " +
+      t("triposrInferenceDuration").replace("{seconds}", (state.mesh.generatedInferenceDurationMs / 1000).toLocaleString(state.lang === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 1 }));
     const computeMessage = state.mesh.generatedCompute === "cpu" ? t("cpuProcessing") :
       state.mesh.generatedCompute === "cpu-fallback" ? t("cpuFallback") :
       state.mesh.generatedCompute.startsWith("cuda-low-memory-") ?
         t("gpuProcessing") + " " + (state.lang === "ar" ? "(حجم القطعة " : "(chunk size ") +
         state.mesh.generatedCompute.split("-").at(-1) + ")" : "";
-    const inferenceMessage = state.mesh.generatedInferenceDurationMs === null ? "" : " " +
-      t("triposrInferenceDuration").replace("{seconds}", (state.mesh.generatedInferenceDurationMs / 1000).toLocaleString(state.lang === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 1 }));
     if (validateClosedMesh(meshGeometry()).valid) {
       setNotice("mesh-status", t("generatedMeshReady") + " " + computeMessage + inferenceMessage);
     }
@@ -3198,7 +3279,7 @@ $("mesh-image").addEventListener("change", async () => {
   state.mesh.photoPixels = null;
   state.mesh.photoMesh = null;
   state.mesh.generatedCompute = "";
-  state.mesh.generatedInferenceDurationMs = null;
+    state.mesh.generatedInferenceDurationMs = null;
   state.mesh.photoName = "";
   if (state.mesh.photoUrl) URL.revokeObjectURL(state.mesh.photoUrl);
   state.mesh.photoUrl = "";
@@ -3346,7 +3427,7 @@ $("clear-photo").addEventListener("click", () => {
   state.mesh.photoPixels = null;
   state.mesh.photoMesh = null;
   state.mesh.generatedCompute = "";
-  state.mesh.generatedInferenceDurationMs = null;
+    state.mesh.generatedInferenceDurationMs = null;
   state.mesh.photoName = "";
   state.mesh.photoSourceName = "";
   if (state.mesh.photoUrl) URL.revokeObjectURL(state.mesh.photoUrl);

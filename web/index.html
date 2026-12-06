@@ -296,7 +296,7 @@
                 </div>
                 <div class="split-print-controls">
                   <h3 data-i18n="splitPrintTitle">قصّ المجسم لأجزاء للطباعة</h3>
-                  <p class="small-note" data-i18n="splitPrintHint">اقسم جزءًا مغلقًا إلى قطعتين أو أكثر على مستوى محلي باتجاه تحدده متجهة X/Y/Z. سطح كل قص بيتقفل وكل قطعة بتتفحص.</p>
+                  <p class="small-note" data-i18n="splitPrintHint">اقسم جزءًا مغلقًا على مستوى محلي باتجاه تحدده متجهة X/Y/Z، إلى قطعتين مستقلتين مع إغلاق سطح القص وفحص كل قطعة.</p>
                   <label><span data-i18n="cutAxis">اتجاه مستوى القص</span><select id="split-axis"><option value="x">X</option><option value="y">Y</option><option value="z" selected>Z</option><option value="custom" data-i18n="customDirection">مخصص</option></select></label>
                   <div class="dimension-grid">
                     <label><span data-i18n="cutNormalX">متجهة القص X</span><input id="split-normal-x" type="number" min="-1" max="1" step="0.1" value="0"></label>
@@ -311,6 +311,18 @@
                   <button class="quiet" id="export-selected-stl" type="button" data-i18n="exportSelectedStl" disabled>تصدير الجزء المحدد STL</button>
                   <p id="selected-part-print-report" class="small-note" aria-live="polite"></p>
                   <p id="selected-part-print-note" class="small-note"></p>
+                </div>
+                <div id="mesh-boolean-controls" class="split-print-controls mesh-boolean-controls" hidden>
+                  <h3 data-i18n="booleanTitle">دمج وقصّ مجسمات فعلية</h3>
+                  <p class="small-note" data-i18n="booleanHint">اختَر جزأين مغلقين. الدمج يوحّد الشكلين، والطرح يزيل أداة القص من الجزء الأساسي، والتقاطع يحتفظ بالحجم المشترك. النتيجة شبكة جديدة قابلة للتعديل.</p>
+                  <label><span data-i18n="booleanTarget">الجزء الأساسي</span><select id="mesh-boolean-target"></select></label>
+                  <label><span data-i18n="booleanTool">الجزء الثاني / أداة القص</span><select id="mesh-boolean-tool"></select></label>
+                  <label><span data-i18n="booleanOperation">العملية الهندسية</span><select id="mesh-boolean-operation">
+                    <option value="union" data-i18n="booleanUnion">دمج الجزأين</option>
+                    <option value="subtract" data-i18n="booleanSubtract">طرح أداة القص</option>
+                    <option value="intersect" data-i18n="booleanIntersect">الجزء المشترك</option>
+                  </select></label>
+                  <button class="primary" id="mesh-boolean-apply" type="button" data-i18n="booleanApply" disabled>تنفيذ العملية</button>
                 </div>
               </div>
               <label class="upload-label"><span data-i18n="importObj">استيراد ملف OBJ أو GLB</span><input id="mesh-import-files" type="file" accept=".obj,.mtl,.glb,model/gltf-binary,text/plain" multiple></label>

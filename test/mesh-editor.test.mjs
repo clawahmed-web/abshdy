@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { validateClosedMesh } from "../web/photo-relief.js";
 import {
   appendMeshObject,
+  applyMeshBoolean,
   applyMeshBrush,
   combineMeshObjects,
   createMeshBrushContext,
@@ -35,12 +36,13 @@ import {
   setBoxDimensions,
   setSphereDimensions,
   setCylinderDimensions,
-  setMeshFaceColors,
   setMeshObjectColor,
+  setMeshFaceColors,
   subdivideMeshObject,
   deleteMeshFace
 } from "../web/mesh-editor.js";
 import { packMeshTriangles } from "../web/mesh-viewer.js";
+import { inspectMeshForPrint } from "../web/mesh-print.js";
 
 test("cube, sphere, and cylinder primitives are closed printable solids", () => {
   for (const kind of ["Box", "Sphere", "Cylinder"]) {
@@ -323,6 +325,102 @@ test("multi-part printable cuts validate every piece and preserve painted faces"
   assert.throws(() => splitMeshObjectIntoEqualParts([source], source.id, {
     parts: 13, createId: () => "unused"
   }), /between 2 and 12/i);
+});
+
+test("Boolean union, subtraction, and intersection produce closed editable solids", () => {
+  const target = createMeshObject(createPrimitiveMesh("Box"), {
+    id: "boolean-target", name: "Target",
+    material: { name: "Target red", baseColorFactor: [0.9, 0.1, 0.1, 1] }
+  });
+  const tool = createMeshObject(createPrimitiveMesh("Box"), {
+    id: "boolean-tool", name: "Tool",
+    material: { name: "Tool blue", baseColorFactor: [0.1, 0.1, 0.9, 1] }
+  });
+  tool.transform.position = [10, 0, 0];
+  const scene = [target, tool];
+  const expectedVolume = { union: 12000, subtract: 4000, intersect: 4000 };
+  for (const operation of Object.keys(expectedVolume)) {
+    const result = applyMeshBoolean(scene, target.id, tool.id, operation);
+    assert.equal(result.length, 1);
+    const object = result[0];
+    assert.equal(object.id, target.id);
+    assert.equal(validateClosedMesh(combineMeshObjects([object])).valid, true);
+    assert.equal(object.material.faceColors.length, object.mesh.faces.length);
+    const report = inspectMeshForPrint(result, object.id);
+    assert.equal(report.valid, true);
+    assert.ok(Math.abs(report.volumeMm3 - expectedVolume[operation]) < 1e-4);
+    if (operation === "union") {
+      const colors = new Set(object.material.faceColors.map(color => color.join(",")));
+      assert.ok(colors.has("0.9,0.1,0.1"));
+      assert.ok(colors.has("0.1,0.1,0.9"));
+    }
+  }
+  assert.equal(target.transform.position[0], 0);
+  assert.equal(tool.transform.position[0], 10);
+  assert.throws(() => applyMeshBoolean(scene, target.id, tool.id, "invalid"), /choose union, subtract, or intersect/i);
+});
+
+test("Boolean operations preserve solid volume across translated and rotated inputs", () => {
+  for (const transform of [
+    { position: [9.3, 1.7, -2.4], rotation: [0, 0, 0] },
+    { position: [9.3, 1.7, -2.4], rotation: [8, 0.5, 0] }
+  ]) {
+    const target = createMeshObject(createPrimitiveMesh("Box"), { id: "boolean-world-a", name: "A" });
+    const tool = createMeshObject(createPrimitiveMesh("Box"), { id: "boolean-world-b", name: "B" });
+    tool.transform.position = [...transform.position];
+    tool.transform.rotation = [...transform.rotation];
+    const before = structuredClone([target.mesh, target.transform, tool.mesh, tool.transform]);
+    const volumes = {};
+    for (const operation of ["union", "subtract", "intersect"]) {
+      const output = applyMeshBoolean([target, tool], target.id, tool.id, operation);
+      const result = output[0];
+      assert.equal(validateClosedMesh(combineMeshObjects([result])).valid, true);
+      assert.equal(result.material.faceColors.length, result.mesh.faces.length);
+      volumes[operation] = inspectMeshForPrint(output, result.id).volumeMm3;
+    }
+    assert.ok(Math.abs(volumes.union + volumes.intersect - 16000) < 1e-4);
+    assert.ok(Math.abs(volumes.subtract + volumes.intersect - 8000) < 1e-4);
+    assert.deepEqual([target.mesh, target.transform, tool.mesh, tool.transform], before);
+  }
+});
+
+test("Boolean operations handle containment and reject empty or open results", () => {
+  const target = createMeshObject(createPrimitiveMesh("Box"), { id: "boolean-contained-a", name: "A" });
+  const contained = createMeshObject(createPrimitiveMesh("Box"), { id: "boolean-contained-b", name: "B" });
+  contained.transform.scale = [0.5, 0.5, 0.5];
+  const expected = { union: 8000, subtract: 7000, intersect: 1000 };
+  for (const operation of Object.keys(expected)) {
+    const output = applyMeshBoolean([target, contained], target.id, contained.id, operation);
+    assert.equal(validateClosedMesh(combineMeshObjects(output)).valid, true);
+    assert.ok(Math.abs(inspectMeshForPrint(output, target.id).volumeMm3 - expected[operation]) < 1e-4);
+  }
+
+  const distant = createMeshObject(createPrimitiveMesh("Box"), { id: "boolean-far", name: "Far" });
+  distant.transform.position = [40, 0, 0];
+  assert.ok(Math.abs(inspectMeshForPrint(applyMeshBoolean([target, distant], target.id, distant.id, "union"), target.id).volumeMm3 - 16000) < 1e-4);
+  assert.ok(Math.abs(inspectMeshForPrint(applyMeshBoolean([target, distant], target.id, distant.id, "subtract"), target.id).volumeMm3 - 8000) < 1e-4);
+  assert.throws(() => applyMeshBoolean([target, distant], target.id, distant.id, "intersect"), /no overlapping printable volume/i);
+
+  const open = createMeshObject(createPrimitiveMesh("Box"), { id: "boolean-open", name: "Open" });
+  open.mesh.faces = open.mesh.faces.slice(1);
+  assert.throws(() => applyMeshBoolean([target, open], target.id, open.id, "union"), /repair both parts/i);
+});
+
+test("Boolean operations keep a dense sphere mesh closed for image-model editing", () => {
+  const target = createMeshObject(createPrimitiveMesh("Sphere"), { id: "boolean-sphere", name: "Image mesh" });
+  const tool = createMeshObject(createPrimitiveMesh("Box"), { id: "boolean-sphere-tool", name: "Cutter" });
+  tool.transform.position = [5, 0, 0];
+  tool.transform.scale = [0.5, 1, 1];
+  const sourceVolume = inspectMeshForPrint([target], target.id).volumeMm3;
+  const toolVolume = inspectMeshForPrint([tool], tool.id).volumeMm3;
+  const volumes = {};
+  for (const operation of ["union", "subtract", "intersect"]) {
+    const output = applyMeshBoolean([target, tool], target.id, tool.id, operation);
+    assert.equal(validateClosedMesh(combineMeshObjects(output)).valid, true);
+    volumes[operation] = inspectMeshForPrint(output, target.id).volumeMm3;
+  }
+  assert.ok(Math.abs(volumes.subtract + volumes.intersect - sourceVolume) < 1e-4);
+  assert.ok(Math.abs(volumes.union + volumes.intersect - sourceVolume - toolVolume) < 1e-4);
 });
 
 test("plane cuts cap a dense triangle mesh and reject unsafe or unsupported cuts", () => {
