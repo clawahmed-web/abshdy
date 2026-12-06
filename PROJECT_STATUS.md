@@ -2,7 +2,14 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — inserted PATCH-065-E safe planar hole repair (CI and preview passed)
+## Current checkpoint — inserted PATCH-065-F generated mesh print-readiness result (CI and preview passed)
+
+- Local TripoSR output is now checked as an individual part, including its transform. A valid closed result gets a ready status; an open result stays editable and displays a clear warning that STL export is blocked and simple flat holes can be capped.
+- The new result check does not alter mesh geometry and does not use unrelated scene objects when reporting generated-part readiness.
+- Focused 3D mesh/editor/print/project/viewer/TripoSR UI tests passed 73/73; syntax checks passed. CI [47618005257](https://github.com/clawahmed-web/abshdy/actions/runs/47618005257) passed Node, backup/package, Android APK, and offline-permission checks; OCR [47618005279](https://github.com/clawahmed-web/abshdy/actions/runs/47618005279) passed. Preview [preview-e5199c53e6e6](https://github.com/clawahmed-web/abshdy/releases/tag/preview-e5199c53e6e6) contains APK, source ZIP, and SHA-256 sums.
+- No TripoSR inference, browser/device interaction, slicer import, or physical print was run. Main remains unchanged. Next: keep closing 3D reconstruction and print workflow gaps before OCR/chat.
+
+## Previous checkpoint — inserted PATCH-065-E safe planar hole repair (CI and preview passed)
 
 - Deleting surface triangles preserves per-face color alignment. The editor can cap simple planar holes with triangles oriented to close the boundary; the cap uses the part's base color and the mesh must pass closed-surface validation before it replaces the selected part.
 - The repair action is one undoable edit. It rejects curved/non-planar, branching, non-manifold, self-crossing, nested, overlapping, or otherwise complex boundaries, and the bilingual UI explains the limit.

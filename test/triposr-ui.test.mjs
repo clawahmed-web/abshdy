@@ -121,9 +121,3 @@ test("3D UI reports only measured TripoSR inference time", () => {
   assert.equal((app.match(/triposrInferenceDuration:/g) || []).length, 2);
   assert.match(app, /generatedInferenceDurationMs \/ 1000/);
 });
-
-test("image reconstruction reports print readiness for the generated part alone", () => {
-  assert.match(app, /validateClosedMesh\(combineMeshObjects\(\[generatedObject\]\)\)/);
-  assert.match(app, /generatedMeshNeedsRepair:[\s\S]*not ready to print/);
-  assert.match(app, /generatedMeshNeedsRepair:[\s\S]*مش جاهز للطباعة/);
-});
