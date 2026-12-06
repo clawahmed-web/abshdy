@@ -215,6 +215,7 @@
                 <label><span data-i18n="objectList">الأجزاء</span><select id="mesh-object-select"></select></label>
                 <button class="quiet" id="move-object-toggle" type="button" data-i18n="moveObject" aria-pressed="false">تحديد وتحريك جزء بالسحب</button>
                 <label><span data-i18n="objectName">اسم الجزء</span><input id="object-name" type="text" maxlength="60"></label>
+                <label class="mesh-color-control"><span data-i18n="partColor">لون الجزء المحدد</span><input id="mesh-object-color" class="mesh-color-picker" type="color" value="#4de8d4" disabled></label>
                 <div id="box-dimension-controls" class="transform-grid" hidden>
                   <p class="small-note box-dimension-heading" data-i18n="boxDimensions">أبعاد الصندوق (مم)</p>
                   <label><span data-i18n="boxWidth">عرض X</span><input id="box-width" type="number" min="0.5" max="1000" step="0.5" value="20"></label>
@@ -297,7 +298,8 @@
               </div>
               <label class="upload-label"><span data-i18n="importObj">استيراد ملف OBJ أو GLB</span><input id="mesh-import-files" type="file" accept=".obj,.mtl,.glb,model/gltf-binary,text/plain" multiple></label>
               <p class="small-note" data-i18n="modelImportHint">اختَر ملف GLB أو ملف OBJ ومعه MTL. المعاينة تعرض ألوان الخامات وتحفظ بياناتها، لكنها لا تطبق صور الخامات المضمّنة حاليًا.</p>
-              <p class="small-note" data-i18n="objUnitsHint">تصدير OBJ يحفظ محاور المشهد وأبعاده بالملليمتر.</p>
+               <p class="small-note" data-i18n="objUnitsHint">تصدير OBJ يحفظ محاور المشهد وأبعاده بالملليمتر.</p>
+               <p class="small-note" data-i18n="objColorHint">تصدير OBJ + MTL يحفظ لون كل جزء. STL لا يحمل اللون، وصور الخامات لا تُضمّن في التصدير.</p>
               <button class="primary" id="export-obj" data-i18n="exportObj">تصدير كل الأجزاء OBJ</button>
             </div>
             <label id="rotation-control"><span data-i18n="rotation">دوران المعاينة</span><input id="rotation" type="range" min="0" max="360" value="28"></label>

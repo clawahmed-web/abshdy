@@ -11,8 +11,9 @@ import {
   setBoxDimensions, setSphereDimensions, setCylinderDimensions,
   applyMeshBrush, createMeshBrushContext, createMeshObjectDragContext, createMeshVertexDragContext, deleteMeshFace, deleteMeshTriangles,
   extrudeMeshTriangles,
-  duplicateMeshObject, exportObjFromObjects, getMeshVertex, getMeshVertexInView,
+  duplicateMeshObject, exportObjMtlPackage, getMeshVertex, getMeshVertexInView,
   moveMeshObjectInView, moveMeshVertexInView, pickMeshObject, pickMeshSurface, pickMeshVertex, projectMeshTriangles, removeMeshObject, setMeshVertex,
+  setMeshObjectColor,
   splitMeshObjectAtPlane,
   subdivideMeshObject
 } from "./mesh-editor.js";
@@ -130,7 +131,8 @@ const words = {
     regionExtrudeError: "ماقدرتش أضيف البروز:",
     brushNeedsDetail: "النقاط قليلة في هذا المكان. اضغط إضافة تفاصيل للسطح ثم جرّب تاني.",
     undoEdit: "تراجع", redoEdit: "إعادة", nothingToUndo: "مفيش تعديل سابق للتراجع عنه.", nothingToRedo: "مفيش تعديل لإعادته.",
-    objectName: "اسم الجزء", boxDimensions: "أبعاد الصندوق (مم)", boxWidth: "عرض X", boxHeight: "ارتفاع Y", boxDepth: "عمق Z",
+    objectName: "اسم الجزء", partColor: "لون الجزء المحدد", colorUpdated: "اتحدّث لون الجزء المحدد.", colorError: "تعذر تغيير لون الجزء:",
+    boxDimensions: "أبعاد الصندوق (مم)", boxWidth: "عرض X", boxHeight: "ارتفاع Y", boxDepth: "عمق Z",
     boxResized: "تم تعديل أبعاد الصندوق.", boxDimensionError: "تعذر تعديل أبعاد الصندوق:",
     sphereDimensions: "أقطار الكرة (مم)", sphereDiameterX: "القطر X", sphereDiameterY: "القطر Y", sphereDiameterZ: "القطر Z",
     sphereResized: "تم تعديل أبعاد الكرة.", sphereDimensionError: "تعذر تعديل أبعاد الكرة:",
@@ -148,7 +150,9 @@ const words = {
     selectedStlReady: "تم تصدير الجزء المحدد STL بوحدة المليمتر.",
     modelImportHint: "اختَر ملف GLB أو ملف OBJ ومعه MTL لو موجود. ألوان الخامات تظهر في المعاينة؛ صور الخامات المضمّنة تُحفظ لكن لا تُرسم حاليًا.",
     scaleX: "مقياس X", scaleY: "مقياس Y", scaleZ: "مقياس Z", rotation: "دوران المعاينة",
-    exportObj: "تصدير كل الأجزاء OBJ", objUnitsHint: "تصدير OBJ يحفظ محاور المشهد وأبعاده بالملليمتر.", imageRef: "ارفع صورة", emptyScene: "المشهد فاضي. أضف شكلًا أو استورد ملف OBJ، وبعدها عدّل كل جزء منفصلًا.",
+    exportObj: "تصدير الأجزاء OBJ + MTL", objUnitsHint: "تصدير OBJ يحفظ محاور المشهد وأبعاده بالملليمتر.",
+    objColorHint: "ملف MTL يحفظ اللون المسطح لكل جزء. STL لا يحمل اللون، وصور الخامات المضمّنة لا تُصدّر.", objPackageReady: "تم تنزيل ملفي OBJ وMTL. احتفظ بهما في المجلد نفسه لعرض الألوان.", objExportError: "تعذر تجهيز ملفي OBJ وMTL:",
+    imageRef: "ارفع صورة", emptyScene: "المشهد فاضي. أضف شكلًا أو استورد ملف OBJ، وبعدها عدّل كل جزء منفصلًا.",
     meshLimit: "رفع الصورة يحاول إنشاء مجسم كامل عبر TripoSR المحلي. نقش 2.5D خيار منفصل لصورة بارزة مسطحة، وليس بديلًا عن إعادة بناء الجسم.",
     checkingTripoSR: "بفحص ملفات TripoSR المحلية…",
     triposrReady: "ملفات TripoSR الأساسية موجودة. هبدأ إعادة بناء مجسم كامل محليًا.",
@@ -350,7 +354,8 @@ const words = {
     regionExtrudeError: "Could not extrude the surface area:",
     brushNeedsDetail: "There are too few points here. Add surface detail and try again.",
     undoEdit: "Undo", redoEdit: "Redo", nothingToUndo: "There is no previous edit to undo.", nothingToRedo: "There is no edit to redo.",
-    objectName: "Part name", boxDimensions: "Box dimensions (mm)", boxWidth: "Width X", boxHeight: "Height Y", boxDepth: "Depth Z",
+    objectName: "Part name", partColor: "Selected part color", colorUpdated: "Selected part color updated.", colorError: "Could not change the part color:",
+    boxDimensions: "Box dimensions (mm)", boxWidth: "Width X", boxHeight: "Height Y", boxDepth: "Depth Z",
     boxResized: "Box dimensions updated.", boxDimensionError: "Could not edit the box dimensions:",
     sphereDimensions: "Sphere diameters (mm)", sphereDiameterX: "Diameter X", sphereDiameterY: "Diameter Y", sphereDiameterZ: "Diameter Z",
     sphereResized: "Sphere dimensions updated.", sphereDimensionError: "Could not edit the sphere dimensions:",
@@ -368,7 +373,9 @@ const words = {
     selectedStlReady: "Selected part exported as an STL in millimeters.",
     modelImportHint: "Choose a GLB, or an OBJ and its MTL file. Material colors show in the preview; embedded texture images are stored but not rendered yet.",
     scaleX: "Scale X", scaleY: "Scale Y", scaleZ: "Scale Z", rotation: "Preview rotation",
-    exportObj: "Export all parts as OBJ", objUnitsHint: "OBJ exports use the scene axes and millimeter dimensions.", imageRef: "Upload a photo", emptyScene: "The scene is empty. Add a shape or import an OBJ, then edit each part separately.",
+    exportObj: "Export parts as OBJ + MTL", objUnitsHint: "OBJ exports use the scene axes and millimeter dimensions.",
+    objColorHint: "The MTL file stores each part's flat color. STL does not store color, and embedded texture images are not exported.", objPackageReady: "OBJ and MTL files downloaded. Keep them in the same folder to show the colors.", objExportError: "Could not prepare the OBJ and MTL files:",
+    imageRef: "Upload a photo", emptyScene: "The scene is empty. Add a shape or import an OBJ, then edit each part separately.",
     meshLimit: "Uploading a photo tries full local reconstruction with TripoSR. A 2.5D relief is an optional flat-backed photo print, not a replacement for full object reconstruction.",
     checkingTripoSR: "Checking local TripoSR files…",
     triposrReady: "The main TripoSR files are present. Starting full local reconstruction.",
@@ -1911,6 +1918,11 @@ function syncSplitPrintControls(object = selectedMeshObject(), { resetOffset = f
   }
 }
 
+function meshObjectColorHex(object) {
+  const color = object?.material?.baseColorFactor || [0.3, 0.91, 0.83, 1];
+  return "#" + color.slice(0, 3).map(value => Math.round(value * 255).toString(16).padStart(2, "0")).join("");
+}
+
 function syncMeshEditorControls() {
   const select = $("mesh-object-select");
   if (!select) return;
@@ -1931,6 +1943,8 @@ function syncMeshEditorControls() {
   $("scene-empty").hidden = Boolean(object);
   $("object-name").disabled = !object;
   $("object-name").value = object?.name || "";
+  $("mesh-object-color").disabled = !object;
+  $("mesh-object-color").value = meshObjectColorHex(object);
   const fields = [
     ["position-x", "position", 0], ["position-y", "position", 1], ["position-z", "position", 2],
     ["object-rotation-x", "rotation", 0], ["object-rotation-y", "rotation", 1], ["object-rotation-z", "rotation", 2],
@@ -2346,6 +2360,21 @@ $("object-name").addEventListener("change", () => {
   object.name = $("object-name").value.replace(/[\r\n\u0000-\u001f]/g, " ").trim().slice(0, 60) || "Object";
   refreshEditorScene();
 });
+$("mesh-object-color").addEventListener("change", () => {
+  const object = selectedMeshObject();
+  if (!object) return;
+  const color = $("mesh-object-color").value;
+  if (meshObjectColorHex(object) === color.toLowerCase()) return;
+  try {
+    rememberMeshEdit();
+    state.mesh.objects = setMeshObjectColor(state.mesh.objects, object.id, color);
+    refreshEditorScene();
+    setNotice("mesh-status", t("colorUpdated"));
+  } catch (error) {
+    $("mesh-object-color").value = meshObjectColorHex(object);
+    setNotice("mesh-status", t("colorError") + " " + error.message, true);
+  }
+});
 const objectTransformFields = [
   ["position-x", "position", 0], ["position-y", "position", 1], ["position-z", "position", 2],
   ["object-rotation-x", "rotation", 0], ["object-rotation-y", "rotation", 1], ["object-rotation-z", "rotation", 2],
@@ -2749,12 +2778,22 @@ window.addEventListener("resize", drawMesh);
 
 $("export-obj").addEventListener("click", () => {
   if (!state.mesh.objects.length) return;
-  const blob = new Blob([exportObjFromObjects(state.mesh.objects)], { type: "text/plain" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = "abshdy-scene.obj";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+  try {
+    const packageFiles = exportObjMtlPackage(state.mesh.objects);
+    const download = (fileName, contents) => {
+      const blob = new Blob([contents], { type: "text/plain;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = fileName;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+    };
+    download(packageFiles.materialLibraryName, packageFiles.mtl);
+    download("abshdy-scene.obj", packageFiles.obj);
+    setNotice("mesh-status", t("objPackageReady"));
+  } catch (error) {
+    setNotice("mesh-status", t("objExportError") + " " + error.message, true);
+  }
 });
 function syncPhotoActions() {
   const hasPhoto = Boolean(state.mesh.photoPixels);

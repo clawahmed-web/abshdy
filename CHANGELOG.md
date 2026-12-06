@@ -1,5 +1,11 @@
 # Changelog
 
+## Inserted PATCH-057-B — per-part colors and OBJ/MTL export (focused tests passed; CI pending)
+
+- Added an undoable color picker for the selected scene part. Each change updates that part's flat base color while preserving its geometry, other material properties, and alpha.
+- Added paired OBJ+MTL downloads with a distinct material per part, exporting its flat base color and opacity. The selected-part STL still undergoes closed-mesh validation; the UI explains that STL does not carry color and embedded texture images are not exported.
+- Focused mesh/UI checks passed 41/41 and four JavaScript syntax checks passed. GitHub CI is pending. No external viewer, slicer, or real TripoSR inference was run. The available workspace probe did not find local PyTorch/Pillow dependencies, and its detected GPU did not match the owner-declared Lenovo profile.
+
 ## Inserted PATCH-057-A — split closed meshes for printing (CI and preview passed)
 
 - Added a local X/Y/Z plane cut that turns one selected closed part into two separately editable parts with triangulated caps. The optional separation gap is applied in world millimeters, and each selected part can be exported as its own STL after closed-mesh validation.
@@ -10,7 +16,7 @@
 
 - Added depth-aware selection of a visible model part in the 3D preview and a drag-to-move mode. Dragging moves the selected part in the view plane with camera rotation compensation; existing X/Y/Z, rotation, and scale controls remain available for exact positioning.
 - Movement is bounded by the editor's millimeter limits and records one undo snapshot per drag. Focused geometry and UI checks passed 34/34; GitHub Actions [run 47591611639](https://github.com/clawahmed-web/abshdy/actions/runs/47591611639) and OCR run [47591611619](https://github.com/clawahmed-web/abshdy/actions/runs/47591611619) passed. Release [preview-24e2c7a8d3df](https://github.com/clawahmed-web/abshdy/releases/tag/preview-24e2c7a8d3df) includes the APK, source ZIP, and checksums. Browser/touch review remains open.
-- Inserted PATCH-057-A adds plane-based splitting before original PATCH-058 without changing the original numbering.
+- Inserted PATCH-057-A adds plane-based splitting and PATCH-057-B adds flat per-part color and OBJ/MTL export before original PATCH-058 resumes. The original numbering is unchanged.
 
 ## Inserted PATCH-056-A — local 3D readiness and image flow (CI and release passed)
 

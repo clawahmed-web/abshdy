@@ -55,6 +55,18 @@ test("3D parts can be split on a local axis and exported as separate validated S
   assert.match(app, /splitSuccess/);
 });
 
+test("each 3D part has an undoable color control and OBJ plus MTL export", () => {
+  assert.match(page, /id="mesh-object-color"[^>]*type="color"/);
+  assert.match(page, /id="mesh-object-color"[^>]*disabled/);
+  assert.match(page, /objColorHint/);
+  assert.match(app, /setMeshObjectColor/);
+  assert.match(app, /\$\("mesh-object-color"\)\.addEventListener\("change"/);
+  assert.match(app, /rememberMeshEdit\(\)[\s\S]*?setMeshObjectColor\(state\.mesh\.objects, object\.id, color\)/);
+  assert.match(app, /exportObjMtlPackage\(state\.mesh\.objects\)/);
+  assert.match(app, /download\(packageFiles\.materialLibraryName, packageFiles\.mtl\)[\s\S]*download\("abshdy-scene\.obj", packageFiles\.obj\)/);
+  assert.match(app, /partColor:[\s\S]*colorUpdated:[\s\S]*objPackageReady/);
+});
+
 test("chat distinguishes Ollama states and disables sending without an installed model", () => {
   assert.match(app, /ollamaNoModels/);
   assert.match(app, /ollamaOffline/);

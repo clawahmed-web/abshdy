@@ -13,6 +13,7 @@ import {
   getBoxDimensions,
   getSphereDimensions,
   getCylinderDimensions,
+  exportObjMtlPackage,
   deleteMeshTriangles,
   duplicateMeshObject,
   extrudeMeshTriangles,
@@ -32,6 +33,7 @@ import {
   setBoxDimensions,
   setSphereDimensions,
   setCylinderDimensions,
+  setMeshObjectColor,
   subdivideMeshObject,
   deleteMeshFace
 } from "../web/mesh-editor.js";
@@ -323,6 +325,38 @@ test("mesh axis bounds handle the editor's large vertex limit without argument o
   mesh.vertices = mesh.vertices.concat(Array.from({ length: 140_000 }, () => [0.3, 0, 0]));
   assert.deepEqual(getMeshAxisBounds(mesh, "x"), { minimum: -10, maximum: 10 });
   assert.throws(() => getMeshAxisBounds(mesh, "q"), /choose X, Y, or Z/i);
+});
+
+test("part color editing changes only that object's material and preserves alpha", () => {
+  const first = createMeshObject(createPrimitiveMesh("Box"), {
+    id: "orange-part", name: "Orange part", material: { baseColorFactor: [0.1, 0.2, 0.3, 0.6], roughnessFactor: 0.4 }
+  });
+  const second = createMeshObject(createPrimitiveMesh("Box"), { id: "other-part", name: "Other part" });
+  const originalVertices = first.mesh.vertices.map(vertex => [...vertex]);
+  const edited = setMeshObjectColor([first, second], first.id, "#ff8000");
+  assert.deepEqual(edited[0].material.baseColorFactor, [1, 128 / 255, 0, 0.6]);
+  assert.equal(edited[0].material.roughnessFactor, 0.4);
+  assert.deepEqual(first.mesh.vertices, originalVertices);
+  assert.equal(first.material.baseColorFactor[0], 0.1, "the source material is not mutated");
+  assert.deepEqual(edited[1].material, second.material, "other parts keep their original material");
+  assert.throws(() => setMeshObjectColor([first], first.id, "red"), /six-digit HTML color/i);
+  assert.throws(() => setMeshObjectColor([first], "missing", "#ffffff"), /select a mesh part/i);
+});
+
+test("OBJ plus MTL package exports a separate flat color for each part", () => {
+  const first = createMeshObject(createPrimitiveMesh("Box"), {
+    id: "colored-one", name: "Colored one", material: { baseColorFactor: [1, 0.5, 0, 1] }
+  });
+  const second = createMeshObject(createPrimitiveMesh("Box"), {
+    id: "colored-two", name: "Colored two", material: { baseColorFactor: [0, 0.25, 1, 0.75] }
+  });
+  const pack = exportObjMtlPackage([first, second]);
+  assert.equal(pack.materialLibraryName, "abshdy-scene.mtl");
+  assert.match(pack.obj, /mtllib abshdy-scene\.mtl/);
+  assert.match(pack.obj, /usemtl part_1_colored-one/);
+  assert.match(pack.obj, /usemtl part_2_colored-two/);
+  assert.match(pack.mtl, /newmtl part_1_colored-one[\s\S]*Kd 1\.00000 0\.50000 0\.00000[\s\S]*d 1\.00000/);
+  assert.match(pack.mtl, /newmtl part_2_colored-two[\s\S]*Kd 0\.00000 0\.25000 1\.00000[\s\S]*d 0\.75000/);
 });
 
 test("OBJ export includes named objects and their editable world transforms", () => {

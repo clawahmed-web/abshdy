@@ -621,6 +621,21 @@ export function setCylinderDimensions(objects, objectId, dimensions) {
   return setPrimitiveDimensions(objects, objectId, dimensions, "Cylinder");
 }
 
+export function setMeshObjectColor(objects, objectId, hexColor) {
+  if (typeof hexColor !== "string" || !/^#[0-9a-f]{6}$/i.test(hexColor)) {
+    throw new TypeError("Choose a six-digit HTML color for this part.");
+  }
+  const source = objects.find(object => object.id === objectId);
+  if (!source) throw new TypeError("Select a mesh part before changing its color.");
+  const previous = normalizeMeshMaterial(source.material || { baseColorFactor: [0.3, 0.91, 0.83, 1] });
+  const color = [1, 3, 5].map(start => parseInt(hexColor.slice(start, start + 2), 16) / 255);
+  const material = normalizeMeshMaterial({
+    ...previous,
+    baseColorFactor: [...color, previous.baseColorFactor[3]]
+  });
+  return objects.map(object => object === source ? { ...object, material } : object);
+}
+
 function inverseRotateRadians([x0, y0, z0], [rx, ry, rz]) {
   let x = x0, y = y0, z = z0;
   const nextX = x * Math.cos(rz) + y * Math.sin(rz);
@@ -1190,4 +1205,44 @@ export function exportObjFromObjects(objects) {
     vertexOffset += object.mesh.vertices.length;
   }
   return lines.join("\n") + "\n";
+}
+
+function objIdentifier(value, fallback) {
+  return String(value || "").replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^[_-]+|[_-]+$/g, "").slice(0, 60) || fallback;
+}
+
+export function exportObjMtlPackage(objects) {
+  if (!Array.isArray(objects) || objects.length > MAX_OBJECTS) throw new TypeError("Scene object list is invalid.");
+  const materialLibraryName = "abshdy-scene.mtl";
+  const objLines = ["# Abshdy editable 3D scene", "# Units: mm (all exported vertices)", "mtllib " + materialLibraryName];
+  const mtlLines = ["# Abshdy per-part base colors"];
+  let vertexOffset = 0;
+  for (let index = 0; index < objects.length; index++) {
+    const object = objects[index];
+    assertMesh(object.mesh);
+    const objectName = String(object.name || "Object").replace(/[\r\n\u0000-\u001f]/g, " ").trim().replace(/\s+/g, "_").slice(0, 60) || "Object_" + (index + 1);
+    const materialName = "part_" + (index + 1) + "_" + objIdentifier(object.id || objectName, "material");
+    const material = normalizeMeshMaterial(object.material || { baseColorFactor: [0.3, 0.91, 0.83, 1] });
+    const [red, green, blue, alpha] = material.baseColorFactor;
+    objLines.push("o " + objectName, "usemtl " + materialName);
+    for (const vertex of object.mesh.vertices) {
+      objLines.push("v " + transformObjectVertex(vertex, object.transform).map(value => value.toFixed(5)).join(" "));
+    }
+    for (const face of object.mesh.faces) objLines.push("f " + face.map(faceIndex => faceIndex + vertexOffset + 1).join(" "));
+    vertexOffset += object.mesh.vertices.length;
+    mtlLines.push(
+      "newmtl " + materialName,
+      "Ka 0.00000 0.00000 0.00000",
+      "Kd " + [red, green, blue].map(value => value.toFixed(5)).join(" "),
+      "Ks 0.00000 0.00000 0.00000",
+      "d " + alpha.toFixed(5),
+      "illum 2",
+      ""
+    );
+  }
+  return {
+    obj: objLines.join("\n") + "\n",
+    mtl: mtlLines.join("\n") + "\n",
+    materialLibraryName
+  };
 }
