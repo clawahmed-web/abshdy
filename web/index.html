@@ -296,7 +296,7 @@
                 </div>
                 <div class="split-print-controls">
                   <h3 data-i18n="splitPrintTitle">قصّ المجسم لأجزاء للطباعة</h3>
-                  <p class="small-note" data-i18n="splitPrintHint">اقسم جزءًا مغلقًا على مستوى محلي باتجاه تحدده متجهة X/Y/Z، إلى قطعتين مستقلتين مع إغلاق سطح القص وفحص كل قطعة.</p>
+                  <p class="small-note" data-i18n="splitPrintHint">اقسم جزءًا مغلقًا إلى قطعتين أو أكثر على مستوى محلي باتجاه تحدده متجهة X/Y/Z. سطح كل قص بيتقفل وكل قطعة بتتفحص.</p>
                   <label><span data-i18n="cutAxis">اتجاه مستوى القص</span><select id="split-axis"><option value="x">X</option><option value="y">Y</option><option value="z" selected>Z</option><option value="custom" data-i18n="customDirection">مخصص</option></select></label>
                   <div class="dimension-grid">
                     <label><span data-i18n="cutNormalX">متجهة القص X</span><input id="split-normal-x" type="number" min="-1" max="1" step="0.1" value="0"></label>
@@ -304,6 +304,7 @@
                     <label><span data-i18n="cutNormalZ">متجهة القص Z</span><input id="split-normal-z" type="number" min="-1" max="1" step="0.1" value="1"></label>
                   </div>
                   <label><span data-i18n="cutPosition">موضع مستوى القص (مم)</span><input id="split-offset" type="number" step="0.01" value="0"></label>
+                  <label><span data-i18n="cutPieceCount">عدد القطع (2–12)</span><input id="split-part-count" type="number" min="2" max="12" step="1" value="2"></label>
                   <p id="split-cut-range" class="small-note" aria-live="polite"></p>
                   <label><span data-i18n="cutGap">المسافة بين القطعتين (مم)</span><input id="split-gap" type="number" min="0" max="50" step="0.5" value="3"></label>
                   <button class="primary" id="split-mesh-object" type="button" data-i18n="splitPrintable">قصّ الجزء إلى قطعتين قابلتين للطباعة</button>

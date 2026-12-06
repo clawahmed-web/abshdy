@@ -404,7 +404,7 @@ function buildCutLoops(segments) {
   return loops;
 }
 
-function appendClippedTriangle(context, triangle, normal, offset, keepPositive, getIntersection) {
+function appendClippedTriangle(context, triangle, normal, offset, keepPositive, getIntersection, faceColor) {
   const polygon = [];
   for (let index = 0; index < triangle.length; index++) {
     const currentIndex = triangle[index];
@@ -431,7 +431,10 @@ function appendClippedTriangle(context, triangle, normal, offset, keepPositive, 
     context.vertexMap.set(vertex.key, index);
     return index;
   });
-  for (let index = 1; index < indices.length - 1; index++) context.faces.push([indices[0], indices[index], indices[index + 1]]);
+  for (let index = 1; index < indices.length - 1; index++) {
+    context.faces.push([indices[0], indices[index], indices[index + 1]]);
+    context.faceColors.push(faceColor.slice(0, 3));
+  }
 }
 
 export function splitMeshObjectAtPlane(objects, objectId, {
@@ -439,6 +442,7 @@ export function splitMeshObjectAtPlane(objects, objectId, {
 } = {}) {
   const source = objects.find(object => object.id === objectId);
   if (!source) throw new TypeError("Select a mesh part before splitting it.");
+  const baseMaterial = source.material || { baseColorFactor: [0.3, 0.91, 0.65, 1] };
   const axisIndex = { x: 0, y: 1, z: 2 }[axis];
   if (axisIndex === undefined && normalInput === undefined) throw new TypeError("Choose X, Y, or Z or enter a custom cut-plane normal.");
   const normal = normalizeCutNormal(normalInput ?? [0, 0, 0].map((_, index) => index === axisIndex ? 1 : 0));
@@ -459,12 +463,19 @@ export function splitMeshObjectAtPlane(objects, objectId, {
     throw new TypeError("Move the cut position slightly so it does not pass through an existing vertex.");
   }
 
-  const triangles = source.mesh.faces.flatMap(face => triangulateConvexFace(source.mesh, face));
+  const triangles = [];
+  const triangleSourceFaces = [];
+  source.mesh.faces.forEach((face, faceIndex) => {
+    for (const triangle of triangulateConvexFace(source.mesh, face)) {
+      triangles.push(triangle);
+      triangleSourceFaces.push(faceIndex);
+    }
+  });
   const triangulatedSource = { vertices: source.mesh.vertices.map(vertex => vertex.slice(0, 3)), faces: triangles };
   const sourceCheck = validateClosedMesh(triangulatedSource);
   if (!sourceCheck.valid) throw new TypeError("Repair the source part before cutting: " + sourceCheck.errors.join(" "));
-  const negative = { source: triangulatedSource, vertices: [], faces: [], vertexMap: new Map() };
-  const positive = { source: triangulatedSource, vertices: [], faces: [], vertexMap: new Map() };
+  const negative = { source: triangulatedSource, vertices: [], faces: [], faceColors: [], vertexMap: new Map() };
+  const positive = { source: triangulatedSource, vertices: [], faces: [], faceColors: [], vertexMap: new Map() };
   const segments = [];
   const intersectionCache = new Map();
   const getIntersection = (first, second) => {
@@ -477,7 +488,10 @@ export function splitMeshObjectAtPlane(objects, objectId, {
     intersectionCache.set(key, result);
     return result;
   };
-  for (const triangle of triangles) {
+  for (let triangleIndex = 0; triangleIndex < triangles.length; triangleIndex++) {
+    const triangle = triangles[triangleIndex];
+    const sourceFaceIndex = triangleSourceFaces[triangleIndex];
+    const faceColor = baseMaterial.faceColors?.[sourceFaceIndex] || baseMaterial.baseColorFactor.slice(0, 3);
     const crossing = [];
     for (let index = 0; index < 3; index++) {
       const first = triangle[index], second = triangle[(index + 1) % 3];
@@ -487,8 +501,8 @@ export function splitMeshObjectAtPlane(objects, objectId, {
     }
     if (crossing.length === 2) segments.push(crossing);
     else if (crossing.length !== 0) throw new TypeError("The cut intersects an ambiguous triangle; move the cut position slightly.");
-    appendClippedTriangle(negative, triangle, normal, offset, false, getIntersection);
-    appendClippedTriangle(positive, triangle, normal, offset, true, getIntersection);
+    appendClippedTriangle(negative, triangle, normal, offset, false, getIntersection, faceColor);
+    appendClippedTriangle(positive, triangle, normal, offset, true, getIntersection, faceColor);
   }
   const loops = buildCutLoops(segments);
   const basis = cutPlaneBasis(normal);
@@ -522,6 +536,8 @@ export function splitMeshObjectAtPlane(objects, objectId, {
     for (const triangle of trianglesOnCap) {
       negative.faces.push(triangle.map(index => negativeIndices[index]));
       positive.faces.push(triangle.slice().reverse().map(index => positiveIndices[index]));
+      negative.faceColors.push(baseMaterial.baseColorFactor.slice(0, 3));
+      positive.faceColors.push(baseMaterial.baseColorFactor.slice(0, 3));
     }
   }
   const negativeMesh = { vertices: negative.vertices, faces: negative.faces };
@@ -544,18 +560,75 @@ export function splitMeshObjectAtPlane(objects, objectId, {
   };
   const negativePart = createMeshObject(negativeMesh, {
     id: negativeId, name: (source.name + " · A").slice(0, 60), kind: source.kind,
-    primitiveShape: null, material: source.material
+    primitiveShape: null, material: { ...baseMaterial, faceColors: negative.faceColors }
   });
   negativePart.transform = splitTransform(-1);
   const positivePart = createMeshObject(positiveMesh, {
     id: positiveId, name: (source.name + " · B").slice(0, 60), kind: source.kind,
-    primitiveShape: null, material: source.material
+    primitiveShape: null, material: { ...baseMaterial, faceColors: positive.faceColors }
   });
   positivePart.transform = splitTransform(1);
   let result = objects.filter(object => object !== source);
   result = appendMeshObject(result, negativePart);
   result = appendMeshObject(result, positivePart);
   return { objects: result, negativeId, positiveId, cutAxis: axisIndex === undefined ? "custom" : axis, cutNormal: normal, cutOffset: offset };
+}
+
+function safeInteriorPlaneOffset(mesh, normal, target, minimum, maximum) {
+  const projections = mesh.vertices.map(vertex => dot3(vertex, normal)).sort((a, b) => a - b);
+  const unique = projections.filter((value, index) => index === 0 || Math.abs(value - projections[index - 1]) > 1e-8);
+  const epsilon = Math.max(1e-7, (maximum - minimum) * 1e-7);
+  if (unique.every(value => Math.abs(value - target) > epsilon)) return target;
+  let best = null;
+  for (let index = 0; index < unique.length - 1; index++) {
+    const lower = Math.max(unique[index] + epsilon, minimum + epsilon);
+    const upper = Math.min(unique[index + 1] - epsilon, maximum - epsilon);
+    if (upper <= lower) continue;
+    const offset = (lower + upper) / 2;
+    const candidate = { offset, distance: Math.abs(offset - target), width: upper - lower };
+    if (!best || candidate.distance < best.distance || candidate.distance === best.distance && candidate.width > best.width) best = candidate;
+  }
+  if (!best) throw new TypeError("There is no safe interior position for all requested printable pieces.");
+  return best.offset;
+}
+
+export function splitMeshObjectIntoEqualParts(objects, objectId, {
+  axis = "z", normal: normalInput, parts = 2, gap = 3, firstOffset, createId
+} = {}) {
+  const source = objects.find(object => object.id === objectId);
+  if (!source) throw new TypeError("Select a mesh part before splitting it.");
+  if (!Number.isInteger(parts) || parts < 2 || parts > 12) {
+    throw new TypeError("Choose between 2 and 12 printable pieces.");
+  }
+  if (typeof createId !== "function") throw new TypeError("A local ID generator is required for the new pieces.");
+  if (objects.length - 1 + parts > MAX_OBJECTS) throw new TypeError("The scene would exceed the safe part limit.");
+  const axisIndex = { x: 0, y: 1, z: 2 }[axis];
+  if (axisIndex === undefined && normalInput === undefined) throw new TypeError("Choose X, Y, or Z or enter a custom cut-plane normal.");
+  const normal = normalizeCutNormal(normalInput ?? [0, 0, 0].map((_, index) => index === axisIndex ? 1 : 0));
+  let resultObjects = objects;
+  let activeId = objectId;
+  const partIds = [];
+  for (let cutIndex = 1; cutIndex < parts; cutIndex++) {
+    const active = resultObjects.find(object => object.id === activeId);
+    if (!active) throw new TypeError("A printable piece disappeared during the split.");
+    const { minimum, maximum } = getMeshPlaneBounds(active.mesh, normal);
+    const remainingParts = parts - cutIndex + 1;
+    const target = minimum + (maximum - minimum) / remainingParts;
+    const offset = cutIndex === 1 && firstOffset !== undefined ? firstOffset : safeInteriorPlaneOffset(active.mesh, normal, target, minimum, maximum);
+    const negativeId = createId(), positiveId = createId();
+    const split = splitMeshObjectAtPlane(resultObjects, activeId, {
+      axis, normal, offset, gap, negativeId, positiveId
+    });
+    resultObjects = split.objects;
+    partIds.push(negativeId);
+    activeId = positiveId;
+  }
+  partIds.push(activeId);
+  resultObjects = resultObjects.map(object => {
+    const index = partIds.indexOf(object.id);
+    return index < 0 ? object : { ...object, name: (source.name + " · " + (index + 1)).slice(0, 60) };
+  });
+  return { objects: resultObjects, partIds, cutNormal: normal };
 }
 
 export function getMeshAxisBounds(mesh, axis) {

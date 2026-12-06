@@ -16,7 +16,7 @@ import {
   duplicateMeshObject, exportObjMtlPackage, getMeshVertex, getMeshVertexInView,
   moveMeshObjectInView, moveMeshVertexInView, pickMeshObject, pickMeshSurface, pickMeshVertex, projectMeshTriangles, removeMeshObject, setMeshVertex,
   setMeshFaceColors, setMeshObjectColor,
-  splitMeshObjectAtPlane,
+  splitMeshObjectIntoEqualParts,
   subdivideMeshObject
 } from "./mesh-editor.js";
 
@@ -151,11 +151,11 @@ const words = {
     positionX: "موضع X (مم)", positionY: "موضع Y (مم)", positionZ: "موضع Z (مم)",
     rotationX: "دوران X (°)", rotationY: "دوران Y (°)", rotationZ: "دوران Z (°)",
     duplicatePart: "نسخ الجزء", deletePart: "حذف الجزء", importObj: "استيراد OBJ أو GLB",
-    splitPrintTitle: "تقسيم المجسم للطباعة", splitPrintHint: "اقسم جزءًا مغلقًا على مستوى محلي باتجاه تحدده متجهة X/Y/Z، إلى قطعتين مستقلتين مع إغلاق سطح القص وفحص كل قطعة. المقاطع المجوفة والأوجه المقعرة أو غير المستوية غير مدعومة حاليًا؛ غيّر موضع القص لو مرّ برأس موجود أو قلل التفاصيل لو الحد معقد جدًا.",
+    splitPrintTitle: "تقسيم المجسم للطباعة", splitPrintHint: "اقسم جزءًا مغلقًا إلى قطعتين أو أكثر على مستوى محلي باتجاه تحدده متجهة X/Y/Z. سطح كل قص بيتقفل وكل قطعة بتتفحص. المقاطع المجوفة والأوجه المقعرة أو غير المستوية غير مدعومة حاليًا.",
     cutAxis: "اتجاه مستوى القص", customDirection: "مخصص", cutNormalX: "متجهة القص X", cutNormalY: "متجهة القص Y", cutNormalZ: "متجهة القص Z", cutPosition: "موضع مستوى القص (مم)", cutGap: "المسافة بين القطعتين (مم)",
-    cutRange: "مدى الإسقاط على متجهة القص: {min} إلى {max} مم.", cutNormalInvalid: "خلي كل مركبة بين ‎-1 و1، ومتخليش المركبات كلها صفر.",
-    splitPrintable: "قصّ الجزء إلى قطعتين قابلتين للطباعة", exportSelectedStl: "تصدير الجزء المحدد STL",
-    splitSuccess: "اتقسم الجزء إلى قطعتين، واتحقق إن كل قطعة مغلقة. اختَر كل قطعة وصدّرها STL منفصلًا.",
+    cutRange: "Projection range along the cut direction: {min} to {max} mm.", cutNormalInvalid: "Keep every component between -1 and 1, and do not set all of them to zero.", cutPieceCount: "Number of pieces (2–12)",
+    splitPrintable: "تقسيم الجزء لقطع قابلة للطباعة", exportSelectedStl: "تصدير الجزء المحدد STL",
+    splitSuccess: "اتقسم الجزء إلى {count} قطع مغلقة. اختَر كل قطعة وصدّرها STL منفصلًا.",
     splitError: "تعذر تقسيم الجزء:", selectedStlNeedsRepair: "الجزء المحدد غير مغلق أو أوجهه غير سليمة؛ لن يُصدّر STL.",
     selectedStlReady: "تم تصدير الجزء المحدد STL بوحدة المليمتر.",
     noSelectedPartPrint: "اختَر جزءًا من المجسم عشان تشوف مقاسه وفحصه قبل التصدير.",
@@ -395,11 +395,11 @@ const words = {
     positionX: "Position X (mm)", positionY: "Position Y (mm)", positionZ: "Position Z (mm)",
     rotationX: "Rotation X (°)", rotationY: "Rotation Y (°)", rotationZ: "Rotation Z (°)",
     duplicatePart: "Duplicate part", deletePart: "Delete part", importObj: "Import OBJ or GLB",
-    splitPrintTitle: "Split the model for printing", splitPrintHint: "Cut a closed part on a local plane in a direction set by the X/Y/Z normal vector, cap the cut, and validate each piece. Hollow cross-sections and concave or non-planar faces are not supported yet; move the cut if it passes through an existing vertex, or reduce mesh detail if the boundary is too complex.",
+    splitPrintTitle: "Split the model for printing", splitPrintHint: "Split a closed part into two or more pieces on a local plane whose direction is set by its X/Y/Z normal vector. Each cut is capped and every piece is checked. Hollow cross-sections and concave or non-planar faces are not supported yet.",
     cutAxis: "Cut-plane direction", customDirection: "Custom", cutNormalX: "Cut normal X", cutNormalY: "Cut normal Y", cutNormalZ: "Cut normal Z", cutPosition: "Cut-plane position (mm)", cutGap: "Gap between pieces (mm)",
     cutRange: "Projection range along the cut direction: {min} to {max} mm.", cutNormalInvalid: "Keep every component between -1 and 1, and do not set all of them to zero.",
-    splitPrintable: "Cut this part into two printable pieces", exportSelectedStl: "Export selected part as STL",
-    splitSuccess: "The part was cut into two pieces and both passed the closed-mesh check. Select each piece and export its own STL.",
+    splitPrintable: "Split this part into printable pieces", exportSelectedStl: "Export selected part as STL",
+    splitSuccess: "The part was split into {count} closed pieces. Select each piece and export its own STL.",
     splitError: "Could not split the part:", selectedStlNeedsRepair: "The selected part is open or has invalid winding; STL was not exported.",
     selectedStlReady: "Selected part exported as an STL in millimeters.",
     noSelectedPartPrint: "Select a model part to see its size and print check before export.",
@@ -3279,25 +3279,25 @@ $("split-mesh-object").addEventListener("click", () => {
   const source = selectedMeshObject();
   if (!source) return;
   try {
-    const split = splitMeshObjectAtPlane(state.mesh.objects, source.id, {
+    const split = splitMeshObjectIntoEqualParts(state.mesh.objects, source.id, {
       axis: $("split-axis").value,
       normal: selectedCutNormal(),
-      offset: $("split-offset").valueAsNumber,
+      firstOffset: $("split-offset").valueAsNumber,
+      parts: $("split-part-count").valueAsNumber,
       gap: $("split-gap").valueAsNumber,
-      negativeId: newMeshObjectId(),
-      positiveId: newMeshObjectId()
+      createId: newMeshObjectId
     });
     rememberMeshEdit();
     state.mesh.objects = split.objects;
-    state.mesh.selectedObjectId = split.positiveId;
+    state.mesh.selectedObjectId = split.partIds.at(-1);
     state.mesh.selectedVertexIndex = null;
     state.mesh.objectMoveMode = false;
     state.mesh.objectDragging = false;
     state.mesh.objectDragContext = null;
-    if (state.mesh.generatedObjectId === source.id) state.mesh.generatedObjectId = split.positiveId;
+    if (state.mesh.generatedObjectId === source.id) state.mesh.generatedObjectId = split.partIds.at(-1);
     clearSurfaceSelection(false);
     refreshEditorScene();
-    setNotice("mesh-status", t("splitSuccess"));
+    setNotice("mesh-status", t("splitSuccess").replace("{count}", String(split.partIds.length)));
   } catch (error) {
     setNotice("mesh-status", t("splitError") + " " + error.message, true);
   }

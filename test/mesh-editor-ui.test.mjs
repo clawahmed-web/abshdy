@@ -21,4 +21,6 @@ test("3D print splitter exposes a custom local plane normal", () => {
   assert.match(app, /getMeshPlaneBounds\(object\.mesh, normal\)/);
   assert.match(app, /normal: selectedCutNormal\(\)/);
   assert.match(app, /split-normal-x[\s\S]*split-normal-y[\s\S]*split-normal-z/);
+  assert.match(page, /id="split-part-count"[^>]*min="2"[^>]*max="12"/);
+  assert.match(app, /splitMeshObjectIntoEqualParts[\s\S]*parts: \$\("split-part-count"\)\.valueAsNumber/);
 });

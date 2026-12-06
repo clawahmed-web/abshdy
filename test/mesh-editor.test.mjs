@@ -30,6 +30,7 @@ import {
   projectMeshTriangles,
   removeMeshObject,
   splitMeshObjectAtPlane,
+  splitMeshObjectIntoEqualParts,
   setMeshVertex,
   setBoxDimensions,
   setSphereDimensions,
@@ -299,6 +300,29 @@ test("custom oblique plane cuts produce capped printable pieces", () => {
   assert.throws(() => splitMeshObjectAtPlane([source], source.id, {
     axis: "custom", normal: [0, 0, 0], offset: 1.5, negativeId: "zero-a", positiveId: "zero-b"
   }), /normal cannot be zero/i);
+});
+
+test("multi-part printable cuts validate every piece and preserve painted faces", () => {
+  const source = createMeshObject(createPrimitiveMesh("Box"), {
+    id: "multi-source", name: "Painted body",
+    material: { baseColorFactor: [0.2, 0.2, 0.2, 1], faceColors: [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 0], [1, 0, 1], [0, 1, 1]] }
+  });
+  let nextId = 0;
+  const result = splitMeshObjectIntoEqualParts([source], source.id, {
+    axis: "z", normal: [0, 0, 1], firstOffset: -3.25, parts: 3, gap: 0,
+    createId: () => "multi-piece-" + nextId++
+  });
+  assert.equal(result.objects.length, 3);
+  assert.equal(result.partIds.length, 3);
+  assert.deepEqual(result.objects.map(object => object.name), ["Painted body · 1", "Painted body · 2", "Painted body · 3"]);
+  for (const object of result.objects) {
+    assert.equal(validateClosedMesh(combineMeshObjects([object])).valid, true);
+    assert.equal(object.material.faceColors.length, object.mesh.faces.length);
+  }
+  assert.deepEqual(source.transform.position, [0, 0, 0]);
+  assert.throws(() => splitMeshObjectIntoEqualParts([source], source.id, {
+    parts: 13, createId: () => "unused"
+  }), /between 2 and 12/i);
 });
 
 test("plane cuts cap a dense triangle mesh and reject unsafe or unsupported cuts", () => {

@@ -56,9 +56,10 @@ test("3D parts can be selected and dragged directly in the preview", () => {
 test("3D parts can be split on an editable local plane and exported as separate validated STL files", () => {
   assert.match(page, /id="split-axis"[\s\S]*value="x"[\s\S]*value="y"[\s\S]*value="z"/);
   assert.match(page, /id="split-normal-x"[\s\S]*id="split-normal-y"[\s\S]*id="split-normal-z"/);
+  assert.match(page, /id="split-part-count"[^>]*min="2"[^>]*max="12"/);
   assert.match(page, /id="split-mesh-object"/);
   assert.match(page, /id="export-selected-stl"/);
-  assert.match(app, /splitMeshObjectAtPlane\(state\.mesh\.objects, source\.id/);
+  assert.match(app, /splitMeshObjectIntoEqualParts\(state\.mesh\.objects, source\.id/);
   assert.match(app, /getMeshPlaneBounds\(object\.mesh, normal\)/);
   assert.match(app, /normal: selectedCutNormal\(\)/);
   assert.match(app, /const mesh = combineMeshObjects\(\[object\]\);[\s\S]*?validateClosedMesh\(mesh\)/);
