@@ -6,6 +6,7 @@ import {
   applyMeshBrush,
   combineMeshObjects,
   createMeshBrushContext,
+  createMeshObjectDragContext,
   createMeshVertexDragContext,
   createMeshObject,
   createPrimitiveMesh,
@@ -18,7 +19,9 @@ import {
   exportObjFromObjects,
   getMeshVertex,
   getMeshVertexInView,
+  moveMeshObjectInView,
   moveMeshVertexInView,
+  pickMeshObject,
   pickMeshVertex,
   pickMeshSurface,
   projectMeshTriangles,
@@ -209,6 +212,38 @@ test("scene editing adds, duplicates, transforms, combines, and removes separate
   assert.equal(validateClosedMesh(combined).valid, true);
   objects = removeMeshObject(objects, first.id);
   assert.deepEqual(objects.map(item => item.id), [copyId]);
+});
+
+test("visible object picking selects the front part and drag movement respects the view plane", () => {
+  const back = createMeshObject(createPrimitiveMesh("Box"), { id: "back", name: "Back" });
+  back.transform.position = [0, 0, -2];
+  const front = createMeshObject(createPrimitiveMesh("Box"), { id: "front", name: "Front" });
+  front.transform.position = [0, 0, 2];
+  const objects = [back, front];
+  const hit = pickMeshObject(objects, { rx: 0, ry: 0, rz: 0, zoom: 1 }, 200, 100, 100, 50);
+  assert.equal(hit?.objectId, "front");
+  assert.equal(pickMeshObject(objects, { zoom: 1 }, 200, 100, -10, -10), null);
+
+  const context = createMeshObjectDragContext([front], front.id, { rx: 0, ry: 0, rz: 0, zoom: 1 }, 200, 100, 100, 50);
+  const moved = moveMeshObjectInView([front], context, 110, 45, 200, 100);
+  assert.ok(Math.abs(moved[0].transform.position[0] - 2.4242424242) < 1e-8);
+  assert.ok(Math.abs(moved[0].transform.position[1] - 1.2121212121) < 1e-8);
+  assert.deepEqual(front.transform.position, [0, 0, 2], "dragging leaves the source object unchanged");
+});
+
+test("view-plane object movement follows camera rotation and respects transform bounds", () => {
+  const object = createMeshObject(createPrimitiveMesh("Box"), { id: "rotated", name: "Rotated" });
+  const camera = { rx: 0, ry: 0, rz: Math.PI / 2, zoom: 1 };
+  const context = createMeshObjectDragContext([object], object.id, camera, 200, 200, 100, 100);
+  const moved = moveMeshObjectInView([object], context, 110, 100, 200, 200)[0];
+  assert.ok(Math.abs(moved.transform.position[0]) < 1e-8);
+  assert.ok(moved.transform.position[1] < 0);
+
+  const edge = createMeshObject(createPrimitiveMesh("Box"), { id: "edge", name: "Edge" });
+  edge.transform.position = [1000, 0, 0];
+  const edgeContext = createMeshObjectDragContext([edge], edge.id, { zoom: 1 }, 200, 200, 100, 100);
+  assert.throws(() => moveMeshObjectInView([edge], edgeContext, 120, 100, 200, 200), /editor limits/i);
+  assert.deepEqual(edge.transform.position, [1000, 0, 0]);
 });
 
 test("OBJ export includes named objects and their editable world transforms", () => {

@@ -12,9 +12,10 @@
 
 - `node --check` passed for `server.mjs`, `lib/local-triposr.mjs`, `web/app.js`, and both new test files.
 - Readiness helper tests passed 2/2. Photo upload, opt-in relief, installation guide, viewport sizing, language-aware TripoSR status, and chat state UI tests passed 5/5.
-- The local API integration test could not connect to the loopback server in this managed Windows session (`EACCES`). The first GitHub run confirmed the new API integration test passed, then exposed a legacy UI assertion whose source range extended into the new TripoSR handler. The assertion now stops at the next form handler; CI is rerunning.
+- The local API integration test could not connect to the loopback server in this managed Windows session (`EACCES`). The first GitHub run confirmed the new API integration test passed, then exposed a legacy UI assertion whose source range extended into the new TripoSR handler. After narrowing that assertion to its own form, GitHub Actions [run 47590527271](https://github.com/clawahmed-web/abshdy/actions/runs/47590527271) passed the full Node suite, backup verification, Android build, offline-permission check, and preview release; OCR run [47590527287](https://github.com/clawahmed-web/abshdy/actions/runs/47590527287) passed.
+- Release [preview-8eb37e5bb731](https://github.com/clawahmed-web/abshdy/releases/tag/preview-8eb37e5bb731) contains the updated source ZIP, Android APK, and checksums.
 - No local TripoSR model is configured, so no real image inference was run. Browser/device interaction and slicer review remain open.
 
 ## Next
 
-- Continue with original PATCH-057: direct selection and transform controls for 3D objects, with visible feedback and undo-safe geometry changes. Keep model editing, cutting, and splitting into separately printable parts ahead of further chat work.
+- Continue original PATCH-057 with direct selection and transform controls for 3D objects. Then prioritize inserted PATCH-057-A for splitting a model into separately printable parts, ahead of further chat work and original PATCH-058.

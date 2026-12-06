@@ -2,18 +2,25 @@
 
 Last reviewed: 2026-12-06
 
-## Previous checkpoint — Original PATCH-056 local model import (focused tests passed; CI pending)
+## Previous checkpoint — Original PATCH-056 local model import (focused tests passed; CI/release passed)
 
 - Web Studio accepts a GLB file or an OBJ with an optional MTL; keeps imported parts editable and displays base-color materials. Embedded GLB texture bytes stay attached to the part but are not mapped onto its surface in the preview.
-- Focused importer/editor tests passed 39/39 and app/parser syntax checks passed. Local full-suite validation is inconclusive because this managed Windows session denied loopback server tests with `EACCES`; GitHub CI remains pending.
+- Focused importer/editor tests passed 39/39 and app/parser syntax checks passed. The original PATCH-056 commit is included in release [preview-d31ed7eeac97](https://github.com/clawahmed-web/abshdy/releases/tag/preview-d31ed7eeac97); CI passed, while local full-suite validation is inconclusive because this managed Windows session denied loopback server tests with `EACCES`.
 - The original plan item is partially complete. Real user-file review, embedded texture rendering, complete material appearance, and slicer validation are still open. Main remains unchanged.
 
-## Current checkpoint — inserted PATCH-056-A local 3D readiness (CI pending)
+## Current checkpoint — original PATCH-057 direct 3D part selection (CI pending)
+
+- Added depth-aware clicking to select an individual visible object in the 3D preview, plus a dedicated drag-to-move mode. Dragging moves the selected part in the view plane with camera rotation compensation; the existing numeric X/Y/Z, rotation, and scale controls remain available for precise edits.
+- One undo snapshot is recorded per successful drag. Geometry tests cover front-part picking, camera-aligned movement, transform limits, and source immutability. Focused mesh tests passed 28/28 and the combined mesh/UI checks passed 34/34; JavaScript syntax checks passed.
+- GitHub CI is pending. Manual browser/touch interaction, real TripoSR inference, slicer import, and print validation are not verified. Inserted PATCH-057-A is planned next to split a model into separate printable parts before returning to original PATCH-058.
+- Main remains unchanged.
+
+## Previous checkpoint — inserted PATCH-056-A local 3D readiness (CI/release passed)
 
 - Added `GET /api/mesh/status`, which reports whether the configured TripoSR source/model files are present and returns missing setting/file names without exposing paths. Photo upload now starts full local reconstruction when ready; 2.5D relief must be selected explicitly.
 - The Web Studio viewport is larger and the canvas buffer follows its actual rendered height. Chat status now distinguishes Ollama offline from no installed model, gives the local `ollama pull qwen2.5:3b` command, and disables send without a selected model.
-- Node syntax checks passed. Readiness helper tests passed 2/2 and UI checks passed 4/4. The API integration test was denied loopback access with `EACCES` in this managed Windows session; CI is pending.
-- TripoSR is still not configured in the available environment, so full 3D inference, phone/browser interaction, and slicer review remain unverified. Original PATCH-057 is next; main is unchanged.
+- Node syntax checks passed. Readiness helper tests passed 2/2 and UI checks passed 5/5. The local API integration test was denied loopback access with `EACCES`, but it passed in GitHub CI. Preview run [47590527271](https://github.com/clawahmed-web/abshdy/actions/runs/47590527271) passed the full Node suite, backup verification, Android build, APK permission check, and release publishing; OCR run [47590527287](https://github.com/clawahmed-web/abshdy/actions/runs/47590527287) passed.
+- Release [preview-8eb37e5bb731](https://github.com/clawahmed-web/abshdy/releases/tag/preview-8eb37e5bb731) contains the source ZIP, APK, and checksums. TripoSR is still not configured in the available environment, so full 3D inference, browser/device interaction, and slicer review remain unverified. Main is unchanged.
 
 ## Current checkpoint — inserted PATCH-055-A passwordless owner form (CI/release passed)
 

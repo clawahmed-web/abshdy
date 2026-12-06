@@ -162,11 +162,11 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 - Adds `GET /api/mesh/status` to report only TripoSR readiness and missing setting/file names, never configured paths.
 - Photo upload checks readiness and starts full local TripoSR reconstruction automatically when the required source/model files are present. If setup is incomplete, the UI reports missing requirements and shows a local installation guide. The brightness relief remains an explicitly selected 2.5D option.
 - Expands the 3D viewport, sizes the canvas from its actual rendered height, distinguishes Ollama offline from Ollama with no models, and blocks chat sending until a local model is selected.
-- Node syntax checks passed; readiness helper tests passed 2/2 and UI tests passed 4/4. The local API integration test could not connect because loopback access returned `EACCES`; CI remains pending.
+- Node syntax checks passed; readiness helper tests passed 2/2 and UI tests passed 5/5. The local API integration test could not connect because loopback access returned `EACCES`; it passed in GitHub CI. Preview run 47590527271 and OCR run 47590527287 passed, and release preview-8eb37e5bb731 contains the APK, source ZIP, and checksums.
 - No TripoSR source/model is configured in this environment. Real inference, browser/device interaction, and slicer or print validation remain unverified. Original PATCH-057 is next; the original 120-item numbering is unchanged.
 
 ### Owner acceptance criteria for remaining 3D work
 
 - A reconstructed mesh must remain editable as geometry. Selection, cut, and add operations must change actual vertices/faces; color controls must apply to individual parts.
 - The owner also wants a generated object split into independent printable parts. Validate each exported part and assembly in a slicer; an OBJ preview or a 2.5D relief does not count as full reconstruction.
-- Track these acceptance criteria across original PATCH-057 onward without renumbering the 120-item plan. Boolean operations, durable project/history, full-mesh segmentation, hole repair, real TripoSR inference, and slicer/print checks remain open until verified.
+- Track these acceptance criteria across original PATCH-057 onward without renumbering the 120-item plan. The next inserted work, PATCH-057-A, prioritizes splitting the reconstructed object into separately exportable parts for printing before original PATCH-058. Boolean operations, durable project/history, hole repair, real TripoSR inference, and slicer/print checks remain open until verified.

@@ -36,6 +36,15 @@ test("TripoSR readiness note refreshes in the selected language", () => {
   assert.match(app, /function renderTripoSRNote\(\)[\s\S]*?triposrChecking[\s\S]*?triposrUnavailable[\s\S]*?triposrReady[\s\S]*?triposrMissing/);
 });
 
+test("3D parts can be selected and dragged directly in the preview", () => {
+  assert.match(page, /id="move-object-toggle"[^>]*data-i18n="moveObject"/);
+  assert.match(app, /pickMeshObject, pickMeshSurface/);
+  assert.match(app, /createMeshObjectDragContext[\s\S]*moveMeshObjectInView/);
+  assert.match(app, /state\.mesh\.objectMoveMode[\s\S]*?pointerdown/);
+  assert.match(app, /if \(!state\.mesh\.objectDragChanged\) rememberMeshEdit\(\)/);
+  assert.match(app, /function finishMeshPointer[\s\S]*objectMoved[\s\S]*refreshEditorScene/);
+});
+
 test("chat distinguishes Ollama states and disables sending without an installed model", () => {
   assert.match(app, /ollamaNoModels/);
   assert.match(app, /ollamaOffline/);

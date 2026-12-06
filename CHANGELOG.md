@@ -1,10 +1,16 @@
 # Changelog
 
-## Inserted PATCH-056-A — local 3D readiness and image flow (local checks passed; CI pending)
+## Original PATCH-057 — direct object selection and movement (focused tests passed; CI pending)
+
+- Added depth-aware selection of a visible model part in the 3D preview and a drag-to-move mode. Dragging moves the selected part in the view plane with camera rotation compensation; existing X/Y/Z, rotation, and scale controls remain available for exact positioning.
+- Movement is bounded by the editor's millimeter limits and records one undo snapshot per drag. Focused geometry and UI checks passed 34/34; browser/touch review and CI remain open.
+- Planned inserted PATCH-057-A before original PATCH-058 to split a model into separate printable parts without changing the original numbering.
+
+## Inserted PATCH-056-A — local 3D readiness and image flow (CI and release passed)
 
 - Added a TripoSR readiness API that returns only missing setting/file names. Photo upload now checks readiness, starts full local reconstruction when available, and leaves the 2.5D brightness relief as an explicit separate option.
 - Expanded the 3D Studio canvas and size calculation to use its actual rendered height. Chat now distinguishes Ollama offline from Ollama running without a model, shows the local `ollama pull qwen2.5:3b` setup command, and blocks sending until a model is selected.
-- Node syntax checks passed. Readiness helper tests passed 2/2 and UI checks passed 4/4. The API integration test was blocked locally by loopback `EACCES`; GitHub CI is pending. No real TripoSR inference or slicer review has been performed.
+- Node syntax checks passed. Readiness helper tests passed 2/2 and UI checks passed 5/5. The local API integration test was blocked by loopback `EACCES`; the same API test passed in CI. GitHub Actions [run 47590527271](https://github.com/clawahmed-web/abshdy/actions/runs/47590527271) passed the full Node suite, backup verification, Android build, offline-permission check, and preview release; OCR run [47590527287](https://github.com/clawahmed-web/abshdy/actions/runs/47590527287) passed. Release [preview-8eb37e5bb731](https://github.com/clawahmed-web/abshdy/releases/tag/preview-8eb37e5bb731) has the source ZIP, APK, and checksums. No real TripoSR inference or slicer review has been performed.
 
 ## Original PATCH-056 — OBJ/MTL and GLB material import (focused tests pass; CI pending)
 

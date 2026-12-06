@@ -387,6 +387,48 @@ export function moveMeshVertexInView(objects, context, x, y, width, height) {
   return setMeshVertex(objects, context.objectId, context.index, local);
 }
 
+export function createMeshObjectDragContext(objects, objectId, camera, width, height, x, y) {
+  if (![width, height, x, y].every(Number.isFinite) || width <= 0 || height <= 0) {
+    throw new TypeError("Object movement coordinates are invalid.");
+  }
+  const object = objects.find(item => item.id === objectId);
+  if (!object) throw new TypeError("Select an object before moving it.");
+  transformObjectVertex([0, 0, 0], object.transform);
+  const { center, scale } = sceneProjection(objects, camera);
+  return {
+    objectId,
+    camera: camera ? { ...camera } : null,
+    transform: {
+      position: [...object.transform.position],
+      rotation: [...object.transform.rotation],
+      scale: [...object.transform.scale]
+    },
+    startX: x, startY: y, center, scale
+  };
+}
+
+export function moveMeshObjectInView(objects, context, x, y, width, height) {
+  if (!context || ![x, y, width, height, context.startX, context.startY, context.scale].every(Number.isFinite) ||
+      width <= 0 || height <= 0 || context.scale <= 0) {
+    throw new TypeError("Object movement coordinates are invalid.");
+  }
+  const object = objects.find(item => item.id === context.objectId);
+  if (!object) throw new TypeError("The selected object no longer exists.");
+  const aspect = height / width;
+  const viewDelta = [
+    (x - context.startX) * 2 / (width * context.scale * aspect),
+    (context.startY - y) * 2 / (height * context.scale),
+    0
+  ];
+  const worldDelta = context.camera ? inverseRotateRadians(
+    viewDelta, [context.camera.rx || 0, context.camera.ry || 0, context.camera.rz || 0]
+  ) : viewDelta;
+  const position = context.transform.position.map((value, axis) => value + worldDelta[axis]);
+  const transform = { ...context.transform, position };
+  transformObjectVertex([0, 0, 0], transform);
+  return objects.map(item => item === object ? { ...item, transform } : item);
+}
+
 export function setMeshVertex(objects, objectId, index, position) {
   const object = objects.find(item => item.id === objectId);
   if (!object || !Number.isSafeInteger(index) || index < 0 || index >= object.mesh.vertices.length ||
@@ -494,6 +536,20 @@ export function pickMeshSurface(objects, objectId, camera, width, height, x, y) 
     }
   }
   return best;
+}
+
+export function pickMeshObject(objects, camera, width, height, x, y) {
+  if (!Array.isArray(objects) || ![width, height, x, y].every(Number.isFinite) || width <= 0 || height <= 0) {
+    throw new TypeError("Object selection coordinates are invalid.");
+  }
+  let best = null;
+  for (let index = objects.length - 1; index >= 0; index--) {
+    const object = objects[index];
+    const hit = pickMeshSurface(objects, object.id, camera, width, height, x, y);
+    if (!hit) continue;
+    if (!best || hit.point[2] > best.hit.point[2] + 1e-9) best = { objectId: object.id, hit, order: index };
+  }
+  return best ? { objectId: best.objectId, ...best.hit } : null;
 }
 
 export function projectMeshTriangles(objects, objectId, camera, width, height, triangles) {

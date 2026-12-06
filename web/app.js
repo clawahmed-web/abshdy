@@ -8,10 +8,10 @@ import {
   appendMeshObject, combineMeshObjects, createMeshObject, createPrimitiveMesh,
   getBoxDimensions, getSphereDimensions, getCylinderDimensions,
   setBoxDimensions, setSphereDimensions, setCylinderDimensions,
-  applyMeshBrush, createMeshBrushContext, createMeshVertexDragContext, deleteMeshFace, deleteMeshTriangles,
+  applyMeshBrush, createMeshBrushContext, createMeshObjectDragContext, createMeshVertexDragContext, deleteMeshFace, deleteMeshTriangles,
   extrudeMeshTriangles,
   duplicateMeshObject, exportObjFromObjects, getMeshVertex, getMeshVertexInView,
-  moveMeshVertexInView, pickMeshSurface, pickMeshVertex, projectMeshTriangles, removeMeshObject, setMeshVertex,
+  moveMeshObjectInView, moveMeshVertexInView, pickMeshObject, pickMeshSurface, pickMeshVertex, projectMeshTriangles, removeMeshObject, setMeshVertex,
   subdivideMeshObject
 } from "./mesh-editor.js";
 
@@ -26,7 +26,8 @@ const state = {
   hardware: null, busy: false, controller: null, syncingConversation: false, retryPending: false, lastRequest: null,
   mesh: {
     rx: -0.25, ry: 0.52, rz: 0.35, dragging: false, vertexDragging: false, vertexDragContext: null,
-    vertexEditMode: false, surfaceDragging: false, surfaceSelecting: false, surfaceBrushContext: null, selectedVertexIndex: null,
+    vertexEditMode: false, objectMoveMode: false, objectDragging: false, objectDragChanged: false, objectDragContext: null,
+    surfaceDragging: false, surfaceSelecting: false, surfaceBrushContext: null, selectedVertexIndex: null,
     surfaceSelection: { objectId: "", triangles: [] },
     brushCursor: null, undoStack: [], redoStack: [], transformEditTracked: false,
     photoPixels: null, photoMesh: null, triposrReady: false, triposrMissing: [],
@@ -101,7 +102,10 @@ const words = {
     dragHint: "اسحب للدوران · الأسهم للتدوير · +/- للتكبير", meshEditDragHint: "اختَر أداة واسحب على سطح المجسم لتعديله", editMesh: "تعديل شكل المجسم",
     previewZoom: "تكبير المعاينة فقط", resetPreviewView: "إعادة ضبط العرض", zoomPreviewHint: "التكبير للعرض فقط ولا يغيّر أبعاد المجسم أو ملف التصدير.",
     showPassword: "إظهار كلمة المرور", hidePassword: "إخفاء كلمة المرور", signInPasswordHint: "اكتب كلمة مرور حسابك.",
-    finishMeshEdit: "إنهاء تعديل الشكل", vertexEditHint: "اضغط على نقطة ظاهرة من المجسم واسحبها لتغيير شكله، أو عدّل إحداثيات النقطة المحددة.",
+    finishMeshEdit: "إنهاء تعديل الشكل", moveObject: "تحديد وتحريك جزء بالسحب", finishMoveObject: "إنهاء تحريك الجزء",
+    moveObjectHint: "اضغط على جزء ظاهر واسحبه لتحريكه في مستوى المعاينة. حقول X/Y/Z تتيح ضبط الحركة على كل محور.",
+    objectMoved: "تم تحريك الجزء المحدد.", objectSelected: "الجزء المحدد: ", moveObjectError: "تعذر تحريك الجزء:",
+    vertexEditHint: "اضغط على نقطة ظاهرة من المجسم واسحبها لتغيير شكله، أو عدّل إحداثيات النقطة المحددة.",
     vertexX: "إحداثي النقطة X", vertexY: "إحداثي النقطة Y", vertexZ: "إحداثي النقطة Z",
     selectVertex: "اضغط على نقطة ظاهرة من المجسم لتحديدها وسحبها.", vertexEditReady: "اسحب النقطة المحددة لتغيير شكل المجسم.",
     vertexEditError: "تعذر تعديل النقطة:", shape: "شكل جديد", addPart: "إضافة جزء", objectList: "الأجزاء في المجسم",
@@ -311,7 +315,10 @@ const words = {
     dragHint: "Drag to rotate · Arrow keys rotate · +/- zoom", meshEditDragHint: "Choose a tool and drag over the mesh surface", editMesh: "Edit the mesh shape",
     previewZoom: "Preview zoom only", resetPreviewView: "Reset view", zoomPreviewHint: "Preview zoom only; it does not change the model dimensions or exported file.",
     showPassword: "Show password", hidePassword: "Hide password", signInPasswordHint: "Enter your account password.",
-    finishMeshEdit: "Finish shape editing", vertexEditHint: "Click a visible point on the mesh and drag it to reshape the model, or edit its coordinates.",
+    finishMeshEdit: "Finish shape editing", moveObject: "Select and drag a part", finishMoveObject: "Finish part movement",
+    moveObjectHint: "Click a visible part and drag it in the view plane. Use the X/Y/Z fields for precise movement on each axis.",
+    objectMoved: "Selected part moved.", objectSelected: "Selected part: ", moveObjectError: "Could not move the part:",
+    vertexEditHint: "Click a visible point on the mesh and drag it to reshape the model, or edit its coordinates.",
     vertexX: "Point X", vertexY: "Point Y", vertexZ: "Point Z",
     selectVertex: "Click a visible mesh point to select and drag it.", vertexEditReady: "Drag the selected point to reshape the mesh.",
     vertexEditError: "Could not edit the point:", shape: "New shape", addPart: "Add part", objectList: "Objects in model",
@@ -1829,10 +1836,13 @@ function syncSelectedVertexFields() {
   }
   $("mesh-edit-toggle").disabled = !object || state.mesh.photoMode;
   $("mesh-edit-toggle").textContent = state.mesh.vertexEditMode ? t("finishMeshEdit") : t("editMesh");
+  $("move-object-toggle").disabled = !object || state.mesh.photoMode;
+  $("move-object-toggle").textContent = state.mesh.objectMoveMode ? t("finishMoveObject") : t("moveObject");
+  $("move-object-toggle").setAttribute("aria-pressed", String(state.mesh.objectMoveMode));
   const hint = tool === "vertex" ? "meshEditDragHint" : tool === "delete-face" ? "deleteFaceTool" :
     tool === "select-region" ? "selectRegionHint" : "surfaceEditReady";
-  $("canvas-hint").textContent = t(state.mesh.vertexEditMode ? hint : "dragHint");
-  $("mesh-canvas").style.cursor = state.mesh.vertexEditMode ? "crosshair" : "grab";
+  $("canvas-hint").textContent = t(state.mesh.objectMoveMode ? "moveObjectHint" : state.mesh.vertexEditMode ? hint : "dragHint");
+  $("mesh-canvas").style.cursor = state.mesh.objectMoveMode ? "move" : state.mesh.vertexEditMode ? "crosshair" : "grab";
   $("mesh-detail-button").disabled = !object || state.mesh.photoMode;
   syncSurfaceRegionControls();
   syncMeshHistoryButtons();
@@ -2152,7 +2162,10 @@ $("mesh-object-select").addEventListener("change", () => {
 });
 $("mesh-edit-toggle").addEventListener("click", () => {
   state.mesh.vertexEditMode = !state.mesh.vertexEditMode;
+  state.mesh.objectMoveMode = false;
   state.mesh.vertexDragging = false;
+  state.mesh.objectDragging = false;
+  state.mesh.objectDragContext = null;
   state.mesh.surfaceDragging = false;
   state.mesh.vertexDragContext = null;
   state.mesh.surfaceBrushContext = null;
@@ -2160,6 +2173,24 @@ $("mesh-edit-toggle").addEventListener("click", () => {
   state.mesh.selectedVertexIndex = null;
   clearSurfaceSelection(false);
   syncSelectedVertexFields();
+  drawMesh();
+});
+$("move-object-toggle").addEventListener("click", () => {
+  state.mesh.objectMoveMode = !state.mesh.objectMoveMode;
+  state.mesh.vertexEditMode = false;
+  state.mesh.vertexDragging = false;
+  state.mesh.vertexDragContext = null;
+  state.mesh.surfaceDragging = false;
+  state.mesh.surfaceSelecting = false;
+  state.mesh.surfaceBrushContext = null;
+  state.mesh.objectDragging = false;
+  state.mesh.objectDragChanged = false;
+  state.mesh.objectDragContext = null;
+  state.mesh.selectedVertexIndex = null;
+  state.mesh.brushCursor = null;
+  clearSurfaceSelection(false);
+  syncSelectedVertexFields();
+  setNotice("mesh-status", t(state.mesh.objectMoveMode ? "moveObjectHint" : "dragHint"));
   drawMesh();
 });
 $("mesh-sculpt-tool").addEventListener("change", () => {
@@ -2466,6 +2497,32 @@ $("mesh-canvas").addEventListener("pointerdown", event => {
     canvas.setPointerCapture(event.pointerId);
     return;
   }
+  if (state.mesh.objectMoveMode) {
+    if (state.mesh.objectDragging) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    try {
+      const hit = pickMeshObject(state.mesh.objects, meshCamera(), rect.width, rect.height, x, y);
+      if (!hit) return;
+      const changedSelection = state.mesh.selectedObjectId !== hit.objectId;
+      state.mesh.selectedObjectId = hit.objectId;
+      state.mesh.selectedVertexIndex = null;
+      state.mesh.vertexDragContext = null;
+      clearSurfaceSelection(false);
+      state.mesh.objectDragContext = createMeshObjectDragContext(
+        state.mesh.objects, hit.objectId, meshCamera(), rect.width, rect.height, x, y
+      );
+      state.mesh.objectDragging = true;
+      state.mesh.objectDragChanged = false;
+      if (changedSelection) syncMeshEditorControls();
+      canvas.setPointerCapture(event.pointerId);
+      if (changedSelection) setNotice("mesh-status", t("objectSelected") + (selectedMeshObject()?.name || ""));
+    } catch (error) {
+      setNotice("mesh-status", t("moveObjectError") + " " + error.message, true);
+    }
+    return;
+  }
   if (event.pointerType === "touch") {
     meshPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     canvas.setPointerCapture(event.pointerId);
@@ -2485,6 +2542,26 @@ $("mesh-canvas").addEventListener("pointerdown", event => {
   canvas.setPointerCapture(event.pointerId);
 });
 $("mesh-canvas").addEventListener("pointermove", event => {
+  if (state.mesh.objectDragging && state.mesh.objectDragContext) {
+    const canvas = $("mesh-canvas");
+    const rect = canvas.getBoundingClientRect();
+    const start = state.mesh.objectDragContext;
+    if ((event.clientX - rect.left - start.startX) ** 2 + (event.clientY - rect.top - start.startY) ** 2 < 4) return;
+    try {
+      const updated = moveMeshObjectInView(state.mesh.objects, start,
+        event.clientX - rect.left, event.clientY - rect.top, rect.width, rect.height);
+      const before = selectedMeshObject()?.transform.position;
+      const after = updated.find(object => object.id === start.objectId)?.transform.position;
+      if (!after || before?.every((value, axis) => Math.abs(value - after[axis]) < 1e-9)) return;
+      if (!state.mesh.objectDragChanged) rememberMeshEdit();
+      state.mesh.objects = updated;
+      state.mesh.objectDragChanged = true;
+      drawMesh();
+    } catch (error) {
+      setNotice("mesh-status", t("moveObjectError") + " " + error.message, true);
+    }
+    return;
+  }
   if (state.mesh.surfaceSelecting) {
     const canvas = $("mesh-canvas");
     const object = selectedMeshObject();
@@ -2554,6 +2631,10 @@ $("mesh-canvas").addEventListener("pointermove", event => {
   drawMesh();
 });
 function finishMeshPointer(event) {
+  const objectMoved = state.mesh.objectDragging && state.mesh.objectDragChanged;
+  state.mesh.objectDragging = false;
+  state.mesh.objectDragChanged = false;
+  state.mesh.objectDragContext = null;
   const wasTouch = meshPointers.delete(event.pointerId);
   const resumeSingleTouch = wasTouch && meshPointers.size === 1;
   state.mesh.dragging = false;
@@ -2568,6 +2649,10 @@ function finishMeshPointer(event) {
     state.mesh.dragging = true;
     state.mesh.lastX = remaining.x;
     state.mesh.lastY = remaining.y;
+  }
+  if (objectMoved) {
+    refreshEditorScene();
+    setNotice("mesh-status", t("objectMoved"));
   }
 }
 $("mesh-canvas").addEventListener("pointerup", finishMeshPointer);
@@ -2646,6 +2731,10 @@ function renderTripoSRNote() {
 function setPhotoMode(enabled) {
   state.mesh.photoMode = enabled;
   if (enabled) {
+    state.mesh.objectMoveMode = false;
+    state.mesh.objectDragging = false;
+    state.mesh.objectDragChanged = false;
+    state.mesh.objectDragContext = null;
     state.mesh.vertexEditMode = false;
     state.mesh.selectedVertexIndex = null;
     state.mesh.vertexDragging = false;
