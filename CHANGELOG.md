@@ -597,3 +597,9 @@
 - Added a browser-local 3MF package export that keeps every scene part separate, carries world-space millimeter geometry and per-face material colors, and refuses open or invalid parts. The package is bounded by part, geometry, and output-size limits.
 - Added bilingual export controls, clear print-readiness errors, and a slicer note that color support varies. Focused 3D/UI checks passed 76/76. GitHub Actions [run 47619651797](https://github.com/clawahmed-web/abshdy/actions/runs/47619651797) and OCR [run 47619651859](https://github.com/clawahmed-web/abshdy/actions/runs/47619651859) passed; preview [preview-b08a140dfd7d](https://github.com/clawahmed-web/abshdy/releases/tag/preview-b08a140dfd7d) contains the APK, full source ZIP, and SHA-256 sums.
 - Limits: no slicer import or physical print was performed. TripoSR weights and real image inference on the Lenovo/HONOR device remain unverified. PATCH-065-G is inserted work and does not change the original 120-patch numbering.
+
+## Inserted PATCH-065-H — download separate printable STL parts
+
+- Added one ZIP download containing a separate binary STL for every printable scene part, with world-space millimeter geometry, safe filenames, and a short parts manifest. Every part must pass closed-mesh validation; STL has no colors, so 3MF remains the color-capable option when the slicer supports it.
+- Focused 3D/UI tests passed 80/80. GitHub Actions [run 47620938069](https://github.com/clawahmed-web/abshdy/actions/runs/47620938069) and OCR [run 47620938222](https://github.com/clawahmed-web/abshdy/actions/runs/47620938222) passed; preview [preview-68264ed5a4c4](https://github.com/clawahmed-web/abshdy/releases/tag/preview-68264ed5a4c4) contains APK, source ZIP, and SHA-256 sums.
+- No slicer import or physical printing was tested. TripoSR inference on the target computer remains unverified. Inserted PATCH-065-H does not change the original 120-patch numbering.
