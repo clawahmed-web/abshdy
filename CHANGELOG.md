@@ -1,5 +1,10 @@
 # Changelog
 
+## PATCH-067 — Apple and AMD graphics reporting
+
+- The local hardware status reports Apple Silicon unified memory, AMD graphics on Windows or Linux, and NVIDIA VRAM. Linux can report AMD's driver-provided memory measurement. Windows identifies the AMD adapter by PCI vendor ID and leaves its memory unmeasured. The Web status shows the matching label.
+- 14/14 focused hardware tests and JavaScript syntax checks passed. Fixtures covered Apple Silicon, AMD on Linux and Windows, and NVIDIA preference. A Windows probe on the verification host detected NVIDIA and reported 6 GB of VRAM. [CI 47652616492](https://github.com/clawahmed-web/abshdy/actions/runs/47652616492), [OCR 47652616522](https://github.com/clawahmed-web/abshdy/actions/runs/47652616522), and [Preview preview-bd642646c064](https://github.com/clawahmed-web/abshdy/releases/tag/preview-bd642646c064) passed.
+
 ## PATCH-066 — automatic local worker routing
 
 - Admin can route a text task to an enrolled local worker automatically. Workers report their current local Ollama models and estimated memory budget. The scheduler uses fresh reports and compatible installed models, then prefers estimated memory fit and a shorter queue. Manual device selection is still available.

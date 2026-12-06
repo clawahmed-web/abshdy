@@ -2,7 +2,14 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — original PATCH-066 automatic local worker routing
+## Current checkpoint — original PATCH-067 graphics reporting
+
+- The local hardware status reports Apple Silicon unified memory, AMD graphics on Windows or Linux, and NVIDIA VRAM. Linux can report AMD's driver-provided memory measurement. Windows identifies the AMD adapter by PCI vendor ID and leaves its memory unmeasured. The Web status shows the matching label.
+- 14/14 focused hardware tests and JavaScript syntax checks passed. Fixtures covered Apple Silicon, AMD on Linux and Windows, and NVIDIA preference. A Windows probe on the verification host detected NVIDIA and reported 6 GB of VRAM. [CI 47652616492](https://github.com/clawahmed-web/abshdy/actions/runs/47652616492), [OCR 47652616522](https://github.com/clawahmed-web/abshdy/actions/runs/47652616522), and [Preview preview-bd642646c064](https://github.com/clawahmed-web/abshdy/releases/tag/preview-bd642646c064) passed.
+- [Web source ZIP](https://github.com/clawahmed-web/abshdy/releases/download/preview-bd642646c064/Abshdy-V120-source.zip), [Android APK](https://github.com/clawahmed-web/abshdy/releases/download/preview-bd642646c064/Abshdy-Android-preview.apk), and [SHA-256](https://github.com/clawahmed-web/abshdy/releases/download/preview-bd642646c064/SHA256SUMS.txt).
+- Physical Apple and AMD testing, Rosetta hardware identification, and Metal or ROCm inference remain open. The existing TripoSR CUDA checks continue to use NVIDIA measurements. Next: PATCH-068 model download size and disk-space preflight.
+
+## Previous checkpoint — original PATCH-066 automatic local worker routing
 
 - Admin can route a text task to an enrolled local worker automatically. Workers report their current local Ollama models and estimated memory budget. The scheduler uses fresh reports and compatible installed models, then prefers estimated memory fit and a shorter queue. Manual device selection is still available.
 - 3/3 focused tests and syntax checks passed. The real worker program announced its inventory, claimed a routed task, and reported completion through the temporary loopback app with a simulated Ollama response. [CI 47651957722](https://github.com/clawahmed-web/abshdy/actions/runs/47651957722), [OCR 47651957747](https://github.com/clawahmed-web/abshdy/actions/runs/47651957747), and [Preview preview-33c52a1c29d3](https://github.com/clawahmed-web/abshdy/releases/tag/preview-33c52a1c29d3) passed.
