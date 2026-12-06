@@ -13,7 +13,7 @@ import { reviewSql } from "./lib/sql-review.mjs";
 import { validateImagePayload } from "./lib/image-validation.mjs";
 import { validatePdfPayload } from "./lib/pdf-validation.mjs";
 import { localOllamaBase } from "./lib/local-ollama-url.mjs";
-import { getHardwareResources } from "./lib/hardware-info.mjs";
+import { getHardwareResources, getNvidiaVramGb } from "./lib/hardware-info.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, "web");
@@ -370,10 +370,7 @@ async function detectHardware() {
     const gpu = spawnSync("nvidia-smi", [
       "--query-gpu=memory.total", "--format=csv,noheader,nounits"
     ], { encoding: "utf8", timeout: 800, windowsHide: true });
-    if (gpu.status === 0) {
-      const values = gpu.stdout.trim().split(/\r?\n/).map(Number).filter(Number.isFinite);
-      if (values.length) vramGb = Math.round((Math.max(...values) / 1024) * 10) / 10;
-    }
+    vramGb = getNvidiaVramGb(gpu);
   } catch {}
   const profile = totalRamGb < 8 ? "low-end" : totalRamGb < 16 ? "balanced" :
     (vramGb && vramGb >= 8 ? "high-vram" : "high-memory");
@@ -387,6 +384,7 @@ async function detectHardware() {
     memorySource: resources.memorySource,
     cpuQuotaCores: resources.cpuQuotaCores,
     vramGb,
+    vramSource: vramGb === null ? null : "nvidia-smi",
     profile,
     guidance: profile === "low-end" ? "Prefer small quantized local models and short context." :
       profile === "balanced" ? "Use compact models; measure latency before increasing context." :

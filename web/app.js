@@ -746,7 +746,7 @@ async function refreshStatus() {
       hardware.profile + " · " + hardware.cpuThreads + (state.lang === "ar" ? " خيط CPU" : " CPU threads") +
       " · " + hardware.totalRamGb + (state.lang === "ar" ? " جيجابايت RAM" : " GB RAM") +
       (hardware.memorySource === "container" ? (state.lang === "ar" ? " (حد الحاوية)" : " (container limit)") : "") +
-      (hardware.vramGb ? " · " + hardware.vramGb + " GB VRAM" : "");
+      (hardware.vramGb ? " · " + hardware.vramGb + (state.lang === "ar" ? " جيجابايت VRAM" : " GB VRAM") : "");
     const dot = $("status").parentElement;
     const hasModels = data.models.length > 0;
     dot.classList.toggle("online", data.online && hasModels);

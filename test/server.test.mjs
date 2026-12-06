@@ -183,6 +183,7 @@ test("reports local hardware and Ollama availability without exposing secrets", 
   assert.ok(data.hardware.hostRamGb >= data.hardware.totalRamGb);
   assert.ok(["system", "container"].includes(data.hardware.memorySource));
   assert.ok(data.hardware.cpuQuotaCores === null || data.hardware.cpuQuotaCores > 0);
+  assert.equal(data.hardware.vramSource, data.hardware.vramGb === null ? null : "nvidia-smi");
   assert.ok(["low-end", "balanced", "high-memory", "high-vram"].includes(data.hardware.profile));
   assert.equal(data.settings.paidEnabled, false);
 });

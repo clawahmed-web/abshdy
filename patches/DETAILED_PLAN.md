@@ -86,8 +86,8 @@
 
 ## اكتشاف العتاد وتوجيه النماذج (061–070)
 
-61. [~] CPU/RAM reporting now considers Linux cgroup v1/v2 limits, nested process paths, and visible Windows/system resources; the API exposes effective RAM and CPU limits. Five hardware fixtures and 37 3D tests passed (42/42 total); CI is pending. The cgroup cases are simulated, and Lenovo hardware measurements remain unverified.
-62. [~] اكتشاف VRAM من NVIDIA عند توفر nvidia-smi. المتبقي: عتاد فعلي وحالات غياب الأداة أو فشلها.
+61. [~] CPU/RAM reporting considers Linux cgroup v1/v2 limits, nested process paths, and visible Windows/system resources; API exposes effective RAM/CPU. Focused checks passed 42/42; CI [47603703176](https://github.com/clawahmed-web/abshdy/actions/runs/47603703176), OCR [47603703157](https://github.com/clawahmed-web/abshdy/actions/runs/47603703157), and preview [preview-634e91e42906](https://github.com/clawahmed-web/abshdy/releases/tag/preview-634e91e42906) passed. Lenovo measurements remain open.
+62. [~] NVIDIA memory parsing converts `nvidia-smi` MiB to GiB and leaves failed/missing probes unknown; multiple cards are not added together. Hardware/mesh/print tests passed 44/44; CI is pending. No target-GPU measurement or TripoSR inference was run.
 63. [~] تصنيف العتاد منخفضًا ومتوازنًا وعالي الذاكرة. المتبقي: عتاد اختباري حقيقي وضبط الحدود.
 64. [~] اقتراح حجم موديل مناسب على نحو إرشادي. المتبقي: توثيق الافتراضات وتجنب تقديمه كضمان أداء.
 65. [ ] قياس زمن الرد والذاكرة للموديلات. المطلوب: بيانات متكررة لكل جهاز وموديل دون كشف محتوى المحادثة.

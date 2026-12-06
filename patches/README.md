@@ -4,7 +4,7 @@ The 120 entries are focused completion items. Each actual patch commit adds a PA
 
 Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
-Current 3D focus: full local TripoSR reconstruction remains the target, with 2.5D relief optional. PATCH-060 adds per-part mesh measurements and passed CI [47602543917](https://github.com/clawahmed-web/abshdy/actions/runs/47602543917), OCR [47602543962](https://github.com/clawahmed-web/abshdy/actions/runs/47602543962), and preview [preview-466301e89f1a](https://github.com/clawahmed-web/abshdy/releases/tag/preview-466301e89f1a). PATCH-061 accounts for Linux cgroup CPU/RAM limits in local hardware recommendations; focused hardware/mesh/print tests passed 42/42 and CI is pending. No real TripoSR inference or slicer/print validation has run. Continue full editable 3D, then flexible splitting, painting, and print preparation before chat improvements.
+Current 3D focus: PATCH-061 adds container-aware hardware estimates and passed CI [47603703176](https://github.com/clawahmed-web/abshdy/actions/runs/47603703176), OCR [47603703157](https://github.com/clawahmed-web/abshdy/actions/runs/47603703157), and preview [preview-634e91e42906](https://github.com/clawahmed-web/abshdy/releases/tag/preview-634e91e42906). PATCH-060 per-part checks passed CI, though slicer and physical print remain open. PATCH-062 parses NVIDIA VRAM safely; focused tests pass 44/44 and CI is pending. No real TripoSR inference has run. Continue full editable 3D and printing before chat improvements.
 
 ## Recovery and release foundation (001–010)
 
@@ -87,8 +87,8 @@ Inserted PATCH-057-A: [~] Cut one closed mesh on a local X/Y/Z plane into two ca
 
 ## Hardware and model routing (061–070)
 
-61. [~] CPU/RAM reporting now considers Linux cgroup v1/v2 limits, nested process paths, and visible Windows/system resources; the API exposes effective RAM and CPU limits. Five hardware fixtures and 37 3D tests passed (42/42 total); CI is pending. The cgroup cases are simulated, and Lenovo hardware measurements remain unverified.
-62. [~] Detect NVIDIA VRAM when available.
+61. [~] CPU/RAM reporting uses Linux cgroup v1/v2 limits and visible Windows/system resources; focused hardware/mesh/print tests passed 42/42. CI [47603703176](https://github.com/clawahmed-web/abshdy/actions/runs/47603703176), OCR [47603703157](https://github.com/clawahmed-web/abshdy/actions/runs/47603703157), and preview [preview-634e91e42906](https://github.com/clawahmed-web/abshdy/releases/tag/preview-634e91e42906) passed. Target Lenovo measurement remains open.
+62. [~] NVIDIA memory parsing converts `nvidia-smi` MiB to GiB and leaves failed/missing probes unknown; multiple cards are not added together. Focused hardware/mesh/print tests passed 44/44; CI is pending. No target-GPU measurement or TripoSR inference was run.
 63. [~] Low-end/balanced/high-memory profiles.
 64. [~] Advisory model-size recommendation.
 65. [ ] Benchmark model latency and memory use.

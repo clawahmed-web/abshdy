@@ -1,10 +1,16 @@
 # Changelog
 
-## Original PATCH-061 — container-aware CPU and RAM detection (focused checks passed; CI pending)
+## Original PATCH-062 — verified NVIDIA VRAM reporting (focused checks passed; CI pending)
+
+- Added a testable parser for nvidia-smi total memory. It converts MiB to GiB, reports the largest individual adapter without adding GPUs together, and returns unknown on missing, failed, or malformed probes.
+- The local status API reports the VRAM source when detected, and the Arabic hardware pill labels the value. The separate TripoSR readiness path still reports PyTorch-detected GPU memory for its low-memory warning.
+- Hardware parsing tests passed 7/7 and combined hardware/mesh/print checks passed 44/44; syntax checks passed. CI and preview are pending; no NVIDIA hardware probe or real inference was run.
+
+## Original PATCH-061 — container-aware CPU and RAM detection (CI and preview passed)
 
 - Hardware reporting now uses current Linux cgroup v1/v2 memory and CPU limits when they constrain the host, including nested process cgroups. Windows and other hosts keep system RAM and visible CPU counts.
 - The local status API reports host/effective RAM, CPU threads, source, and optional CPU quota; its model-size suggestion uses effective RAM. The bilingual status pill shows CPU threads and marks container-limited RAM.
-- Hardware/mesh/print checks passed 42/42 and syntax checks passed. CI and preview are pending; cgroup fixtures are simulated, with no target-device measurements or TripoSR inference.
+- Hardware/mesh/print checks passed 42/42 and syntax checks passed. GitHub Actions [47603703176](https://github.com/clawahmed-web/abshdy/actions/runs/47603703176) passed Node tests, backup verification, Android APK build/offline-permission checks, source packaging, and preview publishing; OCR [47603703157](https://github.com/clawahmed-web/abshdy/actions/runs/47603703157) passed. Release [preview-634e91e42906](https://github.com/clawahmed-web/abshdy/releases/tag/preview-634e91e42906) includes APK, source ZIP, and SHA-256 sums. The cgroup fixtures are simulated.
 
 ## Original PATCH-060 — per-part 3D print inspection (CI and preview passed; slicer review remains)
 

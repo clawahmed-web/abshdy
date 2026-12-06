@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getHardwareResources, parseCgroupCpuQuota, parseCgroupMemoryLimit } from "../lib/hardware-info.mjs";
+import {
+  getHardwareResources, getNvidiaVramGb, parseCgroupCpuQuota,
+  parseCgroupMemoryLimit, parseNvidiaSmiMemoryGb
+} from "../lib/hardware-info.mjs";
 
 const GiB = 1024 ** 3;
 
@@ -89,4 +92,17 @@ test("non-Linux detection uses host RAM and does not read Linux cgroup files", a
   assert.equal(result.memorySource, "system");
   assert.equal(result.cpuThreads, 6);
   assert.equal(result.cpuQuotaCores, null);
+});
+
+test("NVIDIA VRAM parsing converts MiB to GiB and chooses the largest adapter", () => {
+  assert.equal(parseNvidiaSmiMemoryGb("4096\n8192\n"), 8);
+  assert.equal(parseNvidiaSmiMemoryGb("4096\n"), 4);
+});
+
+test("NVIDIA VRAM parsing reports unknown for missing, invalid, or failed probes", () => {
+  assert.equal(parseNvidiaSmiMemoryGb(""), null);
+  assert.equal(parseNvidiaSmiMemoryGb("memory.total [MiB]\n0\n-1"), null);
+  assert.equal(getNvidiaVramGb({ status: 1, stdout: "4096" }), null);
+  assert.equal(getNvidiaVramGb({ status: null, stdout: "4096", error: new Error("missing") }), null);
+  assert.equal(getNvidiaVramGb({ status: 0, stdout: "4096" }), 4);
 });
