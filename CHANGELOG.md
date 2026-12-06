@@ -1,5 +1,12 @@
 # Changelog
 
+## Inserted PATCH-065-J — 90-degree printer orientation suggestions (CI and preview passed)
+
+- The print check now evaluates all six X/Y/Z axis permutations and lists those that fit the entered printer bed, including the resulting dimensions.
+- Suggestions are advisory; they do not rotate or edit the mesh and do not check angled rotations, supports, slicer margins, or material settings.
+- Focused printer/UI tests passed 8/8 locally and JavaScript syntax checks passed. The broader 3D suite had 106 passes and one loopback API check blocked by Windows EACCES; full Node CI [47623269710](https://github.com/clawahmed-web/abshdy/actions/runs/47623269710), OCR [47623269711](https://github.com/clawahmed-web/abshdy/actions/runs/47623269711), and preview [preview-9cd5a23ba349](https://github.com/clawahmed-web/abshdy/releases/tag/preview-9cd5a23ba349) passed.
+- The preview contains the [APK](https://github.com/clawahmed-web/abshdy/releases/download/preview-9cd5a23ba349/Abshdy-Android-preview.apk), [source ZIP](https://github.com/clawahmed-web/abshdy/releases/download/preview-9cd5a23ba349/Abshdy-V120-source.zip), and [SHA-256 sums](https://github.com/clawahmed-web/abshdy/releases/download/preview-9cd5a23ba349/SHA256SUMS.txt). TripoSR inference, slicer testing, and physical printing remain unverified.
+
 ## Inserted PATCH-065-I — custom printer bed fit check (CI and preview passed)
 
 - Added optional X/Y/Z printer-bed dimensions in millimeters and a selected-part fit result that identifies oversized axes in the current orientation. The check is advisory and leaves the mesh unchanged.

@@ -2,14 +2,20 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — inserted PATCH-065-I custom printer bed fit (CI and preview passed)
+## Current checkpoint — inserted PATCH-065-J printer orientation suggestions (CI and preview passed)
 
-- Added an optional check comparing the selected part's world-space millimeter dimensions with user-entered X/Y/Z printer-bed dimensions; the result calls out oversized axes and does not rotate or alter the mesh.
-- Focused printer-fit/UI tests passed 6/6 locally. CI [47622219478](https://github.com/clawahmed-web/abshdy/actions/runs/47622219478) passed Node tests, Android build, and Preview publishing; OCR [47622219467](https://github.com/clawahmed-web/abshdy/actions/runs/47622219467) passed.
-- Preview [preview-7f6f93012128](https://github.com/clawahmed-web/abshdy/releases/tag/preview-7f6f93012128) contains the [APK](https://github.com/clawahmed-web/abshdy/releases/download/preview-7f6f93012128/Abshdy-Android-preview.apk), [source ZIP](https://github.com/clawahmed-web/abshdy/releases/download/preview-7f6f93012128/Abshdy-V120-source.zip), and [SHA-256 sums](https://github.com/clawahmed-web/abshdy/releases/download/preview-7f6f93012128/SHA256SUMS.txt).
-- Next: keep the work 3D-first. PATCH-065-J will report 90-degree orientation options for bed fit. Model weights and real TripoSR inference, browser/device review, slicer import, and physical printing remain unverified.
+- The selected-part print check now evaluates six 90-degree X/Y/Z axis permutations and lists the orientations that fit the user-entered printer bed, with the corresponding dimensions.
+- The suggestion does not rotate or change the mesh. It excludes angled rotations, supports, slicer margins, and material settings.
+- Focused print/UI tests passed 8/8 and JavaScript syntax checks passed locally. The broader 3D suite had 106 passes and one local loopback API test blocked by Windows EACCES; full Node CI [47623269710](https://github.com/clawahmed-web/abshdy/actions/runs/47623269710), OCR [47623269711](https://github.com/clawahmed-web/abshdy/actions/runs/47623269711), Android build, and Preview publishing passed.
+- Preview [preview-9cd5a23ba349](https://github.com/clawahmed-web/abshdy/releases/tag/preview-9cd5a23ba349) contains the [APK](https://github.com/clawahmed-web/abshdy/releases/download/preview-9cd5a23ba349/Abshdy-Android-preview.apk), [source ZIP](https://github.com/clawahmed-web/abshdy/releases/download/preview-9cd5a23ba349/Abshdy-V120-source.zip), and [SHA-256 sums](https://github.com/clawahmed-web/abshdy/releases/download/preview-9cd5a23ba349/SHA256SUMS.txt).
+- Next: PATCH-065-K will let the user apply one suggested 90-degree orientation in the editor. TripoSR weights and real inference, browser/device review, slicer validation, and physical printing remain unverified.
 
-## Previous checkpoint — inserted PATCH-065-H separate STL bundle (CI and preview passed)
+## Previous checkpoint — inserted PATCH-065-I current-orientation printer fit (CI and preview passed)
+
+- Added optional X/Y/Z printer-bed dimensions in millimeters; focused tests 6/6. CI [47622219478](https://github.com/clawahmed-web/abshdy/actions/runs/47622219478), OCR [47622219467](https://github.com/clawahmed-web/abshdy/actions/runs/47622219467), and preview [preview-7f6f93012128](https://github.com/clawahmed-web/abshdy/releases/tag/preview-7f6f93012128) passed.
+- The check only compares current dimensions; it does not rotate or alter the mesh.
+
+## Earlier checkpoint — inserted PATCH-065-H separate STL bundle (CI and preview passed)
 
 - Added a ZIP download with one world-millimeter STL for each valid scene part and a manifest. Focused tests 80/80; CI [47620938069](https://github.com/clawahmed-web/abshdy/actions/runs/47620938069), OCR [47620938222](https://github.com/clawahmed-web/abshdy/actions/runs/47620938222), and preview [preview-68264ed5a4c4](https://github.com/clawahmed-web/abshdy/releases/tag/preview-68264ed5a4c4) passed.
 - STL has no colors; 3MF can preserve material colors when supported. No slicer or physical print was tested.
@@ -439,4 +445,4 @@ Current update: develop includes original PATCH-061 with full Node/backup/source
 
 ## Next work
 
-Continue inserted 3D work before non-3D items. PATCH-065-I adds an optional current-orientation printer-bed fit check; PATCH-065-J is next for 90-degree orientation suggestions. Then validate multi-part 3MF in a slicer, improve the photo-to-editable-solid path, and run local TripoSR on the target computer when its model files are installed. Verify cutting, added parts, colors, slicer setup, and a physical print when available. No slicer, printer, model inference, or target-device run has been completed. Keep original PATCH-066 through PATCH-120 intact; return to OCR and chat after the 3D goals.
+Continue inserted 3D work before non-3D items. PATCH-065-K will let the user apply a suggested 90-degree orientation inside the editor. Then validate multi-part 3MF in a slicer, improve the photo-to-editable-solid path, and run local TripoSR on the target computer when its model files are installed. Verify cutting, added parts, colors, slicer setup, and a physical print when available. No slicer, printer, model inference, or target-device run has been completed. Keep original PATCH-066 through PATCH-120 intact; return to OCR and chat after the 3D goals.

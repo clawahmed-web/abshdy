@@ -4,6 +4,14 @@
 
 Keep original V120 patch numbering, scope and order unchanged. New owner requests are separate inserted patches, identified by a suffix on the most recent original patch (for example 013-A, 013-B). Implement and verify these additions before resuming the next original patch (014 in this example). Do not renumber or replace the original 120, and track inserted patches separately from original progress.
 
+## Inserted PATCH-065-J — 90-degree printer orientation suggestions
+
+- Added all six X/Y/Z axis permutations to the printer-bed fit helper. The UI lists fitting alternatives and their resulting dimensions when the current orientation does not fit.
+- This is an advisory dimensions-only check; it does not rotate the mesh, evaluate angled rotations, supports, slicer margins, or material settings.
+- Focused print/UI tests passed 8/8 and syntax checks passed. The broader local 3D suite had 106 passes; its single loopback API test hit Windows EACCES. Full Node CI [47623269710](https://github.com/clawahmed-web/abshdy/actions/runs/47623269710), OCR [47623269711](https://github.com/clawahmed-web/abshdy/actions/runs/47623269711), and preview [preview-9cd5a23ba349](https://github.com/clawahmed-web/abshdy/releases/tag/preview-9cd5a23ba349) passed.
+- The preview provides the [APK](https://github.com/clawahmed-web/abshdy/releases/download/preview-9cd5a23ba349/Abshdy-Android-preview.apk), [source ZIP](https://github.com/clawahmed-web/abshdy/releases/download/preview-9cd5a23ba349/Abshdy-V120-source.zip), and [SHA-256 sums](https://github.com/clawahmed-web/abshdy/releases/download/preview-9cd5a23ba349/SHA256SUMS.txt). No TripoSR inference, slicer import, physical print, or device run was performed.
+- PATCH-065-K will apply a chosen orientation in the editor with undo support, without changing the original 120-patch numbering.
+
 ## Inserted PATCH-065-I — custom printer bed fit check (CI and preview passed)
 
 - Added optional X/Y/Z printer-bed dimensions in millimeters and a selected-part fit result that identifies oversized axes in the current orientation. The check is advisory and leaves the mesh unchanged.
