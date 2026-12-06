@@ -22,7 +22,7 @@ $python = $null
 $pythonArgs = @()
 $pythonLauncher = Get-Command py -ErrorAction SilentlyContinue
 if ($pythonLauncher) {
-  foreach ($pythonVersionCandidate in @('-3.11', '-3.10')) {
+  foreach ($pythonVersionCandidate in @('-3.11', '-3.12', '-3.10')) {
     & $pythonLauncher.Source $pythonVersionCandidate -c 'import sys; print(sys.version_info[:2])' *> $null
     if ($LASTEXITCODE -eq 0) {
       $python = $pythonLauncher
@@ -33,7 +33,7 @@ if ($pythonLauncher) {
 }
 if (-not $python) { $python = Get-Command python -ErrorAction SilentlyContinue }
 if (-not $git) { throw 'Install Git for Windows, then run this setup again.' }
-if (-not $python) { throw 'Install Python 3.8 or newer, then run this setup again.' }
+if (-not $python) { throw 'Install Python 3.10, 3.11, or 3.12, then run this setup again.' }
 
 $InstallRoot = [System.IO.Path]::GetFullPath($InstallRoot)
 $ModelRoot = [System.IO.Path]::GetFullPath($ModelRoot)
@@ -54,17 +54,10 @@ $sourceScript = Join-Path $InstallRoot 'run.py'
 
 $pythonVersion = & $python.Source @pythonArgs -c 'import sys; print("%d.%d" % sys.version_info[:2])'
 if ($LASTEXITCODE -ne 0) { throw 'Could not start Python.' }
-$versionParts = $pythonVersion.Trim().Split('.')
-if ([int]$versionParts[0] -lt 3 -or ([int]$versionParts[0] -eq 3 -and [int]$versionParts[1] -lt 8)) {
-  throw 'TripoSR requires Python 3.8 or newer.'
-}
-if ($UsePrebuiltSurface -and [int]$versionParts[0] -eq 3 -and [int]$versionParts[1] -lt 10) {
-  throw 'The prebuilt surface option needs Python 3.10 or newer.'
+if ($pythonVersion.Trim() -notin @('3.10', '3.11', '3.12')) {
+  throw 'This TripoSR setup requires Python 3.10, 3.11, or 3.12 for its dependencies.'
 }
 Write-Host ('Using Python ' + $pythonVersion.Trim() + ' to create the isolated environment.')
-if ($pythonVersion.Trim() -notin @('3.10', '3.11')) {
-  Write-Warning 'If a TripoSR dependency fails to build, install Python 3.11 and rerun setup.'
-}
 
 $parent = Split-Path -Parent $InstallRoot
 New-Item -ItemType Directory -Path $parent -Force | Out-Null
@@ -108,7 +101,7 @@ $upstreamRequirements = @(
     $name = $entry.Trim()
     if (-not $name -or $name.StartsWith('#') -or $name -match 'torchmcubes' -or $name -eq 'gradio') { continue }
     switch ($name) {
-      'rembg' { 'rembg[cpu]' }
+      'rembg' { 'rembg[cpu]==2.0.69' }
       'huggingface-hub' { 'huggingface-hub<1' }
       'transformers==4.35.0' { 'transformers==4.38.2' }
       'trimesh==4.0.5' { 'trimesh==4.11.5' }
@@ -170,8 +163,16 @@ if (-not (Test-Path -LiteralPath (Join-Path $ModelRoot 'config.yaml') -PathType 
   throw 'The downloaded model folder is missing config.yaml or model.ckpt.'
 }
 
-& $venvPython $sourceScript --help *> $null
-if ($LASTEXITCODE -ne 0) { throw 'TripoSR dependencies did not pass the local command-line check.' }
+# Abshdy uses --no-remove-bg. Import TripoSR without compiling the unused background-removal routines.
+$previousNumbaSetting = [Environment]::GetEnvironmentVariable('NUMBA_DISABLE_JIT', 'Process')
+try {
+  [Environment]::SetEnvironmentVariable('NUMBA_DISABLE_JIT', '1', 'Process')
+  & $venvPython $sourceScript --help *> $null
+  $helpExitCode = $LASTEXITCODE
+} finally {
+  [Environment]::SetEnvironmentVariable('NUMBA_DISABLE_JIT', $previousNumbaSetting, 'Process')
+}
+if ($helpExitCode -ne 0) { throw 'TripoSR dependencies did not pass the local command-line check.' }
 
 Write-Host ''
 Write-Host 'TripoSR source, Python dependencies, and model files are ready locally.'

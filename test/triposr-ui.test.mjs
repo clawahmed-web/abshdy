@@ -96,14 +96,14 @@ test("low-memory TripoSR retries and CPU fallback are explained in both language
 });
 
 test("TripoSR setup uses a compatible Python and builds torchmcubes against installed PyTorch", () => {
-  const launcher = triposrSetup.indexOf("@('-3.11', '-3.10')");
+  const launcher = triposrSetup.indexOf("@('-3.11', '-3.12', '-3.10')");
   const torchCheck = triposrSetup.indexOf("import torch; print(torch.__version__)");
   const buildTools = triposrSetup.indexOf("'scikit-build-core>=1.0'");
   const extension = triposrSetup.indexOf("pip install --no-build-isolation $torchmcubesRequirement[0]");
   assert.ok(launcher >= 0 && torchCheck > launcher && buildTools > torchCheck && extension > buildTools);
   assert.match(triposrSetup, /Visual Studio Build Tools with the C\+\+ desktop workload and Windows SDK/);
   assert.match(triposrSetup, /cmake>=3\.24,<4/);
-  assert.match(triposrSetup, /Write-Warning 'If a TripoSR dependency fails to build, install Python 3\.11/);
+  assert.match(triposrSetup, /requires Python 3\.10, 3\.11, or 3\.12/);
   assert.match(app, /CUDA Toolkit 12\+ is optional for GPU surface extraction/);
 });
 
@@ -139,4 +139,10 @@ test("TripoSR setup caches the DINO config and offers prebuilt CPU surface extra
   assert.match(triposrSetup, /triposr-cpu-surface\.py/);
   assert.match(triposrSetup, /hf_hub_download\(repo_id="facebook\/dino-vitb16", filename="config.json", cache_dir=sys.argv\[1\]\)/);
   assert.match(triposrSetup, /\(Test-IsWithinDirectory \$ModelRoot \$repositoryRoot\)/);
+});
+
+test("TripoSR setup skips the unused Numba warmup only for the local CLI check", () => {
+  assert.match(triposrSetup, /GetEnvironmentVariable\('NUMBA_DISABLE_JIT', 'Process'\)/);
+  assert.match(triposrSetup, /SetEnvironmentVariable\('NUMBA_DISABLE_JIT', '1', 'Process'\)[\s\S]*\$sourceScript --help[\s\S]*finally[\s\S]*SetEnvironmentVariable\('NUMBA_DISABLE_JIT', \$previousNumbaSetting, 'Process'\)/);
+  assert.match(triposrSetup, /rembg\[cpu\]==2\.0\.69/);
 });

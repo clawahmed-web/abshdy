@@ -91,7 +91,8 @@ test("TripoSR runtime probe verifies Python imports and upstream CLI without exp
       "    if not (cache / 'fixture-dino-config.flag').is_file(): raise LocalEntryNotFoundError()"
     ].join("\n"));
     await writeFile(path.join(source, "run.py"), [
-      "import argparse",
+      "import argparse, os",
+      "assert os.environ.get('NUMBA_DISABLE_JIT') == '1'",
       "parser = argparse.ArgumentParser()",
       "parser.add_argument('image', nargs='?')",
       "parser.parse_args()"
