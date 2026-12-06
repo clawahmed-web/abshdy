@@ -270,6 +270,11 @@
                   <button class="quiet" id="undo-mesh-edit" type="button" data-i18n="undoEdit" disabled>تراجع</button>
                   <button class="quiet" id="redo-mesh-edit" type="button" data-i18n="redoEdit" disabled>إعادة</button>
                 </div>
+                <div class="editor-actions mesh-project-actions">
+                  <button class="quiet" id="save-mesh-project" type="button" data-i18n="saveMeshProject">حفظ مشروع 3D</button>
+                  <button class="quiet" id="load-mesh-project" type="button" data-i18n="loadMeshProject">فتح مشروع 3D</button>
+                </div>
+                <input id="mesh-project-file" type="file" accept=".json,application/json" hidden>
                 <div class="transform-grid">
                   <label><span data-i18n="positionX">موضع X</span><input id="position-x" type="number" min="-1000" max="1000" step="1" value="0"></label>
                   <label><span data-i18n="positionY">موضع Y</span><input id="position-y" type="number" min="-1000" max="1000" step="1" value="0"></label>

@@ -10,11 +10,11 @@
 
 - Focused 3D/TripoSR checks passed 49/49 across safe readiness labels, a mocked Python/CLI probe, retry/fallback behavior, geometry editing, splitting, colors, OBJ/MTL export, and bilingual UI wiring.
 - `node --check` passed for `lib/local-triposr.mjs`, `server.mjs`, `web/app.js`, and the three changed JavaScript test files. PowerShell parsed the setup script successfully without executing it.
-- The local `/api/mesh/status` integration test could not connect to loopback because this Windows environment returned `EACCES`. Full GitHub CI and release validation are pending.
+- The local `/api/mesh/status` integration test could not connect to loopback because this Windows environment returned `EACCES`. GitHub Actions [47598242709](https://github.com/clawahmed-web/abshdy/actions/runs/47598242709) and OCR [47598242711](https://github.com/clawahmed-web/abshdy/actions/runs/47598242711) passed.
 - No official weights were downloaded in this session. No real image-to-mesh inference, Lenovo run, slicer import, or physical print was performed.
 
 ## Limits and next work
 
 - The setup script still requires the owner to install a GPU-compatible PyTorch build and explicitly confirm the official source/weight downloads. The readiness test verifies imports and files, not checkpoint validity or generated shape quality.
 - Image-to-mesh inference remains unverified on the owner's Lenovo Legion RTX 3060 4 GB and HONOR 400 Pro. Semantic mesh separation, arbitrary Boolean add/cut, per-surface painting, texture editing, hole repair, project persistence, and slicer/print validation remain open.
-- Keep the full mesh editable after reconstruction, test one real input image on the target PC, then continue Boolean operations and more flexible printable-part splitting. Original PATCH-058 follows after this inserted work; the 120-item numbering remains unchanged.
+- Original PATCH-058 resumes with local project save/load. Keep the full generated mesh editable, test one real input image on the target PC, then continue Boolean operations and more flexible printable-part splitting; the 120-item numbering remains unchanged.

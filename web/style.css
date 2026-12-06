@@ -204,6 +204,8 @@ h2 { font-size: 17px; margin-bottom: 16px; }
 .surface-extrude-controls input { width: 100%; min-width: 0; }
 .brush-controls output { color: var(--accent); font-size: 11px; }
 .mesh-history-actions button:disabled { opacity: .45; cursor: default; }
+.mesh-project-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mesh-project-actions button { white-space: normal; }
 .photo-controls h2 { font-size: 14px; margin: 2px 0; }
 #generate-3d { white-space: normal; }
 #generate-3d:disabled { cursor: wait; }

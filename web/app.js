@@ -2,6 +2,7 @@ import { buildPhotoRelief, exportBinaryStl, validateClosedMesh } from "./photo-r
 import { parseObjMesh, parseObjScene } from "./obj-mesh.js";
 import { parseGlbScene } from "./glb-mesh.js";
 import { packMeshTriangles } from "./mesh-viewer.js";
+import { deserializeMeshProject, MAX_MESH_PROJECT_BYTES, serializeMeshProject } from "./mesh-project.js";
 import { reviewSql } from "./sql-review.js";
 import { diagnoseDatabaseError, reviewExecutionPlan } from "./db-diagnostics.js";
 import {
@@ -130,7 +131,14 @@ const words = {
     regionExtrudedOpen: "اتضاف البروز، لكن المجسم لسه مفتوح؛ أصلح السطح قبل تصدير STL.",
     regionExtrudeError: "ماقدرتش أضيف البروز:",
     brushNeedsDetail: "النقاط قليلة في هذا المكان. اضغط إضافة تفاصيل للسطح ثم جرّب تاني.",
-    undoEdit: "تراجع", redoEdit: "إعادة", nothingToUndo: "مفيش تعديل سابق للتراجع عنه.", nothingToRedo: "مفيش تعديل لإعادته.",
+    undoEdit: "تراجع", redoEdit: "إعادة", saveMeshProject: "حفظ مشروع 3D", loadMeshProject: "فتح مشروع 3D",
+    projectSaved: "اتحفظ مشروع المجسم على جهازك. ملف المشروع لا يرفع الصور أو الأجزاء لأي خدمة.",
+    projectSavedHistoryTrimmed: "اتحفظ المشروع، مع حذف أقدم خطوات تراجع عشان يفضل الملف داخل الحد الآمن للحجم.",
+    projectLoaded: "اتفتح المشروع واتاستعادت الأجزاء والخامات وسجل التراجع.",
+    projectLoadedHistoryTrimmed: "اتفتح المشروع، لكن سجل التراجع كان متقلّصًا وقت الحفظ.",
+    projectLoadConfirm: "فتح المشروع هيستبدل المشهد الحالي بكل أجزائه وسجل التراجع. أكمل؟",
+    projectLoadError: "تعذر فتح مشروع 3D:", projectSaveError: "تعذر حفظ مشروع 3D:",
+    nothingToUndo: "مفيش تعديل سابق للتراجع عنه.", nothingToRedo: "مفيش تعديل لإعادته.",
     objectName: "اسم الجزء", partColor: "لون الجزء المحدد", colorUpdated: "اتحدّث لون الجزء المحدد.", colorError: "تعذر تغيير لون الجزء:",
     boxDimensions: "أبعاد الصندوق (مم)", boxWidth: "عرض X", boxHeight: "ارتفاع Y", boxDepth: "عمق Z",
     boxResized: "تم تعديل أبعاد الصندوق.", boxDimensionError: "تعذر تعديل أبعاد الصندوق:",
@@ -356,7 +364,14 @@ const words = {
     regionExtrudedOpen: "The protrusion was added, but the mesh is still open. Repair it before exporting STL.",
     regionExtrudeError: "Could not extrude the surface area:",
     brushNeedsDetail: "There are too few points here. Add surface detail and try again.",
-    undoEdit: "Undo", redoEdit: "Redo", nothingToUndo: "There is no previous edit to undo.", nothingToRedo: "There is no edit to redo.",
+    undoEdit: "Undo", redoEdit: "Redo", saveMeshProject: "Save 3D project", loadMeshProject: "Open 3D project",
+    projectSaved: "The 3D project was saved on this device. Its mesh and images are not uploaded to a service.",
+    projectSavedHistoryTrimmed: "The project was saved; older undo steps were removed to keep the file within the safe size limit.",
+    projectLoaded: "The project was opened with its parts, materials, and undo history.",
+    projectLoadedHistoryTrimmed: "The project was opened, but its undo history had already been shortened when saved.",
+    projectLoadConfirm: "Opening this project replaces the current scene and its undo history. Continue?",
+    projectLoadError: "Could not open the 3D project:", projectSaveError: "Could not save the 3D project:",
+    nothingToUndo: "There is no previous edit to undo.", nothingToRedo: "There is no edit to redo.",
     objectName: "Part name", partColor: "Selected part color", colorUpdated: "Selected part color updated.", colorError: "Could not change the part color:",
     boxDimensions: "Box dimensions (mm)", boxWidth: "Width X", boxHeight: "Height Y", boxDepth: "Depth Z",
     boxResized: "Box dimensions updated.", boxDimensionError: "Could not edit the box dimensions:",
@@ -2333,6 +2348,78 @@ $("mesh-detail-button").addEventListener("click", () => {
 });
 $("undo-mesh-edit").addEventListener("click", undoMeshEdit);
 $("redo-mesh-edit").addEventListener("click", redoMeshEdit);
+$("save-mesh-project").addEventListener("click", () => {
+  try {
+    const project = serializeMeshProject({
+      objects: state.mesh.objects,
+      selectedObjectId: state.mesh.selectedObjectId,
+      undoStack: state.mesh.undoStack,
+      redoStack: state.mesh.redoStack
+    });
+    const blob = new Blob([project.content], { type: "application/json;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "abshdy-3d-project.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+    setNotice("mesh-status", t(project.historyTruncated ? "projectSavedHistoryTrimmed" : "projectSaved"));
+  } catch (error) {
+    setNotice("mesh-status", t("projectSaveError") + " " + error.message, true);
+  }
+});
+$("load-mesh-project").addEventListener("click", () => $("mesh-project-file").click());
+$("mesh-project-file").addEventListener("change", async () => {
+  const file = $("mesh-project-file").files?.[0];
+  if (!file) return;
+  try {
+    if (file.size > MAX_MESH_PROJECT_BYTES) throw new TypeError("Project file is larger than the 64 MiB limit.");
+    const project = deserializeMeshProject(await file.text());
+    if (!window.confirm(t("projectLoadConfirm"))) return;
+
+    if (state.mesh.photoUrl) URL.revokeObjectURL(state.mesh.photoUrl);
+    state.mesh.photoUrl = "";
+    state.mesh.photoPixels = null;
+    state.mesh.photoMesh = null;
+    state.mesh.photoName = "";
+    state.mesh.photoSourceName = "";
+    state.mesh.generatedMesh = null;
+    state.mesh.generatedObjectId = "";
+    state.mesh.generatedObj = "";
+    state.mesh.generatedCompute = "";
+    state.mesh.objects = project.objects;
+    state.mesh.selectedObjectId = project.selectedObjectId;
+    state.mesh.undoStack = project.undoStack;
+    state.mesh.redoStack = project.redoStack;
+    state.mesh.selectedVertexIndex = null;
+    state.mesh.surfaceSelection = { objectId: "", triangles: [] };
+    state.mesh.objectMoveMode = false;
+    state.mesh.objectDragging = false;
+    state.mesh.objectDragChanged = false;
+    state.mesh.objectDragContext = null;
+    state.mesh.vertexEditMode = false;
+    state.mesh.vertexDragging = false;
+    state.mesh.vertexDragContext = null;
+    state.mesh.surfaceDragging = false;
+    state.mesh.surfaceSelecting = false;
+    state.mesh.surfaceBrushContext = null;
+    state.mesh.brushCursor = null;
+    state.mesh.splitOffsetObjectId = "";
+    state.mesh.editorInitialized = true;
+    $("mesh-reference").hidden = true;
+    $("mesh-reference").removeAttribute("src");
+    $("mesh-reference").alt = "";
+    $("mesh-image").value = "";
+    setPhotoMode(false);
+    refreshEditorScene();
+    setGeneratedMode(state.mesh.objects.some(object => object.kind === "ai"));
+    syncMeshHistoryButtons();
+    setNotice("mesh-status", t(project.historyTruncated ? "projectLoadedHistoryTrimmed" : "projectLoaded"));
+  } catch (error) {
+    setNotice("mesh-status", t("projectLoadError") + " " + error.message, true);
+  } finally {
+    $("mesh-project-file").value = "";
+  }
+});
 function updateMeshBrushOutputs() {
   $("mesh-brush-size-output").textContent = $("mesh-brush-size").value + (state.lang === "ar" ? " مم" : " mm");
   $("mesh-brush-strength-output").textContent = $("mesh-brush-strength").value;

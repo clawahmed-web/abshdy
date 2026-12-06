@@ -195,4 +195,11 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 - Extended the safe readiness response to verify Python, Pillow/PyTorch imports, CUDA availability/VRAM, and that `run.py --help` can import the upstream CLI. It returns only versions, memory capability, and safe missing dependency names; it does not expose configured paths or run model inference.
 - Added CUDA OOM retries with chunk sizes 256, 128, 64, and 32 before CPU fallback. The UI warns when detected VRAM is below the upstream ~6 GB default reference or CUDA is unavailable. This makes an attempt on 4 GB more practical but does not guarantee it will fit or finish.
 - Focused local tests passed 49/49, including a mocked Python/CLI readiness probe, and six JavaScript syntax checks plus PowerShell parsing passed. The local loopback API integration check is blocked by Windows `EACCES`; full GitHub CI is pending. No real TripoSR model/inference, Lenovo run, slicer import, or physical print is verified.
-- Next work: run the local installer on the target PC, verify one real photo-to-mesh result there, then continue geometry operations (Boolean and more flexible part separation) and slicer/print checks. Original PATCH-058 resumes only after this inserted 3D work; numbering 001–120 is unchanged.
+- GitHub Actions [47598242709](https://github.com/clawahmed-web/abshdy/actions/runs/47598242709) and OCR [47598242711](https://github.com/clawahmed-web/abshdy/actions/runs/47598242711) passed. No real model inference or target-PC run has happened.
+- Original PATCH-058 now adds local project save/load and durable undo/redo. The 120-item numbering is unchanged; next 3D priority remains a real photo-to-mesh run, then stronger geometry operations and slicer checks.
+
+## Original PATCH-058 — local 3D project save/load (2026-12-06)
+
+- Added versioned local JSON save/load for editable parts, geometry, names, transforms, material data, embedded texture bytes, selected part, and bounded undo/redo snapshots. Older history is trimmed to fit safe scene and file limits.
+- Opening validates the local file and asks before replacing the current scene. It restores mesh/history state and clears temporary photo references; project data is never uploaded.
+- Focused mesh/project/UI checks passed 48/48; app and project-module syntax checks passed. The full local suite is blocked by Windows loopback `EACCES`; CI and browser review are pending. No TripoSR inference, slicer, or print was tested.

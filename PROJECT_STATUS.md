@@ -2,17 +2,24 @@
 
 Last reviewed: 2026-12-06
 
+## Current checkpoint — original PATCH-058 local 3D project save/load (focused checks passed; CI pending)
+
+- Added a versioned local JSON project file for editable mesh geometry, part names, materials, embedded texture bytes, transforms, selection, and bounded undo/redo history. Older history is trimmed safely when needed; files larger than 64 MiB or invalid meshes/transforms are rejected.
+- The Web Studio has explicit save/open actions. Opening validates the chosen file before confirmation, replaces the current scene only after confirmation, clears temporary photo references, and restores the saved editor history without sending data to a service.
+- The focused mesh/project/UI suite passed 48/48. `node --check web/app.js` and `node --check web/mesh-project.js` passed. The full local Node suite is blocked by Windows loopback `EACCES` across existing server integration tests; no browser session was used. GitHub CI for this patch is pending.
+- Real TripoSR image inference, browser interaction, slicer import, and physical printing remain unverified. Main remains unchanged.
+
 ## Earlier checkpoint — Original PATCH-056 local model import (focused tests passed; CI/release passed)
 
 - Web Studio accepts a GLB file or an OBJ with an optional MTL; keeps imported parts editable and displays base-color materials. Embedded GLB texture bytes stay attached to the part but are not mapped onto its surface in the preview.
 - Focused importer/editor tests passed 39/39 and app/parser syntax checks passed. The original PATCH-056 commit is included in release [preview-d31ed7eeac97](https://github.com/clawahmed-web/abshdy/releases/tag/preview-d31ed7eeac97); CI passed, while local full-suite validation is inconclusive because this managed Windows session denied loopback server tests with `EACCES`.
 - The original plan item is partially complete. Real user-file review, embedded texture rendering, complete material appearance, and slicer validation are still open. Main remains unchanged.
 
-## Current checkpoint — inserted PATCH-057-C TripoSR setup and low-memory runtime (CI pending)
+## Previous checkpoint — inserted PATCH-057-C TripoSR setup and low-memory runtime (CI and preview passed)
 
 - Added a Windows setup helper that asks before downloading official TripoSR source and pretrained weights into local AppData, keeps model/runtime files outside Git, and can save the paths for the current Windows user. It requires GPU-enabled PyTorch to be installed first.
 - Readiness now checks Python, Pillow, PyTorch, CUDA/VRAM, and the upstream CLI imports without running the model or exposing configured paths. CUDA out-of-memory retries use smaller extraction chunks before CPU fallback.
-- Focused mesh/UI + TripoSR verification passed 49/49, including a mocked Python/CLI readiness probe; six JavaScript syntax checks and PowerShell parsing passed. The API integration test cannot connect to loopback here (`EACCES`). Full CI is pending, and no real image-to-mesh inference has run.
+- Focused mesh/UI + TripoSR verification passed 49/49, including a mocked Python/CLI readiness probe; six JavaScript syntax checks and PowerShell parsing passed. The API integration test cannot connect to loopback here (`EACCES`). GitHub Actions [47598242709](https://github.com/clawahmed-web/abshdy/actions/runs/47598242709) and OCR [47598242711](https://github.com/clawahmed-web/abshdy/actions/runs/47598242711) passed. No real image-to-mesh inference has run.
 - Inserted PATCH-057-B adds undoable flat color per selected part and paired OBJ+MTL export. Its focused checks passed 41/41. GitHub Actions [47596481716](https://github.com/clawahmed-web/abshdy/actions/runs/47596481716) and OCR [47596481735](https://github.com/clawahmed-web/abshdy/actions/runs/47596481735) passed; release [preview-0ce7736e958f](https://github.com/clawahmed-web/abshdy/releases/tag/preview-0ce7736e958f) includes APK, source ZIP, and checksums.
 - Inserted PATCH-057-A adds capped X/Y/Z plane cuts and separate closed-mesh-checked STL files per part; CI [47594019993](https://github.com/clawahmed-web/abshdy/actions/runs/47594019993) and OCR [47594019932](https://github.com/clawahmed-web/abshdy/actions/runs/47594019932) passed; release [preview-e9370ee93fda](https://github.com/clawahmed-web/abshdy/releases/tag/preview-e9370ee93fda).
 - Remaining work includes real inference on the owner's Lenovo, stronger arbitrary Boolean and semantic separation, per-surface paint/textures, slicer and physical-print validation, and persistent project history. Main remains unchanged.
