@@ -1,5 +1,10 @@
 # Changelog
 
+## PATCH-068 — TripoSR model download space check
+
+- Windows TripoSR setup reports the official checkpoint size and checks free space before downloading model files. It pins the tested model revision, reuses matching SHA-256 files, and checks space again immediately before the transfer.
+- 15/15 focused 3D UI tests, Windows disk and checksum fixtures, and PowerShell syntax checks passed. On the Windows verification host, the downloaded official assets matched the manifest and the plan reported zero bytes to download. [CI 47653223561](https://github.com/clawahmed-web/abshdy/actions/runs/47653223561), [OCR 47653223646](https://github.com/clawahmed-web/abshdy/actions/runs/47653223646), and [Preview preview-d8215f12d8dd](https://github.com/clawahmed-web/abshdy/releases/tag/preview-d8215f12d8dd) passed.
+
 ## PATCH-067 — Apple and AMD graphics reporting
 
 - The local hardware status reports Apple Silicon unified memory, AMD graphics on Windows or Linux, and NVIDIA VRAM. Linux can report AMD's driver-provided memory measurement. Windows identifies the AMD adapter by PCI vendor ID and leaves its memory unmeasured. The Web status shows the matching label.
