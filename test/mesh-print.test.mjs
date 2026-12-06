@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { createMeshObject, createPrimitiveMesh } from "../web/mesh-editor.js";
-import { checkBuildVolumeFit, inspectMeshForPrint } from "../web/mesh-print.js";
+import { checkBuildVolumeFit, inspectMeshForPrint, suggestBuildVolumeOrientations } from "../web/mesh-print.js";
 
 test("print inspection reports world-space millimeter dimensions, triangle count, and volume", () => {
   const box = createMeshObject(createPrimitiveMesh("Box"), { id: "box", name: "Test box" });
@@ -44,6 +44,29 @@ test("printer bed fit compares a part with user-provided axis dimensions", () =>
   assert.throws(() => checkBuildVolumeFit(report, [20, 20]), /three printer bed dimensions/i);
 });
 
+test("printer bed suggestions find fitting 90-degree axis permutations without changing the part", () => {
+  const box = createMeshObject(createPrimitiveMesh("Box"), { id: "box", name: "Test box" });
+  box.transform.scale = [2, 1, 0.5];
+  const report = inspectMeshForPrint([box], box.id);
+  const fit = suggestBuildVolumeOrientations(report, [20, 20, 45]);
+  assert.equal(fit.valid, true);
+  assert.equal(fit.orientations.length, 6);
+  assert.equal(fit.orientations.find(item => item.sourceAxes.join("/") === "X/Y/Z").fits, false);
+  assert.ok(fit.orientations.some(item => item.sourceAxes.join("/") === "Z/Y/X" && item.fits));
+  assert.ok(fit.orientations.some(item => item.sourceAxes.join("/") === "Y/Z/X" && item.fits));
+  assert.deepEqual(report.dimensionsMm, [40, 20, 10]);
+});
+
+test("orientation suggestions reuse fit validation and return no options for an open mesh", () => {
+  const open = createMeshObject({
+    vertices: [[0, 0, 0], [10, 0, 0], [0, 10, 0]],
+    faces: [[0, 1, 2]]
+  }, { id: "open", name: "Open surface" });
+  const report = inspectMeshForPrint([open], open.id);
+  assert.deepEqual(suggestBuildVolumeOrientations(report, [20, 20, 20]), { valid: false, orientations: [] });
+  assert.throws(() => suggestBuildVolumeOrientations({ valid: true, dimensionsMm: [1, 2, 3] }, [20, 0, 20]), /greater than zero/i);
+});
+
 test("editor exposes an optional current-orientation printer bed fit check", async () => {
   const page = await readFile(new URL("../web/index.html", import.meta.url), "utf8");
   const app = await readFile(new URL("../web/app.js", import.meta.url), "utf8");
@@ -52,6 +75,9 @@ test("editor exposes an optional current-orientation printer bed fit check", asy
   assert.match(app, /checkBuildVolumeFit\(report, bed\)/);
   assert.match(app, /printerFitFits:[\s\S]*printerFitTooLarge:/);
   assert.match(app, /printerFitHint:[\s\S]*current orientation|current orientation[\s\S]*printerFitHint:/i);
+  assert.match(app, /suggestBuildVolumeOrientations\(report, bed\)/);
+  assert.match(app, /printerFitAlternatives:[\s\S]*printerFitNoAlternative:/);
+  assert.match(page, /id="selected-part-fit-orientations"[^>]*aria-live="polite"/);
 });
 
 test("editor shows per-part print inspection and keeps STL disabled for invalid meshes", async () => {
@@ -59,9 +85,10 @@ test("editor shows per-part print inspection and keeps STL disabled for invalid 
   const app = await readFile(new URL("../web/app.js", import.meta.url), "utf8");
   assert.match(page, /id="selected-part-print-report"[^>]*aria-live="polite"/);
   assert.match(page, /id="selected-part-print-note"/);
-  assert.match(app, /import \{ checkBuildVolumeFit, inspectMeshForPrint \} from "\.\/mesh-print\.js"/);
+  assert.match(app, /import \{ checkBuildVolumeFit, inspectMeshForPrint, suggestBuildVolumeOrientations \} from "\.\/mesh-print\.js"/);
   assert.match(app, /selectedPartPrintValid/);
   assert.match(app, /selectedPartPrintInvalid/);
   assert.match(app, /export-selected-stl"\)\.disabled = !report\.valid/);
   assert.match(app, /selectedPartPrintNote/);
 });
+

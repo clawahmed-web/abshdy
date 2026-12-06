@@ -1,29 +1,6 @@
 import { combineMeshObjects } from "./mesh-editor.js";
 import { validateClosedMesh } from "./photo-relief.js";
 
-export function checkBuildVolumeFit(report, bedDimensionsMm) {
-  if (!report || typeof report !== "object" || !Array.isArray(report.dimensionsMm) ||
-      report.dimensionsMm.length !== 3 || !Array.isArray(bedDimensionsMm) || bedDimensionsMm.length !== 3) {
-    throw new TypeError("Provide a part inspection and three printer bed dimensions in millimeters.");
-  }
-  if (!report.valid) return { valid: false, fits: false, reason: "mesh" };
-  const part = report.dimensionsMm;
-  if (part.some(value => !Number.isFinite(value) || value < 0)) {
-    throw new TypeError("Part dimensions must be finite, non-negative millimeter values.");
-  }
-  if (bedDimensionsMm.some(value => !Number.isFinite(value) || value <= 0 || value > 10000)) {
-    throw new TypeError("Printer bed dimensions must be greater than zero and no more than 10000 mm.");
-  }
-  const axes = ["X", "Y", "Z"];
-  const oversizedAxes = axes.filter((_, index) => part[index] > bedDimensionsMm[index] + 1e-6);
-  return {
-    valid: true,
-    fits: oversizedAxes.length === 0,
-    dimensionsMm: part.slice(),
-    bedDimensionsMm: bedDimensionsMm.slice(),
-    oversizedAxes
-  };
-}
 export function inspectMeshForPrint(objects, objectId) {
   if (!Array.isArray(objects) || typeof objectId !== "string") {
     throw new TypeError("Choose a mesh part to inspect.");
@@ -54,3 +31,50 @@ export function inspectMeshForPrint(objects, objectId) {
       Math.abs(validation.signedVolumeMm3) : null
   };
 }
+
+export function checkBuildVolumeFit(report, bedDimensionsMm) {
+  if (!report || typeof report !== "object" || !Array.isArray(report.dimensionsMm) ||
+      report.dimensionsMm.length !== 3 || !Array.isArray(bedDimensionsMm) || bedDimensionsMm.length !== 3) {
+    throw new TypeError("Provide a part inspection and three printer bed dimensions in millimeters.");
+  }
+  if (!report.valid) return { valid: false, fits: false, reason: "mesh" };
+  const part = report.dimensionsMm;
+  if (part.some(value => !Number.isFinite(value) || value < 0)) {
+    throw new TypeError("Part dimensions must be finite, non-negative millimeter values.");
+  }
+  if (bedDimensionsMm.some(value => !Number.isFinite(value) || value <= 0 || value > 10000)) {
+    throw new TypeError("Printer bed dimensions must be greater than zero and no more than 10000 mm.");
+  }
+  const axes = ["X", "Y", "Z"];
+  const oversizedAxes = axes.filter((_, index) => part[index] > bedDimensionsMm[index] + 1e-6);
+  return {
+    valid: true,
+    fits: oversizedAxes.length === 0,
+    dimensionsMm: part.slice(),
+    bedDimensionsMm: bedDimensionsMm.slice(),
+    oversizedAxes
+  };
+}
+
+export function suggestBuildVolumeOrientations(report, bedDimensionsMm) {
+  const current = checkBuildVolumeFit(report, bedDimensionsMm);
+  if (!current.valid) return { valid: false, orientations: [] };
+
+  const axes = ["X", "Y", "Z"];
+  const permutations = [
+    [0, 1, 2], [0, 2, 1], [1, 0, 2],
+    [1, 2, 0], [2, 0, 1], [2, 1, 0]
+  ];
+  return {
+    valid: true,
+    orientations: permutations.map(sourceIndices => {
+      const dimensionsMm = sourceIndices.map(index => report.dimensionsMm[index]);
+      return {
+        sourceAxes: sourceIndices.map(index => axes[index]),
+        dimensionsMm,
+        fits: dimensionsMm.every((dimension, axis) => dimension <= bedDimensionsMm[axis] + 1e-6)
+      };
+    })
+  };
+}
+

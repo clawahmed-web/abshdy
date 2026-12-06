@@ -3,7 +3,7 @@ import { parseObjMesh, parseObjScene } from "./obj-mesh.js";
 import { parseGlbScene } from "./glb-mesh.js";
 import { packMeshTriangles } from "./mesh-viewer.js";
 import { deserializeMeshProject, MAX_MESH_PROJECT_BYTES, serializeMeshProject } from "./mesh-project.js";
-import { checkBuildVolumeFit, inspectMeshForPrint } from "./mesh-print.js";
+import { checkBuildVolumeFit, inspectMeshForPrint, suggestBuildVolumeOrientations } from "./mesh-print.js";
 import { exportThreeMfPackage } from "./mesh-3mf.js";
 import { exportStlBundle } from "./mesh-stl-bundle.js";
 import { reviewSql } from "./sql-review.js";
@@ -181,13 +181,17 @@ const words = {
     printerFitEnter: "اكتب أبعاد السرير الثلاثة لبدء فحص المقاس.", printerFitInvalid: "اكتب لكل محور قيمة بين 1 و10000 مم.", printerFitNeedsClosed: "لا يمكن فحص ملاءمة قطعة مفتوحة؛ أصلحها أو أغلقها أولًا.", printerFitNoPart: "اختَر قطعة لفحص مقاسها.",
     printerFitFits: "أبعاد القطعة {x} × {y} × {z} مم وتناسب السرير المدخل في اتجاهها الحالي.",
     printerFitTooLarge: "أبعاد القطعة {x} × {y} × {z} مم؛ السرير المدخل {bx} × {by} × {bz} مم. المحاور الأكبر من السرير: {axes}.",
+    printerFitAlternatives: "تدويرات محاور 90° الأخرى التي تدخل: {options}. ترتيب X/Y/Z هنا يوضح المحاور الأصلية التي ستقابلها؛ نفّذ التدوير في برنامج التقطيع. المجسم نفسه لم يتغير.",
+    printerFitNoAlternative: "لا يوجد تبديل محاور بزاوية 90° يدخل القطعة. قسّمها أو استخدم سريرًا أكبر؛ الدوران المائل غير محسوب.",
     modelImportHint: "اختَر ملف GLB أو ملف OBJ ومعه MTL لو موجود. ألوان الخامات تظهر في المعاينة؛ صور الخامات المضمّنة تُحفظ لكن لا تُرسم حاليًا.",
     scaleX: "مقياس X", scaleY: "مقياس Y", scaleZ: "مقياس Z", rotation: "دوران المعاينة",
     exportObj: "تصدير الأجزاء OBJ + MTL", objUnitsHint: "تصدير OBJ يحفظ محاور المشهد وأبعاده بالملليمتر.",
     exportThreeMf: "تصدير المشهد 3MF للطباعة", threeMfHint: "يجمع القطع كأجسام منفصلة داخل ملف واحد وبوحدة المليمتر. لازم كل قطعة تكون شبكة مغلقة وسليمة. ألوان السطح قد تحتاج برنامج تقطيع يدعم امتداد ألوان 3MF؛ صور الخامات المضمّنة لا تُصدّر.",
-    threeMfReady: "تم تنزيل ملف 3MF بكل القطع المنفصلة. راجع الألوان واتجاه القطع والدعامات وإعدادات الطابعة والخامة في برنامج التقطيع.", threeMfError: "تعذر تجهيز ملف 3MF:", threeMfNeedsRepair: "تصدير الطباعة متوقف: لازم كل قطعة تكون مغلقة وسليمة. أصلح الفتحات البسيطة أو عدّل المجسم، ثم أعد المحاولة.",
+    threeMfReady: "تم تنزيل ملف 3MF بكل القطع المنفصلة. راجع الألوان واتجاه القطع والدعامات وإعدادات الطابعة والخامة في برنامج التقطيع.",
+    threeMfError: "تعذر تجهيز ملف 3MF:", threeMfNeedsRepair: "تصدير الطباعة متوقف: لازم كل قطعة تكون مغلقة وسليمة. أصلح الفتحات البسيطة أو عدّل المجسم، ثم أعد المحاولة.",
     exportStlBundle: "تنزيل كل قطع STL داخل ZIP", stlBundleHint: "يحمل كل جزء صالح في ملف STL مستقل داخل ZIP واحد وبوحدة المليمتر. STL لا يحفظ الألوان؛ استخدم 3MF لو برنامج التقطيع يدعم ألوان المواد.",
-    stlBundleReady: "تم تنزيل ملف ZIP بكل القطع. كل ملف STL يمثل جزءًا منفصلًا؛ راجع الاتجاه والدعامات والخامة قبل الطباعة.", stlBundleError: "تعذر تجهيز ملفات STL:", stlBundleNeedsRepair: "تصدير دفعة STL متوقف: لازم كل قطعة تكون شبكة مغلقة وسليمة. أصلح الجزء أو احذفه ثم أعد المحاولة.",
+    stlBundleReady: "تم تنزيل ملف ZIP بكل القطع. كل ملف STL يمثل جزءًا منفصلًا؛ راجع الاتجاه والدعامات والخامة قبل الطباعة.",
+    stlBundleError: "تعذر تجهيز ملفات STL:", stlBundleNeedsRepair: "تصدير دفعة STL متوقف: لازم كل قطعة تكون شبكة مغلقة وسليمة. أصلح الجزء أو احذفه ثم أعد المحاولة.",
     objColorHint: "ملف MTL يحفظ لون كل جزء والمساحات الملوّنة. STL لا يحمل اللون، وصور الخامات المضمّنة لا تُصدّر.", objPackageReady: "تم تنزيل ملفي OBJ وMTL. احتفظ بهما في المجلد نفسه لعرض الألوان.", objExportError: "تعذر تجهيز ملفي OBJ وMTL:",
     imageRef: "ارفع صورة", emptyScene: "المشهد فاضي. أضف شكلًا أو استورد ملف OBJ، وبعدها عدّل كل جزء منفصلًا.",
     meshLimit: "رفع الصورة يحاول إنشاء مجسم كامل عبر TripoSR المحلي. نقش 2.5D خيار منفصل لصورة بارزة مسطحة، وليس بديلًا عن إعادة بناء الجسم.",
@@ -209,6 +213,7 @@ const words = {
     reconstruct3d: "إعادة بناء مجسم كامل محليًا", reconstructing3d: "جارٍ إنشاء المجسم محليًا…",
     triposrNote: "يتطلب تثبيت TripoSR وملفاته على هذا الكمبيوتر. الصورة تذهب إلى خادمك المحلي فقط؛ لا يوجد استدلال سحابي.",
     generatedMeshReady: "تم إنشاء شكل TripoSR مبدئي محليًا. يمكنك تعديل نقاط الشكل نفسه وإضافة أجزاء أو حذفها قبل التصدير.",
+    generatedMeshNeedsRepair: "اتحوّل لصيغة 3D قابلة للتعديل، لكن المجسم مفتوح ومش جاهز للطباعة. جرّب إغلاق الفتحات المستوية البسيطة أو عدّل الشكل ثم افحصه تاني.",
     generatedMeshError: "تعذر إنشاء المجسم المحلي:", meshRendererUnavailable: "تعذر عرض المجسم المصمت في هذا المتصفح:", cpuProcessing: "المعالجة تمت على المعالج.",
     cpuFallback: "ذاكرة كارت الشاشة لم تكفِ؛ اكتمل على المعالج.", gpuProcessing: "المعالجة تمت على كارت الشاشة.",
     stlMeshNeedsRepair: "المجسم الناتج غير مغلق بالكامل؛ تصدير STL مقفول حتى إصلاحه.",
@@ -444,13 +449,17 @@ const words = {
     printerFitEnter: "Enter all three bed dimensions to check fit.", printerFitInvalid: "Enter a value from 1 to 10000 mm for each axis.", printerFitNeedsClosed: "An open part cannot pass the fit check; repair or close it first.", printerFitNoPart: "Select a part to check its size.",
     printerFitFits: "The part is {x} × {y} × {z} mm and fits the entered bed in its current orientation.",
     printerFitTooLarge: "The part is {x} × {y} × {z} mm; the entered bed is {bx} × {by} × {bz} mm. Oversized axes: {axes}.",
+    printerFitAlternatives: "Other fitting 90° axis permutations: {options}. The X/Y/Z order shows which original part axes supply each bed axis. Rotate it in your slicer; the mesh is unchanged.",
+    printerFitNoAlternative: "No 90° axis permutation fits. Split the part or use a larger bed; angled rotations are not checked.",
     modelImportHint: "Choose a GLB, or an OBJ and its MTL file. Material colors show in the preview; embedded texture images are stored but not rendered yet.",
     scaleX: "Scale X", scaleY: "Scale Y", scaleZ: "Scale Z", rotation: "Preview rotation",
     exportObj: "Export parts as OBJ + MTL", objUnitsHint: "OBJ exports use the scene axes and millimeter dimensions.",
     exportThreeMf: "Export scene as printable 3MF", threeMfHint: "Keeps scene parts as separate objects in one file using millimeter units. Every part must be a valid closed mesh. Surface colors may need a slicer that supports the 3MF Materials extension; embedded texture images are not exported.",
-    threeMfReady: "Downloaded one 3MF file with the parts kept separate. Review colors, part orientation, supports, printer, and material settings in your slicer.", threeMfError: "Could not prepare the 3MF file:", threeMfNeedsRepair: "Print export stopped: every part must be a valid closed mesh. Repair simple openings or edit the mesh, then try again.",
+    threeMfReady: "Downloaded one 3MF file with the parts kept separate. Review colors, part orientation, supports, printer, and material settings in your slicer.",
+    threeMfError: "Could not prepare the 3MF file:", threeMfNeedsRepair: "Print export stopped: every part must be a valid closed mesh. Repair simple openings or edit the mesh, then try again.",
     exportStlBundle: "Download all STL parts as ZIP", stlBundleHint: "Packages each valid scene part as a separate STL file in millimeters. STL does not preserve colors; use 3MF when your slicer supports material colors.",
-    stlBundleReady: "Downloaded a ZIP with every part. Each STL is a separate piece; review orientation, supports, and material before printing.", stlBundleError: "Could not prepare the STL files:", stlBundleNeedsRepair: "STL bundle export stopped: every part must be a valid closed mesh. Repair or remove the part, then try again.",
+    stlBundleReady: "Downloaded a ZIP with every part. Each STL is a separate piece; review orientation, supports, and material before printing.",
+    stlBundleError: "Could not prepare the STL files:", stlBundleNeedsRepair: "STL bundle export stopped: every part must be a valid closed mesh. Repair or remove the part, then try again.",
     objColorHint: "The MTL file stores each part's color and painted surface areas. STL does not store color, and embedded texture images are not exported.", objPackageReady: "OBJ and MTL files downloaded. Keep them in the same folder to show the colors.", objExportError: "Could not prepare the OBJ and MTL files:",
     imageRef: "Upload a photo", emptyScene: "The scene is empty. Add a shape or import an OBJ, then edit each part separately.",
     meshLimit: "Uploading a photo tries full local reconstruction with TripoSR. A 2.5D relief is an optional flat-backed photo print, not a replacement for full object reconstruction.",
@@ -472,6 +481,7 @@ const words = {
     reconstruct3d: "Reconstruct a full 3D object locally", reconstructing3d: "Reconstructing locally…",
     triposrNote: "TripoSR and its model files must be installed on this computer. The image goes only to your local server; inference is not cloud-hosted.",
     generatedMeshReady: "The initial TripoSR model was created locally. Edit mesh points or add and remove parts before export.",
+    generatedMeshNeedsRepair: "The editable 3D mesh was created, but it is open and not ready to print. Try capping simple flat openings or edit the shape, then check it again.",
     generatedMeshError: "Local reconstruction failed:", meshRendererUnavailable: "This browser could not render the solid mesh:", cpuProcessing: "Processed on the CPU.",
     cpuFallback: "GPU memory was insufficient; completed on the CPU.", gpuProcessing: "Processed on the GPU.",
     stlMeshNeedsRepair: "The generated mesh is not closed; STL export stays disabled until it is repaired.",
@@ -2038,8 +2048,10 @@ function syncSplitPrintControls(object = selectedMeshObject(), { resetOffset = f
 
 function updateBuildVolumeFit(report) {
   const result = $("selected-part-fit-report");
+  const orientationResult = $("selected-part-fit-orientations");
   const inputs = ["printer-bed-x", "printer-bed-y", "printer-bed-z"].map(id => $(id));
   const entered = inputs.map(input => input.value.trim());
+  orientationResult.textContent = "";
   if (!entered.some(Boolean)) {
     result.textContent = report ? t("printerFitEnter") : t("printerFitNoPart");
     return;
@@ -2059,6 +2071,7 @@ function updateBuildVolumeFit(report) {
   }
   try {
     const fit = checkBuildVolumeFit(report, bed);
+    const orientationFit = suggestBuildVolumeOrientations(report, bed);
     const values = {
       x: fit.dimensionsMm[0].toFixed(2), y: fit.dimensionsMm[1].toFixed(2), z: fit.dimensionsMm[2].toFixed(2),
       bx: fit.bedDimensionsMm[0].toFixed(2), by: fit.bedDimensionsMm[1].toFixed(2), bz: fit.bedDimensionsMm[2].toFixed(2),
@@ -2066,8 +2079,20 @@ function updateBuildVolumeFit(report) {
     };
     const template = t(fit.fits ? "printerFitFits" : "printerFitTooLarge");
     result.textContent = template.replace(/\{(x|y|z|bx|by|bz|axes)\}/g, (_, key) => values[key]);
+    const alternatives = orientationFit.orientations.filter(orientation =>
+      orientation.fits && orientation.sourceAxes.join("/") !== "X/Y/Z"
+    );
+    if (alternatives.length) {
+      const options = alternatives.map(orientation =>
+        `${orientation.sourceAxes.join("/")} (${orientation.dimensionsMm.map(value => value.toFixed(2)).join(" × ")} mm)`
+      ).join("; ");
+      orientationResult.textContent = t("printerFitAlternatives").replace("{options}", options);
+    } else if (!fit.fits) {
+      orientationResult.textContent = t("printerFitNoAlternative");
+    }
   } catch {
     result.textContent = t("printerFitInvalid");
+    orientationResult.textContent = "";
   }
 }
 
@@ -2426,6 +2451,23 @@ $("preview-zoom").addEventListener("input", () => {
   $("preview-zoom-output").textContent = $("preview-zoom").value + "%";
   drawMesh();
 });
+$("repair-mesh-holes").addEventListener("click", () => {
+  const object = selectedMeshObject();
+  if (!object) return;
+  try {
+    const repaired = repairMeshHoles(state.mesh.objects, object.id);
+    rememberMeshEdit();
+    state.mesh.objects = repaired;
+    clearSurfaceSelection(false);
+    refreshEditorScene();
+    setNotice("mesh-status", t("repairHolesSuccess"));
+  } catch (error) {
+    const message = String(error?.message || "");
+    const key = /no open boundaries/i.test(message) ? "repairHolesNoOpen" :
+      /Only flat hole boundaries/i.test(message) ? "repairHolesNonPlanar" : "repairHolesUnsafe";
+    setNotice("mesh-status", t("repairHolesError") + " " + t(key), true);
+  }
+});
 $("reset-preview-view").addEventListener("click", resetPreviewView);
 $("mesh-object-select").addEventListener("change", () => {
   clearSurfaceSelection(false);
@@ -2546,23 +2588,6 @@ $("delete-surface-selection").addEventListener("click", () => {
     setNotice("mesh-status", t("regionDeleted") + " (" + count + ")");
   } catch (error) {
     setNotice("mesh-status", t("surfaceEditError") + " " + error.message, true);
-  }
-});
-$("repair-mesh-holes").addEventListener("click", () => {
-  const object = selectedMeshObject();
-  if (!object) return;
-  try {
-    const repaired = repairMeshHoles(state.mesh.objects, object.id);
-    rememberMeshEdit();
-    state.mesh.objects = repaired;
-    clearSurfaceSelection(false);
-    refreshEditorScene();
-    setNotice("mesh-status", t("repairHolesSuccess"));
-  } catch (error) {
-    const message = String(error?.message || "");
-    const key = /no open boundaries/i.test(message) ? "repairHolesNoOpen" :
-      /Only flat hole boundaries/i.test(message) ? "repairHolesNonPlanar" : "repairHolesUnsafe";
-    setNotice("mesh-status", t("repairHolesError") + " " + t(key), true);
   }
 });
 $("extrude-surface-selection").addEventListener("click", () => {
@@ -3387,9 +3412,8 @@ async function reconstructPhotoImage(file) {
       state.mesh.generatedCompute.startsWith("cuda-low-memory-") ?
         t("gpuProcessing") + " " + (state.lang === "ar" ? "(حجم القطعة " : "(chunk size ") +
         state.mesh.generatedCompute.split("-").at(-1) + ")" : "";
-    if (validateClosedMesh(meshGeometry()).valid) {
-      setNotice("mesh-status", t("generatedMeshReady") + " " + computeMessage + inferenceMessage);
-    }
+    const generatedPrintCheck = validateClosedMesh(combineMeshObjects([generatedObject]));
+    setNotice("mesh-status", t(generatedPrintCheck.valid ? "generatedMeshReady" : "generatedMeshNeedsRepair") + " " + computeMessage + inferenceMessage, !generatedPrintCheck.valid);
     return true;
   } catch (error) {
     setNotice("mesh-status", t("generatedMeshError") + " " + error.message, true);
@@ -4097,3 +4121,4 @@ async function boot() {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/service-worker.js").catch(() => {});
 }
 boot();
+
