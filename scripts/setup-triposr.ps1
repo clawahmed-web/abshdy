@@ -16,7 +16,20 @@ if (-not $Yes) {
 }
 
 $git = Get-Command git -ErrorAction SilentlyContinue
-$python = Get-Command python -ErrorAction SilentlyContinue
+$python = $null
+$pythonArgs = @()
+$pythonLauncher = Get-Command py -ErrorAction SilentlyContinue
+if ($pythonLauncher) {
+  foreach ($pythonVersionCandidate in @('-3.11', '-3.10')) {
+    & $pythonLauncher.Source $pythonVersionCandidate -c 'import sys; print(sys.version_info[:2])' *> $null
+    if ($LASTEXITCODE -eq 0) {
+      $python = $pythonLauncher
+      $pythonArgs = @($pythonVersionCandidate)
+      break
+    }
+  }
+}
+if (-not $python) { $python = Get-Command python -ErrorAction SilentlyContinue }
 if (-not $git) { throw 'Install Git for Windows, then run this setup again.' }
 if (-not $python) { throw 'Install Python 3.8 or newer, then run this setup again.' }
 
@@ -37,11 +50,15 @@ if (Test-IsWithinDirectory $InstallRoot $ModelRoot -or Test-IsWithinDirectory $M
 $venvPython = Join-Path $InstallRoot '.venv\Scripts\python.exe'
 $sourceScript = Join-Path $InstallRoot 'run.py'
 
-$pythonVersion = & $python.Source -c 'import sys; print("%d.%d" % sys.version_info[:2])'
+$pythonVersion = & $python.Source @pythonArgs -c 'import sys; print("%d.%d" % sys.version_info[:2])'
 if ($LASTEXITCODE -ne 0) { throw 'Could not start Python.' }
 $versionParts = $pythonVersion.Trim().Split('.')
 if ([int]$versionParts[0] -lt 3 -or ([int]$versionParts[0] -eq 3 -and [int]$versionParts[1] -lt 8)) {
   throw 'TripoSR requires Python 3.8 or newer.'
+}
+Write-Host ('Using Python ' + $pythonVersion.Trim() + ' to create the isolated environment.')
+if ($pythonVersion.Trim() -notin @('3.10', '3.11')) {
+  Write-Warning 'If a TripoSR dependency fails to build, install Python 3.11 and rerun setup.'
 }
 
 $parent = Split-Path -Parent $InstallRoot
@@ -54,7 +71,7 @@ if (-not (Test-Path -LiteralPath $InstallRoot)) {
 }
 
 if (-not (Test-Path -LiteralPath $venvPython -PathType Leaf)) {
-  & $python.Source -m venv (Join-Path $InstallRoot '.venv')
+  & $python.Source @pythonArgs -m venv (Join-Path $InstallRoot '.venv')
   if ($LASTEXITCODE -ne 0) { throw 'Could not create the isolated TripoSR Python environment.' }
 }
 
@@ -68,10 +85,27 @@ if ($LASTEXITCODE -ne 0) {
   exit 2
 }
 
+$nvcc = Get-Command nvcc -ErrorAction SilentlyContinue
+if (-not $nvcc) {
+  Write-Warning 'CUDA Toolkit was not found. PyTorch may still run inference on CUDA, but torchmcubes will use its CPU-only extraction build.'
+}
+
 & $venvPython -m pip install --upgrade setuptools
 if ($LASTEXITCODE -ne 0) { throw 'Could not update setuptools in the isolated environment.' }
-& $venvPython -m pip install -r (Join-Path $InstallRoot 'requirements.txt')
-if ($LASTEXITCODE -ne 0) { throw 'TripoSR dependency installation failed. Review the error, fix the Python environment, and rerun this setup.' }
+$buildRequirements = @('scikit-build-core>=1.0', 'pybind11>=2.10', 'cmake>=3.24,<4', 'ninja')
+& $venvPython -m pip install @buildRequirements
+if ($LASTEXITCODE -ne 0) { throw 'Could not install the local torchmcubes build tools.' }
+$upstreamRequirements = @(Get-Content -LiteralPath (Join-Path $InstallRoot 'requirements.txt') |
+  Where-Object { $_.Trim() -and -not $_.Trim().StartsWith('#') -and $_ -notmatch 'torchmcubes' })
+$torchmcubesRequirement = @(Get-Content -LiteralPath (Join-Path $InstallRoot 'requirements.txt') |
+  Where-Object { $_ -match 'torchmcubes' })
+if ($torchmcubesRequirement.Count -ne 1) { throw 'The upstream requirements file does not contain exactly one torchmcubes dependency.' }
+& $venvPython -m pip install @upstreamRequirements
+if ($LASTEXITCODE -ne 0) { throw 'TripoSR Python dependencies failed to install. Review the error and rerun this setup.' }
+& $venvPython -m pip install --no-build-isolation $torchmcubesRequirement[0]
+if ($LASTEXITCODE -ne 0) {
+  throw 'Could not build torchmcubes. On Windows, install Visual Studio Build Tools with the C++ desktop workload and Windows SDK, then rerun this setup.'
+}
 
 New-Item -ItemType Directory -Path $ModelRoot -Force | Out-Null
 & $venvPython -c 'import sys; from huggingface_hub import snapshot_download; snapshot_download(repo_id="stabilityai/TripoSR", local_dir=sys.argv[1])' $ModelRoot

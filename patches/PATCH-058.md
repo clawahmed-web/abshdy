@@ -11,7 +11,8 @@
 
 - Focused mesh/editor/project/UI checks passed 48/48, including geometry/material/texture round-trip, transforms, selected part, undo/redo, history trimming, malformed project rejection, and save/load wiring.
 - `node --check web/app.js` and `node --check web/mesh-project.js` passed.
-- The full local Node suite was attempted but existing server integration tests could not bind/connect to loopback in this Windows environment (`EACCES`); the Windows OCR fixture helper also could not run here. GitHub CI is pending.
+- The full local Node suite was attempted but existing server integration tests could not bind/connect to loopback in this Windows environment (`EACCES`); the Windows OCR fixture helper also could not run here. GitHub Actions [47599712418](https://github.com/clawahmed-web/abshdy/actions/runs/47599712418) passed Node tests, Android APK build and offline-permission checks, and preview packaging. OCR [47599712404](https://github.com/clawahmed-web/abshdy/actions/runs/47599712404) passed.
+- Preview release [preview-f4e287dd29df](https://github.com/clawahmed-web/abshdy/releases/tag/preview-f4e287dd29df) contains the APK, full source ZIP, and SHA-256 sums.
 - No real TripoSR inference, browser session, slicer import, or physical print was performed.
 
 ## Limits and next work

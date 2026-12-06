@@ -1,10 +1,16 @@
 # Changelog
 
-## Original PATCH-058 — local 3D project save/load (focused checks passed; CI pending)
+## Original PATCH-059 — reliable local TripoSR setup on Windows (focused checks passed; CI pending)
+
+- The setup helper now prefers Python 3.11 or 3.10 through the Windows `py` launcher, while retaining the existing Python 3.8+ fallback with a compatibility warning.
+- After the owner installs GPU-enabled PyTorch in the isolated environment, setup installs the current `torchmcubes` build tools and builds that extension with `--no-build-isolation`, so it sees the same PyTorch/CUDA environment. It gives a clear Windows C++ Build Tools/Windows SDK error and warns that, without CUDA Toolkit 12+, surface extraction may use CPU even when PyTorch inference can use CUDA.
+- Focused mesh/project/TripoSR UI checks passed 49/49, including 10 installer/readiness checks; `node --check web/app.js` passed and the PowerShell script parsed. No package or model weights were installed; no inference was run. CI is pending.
+
+## Original PATCH-058 — local 3D project save/load (CI and preview passed)
 
 - Added a versioned JSON project file that keeps editable parts and geometry, names, transforms, materials, embedded texture bytes, selected part, and bounded undo/redo history. Older history is trimmed when necessary to fit safe mesh and 64 MiB file limits.
 - Added explicit Web Studio save/open buttons. The loader validates the selected local file before prompting, replaces the current scene only after confirmation, clears temporary photo state, and restores undo/redo without uploading the project.
-- Focused mesh/project/UI checks passed 48/48. `node --check web/app.js` and `node --check web/mesh-project.js` passed. The full local Node suite is blocked by Windows loopback `EACCES` in existing server integration tests; GitHub CI is pending. No browser, TripoSR inference, slicer, or print was tested.
+- Focused mesh/project/UI checks passed 48/48. `node --check web/app.js` and `node --check web/mesh-project.js` passed. The full local Node suite is blocked by Windows loopback `EACCES` in existing server integration tests. GitHub Actions [47599712418](https://github.com/clawahmed-web/abshdy/actions/runs/47599712418) passed Node tests, Android APK build and offline-permission checks, and preview packaging; OCR [47599712404](https://github.com/clawahmed-web/abshdy/actions/runs/47599712404) passed. Release [preview-f4e287dd29df](https://github.com/clawahmed-web/abshdy/releases/tag/preview-f4e287dd29df) includes the APK, source ZIP, and checksums. No browser, TripoSR inference, slicer, or print was tested.
 
 ## Inserted PATCH-057-C — local TripoSR setup and low-memory inference (CI and preview passed)
 

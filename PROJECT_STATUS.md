@@ -2,11 +2,19 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — original PATCH-058 local 3D project save/load (focused checks passed; CI pending)
+## Current checkpoint — original PATCH-059 TripoSR Windows setup (focused checks passed; CI pending)
+
+- Updated the setup helper to prefer Python 3.11/3.10 when available, prepare native build tools in the isolated environment, and compile `torchmcubes` without build isolation after GPU-enabled PyTorch is installed.
+- The helper now explains that Windows may need Visual Studio C++ Build Tools and the Windows SDK; without CUDA Toolkit 12+, TripoSR can still use CUDA PyTorch while surface extraction may run on CPU.
+- Focused mesh/project/TripoSR UI checks passed 49/49, including the 10 installer/readiness UI checks; `node --check web/app.js` and PowerShell parsing passed. No packages or model weights were downloaded; inference was not run. GitHub CI is pending.
+- The full PATCH-058 CI and preview already passed at [run 47599712418](https://github.com/clawahmed-web/abshdy/actions/runs/47599712418), with OCR [47599712404](https://github.com/clawahmed-web/abshdy/actions/runs/47599712404). The latest release is [preview-f4e287dd29df](https://github.com/clawahmed-web/abshdy/releases/tag/preview-f4e287dd29df). Main remains unchanged.
+
+## Previous checkpoint — original PATCH-058 local 3D project save/load (CI and preview passed)
 
 - Added a versioned local JSON project file for editable mesh geometry, part names, materials, embedded texture bytes, transforms, selection, and bounded undo/redo history. Older history is trimmed safely when needed; files larger than 64 MiB or invalid meshes/transforms are rejected.
 - The Web Studio has explicit save/open actions. Opening validates the chosen file before confirmation, replaces the current scene only after confirmation, clears temporary photo references, and restores the saved editor history without sending data to a service.
-- The focused mesh/project/UI suite passed 48/48. `node --check web/app.js` and `node --check web/mesh-project.js` passed. The full local Node suite is blocked by Windows loopback `EACCES` across existing server integration tests; no browser session was used. GitHub CI for this patch is pending.
+- The focused mesh/project/UI suite passed 48/48. `node --check web/app.js` and `node --check web/mesh-project.js` passed. The full local Node suite is blocked by Windows loopback `EACCES` across existing server integration tests, but GitHub Actions [47599712418](https://github.com/clawahmed-web/abshdy/actions/runs/47599712418) passed Node tests, Android APK build and offline-permission check, and preview packaging; OCR [47599712404](https://github.com/clawahmed-web/abshdy/actions/runs/47599712404) passed.
+- Release [preview-f4e287dd29df](https://github.com/clawahmed-web/abshdy/releases/tag/preview-f4e287dd29df) includes the APK, source ZIP, and SHA-256 sums. No browser session was used.
 - Real TripoSR image inference, browser interaction, slicer import, and physical printing remain unverified. Main remains unchanged.
 
 ## Earlier checkpoint — Original PATCH-056 local model import (focused tests passed; CI/release passed)

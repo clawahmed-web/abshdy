@@ -83,8 +83,21 @@ test("low-memory TripoSR retries and CPU fallback are explained in both language
   assert.match(triposrSetup, /snapshot_download\(repo_id="stabilityai\/TripoSR"/);
   assert.match(triposrSetup, /SetEnvironmentVariable\('ABSHDY_TRIPOSR_DIR'.*'User'\)/);
   assert.match(triposrSetup, /requirements\.txt/);
+  assert.match(triposrSetup, /CUDA Toolkit was not found[\s\S]*CPU-only extraction build/);
   assert.match(triposrSetup, /Keep downloaded source and model files outside the Abshdy repository/);
   assert.doesNotMatch(triposrSetup, /Remove-Item|\bReset-Computer\b/);
+});
+
+test("TripoSR setup uses a compatible Python and builds torchmcubes against installed PyTorch", () => {
+  const launcher = triposrSetup.indexOf("@('-3.11', '-3.10')");
+  const torchCheck = triposrSetup.indexOf("import torch; print(torch.__version__)");
+  const buildTools = triposrSetup.indexOf("'scikit-build-core>=1.0'");
+  const extension = triposrSetup.indexOf("pip install --no-build-isolation $torchmcubesRequirement[0]");
+  assert.ok(launcher >= 0 && torchCheck > launcher && buildTools > torchCheck && extension > buildTools);
+  assert.match(triposrSetup, /Visual Studio Build Tools with the C\+\+ desktop workload and Windows SDK/);
+  assert.match(triposrSetup, /cmake>=3\.24,<4/);
+  assert.match(triposrSetup, /Write-Warning 'If a TripoSR dependency fails to build, install Python 3\.11/);
+  assert.match(app, /CUDA Toolkit 12\+ is optional for GPU surface extraction/);
 });
 
 test("chat distinguishes Ollama states and disables sending without an installed model", () => {
