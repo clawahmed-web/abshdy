@@ -387,7 +387,6 @@ async function detectHardware() {
     ...classification
   };
 }
-
 async function ollamaModels() {
   const base = localOllamaBase();
   const response = await fetch(base + "/api/tags", { signal: AbortSignal.timeout(1800), redirect: "error" });
