@@ -3,7 +3,7 @@ import { parseObjMesh, parseObjScene } from "./obj-mesh.js";
 import { parseGlbScene } from "./glb-mesh.js";
 import { packMeshTriangles } from "./mesh-viewer.js";
 import { deserializeMeshProject, MAX_MESH_PROJECT_BYTES, serializeMeshProject } from "./mesh-project.js";
-import { inspectMeshForPrint } from "./mesh-print.js";
+import { checkBuildVolumeFit, inspectMeshForPrint } from "./mesh-print.js";
 import { exportThreeMfPackage } from "./mesh-3mf.js";
 import { exportStlBundle } from "./mesh-stl-bundle.js";
 import { reviewSql } from "./sql-review.js";
@@ -176,6 +176,11 @@ const words = {
     selectedPartPrintInvalid: "فحص القطعة: {x} × {y} × {z} مم، {triangles} مثلث. الشبكة مفتوحة أو فيها أوجه غير سليمة؛ تصدير STL متوقف.",
     selectedPartPrintUnavailable: "تعذر فحص الجزء المحدد؛ لن يتاح تصدير STL.",
     selectedPartPrintNote: "فحص الإغلاق لا يضمن نجاح الطباعة؛ راجع اتجاه القطعة والدعامات وإعدادات الطابعة والخامة في برنامج التقطيع.",
+    printerFitTitle: "مقاس سرير الطابعة", printerFitHint: "اكتب المقاس المتاح في X/Y/Z بالملليمتر. الفحص يقارن أبعاد الجزء في اتجاهه الحالي فقط؛ لا يعيد تدويره ولا يضمن نجاح الطباعة.",
+    printerFitX: "العرض X (مم)", printerFitY: "العمق Y (مم)", printerFitZ: "الارتفاع Z (مم)",
+    printerFitEnter: "اكتب أبعاد السرير الثلاثة لبدء فحص المقاس.", printerFitInvalid: "اكتب لكل محور قيمة بين 1 و10000 مم.", printerFitNeedsClosed: "لا يمكن فحص ملاءمة قطعة مفتوحة؛ أصلحها أو أغلقها أولًا.", printerFitNoPart: "اختَر قطعة لفحص مقاسها.",
+    printerFitFits: "أبعاد القطعة {x} × {y} × {z} مم وتناسب السرير المدخل في اتجاهها الحالي.",
+    printerFitTooLarge: "أبعاد القطعة {x} × {y} × {z} مم؛ السرير المدخل {bx} × {by} × {bz} مم. المحاور الأكبر من السرير: {axes}.
     modelImportHint: "اختَر ملف GLB أو ملف OBJ ومعه MTL لو موجود. ألوان الخامات تظهر في المعاينة؛ صور الخامات المضمّنة تُحفظ لكن لا تُرسم حاليًا.",
     scaleX: "مقياس X", scaleY: "مقياس Y", scaleZ: "مقياس Z", rotation: "دوران المعاينة",
     exportObj: "تصدير الأجزاء OBJ + MTL", objUnitsHint: "تصدير OBJ يحفظ محاور المشهد وأبعاده بالملليمتر.",
@@ -434,6 +439,11 @@ const words = {
     selectedPartPrintInvalid: "Part check: {x} × {y} × {z} mm, {triangles} triangles. The mesh is open or has invalid faces; STL export is disabled.",
     selectedPartPrintUnavailable: "Could not inspect the selected part; STL export is disabled.",
     selectedPartPrintNote: "A closed-mesh check does not guarantee a successful print; review part orientation, supports, printer, and material settings in your slicer.",
+    printerFitTitle: "Printer bed size", printerFitHint: "Enter the usable X/Y/Z dimensions in millimeters. This compares the part in its current orientation; it does not rotate it or guarantee a successful print.",
+    printerFitX: "Width X (mm)", printerFitY: "Depth Y (mm)", printerFitZ: "Height Z (mm)",
+    printerFitEnter: "Enter all three bed dimensions to check fit.", printerFitInvalid: "Enter a value from 1 to 10000 mm for each axis.", printerFitNeedsClosed: "An open part cannot pass the fit check; repair or close it first.", printerFitNoPart: "Select a part to check its size.",
+    printerFitFits: "The part is {x} × {y} × {z} mm and fits the entered bed in its current orientation.",
+    printerFitTooLarge: "The part is {x} × {y} × {z} mm; the entered bed is {bx} × {by} × {bz} mm. Oversized axes: {axes}.",
     modelImportHint: "Choose a GLB, or an OBJ and its MTL file. Material colors show in the preview; embedded texture images are stored but not rendered yet.",
     scaleX: "Scale X", scaleY: "Scale Y", scaleZ: "Scale Z", rotation: "Preview rotation",
     exportObj: "Export parts as OBJ + MTL", objUnitsHint: "OBJ exports use the scene axes and millimeter dimensions.",
@@ -1978,6 +1988,7 @@ function syncSplitPrintControls(object = selectedMeshObject(), { resetOffset = f
   const offsetField = $("split-offset");
   const rangeNote = $("split-cut-range");
   $("selected-part-print-note").textContent = t("selectedPartPrintNote");
+  updateBuildVolumeFit(null);
   $("split-mesh-object").disabled = !object;
   $("repair-mesh-holes").disabled = !object;
   if (!object) {
@@ -2016,11 +2027,52 @@ function syncSplitPrintControls(object = selectedMeshObject(), { resetOffset = f
     };
     $("selected-part-print-report").textContent = template.replace(/\{(x|y|z|triangles|volume)\}/g, (_, key) => values[key]);
     $("export-selected-stl").disabled = !report.valid;
+    updateBuildVolumeFit(report);
   } catch {
     $("export-selected-stl").disabled = true;
     $("repair-mesh-holes").disabled = false;
     $("selected-part-print-report").textContent = t("selectedPartPrintUnavailable");
+    updateBuildVolumeFit(null);
   }
+}
+
+function updateBuildVolumeFit(report) {
+  const result = $("selected-part-fit-report");
+  const inputs = ["printer-bed-x", "printer-bed-y", "printer-bed-z"].map(id => $(id));
+  const entered = inputs.map(input => input.value.trim());
+  if (!entered.some(Boolean)) {
+    result.textContent = report ? t("printerFitEnter") : t("printerFitNoPart");
+    return;
+  }
+  const bed = inputs.map(input => input.valueAsNumber);
+  if (bed.some(value => !Number.isFinite(value) || value < 1 || value > 10000)) {
+    result.textContent = t("printerFitInvalid");
+    return;
+  }
+  if (!report) {
+    result.textContent = t("printerFitNoPart");
+    return;
+  }
+  if (!report.valid) {
+    result.textContent = t("printerFitNeedsClosed");
+    return;
+  }
+  try {
+    const fit = checkBuildVolumeFit(report, bed);
+    const values = {
+      x: fit.dimensionsMm[0].toFixed(2), y: fit.dimensionsMm[1].toFixed(2), z: fit.dimensionsMm[2].toFixed(2),
+      bx: fit.bedDimensionsMm[0].toFixed(2), by: fit.bedDimensionsMm[1].toFixed(2), bz: fit.bedDimensionsMm[2].toFixed(2),
+      axes: fit.oversizedAxes.join(", ")
+    };
+    const template = t(fit.fits ? "printerFitFits" : "printerFitTooLarge");
+    result.textContent = template.replace(/\{(x|y|z|bx|by|bz|axes)\}/g, (_, key) => values[key]);
+  } catch {
+    result.textContent = t("printerFitInvalid");
+  }
+}
+
+for (const id of ["printer-bed-x", "printer-bed-y", "printer-bed-z"]) {
+  $(id).addEventListener("input", () => syncSplitPrintControls());
 }
 
 function meshObjectColorHex(object) {

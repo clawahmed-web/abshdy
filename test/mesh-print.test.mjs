@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { createMeshObject, createPrimitiveMesh } from "../web/mesh-editor.js";
-import { inspectMeshForPrint } from "../web/mesh-print.js";
+import { checkBuildVolumeFit, inspectMeshForPrint } from "../web/mesh-print.js";
 
 test("print inspection reports world-space millimeter dimensions, triangle count, and volume", () => {
   const box = createMeshObject(createPrimitiveMesh("Box"), { id: "box", name: "Test box" });
@@ -32,6 +32,26 @@ test("print inspection blocks an open mesh and omits its volume", () => {
 
 test("print inspection rejects a part that no longer exists", () => {
   assert.throws(() => inspectMeshForPrint([], "missing"), /no longer in the scene/i);
+});
+
+test("printer bed fit compares a part with user-provided axis dimensions", () => {
+  const box = createMeshObject(createPrimitiveMesh("Box"), { id: "box", name: "Test box" });
+  const report = inspectMeshForPrint([box], box.id);
+  assert.deepEqual(checkBuildVolumeFit(report, [20, 20, 20]).oversizedAxes, []);
+  assert.equal(checkBuildVolumeFit(report, [20, 20, 19.99]).fits, false);
+  assert.deepEqual(checkBuildVolumeFit(report, [20, 20, 19.99]).oversizedAxes, ["Z"]);
+  assert.throws(() => checkBuildVolumeFit(report, [20, 0, 20]), /greater than zero/i);
+  assert.throws(() => checkBuildVolumeFit(report, [20, 20]), /three printer bed dimensions/i);
+});
+
+test("editor exposes an optional current-orientation printer bed fit check", async () => {
+  const page = await readFile(new URL("../web/index.html", import.meta.url), "utf8");
+  const app = await readFile(new URL("../web/app.js", import.meta.url), "utf8");
+  for (const axis of ["x", "y", "z"]) assert.match(page, new RegExp(`id="printer-bed-${axis}"`));
+  assert.match(page, /id="selected-part-fit-report"[^>]*aria-live="polite"/);
+  assert.match(app, /checkBuildVolumeFit\(report, bed\)/);
+  assert.match(app, /printerFitFits:[\s\S]*printerFitTooLarge:/);
+  assert.match(app, /printerFitHint:[\s\S]*current orientation|current orientation[\s\S]*printerFitHint:/i);
 });
 
 test("editor shows per-part print inspection and keeps STL disabled for invalid meshes", async () => {

@@ -313,6 +313,14 @@
                   <button class="quiet" id="export-selected-stl" type="button" data-i18n="exportSelectedStl" disabled>تصدير الجزء المحدد STL</button>
                   <p id="selected-part-print-report" class="small-note" aria-live="polite"></p>
                   <p id="selected-part-print-note" class="small-note"></p>
+                  <h4 data-i18n="printerFitTitle">مقاس سرير الطابعة</h4>
+                  <p class="small-note" data-i18n="printerFitHint">اكتب المقاس المتاح في X/Y/Z بالملليمتر. الفحص يقارن أبعاد الجزء في اتجاهه الحالي فقط؛ لا يعيد تدويره ولا يضمن نجاح الطباعة.</p>
+                  <div class="dimension-grid">
+                    <label><span data-i18n="printerFitX">العرض X (مم)</span><input id="printer-bed-x" type="number" min="1" max="10000" step="1" value=""></label>
+                    <label><span data-i18n="printerFitY">العمق Y (مم)</span><input id="printer-bed-y" type="number" min="1" max="10000" step="1" value=""></label>
+                    <label><span data-i18n="printerFitZ">الارتفاع Z (مم)</span><input id="printer-bed-z" type="number" min="1" max="10000" step="1" value=""></label>
+                  </div>
+                  <p id="selected-part-fit-report" class="small-note" aria-live="polite"></p>
                 </div>
                 <div id="mesh-boolean-controls" class="split-print-controls mesh-boolean-controls" hidden>
                   <h3 data-i18n="booleanTitle">دمج وقصّ مجسمات فعلية</h3>

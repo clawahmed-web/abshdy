@@ -1,6 +1,29 @@
 import { combineMeshObjects } from "./mesh-editor.js";
 import { validateClosedMesh } from "./photo-relief.js";
 
+export function checkBuildVolumeFit(report, bedDimensionsMm) {
+  if (!report || typeof report !== "object" || !Array.isArray(report.dimensionsMm) ||
+      report.dimensionsMm.length !== 3 || !Array.isArray(bedDimensionsMm) || bedDimensionsMm.length !== 3) {
+    throw new TypeError("Provide a part inspection and three printer bed dimensions in millimeters.");
+  }
+  if (!report.valid) return { valid: false, fits: false, reason: "mesh" };
+  const part = report.dimensionsMm;
+  if (part.some(value => !Number.isFinite(value) || value < 0)) {
+    throw new TypeError("Part dimensions must be finite, non-negative millimeter values.");
+  }
+  if (bedDimensionsMm.some(value => !Number.isFinite(value) || value <= 0 || value > 10000)) {
+    throw new TypeError("Printer bed dimensions must be greater than zero and no more than 10000 mm.");
+  }
+  const axes = ["X", "Y", "Z"];
+  const oversizedAxes = axes.filter((_, index) => part[index] > bedDimensionsMm[index] + 1e-6);
+  return {
+    valid: true,
+    fits: oversizedAxes.length === 0,
+    dimensionsMm: part.slice(),
+    bedDimensionsMm: bedDimensionsMm.slice(),
+    oversizedAxes
+  };
+}
 export function inspectMeshForPrint(objects, objectId) {
   if (!Array.isArray(objects) || typeof objectId !== "string") {
     throw new TypeError("Choose a mesh part to inspect.");
