@@ -2,10 +2,15 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — original PATCH-063 RAM and TripoSR VRAM guidance (CI and preview passed; inference remains untested)
+## Current checkpoint — original PATCH-064 model-fit advisory (CI pending)
 
-- The hardware API now reports general RAM/model guidance separately from image-to-3D VRAM readiness. A detected 4 GB GPU is below TripoSR's approximate 6 GB reference even when system RAM is 16 GB; 6 GB or more is only a reference, not a success guarantee.
-- The 3D photo status explains unknown/low/reference VRAM and whether low RAM could constrain CPU fallback in Arabic and English. The focused 3D/hardware suite passed 80/81; its only failure was a loopback API connection blocked by Windows EACCES. Hardware/UI checks passed 18/18 and syntax checks passed. - CI [47606237453](https://github.com/clawahmed-web/abshdy/actions/runs/47606237453) passed Node tests, backup verification, Android build, packaging, and preview publishing; OCR [47606237490](https://github.com/clawahmed-web/abshdy/actions/runs/47606237490) passed. Release [preview-279ce44ca0db](https://github.com/clawahmed-web/abshdy/releases/tag/preview-279ce44ca0db) contains the APK, source ZIP, and SHA-256 sums. No target RTX 3060 measurement or real TripoSR inference was run.
+- The local status API now distinguishes its model-size ceiling based on detected NVIDIA VRAM (80% headroom budget) from an effective-system-RAM estimate (35%). It reports the basis, byte ceiling, reserved headroom, and that the estimate is advisory, then selects the largest already-installed model below that ceiling.
+- The focused hardware suite passed 10/10 and syntax checks passed. The local status API integration test could not connect to loopback due Windows EACCES; GitHub CI is pending. No chat UI was changed, and this estimate does not predict latency or exact GPU offload.
+
+## Previous checkpoint — original PATCH-063 RAM and TripoSR VRAM guidance (CI and preview passed; inference remains untested)
+
+- Hardware reporting separates system RAM advice from image-to-3D VRAM readiness. A 4 GB GPU is below TripoSR's approximate 6 GB reference even with 16 GB RAM; 6 GB or more is not a success guarantee.
+- The focused 3D/hardware suite passed 80/81 locally; one loopback API call was blocked by Windows EACCES. Hardware/UI passed 18/18. CI [47606237453](https://github.com/clawahmed-web/abshdy/actions/runs/47606237453), OCR [47606237490](https://github.com/clawahmed-web/abshdy/actions/runs/47606237490), and preview [preview-279ce44ca0db](https://github.com/clawahmed-web/abshdy/releases/tag/preview-279ce44ca0db) passed. No target GPU probe or real TripoSR inference was run.
 
 ## Previous checkpoint — original PATCH-062 NVIDIA VRAM reporting (CI and preview passed)
 

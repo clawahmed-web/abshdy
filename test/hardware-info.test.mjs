@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  classifyHardwareResources, getHardwareResources, getNvidiaVramGb, parseCgroupCpuQuota,
-  parseCgroupMemoryLimit, parseNvidiaSmiMemoryGb
+  chooseLocalModelRecommendation, classifyHardwareResources, estimateLocalModelMemoryBudget,
+  getHardwareResources, getNvidiaVramGb, parseCgroupCpuQuota, parseCgroupMemoryLimit,
+  parseNvidiaSmiMemoryGb
 } from "../lib/hardware-info.mjs";
 
 const GiB = 1024 ** 3;
@@ -19,6 +20,34 @@ test("hardware profiles keep RAM classification separate from TripoSR VRAM guida
   assert.equal(classifyHardwareResources(16, null).imageToMeshProfile, "unknown");
   assert.equal(classifyHardwareResources(7.9, 4).imageToMeshRamConstrained, true);
   assert.equal(classifyHardwareResources(0, 0).profile, "low-end");
+});
+
+test("model fit advice exposes a conservative memory basis and headroom", () => {
+  const gpu = estimateLocalModelMemoryBudget({ vramGb: 4, totalRamGb: 16 });
+  assert.equal(gpu.basis, "gpu-vram");
+  assert.equal(gpu.budgetBytes, Math.floor(4 * 0.8 * GiB));
+  assert.equal(gpu.headroomPercent, 20);
+  assert.equal(gpu.advisory, true);
+
+  const system = estimateLocalModelMemoryBudget({ vramGb: null, totalRamGb: 16 });
+  assert.equal(system.basis, "system-ram");
+  assert.equal(system.budgetBytes, Math.floor(16 * 0.35 * GiB));
+  assert.equal(system.headroomPercent, 65);
+  assert.deepEqual(estimateLocalModelMemoryBudget({}), {
+    basis: "unknown", budgetBytes: 0, headroomPercent: 0, advisory: true
+  });
+});
+
+test("model recommendation chooses the largest installed model under the advisory ceiling", () => {
+  const models = [
+    { name: "medium", sizeBytes: 3 * GiB },
+    { name: "small", sizeBytes: 2 * GiB },
+    { name: "too-large", sizeBytes: 5 * GiB },
+    { name: "unknown", sizeBytes: 0 }
+  ];
+  assert.equal(chooseLocalModelRecommendation(models, 4 * GiB), models[0]);
+  assert.equal(chooseLocalModelRecommendation(models, 0), null);
+  assert.equal(models[0].name, "medium", "the source model list is not reordered");
 });
 
 test("cgroup v2 limits cap reported RAM and CPU threads", async () => {

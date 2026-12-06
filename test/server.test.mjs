@@ -187,6 +187,9 @@ test("reports local hardware and Ollama availability without exposing secrets", 
   assert.ok(["low-end", "balanced", "high-memory", "high-vram"].includes(data.hardware.profile));
   assert.ok(["unknown", "below-reference", "reference-or-higher"].includes(data.hardware.imageToMeshProfile));
   assert.equal(typeof data.hardware.imageToMeshRamConstrained, "boolean");
+  assert.ok(["gpu-vram", "system-ram", "unknown"].includes(data.recommendationFit.basis));
+  assert.equal(data.recommendationFit.advisory, true);
+  assert.ok(data.recommendationFit.budgetBytes >= 0);
   assert.equal(data.settings.paidEnabled, false);
 });
 

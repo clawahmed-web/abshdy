@@ -1,5 +1,11 @@
 # Changelog
 
+## Original PATCH-064 — explicit local model-fit advisory (CI pending)
+
+- The status API now reports whether its model-size ceiling comes from GPU VRAM or effective system RAM, the estimated byte budget, reserved headroom, and an explicit advisory flag. It chooses the largest installed model under that estimate; the estimate does not guarantee speed or exact GPU offload.
+- The focused hardware helper suite passed 10/10 and syntax checks passed. The local status API check remains blocked by Windows loopback EACCES; GitHub CI is pending. Chat UI behavior was not changed.
+
+## Original PATCH-063 — separate RAM and TripoSR VRAM guidance (CI and preview passed)
 ## Original PATCH-063 — separate RAM and TripoSR VRAM guidance (CI and preview passed)
 
 - Hardware profiles now distinguish general system memory from image-to-3D GPU readiness. A 4 GB adapter is explicitly below TripoSR's approximate 6 GB reference even when host RAM is 16 GB; meeting that reference still does not guarantee inference.

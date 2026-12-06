@@ -13,7 +13,10 @@ import { reviewSql } from "./lib/sql-review.mjs";
 import { validateImagePayload } from "./lib/image-validation.mjs";
 import { validatePdfPayload } from "./lib/pdf-validation.mjs";
 import { localOllamaBase } from "./lib/local-ollama-url.mjs";
-import { classifyHardwareResources, getHardwareResources, getNvidiaVramGb } from "./lib/hardware-info.mjs";
+import {
+  chooseLocalModelRecommendation, classifyHardwareResources, estimateLocalModelMemoryBudget,
+  getHardwareResources, getNvidiaVramGb
+} from "./lib/hardware-info.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, "web");
@@ -873,10 +876,8 @@ function makeApp(options = {}) {
       } catch (error) {
         modelError = error.message;
       }
-      const budgetBytes = hardware.vramGb ? hardware.vramGb * 0.8 * 1024 ** 3 :
-        hardware.totalRamGb * 0.35 * 1024 ** 3;
-      const recommended = models.filter(x => x.sizeBytes > 0 && x.sizeBytes <= budgetBytes)
-        .sort((a, b) => a.sizeBytes - b.sizeBytes)[0];
+      const recommendationFit = estimateLocalModelMemoryBudget(hardware);
+      const recommended = chooseLocalModelRecommendation(models, recommendationFit.budgetBytes);
       return json(res, 200, {
         online: modelOnline,
         modelProvider: "local Ollama",
@@ -884,9 +885,13 @@ function makeApp(options = {}) {
         modelError,
         hardware,
         recommendation: recommended?.name || null,
+        recommendationFit,
         settings: safeSettings(runtime.store.settings),
         localImageToMeshConfigured: Boolean(process.env.ABSHDY_TRIPOSR_DIR && process.env.ABSHDY_TRIPOSR_MODEL_DIR),
-        limitations: ["Hardware profile is advisory; it does not benchmark models.", "Full image-to-3D reconstruction requires an optional local TripoSR installation; image inference stays offline."]
+        limitations: [
+          "Model-size suggestions are approximate ceilings using 80% of detected NVIDIA VRAM or 35% of effective system RAM; they do not predict speed or exact GPU offload.",
+          "Full image-to-3D reconstruction requires an optional local TripoSR installation; image inference stays offline."
+        ]
       });
     }
 
