@@ -3131,12 +3131,12 @@ async function reconstructPhotoImage(file) {
     setGeneratedMode(true);
     drawMesh();
     const computeMessage = state.mesh.generatedCompute === "cpu" ? t("cpuProcessing") :
-    const inferenceMessage = state.mesh.generatedInferenceDurationMs === null ? "" : " " +
-      t("triposrInferenceDuration").replace("{seconds}", (state.mesh.generatedInferenceDurationMs / 1000).toLocaleString(state.lang === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 1 }));
       state.mesh.generatedCompute === "cpu-fallback" ? t("cpuFallback") :
       state.mesh.generatedCompute.startsWith("cuda-low-memory-") ?
         t("gpuProcessing") + " " + (state.lang === "ar" ? "(حجم القطعة " : "(chunk size ") +
         state.mesh.generatedCompute.split("-").at(-1) + ")" : "";
+    const inferenceMessage = state.mesh.generatedInferenceDurationMs === null ? "" : " " +
+      t("triposrInferenceDuration").replace("{seconds}", (state.mesh.generatedInferenceDurationMs / 1000).toLocaleString(state.lang === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 1 }));
     if (validateClosedMesh(meshGeometry()).valid) {
       setNotice("mesh-status", t("generatedMeshReady") + " " + computeMessage + inferenceMessage);
     }
