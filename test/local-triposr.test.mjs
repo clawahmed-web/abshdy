@@ -70,19 +70,47 @@ test("TripoSR runtime probe verifies Python imports and upstream CLI without exp
     ].join("\n"));
     await writeFile(path.join(source, "PIL", "__init__.py"), "");
     await writeFile(path.join(source, "PIL", "Image.py"), "");
+    await writeFile(path.join(source, "omegaconf.py"), [
+      "import json",
+      "class OmegaConf:",
+      "    @staticmethod",
+      "    def load(path):",
+      "        with open(path) as source: return json.load(source)"
+    ].join("\n"));
+    const hubModule = path.join(source, "huggingface_hub");
+    await mkdir(hubModule);
+    await writeFile(path.join(hubModule, "utils.py"), "class LocalEntryNotFoundError(Exception): pass\n");
+    await writeFile(path.join(hubModule, "__init__.py"), [
+      "from .utils import LocalEntryNotFoundError",
+      "from pathlib import Path",
+      "import os",
+      "def hf_hub_download(repo_id, filename, local_files_only):",
+      "    assert repo_id == 'facebook/dino-vitb16' and filename == 'config.json'",
+      "    assert local_files_only and os.environ['HF_HUB_OFFLINE'] == '1'",
+      "    cache = Path(os.environ['HF_HUB_CACHE'])",
+      "    if not (cache / 'fixture-dino-config.flag').is_file(): raise LocalEntryNotFoundError()"
+    ].join("\n"));
     await writeFile(path.join(source, "run.py"), [
       "import argparse",
       "parser = argparse.ArgumentParser()",
       "parser.add_argument('image', nargs='?')",
       "parser.parse_args()"
     ].join("\n"));
-    await writeFile(path.join(model, "config.yaml"), "model: fixture\n");
+    await writeFile(path.join(model, "config.yaml"), JSON.stringify({
+      image_tokenizer_cls: "tsr.models.tokenizers.image.DINOSingleImageTokenizer"
+    }));
     await writeFile(path.join(model, "model.ckpt"), "fixture weights\n");
-
-    const status = await inspectLocalTripoSR({
+    const cache = path.join(model, "hub-cache");
+    await mkdir(cache);
+    const options = {
       triposrDir: source, triposrModelDir: model, triposrPython: pythonCommand,
       triposrCheckTimeoutMs: 10000
+    };
+    assert.deepEqual(await inspectLocalTripoSR(options), {
+      ready: false, missing: ["DINO config.json"], runtime: null
     });
+    await writeFile(path.join(cache, "fixture-dino-config.flag"), "");
+    const status = await inspectLocalTripoSR(options);
     assert.deepEqual(status, {
       ready: true,
       missing: [],

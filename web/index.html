@@ -379,8 +379,8 @@
               <a href="https://pytorch.org/get-started/locally/" target="_blank" rel="noreferrer" data-i18n="pytorchLink">اختيار PyTorch المناسب للجهاز</a>
               <a href="https://github.com/VAST-AI-Research/TripoSR" target="_blank" rel="noreferrer">TripoSR source and installation</a>
               <pre class="run-result" dir="ltr">.\scripts\setup-triposr.ps1 -PersistUserEnvironment</pre>
-              <p class="small-note" data-i18n="triposrCpuNote">لو مافيش PyTorch شغال في البيئة المحلية، استخدم خيار CPU؛ الاستدلال هيكون أبطأ من CUDA.</p>
-              <pre class="run-result" dir="ltr">.\scripts\setup-triposr.ps1 -InstallCpuPyTorch -PersistUserEnvironment</pre>
+              <p class="small-note" data-i18n="triposrCpuNote">لو مافيش PyTorch شغال، الأمر ده بيجهّز نسخة CPU وأداة جاهزة لاستخراج السطح من غير مترجم C++. التحويل على CPU ممكن ياخد وقت أطول.</p>
+              <pre class="run-result" dir="ltr">.\scripts\setup-triposr.ps1 -InstallCpuPyTorch -UsePrebuiltSurface -PersistUserEnvironment</pre>
               <pre class="run-result" dir="ltr">$env:ABSHDY_TRIPOSR_DIR = "C:\AI\TripoSR"
 $env:ABSHDY_TRIPOSR_MODEL_DIR = "C:\AI\models\TripoSR"
 $env:ABSHDY_PYTHON = "C:\AI\TripoSR\.venv\Scripts\python.exe"</pre>

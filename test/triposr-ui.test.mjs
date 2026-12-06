@@ -112,7 +112,7 @@ test("TripoSR setup offers an explicit local CPU-only PyTorch path", () => {
   assert.match(triposrSetup, /if \(\$InstallCpuPyTorch\)[\s\S]*pip install torch torchvision --index-url https:\/\/download\.pytorch\.org\/whl\/cpu/);
   assert.match(triposrSetup, /CPU-only PyTorch installed but failed its import check/);
   assert.match(triposrSetup, /rerun with -InstallCpuPyTorch/);
-  assert.match(page, /setup-triposr\.ps1 -InstallCpuPyTorch -PersistUserEnvironment/);
+  assert.match(page, /setup-triposr\.ps1 -InstallCpuPyTorch -UsePrebuiltSurface -PersistUserEnvironment/);
   assert.match(page, /data-i18n="triposrCpuNote"/);
   assert.match(app, /triposrCpuNote: "[^\"]+"/);
   assert.equal((app.match(/triposrCpuNote:/g) || []).length, 2);
@@ -131,4 +131,12 @@ test("3D UI reports only measured TripoSR inference time", () => {
   assert.match(app, /triposrInferenceDuration: "[^"]+"/);
   assert.equal((app.match(/triposrInferenceDuration:/g) || []).length, 2);
   assert.match(app, /generatedInferenceDurationMs \/ 1000/);
+});
+
+test("TripoSR setup caches the DINO config and offers prebuilt CPU surface extraction", () => {
+  assert.match(triposrSetup, /\[switch\]\$UsePrebuiltSurface/);
+  assert.match(triposrSetup, /if \(\$UsePrebuiltSurface\)[\s\S]*scikit-image/);
+  assert.match(triposrSetup, /triposr-cpu-surface\.py/);
+  assert.match(triposrSetup, /hf_hub_download\(repo_id="facebook\/dino-vitb16", filename="config.json", cache_dir=sys.argv\[1\]\)/);
+  assert.match(triposrSetup, /\(Test-IsWithinDirectory \$ModelRoot \$repositoryRoot\)/);
 });

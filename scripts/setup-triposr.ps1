@@ -4,7 +4,8 @@ param(
   [string]$ModelRoot = (Join-Path $env:LOCALAPPDATA 'Abshdy\models\TripoSR'),
   [switch]$Yes,
   [switch]$PersistUserEnvironment,
-  [switch]$InstallCpuPyTorch
+  [switch]$InstallCpuPyTorch,
+  [switch]$UsePrebuiltSurface
 )
 
 $ErrorActionPreference = 'Stop'
@@ -42,10 +43,10 @@ function Test-IsWithinDirectory([string]$candidate, [string]$parent) {
   return $candidate.Equals($parent, [System.StringComparison]::OrdinalIgnoreCase) -or
     $candidate.StartsWith($normalizedParent, [System.StringComparison]::OrdinalIgnoreCase)
 }
-if (Test-IsWithinDirectory $InstallRoot $repositoryRoot -or Test-IsWithinDirectory $ModelRoot $repositoryRoot) {
+if ((Test-IsWithinDirectory $InstallRoot $repositoryRoot) -or (Test-IsWithinDirectory $ModelRoot $repositoryRoot)) {
   throw 'Keep downloaded source and model files outside the Abshdy repository.'
 }
-if (Test-IsWithinDirectory $InstallRoot $ModelRoot -or Test-IsWithinDirectory $ModelRoot $InstallRoot) {
+if ((Test-IsWithinDirectory $InstallRoot $ModelRoot) -or (Test-IsWithinDirectory $ModelRoot $InstallRoot)) {
   throw 'Keep the TripoSR source folder and model folder separate.'
 }
 $venvPython = Join-Path $InstallRoot '.venv\Scripts\python.exe'
@@ -56,6 +57,9 @@ if ($LASTEXITCODE -ne 0) { throw 'Could not start Python.' }
 $versionParts = $pythonVersion.Trim().Split('.')
 if ([int]$versionParts[0] -lt 3 -or ([int]$versionParts[0] -eq 3 -and [int]$versionParts[1] -lt 8)) {
   throw 'TripoSR requires Python 3.8 or newer.'
+}
+if ($UsePrebuiltSurface -and [int]$versionParts[0] -eq 3 -and [int]$versionParts[1] -lt 10) {
+  throw 'The prebuilt surface option needs Python 3.10 or newer.'
 }
 Write-Host ('Using Python ' + $pythonVersion.Trim() + ' to create the isolated environment.')
 if ($pythonVersion.Trim() -notin @('3.10', '3.11')) {
@@ -98,31 +102,69 @@ if ($LASTEXITCODE -ne 0) {
   }
 }
 
-$nvcc = Get-Command nvcc -ErrorAction SilentlyContinue
-if (-not $nvcc) {
-  Write-Warning 'CUDA Toolkit was not found. PyTorch may still run inference on CUDA, but torchmcubes will use its CPU-only extraction build.'
+$requirements = @(Get-Content -LiteralPath (Join-Path $InstallRoot 'requirements.txt'))
+$upstreamRequirements = @(
+  foreach ($entry in $requirements) {
+    $name = $entry.Trim()
+    if (-not $name -or $name.StartsWith('#') -or $name -match 'torchmcubes' -or $name -eq 'gradio') { continue }
+    switch ($name) {
+      'rembg' { 'rembg[cpu]' }
+      'huggingface-hub' { 'huggingface-hub<1' }
+      'transformers==4.35.0' { 'transformers==4.38.2' }
+      'trimesh==4.0.5' { 'trimesh==4.11.5' }
+      default { $name }
+    }
+  }
+)
+if ($UsePrebuiltSurface) {
+  $upstreamRequirements += 'scikit-image>=0.25,<0.27'
+  # OmegaConf's pinned parser is pure Python and is only distributed as source.
+  & $venvPython -m pip install --only-binary=:all: --no-binary=antlr4-python3-runtime @upstreamRequirements
+} else {
+  & $venvPython -m pip install @upstreamRequirements
 }
-
-& $venvPython -m pip install --upgrade setuptools
-if ($LASTEXITCODE -ne 0) { throw 'Could not update setuptools in the isolated environment.' }
-$buildRequirements = @('scikit-build-core>=1.0', 'pybind11>=2.10', 'cmake>=3.24,<4', 'ninja')
-& $venvPython -m pip install @buildRequirements
-if ($LASTEXITCODE -ne 0) { throw 'Could not install the local torchmcubes build tools.' }
-$upstreamRequirements = @(Get-Content -LiteralPath (Join-Path $InstallRoot 'requirements.txt') |
-  Where-Object { $_.Trim() -and -not $_.Trim().StartsWith('#') -and $_ -notmatch 'torchmcubes' })
-$torchmcubesRequirement = @(Get-Content -LiteralPath (Join-Path $InstallRoot 'requirements.txt') |
-  Where-Object { $_ -match 'torchmcubes' })
-if ($torchmcubesRequirement.Count -ne 1) { throw 'The upstream requirements file does not contain exactly one torchmcubes dependency.' }
-& $venvPython -m pip install @upstreamRequirements
 if ($LASTEXITCODE -ne 0) { throw 'TripoSR Python dependencies failed to install. Review the error and rerun this setup.' }
-& $venvPython -m pip install --no-build-isolation $torchmcubesRequirement[0]
-if ($LASTEXITCODE -ne 0) {
-  throw 'Could not build torchmcubes. On Windows, install Visual Studio Build Tools with the C++ desktop workload and Windows SDK, then rerun this setup.'
+
+if ($UsePrebuiltSurface) {
+  & $venvPython -c 'import torchmcubes' *> $null
+  if ($LASTEXITCODE -ne 0) {
+    $surfaceAdapter = Join-Path $PSScriptRoot 'triposr-cpu-surface.py'
+    $sitePackages = & $venvPython -c 'import sysconfig; print(sysconfig.get_path("purelib"))'
+    if ($LASTEXITCODE -ne 0) { throw 'Could not locate the isolated Python package directory.' }
+    $surfaceModule = Join-Path $sitePackages.Trim() 'torchmcubes.py'
+    if (Test-Path -LiteralPath $surfaceModule) {
+      throw 'An existing surface module failed to import. Use a fresh -InstallRoot for prebuilt surface extraction.'
+    }
+    Copy-Item -LiteralPath $surfaceAdapter -Destination $surfaceModule
+    & $venvPython -c 'import torchmcubes; assert torchmcubes.ABSHDY_CPU_SURFACE'
+    if ($LASTEXITCODE -ne 0) { throw 'The prebuilt surface extractor failed to import.' }
+    Write-Host 'Prebuilt CPU surface extraction is ready in the isolated environment.'
+  }
+} else {
+  $nvcc = Get-Command nvcc -ErrorAction SilentlyContinue
+  if (-not $nvcc) {
+    Write-Warning 'CUDA Toolkit was not found. PyTorch may still run inference on CUDA, but torchmcubes will use its CPU-only extraction build.'
+  }
+
+  & $venvPython -m pip install --upgrade setuptools
+  if ($LASTEXITCODE -ne 0) { throw 'Could not update setuptools in the isolated environment.' }
+  $buildRequirements = @('scikit-build-core>=1.0', 'pybind11>=2.10', 'cmake>=3.24,<4', 'ninja')
+  & $venvPython -m pip install @buildRequirements
+  if ($LASTEXITCODE -ne 0) { throw 'Could not install the local torchmcubes build tools.' }
+  $torchmcubesRequirement = @($requirements | Where-Object { $_ -match 'torchmcubes' })
+  if ($torchmcubesRequirement.Count -ne 1) { throw 'The upstream requirements file does not contain exactly one torchmcubes dependency.' }
+  & $venvPython -m pip install --no-build-isolation $torchmcubesRequirement[0]
+  if ($LASTEXITCODE -ne 0) {
+    throw 'Could not build torchmcubes. On Windows, install Visual Studio Build Tools with the C++ desktop workload and Windows SDK, or rerun with -UsePrebuiltSurface.'
+  }
 }
 
 New-Item -ItemType Directory -Path $ModelRoot -Force | Out-Null
-& $venvPython -c 'import sys; from huggingface_hub import snapshot_download; snapshot_download(repo_id="stabilityai/TripoSR", local_dir=sys.argv[1])' $ModelRoot
+& $venvPython -c 'import sys; from huggingface_hub import snapshot_download; snapshot_download(repo_id="stabilityai/TripoSR", local_dir=sys.argv[1], allow_patterns=["config.yaml","model.ckpt"])' $ModelRoot
 if ($LASTEXITCODE -ne 0) { throw 'Could not download the official TripoSR model files.' }
+$hubCache = Join-Path $ModelRoot 'hub-cache'
+& $venvPython -c 'import sys; from huggingface_hub import hf_hub_download; hf_hub_download(repo_id="facebook/dino-vitb16", filename="config.json", cache_dir=sys.argv[1])' $hubCache
+if ($LASTEXITCODE -ne 0) { throw 'Could not cache the DINO image encoder configuration for offline reconstruction.' }
 if (-not (Test-Path -LiteralPath (Join-Path $ModelRoot 'config.yaml') -PathType Leaf) -or
     -not (Test-Path -LiteralPath (Join-Path $ModelRoot 'model.ckpt') -PathType Leaf)) {
   throw 'The downloaded model folder is missing config.yaml or model.ckpt.'

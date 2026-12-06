@@ -18,6 +18,20 @@ Install a compatible local model separately, then select it in the app. Ollama i
 ollama pull qwen2.5:3b
 ~~~
 
+## Set up local image-to-3D on Windows
+
+From the project folder, run the setup command below if you want a CPU installation that skips compiling the surface extractor. The script asks before downloading the upstream source, checkpoint, and DINO configuration. Close and reopen the PowerShell window after setup. Start the web app, open 3D Studio, and upload a clear photo of one object.
+
+~~~powershell
+.\scripts\setup-triposr.ps1 -InstallCpuPyTorch -UsePrebuiltSurface -PersistUserEnvironment
+~~~
+
+You can check the installed runtime using a local image. This runs TripoSR and reports the editable mesh dimensions, print closure, and whether the editor could test a split against a sample build volume.
+
+~~~powershell
+node .\scripts\verify-local-triposr.mjs .\object.png
+~~~
+
 ## Android local preview
 
 Every successful build from `develop` publishes the Android APK, full Web/Android source ZIP, and SHA-256 checksums to [the latest preview release](https://github.com/clawahmed-web/abshdy/releases/latest). Direct downloads: [Android APK](https://github.com/clawahmed-web/abshdy/releases/latest/download/Abshdy-Android-preview.apk) · [Full project source ZIP](https://github.com/clawahmed-web/abshdy/releases/latest/download/Abshdy-V120-source.zip) · [Checksums](https://github.com/clawahmed-web/abshdy/releases/latest/download/SHA256SUMS.txt).
@@ -66,7 +80,7 @@ The worker processes text inference only. It does not execute code or run databa
 - This is a local-first prototype, not a production hosted service. The server binds to loopback by default.
 - GitHub Actions built a debug APK and verified that it has no Internet permission. Running a compatible text or vision model on a physical phone remains unverified.
 - Image understanding requires a locally installed vision-capable model. Standalone OCR uses an optional local Tesseract installation; Tesseract is not installed in the current development environment, so real OCR quality and Arabic/English fixtures remain unverified.
-- Full image-to-3D reconstruction uses a local TripoSR source, Python environment, and model files. The Windows setup script prefers Python 3.11/3.10, downloads official source/weights only after confirmation, and stores them outside the repository. GPU-enabled PyTorch remains the default; the explicit `-InstallCpuPyTorch` option installs official CPU-only PyTorch and TorchVision in the isolated environment if PyTorch cannot be imported, and may be much slower. Windows may need Visual Studio C++ Build Tools to compile `torchmcubes`; CUDA Toolkit 12+ enables GPU surface extraction, while a CPU extraction build may be used without it. The readiness check verifies Python imports and the TripoSR CLI without running inference. CUDA out-of-memory retries smaller extraction chunks before CPU fallback. Real inference on the owner's Lenovo, mesh quality, browser review of project save/load, arbitrary Boolean tools, semantic AI-mesh segmentation, per-surface painting, texture editing/export, hole repair, and slicer validation remain unverified.
+- Full image-to-3D reconstruction uses a local TripoSR source, Python environment, and model files. The Windows setup script prefers Python 3.11/3.10, downloads official source/weights only after confirmation, and stores them outside the repository. GPU-enabled PyTorch remains the default; the explicit `-InstallCpuPyTorch` option installs official CPU-only PyTorch and TorchVision in the isolated environment if PyTorch cannot be imported, and may be much slower. The optional `-UsePrebuiltSurface` switch uses prebuilt CPU surface extraction on Windows without a C++ build. For native `torchmcubes`, Windows may need Visual Studio C++ Build Tools and CUDA Toolkit 12+ for GPU extraction. Setup caches the DINO image encoder configuration along with the official model files so reconstruction can run offline. Readiness checks the cached configuration, Python dependencies, and the TripoSR CLI. CUDA out-of-memory retries smaller extraction chunks before CPU fallback. Real inference on the owner's Lenovo, mesh quality, browser review of project save/load, arbitrary Boolean tools, semantic AI-mesh segmentation, per-surface painting, texture editing/export, hole repair, and slicer validation remain unverified.
 - The Docker runner was not enabled or executed here because Docker is not installed. The runner supports JavaScript and Python only.
 - The remote worker enrollment and job APIs are implemented, but a device-to-server integration test and a real multi-device model run remain to be verified.
 - Conversation records are stored locally in data/store.json. Back this directory up securely. Device tokens and the encryption key are also local-only and must never be committed or included in release archives.
