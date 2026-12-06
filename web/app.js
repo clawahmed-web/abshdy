@@ -180,7 +180,7 @@ const words = {
     printerFitX: "العرض X (مم)", printerFitY: "العمق Y (مم)", printerFitZ: "الارتفاع Z (مم)",
     printerFitEnter: "اكتب أبعاد السرير الثلاثة لبدء فحص المقاس.", printerFitInvalid: "اكتب لكل محور قيمة بين 1 و10000 مم.", printerFitNeedsClosed: "لا يمكن فحص ملاءمة قطعة مفتوحة؛ أصلحها أو أغلقها أولًا.", printerFitNoPart: "اختَر قطعة لفحص مقاسها.",
     printerFitFits: "أبعاد القطعة {x} × {y} × {z} مم وتناسب السرير المدخل في اتجاهها الحالي.",
-    printerFitTooLarge: "أبعاد القطعة {x} × {y} × {z} مم؛ السرير المدخل {bx} × {by} × {bz} مم. المحاور الأكبر من السرير: {axes}.
+    printerFitTooLarge: "أبعاد القطعة {x} × {y} × {z} مم؛ السرير المدخل {bx} × {by} × {bz} مم. المحاور الأكبر من السرير: {axes}.",
     modelImportHint: "اختَر ملف GLB أو ملف OBJ ومعه MTL لو موجود. ألوان الخامات تظهر في المعاينة؛ صور الخامات المضمّنة تُحفظ لكن لا تُرسم حاليًا.",
     scaleX: "مقياس X", scaleY: "مقياس Y", scaleZ: "مقياس Z", rotation: "دوران المعاينة",
     exportObj: "تصدير الأجزاء OBJ + MTL", objUnitsHint: "تصدير OBJ يحفظ محاور المشهد وأبعاده بالملليمتر.",
