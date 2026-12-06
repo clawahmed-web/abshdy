@@ -12,7 +12,7 @@
 
 - `node --check` passed for `server.mjs`, `lib/local-triposr.mjs`, `web/app.js`, and both new test files.
 - Readiness helper tests passed 2/2. Photo upload, opt-in relief, installation guide, viewport sizing, language-aware TripoSR status, and chat state UI tests passed 5/5.
-- The local API integration test could not connect to the loopback server in this managed Windows session (`EACCES`); GitHub CI is pending.
+- The local API integration test could not connect to the loopback server in this managed Windows session (`EACCES`). The first GitHub run confirmed the new API integration test passed, then exposed a legacy UI assertion whose source range extended into the new TripoSR handler. The assertion now stops at the next form handler; CI is rerunning.
 - No local TripoSR model is configured, so no real image inference was run. Browser/device interaction and slicer review remain open.
 
 ## Next

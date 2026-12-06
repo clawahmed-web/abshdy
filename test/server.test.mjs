@@ -150,7 +150,7 @@ test("serves the responsive entry page with security headers", async () => {
   assert.match(appScript, /localOnlyTitle/);
   assert.doesNotMatch(appScript, /paid-form|provider-key|paidEnabled:\s*true/);
   const sqlHandlerStart = appScript.indexOf('$("sql-review-form").addEventListener');
-  const sqlHandlerEnd = appScript.indexOf('$("run-code").addEventListener', sqlHandlerStart);
+  const sqlHandlerEnd = appScript.indexOf('$("plan-review-form").addEventListener', sqlHandlerStart);
   assert.ok(sqlHandlerStart >= 0 && sqlHandlerEnd > sqlHandlerStart);
   assert.match(appScript.slice(sqlHandlerStart, sqlHandlerEnd), /reviewSql\(/);
   assert.doesNotMatch(appScript.slice(sqlHandlerStart, sqlHandlerEnd), /api\(/);
