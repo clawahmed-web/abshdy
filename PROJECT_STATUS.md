@@ -2,6 +2,14 @@
 
 Last reviewed: 2026-12-06
 
+## Current checkpoint — inserted PATCH-065-M CPU-only TripoSR setup (CI and preview passed)
+
+- Added the opt-in Windows `-InstallCpuPyTorch` path. It installs official CPU-only PyTorch/TorchVision only when the isolated environment cannot import PyTorch, checks the import, and leaves any working PyTorch installation intact. The existing GPU route and download confirmation remain.
+- The Arabic and English setup guide now shows both GPU setup and an explicit CPU command, with a note that CPU inference can be much slower. Model source and weights remain local and outside Git.
+- Focused TripoSR/UI tests passed 13/13 and PowerShell parsing passed. Full Node CI, Android build/offline-permission check, source packaging, and Preview passed in [run 47626188005](https://github.com/clawahmed-web/abshdy/actions/runs/47626188005); OCR passed in [run 47626188040](https://github.com/clawahmed-web/abshdy/actions/runs/47626188040).
+- Preview [preview-71975225a6b4](https://github.com/clawahmed-web/abshdy/releases/tag/preview-71975225a6b4) contains the [APK](https://github.com/clawahmed-web/abshdy/releases/download/preview-71975225a6b4/Abshdy-Android-preview.apk), [source ZIP](https://github.com/clawahmed-web/abshdy/releases/download/preview-71975225a6b4/Abshdy-V120-source.zip), and [SHA-256 sums](https://github.com/clawahmed-web/abshdy/releases/download/preview-71975225a6b4/SHA256SUMS.txt).
+- No PyTorch install, TripoSR weight download, real inference, device test, slicer review, or physical print was run. Next: PATCH-065-N; `main` remains unchanged.
+
 ## Current checkpoint — inserted PATCH-065-L printer-bed placement (CI and preview passed)
 
 - Added centered and corner bed-origin choices. The action places only the selected closed part that fits the entered dimensions, preserves its geometry and material, and is undoable and saved with the project.

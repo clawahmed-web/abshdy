@@ -1,5 +1,12 @@
 # Changelog
 
+## Inserted PATCH-065-M — opt-in CPU PyTorch setup for TripoSR (CI and preview passed)
+
+- Added the Windows `-InstallCpuPyTorch` option for official CPU-only PyTorch/TorchVision wheels when PyTorch is unavailable in the isolated environment; a working install is kept. Added bilingual UI guidance and the command example.
+- Focused tests 13/13, PowerShell parsing, full Node CI, Android build/offline-permission check, Preview packaging, and OCR passed. [CI run 47626188005](https://github.com/clawahmed-web/abshdy/actions/runs/47626188005), [OCR run 47626188040](https://github.com/clawahmed-web/abshdy/actions/runs/47626188040).
+- Preview [preview-71975225a6b4](https://github.com/clawahmed-web/abshdy/releases/tag/preview-71975225a6b4) includes [APK](https://github.com/clawahmed-web/abshdy/releases/download/preview-71975225a6b4/Abshdy-Android-preview.apk), [source ZIP](https://github.com/clawahmed-web/abshdy/releases/download/preview-71975225a6b4/Abshdy-V120-source.zip), and [SHA-256 checksums](https://github.com/clawahmed-web/abshdy/releases/download/preview-71975225a6b4/SHA256SUMS.txt). No TripoSR model was downloaded or run locally.
+
+
 ## Inserted PATCH-065-L — place a selected part on the printer bed (CI and preview passed)
 
 - Added centered and corner bed-origin options. Placement requires a closed part that fits the entered dimensions in its current orientation; it translates only the selected part, preserves its mesh and material, and is undoable.

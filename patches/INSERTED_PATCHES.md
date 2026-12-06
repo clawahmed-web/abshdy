@@ -4,6 +4,13 @@
 
 Keep original V120 patch numbering, scope and order unchanged. New owner requests are separate inserted patches, identified by a suffix on the most recent original patch (for example 013-A, 013-B). Implement and verify these additions before resuming the next original patch (014 in this example). Do not renumber or replace the original 120, and track inserted patches separately from original progress.
 
+## Inserted PATCH-065-M — optional local CPU PyTorch setup for TripoSR
+
+- Added a Windows `-InstallCpuPyTorch` option that installs official CPU-only PyTorch/TorchVision into the isolated TripoSR environment only when PyTorch cannot be imported, then verifies the import. It leaves working PyTorch installs in place and preserves the current GPU setup flow.
+- Added Arabic/English UI guidance and the CPU setup command. Source/weight downloads remain confirmation-gated and outside the repository.
+- Focused UI tests passed 13/13; PowerShell parsing passed. CI [47626188005](https://github.com/clawahmed-web/abshdy/actions/runs/47626188005), OCR [47626188040](https://github.com/clawahmed-web/abshdy/actions/runs/47626188040), and Preview [preview-71975225a6b4](https://github.com/clawahmed-web/abshdy/releases/tag/preview-71975225a6b4) passed. The Preview contains the [APK](https://github.com/clawahmed-web/abshdy/releases/download/preview-71975225a6b4/Abshdy-Android-preview.apk), [source ZIP](https://github.com/clawahmed-web/abshdy/releases/download/preview-71975225a6b4/Abshdy-V120-source.zip), and [SHA-256 sums](https://github.com/clawahmed-web/abshdy/releases/download/preview-71975225a6b4/SHA256SUMS.txt).
+- No TripoSR setup, weights, inference, device test, slicer import, or physical print was run. PATCH-065-N is next; original PATCH numbering and `main` remain unchanged.
+
 ## Inserted PATCH-065-L — place the selected part on the printer bed
 
 - Added centered or corner printer-bed origins. Placement requires a closed part that fits the entered bed size in its current orientation and moves only the selected part; geometry/material stay unchanged and undo/redo is recorded.
