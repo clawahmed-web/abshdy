@@ -59,7 +59,7 @@ test("editor shows per-part print inspection and keeps STL disabled for invalid 
   const app = await readFile(new URL("../web/app.js", import.meta.url), "utf8");
   assert.match(page, /id="selected-part-print-report"[^>]*aria-live="polite"/);
   assert.match(page, /id="selected-part-print-note"/);
-  assert.match(app, /import \{ inspectMeshForPrint \} from "\.\/mesh-print\.js"/);
+  assert.match(app, /import \{ checkBuildVolumeFit, inspectMeshForPrint \} from "\.\/mesh-print\.js"/);
   assert.match(app, /selectedPartPrintValid/);
   assert.match(app, /selectedPartPrintInvalid/);
   assert.match(app, /export-selected-stl"\)\.disabled = !report\.valid/);
