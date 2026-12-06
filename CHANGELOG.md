@@ -1,5 +1,13 @@
 # Changelog
 
+## Inserted PATCH-065-C — split a model into multiple printable pieces (CI and preview passed)
+
+- Added one edit that divides a selected closed mesh into 2–12 independently editable parts. The user sets the cut direction with the PATCH-065-B plane normal, chooses a starting offset and gap, and the editor places subsequent cuts across the remaining extent while shifting unsafe planes away from vertices.
+- Every output part is capped and checked as a closed mesh before the scene changes. Face colors stay with their original surfaces, cap faces use the part's base color, and the complete operation is undoable as one step. Each selected part can be exported separately as STL.
+- Focused mesh, UI, print, project, viewer, and TripoSR UI checks passed 65/65. CI [47612847483](https://github.com/clawahmed-web/abshdy/actions/runs/47612847483) passed Node tests, backup/package verification, Android APK build, and offline-permission checks; OCR [47612847507](https://github.com/clawahmed-web/abshdy/actions/runs/47612847507) passed. Preview [preview-251dbd7d8286](https://github.com/clawahmed-web/abshdy/releases/tag/preview-251dbd7d8286) contains the APK, source ZIP, and SHA-256 sums.
+- Limits: the source must be a supported closed mesh; the operation is capped at 12 parts and rejects cuts that cannot be made safely. No slicer import, physical print, browser/device review, or real TripoSR inference was performed.
+- This is an inserted patch and does not change the original 120-item numbering. Next 3D work is robust solid union/subtraction/intersection, followed by slicer validation and an actual local image-to-mesh run when the model is available.
+
 ## Original PATCH-065 — TripoSR low-VRAM startup and inference time (CI and preview passed)
 
 - The local TripoSR preflight now reads total CUDA VRAM. Below 4 GB it starts at chunk size 32; from 4 GB to under 6 GB it tries 64 then 32 before CPU fallback; unknown or 6 GB and above keeps the existing fallback order. This is a conservative starting rule, not a guarantee of available memory or success.

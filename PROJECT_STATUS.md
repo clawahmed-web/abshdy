@@ -2,11 +2,14 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — inserted PATCH-065-B arbitrary-angle printable cuts (CI and preview passed)
+## Current checkpoint — inserted PATCH-065-C multiple printable pieces (CI and preview passed)
 
-- The local 3D editor can split a closed part using either the X/Y/Z presets or a custom plane normal and offset. It caps both pieces, validates each closed mesh, and keeps each part editable for separate STL export.
-- Focused checks passed 64/64. CI [47611798221](https://github.com/clawahmed-web/abshdy/actions/runs/47611798221) passed Node tests, backup/package, APK build, and offline-permission checks; OCR [47611798215](https://github.com/clawahmed-web/abshdy/actions/runs/47611798215) passed. Preview [preview-381a52477f87](https://github.com/clawahmed-web/abshdy/releases/tag/preview-381a52477f87) has APK, source ZIP, and checksums.
-- The cut still produces two pieces per operation; ambiguous or hollow contours are rejected. Boolean solid operations, slicer validation, physical printing, and TripoSR inference remain open. Keep moving 3D first, then OCR, then chat.
+- The local 3D editor now divides one supported closed mesh into 2–12 separately editable, capped parts in one undoable operation. The user chooses the custom cut-plane normal, starting offset, and gap; later cuts are distributed across the remaining extent, and unsafe cut positions are shifted away from vertices.
+- Every piece must pass closed-mesh validation before the edit is accepted. Existing face colors stay with their surfaces, caps use the base material color, and each piece exports as its own STL.
+- Focused checks passed 65/65. CI [47612847483](https://github.com/clawahmed-web/abshdy/actions/runs/47612847483) passed Node, backup/package, Android build, and offline-permission checks; OCR [47612847507](https://github.com/clawahmed-web/abshdy/actions/runs/47612847507) passed. Preview [preview-251dbd7d8286](https://github.com/clawahmed-web/abshdy/releases/tag/preview-251dbd7d8286) includes APK, source ZIP, and checksums.
+- The source must be a supported closed mesh and one operation creates at most 12 parts. Boolean solid operations remain under validation; slicer import, physical printing, browser/device review, and real TripoSR inference remain open. Keep moving 3D first, then OCR, then chat.
+
+## Previous checkpoint — inserted PATCH-065-B arbitrary-angle printable cuts (CI and preview passed)
 
 ## Previous checkpoint — inserted PATCH-065-A selected surface coloring (CI and preview passed)
 
