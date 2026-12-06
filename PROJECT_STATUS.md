@@ -2,7 +2,14 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — inserted PATCH-065-M CPU-only TripoSR setup (CI and preview passed)
+## Current checkpoint — inserted PATCH-065-N printer fit split preview
+
+- The web editor previews cut planes and the dimensions of every resulting part if a closed mesh exceeds the printer's build volume on one world axis. It measures the actual capped meshes before enabling Apply. One undo restores the source part.
+- Focused print, mesh, and UI checks passed 78/78. [CI 47627861377](https://github.com/clawahmed-web/abshdy/actions/runs/47627861377), [OCR 47627861397](https://github.com/clawahmed-web/abshdy/actions/runs/47627861397), and [Preview preview-58f5f9ad996e](https://github.com/clawahmed-web/abshdy/releases/tag/preview-58f5f9ad996e) passed.
+- [Source ZIP](https://github.com/clawahmed-web/abshdy/releases/download/preview-58f5f9ad996e/Abshdy-V120-source.zip), [Android APK](https://github.com/clawahmed-web/abshdy/releases/download/preview-58f5f9ad996e/Abshdy-Android-preview.apk), and [SHA-256](https://github.com/clawahmed-web/abshdy/releases/download/preview-58f5f9ad996e/SHA256SUMS.txt).
+- Automatic planning supports one oversized axis and up to 12 pieces. Complex sections may still require manual cuts. A slicer and a physical print remain unverified. Next: PATCH-065-O will verify a local TripoSR reconstruction and resolve any setup blockers.
+
+## Previous checkpoint — inserted PATCH-065-M CPU-only TripoSR setup (CI and preview passed)
 
 - Added the opt-in Windows `-InstallCpuPyTorch` path. It installs official CPU-only PyTorch/TorchVision only when the isolated environment cannot import PyTorch, checks the import, and leaves any working PyTorch installation intact. The existing GPU route and download confirmation remain.
 - The Arabic and English setup guide now shows both GPU setup and an explicit CPU command, with a note that CPU inference can be much slower. Model source and weights remain local and outside Git.

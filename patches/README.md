@@ -4,14 +4,14 @@ The 120 entries are focused completion items. Each actual patch commit adds a PA
 
 Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
-See [PATCH-065.md](PATCH-065.md) and inserted [PATCH-065-A.md](PATCH-065-A.md) through [PATCH-065-M.md](PATCH-065-M.md) for implementation, checks, and remaining verification.
+See [PATCH-065.md](PATCH-065.md) and inserted [PATCH-065-A.md](PATCH-065-A.md) through [PATCH-065-N.md](PATCH-065-N.md) for implementation, checks, and remaining verification.
 
 Current 3D focus: true local TripoSR reconstruction remains the target, with 2.5D relief optional. The editor supports surface/vertex shaping, per-part and face colors, arbitrary-plane cuts, 2–12 capped pieces, Boolean union/subtract/intersect, simple planar-hole repair, project save/load with undo/redo, generated-part print checks, multi-object 3MF color export, separate validated STL files in one ZIP, printer-bed fit checking, orientation suggestions and application, and centered/corner bed placement for the selected part. Windows TripoSR setup now has an explicit CPU-only PyTorch option when PyTorch is unavailable; it does not verify real inference. No slicer import/color check or physical print has run; keep 3D first, then OCR, then chat.
 
 
 ## Latest inserted 3D patch
 
-PATCH-065-M adds an opt-in CPU-only PyTorch setup for the local TripoSR runtime on Windows. It installs CPU wheels only when PyTorch cannot be imported in the isolated environment, verifies the install, and preserves a working PyTorch build. The focused tests passed 13/13; full CI [47626188005](https://github.com/clawahmed-web/abshdy/actions/runs/47626188005), OCR [47626188040](https://github.com/clawahmed-web/abshdy/actions/runs/47626188040), and Preview [preview-71975225a6b4](https://github.com/clawahmed-web/abshdy/releases/tag/preview-71975225a6b4) passed. No TripoSR weights or inference, slicer import, or physical print were tested. PATCH-065-N is next.
+[PATCH-065-N](PATCH-065-N.md) previews a printable split for a closed part that's oversized on one world axis. Apply is available after checking each resulting piece and can be undone. Focused print, mesh, and UI checks passed 78/78. [CI 47627861377](https://github.com/clawahmed-web/abshdy/actions/runs/47627861377), [OCR 47627861397](https://github.com/clawahmed-web/abshdy/actions/runs/47627861397), and [Preview preview-58f5f9ad996e](https://github.com/clawahmed-web/abshdy/releases/tag/preview-58f5f9ad996e) passed. Automatic planning supports one oversized axis and up to 12 pieces. Complex sections may still require manual cuts. A slicer and a physical print remain unverified.
 
 ## Recovery and release foundation (001–010)
 

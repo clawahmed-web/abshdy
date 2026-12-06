@@ -4,6 +4,12 @@
 
 Keep original V120 patch numbering, scope and order unchanged. New owner requests are separate inserted patches, identified by a suffix on the most recent original patch (for example 013-A, 013-B). Implement and verify these additions before resuming the next original patch (014 in this example). Do not renumber or replace the original 120, and track inserted patches separately from original progress.
 
+## Inserted PATCH-065-N — preview cuts to fit the printer
+
+- The web editor previews cut planes and the dimensions of every resulting part if a closed mesh exceeds the printer's build volume on one world axis. It measures the actual capped meshes before enabling Apply. One undo restores the source part.
+- Focused print, mesh, and UI checks passed 78/78. [CI 47627861377](https://github.com/clawahmed-web/abshdy/actions/runs/47627861377), [OCR 47627861397](https://github.com/clawahmed-web/abshdy/actions/runs/47627861397), and [Preview preview-58f5f9ad996e](https://github.com/clawahmed-web/abshdy/releases/tag/preview-58f5f9ad996e) passed.
+- Automatic planning supports one oversized axis and up to 12 pieces. Complex sections may still require manual cuts. A slicer and a physical print remain unverified. Next: PATCH-065-O for local reconstruction verification.
+
 ## Inserted PATCH-065-M — optional local CPU PyTorch setup for TripoSR
 
 - Added a Windows `-InstallCpuPyTorch` option that installs official CPU-only PyTorch/TorchVision into the isolated TripoSR environment only when PyTorch cannot be imported, then verifies the import. It leaves working PyTorch installs in place and preserves the current GPU setup flow.

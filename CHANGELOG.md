@@ -1,5 +1,11 @@
 # Changelog
 
+## Inserted PATCH-065-N — preview cuts to fit the printer
+
+- The web editor previews cut planes and the dimensions of every resulting part if a closed mesh exceeds the printer's build volume on one world axis. It measures the actual capped meshes before enabling Apply. One undo restores the source part.
+- Focused print, mesh, and UI checks passed 78/78. [CI 47627861377](https://github.com/clawahmed-web/abshdy/actions/runs/47627861377), [OCR 47627861397](https://github.com/clawahmed-web/abshdy/actions/runs/47627861397), and [Preview preview-58f5f9ad996e](https://github.com/clawahmed-web/abshdy/releases/tag/preview-58f5f9ad996e) passed.
+- Automatic planning supports one oversized axis and up to 12 pieces. Complex sections may still require manual cuts. A slicer and a physical print remain unverified.
+
 ## Inserted PATCH-065-M — opt-in CPU PyTorch setup for TripoSR (CI and preview passed)
 
 - Added the Windows `-InstallCpuPyTorch` option for official CPU-only PyTorch/TorchVision wheels when PyTorch is unavailable in the isolated environment; a working install is kept. Added bilingual UI guidance and the command example.
