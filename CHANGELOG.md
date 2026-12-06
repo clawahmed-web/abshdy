@@ -1,9 +1,9 @@
 # Changelog
 
-## Original PATCH-063 — separate RAM and TripoSR VRAM guidance
+## Original PATCH-063 — separate RAM and TripoSR VRAM guidance (CI and preview passed)
 
 - Hardware profiles now distinguish general system memory from image-to-3D GPU readiness. A 4 GB adapter is explicitly below TripoSR's approximate 6 GB reference even when host RAM is 16 GB; meeting that reference still does not guarantee inference.
-- The 3D photo note is bilingual and explains unknown VRAM, low VRAM, and constrained CPU fallback. The focused 3D/hardware suite passed 80/81; the sole failure was a loopback API connection blocked by Windows EACCES. Hardware/UI checks passed 18/18, syntax checks passed, and CI is pending.
+- The 3D photo note is bilingual and explains unknown VRAM, low VRAM, and constrained CPU fallback. The focused 3D/hardware suite passed 80/81; its only failure was a loopback API call blocked by Windows EACCES. Hardware/UI checks passed 18/18 and syntax checks passed. - CI [47606237453](https://github.com/clawahmed-web/abshdy/actions/runs/47606237453) passed Node tests, backup verification, Android build, packaging, and preview publishing; OCR [47606237490](https://github.com/clawahmed-web/abshdy/actions/runs/47606237490) passed. Release [preview-279ce44ca0db](https://github.com/clawahmed-web/abshdy/releases/tag/preview-279ce44ca0db) contains the APK, source ZIP, and SHA-256 sums. No target RTX 3060 measurement or real TripoSR inference was run.
 
 ## Original PATCH-062 — verified NVIDIA VRAM reporting (CI and preview passed)
 

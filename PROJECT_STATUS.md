@@ -2,10 +2,10 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — original PATCH-063 RAM and TripoSR VRAM guidance (CI pending)
+## Current checkpoint — original PATCH-063 RAM and TripoSR VRAM guidance (CI and preview passed; inference remains untested)
 
 - The hardware API now reports general RAM/model guidance separately from image-to-3D VRAM readiness. A detected 4 GB GPU is below TripoSR's approximate 6 GB reference even when system RAM is 16 GB; 6 GB or more is only a reference, not a success guarantee.
-- The 3D photo status explains unknown/low/reference VRAM and whether low RAM could constrain CPU fallback in Arabic and English. The focused 3D/hardware suite passed 80/81; its only failure was a loopback API connection blocked by Windows EACCES. Hardware/UI checks passed 18/18 and syntax checks passed. CI is pending. No target GPU probe or TripoSR inference was run.
+- The 3D photo status explains unknown/low/reference VRAM and whether low RAM could constrain CPU fallback in Arabic and English. The focused 3D/hardware suite passed 80/81; its only failure was a loopback API connection blocked by Windows EACCES. Hardware/UI checks passed 18/18 and syntax checks passed. - CI [47606237453](https://github.com/clawahmed-web/abshdy/actions/runs/47606237453) passed Node tests, backup verification, Android build, packaging, and preview publishing; OCR [47606237490](https://github.com/clawahmed-web/abshdy/actions/runs/47606237490) passed. Release [preview-279ce44ca0db](https://github.com/clawahmed-web/abshdy/releases/tag/preview-279ce44ca0db) contains the APK, source ZIP, and SHA-256 sums. No target RTX 3060 measurement or real TripoSR inference was run.
 
 ## Previous checkpoint — original PATCH-062 NVIDIA VRAM reporting (CI and preview passed)
 

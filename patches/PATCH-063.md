@@ -1,4 +1,4 @@
-# Original PATCH-063 — separate RAM and TripoSR VRAM guidance
+# Original PATCH-063 — separate RAM and TripoSR VRAM guidance (CI and preview passed)
 
 ## Implemented
 
@@ -8,8 +8,8 @@
 
 ## Verification
 
-- The focused 3D/hardware suite passed 80/81; its only failure was the local status API test, which could not connect to loopback because of Windows EACCES. The hardware and TripoSR UI subset passed 18/18.
-- The focused local /api/status integration test could not connect to loopback and failed with Windows EACCES; it is pending GitHub CI. The full CI and preview are pending.
+- The focused 3D/hardware suite passed 80/81;
+- CI [47606237453](https://github.com/clawahmed-web/abshdy/actions/runs/47606237453) passed Node tests, backup verification, Android build, packaging, and preview publishing; OCR [47606237490](https://github.com/clawahmed-web/abshdy/actions/runs/47606237490) passed. Release [preview-279ce44ca0db](https://github.com/clawahmed-web/abshdy/releases/tag/preview-279ce44ca0db) contains the APK, source ZIP, and SHA-256 sums. No target RTX 3060 measurement or real TripoSR inference was run.
 - No target RTX 3060 probe, real TripoSR inference, browser review, or print test was run.
 
 ## Next
