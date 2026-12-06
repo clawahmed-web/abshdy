@@ -1,5 +1,11 @@
 # Changelog
 
+## Inserted PATCH-065-O — prepare TripoSR for offline Windows reconstruction
+
+- Windows setup caches the DINO encoder configuration for offline TripoSR. Reconstruction and readiness share the same cache. A new optional CPU surface extractor uses a prebuilt wheel, and the setup uses compatible Python packages.
+- The Windows-focused suite passed 23/23, including the local readiness endpoint and a missing/present DINO configuration fixture. The setup parser, three path-guard cases, and relevant JavaScript and Python syntax checks passed. [CI 47629336216](https://github.com/clawahmed-web/abshdy/actions/runs/47629336216) passed on attempt 2 after Maven Central returned HTTP 429 to the APK build in attempt 1. [OCR 47629336293](https://github.com/clawahmed-web/abshdy/actions/runs/47629336293) passed.
+- [Preview preview-3b562fa5ae58](https://github.com/clawahmed-web/abshdy/releases/tag/preview-3b562fa5ae58) includes [Web source ZIP](https://github.com/clawahmed-web/abshdy/releases/download/preview-3b562fa5ae58/Abshdy-V120-source.zip), [Android APK](https://github.com/clawahmed-web/abshdy/releases/download/preview-3b562fa5ae58/Abshdy-Android-preview.apk), and [SHA-256](https://github.com/clawahmed-web/abshdy/releases/download/preview-3b562fa5ae58/SHA256SUMS.txt). The Windows verification environment is still downloading the checkpoint and dependencies. Device performance, the Android 3D experience, slicer compatibility, and printing remain unverified.
+
 ## Inserted PATCH-065-N — preview cuts to fit the printer
 
 - The web editor previews cut planes and the dimensions of every resulting part if a closed mesh exceeds the printer's build volume on one world axis. It measures the actual capped meshes before enabling Apply. One undo restores the source part.
