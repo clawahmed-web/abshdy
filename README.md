@@ -32,6 +32,8 @@ You can check the installed runtime using a local image. This runs TripoSR and r
 node .\scripts\verify-local-triposr.mjs .\object.png
 ~~~
 
+One public TripoSR chair image was reconstructed on the Windows test host in 94.255 seconds using four CPU threads. Its editable colors and mesh geometry were checked. The result split into three closed pieces that were opened with an independent STL reader. See [the verification record](patches/PATCH-065-R.md) for the sample and remaining device and print checks.
+
 ## Android local preview
 
 Every successful build from `develop` publishes the Android APK, full Web/Android source ZIP, and SHA-256 checksums to [the latest preview release](https://github.com/clawahmed-web/abshdy/releases/latest). Direct downloads: [Android APK](https://github.com/clawahmed-web/abshdy/releases/latest/download/Abshdy-Android-preview.apk) · [Full project source ZIP](https://github.com/clawahmed-web/abshdy/releases/latest/download/Abshdy-V120-source.zip) · [Checksums](https://github.com/clawahmed-web/abshdy/releases/latest/download/SHA256SUMS.txt).

@@ -1,5 +1,12 @@
 # Changelog
 
+## Inserted PATCH-065-R — verify real local image-to-3D on Windows
+
+- Fixed two Windows reconstruction blockers: skip initialization for unused background removal, and create TripoSR's per-image output directory before each reconstruction attempt.
+- The [upstream chair image](https://github.com/VAST-AI-Research/TripoSR/blob/107cefdc244c39106fa830359024f6a2f1c78871/examples/chair.png) reconstructed from verified official model weights on Windows with Python 3.12.3 and PyTorch 2.15.0+cpu. The runner measured 94.255 seconds on four CPU threads. The editable mesh had 9,134 vertices and 18,268 colored triangles. Its normalized dimensions were 57.24 × 51.93 × 100.00 mm. Vertex editing and whole-part recoloring passed.
+- The closed model exported as STL and 3MF. The printer planner split it on X and Z into three closed pieces for a sample 46.94 × 52.93 × 82.00 mm build volume. Trimesh independently confirmed all STL pieces were closed and fit. The split 3MF contained three build items, millimeter units, and 10,943 color entries.
+- 25/25 focused local tests and JavaScript and PowerShell syntax checks passed. [CI 47651011704](https://github.com/clawahmed-web/abshdy/actions/runs/47651011704), [OCR 47651011683](https://github.com/clawahmed-web/abshdy/actions/runs/47651011683), and [Preview preview-bb0cbf64a7f2](https://github.com/clawahmed-web/abshdy/releases/tag/preview-bb0cbf64a7f2) passed.
+
 ## Inserted PATCH-065-Q — printer-fit split on multiple axes
 
 - The print planner can preview cuts for a closed part that exceeds the entered build volume on more than one world axis. It checks each resulting part for closure and size before offering Apply. The preview shows cut positions and dimensions. One undo restores the original scene.

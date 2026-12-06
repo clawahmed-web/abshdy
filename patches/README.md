@@ -4,14 +4,14 @@ The 120 entries are focused completion items. Each actual patch commit adds a PA
 
 Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
-See [PATCH-065.md](PATCH-065.md) and inserted [PATCH-065-A.md](PATCH-065-A.md) through [PATCH-065-Q.md](PATCH-065-Q.md) for implementation, checks, and remaining verification.
+See [PATCH-065.md](PATCH-065.md) and inserted [PATCH-065-A.md](PATCH-065-A.md) through [PATCH-065-R.md](PATCH-065-R.md) for implementation, checks, and remaining verification.
 
-Current 3D focus: true local TripoSR reconstruction remains the target, with 2.5D relief optional. The editor supports surface/vertex shaping, per-part and face colors, arbitrary-plane cuts, 2–12 capped pieces, Boolean union/subtract/intersect, simple planar-hole repair, project save/load with undo/redo, generated-part print checks, multi-object 3MF color export, separate validated STL files in one ZIP, printer-bed fit checking, orientation suggestions and application, and centered/corner bed placement for the selected part. Windows TripoSR setup now has an explicit CPU-only PyTorch option when PyTorch is unavailable; it does not verify real inference. No slicer import/color check or physical print has run; keep 3D first, then OCR, then chat.
+Current 3D focus: one real TripoSR CPU reconstruction has passed on Windows, with 2.5D relief available separately. The editor supports surface/vertex shaping, per-part and face colors, arbitrary-plane cuts, 2–12 capped pieces, Boolean union/subtract/intersect, simple planar-hole repair, project save/load with undo/redo, generated-part print checks, multi-object 3MF color export, separate validated STL files in one ZIP, printer-bed fit checking, orientation suggestions and application, and centered/corner bed placement for the selected part. Windows TripoSR setup offers a CPU PyTorch option and a prebuilt CPU extractor. No slicer import/color check or physical print has run; keep 3D first, then OCR, then chat.
 
 
 ## Latest inserted 3D patch
 
-[PATCH-065-Q](PATCH-065-Q.md) previews printer fit cuts on more than one axis. It checks the closed geometry and dimensions of each piece before applying the edit. 71/71 focused print, mesh, and UI tests passed. [CI 47649940531](https://github.com/clawahmed-web/abshdy/actions/runs/47649940531), [OCR 47649940410](https://github.com/clawahmed-web/abshdy/actions/runs/47649940410), and [Preview preview-453d3f7e3ad4](https://github.com/clawahmed-web/abshdy/releases/tag/preview-453d3f7e3ad4) passed. The planner offers up to 12 pieces and can fall back to manual cuts for complex cross-sections. The Windows TripoSR sample, slicer review, and physical printing remain open.
+[PATCH-065-R](PATCH-065-R.md) fixes Windows startup and OBJ export and records a real CPU reconstruction. The chair sample exported as three closed pieces that fit the entered build volume. 25/25 focused local tests and JavaScript and PowerShell syntax checks passed. [CI 47651011704](https://github.com/clawahmed-web/abshdy/actions/runs/47651011704), [OCR 47651011683](https://github.com/clawahmed-web/abshdy/actions/runs/47651011683), and [Preview preview-bb0cbf64a7f2](https://github.com/clawahmed-web/abshdy/releases/tag/preview-bb0cbf64a7f2) passed. This is one public test photo on the Windows verification host. Lenovo and phone performance, desktop slicer import, and physical printing remain to be verified.
 
 ## Recovery and release foundation (001–010)
 
