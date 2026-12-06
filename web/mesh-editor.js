@@ -843,7 +843,7 @@ export function setCylinderDimensions(objects, objectId, dimensions) {
   return setPrimitiveDimensions(objects, objectId, dimensions, "Cylinder");
 }
 
-export function setMeshObjectColor(objects, objectId, hexColor) {
+export function setMeshObjectColor(objects, objectId, hexColor, { uniform = false } = {}) {
   if (typeof hexColor !== "string" || !/^#[0-9a-f]{6}$/i.test(hexColor)) {
     throw new TypeError("Choose a six-digit HTML color for this part.");
   }
@@ -853,7 +853,8 @@ export function setMeshObjectColor(objects, objectId, hexColor) {
   const color = [1, 3, 5].map(start => parseInt(hexColor.slice(start, start + 2), 16) / 255);
   const material = normalizeMeshMaterial({
     ...previous,
-    baseColorFactor: [...color, previous.baseColorFactor[3]]
+    baseColorFactor: [...color, previous.baseColorFactor[3]],
+    faceColors: uniform ? null : previous.faceColors
   });
   return objects.map(object => object === source ? { ...object, material } : object);
 }

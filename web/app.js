@@ -131,6 +131,7 @@ const words = {
     regionDeleteWarning: "حذف المساحة يترك فتحة؛ لن يتاح تصدير STL حتى يُصلح المجسم.",
     regionSelectionCount: "المثلثات المحددة:", regionDeleted: "اتحذفت المثلثات المحددة وظهرت فتحة. أصلحها قبل الطباعة.",
     surfacePaintColor: "لون السطح", paintSurfaceSelection: "تلوين المساحة المحددة", surfacePainted: "اتلوّن السطح المحدد.",
+    useUniformPartColor: "وحّد لون الجزء", uniformPartColorApplied: "اتوحّد لون السطح كله. تقدر تتراجع وترجع الألوان السابقة.",
     extrusionHeight: "ارتفاع الإضافة (مم)", extrudeSurfaceRegion: "بروز المساحة المحددة",
     extrusionHint: "اختَر مساحة من السطح وحدد ارتفاع بروزها للخارج. لو باقي المجسم فيه فتحة، تصدير STL هيفضل مقفول لحد الإصلاح.",
     regionExtruded: "اتضاف بروز من السطح المحدد والمجسم لسه مغلق.",
@@ -409,6 +410,7 @@ const words = {
     regionDeleteWarning: "Deleting an area leaves an opening. STL export stays disabled until the mesh is repaired.",
     regionSelectionCount: "Selected triangles:", regionDeleted: "Selected triangles were removed and left an opening. Repair the mesh before printing.",
     surfacePaintColor: "Surface color", paintSurfaceSelection: "Color selected area", surfacePainted: "Selected surface area colored.",
+    useUniformPartColor: "Apply one color to the part", uniformPartColorApplied: "Applied one color to the whole surface. Undo restores the previous colors.",
     extrusionHeight: "Extrusion height (mm)", extrudeSurfaceRegion: "Raise selected surface area",
     extrusionHint: "Select a surface area and set how far it rises. STL export still checks the entire mesh for open surfaces.",
     regionExtruded: "The selected surface was extruded and the solid remains closed.",
@@ -2295,6 +2297,7 @@ function syncMeshEditorControls() {
   $("object-name").value = object?.name || "";
   $("mesh-object-color").disabled = !object;
   $("mesh-object-color").value = meshObjectColorHex(object);
+  $("mesh-uniform-color").hidden = !object?.material?.faceColors?.length;
   const fields = [
     ["position-x", "position", 0], ["position-y", "position", 1], ["position-z", "position", 2],
     ["object-rotation-x", "rotation", 0], ["object-rotation-y", "rotation", 1], ["object-rotation-z", "rotation", 2],
@@ -2873,6 +2876,20 @@ $("mesh-object-color").addEventListener("change", () => {
     setNotice("mesh-status", t("colorUpdated"));
   } catch (error) {
     $("mesh-object-color").value = meshObjectColorHex(object);
+    setNotice("mesh-status", t("colorError") + " " + error.message, true);
+  }
+});
+$("mesh-uniform-color").addEventListener("click", () => {
+  const object = selectedMeshObject();
+  if (!object?.material?.faceColors?.length) return;
+  const color = $("mesh-object-color").value;
+  try {
+    const recolored = setMeshObjectColor(state.mesh.objects, object.id, color, { uniform: true });
+    rememberMeshEdit();
+    state.mesh.objects = recolored;
+    refreshEditorScene();
+    setNotice("mesh-status", t("uniformPartColorApplied"));
+  } catch (error) {
     setNotice("mesh-status", t("colorError") + " " + error.message, true);
   }
 });
@@ -3519,7 +3536,10 @@ async function reconstructPhotoImage(file) {
     const mesh = parseObjMesh(obj);
     const generatedId = newMeshObjectId();
     const generatedName = file.name.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "AI model";
-    const generatedObject = createMeshObject(mesh, { id: generatedId, name: generatedName, kind: "ai" });
+    const generatedObject = createMeshObject(mesh, {
+      id: generatedId, name: generatedName, kind: "ai",
+      material: mesh.faceColors ? { faceColors: mesh.faceColors } : null
+    });
     state.mesh.objects = appendMeshObject(state.mesh.objects, generatedObject);
     state.mesh.selectedObjectId = generatedId;
     state.mesh.selectedVertexIndex = null;

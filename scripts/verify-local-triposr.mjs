@@ -22,7 +22,10 @@ try {
   const result = await reconstructLocalMesh(await readFile(imageFile), mime);
   assert.ok(result.inferenceDurationMs > 0, "Expected a measured model run time.");
   const mesh = parseObjMesh(result.mesh.toString("utf8"));
-  const object = createMeshObject(mesh, { id: "reconstruction", name: "Reconstruction", kind: "ai" });
+  const object = createMeshObject(mesh, {
+    id: "reconstruction", name: "Reconstruction", kind: "ai",
+    material: mesh.faceColors ? { faceColors: mesh.faceColors } : null
+  });
   const print = inspectMeshForPrint([object], object.id);
   assert.ok(print.dimensionsMm.every(size => Number.isFinite(size) && size > 0));
   if (outputObj) await writeFile(outputObj, result.mesh, { flag: "wx" });
@@ -30,7 +33,7 @@ try {
   const originalVertex = [...object.mesh.vertices[0]];
   const changedVertex = [originalVertex[0] + 0.01, originalVertex[1], originalVertex[2]];
   const edited = setMeshVertex([object], object.id, 0, changedVertex);
-  const recolored = setMeshObjectColor(edited, object.id, "#1670ad");
+  const recolored = setMeshObjectColor(edited, object.id, "#1670ad", { uniform: true });
   assert.deepEqual(recolored[0].mesh.vertices[0], changedVertex);
   assert.equal(recolored[0].material.baseColorFactor[0], 0x16 / 255);
   assert.deepEqual(object.mesh.vertices[0], originalVertex);
@@ -44,6 +47,7 @@ try {
     volumeMm3: print.volumeMm3,
     geometryEditVerified: true,
     colorEditVerified: true,
+    generatedColoredFaces: object.material?.faceColors?.length ?? 0,
     printClosed: print.valid,
     firstPrintError: print.errors[0] ?? null,
     stlBytes: null,

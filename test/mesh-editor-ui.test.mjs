@@ -83,3 +83,10 @@ test("print split controls stage piece dimensions before making one undoable edi
   assert.match(app, /applyEditableMeshSplit\(preview\.objectId, preview\.plan\)/);
   assert.match(app, /function applyEditableMeshSplit\(sourceId, split\) \{\s*rememberMeshEdit\(\);\s*state\.mesh\.objects = split\.objects/);
 });
+
+test("the 3D editor uses generated face colors and lets the user apply a uniform color", () => {
+  assert.match(app, /material: mesh\.faceColors \? \{ faceColors: mesh\.faceColors \} : null/);
+  assert.match(page, /id="mesh-uniform-color"[^>]*data-i18n="useUniformPartColor"[^>]*hidden/);
+  assert.match(app, /\$\("mesh-uniform-color"\)\.hidden = !object\?\.material\?\.faceColors\?\.length/);
+  assert.match(app, /\$\("mesh-uniform-color"\)\.addEventListener\("click"[\s\S]*setMeshObjectColor\(state\.mesh\.objects, object\.id, color, \{ uniform: true \}\)[\s\S]*rememberMeshEdit\(\)/);
+});

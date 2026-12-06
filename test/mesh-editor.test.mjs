@@ -947,3 +947,17 @@ test("mesh extrusion height stays in world millimeters on rotated and scaled par
   assert.equal(validateClosedMesh(after).valid, true);
 });
 
+
+test("explicit whole-surface color clears imported or painted face colors", () => {
+  const mesh = createPrimitiveMesh("Box");
+  const material = { baseColorFactor: [0, 1, 0, 1], faceColors: mesh.faces.map(() => [1, 0, 0]) };
+  const source = createMeshObject(mesh, { id: "colored", material });
+  const baseChange = setMeshObjectColor([source], source.id, "#0000ff");
+  assert.deepEqual(baseChange[0].material.faceColors, source.material.faceColors);
+
+  const uniform = setMeshObjectColor(baseChange, source.id, "#0000ff", { uniform: true });
+  assert.equal(uniform[0].mesh, source.mesh);
+  assert.equal(uniform[0].material.faceColors, null);
+  assert.ok(combineMeshObjects(uniform).faceColors.every(color => color.join(",") === "0,0,1"));
+  assert.deepEqual(source.material.faceColors, material.faceColors);
+});

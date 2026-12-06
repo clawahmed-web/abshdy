@@ -63,3 +63,23 @@ test("rejects invalid MTL colors and still imports OBJ without a material file",
   assert.equal(parseObjScene(obj)[0].material, null);
   assert.throws(() => parseObjScene(obj, "newmtl Bad\nKd 2 0 0"), /diffuse color/i);
 });
+
+test("TripoSR-style OBJ RGB vertices become editable triangle colors", () => {
+  const obj = [
+    "v 0 0 0 1 0 0 # red", "v 1 0 0 0 1 0", "v 0 1 0 0 0 1",
+    "v 0 0 1 0 0 0", "usemtl Generated", "f 1 2 3", "f 1 2 4"
+  ].join("\n");
+  const mesh = parseObjMesh(obj);
+  assert.deepEqual(mesh.faces, [[0, 1, 2], [0, 1, 3]]);
+  assert.deepEqual(mesh.faceColors, [[1/3, 1/3, 1/3], [1/3, 1/3, 0]]);
+  const [part] = parseObjScene(obj, "newmtl Generated\nKd 0.1 0.3 0.4");
+  assert.deepEqual(part.material.baseColorFactor, [0.1, 0.3, 0.4, 1]);
+  assert.deepEqual(part.material.faceColors, mesh.faceColors);
+});
+
+test("ordinary OBJ homogeneous values and invalid optional RGB preserve geometry", () => {
+  const obj = "v 0 0 0 0.5\nv 1 0 0 2 0 1\nv 0 1 0 0 0 NaN\nf 1 2 3";
+  assert.equal(parseObjMesh(obj).faces.length, 1);
+  assert.equal(parseObjMesh(obj).faceColors, undefined);
+  assert.equal(parseObjScene(obj)[0].material, null);
+});

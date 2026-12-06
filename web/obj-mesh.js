@@ -8,6 +8,7 @@ function readObj(source) {
     throw new TypeError("OBJ data is empty or exceeds the safe limit.");
   }
   const vertices = [];
+  const vertexColors = [];
   const groups = new Map();
   let materialName = "";
   const getGroup = () => {
@@ -15,8 +16,8 @@ function readObj(source) {
     return groups.get(materialName);
   };
   for (const rawLine of source.split(/\r\n?|\n/)) {
-    const line = rawLine.trim();
-    if (!line || line.startsWith("#")) continue;
+    const line = rawLine.split("#", 1)[0].trim();
+    if (!line) continue;
     const fields = line.split(/\s+/);
     if (fields[0] === "v") {
       if (fields.length < 4 || vertices.length >= MAX_VERTICES) {
@@ -25,6 +26,9 @@ function readObj(source) {
       const vertex = fields.slice(1, 4).map(Number);
       if (vertex.some(value => !Number.isFinite(value))) throw new TypeError("OBJ contains a non-finite vertex.");
       vertices.push(vertex);
+      // TripoSR's OBJ exporter appends normalized RGB to xyz. A lone extra value is the standard OBJ w coordinate.
+      const color = fields.length === 7 ? fields.slice(4).map(Number) : null;
+      vertexColors.push(color?.every(value => Number.isFinite(value) && value >= 0 && value <= 1) ? color : null);
     } else if (fields[0] === "usemtl") {
       materialName = fields.slice(1).join(" ").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 60);
       if (!materialName) throw new TypeError("OBJ material name is empty.");
@@ -49,7 +53,7 @@ function readObj(source) {
   const triangleCount = [...groups.values()].reduce((sum, group) => sum + group.faces.length, 0);
   if (vertices.length < 3 || triangleCount < 1) throw new TypeError("OBJ does not contain a usable 3D mesh.");
   if (triangleCount > MAX_TRIANGLES) throw new TypeError("OBJ contains too many triangles.");
-  return { vertices, groups };
+  return { vertices, groups, vertexColors };
 }
 
 function normalizeVertices(vertices) {
@@ -109,15 +113,28 @@ function parseMtlMaterials(source) {
   return materials;
 }
 
+const DEFAULT_COLOR = [0.3, 0.91, 0.83, 1];
+
+function faceColorsFromVertices(faces, vertexColors, defaultColor = DEFAULT_COLOR) {
+  if (!faces.some(face => face.some(index => vertexColors[index] !== null))) return null;
+  return faces.map(face => {
+    const [first, second, third] = face.map(index => vertexColors[index] || defaultColor);
+    return [0, 1, 2].map(channel => (first[channel] + second[channel] + third[channel]) / 3);
+  });
+}
+
 export function parseObjMesh(source) {
-  const { vertices, groups } = readObj(source);
+  const { vertices, groups, vertexColors } = readObj(source);
   const normalizedVertices = normalizeVertices(vertices);
   const faces = [...groups.values()].flatMap(group => group.faces);
-  return { vertices: normalizedVertices, faces, units: "mm", nominalSizeMm: 100 };
+  const faceColors = faceColorsFromVertices(faces, vertexColors);
+  const mesh = { vertices: normalizedVertices, faces, units: "mm", nominalSizeMm: 100 };
+  if (faceColors) mesh.faceColors = faceColors;
+  return mesh;
 }
 
 export function parseObjScene(source, materialSource = "") {
-  const { vertices, groups } = readObj(source);
+  const { vertices, groups, vertexColors } = readObj(source);
   const normalizedVertices = normalizeVertices(vertices);
   const materials = parseMtlMaterials(materialSource);
   return [...groups.values()].map(group => {
@@ -130,9 +147,11 @@ export function parseObjScene(source, materialSource = "") {
       }
       return remap.get(index);
     }));
-    const material = materials.get(group.materialName) || (group.materialName ? {
-      name: group.materialName, baseColorFactor: [0.3, 0.91, 0.83, 1], metallicFactor: 0, roughnessFactor: 1
+    const baseMaterial = materials.get(group.materialName) || (group.materialName ? {
+      name: group.materialName, baseColorFactor: DEFAULT_COLOR.slice(), metallicFactor: 0, roughnessFactor: 1
     } : null);
+    const faceColors = faceColorsFromVertices(group.faces, vertexColors, baseMaterial?.baseColorFactor);
+    const material = faceColors ? { ...baseMaterial, faceColors } : baseMaterial;
     return {
       name: group.materialName || "Imported OBJ",
       material,
