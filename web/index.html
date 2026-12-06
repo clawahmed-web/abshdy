@@ -284,6 +284,16 @@
                   <button class="quiet" id="duplicate-object" type="button" data-i18n="duplicatePart">نسخ الجزء</button>
                   <button class="quiet" id="delete-object" type="button" data-i18n="deletePart">حذف الجزء</button>
                 </div>
+                <div class="split-print-controls">
+                  <h3 data-i18n="splitPrintTitle">قصّ المجسم لأجزاء للطباعة</h3>
+                  <p class="small-note" data-i18n="splitPrintHint">اختر محور القص وموضعه بالملليمتر المحلي. أبشدي يقفل سطح القطع ويفحص كل جزء؛ المجسمات المجوفة والقص على حدود موجودة تحتاج إصلاحًا يدويًا.</p>
+                  <label><span data-i18n="cutAxis">محور القص المحلي</span><select id="split-axis"><option value="x">X</option><option value="y">Y</option><option value="z" selected>Z</option></select></label>
+                  <label><span data-i18n="cutPosition">موضع القص المحلي (مم)</span><input id="split-offset" type="number" step="0.01" value="0"></label>
+                  <p id="split-cut-range" class="small-note" aria-live="polite"></p>
+                  <label><span data-i18n="cutGap">المسافة بين القطعتين (مم)</span><input id="split-gap" type="number" min="0" max="50" step="0.5" value="3"></label>
+                  <button class="primary" id="split-mesh-object" type="button" data-i18n="splitPrintable">قصّ الجزء إلى قطعتين قابلتين للطباعة</button>
+                  <button class="quiet" id="export-selected-stl" type="button" data-i18n="exportSelectedStl" disabled>تصدير الجزء المحدد STL</button>
+                </div>
               </div>
               <label class="upload-label"><span data-i18n="importObj">استيراد ملف OBJ أو GLB</span><input id="mesh-import-files" type="file" accept=".obj,.mtl,.glb,model/gltf-binary,text/plain" multiple></label>
               <p class="small-note" data-i18n="modelImportHint">اختَر ملف GLB أو ملف OBJ ومعه MTL. المعاينة تعرض ألوان الخامات وتحفظ بياناتها، لكنها لا تطبق صور الخامات المضمّنة حاليًا.</p>

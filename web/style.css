@@ -193,6 +193,9 @@ h2 { font-size: 17px; margin-bottom: 16px; }
 .audit-event-fields { color: var(--accent) !important; }
 .surface-edit-controls, .brush-controls { display: grid; gap: 9px; }
 .surface-region-controls { display: grid; gap: 8px; padding: 9px; border: 1px solid #4a3940; border-radius: 8px; background: #201a21; }
+.split-print-controls { display: grid; gap: 9px; padding: 11px; border: 1px solid #2f5a64; border-radius: 9px; background: #102127; }
+.split-print-controls h3, .split-print-controls p { margin: 0; }
+.split-print-controls input, .split-print-controls select { width: 100%; min-width: 0; }
 .surface-extrude-controls { display: grid; gap: 8px; }
 .surface-extrude-controls label { display: grid; grid-template-columns: 1fr minmax(84px, .4fr); align-items: center; gap: 8px; }
 .surface-extrude-controls input { width: 100%; min-width: 0; }
