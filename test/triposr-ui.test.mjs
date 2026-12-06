@@ -107,6 +107,17 @@ test("TripoSR setup uses a compatible Python and builds torchmcubes against inst
   assert.match(app, /CUDA Toolkit 12\+ is optional for GPU surface extraction/);
 });
 
+test("TripoSR setup offers an explicit local CPU-only PyTorch path", () => {
+  assert.match(triposrSetup, /\[switch\]\$InstallCpuPyTorch/);
+  assert.match(triposrSetup, /if \(\$InstallCpuPyTorch\)[\s\S]*pip install torch torchvision --index-url https:\/\/download\.pytorch\.org\/whl\/cpu/);
+  assert.match(triposrSetup, /CPU-only PyTorch installed but failed its import check/);
+  assert.match(triposrSetup, /rerun with -InstallCpuPyTorch/);
+  assert.match(page, /setup-triposr\.ps1 -InstallCpuPyTorch -PersistUserEnvironment/);
+  assert.match(page, /data-i18n="triposrCpuNote"/);
+  assert.match(app, /triposrCpuNote: "[^\"]+"/);
+  assert.equal((app.match(/triposrCpuNote:/g) || []).length, 2);
+});
+
 test("chat distinguishes Ollama states and disables sending without an installed model", () => {
   assert.match(app, /ollamaNoModels/);
   assert.match(app, /ollamaOffline/);

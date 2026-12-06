@@ -3,7 +3,8 @@ param(
   [string]$InstallRoot = (Join-Path $env:LOCALAPPDATA 'Abshdy\TripoSR'),
   [string]$ModelRoot = (Join-Path $env:LOCALAPPDATA 'Abshdy\models\TripoSR'),
   [switch]$Yes,
-  [switch]$PersistUserEnvironment
+  [switch]$PersistUserEnvironment,
+  [switch]$InstallCpuPyTorch
 )
 
 $ErrorActionPreference = 'Stop'
@@ -75,14 +76,26 @@ if (-not (Test-Path -LiteralPath $venvPython -PathType Leaf)) {
   if ($LASTEXITCODE -ne 0) { throw 'Could not create the isolated TripoSR Python environment.' }
 }
 
-& $venvPython -c 'import torch; print(torch.__version__); print("CUDA available:", torch.cuda.is_available())' 2>$null
+$torchCheck = 'import torch; print(torch.__version__); print("CUDA available:", torch.cuda.is_available())'
+& $venvPython -c $torchCheck 2>$null
 if ($LASTEXITCODE -ne 0) {
-  Write-Host ''
-  Write-Host 'Install the GPU-enabled PyTorch build that matches this computer from https://pytorch.org/get-started/locally/.'
-  Write-Host 'Copy the command selected on that page, but use this isolated Python instead of its pip3 command:'
-  Write-Host ('& ' + (ConvertTo-Json -Compress $venvPython) + ' -m pip install')
-  Write-Host 'Then run setup-triposr.ps1 again.'
-  exit 2
+  if ($InstallCpuPyTorch) {
+    Write-Host ''
+    Write-Host 'Installing the official CPU-only PyTorch and TorchVision wheels into the isolated TripoSR environment.'
+    & $venvPython -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+    if ($LASTEXITCODE -ne 0) { throw 'Could not install CPU-only PyTorch. Review the pip error, then rerun setup.' }
+    & $venvPython -c $torchCheck
+    if ($LASTEXITCODE -ne 0) { throw 'CPU-only PyTorch installed but failed its import check.' }
+    Write-Host 'CPU-only PyTorch is ready; image reconstruction may be substantially slower than CUDA.'
+  } else {
+    Write-Host ''
+    Write-Host 'Install the GPU-enabled PyTorch build that matches this computer from https://pytorch.org/get-started/locally/.'
+    Write-Host 'Copy the command selected on that page, but use this isolated Python instead of its pip3 command:'
+    Write-Host ('& ' + (ConvertTo-Json -Compress $venvPython) + ' -m pip install')
+    Write-Host 'For a local CPU-only setup, rerun with -InstallCpuPyTorch.'
+    Write-Host 'Then run setup-triposr.ps1 again.'
+    exit 2
+  }
 }
 
 $nvcc = Get-Command nvcc -ErrorAction SilentlyContinue
