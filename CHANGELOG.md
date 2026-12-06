@@ -1,5 +1,12 @@
 # Changelog
 
+## Original PATCH-065 — TripoSR low-VRAM startup and inference time (CI and preview passed)
+
+- The local TripoSR preflight now reads total CUDA VRAM. Below 4 GB it starts at chunk size 32; from 4 GB to under 6 GB it tries 64 then 32 before CPU fallback; unknown or 6 GB and above keeps the existing fallback order. This is a conservative starting rule, not a guarantee of available memory or success.
+- Successful local reconstruction now returns the elapsed model-command time, including memory retries/fallback. The API sends it in a bounded response header and the Arabic/English 3D UI displays it; it is not saved to disk or attached to the image.
+- Focused runner tests passed 6/6 and 3D UI tests 11/11 locally. The local API integration test was blocked by Windows loopback EACCES. Final CI [47608918556](https://github.com/clawahmed-web/abshdy/actions/runs/47608918556) passed syntax checks, Node (198/200; 2 skipped), backup/package checks, Android APK build and offline-permission check; OCR [47608918574](https://github.com/clawahmed-web/abshdy/actions/runs/47608918574) passed. Preview [preview-3f740169e3e5](https://github.com/clawahmed-web/abshdy/releases/tag/preview-3f740169e3e5) contains APK, source ZIP and SHA-256 sums.
+- No TripoSR weights or target-device inference were run. Total VRAM is not peak model usage; repeated timing and peak-memory measurement remain open. The 4 GB path, slicer import, and physical printing are still unverified.
+
 ## Original PATCH-064 — explicit local model-fit advisory (CI and preview passed)
 
 - The status API now reports whether its model-size ceiling comes from GPU VRAM or effective system RAM, the estimated byte budget, reserved headroom, and an explicit advisory flag. It chooses the largest installed model under that estimate; the estimate does not guarantee speed or exact GPU offload.

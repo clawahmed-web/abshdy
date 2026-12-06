@@ -2,7 +2,15 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — original PATCH-064 model-fit advisory (CI and preview passed)
+## Current checkpoint — original PATCH-065 TripoSR low-VRAM startup (CI and preview passed)
+
+- The local inference preflight now selects conservative TripoSR extraction chunks from total CUDA VRAM, then falls back to CPU after out-of-memory retries. A successful run reports actual model-command duration in the UI; the measurement is not persisted.
+- Runner checks passed 6/6 and 3D UI checks 11/11 locally. The local API integration check was blocked by Windows loopback EACCES. Final CI [47608918556](https://github.com/clawahmed-web/abshdy/actions/runs/47608918556) passed syntax checks, Node tests (198/200; 2 skipped), backup, Android build/offline-permission, packaging, and preview release; OCR [47608918574](https://github.com/clawahmed-web/abshdy/actions/runs/47608918574) passed. Release [preview-3f740169e3e5](https://github.com/clawahmed-web/abshdy/releases/tag/preview-3f740169e3e5) contains APK, source ZIP, and checksums.
+- TripoSR model files and inference on the Lenovo have not been verified. Runtime duration is available only after successful inference; peak GPU memory and repeated device measurements remain open. Slicer and physical printing are not verified.
+
+## Previous checkpoint — original PATCH-064 model-fit advisory (CI and preview passed)
+
+## Previous checkpoint — original PATCH-064 model-fit advisory (CI and preview passed)
 
 - The local status API now distinguishes its model-size ceiling based on detected NVIDIA VRAM (80% headroom budget) from an effective-system-RAM estimate (35%). It reports the basis, byte ceiling, reserved headroom, and that the estimate is advisory, then selects the largest already-installed model below that ceiling.
 - The focused hardware suite passed 10/10 and syntax checks passed. The local status API integration test could not connect to loopback because Windows returned EACCES. CI [47607164682](https://github.com/clawahmed-web/abshdy/actions/runs/47607164682) passed Node tests, backup verification, Android build, packaging, and preview publishing; OCR [47607164662](https://github.com/clawahmed-web/abshdy/actions/runs/47607164662) passed. Release [preview-0b3af6a1381e](https://github.com/clawahmed-web/abshdy/releases/tag/preview-0b3af6a1381e) contains APK, source ZIP, and SHA-256 sums. No local Ollama model or TripoSR inference was run.
@@ -387,6 +395,8 @@ Current update: develop includes original PATCH-061 with full Node/backup/source
 - Patch 013-F code commit `ec7e5ce0354bba64cc4c8bd04dce9f8dcf82de88` passed GitHub Actions run 47162199802; the documentation checkpoint `314e4dcaaa002cb63e38cc95c367b97606600a6e` was the base used for Patch 014.
 - Patch 014 commit `2374ed39fe312a107a98132cee8d8a8c1fa48621`: GitHub Actions run 47343486869 passed Node tests, backup verification, Android unit tests/build, and the no-Internet-permission check; the APK artifact expires 2026-12-11. Locally, `node --test` passed 28/28; both JavaScript syntax checks, diff whitespace check, and the V1 restore drill passed.
 
+- Original PATCH-065: conservative TripoSR chunk selection below the approximate 6 GB reference and per-run local inference timing; see [PATCH-065.md](patches/PATCH-065.md). No real inference or peak-memory measurement has run.
+
 ## Next work
 
-Complete CI/release validation for inserted PATCH-056-A, then continue original PATCH-057 through PATCH-120. Keep 3D mesh editing, cutting/adding geometry, printable mesh splitting, real TripoSR inference, and slicer checks as the main product priorities. Inserted 013-A phone verification and the 013-B 5,000-image handwriting benchmark remain open. The TripoSR model and the HONOR 400 Pro have not been tested.
+Continue the original PATCH-066 through PATCH-120 with 3D first: install and verify the local TripoSR model on the Lenovo, review editable geometry, cutting, adding and coloring parts, then validate sliced output and a physical print when available. No TripoSR weights or inference on the target device have been verified, and PATCH-065 peak-memory measurement remains open. After the 3D path, return to OCR and then chat. The HONOR 400 Pro and inserted 013-A phone verification plus the 013-B 5,000-image handwriting benchmark remain open.
