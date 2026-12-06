@@ -198,6 +198,7 @@ const words = {
     reconstruct3d: "إعادة بناء مجسم كامل محليًا", reconstructing3d: "جارٍ إنشاء المجسم محليًا…",
     triposrNote: "يتطلب تثبيت TripoSR وملفاته على هذا الكمبيوتر. الصورة تذهب إلى خادمك المحلي فقط؛ لا يوجد استدلال سحابي.",
     generatedMeshReady: "تم إنشاء شكل TripoSR مبدئي محليًا. يمكنك تعديل نقاط الشكل نفسه وإضافة أجزاء أو حذفها قبل التصدير.",
+    generatedMeshNeedsRepair: "اتحوّل لصيغة 3D قابلة للتعديل، لكن المجسم مفتوح ومش جاهز للطباعة. جرّب إغلاق الفتحات المستوية البسيطة أو عدّل الشكل ثم افحصه تاني.",
     generatedMeshError: "تعذر إنشاء المجسم المحلي:", meshRendererUnavailable: "تعذر عرض المجسم المصمت في هذا المتصفح:", cpuProcessing: "المعالجة تمت على المعالج.",
     cpuFallback: "ذاكرة كارت الشاشة لم تكفِ؛ اكتمل على المعالج.", gpuProcessing: "المعالجة تمت على كارت الشاشة.",
     stlMeshNeedsRepair: "المجسم الناتج غير مغلق بالكامل؛ تصدير STL مقفول حتى إصلاحه.",
@@ -452,6 +453,7 @@ const words = {
     reconstruct3d: "Reconstruct a full 3D object locally", reconstructing3d: "Reconstructing locally…",
     triposrNote: "TripoSR and its model files must be installed on this computer. The image goes only to your local server; inference is not cloud-hosted.",
     generatedMeshReady: "The initial TripoSR model was created locally. Edit mesh points or add and remove parts before export.",
+    generatedMeshNeedsRepair: "The editable 3D mesh was created, but it is open and not ready to print. Try capping simple flat openings or edit the shape, then check it again.",
     generatedMeshError: "Local reconstruction failed:", meshRendererUnavailable: "This browser could not render the solid mesh:", cpuProcessing: "Processed on the CPU.",
     cpuFallback: "GPU memory was insufficient; completed on the CPU.", gpuProcessing: "Processed on the GPU.",
     stlMeshNeedsRepair: "The generated mesh is not closed; STL export stays disabled until it is repaired.",
@@ -3287,9 +3289,8 @@ async function reconstructPhotoImage(file) {
       state.mesh.generatedCompute.startsWith("cuda-low-memory-") ?
         t("gpuProcessing") + " " + (state.lang === "ar" ? "(حجم القطعة " : "(chunk size ") +
         state.mesh.generatedCompute.split("-").at(-1) + ")" : "";
-    if (validateClosedMesh(meshGeometry()).valid) {
-      setNotice("mesh-status", t("generatedMeshReady") + " " + computeMessage + inferenceMessage);
-    }
+    const generatedPrintCheck = validateClosedMesh(combineMeshObjects([generatedObject]));
+    setNotice("mesh-status", t(generatedPrintCheck.valid ? "generatedMeshReady" : "generatedMeshNeedsRepair") + " " + computeMessage + inferenceMessage, !generatedPrintCheck.valid);
     return true;
   } catch (error) {
     setNotice("mesh-status", t("generatedMeshError") + " " + error.message, true);
