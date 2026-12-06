@@ -4,6 +4,13 @@
 
 Keep original V120 patch numbering, scope and order unchanged. New owner requests are separate inserted patches, identified by a suffix on the most recent original patch (for example 013-A, 013-B). Implement and verify these additions before resuming the next original patch (014 in this example). Do not renumber or replace the original 120, and track inserted patches separately from original progress.
 
+## Inserted PATCH-065-K — apply printer orientation in the 3D editor
+
+- Added a selector and action to apply one fitting 90-degree axis permutation to the selected part. The world-space center, scale, mesh, and colors are preserved; undo/redo and project save retain the orientation.
+- Focused mesh/editor/print tests passed 61/61 locally and syntax checks passed. Full Node CI [47624163783](https://github.com/clawahmed-web/abshdy/actions/runs/47624163783), OCR [47624163778](https://github.com/clawahmed-web/abshdy/actions/runs/47624163778), and preview [preview-9301045b32e8](https://github.com/clawahmed-web/abshdy/releases/tag/preview-9301045b32e8) passed. The preview contains the [APK](https://github.com/clawahmed-web/abshdy/releases/download/preview-9301045b32e8/Abshdy-Android-preview.apk), [source ZIP](https://github.com/clawahmed-web/abshdy/releases/download/preview-9301045b32e8/Abshdy-V120-source.zip), and [SHA-256 sums](https://github.com/clawahmed-web/abshdy/releases/download/preview-9301045b32e8/SHA256SUMS.txt).
+- No slicer review, physical print, TripoSR inference, or target-device run was performed.
+- Next, PATCH-065-L will place a selected part on the bed with an explicitly chosen centered or corner origin; original PATCH numbering and main stay unchanged.
+
 ## Inserted PATCH-065-J — 90-degree printer orientation suggestions
 
 - Added all six X/Y/Z axis permutations to the printer-bed fit helper. The UI lists fitting alternatives and their resulting dimensions when the current orientation does not fit.

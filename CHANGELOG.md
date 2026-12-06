@@ -1,5 +1,12 @@
 # Changelog
 
+## Inserted PATCH-065-K — apply printer orientation in the 3D editor (CI and preview passed)
+
+- Added a selector and action to apply a fitting 90-degree axis permutation to the selected part. The updated transform preserves the part's world-space center, scale, mesh, and colors, and records the change for undo/redo and project save.
+- Focused mesh/editor/print tests passed 61/61 locally and JavaScript syntax checks passed. Full Node CI [47624163783](https://github.com/clawahmed-web/abshdy/actions/runs/47624163783), OCR [47624163778](https://github.com/clawahmed-web/abshdy/actions/runs/47624163778), Android build, and Preview publishing passed.
+- Preview [preview-9301045b32e8](https://github.com/clawahmed-web/abshdy/releases/tag/preview-9301045b32e8) contains the [APK](https://github.com/clawahmed-web/abshdy/releases/download/preview-9301045b32e8/Abshdy-Android-preview.apk), [source ZIP](https://github.com/clawahmed-web/abshdy/releases/download/preview-9301045b32e8/Abshdy-V120-source.zip), and [SHA-256 sums](https://github.com/clawahmed-web/abshdy/releases/download/preview-9301045b32e8/SHA256SUMS.txt).
+- No slicer validation or physical print was performed. TripoSR inference and target-device testing remain unverified.
+
 ## Inserted PATCH-065-J — 90-degree printer orientation suggestions (CI and preview passed)
 
 - The print check now evaluates all six X/Y/Z axis permutations and lists those that fit the entered printer bed, including the resulting dimensions.
