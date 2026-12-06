@@ -58,6 +58,8 @@ Set OLLAMA_MODEL on the worker if you want a default model. Start the worker to 
 npm run worker
 ~~~
 
+In Admin, choose **Choose a local device automatically** to route a text task to an online enrolled worker. If you name a model, it must appear in the worker's current installed model list. With an empty model field, automatic routing chooses an eligible installed model based on the worker's estimated memory budget. Update and restart older worker processes so they report their installed models. You can also continue selecting a device directly.
+
 The worker processes text inference only. It does not execute code or run database commands.
 
 ## Current functions

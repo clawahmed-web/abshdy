@@ -2,7 +2,14 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — inserted PATCH-065-R real Windows reconstruction
+## Current checkpoint — original PATCH-066 automatic local worker routing
+
+- Admin can route a text task to an enrolled local worker automatically. Workers report their current local Ollama models and estimated memory budget. The scheduler uses fresh reports and compatible installed models, then prefers estimated memory fit and a shorter queue. Manual device selection is still available.
+- 3/3 focused tests and syntax checks passed. The real worker program announced its inventory, claimed a routed task, and reported completion through the temporary loopback app with a simulated Ollama response. [CI 47651957722](https://github.com/clawahmed-web/abshdy/actions/runs/47651957722), [OCR 47651957747](https://github.com/clawahmed-web/abshdy/actions/runs/47651957747), and [Preview preview-33c52a1c29d3](https://github.com/clawahmed-web/abshdy/releases/tag/preview-33c52a1c29d3) passed.
+- [Web source ZIP](https://github.com/clawahmed-web/abshdy/releases/download/preview-33c52a1c29d3/Abshdy-V120-source.zip), [Android APK](https://github.com/clawahmed-web/abshdy/releases/download/preview-33c52a1c29d3/Abshdy-Android-preview.apk), and [SHA-256](https://github.com/clawahmed-web/abshdy/releases/download/preview-33c52a1c29d3/SHA256SUMS.txt).
+- Real inference across separate enrolled computers and an actual LAN/TLS deployment remain to be verified. Memory fit is an estimate. Next: PATCH-067 Apple, AMD, and unified-memory hardware reporting.
+
+## Previous checkpoint — inserted PATCH-065-R real Windows reconstruction
 
 - Fixed two Windows reconstruction blockers: skip initialization for unused background removal, and create TripoSR's per-image output directory before each reconstruction attempt.
 - The [upstream chair image](https://github.com/VAST-AI-Research/TripoSR/blob/107cefdc244c39106fa830359024f6a2f1c78871/examples/chair.png) reconstructed from verified official model weights on Windows with Python 3.12.3 and PyTorch 2.15.0+cpu. The runner measured 94.255 seconds on four CPU threads. The editable mesh had 9,134 vertices and 18,268 colored triangles. Its normalized dimensions were 57.24 × 51.93 × 100.00 mm. Vertex editing and whole-part recoloring passed.
@@ -449,7 +456,7 @@ Current update: develop includes original PATCH-061 with full Node/backup/source
 | Image understanding/OCR | Partial | Image payload validation is unified across chat, streaming chat, and OCR, including MIME, canonical Base64, byte limit, and file signature checks. Real model OCR, image decoding, and on-device accuracy remain unverified. |
 | Image-to-3D | Partial | Photo upload checks local TripoSR file readiness and starts full reconstruction when ready; 2.5D relief is opt-in. The TripoSR model is not configured here, so real inference, device fit, and full-object quality remain unverified. |
 | 3D mesh editing/export | Partial | Web editor supports add/delete/duplicate/rename, transforms, vertex/brush edits, face-region remove/extrude, Boolean union/subtract/intersect, simple planar hole repair, arbitrary-plane splitting into up to 12 closed pieces, local project save/load and undo/redo, part/face colors, OBJ+MTL, checked STL, all-parts STL ZIP, and multi-object 3MF. Open/invalid parts block print export. Slicer color behavior, physical printing, real TripoSR output, and Android 3D editing remain unverified. |
-| Hardware adaptation | Partial | CPU/RAM/NVIDIA VRAM profile and size suggestion exist; no benchmark-driven model router. |
+| Hardware adaptation | Partial | CPU/RAM/NVIDIA VRAM profiles and advisory memory budgets inform model choice. Automatic routing uses fresh worker inventories and queue load. Real inference across separate devices remains open. |
 | Remote jobs/devices | Partial | Encrypted queue, expiring one-use invites, HTTPS enforcement and Ollama worker source exist; multi-device integration/security testing remains. |
 | Code sandbox | Partial | Docker runner is disabled by default; Docker/images are unavailable, so execution is untested. |
 | Admin/account controls | Partial | Single owner, scrypt password, sessions, appearance, and an eight-failure per-address login limiter; no team roles or account recovery. External inference settings are removed; the limiter is process-local. |
