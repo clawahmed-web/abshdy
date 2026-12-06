@@ -4,7 +4,7 @@ The 120 entries are focused completion items. Each actual patch commit adds a PA
 
 Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
-Current 3D focus: photo upload starts local full TripoSR reconstruction when its files are ready; 2.5D relief is an explicit option. PATCH-059 improves Windows/Python setup and passed CI [47600723338](https://github.com/clawahmed-web/abshdy/actions/runs/47600723338), OCR [47600723415](https://github.com/clawahmed-web/abshdy/actions/runs/47600723415), and preview release [preview-1000fe30a259](https://github.com/clawahmed-web/abshdy/releases/tag/preview-1000fe30a259). PATCH-057-A supports simple closed plane cuts into separate STL pieces, and PATCH-057-B exports per-part flat colors through OBJ/MTL. PATCH-058 saves editable geometry and history locally. PATCH-060 adds selected-part size, volume, and triangle reporting and blocks STL export for open or incorrectly oriented meshes; focused tests passed 37/37 and CI/OCR/Android preview passed in [47602543917](https://github.com/clawahmed-web/abshdy/actions/runs/47602543917) and [47602543962](https://github.com/clawahmed-web/abshdy/actions/runs/47602543962); release [preview-466301e89f1a](https://github.com/clawahmed-web/abshdy/releases/tag/preview-466301e89f1a) has the APK and source. No real TripoSR inference, slicer import, or physical print has run. The owner priority remains full editable 3D, then flexible separation, painting, and print preparation; chat follows this 3D work.
+Current 3D focus: full local TripoSR reconstruction remains the target, with 2.5D relief optional. PATCH-060 adds per-part mesh measurements and passed CI [47602543917](https://github.com/clawahmed-web/abshdy/actions/runs/47602543917), OCR [47602543962](https://github.com/clawahmed-web/abshdy/actions/runs/47602543962), and preview [preview-466301e89f1a](https://github.com/clawahmed-web/abshdy/releases/tag/preview-466301e89f1a). PATCH-061 accounts for Linux cgroup CPU/RAM limits in local hardware recommendations; focused hardware/mesh/print tests passed 42/42 and CI is pending. No real TripoSR inference or slicer/print validation has run. Continue full editable 3D, then flexible splitting, painting, and print preparation before chat improvements.
 
 ## Recovery and release foundation (001–010)
 
@@ -87,7 +87,7 @@ Inserted PATCH-057-A: [~] Cut one closed mesh on a local X/Y/Z plane into two ca
 
 ## Hardware and model routing (061–070)
 
-61. [~] Detect CPU threads and system RAM.
+61. [~] CPU/RAM reporting now considers Linux cgroup v1/v2 limits, nested process paths, and visible Windows/system resources; the API exposes effective RAM and CPU limits. Five hardware fixtures and 37 3D tests passed (42/42 total); CI is pending. The cgroup cases are simulated, and Lenovo hardware measurements remain unverified.
 62. [~] Detect NVIDIA VRAM when available.
 63. [~] Low-end/balanced/high-memory profiles.
 64. [~] Advisory model-size recommendation.

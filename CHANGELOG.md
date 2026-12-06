@@ -1,10 +1,16 @@
 # Changelog
 
+## Original PATCH-061 — container-aware CPU and RAM detection (focused checks passed; CI pending)
+
+- Hardware reporting now uses current Linux cgroup v1/v2 memory and CPU limits when they constrain the host, including nested process cgroups. Windows and other hosts keep system RAM and visible CPU counts.
+- The local status API reports host/effective RAM, CPU threads, source, and optional CPU quota; its model-size suggestion uses effective RAM. The bilingual status pill shows CPU threads and marks container-limited RAM.
+- Hardware/mesh/print checks passed 42/42 and syntax checks passed. CI and preview are pending; cgroup fixtures are simulated, with no target-device measurements or TripoSR inference.
+
 ## Original PATCH-060 — per-part 3D print inspection (CI and preview passed; slicer review remains)
 
 - Added a selected-part print report: world-space X/Y/Z dimensions in millimeters, triangulated face count, closed-surface/winding validation, and approximate volume when valid.
 - STL export is disabled for open or malformed selected geometry. The bilingual UI says this check does not replace slicer review of orientation, supports, printer, and material.
-- Focused mesh/editor/print tests passed 37/37; app and report-module syntax checks passed. The local Node suite reported 134/187 passing and 53 failures, including Windows loopback EACCES and a dependent vision-benchmark assertion; npm is unavailable in this shell. GitHub Actions [47602543917](https://github.com/clawahmed-web/abshdy/actions/runs/47602543917) passed the full Node suite, backup verification, Android APK build/offline-permission checks, source packaging, and preview publishing; OCR [47602543962](https://github.com/clawahmed-web/abshdy/actions/runs/47602543962) passed. Release [preview-466301e89f1a](https://github.com/clawahmed-web/abshdy/releases/tag/preview-466301e89f1a) contains the APK, source ZIP, and SHA-256 sums. No slicer or physical print was tested.
+- Focused mesh/editor/print tests passed 37/37; app and report-module syntax checks passed. The local Node suite reported 134/187 passing and 53 failures, including Windows loopback EACCES and a dependent vision-benchmark assertion. npm is unavailable in this shell. GitHub Actions [47602543917](https://github.com/clawahmed-web/abshdy/actions/runs/47602543917) and OCR [47602543962](https://github.com/clawahmed-web/abshdy/actions/runs/47602543962) passed. Release [preview-466301e89f1a](https://github.com/clawahmed-web/abshdy/releases/tag/preview-466301e89f1a) includes APK, source ZIP, and checksums. No slicer or physical print was tested.
 
 ## Original PATCH-059 — reliable local TripoSR setup on Windows (CI and preview passed)
 

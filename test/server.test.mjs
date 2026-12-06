@@ -179,6 +179,10 @@ test("reports local hardware and Ollama availability without exposing secrets", 
   assert.equal(response.headers.get("referrer-policy"), "same-origin");
   assert.equal(response.headers.get("cache-control"), "no-store");
   assert.ok(data.hardware.totalRamGb > 0);
+  assert.ok(data.hardware.cpuThreads > 0);
+  assert.ok(data.hardware.hostRamGb >= data.hardware.totalRamGb);
+  assert.ok(["system", "container"].includes(data.hardware.memorySource));
+  assert.ok(data.hardware.cpuQuotaCores === null || data.hardware.cpuQuotaCores > 0);
   assert.ok(["low-end", "balanced", "high-memory", "high-vram"].includes(data.hardware.profile));
   assert.equal(data.settings.paidEnabled, false);
 });

@@ -13,6 +13,7 @@ import { reviewSql } from "./lib/sql-review.mjs";
 import { validateImagePayload } from "./lib/image-validation.mjs";
 import { validatePdfPayload } from "./lib/pdf-validation.mjs";
 import { localOllamaBase } from "./lib/local-ollama-url.mjs";
+import { getHardwareResources } from "./lib/hardware-info.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, "web");
@@ -356,9 +357,14 @@ async function readBody(req, timeoutMs = BODY_READ_TIMEOUT_MS) {
   }
 }
 
-function detectHardware() {
-  const totalRamGb = Math.round((os.totalmem() / (1024 ** 3)) * 10) / 10;
+async function detectHardware() {
   const cpus = os.cpus();
+  const resources = await getHardwareResources({
+    platform: os.platform(),
+    hostMemoryBytes: os.totalmem(),
+    visibleCpuThreads: os.availableParallelism ? os.availableParallelism() : cpus.length
+  });
+  const totalRamGb = resources.totalRamGb;
   let vramGb = null;
   try {
     const gpu = spawnSync("nvidia-smi", [
@@ -374,9 +380,12 @@ function detectHardware() {
   return {
     platform: os.platform(),
     architecture: os.arch(),
-    cpuThreads: os.availableParallelism ? os.availableParallelism() : cpus.length,
+    cpuThreads: resources.cpuThreads,
     cpuModel: cpus[0]?.model || "Unknown",
+    hostRamGb: resources.hostRamGb,
     totalRamGb,
+    memorySource: resources.memorySource,
+    cpuQuotaCores: resources.cpuQuotaCores,
     vramGb,
     profile,
     guidance: profile === "low-end" ? "Prefer small quantized local models and short context." :
@@ -385,7 +394,6 @@ function detectHardware() {
       "System memory is ample; GPU inference still depends on detected VRAM."
   };
 }
-
 async function ollamaModels() {
   const base = localOllamaBase();
   const response = await fetch(base + "/api/tags", { signal: AbortSignal.timeout(1800), redirect: "error" });
@@ -862,7 +870,7 @@ function makeApp(options = {}) {
     }
 
     if (method === "GET" && pathname === "/api/status") {
-      const hardware = detectHardware();
+      const hardware = await detectHardware();
       let models = [];
       let modelOnline = false;
       let modelError = null;

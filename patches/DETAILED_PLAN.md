@@ -86,7 +86,7 @@
 
 ## اكتشاف العتاد وتوجيه النماذج (061–070)
 
-61. [~] اكتشاف عدد خيوط CPU وذاكرة RAM. المتبقي: حالات Windows وLinux وقيود الحاويات.
+61. [~] CPU/RAM reporting now considers Linux cgroup v1/v2 limits, nested process paths, and visible Windows/system resources; the API exposes effective RAM and CPU limits. Five hardware fixtures and 37 3D tests passed (42/42 total); CI is pending. The cgroup cases are simulated, and Lenovo hardware measurements remain unverified.
 62. [~] اكتشاف VRAM من NVIDIA عند توفر nvidia-smi. المتبقي: عتاد فعلي وحالات غياب الأداة أو فشلها.
 63. [~] تصنيف العتاد منخفضًا ومتوازنًا وعالي الذاكرة. المتبقي: عتاد اختباري حقيقي وضبط الحدود.
 64. [~] اقتراح حجم موديل مناسب على نحو إرشادي. المتبقي: توثيق الافتراضات وتجنب تقديمه كضمان أداء.

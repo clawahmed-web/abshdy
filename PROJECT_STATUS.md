@@ -2,10 +2,16 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — original PATCH-060 per-part 3D print inspection (CI and preview passed; slicer review remains)
+## Current checkpoint — original PATCH-061 container-aware CPU and RAM detection (focused checks passed; CI pending)
 
-- Added a selected-part report with world-space X/Y/Z dimensions in millimeters, triangulated face count, closed-surface/winding validation, and approximate volume when the geometry is valid. Open or malformed parts cannot be exported as STL.
-- Focused mesh/editor/print tests passed 37/37; app and report-module syntax checks passed. npm is unavailable. The full local Node run reported 134/187 passing and 53 failing, including Windows loopback EACCES and a dependent vision-benchmark assertion. GitHub Actions [47602543917](https://github.com/clawahmed-web/abshdy/actions/runs/47602543917) passed the full Node suite, backup verification, Android APK build/offline-permission checks, source packaging, and preview publishing; OCR [47602543962](https://github.com/clawahmed-web/abshdy/actions/runs/47602543962) passed. Release [preview-466301e89f1a](https://github.com/clawahmed-web/abshdy/releases/tag/preview-466301e89f1a) contains the APK, source ZIP, and SHA-256 sums.
+- Linux hardware reporting now applies cgroup v1/v2 memory and CPU ceilings, including nested cgroup paths; Windows and other platforms use system RAM and visible CPU counts. The local status API returns effective and host RAM, CPU threads, memory source, and optional CPU quota.
+- Focused hardware/mesh/print tests passed 42/42; server, app, and hardware-module syntax checks passed. CI is pending. The cgroup cases use simulated fixtures; no target-device measurement or TripoSR inference was run.
+- Existing hardware-based model suggestions now use effective RAM, and the status pill shows CPU threads and labels container-limited RAM. main remains unchanged.
+
+## Previous checkpoint — original PATCH-060 per-part 3D print inspection (CI and preview passed; slicer review remains)
+
+- Added a selected-part report with world-space X/Y/Z dimensions in millimeters, triangulated face count, closed-surface/winding validation, and approximate volume when valid. Open or malformed parts cannot be exported as STL.
+- Focused mesh/editor/print tests passed 37/37; app and report-module syntax checks passed. npm is unavailable. The full local Node run reported 134/187 passing and 53 failing, including Windows loopback EACCES and a dependent vision-benchmark assertion. GitHub Actions [47602543917](https://github.com/clawahmed-web/abshdy/actions/runs/47602543917) and OCR [47602543962](https://github.com/clawahmed-web/abshdy/actions/runs/47602543962) passed. Release [preview-466301e89f1a](https://github.com/clawahmed-web/abshdy/releases/tag/preview-466301e89f1a) contains APK, source ZIP, and checksums.
 - Geometry validation does not establish slicer compatibility or a successful physical print. No browser, TripoSR weights/inference, slicer, or printer was used. main remains unchanged.
 
 ## Previous checkpoint — original PATCH-059 TripoSR Windows setup (CI and preview passed)
@@ -291,7 +297,7 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Current release state
 
-Current update: develop includes original PATCH-060. CI/OCR/Android preview passed, with APK, source ZIP, and checksums at [preview-466301e89f1a](https://github.com/clawahmed-web/abshdy/releases/tag/preview-466301e89f1a). main remains at its original baseline; V120 is incomplete.
+Current update: develop includes original PATCH-061; PATCH-060 CI/OCR/Android preview [preview-466301e89f1a](https://github.com/clawahmed-web/abshdy/releases/tag/preview-466301e89f1a) is available, while PATCH-061 awaits CI. main remains at its original baseline; V120 is incomplete.
 
 **Original PATCH-001 through PATCH-029, inserted PATCH-022-A/B/C plus PATCH-025-A/B/C, PATCH-027-A, and PATCH-029-A are on develop. V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The remote repository's existing main history remains untouched.
 
