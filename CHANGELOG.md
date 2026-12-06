@@ -591,3 +591,9 @@
 - Required a stable parent `documentId` in every benchmark manifest row and reject crops of the same document appearing in different splits.
 - Added tests for missing parent IDs and cross-split document reuse. [GitHub Actions run 47348837557](https://github.com/clawahmed-web/abshdy/actions/runs/47348837557) passed Node 28/28, backup verification, Android debug APK build, and the no-Internet-permission check.
 - No dataset acquisition, 5,000-image evaluation, or model training is claimed.
+
+## Inserted PATCH-065-G — multi-part 3MF export
+
+- Added a browser-local 3MF package export that keeps every scene part separate, carries world-space millimeter geometry and per-face material colors, and refuses open or invalid parts. The package is bounded by part, geometry, and output-size limits.
+- Added bilingual export controls, clear print-readiness errors, and a slicer note that color support varies. Focused 3D/UI checks passed 76/76. GitHub Actions [run 47619651797](https://github.com/clawahmed-web/abshdy/actions/runs/47619651797) and OCR [run 47619651859](https://github.com/clawahmed-web/abshdy/actions/runs/47619651859) passed; preview [preview-b08a140dfd7d](https://github.com/clawahmed-web/abshdy/releases/tag/preview-b08a140dfd7d) contains the APK, full source ZIP, and SHA-256 sums.
+- Limits: no slicer import or physical print was performed. TripoSR weights and real image inference on the Lenovo/HONOR device remain unverified. PATCH-065-G is inserted work and does not change the original 120-patch numbering.
