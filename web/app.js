@@ -33,7 +33,7 @@ const state = {
     surfaceDragging: false, surfaceSelecting: false, surfaceBrushContext: null, selectedVertexIndex: null,
     surfaceSelection: { objectId: "", triangles: [] },
     brushCursor: null, undoStack: [], redoStack: [], transformEditTracked: false,
-    photoPixels: null, photoMesh: null, triposrReady: false, triposrMissing: [],
+    photoPixels: null, photoMesh: null, triposrReady: false, triposrMissing: [], triposrRuntime: null,
     triposrChecking: false, triposrUnavailable: false, generating: false,
     splitOffsetObjectId: "",
     generatedMesh: null, generatedObjectId: "", generatedObj: "", generatedCompute: "",
@@ -155,12 +155,15 @@ const words = {
     imageRef: "ارفع صورة", emptyScene: "المشهد فاضي. أضف شكلًا أو استورد ملف OBJ، وبعدها عدّل كل جزء منفصلًا.",
     meshLimit: "رفع الصورة يحاول إنشاء مجسم كامل عبر TripoSR المحلي. نقش 2.5D خيار منفصل لصورة بارزة مسطحة، وليس بديلًا عن إعادة بناء الجسم.",
     checkingTripoSR: "بفحص ملفات TripoSR المحلية…",
-    triposrReady: "ملفات TripoSR الأساسية موجودة. هبدأ إعادة بناء مجسم كامل محليًا.",
+    triposrReady: "فحص TripoSR والموديل المحلي نجح. هبدأ إعادة بناء مجسم كامل على جهازك.",
     triposrMissing: "إعادة البناء الكامل غير جاهزة. الملفات أو الإعدادات الناقصة: ",
+    triposrLowVram: "ذاكرة كارت الشاشة أقل من 6 جيجابايت المرجعية؛ هنجرب إعدادات أقل للذاكرة ثم المعالج، وقد يكون أبطأ.",
+    triposrCpuOnly: "كارت CUDA غير متاح؛ هتتم المعالجة على المعالج وقد تستغرق وقتًا أطول.",
     triposrUnavailable: "تعذر فحص جاهزية TripoSR. تأكد إن خادم أبشدي المحلي شغال ثم أعد الفحص.",
     refreshTripoSR: "إعادة فحص TripoSR", usePhotoRelief: "إنشاء نقش 2.5D اختياري",
     triposrGuideTitle: "تجهيز TripoSR على الكمبيوتر",
-    triposrGuide: "ثبّت TripoSR وPython مع Pillow وPyTorch محليًا، وجهّز config.yaml وmodel.ckpt. ضع المسارات الصحيحة في أوامر PowerShell التالية ثم أعد تشغيل أبشدي وأعد الفحص. أبشدي لا ينزّل أوزان موديل تلقائيًا.",
+    triposrGuide: "ثبّت إصدار PyTorch المناسب لكارت الشاشة من الموقع الرسمي أولًا. شغّل سكريبت الإعداد؛ هيطلب تأكيدك قبل تنزيل المصدر والأوزان الرسمية إلى AppData خارج مجلد المشروع، ويفحص اعتماديات Python محليًا.",
+    pytorchLink: "اختيار PyTorch المناسب للجهاز",
     reconstruct3d: "إعادة بناء مجسم كامل محليًا", reconstructing3d: "جارٍ إنشاء المجسم محليًا…",
     triposrNote: "يتطلب تثبيت TripoSR وملفاته على هذا الكمبيوتر. الصورة تذهب إلى خادمك المحلي فقط؛ لا يوجد استدلال سحابي.",
     generatedMeshReady: "تم إنشاء شكل TripoSR مبدئي محليًا. يمكنك تعديل نقاط الشكل نفسه وإضافة أجزاء أو حذفها قبل التصدير.",
@@ -378,12 +381,15 @@ const words = {
     imageRef: "Upload a photo", emptyScene: "The scene is empty. Add a shape or import an OBJ, then edit each part separately.",
     meshLimit: "Uploading a photo tries full local reconstruction with TripoSR. A 2.5D relief is an optional flat-backed photo print, not a replacement for full object reconstruction.",
     checkingTripoSR: "Checking local TripoSR files…",
-    triposrReady: "The main TripoSR files are present. Starting full local reconstruction.",
+    triposrReady: "TripoSR, its Python imports, and local model files passed checks. Starting full reconstruction on this computer.",
     triposrMissing: "Full reconstruction is not ready. Missing files or settings: ",
+    triposrLowVram: "GPU memory is below the upstream 6 GB reference; Abshdy will try smaller chunks, then CPU fallback, which may be slower.",
+    triposrCpuOnly: "CUDA is unavailable; reconstruction will run on the CPU and may take longer.",
     triposrUnavailable: "Could not check TripoSR readiness. Make sure the local Abshdy server is running, then check again.",
     refreshTripoSR: "Recheck TripoSR", usePhotoRelief: "Create optional 2.5D relief",
     triposrGuideTitle: "Set up TripoSR on this computer",
-    triposrGuide: "Install TripoSR and local Python with Pillow and PyTorch, and prepare config.yaml and model.ckpt. Set the correct paths in the PowerShell commands below, restart Abshdy, then check again. Abshdy does not download model weights automatically.",
+    triposrGuide: "First install a PyTorch build suited to your GPU from the official selector. Run the setup script; it asks before downloading the official source and weights into AppData outside the repository, then checks the local Python dependencies.",
+    pytorchLink: "Choose the right PyTorch build for this device",
     reconstruct3d: "Reconstruct a full 3D object locally", reconstructing3d: "Reconstructing locally…",
     triposrNote: "TripoSR and its model files must be installed on this computer. The image goes only to your local server; inference is not cloud-hosted.",
     generatedMeshReady: "The initial TripoSR model was created locally. Edit mesh points or add and remove parts before export.",
@@ -2825,6 +2831,12 @@ function renderTripoSRNote() {
     note.textContent = t("triposrUnavailable");
   } else if (mesh.triposrReady) {
     note.textContent = t("triposrReady");
+    const runtime = mesh.triposrRuntime;
+    if (runtime && runtime.cudaAvailable && Number.isFinite(runtime.gpuMemoryGb) && runtime.gpuMemoryGb < 6) {
+      note.textContent += " " + t("triposrLowVram");
+    } else if (runtime && !runtime.cudaAvailable) {
+      note.textContent += " " + t("triposrCpuOnly");
+    }
   } else {
     const detail = mesh.triposrMissing.join(", ") ||
       (state.lang === "ar" ? "إعداد TripoSR" : "TripoSR setup");
@@ -2906,6 +2918,7 @@ async function refreshTripoSRStatus({ file = null, autoGenerate = false } = {}) 
     const status = await api("/api/mesh/status");
     state.mesh.triposrReady = Boolean(status.ready);
     state.mesh.triposrMissing = Array.isArray(status.missing) ? status.missing : [];
+    state.mesh.triposrRuntime = status.runtime && typeof status.runtime === "object" ? status.runtime : null;
     state.mesh.triposrUnavailable = false;
     syncPhotoActions();
     if (!state.mesh.triposrReady) {
@@ -2922,6 +2935,7 @@ async function refreshTripoSRStatus({ file = null, autoGenerate = false } = {}) 
   } catch (error) {
     state.mesh.triposrReady = false;
     state.mesh.triposrMissing = [];
+    state.mesh.triposrRuntime = null;
     state.mesh.triposrUnavailable = true;
     syncPhotoActions();
     setNotice("mesh-status", t("triposrUnavailable") + " " + error.message, true);
@@ -2976,7 +2990,9 @@ async function reconstructPhotoImage(file) {
     drawMesh();
     const computeMessage = state.mesh.generatedCompute === "cpu" ? t("cpuProcessing") :
       state.mesh.generatedCompute === "cpu-fallback" ? t("cpuFallback") :
-      state.mesh.generatedCompute === "cuda-low-memory" ? t("gpuProcessing") : "";
+      state.mesh.generatedCompute.startsWith("cuda-low-memory-") ?
+        t("gpuProcessing") + " " + (state.lang === "ar" ? "(حجم القطعة " : "(chunk size ") +
+        state.mesh.generatedCompute.split("-").at(-1) + ")" : "";
     if (validateClosedMesh(meshGeometry()).valid) {
       setNotice("mesh-status", t("generatedMeshReady") + " " + computeMessage);
     }

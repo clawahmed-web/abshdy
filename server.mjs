@@ -1205,7 +1205,7 @@ function makeApp(options = {}) {
         if (!/^\s*v\s/m.test(source) || !/^\s*f\s/m.test(source)) {
           return json(res, 502, { error: "Local 3D reconstruction returned an invalid OBJ mesh." });
         }
-        const compute = new Set(["cuda-low-memory", "cpu", "cpu-fallback"]).has(result.compute) ? result.compute : "unknown";
+      const compute = /^(?:cuda-low-memory-(?:256|128|64|32)|cpu|cpu-fallback)$/.test(result.compute || "") ? result.compute : "unknown";
         res.writeHead(200, {
           "Content-Type": "text/plain; charset=utf-8",
           "Content-Length": mesh.length,

@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const page = await readFile(new URL("../web/index.html", import.meta.url), "utf8");
 const app = await readFile(new URL("../web/app.js", import.meta.url), "utf8");
 const styles = await readFile(new URL("../web/style.css", import.meta.url), "utf8");
+const triposrSetup = await readFile(new URL("../scripts/setup-triposr.ps1", import.meta.url), "utf8");
 
 test("photo upload checks TripoSR and does not activate the 2.5D relief", () => {
   const start = app.indexOf('$(' + '"mesh-image").addEventListener("change", async () => {');
@@ -34,6 +35,9 @@ test("TripoSR readiness note refreshes in the selected language", () => {
   const languageHandler = app.match(/function applyLanguage\(\) \{([\s\S]*?)\n\}/)?.[1] || "";
   assert.match(languageHandler, /renderTripoSRNote\(\)/);
   assert.match(app, /function renderTripoSRNote\(\)[\s\S]*?triposrChecking[\s\S]*?triposrUnavailable[\s\S]*?triposrReady[\s\S]*?triposrMissing/);
+  assert.match(app, /triposrRuntime = status\.runtime/);
+  assert.match(app, /runtime\.gpuMemoryGb < 6/);
+  assert.match(app, /triposrLowVram/);
 });
 
 test("3D parts can be selected and dragged directly in the preview", () => {
@@ -65,6 +69,22 @@ test("each 3D part has an undoable color control and OBJ plus MTL export", () =>
   assert.match(app, /exportObjMtlPackage\(state\.mesh\.objects\)/);
   assert.match(app, /download\(packageFiles\.materialLibraryName, packageFiles\.mtl\)[\s\S]*download\("abshdy-scene\.obj", packageFiles\.obj\)/);
   assert.match(app, /partColor:[\s\S]*colorUpdated:[\s\S]*objPackageReady/);
+});
+
+test("low-memory TripoSR retries and CPU fallback are explained in both languages", () => {
+  assert.match(app, /triposrLowVram: "[^"]+"/);
+  assert.equal((app.match(/triposrLowVram:/g) || []).length, 2);
+  assert.match(app, /triposrCpuOnly: "[^"]+"/);
+  assert.match(app, /startsWith\("cuda-low-memory-"\)/);
+  assert.match(app, /gpuMemoryGb/);
+  assert.match(page, /pytorchLink/);
+  assert.match(page, /setup-triposr\.ps1 -PersistUserEnvironment/);
+  assert.match(triposrSetup, /Read-Host 'Continue\? \[y\/N\]'/);
+  assert.match(triposrSetup, /snapshot_download\(repo_id="stabilityai\/TripoSR"/);
+  assert.match(triposrSetup, /SetEnvironmentVariable\('ABSHDY_TRIPOSR_DIR'.*'User'\)/);
+  assert.match(triposrSetup, /requirements\.txt/);
+  assert.match(triposrSetup, /Keep downloaded source and model files outside the Abshdy repository/);
+  assert.doesNotMatch(triposrSetup, /Remove-Item|\bReset-Computer\b/);
 });
 
 test("chat distinguishes Ollama states and disables sending without an installed model", () => {

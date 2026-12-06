@@ -313,8 +313,10 @@
             <button class="quiet" id="build-photo-relief" type="button" data-i18n="usePhotoRelief" hidden>إنشاء نقش 2.5D اختياري</button>
             <details id="triposr-guide" class="triposr-guide" hidden>
               <summary data-i18n="triposrGuideTitle">تجهيز TripoSR على الكمبيوتر</summary>
-              <p class="small-note" data-i18n="triposrGuide">ثبّت TripoSR وPython مع Pillow وPyTorch محليًا، وجهّز config.yaml وmodel.ckpt. ضع المسارات الصحيحة في أوامر PowerShell التالية ثم أعد تشغيل أبشدي وأعد الفحص. أبشدي لا ينزّل أوزان موديل تلقائيًا.</p>
+              <p class="small-note" data-i18n="triposrGuide">ثبّت إصدار PyTorch المناسب لكارت الشاشة من الموقع الرسمي أولًا. شغّل سكريبت الإعداد؛ هيطلب تأكيدك قبل تنزيل المصدر والأوزان الرسمية إلى AppData خارج مجلد المشروع، ويفحص اعتماديات Python محليًا.</p>
+              <a href="https://pytorch.org/get-started/locally/" target="_blank" rel="noreferrer" data-i18n="pytorchLink">اختيار PyTorch المناسب للجهاز</a>
               <a href="https://github.com/VAST-AI-Research/TripoSR" target="_blank" rel="noreferrer">TripoSR source and installation</a>
+              <pre class="run-result" dir="ltr">.\scripts\setup-triposr.ps1 -PersistUserEnvironment</pre>
               <pre class="run-result" dir="ltr">$env:ABSHDY_TRIPOSR_DIR = "C:\AI\TripoSR"
 $env:ABSHDY_TRIPOSR_MODEL_DIR = "C:\AI\models\TripoSR"
 $env:ABSHDY_PYTHON = "C:\AI\TripoSR\.venv\Scripts\python.exe"</pre>

@@ -17,4 +17,4 @@
 
 ## Remaining 3D work
 
-- Inserted PATCH-057-A adds capped plane cuts, separately exportable STL parts, and closed-mesh checks; inserted PATCH-057-B adds undoable flat color per part and paired OBJ/MTL export. Semantic segmentation, per-surface painting, texture export, arbitrary Boolean add/cut, persistent projects, hole repair, real TripoSR inference, and slicer/print validation remain open. The 3D Studio remains a web feature; this does not add it to the Android APK.
+- Inserted PATCH-057-A adds capped plane cuts and separately validated STL parts; inserted PATCH-057-B adds undoable flat color per part and paired OBJ/MTL export; inserted PATCH-057-C adds local setup/runtime diagnostics and retries smaller CUDA extraction chunks before CPU fallback. Real TripoSR inference, semantic segmentation, per-surface painting, texture export, arbitrary Boolean add/cut, persistent projects, hole repair, and slicer/print validation remain open. The 3D Studio remains a web feature; this does not add it to the Android APK.

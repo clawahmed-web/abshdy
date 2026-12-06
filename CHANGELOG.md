@@ -1,10 +1,16 @@
 # Changelog
 
-## Inserted PATCH-057-B — per-part colors and OBJ/MTL export (focused tests passed; CI pending)
+## Inserted PATCH-057-C — local TripoSR setup and low-memory inference (focused checks; CI pending)
+
+- Added an opt-in Windows setup script that asks before downloading the official TripoSR source and model to local AppData, creates an isolated Python environment, installs upstream requirements, and prints or saves the local paths. GPU-enabled PyTorch must be installed first through the official selector.
+- The readiness check now confirms Pillow/PyTorch imports and the TripoSR command-line imports, and reports only safe dependency labels plus GPU availability/VRAM. GPU OOM retries reduce extraction chunks through 256/128/64/32 before CPU fallback.
+- Focused mesh/UI + TripoSR verification passed 49/49, including a mocked Python/CLI readiness probe; six JavaScript syntax checks and PowerShell parsing passed. The local API integration check is blocked by Windows loopback `EACCES`; no real TripoSR model or image inference ran. Full CI is pending.
+
+## Inserted PATCH-057-B — per-part colors and OBJ/MTL export (CI and preview passed)
 
 - Added an undoable color picker for the selected scene part. Each change updates that part's flat base color while preserving its geometry, other material properties, and alpha.
 - Added paired OBJ+MTL downloads with a distinct material per part, exporting its flat base color and opacity. The selected-part STL still undergoes closed-mesh validation; the UI explains that STL does not carry color and embedded texture images are not exported.
-- Focused mesh/UI checks passed 41/41 and four JavaScript syntax checks passed. GitHub CI is pending. No external viewer, slicer, or real TripoSR inference was run. The available workspace probe did not find local PyTorch/Pillow dependencies, and its detected GPU did not match the owner-declared Lenovo profile.
+- Focused mesh/UI checks passed 41/41 and four JavaScript syntax checks passed. GitHub Actions [run 47596481716](https://github.com/clawahmed-web/abshdy/actions/runs/47596481716) passed Node tests, backup verification, Android build, APK offline-permission verification, and source packaging; OCR [run 47596481735](https://github.com/clawahmed-web/abshdy/actions/runs/47596481735) passed. Release [preview-0ce7736e958f](https://github.com/clawahmed-web/abshdy/releases/tag/preview-0ce7736e958f) includes the APK, source ZIP, and SHA-256 sums. No external viewer, slicer, or real TripoSR inference was run.
 
 ## Inserted PATCH-057-A — split closed meshes for printing (CI and preview passed)
 
