@@ -2,7 +2,14 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — inserted PATCH-065-D Boolean solid editing (CI and preview passed)
+## Current checkpoint — inserted PATCH-065-E safe planar hole repair (CI and preview passed)
+
+- Deleting surface triangles preserves per-face color alignment. The editor can cap simple planar holes with triangles oriented to close the boundary; the cap uses the part's base color and the mesh must pass closed-surface validation before it replaces the selected part.
+- The repair action is one undoable edit. It rejects curved/non-planar, branching, non-manifold, self-crossing, nested, overlapping, or otherwise complex boundaries, and the bilingual UI explains the limit.
+- Focused mesh/editor/print/project/viewer/TripoSR UI tests passed 72/72; JavaScript syntax checks passed. CI [47617250349](https://github.com/clawahmed-web/abshdy/actions/runs/47617250349) passed Node, backup/package, Android APK, and offline-permission checks; OCR [47617250391](https://github.com/clawahmed-web/abshdy/actions/runs/47617250391) passed. Preview [preview-ae6bc907e0de](https://github.com/clawahmed-web/abshdy/releases/tag/preview-ae6bc907e0de) contains APK, source ZIP, and SHA-256 sums.
+- Real TripoSR inference, browser/device review, slicer import, and physical printing remain unverified. Main remains unchanged. Next: continue the 3D editor and local image-to-mesh path before OCR/chat.
+
+## Previous checkpoint — inserted PATCH-065-D Boolean solid editing (CI and preview passed)
 
 - The 3D editor now combines two closed parts with union, subtraction, or intersection using their world-space transforms. Each result is validated as a closed editable mesh before the target updates; source surface colors remain, the cutting tool is removed only after success, and the operation is one undo step.
 - The local BSP operation is bounded to 10,000 triangles per input. Invalid/open meshes, empty intersections, and over-complex outputs are rejected without changing the scene.
