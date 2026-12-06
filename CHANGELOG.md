@@ -1,5 +1,12 @@
 # Changelog
 
+## Inserted PATCH-065-I — custom printer bed fit check (CI and preview passed)
+
+- Added optional X/Y/Z printer-bed dimensions in millimeters and a selected-part fit result that identifies oversized axes in the current orientation. The check is advisory and leaves the mesh unchanged.
+- Focused printer-fit/UI tests passed 6/6 locally. GitHub CI [47622219478](https://github.com/clawahmed-web/abshdy/actions/runs/47622219478) passed Node tests, Android build, and Preview publishing; OCR [47622219467](https://github.com/clawahmed-web/abshdy/actions/runs/47622219467) passed.
+- Preview [preview-7f6f93012128](https://github.com/clawahmed-web/abshdy/releases/tag/preview-7f6f93012128) contains the [APK](https://github.com/clawahmed-web/abshdy/releases/download/preview-7f6f93012128/Abshdy-Android-preview.apk), [source ZIP](https://github.com/clawahmed-web/abshdy/releases/download/preview-7f6f93012128/Abshdy-V120-source.zip), and [SHA-256 sums](https://github.com/clawahmed-web/abshdy/releases/download/preview-7f6f93012128/SHA256SUMS.txt).
+- No slicer import, physical print, TripoSR model inference, or HONOR/Lenovo device run was performed. Original PATCH-001–PATCH-120 numbering and main are unchanged.
+
 ## Inserted PATCH-065-F — generated mesh print-readiness result (CI and preview passed)
 
 - After local TripoSR reconstruction, the app now checks only the newly generated mesh after applying its object transform. It no longer bases the generated model's status on unrelated parts in the current scene.

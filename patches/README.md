@@ -4,9 +4,14 @@ The 120 entries are focused completion items. Each actual patch commit adds a PA
 
 Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
-See [PATCH-065.md](PATCH-065.md) and inserted [PATCH-065-A.md](PATCH-065-A.md), [PATCH-065-B.md](PATCH-065-B.md), [PATCH-065-C.md](PATCH-065-C.md), [PATCH-065-D.md](PATCH-065-D.md), and [PATCH-065-E.md](PATCH-065-E.md), and inserted [PATCH-065-F.md](PATCH-065-F.md) for implementation, checks, and remaining verification.
+See [PATCH-065.md](PATCH-065.md) and inserted [PATCH-065-A.md](PATCH-065-A.md) through [PATCH-065-I.md](PATCH-065-I.md) for implementation, checks, and remaining verification.
 
-Current 3D focus: true local TripoSR reconstruction remains the target, with 2.5D relief optional. The editor supports surface/vertex shaping, per-part and face colors, arbitrary-plane cuts, 2–12 capped pieces, Boolean union/subtract/intersect, simple planar-hole repair, project save/load with undo/redo, generated-part print checks, multi-object 3MF color export, and one ZIP of separate validated STL parts. No real TripoSR inference, slicer import/color check, or physical print has run; keep 3D first, then OCR, then chat.
+Current 3D focus: true local TripoSR reconstruction remains the target, with 2.5D relief optional. The editor supports surface/vertex shaping, per-part and face colors, arbitrary-plane cuts, 2–12 capped pieces, Boolean union/subtract/intersect, simple planar-hole repair, project save/load with undo/redo, generated-part print checks, multi-object 3MF color export, separate validated STL files in one ZIP, and an advisory printer-bed fit check for the current orientation. No real TripoSR inference, slicer import/color check, or physical print has run; keep 3D first, then OCR, then chat.
+
+
+## Latest inserted 3D patch
+
+PATCH-065-I adds an optional printer-bed fit check using user-entered X/Y/Z dimensions in millimeters. It checks the current part orientation only; PATCH-065-J is next for 90-degree orientation suggestions. CI [47622219478](https://github.com/clawahmed-web/abshdy/actions/runs/47622219478), OCR [47622219467](https://github.com/clawahmed-web/abshdy/actions/runs/47622219467), and preview [preview-7f6f93012128](https://github.com/clawahmed-web/abshdy/releases/tag/preview-7f6f93012128) passed. TripoSR inference, slicer validation, and physical printing remain open.
 
 ## Recovery and release foundation (001–010)
 

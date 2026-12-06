@@ -2,15 +2,19 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — inserted PATCH-065-F generated mesh print-readiness result (CI and preview passed)
+## Current checkpoint — inserted PATCH-065-I custom printer bed fit (CI and preview passed)
 
-- Local TripoSR output is now checked as an individual part, including its transform. A valid closed result gets a ready status; an open result stays editable and displays a clear warning that STL export is blocked and simple flat holes can be capped.
-- The new result check does not alter mesh geometry and does not use unrelated scene objects when reporting generated-part readiness.
-- Focused 3D mesh/editor/print/project/viewer/TripoSR UI tests passed 73/73; syntax checks passed. CI [47618005257](https://github.com/clawahmed-web/abshdy/actions/runs/47618005257) passed Node, backup/package, Android APK, and offline-permission checks; OCR [47618005279](https://github.com/clawahmed-web/abshdy/actions/runs/47618005279) passed. Preview [preview-e5199c53e6e6](https://github.com/clawahmed-web/abshdy/releases/tag/preview-e5199c53e6e6) contains APK, source ZIP, and SHA-256 sums.
-- No TripoSR inference, browser/device interaction, slicer import, or physical print was run. Main remains unchanged. Next: keep closing 3D reconstruction and print workflow gaps before OCR/chat.
+- Added an optional check comparing the selected part's world-space millimeter dimensions with user-entered X/Y/Z printer-bed dimensions; the result calls out oversized axes and does not rotate or alter the mesh.
+- Focused printer-fit/UI tests passed 6/6 locally. CI [47622219478](https://github.com/clawahmed-web/abshdy/actions/runs/47622219478) passed Node tests, Android build, and Preview publishing; OCR [47622219467](https://github.com/clawahmed-web/abshdy/actions/runs/47622219467) passed.
+- Preview [preview-7f6f93012128](https://github.com/clawahmed-web/abshdy/releases/tag/preview-7f6f93012128) contains the [APK](https://github.com/clawahmed-web/abshdy/releases/download/preview-7f6f93012128/Abshdy-Android-preview.apk), [source ZIP](https://github.com/clawahmed-web/abshdy/releases/download/preview-7f6f93012128/Abshdy-V120-source.zip), and [SHA-256 sums](https://github.com/clawahmed-web/abshdy/releases/download/preview-7f6f93012128/SHA256SUMS.txt).
+- Next: keep the work 3D-first. PATCH-065-J will report 90-degree orientation options for bed fit. Model weights and real TripoSR inference, browser/device review, slicer import, and physical printing remain unverified.
 
-## Previous checkpoint — inserted PATCH-065-E safe planar hole repair (CI and preview passed)
+## Previous checkpoint — inserted PATCH-065-H separate STL bundle (CI and preview passed)
 
+- Added a ZIP download with one world-millimeter STL for each valid scene part and a manifest. Focused tests 80/80; CI [47620938069](https://github.com/clawahmed-web/abshdy/actions/runs/47620938069), OCR [47620938222](https://github.com/clawahmed-web/abshdy/actions/runs/47620938222), and preview [preview-68264ed5a4c4](https://github.com/clawahmed-web/abshdy/releases/tag/preview-68264ed5a4c4) passed.
+- STL has no colors; 3MF can preserve material colors when supported. No slicer or physical print was tested.
+
+## Earlier checkpoint — inserted PATCH-065-E safe planar hole repair (CI and preview passed)
 - Deleting surface triangles preserves per-face color alignment. The editor can cap simple planar holes with triangles oriented to close the boundary; the cap uses the part's base color and the mesh must pass closed-surface validation before it replaces the selected part.
 - The repair action is one undoable edit. It rejects curved/non-planar, branching, non-manifold, self-crossing, nested, overlapping, or otherwise complex boundaries, and the bilingual UI explains the limit.
 - Focused mesh/editor/print/project/viewer/TripoSR UI tests passed 72/72; JavaScript syntax checks passed. CI [47617250349](https://github.com/clawahmed-web/abshdy/actions/runs/47617250349) passed Node, backup/package, Android APK, and offline-permission checks; OCR [47617250391](https://github.com/clawahmed-web/abshdy/actions/runs/47617250391) passed. Preview [preview-ae6bc907e0de](https://github.com/clawahmed-web/abshdy/releases/tag/preview-ae6bc907e0de) contains APK, source ZIP, and SHA-256 sums.
@@ -435,4 +439,4 @@ Current update: develop includes original PATCH-061 with full Node/backup/source
 
 ## Next work
 
-Continue inserted 3D work before non-3D items: validate multi-part 3MF in a slicer, improve the photo-to-editable-solid path, and run local TripoSR on the target computer when its model files are installed. Then verify cutting, added parts, colors, slicer setup, and a physical print when available. No slicer, printer, model inference, or target-device run has been completed. Keep the original PATCH-066 through PATCH-120 numbering intact; return to OCR and chat after the 3D goals.
+Continue inserted 3D work before non-3D items. PATCH-065-I adds an optional current-orientation printer-bed fit check; PATCH-065-J is next for 90-degree orientation suggestions. Then validate multi-part 3MF in a slicer, improve the photo-to-editable-solid path, and run local TripoSR on the target computer when its model files are installed. Verify cutting, added parts, colors, slicer setup, and a physical print when available. No slicer, printer, model inference, or target-device run has been completed. Keep original PATCH-066 through PATCH-120 intact; return to OCR and chat after the 3D goals.
