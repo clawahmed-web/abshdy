@@ -1212,6 +1212,7 @@ function makeApp(options = {}) {
           return json(res, 502, { error: "Local 3D reconstruction returned an invalid OBJ mesh." });
         }
       const compute = /^(?:cuda-low-memory-(?:256|128|64|32)|cpu|cpu-fallback)$/.test(result.compute || "") ? result.compute : "unknown";
+        const inferenceDurationMs = Number.isSafeInteger(result.inferenceDurationMs) && result.inferenceDurationMs >= 0 && result.inferenceDurationMs <= 3600000 ? result.inferenceDurationMs : null;
         res.writeHead(200, {
           "Content-Type": "text/plain; charset=utf-8",
           "Content-Length": mesh.length,
@@ -1219,7 +1220,8 @@ function makeApp(options = {}) {
           "X-Content-Type-Options": "nosniff",
           "Content-Disposition": 'attachment; filename="abshdy-reconstruction.obj"',
           "X-Abshdy-3D-Engine": "TripoSR",
-          "X-Abshdy-Compute": compute
+          "X-Abshdy-Compute": compute,
+          ...(inferenceDurationMs === null ? {} : { "X-Abshdy-3D-Inference-Ms": String(inferenceDurationMs) })
         });
         return res.end(mesh);
       } catch (error) {

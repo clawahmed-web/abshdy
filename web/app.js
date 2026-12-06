@@ -38,7 +38,7 @@ const state = {
     photoPixels: null, photoMesh: null, triposrReady: false, triposrMissing: [], triposrRuntime: null,
     triposrChecking: false, triposrUnavailable: false, generating: false,
     splitOffsetObjectId: "",
-    generatedMesh: null, generatedObjectId: "", generatedObj: "", generatedCompute: "",
+    generatedMesh: null, generatedObjectId: "", generatedObj: "", generatedCompute: "", generatedInferenceDurationMs: null,
     photoUrl: "", photoName: "", photoSourceName: "", objects: [], selectedObjectId: "", editorInitialized: false, photoMode: false
   }
 };
@@ -170,6 +170,7 @@ const words = {
     meshLimit: "رفع الصورة يحاول إنشاء مجسم كامل عبر TripoSR المحلي. نقش 2.5D خيار منفصل لصورة بارزة مسطحة، وليس بديلًا عن إعادة بناء الجسم.",
     checkingTripoSR: "بفحص ملفات TripoSR المحلية…",
     triposrReady: "فحص TripoSR والموديل المحلي نجح. هبدأ إعادة بناء مجسم كامل على جهازك.",
+    triposrInferenceDuration: "مدة تشغيل الموديل: {seconds} ثانية.",
     triposrMissing: "إعادة البناء الكامل غير جاهزة. الملفات أو الإعدادات الناقصة: ",
     triposrLowVram: "ذاكرة كارت الشاشة أقل من 6 جيجابايت المرجعية؛ هنجرب إعدادات أقل للذاكرة ثم المعالج، وقد يكون أبطأ.",
     triposrCpuOnly: "كارت CUDA غير متاح؛ هتتم المعالجة على المعالج وقد تستغرق وقتًا أطول.",
@@ -412,6 +413,7 @@ const words = {
     meshLimit: "Uploading a photo tries full local reconstruction with TripoSR. A 2.5D relief is an optional flat-backed photo print, not a replacement for full object reconstruction.",
     checkingTripoSR: "Checking local TripoSR files…",
     triposrReady: "TripoSR, its Python imports, and local model files passed checks. Starting full reconstruction on this computer.",
+    triposrInferenceDuration: "Model inference time: {seconds} sec.",
     triposrMissing: "Full reconstruction is not ready. Missing files or settings: ",
     triposrLowVram: "GPU memory is below the upstream 6 GB reference; Abshdy will try smaller chunks, then CPU fallback, which may be slower.",
     triposrCpuOnly: "CUDA is unavailable; reconstruction will run on the CPU and may take longer.",
@@ -2421,6 +2423,7 @@ $("mesh-project-file").addEventListener("change", async () => {
     state.mesh.generatedObjectId = "";
     state.mesh.generatedObj = "";
     state.mesh.generatedCompute = "";
+    state.mesh.generatedInferenceDurationMs = null;
     state.mesh.objects = project.objects;
     state.mesh.selectedObjectId = project.selectedObjectId;
     state.mesh.undoStack = project.undoStack;
@@ -3119,18 +3122,23 @@ async function reconstructPhotoImage(file) {
     state.mesh.generatedMesh = mesh;
     state.mesh.generatedObj = obj;
     state.mesh.generatedCompute = response.headers.get("x-abshdy-compute") || "unknown";
+    const inferenceDurationHeader = response.headers.get("x-abshdy-3d-inference-ms");
+    const inferenceDurationValue = inferenceDurationHeader && /^\d{1,8}$/.test(inferenceDurationHeader) ? Number(inferenceDurationHeader) : NaN;
+    state.mesh.generatedInferenceDurationMs = Number.isSafeInteger(inferenceDurationValue) && inferenceDurationValue <= 3600000 ? inferenceDurationValue : null;
     state.mesh.photoMesh = null;
     setPhotoMode(false);
     syncMeshEditorControls();
     setGeneratedMode(true);
     drawMesh();
     const computeMessage = state.mesh.generatedCompute === "cpu" ? t("cpuProcessing") :
+    const inferenceMessage = state.mesh.generatedInferenceDurationMs === null ? "" : " " +
+      t("triposrInferenceDuration").replace("{seconds}", (state.mesh.generatedInferenceDurationMs / 1000).toLocaleString(state.lang === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 1 }));
       state.mesh.generatedCompute === "cpu-fallback" ? t("cpuFallback") :
       state.mesh.generatedCompute.startsWith("cuda-low-memory-") ?
         t("gpuProcessing") + " " + (state.lang === "ar" ? "(حجم القطعة " : "(chunk size ") +
         state.mesh.generatedCompute.split("-").at(-1) + ")" : "";
     if (validateClosedMesh(meshGeometry()).valid) {
-      setNotice("mesh-status", t("generatedMeshReady") + " " + computeMessage);
+      setNotice("mesh-status", t("generatedMeshReady") + " " + computeMessage + inferenceMessage);
     }
     return true;
   } catch (error) {
@@ -3150,6 +3158,7 @@ $("mesh-image").addEventListener("change", async () => {
   state.mesh.photoPixels = null;
   state.mesh.photoMesh = null;
   state.mesh.generatedCompute = "";
+  state.mesh.generatedInferenceDurationMs = null;
   state.mesh.photoName = "";
   if (state.mesh.photoUrl) URL.revokeObjectURL(state.mesh.photoUrl);
   state.mesh.photoUrl = "";
@@ -3182,6 +3191,7 @@ $("mesh-image").addEventListener("change", async () => {
     context.drawImage(bitmap, 0, 0, columns, rows);
     state.mesh.photoPixels = { width: columns, height: rows, data: context.getImageData(0, 0, columns, rows).data };
     state.mesh.generatedCompute = "";
+    state.mesh.generatedInferenceDurationMs = null;
     if (state.mesh.photoUrl) URL.revokeObjectURL(state.mesh.photoUrl);
     state.mesh.photoUrl = URL.createObjectURL(file);
     state.mesh.photoSourceName = file.name;
@@ -3201,6 +3211,7 @@ $("mesh-image").addEventListener("change", async () => {
     state.mesh.photoPixels = null;
     state.mesh.photoMesh = null;
     state.mesh.generatedCompute = "";
+    state.mesh.generatedInferenceDurationMs = null;
     if (state.mesh.photoUrl) URL.revokeObjectURL(state.mesh.photoUrl);
     state.mesh.photoUrl = "";
     state.mesh.photoSourceName = "";
@@ -3294,6 +3305,7 @@ $("clear-photo").addEventListener("click", () => {
   state.mesh.photoPixels = null;
   state.mesh.photoMesh = null;
   state.mesh.generatedCompute = "";
+  state.mesh.generatedInferenceDurationMs = null;
   state.mesh.photoName = "";
   state.mesh.photoSourceName = "";
   if (state.mesh.photoUrl) URL.revokeObjectURL(state.mesh.photoUrl);

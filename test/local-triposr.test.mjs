@@ -4,7 +4,7 @@ import test from "node:test";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { inspectLocalTripoSR, runTripoSRWithMemoryFallback } from "../lib/local-triposr.mjs";
+import { getTripoSRChunkSchedule, inspectLocalTripoSR, runTripoSRWithMemoryFallback } from "../lib/local-triposr.mjs";
 import { startServer } from "../server.mjs";
 
 const pythonCommand = process.platform === "win32" ? "python" : "python3";
@@ -121,6 +121,27 @@ test("local TripoSR status API returns safe readiness labels without requiring s
     if (app.server.listening) await new Promise(resolve => app.server.close(resolve));
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test("TripoSR starts with smaller chunks on below-reference GPUs", () => {
+  assert.deepEqual(getTripoSRChunkSchedule(3.5), [32]);
+  assert.deepEqual(getTripoSRChunkSchedule(4), [64, 32]);
+  assert.deepEqual(getTripoSRChunkSchedule(5.9), [64, 32]);
+  assert.deepEqual(getTripoSRChunkSchedule(6), [256, 128, 64, 32]);
+  assert.deepEqual(getTripoSRChunkSchedule(null), [256, 128, 64, 32]);
+});
+
+test("4 GB TripoSR GPU goes from 64 to 32 then CPU on out-of-memory", async () => {
+  const attempts = [];
+  let resets = 0;
+  const result = await runTripoSRWithMemoryFallback(async (device, chunkSize) => {
+    attempts.push([device, chunkSize]);
+    if (device !== "cpu") throw Object.assign(new Error("CUDA out of memory"), { stderr: "CUDA out of memory" });
+  }, async () => { resets += 1; }, true, 4);
+
+  assert.equal(result, "cpu-fallback");
+  assert.deepEqual(attempts, [["cuda:0", 64], ["cuda:0", 32], ["cpu", 256]]);
+  assert.equal(resets, 2);
 });
 
 test("TripoSR retries progressively smaller CUDA chunks before CPU fallback", async () => {

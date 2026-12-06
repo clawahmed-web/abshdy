@@ -111,3 +111,10 @@ test("chat distinguishes Ollama states and disables sending without an installed
   assert.match(app, /button\.disabled = !state\.busy && !\$\("model"\)\.value/);
   assert.match(app, /if \(!\$\("model"\)\.value\)[\s\S]{0,160}chatNeedsModel/);
 });
+
+test("3D UI reports only measured TripoSR inference time", () => {
+  assert.match(app, /x-abshdy-3d-inference-ms/);
+  assert.match(app, /triposrInferenceDuration: "[^"]+"/);
+  assert.equal((app.match(/triposrInferenceDuration:/g) || []).length, 2);
+  assert.match(app, /generatedInferenceDurationMs \/ 1000/);
+});

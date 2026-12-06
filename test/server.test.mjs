@@ -206,7 +206,8 @@ test("runs authenticated local image-to-3D reconstruction without persisting the
       calls.push({ bytes: Buffer.from(bytes), mimeType });
       return {
         mesh: Buffer.from("# local fixture\nv 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\nf 1 2 3\nf 1 4 2\nf 2 4 3\nf 3 4 1\n"),
-        compute: "cpu"
+        compute: "cpu",
+        inferenceDurationMs: 1234
       };
     }
   });
@@ -247,6 +248,7 @@ test("runs authenticated local image-to-3D reconstruction without persisting the
     assert.match(response.headers.get("content-disposition"), /abshdy-reconstruction\.obj/);
     assert.equal(response.headers.get("x-abshdy-3d-engine"), "TripoSR");
     assert.equal(response.headers.get("x-abshdy-compute"), "cpu");
+    assert.equal(response.headers.get("x-abshdy-3d-inference-ms"), "1234");
     assert.match(await response.text(), /^# local fixture/m);
     assert.equal(calls.length, 1);
     assert.equal(calls[0].mimeType, "image/png");
