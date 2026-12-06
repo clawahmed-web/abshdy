@@ -11,11 +11,11 @@
 
 - Focused mesh-editor and 3D UI tests passed 38/38, including X/Y/Z cuts, independent closed output meshes, dense sphere cuts, rotated/scaled gap handling, rejection of unsafe offsets and hollow/nested contours, source immutability, and large-mesh bounds.
 - `node --check` passed for `web/app.js`, `web/mesh-editor.js`, `test/mesh-editor.test.mjs`, and `test/triposr-ui.test.mjs`.
-- The local full-suite command could not run because `npm` is unavailable in this Windows session. GitHub CI and release checks are pending for this patch.
+- The local full-suite command could not run because `npm` is unavailable in this Windows session. GitHub Actions [run 47594019993](https://github.com/clawahmed-web/abshdy/actions/runs/47594019993) passed the full CI workflow: 165/167 Node tests passed, 2 were skipped, Android APK build and offline-permission verification passed, and the full source package was created. OCR run [47594019932](https://github.com/clawahmed-web/abshdy/actions/runs/47594019932) passed. Release [preview-e9370ee93fda](https://github.com/clawahmed-web/abshdy/releases/tag/preview-e9370ee93fda) includes the APK, source ZIP, and checksums.
 
 ## Limits and next work
 
 - Only simple closed cross-sections are supported. The operation rejects hollow/nested or overlapping contours, cut positions through existing vertices, concave/non-planar polygon faces, and excessive boundary complexity. It does not provide arbitrary Boolean add/subtract or semantic separation into meaningful features.
 - A closed STL is not proof of slicer compatibility. No slicer import, browser/touch interaction, or physical print has been verified.
 - TripoSR source/model files are not configured here; no real image-to-3D inference was run.
-- Next: complete CI for this insert, then continue 3D controls with per-part color editing before resuming original PATCH-058. Keep the original 120 patch numbers unchanged.
+- A first upload omitted the new panel markup and CSS; the full CI caught this and the follow-up commit added both before the successful run. Next: continue 3D controls with per-part color editing in inserted PATCH-057-B before resuming original PATCH-058. Keep the original 120 patch numbers unchanged.

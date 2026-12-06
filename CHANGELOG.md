@@ -1,10 +1,10 @@
 # Changelog
 
-## Inserted PATCH-057-A — split closed meshes for printing (focused tests passed; CI pending)
+## Inserted PATCH-057-A — split closed meshes for printing (CI and preview passed)
 
 - Added a local X/Y/Z plane cut that turns one selected closed part into two separately editable parts with triangulated caps. The optional separation gap is applied in world millimeters, and each selected part can be exported as its own STL after closed-mesh validation.
 - Added safe offset selection, visible local-axis bounds, and localized error reporting for unsupported meshes. Simple closed cross-sections are supported; hollow/nested contours, overlapping boundaries, vertices on the plane, non-planar or concave polygon faces, and overly complex cuts are rejected.
-- Focused mesh and 3D UI checks passed 38/38. Syntax checks passed for `web/app.js`, `web/mesh-editor.js`, and both changed test files. GitHub CI is pending. TripoSR inference, browser/touch review, slicer import, and printing remain unverified.
+- Focused mesh and 3D UI checks passed 38/38; syntax checks passed for `web/app.js`, `web/mesh-editor.js`, and both changed test files. Full CI [run 47594019993](https://github.com/clawahmed-web/abshdy/actions/runs/47594019993) passed with 165/167 Node tests passing, 2 skipped, Android APK build and offline-permission check passing, and the source package created. OCR run [47594019932](https://github.com/clawahmed-web/abshdy/actions/runs/47594019932) passed. Release [preview-e9370ee93fda](https://github.com/clawahmed-web/abshdy/releases/tag/preview-e9370ee93fda) contains the APK, full source ZIP, and SHA-256 checksums. The first upload missed the new panel markup and stylesheet; CI caught it and the follow-up commit added both files before this successful run. TripoSR inference, browser/touch review, slicer import, and printing remain unverified.
 
 ## Original PATCH-057 — direct object selection and movement (CI and release passed)
 
