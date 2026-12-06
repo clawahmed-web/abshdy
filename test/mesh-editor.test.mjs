@@ -29,6 +29,7 @@ import {
   pickMeshVertex,
   pickMeshSurface,
   projectMeshTriangles,
+  repairMeshHoles,
   removeMeshObject,
   splitMeshObjectAtPlane,
   splitMeshObjectIntoEqualParts,
@@ -765,6 +766,41 @@ test("deleting a swept surface region removes all picked triangles in one mesh e
   assert.equal(refined.mesh.faces.length, 48, "the source mesh remains unchanged");
   assert.throws(() => deleteMeshTriangles([refined], refined.id, []), /select one or more/i);
   assert.throws(() => deleteMeshTriangles([refined], refined.id, [{ faceIndex: -1, triangleIndex: 0 }]), /no longer exists/i);
+});
+
+test("repairMeshHoles caps simple planar openings and keeps per-face colors aligned", () => {
+  const source = createMeshObject(createPrimitiveMesh("Box"), {
+    id: "repair", name: "Repairable box",
+    material: {
+      baseColorFactor: [0.15, 0.25, 0.35, 1],
+      faceColors: [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 0], [1, 0, 1], [0, 1, 1]]
+    }
+  });
+  const openedTriangle = deleteMeshTriangles([source], source.id, [{ faceIndex: 0, triangleIndex: 0 }]);
+  assert.equal(validateClosedMesh(combineMeshObjects(openedTriangle)).valid, false);
+  const repairedTriangle = repairMeshHoles(openedTriangle, source.id);
+  assert.equal(validateClosedMesh(combineMeshObjects(repairedTriangle)).valid, true);
+  assert.equal(repairedTriangle[0].mesh.faces.length, 12, "the missing triangle is capped");
+  assert.equal(repairedTriangle[0].material.faceColors.length, repairedTriangle[0].mesh.faces.length);
+  assert.deepEqual(repairedTriangle[0].material.faceColors.at(-1), [0.15, 0.25, 0.35], "caps use the base material color");
+  assert.notEqual(repairedTriangle[0].mesh, openedTriangle[0].mesh, "repair returns a copied mesh");
+  assert.equal(validateClosedMesh(combineMeshObjects([source])).valid, true, "the original scene stays untouched");
+
+  const openedQuad = deleteMeshTriangles([source], source.id, [
+    { faceIndex: 0, triangleIndex: 0 }, { faceIndex: 0, triangleIndex: 1 }
+  ]);
+  const repairedQuad = repairMeshHoles(openedQuad, source.id);
+  assert.equal(validateClosedMesh(combineMeshObjects(repairedQuad)).valid, true);
+  assert.equal(repairedQuad[0].mesh.faces.length, 12, "the square opening is triangulated into a cap");
+  assert.equal(repairedQuad[0].material.faceColors.length, repairedQuad[0].mesh.faces.length);
+  assert.throws(() => repairMeshHoles([source], source.id), /no open boundaries/i);
+
+  const sphere = createMeshObject(createPrimitiveMesh("Sphere"), { id: "curved-repair" });
+  const curvedOpening = deleteMeshTriangles([sphere], sphere.id, [
+    { faceIndex: 0, triangleIndex: 0 }, { faceIndex: 1, triangleIndex: 0 }
+  ]);
+  assert.throws(() => repairMeshHoles(curvedOpening, sphere.id), /flat hole boundaries/i);
+  assert.equal(validateClosedMesh(combineMeshObjects([sphere])).valid, true, "a rejected curved opening leaves its source untouched");
 });
 
 test("extruding a selected surface patch adds geometry and keeps a printable solid", () => {

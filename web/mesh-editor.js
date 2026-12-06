@@ -1193,23 +1193,150 @@ export function deleteMeshTriangles(objects, objectId, triangles) {
     selected.add(faceIndex + ":" + triangleIndex);
   }
   if (!selected.size) throw new TypeError("Select one or more surface triangles to remove.");
-  const faces = [];
+  const faces = [], faceColors = [];
+  const baseMaterial = object.material || { baseColorFactor: [0.3, 0.91, 0.83, 1] };
+  const sourceColors = Array.isArray(baseMaterial.faceColors) && baseMaterial.faceColors.length === object.mesh.faces.length ?
+    baseMaterial.faceColors : null;
+  const baseColor = baseMaterial.baseColorFactor?.slice(0, 3) || [0.3, 0.91, 0.83];
   for (let faceIndex = 0; faceIndex < object.mesh.faces.length; faceIndex++) {
     const face = object.mesh.faces[faceIndex];
+    const faceColor = sourceColors?.[faceIndex] || baseColor;
     for (let triangleIndex = 0; triangleIndex < face.length - 2; triangleIndex++) {
       if (!selected.has(faceIndex + ":" + triangleIndex)) {
         faces.push([face[0], face[triangleIndex + 1], face[triangleIndex + 2]]);
+        faceColors.push(faceColor.slice(0, 3));
       }
     }
   }
   if (faces.length < 4) throw new TypeError("Keep at least four triangles in an editable mesh.");
   const mesh = { vertices: object.mesh.vertices, faces };
   assertMesh(mesh);
-  return objects.map(item => item === object ? { ...item, mesh } : item);
+  return objects.map(item => item === object ? {
+    ...item, mesh, material: { ...baseMaterial, faceColors }
+  } : item);
 }
 
 export function deleteMeshFace(objects, objectId, faceIndex, triangleIndex = 0) {
   return deleteMeshTriangles(objects, objectId, [{ faceIndex, triangleIndex }]);
+}
+
+export function repairMeshHoles(objects, objectId) {
+  const object = objects.find(item => item.id === objectId);
+  if (!object) throw new TypeError("Select a mesh part to repair.");
+  assertMesh(object.mesh);
+  const edgeUses = new Map();
+  for (const face of object.mesh.faces) for (let index = 0; index < face.length; index++) {
+    const first = face[index], second = face[(index + 1) % face.length];
+    const key = first < second ? first + ":" + second : second + ":" + first;
+    const entry = edgeUses.get(key) || { count: 0, balance: 0, first, second };
+    entry.count++;
+    entry.balance += first < second ? 1 : -1;
+    edgeUses.set(key, entry);
+  }
+  const boundary = [...edgeUses.values()].filter(edge => edge.count === 1);
+  if (!boundary.length) throw new TypeError("The selected mesh has no open boundaries to repair.");
+  if ([...edgeUses.values()].some(edge => edge.count > 2 || (edge.count === 2 && edge.balance !== 0))) {
+    throw new TypeError("The mesh has a non-manifold edge; repair its topology before capping holes.");
+  }
+  const outgoing = new Map(), incoming = new Map();
+  for (const edge of boundary) {
+    if (outgoing.has(edge.first) || incoming.has(edge.second)) {
+      throw new TypeError("The hole boundary branches and cannot be capped safely.");
+    }
+    outgoing.set(edge.first, edge.second);
+    incoming.set(edge.second, edge.first);
+  }
+  const boundaryVertices = new Set([...outgoing.keys(), ...incoming.keys()]);
+  if ([...boundaryVertices].some(index => !outgoing.has(index) || !incoming.has(index))) {
+    throw new TypeError("The hole boundary is incomplete and cannot be capped safely.");
+  }
+  const unused = new Set(outgoing.keys()), loops = [];
+  while (unused.size) {
+    const start = unused.values().next().value;
+    const loop = [start];
+    let current = start;
+    for (let step = 0; step <= boundary.length; step++) {
+      const next = outgoing.get(current);
+      if (!Number.isSafeInteger(next)) throw new TypeError("The hole boundary is incomplete and cannot be capped safely.");
+      unused.delete(current);
+      if (next === start) break;
+      if (!unused.has(next)) throw new TypeError("The hole boundary loops over itself.");
+      loop.push(next);
+      current = next;
+    }
+    if (loop.length < 3 || outgoing.get(current) !== start) {
+      throw new TypeError("The mesh has an invalid hole boundary.");
+    }
+    loops.push(loop);
+    if (loops.length > 32 || loops.reduce((sum, item) => sum + item.length, 0) > MAX_CUT_BOUNDARY_VERTICES) {
+      throw new TypeError("The mesh has too many hole boundary points to repair safely.");
+    }
+  }
+
+  const baseMaterial = object.material || { baseColorFactor: [0.3, 0.91, 0.83, 1] };
+  const baseColor = baseMaterial.baseColorFactor?.slice(0, 3) || [0.3, 0.91, 0.83];
+  const sourceColors = Array.isArray(baseMaterial.faceColors) && baseMaterial.faceColors.length === object.mesh.faces.length ?
+    baseMaterial.faceColors : object.mesh.faces.map(() => baseColor);
+  const faces = object.mesh.faces.map(face => face.slice());
+  const faceColors = sourceColors.map(color => color.slice(0, 3));
+  const projectedLoops = [];
+  for (const loop of loops) {
+    const points = loop.map(index => object.mesh.vertices[index]);
+    const normalRaw = [0, 0, 0];
+    for (let index = 0; index < points.length; index++) {
+      const first = points[index], second = points[(index + 1) % points.length];
+      normalRaw[0] += (first[1] - second[1]) * (first[2] + second[2]);
+      normalRaw[1] += (first[2] - second[2]) * (first[0] + second[0]);
+      normalRaw[2] += (first[0] - second[0]) * (first[1] + second[1]);
+    }
+    const length = Math.hypot(...normalRaw);
+    if (length < 1e-10) throw new TypeError("The hole boundary has zero area.");
+    const normal = normalRaw.map(value => value / length), origin = points[0];
+    const scale = Math.max(1, ...points.flatMap(point => point.map(Math.abs)));
+    const planarityTolerance = Math.max(1e-6, scale * 1e-6);
+    if (points.some(point => Math.abs(booleanDot(normal, booleanSubtract(point, origin))) > planarityTolerance)) {
+      throw new TypeError("Only flat hole boundaries can be capped safely; reshape or split this area first.");
+    }
+    const basis = cutPlaneBasis(normal);
+    const projected = points.map(point => basis.map(direction => booleanDot(point, direction)));
+    for (let first = 0; first < projected.length; first++) for (let second = first + 1; second < projected.length; second++) {
+      if ((first + 1) % projected.length === second || first === (second + 1) % projected.length) continue;
+      if (cutSegmentsIntersect2d(projected[first], projected[(first + 1) % projected.length],
+        projected[second], projected[(second + 1) % projected.length])) {
+        throw new TypeError("The hole boundary crosses itself and cannot be capped safely.");
+      }
+    }
+    projectedLoops.push({ normal, origin, basis });
+    for (const triangle of triangulateCutLoop(projected)) {
+      faces.push(triangle.slice().reverse().map(index => loop[index]));
+      faceColors.push(baseColor.slice(0, 3));
+    }
+  }
+  for (let first = 0; first < projectedLoops.length; first++) {
+    for (let second = first + 1; second < projectedLoops.length; second++) {
+      const a = projectedLoops[first], b = projectedLoops[second];
+      if (Math.abs(Math.abs(booleanDot(a.normal, b.normal)) - 1) > 1e-6 ||
+          Math.abs(booleanDot(a.normal, booleanSubtract(b.origin, a.origin))) > 1e-5) continue;
+      const project = loop => loop.map(index => a.basis.map(direction => booleanDot(object.mesh.vertices[index], direction)));
+      const projectedA = project(loops[first]), projectedB = project(loops[second]);
+      if (pointInPolygon2d(projectedA[0], projectedB) || pointInPolygon2d(projectedB[0], projectedA)) {
+        throw new TypeError("Nested hole boundaries are not supported yet.");
+      }
+      for (let aIndex = 0; aIndex < projectedA.length; aIndex++) for (let bIndex = 0; bIndex < projectedB.length; bIndex++) {
+        if (cutSegmentsIntersect2d(projectedA[aIndex], projectedA[(aIndex + 1) % projectedA.length],
+          projectedB[bIndex], projectedB[(bIndex + 1) % projectedB.length])) {
+          throw new TypeError("Overlapping hole boundaries cannot be capped safely.");
+        }
+      }
+    }
+  }
+
+  const mesh = { vertices: object.mesh.vertices.map(vertex => vertex.slice()), faces };
+  assertMesh(mesh);
+  const check = validateClosedMesh(mesh);
+  if (!check.valid) throw new TypeError("Hole repair did not produce a closed mesh: " + check.errors.join(" "));
+  const material = { ...baseMaterial, faceColors };
+  return objects.map(item => item === object ? { ...item, mesh, material } : item);
 }
 
 export function extrudeMeshTriangles(objects, objectId, triangles, distanceMm) {

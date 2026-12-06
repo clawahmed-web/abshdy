@@ -35,3 +35,12 @@ test("3D editor exposes local union, subtraction, and intersection controls", ()
   assert.match(app, /mesh-boolean-apply"\)\.addEventListener\("click"[\s\S]*applyMeshBoolean\(/);
   assert.match(app, /booleanTitle:[\s\S]*booleanHint:[\s\S]*booleanSuccess:[\s\S]*booleanError:/);
 });
+
+test("3D editor exposes a localized, limited planar hole-repair action", () => {
+  assert.match(page, /id="repair-mesh-holes"[^>]*data-i18n="repairMeshHoles"[^>]*disabled/);
+  assert.match(page, /data-i18n="repairHolesHint"/);
+  assert.match(app, /repairMeshHoles\(state\.mesh\.objects, object\.id\)/);
+  assert.match(app, /repair-mesh-holes"\)\.addEventListener\("click"/);
+  assert.match(app, /repairHolesNonPlanar:[\s\S]*repairHolesUnsafe:/);
+  assert.match(app, /repairHolesError:\s*"Could not cap the openings:/);
+});

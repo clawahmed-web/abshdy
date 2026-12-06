@@ -16,6 +16,7 @@ import {
   duplicateMeshObject, exportObjMtlPackage, getMeshVertex, getMeshVertexInView,
   moveMeshObjectInView, moveMeshVertexInView, pickMeshObject, pickMeshSurface, pickMeshVertex, projectMeshTriangles, removeMeshObject, setMeshVertex,
   setMeshFaceColors, setMeshObjectColor,
+  repairMeshHoles,
   splitMeshObjectIntoEqualParts,
   subdivideMeshObject
 } from "./mesh-editor.js";
@@ -157,6 +158,10 @@ const words = {
     splitPrintable: "تقسيم الجزء لقطع قابلة للطباعة", exportSelectedStl: "تصدير الجزء المحدد STL",
     splitSuccess: "اتقسم الجزء إلى {count} قطع مغلقة. اختَر كل قطعة وصدّرها STL منفصلًا.",
     splitError: "تعذر تقسيم الجزء:", selectedStlNeedsRepair: "الجزء المحدد غير مغلق أو أوجهه غير سليمة؛ لن يُصدّر STL.",
+    repairMeshHoles: "إغلاق الفتحات المستوية", repairHolesHint: "الإغلاق التلقائي للفتحات البسيطة المستوية فقط. الفتحات المنحنية تحتاج تعديلًا أو استيرادًا من جديد.",
+    repairHolesSuccess: "اتقفلت الفتحات المستوية واتأكد إن المجسم مغلق وجاهز لفحص الطباعة.", repairHolesError: "ماقدرتش أقفل الفتحات:",
+    repairHolesNoOpen: "المجسم مغلق بالفعل ومفيهوش فتحات.", repairHolesNonPlanar: "الفتحة منحنية أو غير مستوية؛ الإغلاق التلقائي مش آمن هنا.",
+    repairHolesUnsafe: "حدود الفتحة معقدة أو غير سليمة؛ أصلحها يدويًا أو استورد المجسم من جديد.",
     booleanTitle: "دمج وقصّ مجسمات فعلية", booleanHint: "اختَر جزأين مغلقين، على ألا يزيد كل جزء عن ١٠ آلاف مثلث. الدمج يوحّد الشكلين، والطرح يزيل أداة القص من الجزء الأساسي، والتقاطع يحتفظ بالحجم المشترك. النتيجة شبكة جديدة قابلة للتعديل.",
     booleanTarget: "الجزء الأساسي", booleanTool: "الجزء الثاني / أداة القص", booleanOperation: "العملية الهندسية",
     booleanUnion: "دمج الجزأين", booleanSubtract: "طرح أداة القص", booleanIntersect: "الجزء المشترك",
@@ -407,6 +412,10 @@ const words = {
     splitPrintable: "Split this part into printable pieces", exportSelectedStl: "Export selected part as STL",
     splitSuccess: "The part was split into {count} closed pieces. Select each piece and export its own STL.",
     splitError: "Could not split the part:", selectedStlNeedsRepair: "The selected part is open or has invalid winding; STL was not exported.",
+    repairMeshHoles: "Cap flat openings", repairHolesHint: "Automatic capping handles simple planar openings only. Curved openings need reshaping or a fresh import.",
+    repairHolesSuccess: "Flat openings were capped and the mesh passed the closed-surface check.", repairHolesError: "Could not cap the openings:",
+    repairHolesNoOpen: "The mesh is already closed and has no openings.", repairHolesNonPlanar: "This opening is curved or non-planar; automatic capping would be unsafe.",
+    repairHolesUnsafe: "The opening boundary is complex or invalid. Repair it manually or import the model again.",
     booleanTitle: "Combine or cut solid meshes", booleanHint: "Choose two closed parts with at most 10,000 triangles each. Union joins their shapes, subtraction removes the tool from the target, and intersection keeps their shared volume. The result is a new editable mesh.",
     booleanTarget: "Target part", booleanTool: "Second part / cutting tool", booleanOperation: "Solid operation",
     booleanUnion: "Union both parts", booleanSubtract: "Subtract the tool", booleanIntersect: "Keep the intersection",
@@ -1960,6 +1969,7 @@ function syncSplitPrintControls(object = selectedMeshObject(), { resetOffset = f
   const rangeNote = $("split-cut-range");
   $("selected-part-print-note").textContent = t("selectedPartPrintNote");
   $("split-mesh-object").disabled = !object;
+  $("repair-mesh-holes").disabled = !object;
   if (!object) {
     $("export-selected-stl").disabled = true;
     rangeNote.textContent = "";
@@ -1985,6 +1995,7 @@ function syncSplitPrintControls(object = selectedMeshObject(), { resetOffset = f
   }
   try {
     const report = inspectMeshForPrint(state.mesh.objects, object.id);
+    $("repair-mesh-holes").disabled = report.valid;
     const template = t(report.valid ? "selectedPartPrintValid" : "selectedPartPrintInvalid");
     const values = {
       x: report.dimensionsMm[0].toFixed(2),
@@ -1997,6 +2008,7 @@ function syncSplitPrintControls(object = selectedMeshObject(), { resetOffset = f
     $("export-selected-stl").disabled = !report.valid;
   } catch {
     $("export-selected-stl").disabled = true;
+    $("repair-mesh-holes").disabled = false;
     $("selected-part-print-report").textContent = t("selectedPartPrintUnavailable");
   }
 }
@@ -2470,6 +2482,23 @@ $("delete-surface-selection").addEventListener("click", () => {
     setNotice("mesh-status", t("regionDeleted") + " (" + count + ")");
   } catch (error) {
     setNotice("mesh-status", t("surfaceEditError") + " " + error.message, true);
+  }
+});
+$("repair-mesh-holes").addEventListener("click", () => {
+  const object = selectedMeshObject();
+  if (!object) return;
+  try {
+    const repaired = repairMeshHoles(state.mesh.objects, object.id);
+    rememberMeshEdit();
+    state.mesh.objects = repaired;
+    clearSurfaceSelection(false);
+    refreshEditorScene();
+    setNotice("mesh-status", t("repairHolesSuccess"));
+  } catch (error) {
+    const message = String(error?.message || "");
+    const key = /no open boundaries/i.test(message) ? "repairHolesNoOpen" :
+      /Only flat hole boundaries/i.test(message) ? "repairHolesNonPlanar" : "repairHolesUnsafe";
+    setNotice("mesh-status", t("repairHolesError") + " " + t(key), true);
   }
 });
 $("extrude-surface-selection").addEventListener("click", () => {
