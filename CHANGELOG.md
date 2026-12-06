@@ -1,5 +1,11 @@
 # Changelog
 
+## Inserted PATCH-065-Q — printer-fit split on multiple axes
+
+- The print planner can preview cuts for a closed part that exceeds the entered build volume on more than one world axis. It checks each resulting part for closure and size before offering Apply. The preview shows cut positions and dimensions. One undo restores the original scene.
+- 71/71 focused print, mesh, and UI tests passed. [CI 47649940531](https://github.com/clawahmed-web/abshdy/actions/runs/47649940531), [OCR 47649940410](https://github.com/clawahmed-web/abshdy/actions/runs/47649940410), and [Preview preview-453d3f7e3ad4](https://github.com/clawahmed-web/abshdy/releases/tag/preview-453d3f7e3ad4) passed.
+- The planner offers up to 12 pieces and can fall back to manual cuts for complex cross-sections. The Windows TripoSR sample, slicer review, and physical printing remain open.
+
 ## Inserted PATCH-065-P — keep reconstructed colors editable
 
 - The editor imports normalized RGB from colored OBJ vertices, including TripoSR output, into editable per-face colors. The existing surface paint and print export retain those colors. An explicit whole-part color action is undoable.
