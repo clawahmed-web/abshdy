@@ -9,10 +9,11 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'triposr-model-space.ps1')
 
 if (-not $Yes) {
   Write-Host 'This setup downloads the official TripoSR source and pretrained weights to your local AppData folder.'
-  Write-Host 'The model files are large, stay on this computer, and are not added to the Abshdy repository.'
+  Write-Host 'The official checkpoint is about 1.68 GB. Setup checks free space before downloading it and keeps it outside the Abshdy repository.'
   $answer = Read-Host 'Continue? [y/N]'
   if ($answer -notin @('y', 'Y', 'yes', 'YES')) { return }
 }
@@ -49,6 +50,8 @@ if ((Test-IsWithinDirectory $InstallRoot $repositoryRoot) -or (Test-IsWithinDire
 if ((Test-IsWithinDirectory $InstallRoot $ModelRoot) -or (Test-IsWithinDirectory $ModelRoot $InstallRoot)) {
   throw 'Keep the TripoSR source folder and model folder separate.'
 }
+$downloadPlan = Get-TripoSRDownloadPlan -ModelRoot $ModelRoot
+Assert-TripoSRModelSpace -ModelRoot $ModelRoot -DownloadBytes $downloadPlan.DownloadBytes
 $venvPython = Join-Path $InstallRoot '.venv\Scripts\python.exe'
 $sourceScript = Join-Path $InstallRoot 'run.py'
 
@@ -153,16 +156,19 @@ if ($UsePrebuiltSurface) {
 }
 
 New-Item -ItemType Directory -Path $ModelRoot -Force | Out-Null
-& $venvPython -c 'import sys; from huggingface_hub import snapshot_download; snapshot_download(repo_id="stabilityai/TripoSR", local_dir=sys.argv[1], allow_patterns=["config.yaml","model.ckpt"])' $ModelRoot
-if ($LASTEXITCODE -ne 0) { throw 'Could not download the official TripoSR model files.' }
+$downloadPlan = Get-TripoSRDownloadPlan -ModelRoot $ModelRoot
+Assert-TripoSRModelSpace -ModelRoot $ModelRoot -DownloadBytes $downloadPlan.DownloadBytes
+$modelFiles = @($downloadPlan.Files)
+if ($modelFiles.Count -gt 0) {
+  Write-Host ('Downloading ' + [Math]::Round($downloadPlan.DownloadBytes / 1GB, 2) + ' GiB of verified TripoSR model assets.')
+  & $venvPython -c 'import os,sys; os.environ["HF_HUB_DISABLE_XET"]="1"; from huggingface_hub import snapshot_download; snapshot_download(repo_id="stabilityai/TripoSR", local_dir=sys.argv[1], revision=sys.argv[2], allow_patterns=sys.argv[3:])' $ModelRoot $TripoSRModelRevision @modelFiles
+  if ($LASTEXITCODE -ne 0) { throw 'Could not download the official TripoSR model files.' }
+}
+$verified = Get-TripoSRDownloadPlan -ModelRoot $ModelRoot
+if ($verified.Files.Count -gt 0) { throw 'The downloaded model folder is incomplete.' }
 $hubCache = Join-Path $ModelRoot 'hub-cache'
 & $venvPython -c 'import sys; from huggingface_hub import hf_hub_download; hf_hub_download(repo_id="facebook/dino-vitb16", filename="config.json", cache_dir=sys.argv[1])' $hubCache
 if ($LASTEXITCODE -ne 0) { throw 'Could not cache the DINO image encoder configuration for offline reconstruction.' }
-if (-not (Test-Path -LiteralPath (Join-Path $ModelRoot 'config.yaml') -PathType Leaf) -or
-    -not (Test-Path -LiteralPath (Join-Path $ModelRoot 'model.ckpt') -PathType Leaf)) {
-  throw 'The downloaded model folder is missing config.yaml or model.ckpt.'
-}
-
 # Abshdy uses --no-remove-bg. Import TripoSR without compiling the unused background-removal routines.
 $previousNumbaSetting = [Environment]::GetEnvironmentVariable('NUMBA_DISABLE_JIT', 'Process')
 try {

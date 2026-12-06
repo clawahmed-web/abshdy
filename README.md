@@ -20,7 +20,7 @@ ollama pull qwen2.5:3b
 
 ## Set up local image-to-3D on Windows
 
-From the project folder, run the setup command below if you want a CPU installation that skips compiling the surface extractor. The script asks before downloading the upstream source, checkpoint, and DINO configuration. Close and reopen the PowerShell window after setup. Start the web app, open 3D Studio, and upload a clear photo of one object.
+From the project folder, run the setup command below if you want a CPU installation that skips compiling the surface extractor. The script asks before downloading the upstream source, checkpoint, and DINO configuration. The official checkpoint is about 1.68 GB. Setup checks the model drive before downloading and reuses existing files that match the official checksums. Close and reopen the PowerShell window after setup. Start the web app, open 3D Studio, and upload a clear photo of one object.
 
 ~~~powershell
 .\scripts\setup-triposr.ps1 -InstallCpuPyTorch -UsePrebuiltSurface -PersistUserEnvironment

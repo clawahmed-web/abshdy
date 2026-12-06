@@ -6,6 +6,7 @@ const page = await readFile(new URL("../web/index.html", import.meta.url), "utf8
 const app = await readFile(new URL("../web/app.js", import.meta.url), "utf8");
 const styles = await readFile(new URL("../web/style.css", import.meta.url), "utf8");
 const triposrSetup = await readFile(new URL("../scripts/setup-triposr.ps1", import.meta.url), "utf8");
+const triposrSpace = await readFile(new URL("../scripts/triposr-model-space.ps1", import.meta.url), "utf8");
 
 test("photo upload checks TripoSR and does not activate the 2.5D relief", () => {
   const start = app.indexOf('$(' + '"mesh-image").addEventListener("change", async () => {');
@@ -145,4 +146,17 @@ test("TripoSR setup skips the unused Numba warmup only for the local CLI check",
   assert.match(triposrSetup, /GetEnvironmentVariable\('NUMBA_DISABLE_JIT', 'Process'\)/);
   assert.match(triposrSetup, /SetEnvironmentVariable\('NUMBA_DISABLE_JIT', '1', 'Process'\)[\s\S]*\$sourceScript --help[\s\S]*finally[\s\S]*SetEnvironmentVariable\('NUMBA_DISABLE_JIT', \$previousNumbaSetting, 'Process'\)/);
   assert.match(triposrSetup, /rembg\[cpu\]==2\.0\.69/);
+});
+
+test("TripoSR checks the model drive and downloads only missing assets from the pinned revision", () => {
+  assert.match(triposrSetup, /1\.68 GB/);
+  const check = triposrSetup.indexOf("Assert-TripoSRModelSpace -ModelRoot");
+  const source = triposrSetup.indexOf("& $git.Source clone");
+  const download = triposrSetup.indexOf("snapshot_download(repo_id=");
+  assert.ok(check >= 0 && check < source && source < download);
+  assert.match(triposrSetup, /revision=sys\.argv\[2\], allow_patterns=sys\.argv\[3:\]/);
+  assert.match(triposrSetup, /\$verified = Get-TripoSRDownloadPlan -ModelRoot \$ModelRoot/);
+  assert.match(triposrSpace, /1677246742/);
+  assert.match(triposrSpace, /AvailableFreeSpace/);
+  assert.match(triposrSpace, /Get-FileHash -LiteralPath \$target -Algorithm SHA256/);
 });
