@@ -1,4 +1,4 @@
-# Original PATCH-062 — verified NVIDIA VRAM reporting
+# Original PATCH-062 — verified NVIDIA VRAM reporting (CI and preview passed)
 
 ## Implemented
 
@@ -10,10 +10,10 @@
 
 - Hardware parsing tests passed 7/7, including 4 GB conversion, multiple adapters, and missing/failed probes. Combined with the 3D editor/print tests, the focused suite passed 44/44.
 - `node --check server.mjs`, `node --check web/app.js`, and `node --check lib/hardware-info.mjs` passed.
-- CI and preview are pending. No local `nvidia-smi` probe, target RTX 3060 measurement, or TripoSR inference was run.
+- GitHub Actions [47604210290](https://github.com/clawahmed-web/abshdy/actions/runs/47604210290), OCR [47604210237](https://github.com/clawahmed-web/abshdy/actions/runs/47604210237), and preview [preview-0e67846708d5](https://github.com/clawahmed-web/abshdy/releases/tag/preview-0e67846708d5) passed. The release contains APK, source ZIP, and checksums. No local nvidia-smi probe, target RTX 3060 measurement, or TripoSR inference was run.
 
 ## Next
 
-- Original PATCH-063 is next: make the low-end/balanced/high-memory profiles and recommendations explain their limits for local 3D and model use.
+- Original PATCH-063 is next: separate RAM-based model classification from VRAM guidance for local image-to-3D.
 
 `main` remains unchanged. Original V120 numbering is unchanged.

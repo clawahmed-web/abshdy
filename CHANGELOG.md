@@ -1,16 +1,22 @@
 # Changelog
 
-## Original PATCH-062 — verified NVIDIA VRAM reporting (focused checks passed; CI pending)
+## Original PATCH-063 — separate RAM and TripoSR VRAM guidance
 
-- Added a testable parser for nvidia-smi total memory. It converts MiB to GiB, reports the largest individual adapter without adding GPUs together, and returns unknown on missing, failed, or malformed probes.
+- Hardware profiles now distinguish general system memory from image-to-3D GPU readiness. A 4 GB adapter is explicitly below TripoSR's approximate 6 GB reference even when host RAM is 16 GB; meeting that reference still does not guarantee inference.
+- The 3D photo note is bilingual and explains unknown VRAM, low VRAM, and constrained CPU fallback. The focused 3D/hardware suite passed 80/81; the sole failure was a loopback API connection blocked by Windows EACCES. Hardware/UI checks passed 18/18, syntax checks passed, and CI is pending.
+
+## Original PATCH-062 — verified NVIDIA VRAM reporting (CI and preview passed)
+
+
+- Added a testable parser for `nvidia-smi` total memory. It converts MiB to GiB, reports the largest individual adapter without adding GPUs together, and returns unknown on missing, failed, or malformed probes.
 - The local status API reports the VRAM source when detected, and the Arabic hardware pill labels the value. The separate TripoSR readiness path still reports PyTorch-detected GPU memory for its low-memory warning.
-- Hardware parsing tests passed 7/7 and combined hardware/mesh/print checks passed 44/44; syntax checks passed. CI and preview are pending; no NVIDIA hardware probe or real inference was run.
+- Hardware parsing tests passed 7/7 and combined hardware/mesh/print checks passed 44/44; syntax checks passed. GitHub Actions [47604210290](https://github.com/clawahmed-web/abshdy/actions/runs/47604210290), OCR [47604210237](https://github.com/clawahmed-web/abshdy/actions/runs/47604210237), and preview [preview-0e67846708d5](https://github.com/clawahmed-web/abshdy/releases/tag/preview-0e67846708d5) passed. No target RTX 3060 probe or real inference was run.
 
 ## Original PATCH-061 — container-aware CPU and RAM detection (CI and preview passed)
 
-- Hardware reporting now uses current Linux cgroup v1/v2 memory and CPU limits when they constrain the host, including nested process cgroups. Windows and other hosts keep system RAM and visible CPU counts.
-- The local status API reports host/effective RAM, CPU threads, source, and optional CPU quota; its model-size suggestion uses effective RAM. The bilingual status pill shows CPU threads and marks container-limited RAM.
-- Hardware/mesh/print checks passed 42/42 and syntax checks passed. GitHub Actions [47603703176](https://github.com/clawahmed-web/abshdy/actions/runs/47603703176) passed Node tests, backup verification, Android APK build/offline-permission checks, source packaging, and preview publishing; OCR [47603703157](https://github.com/clawahmed-web/abshdy/actions/runs/47603703157) passed. Release [preview-634e91e42906](https://github.com/clawahmed-web/abshdy/releases/tag/preview-634e91e42906) includes APK, source ZIP, and SHA-256 sums. The cgroup fixtures are simulated.
+- Hardware reporting now uses the current Linux cgroup v1/v2 memory and CPU limits when they constrain the host, including nested process cgroups. Windows and other hosts keep system RAM and visible CPU counts.
+- The local status API reports host/effective RAM, CPU threads, source, and optional CPU quota; the existing recommendation uses effective RAM. The bilingual status pill shows CPU threads and marks container-limited RAM.
+- Hardware/mesh/print checks passed 42/42 and syntax checks passed. CI [47603703176](https://github.com/clawahmed-web/abshdy/actions/runs/47603703176), OCR [47603703157](https://github.com/clawahmed-web/abshdy/actions/runs/47603703157), and preview [preview-634e91e42906](https://github.com/clawahmed-web/abshdy/releases/tag/preview-634e91e42906) passed. Cgroup fixtures are simulated; no target-device measurement or TripoSR inference was run.
 
 ## Original PATCH-060 — per-part 3D print inspection (CI and preview passed; slicer review remains)
 

@@ -13,7 +13,7 @@ import { reviewSql } from "./lib/sql-review.mjs";
 import { validateImagePayload } from "./lib/image-validation.mjs";
 import { validatePdfPayload } from "./lib/pdf-validation.mjs";
 import { localOllamaBase } from "./lib/local-ollama-url.mjs";
-import { getHardwareResources, getNvidiaVramGb } from "./lib/hardware-info.mjs";
+import { classifyHardwareResources, getHardwareResources, getNvidiaVramGb } from "./lib/hardware-info.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, "web");
@@ -372,8 +372,7 @@ async function detectHardware() {
     ], { encoding: "utf8", timeout: 800, windowsHide: true });
     vramGb = getNvidiaVramGb(gpu);
   } catch {}
-  const profile = totalRamGb < 8 ? "low-end" : totalRamGb < 16 ? "balanced" :
-    (vramGb && vramGb >= 8 ? "high-vram" : "high-memory");
+  const classification = classifyHardwareResources(totalRamGb, vramGb);
   return {
     platform: os.platform(),
     architecture: os.arch(),
@@ -385,13 +384,10 @@ async function detectHardware() {
     cpuQuotaCores: resources.cpuQuotaCores,
     vramGb,
     vramSource: vramGb === null ? null : "nvidia-smi",
-    profile,
-    guidance: profile === "low-end" ? "Prefer small quantized local models and short context." :
-      profile === "balanced" ? "Use compact models; measure latency before increasing context." :
-      profile === "high-vram" ? "A larger local model may fit; verify its actual VRAM use." :
-      "System memory is ample; GPU inference still depends on detected VRAM."
+    ...classification
   };
 }
+
 async function ollamaModels() {
   const base = localOllamaBase();
   const response = await fetch(base + "/api/tags", { signal: AbortSignal.timeout(1800), redirect: "error" });

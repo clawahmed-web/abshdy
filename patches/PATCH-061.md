@@ -1,4 +1,4 @@
-# Original PATCH-061 — container-aware CPU and RAM detection
+# Original PATCH-061 — container-aware CPU and RAM detection (CI and preview passed)
 
 ## Implemented
 
@@ -10,7 +10,7 @@
 
 - Focused hardware/mesh/print tests passed 42/42. Hardware fixtures cover nested and root cgroup v2, cgroup v1, unlimited/invalid limits, and Windows behavior.
 - `node --check server.mjs`, `node --check web/app.js`, and `node --check lib/hardware-info.mjs` passed.
-- GitHub Actions [47603703176](https://github.com/clawahmed-web/abshdy/actions/runs/47603703176) passed Node tests, backup verification, Android APK build/offline-permission checks, source packaging, and preview publishing; OCR [47603703157](https://github.com/clawahmed-web/abshdy/actions/runs/47603703157) passed. Release [preview-634e91e42906](https://github.com/clawahmed-web/abshdy/releases/tag/preview-634e91e42906) contains APK, source ZIP, and checksums. Cgroup fixtures are simulated; no target-device measurement or TripoSR inference was run.
+- GitHub Actions [47603703176](https://github.com/clawahmed-web/abshdy/actions/runs/47603703176), OCR [47603703157](https://github.com/clawahmed-web/abshdy/actions/runs/47603703157), and preview [preview-634e91e42906](https://github.com/clawahmed-web/abshdy/releases/tag/preview-634e91e42906) passed. Cgroup fixtures are simulated; no Linux container, target Lenovo measurement, or TripoSR inference was run.
 
 ## Next
 

@@ -1,11 +1,25 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  getHardwareResources, getNvidiaVramGb, parseCgroupCpuQuota,
+  classifyHardwareResources, getHardwareResources, getNvidiaVramGb, parseCgroupCpuQuota,
   parseCgroupMemoryLimit, parseNvidiaSmiMemoryGb
 } from "../lib/hardware-info.mjs";
 
 const GiB = 1024 ** 3;
+
+test("hardware profiles keep RAM classification separate from TripoSR VRAM guidance", () => {
+  const fourGbGpu = classifyHardwareResources(16, 4);
+  assert.equal(fourGbGpu.profile, "high-memory");
+  assert.equal(fourGbGpu.imageToMeshProfile, "below-reference");
+  assert.equal(fourGbGpu.imageToMeshRamConstrained, false);
+
+  assert.equal(classifyHardwareResources(8, 6).profile, "balanced");
+  assert.equal(classifyHardwareResources(8, 6).imageToMeshProfile, "reference-or-higher");
+  assert.equal(classifyHardwareResources(16, 8).profile, "high-vram");
+  assert.equal(classifyHardwareResources(16, null).imageToMeshProfile, "unknown");
+  assert.equal(classifyHardwareResources(7.9, 4).imageToMeshRamConstrained, true);
+  assert.equal(classifyHardwareResources(0, 0).profile, "low-end");
+});
 
 test("cgroup v2 limits cap reported RAM and CPU threads", async () => {
   const values = new Map([

@@ -173,6 +173,10 @@ const words = {
     triposrMissing: "إعادة البناء الكامل غير جاهزة. الملفات أو الإعدادات الناقصة: ",
     triposrLowVram: "ذاكرة كارت الشاشة أقل من 6 جيجابايت المرجعية؛ هنجرب إعدادات أقل للذاكرة ثم المعالج، وقد يكون أبطأ.",
     triposrCpuOnly: "كارت CUDA غير متاح؛ هتتم المعالجة على المعالج وقد تستغرق وقتًا أطول.",
+    triposrHostVramUnknown: "فحص الجهاز لم يحدد VRAM؛ فحص جاهزية TripoSR المحلي هو اللي هيحدد CUDA، والـCPU fallback ممكن يكون بطيئًا.",
+    triposrHostVramLow: "الكارت المرصود عنده {gb} جيجابايت VRAM، أقل من مرجع TripoSR التقريبي 6 جيجابايت. هنجرب أجزاء أصغر ثم CPU؛ النجاح والسرعة مش مضمونين.",
+    triposrHostVramReference: "الكارت المرصود عنده {gb} جيجابايت VRAM وبيوصل للمرجع التقريبي 6 جيجابايت؛ الذاكرة المتاحة وإعداد CUDA لسه بيحددوا نجاح التشغيل.",
+    triposrHostRamLow: "RAM المتاحة أقل من 8 جيجابايت، وده ممكن يقيّد تشغيل CPU البديل.",
     triposrUnavailable: "تعذر فحص جاهزية TripoSR. تأكد إن خادم أبشدي المحلي شغال ثم أعد الفحص.",
     refreshTripoSR: "إعادة فحص TripoSR", usePhotoRelief: "إنشاء نقش 2.5D اختياري",
     triposrGuideTitle: "تجهيز TripoSR على الكمبيوتر",
@@ -411,6 +415,10 @@ const words = {
     triposrMissing: "Full reconstruction is not ready. Missing files or settings: ",
     triposrLowVram: "GPU memory is below the upstream 6 GB reference; Abshdy will try smaller chunks, then CPU fallback, which may be slower.",
     triposrCpuOnly: "CUDA is unavailable; reconstruction will run on the CPU and may take longer.",
+    triposrHostVramUnknown: "The hardware check could not determine VRAM. Local TripoSR readiness will check CUDA; CPU fallback may be slow.",
+    triposrHostVramLow: "The detected GPU has {gb} GB VRAM, below TripoSR's approximate 6 GB reference. Smaller chunks then CPU fallback will be tried; success and speed are not guaranteed.",
+    triposrHostVramReference: "The detected GPU has {gb} GB VRAM, meeting TripoSR's approximate 6 GB reference. Free memory and CUDA setup still determine whether inference succeeds.",
+    triposrHostRamLow: "Available RAM is below 8 GB, which may constrain CPU fallback.",
     triposrUnavailable: "Could not check TripoSR readiness. Make sure the local Abshdy server is running, then check again.",
     refreshTripoSR: "Recheck TripoSR", usePhotoRelief: "Create optional 2.5D relief",
     triposrGuideTitle: "Set up TripoSR on this computer",
@@ -767,6 +775,7 @@ async function refreshStatus() {
       !hasModels ? t("ollamaNoModelsHint") : data.recommendation ?
         (state.lang === "ar" ? "اقتراح حسب الذاكرة: " : "Memory-based suggestion: ") + data.recommendation :
         (state.lang === "ar" ? "توصية الحجم تقريبية فقط." : "Model fit is only an estimate.");
+    renderTripoSRNote();
     document.documentElement.style.setProperty("--accent", data.settings.accent || "#72d9d1");
     document.title = data.settings.appName || "Abshdy AI";
     if (state.user?.role === "owner") $("admin-tab").hidden = false;
@@ -1964,6 +1973,7 @@ function syncSplitPrintControls(object = selectedMeshObject(), { resetOffset = f
     $("selected-part-print-report").textContent = t("selectedPartPrintUnavailable");
   }
 }
+
 function meshObjectColorHex(object) {
   const color = object?.material?.baseColorFactor || [0.3, 0.91, 0.83, 1];
   return "#" + color.slice(0, 3).map(value => Math.round(value * 255).toString(16).padStart(2, "0")).join("");
@@ -2953,6 +2963,20 @@ function renderTripoSRNote() {
     const detail = mesh.triposrMissing.join(", ") ||
       (state.lang === "ar" ? "إعداد TripoSR" : "TripoSR setup");
     note.textContent = t("triposrMissing") + detail;
+  }
+  const hardware = state.hardware;
+  const runtime = mesh.triposrRuntime;
+  if (!runtime) {
+    if (hardware?.imageToMeshProfile === "below-reference") {
+      note.textContent += " " + t("triposrHostVramLow").replace("{gb}", hardware.vramGb);
+    } else if (hardware?.imageToMeshProfile === "reference-or-higher") {
+      note.textContent += " " + t("triposrHostVramReference").replace("{gb}", hardware.vramGb);
+    } else if (hardware?.imageToMeshProfile === "unknown") {
+      note.textContent += " " + t("triposrHostVramUnknown");
+    }
+  }
+  if (hardware?.imageToMeshRamConstrained && (!runtime || !runtime.cudaAvailable)) {
+    note.textContent += " " + t("triposrHostRamLow");
   }
 }
 

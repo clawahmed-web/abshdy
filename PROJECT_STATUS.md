@@ -2,27 +2,33 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — original PATCH-062 NVIDIA VRAM reporting (focused checks passed; CI pending)
+## Current checkpoint — original PATCH-063 RAM and TripoSR VRAM guidance (CI pending)
 
-- The local status probe parses nvidia-smi total memory, converts MiB to GiB, and reports the largest adapter without adding cards together. Missing, failed, or malformed probes remain unknown. The API returns an explicit VRAM source and the Arabic status pill labels the value.
-- Hardware parsing tests passed 7/7 and combined hardware/mesh/print checks passed 44/44. Syntax checks passed. No target RTX 3060 probe or TripoSR inference was run; CI is pending.
+- The hardware API now reports general RAM/model guidance separately from image-to-3D VRAM readiness. A detected 4 GB GPU is below TripoSR's approximate 6 GB reference even when system RAM is 16 GB; 6 GB or more is only a reference, not a success guarantee.
+- The 3D photo status explains unknown/low/reference VRAM and whether low RAM could constrain CPU fallback in Arabic and English. The focused 3D/hardware suite passed 80/81; its only failure was a loopback API connection blocked by Windows EACCES. Hardware/UI checks passed 18/18 and syntax checks passed. CI is pending. No target GPU probe or TripoSR inference was run.
+
+## Previous checkpoint — original PATCH-062 NVIDIA VRAM reporting (CI and preview passed)
+
+- NVIDIA memory parsing converts nvidia-smi MiB to GiB, reports the largest adapter without adding multiple cards, and leaves failed probes unknown. Focused hardware/mesh/print checks passed 44/44.
+- CI [47604210290](https://github.com/clawahmed-web/abshdy/actions/runs/47604210290), OCR [47604210237](https://github.com/clawahmed-web/abshdy/actions/runs/47604210237), and release [preview-0e67846708d5](https://github.com/clawahmed-web/abshdy/releases/tag/preview-0e67846708d5) passed. The release contains APK, source ZIP, and SHA-256 sums. No target RTX 3060 probe or real inference was run.
 
 ## Previous checkpoint — original PATCH-061 container-aware CPU and RAM detection (CI and preview passed)
 
-- Linux hardware reporting applies cgroup v1/v2 memory and CPU ceilings, including nested paths; Windows and other hosts use system RAM and visible CPU counts. The status API returns effective and host RAM, CPU threads, memory source, and optional CPU quota.
-- Focused hardware/mesh/print tests passed 42/42; server/app/helper syntax checks passed. GitHub Actions [47603703176](https://github.com/clawahmed-web/abshdy/actions/runs/47603703176) passed Node, backup, Android build/offline-permission, packaging, and preview publishing; OCR [47603703157](https://github.com/clawahmed-web/abshdy/actions/runs/47603703157) passed.
-- Release [preview-634e91e42906](https://github.com/clawahmed-web/abshdy/releases/tag/preview-634e91e42906) contains APK, source ZIP, and checksums. Cgroup fixtures were simulated; no target device or TripoSR inference was used. main remains unchanged.
+- Linux hardware reporting applies cgroup v1/v2 CPU and RAM limits, including nested paths; Windows and other platforms use system RAM and visible CPU counts. Model advice uses effective RAM.
+- Focused hardware/mesh/print tests passed 42/42; CI [47603703176](https://github.com/clawahmed-web/abshdy/actions/runs/47603703176), OCR [47603703157](https://github.com/clawahmed-web/abshdy/actions/runs/47603703157), and preview [preview-634e91e42906](https://github.com/clawahmed-web/abshdy/releases/tag/preview-634e91e42906) passed. No target-device measurement or TripoSR inference was run.
+
 ## Previous checkpoint — original PATCH-060 per-part 3D print inspection (CI and preview passed; slicer review remains)
 
-- Added a selected-part report with world-space X/Y/Z dimensions in millimeters, triangulated face count, closed-surface/winding validation, and approximate volume when valid. Open or malformed parts cannot be exported as STL.
-- Focused mesh/editor/print tests passed 37/37; app and report-module syntax checks passed. npm is unavailable. The full local Node run reported 134/187 passing and 53 failing, including Windows loopback EACCES and a dependent vision-benchmark assertion. GitHub Actions [47602543917](https://github.com/clawahmed-web/abshdy/actions/runs/47602543917) and OCR [47602543962](https://github.com/clawahmed-web/abshdy/actions/runs/47602543962) passed. Release [preview-466301e89f1a](https://github.com/clawahmed-web/abshdy/releases/tag/preview-466301e89f1a) contains APK, source ZIP, and checksums.
-- Geometry validation does not establish slicer compatibility or a successful physical print. No browser, TripoSR weights/inference, slicer, or printer was used. main remains unchanged.
+- Added a selected-part report with world-space X/Y/Z dimensions in millimeters, triangulated face count, closed-surface/winding validation, and approximate volume when the geometry is valid. Open or malformed parts cannot be exported as STL.
+- Focused mesh/editor/print tests passed 37/37; app and report-module syntax checks passed. `npm` is unavailable. The full local Node run reported 134/187 passing and 53 failing, including Windows loopback `EACCES` and a dependent vision-benchmark assertion. GitHub Actions [47602543917](https://github.com/clawahmed-web/abshdy/actions/runs/47602543917) and OCR [47602543962](https://github.com/clawahmed-web/abshdy/actions/runs/47602543962) passed. Release [preview-466301e89f1a](https://github.com/clawahmed-web/abshdy/releases/tag/preview-466301e89f1a) includes APK, source ZIP, and checksums.
+- Geometry validation does not establish slicer compatibility or a successful physical print. No browser, TripoSR weights/inference, slicer, or printer was used. `main` remains unchanged.
 
 ## Previous checkpoint — original PATCH-059 TripoSR Windows setup (CI and preview passed)
 
-- The setup helper prefers Python 3.11/3.10, prepares native build tools in its isolated environment, and builds torchmcubes after GPU-enabled PyTorch. Windows C++ Build Tools/Windows SDK requirements and the optional CUDA Toolkit 12+ path are explained.
+- The setup helper prefers Python 3.11/3.10, prepares native build tools in its isolated environment, and builds `torchmcubes` after GPU-enabled PyTorch. Windows C++ Build Tools/Windows SDK requirements and the optional CUDA Toolkit 12+ path are explained.
 - Focused mesh/project/TripoSR UI checks passed 49/49, including 10 installer/readiness checks; app syntax and PowerShell parsing passed. GitHub Actions [47600723338](https://github.com/clawahmed-web/abshdy/actions/runs/47600723338) passed Node tests, backup, Android build/offline-permission checks, packaging, and preview publishing; OCR [47600723415](https://github.com/clawahmed-web/abshdy/actions/runs/47600723415) passed.
-- Release [preview-1000fe30a259](https://github.com/clawahmed-web/abshdy/releases/tag/preview-1000fe30a259) contains the APK, source ZIP, and SHA-256 sums. No model weights were downloaded or inference run. main remains unchanged.
+- Release [preview-1000fe30a259](https://github.com/clawahmed-web/abshdy/releases/tag/preview-1000fe30a259) contains the APK, source ZIP, and SHA-256 sums. No model weights were downloaded or inference run. `main` remains unchanged.
+
 ## Previous checkpoint — original PATCH-058 local 3D project save/load (CI and preview passed)
 
 - Added a versioned local JSON project file for editable mesh geometry, part names, materials, embedded texture bytes, transforms, selection, and bounded undo/redo history. Older history is trimmed safely when needed; files larger than 64 MiB or invalid meshes/transforms are rejected.
@@ -301,7 +307,7 @@ Patch 012 is verified on `chatgpt/patch-012`: 22/22 Node tests and backup restor
 
 ## Current release state
 
-Current update: develop includes original PATCH-061 with CI/OCR/Android preview [preview-634e91e42906](https://github.com/clawahmed-web/abshdy/releases/tag/preview-634e91e42906); original PATCH-062 adds NVIDIA VRAM parsing and awaits CI. main remains at its original baseline; V120 is incomplete.
+Current update: develop includes original PATCH-061 with full Node/backup/source-package checks and OCR passing; its Android preview is still completing. Original PATCH-062 tests pass locally and await CI. The last verified preview is [preview-e735e45eda7e](https://github.com/clawahmed-web/abshdy/releases/tag/preview-e735e45eda7e). main remains at its original baseline; V120 is incomplete.
 
 **Original PATCH-001 through PATCH-029, inserted PATCH-022-A/B/C plus PATCH-025-A/B/C, PATCH-027-A, and PATCH-029-A are on develop. V120 is not complete.** The only seed available was Abshdy_V1_prototype.zip (7,107 bytes) containing a Python prototype and static files. The archive is preserved in backups/. The remote repository's existing main history remains untouched.
 

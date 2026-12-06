@@ -38,6 +38,10 @@ test("TripoSR readiness note refreshes in the selected language", () => {
   assert.match(app, /triposrRuntime = status\.runtime/);
   assert.match(app, /runtime\.gpuMemoryGb < 6/);
   assert.match(app, /triposrLowVram/);
+  assert.match(app, /hardware\?\.imageToMeshProfile === "below-reference"/);
+  assert.match(app, /triposrHostVramLow/);
+  assert.match(app, /triposrHostVramUnknown/);
+  assert.match(app, /hardware\?\.imageToMeshRamConstrained/);
 });
 
 test("3D parts can be selected and dragged directly in the preview", () => {
