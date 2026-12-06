@@ -608,6 +608,7 @@ export function splitMeshObjectIntoEqualParts(objects, objectId, {
   let resultObjects = objects;
   let activeId = objectId;
   const partIds = [];
+  const cutOffsets = [];
   for (let cutIndex = 1; cutIndex < parts; cutIndex++) {
     const active = resultObjects.find(object => object.id === activeId);
     if (!active) throw new TypeError("A printable piece disappeared during the split.");
@@ -620,6 +621,7 @@ export function splitMeshObjectIntoEqualParts(objects, objectId, {
       axis, normal, offset, gap, negativeId, positiveId
     });
     resultObjects = split.objects;
+    cutOffsets.push(offset);
     partIds.push(negativeId);
     activeId = positiveId;
   }
@@ -628,7 +630,7 @@ export function splitMeshObjectIntoEqualParts(objects, objectId, {
     const index = partIds.indexOf(object.id);
     return index < 0 ? object : { ...object, name: (source.name + " · " + (index + 1)).slice(0, 60) };
   });
-  return { objects: resultObjects, partIds, cutNormal: normal };
+  return { objects: resultObjects, partIds, cutNormal: normal, cutOffsets };
 }
 
 export function getMeshAxisBounds(mesh, axis) {
@@ -682,6 +684,16 @@ function transformObjectVertex(vertex, transform) {
   const scaled = vertex.slice(0, 3).map((value, axis) => value * scale[axis]);
   const rotated = rotateRadians(scaled, rotation.map(value => value * Math.PI / 180));
   return rotated.map((value, axis) => value + position[axis]);
+}
+
+export function getMeshObjectWorldAxisPlane(object, axisIndex) {
+  if (![0, 1, 2].includes(axisIndex)) throw new TypeError("Choose a world-space axis.");
+  const originCoordinate = transformObjectVertex([0, 0, 0], object.transform)[axisIndex];
+  const linearTransform = { ...object.transform, position: [0, 0, 0] };
+  // The world coordinate is the dot product of this row with a local vertex, plus translation.
+  const row = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(vertex => transformObjectVertex(vertex, linearTransform)[axisIndex]);
+  const worldUnitsPerLocalUnit = Math.hypot(...row);
+  return { normal: row.map(value => value / worldUnitsPerLocalUnit), worldUnitsPerLocalUnit, originCoordinate };
 }
 
 function getMeshBounds(mesh) {

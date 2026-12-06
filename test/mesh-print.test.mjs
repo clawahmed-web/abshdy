@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { combineMeshObjects, createMeshObject, createPrimitiveMesh } from "../web/mesh-editor.js";
-import { checkBuildVolumeFit, inspectMeshForPrint, placeMeshObjectOnBuildPlate, suggestBuildVolumeOrientations } from "../web/mesh-print.js";
+import { checkBuildVolumeFit, inspectMeshForPrint, placeMeshObjectOnBuildPlate, planBuildVolumeSplit, suggestBuildVolumeOrientations } from "../web/mesh-print.js";
 
 function worldBounds(object) {
   const mesh = combineMeshObjects([object]);
@@ -128,10 +128,43 @@ test("editor shows per-part print inspection and keeps STL disabled for invalid 
   const app = await readFile(new URL("../web/app.js", import.meta.url), "utf8");
   assert.match(page, /id="selected-part-print-report"[^>]*aria-live="polite"/);
   assert.match(page, /id="selected-part-print-note"/);
-  assert.match(app, /import \{ checkBuildVolumeFit, inspectMeshForPrint, placeMeshObjectOnBuildPlate, suggestBuildVolumeOrientations \} from "\.\/mesh-print\.js"/);
+  assert.match(app, /import \{ checkBuildVolumeFit, inspectMeshForPrint, placeMeshObjectOnBuildPlate, planBuildVolumeSplit, suggestBuildVolumeOrientations \} from "\.\/mesh-print\.js"/);
   assert.match(app, /selectedPartPrintValid/);
   assert.match(app, /selectedPartPrintInvalid/);
   assert.match(app, /export-selected-stl"\)\.disabled = !report\.valid/);
   assert.match(app, /selectedPartPrintNote/);
 });
 
+
+test("build-volume split stages closed pieces in world millimeters for a rotated and scaled part", () => {
+  const box = createMeshObject(createPrimitiveMesh("Box"), { id: "source", name: "Source" });
+  box.transform = { position: [16, -5, 40], rotation: [0, 0, 90], scale: [3, 1, 0.5] };
+  box.material = { baseColorFactor: [0.5, 0.5, 0.5, 1], faceColors: box.mesh.faces.map(() => [0.8, 0.1, 0.2]) };
+  const other = createMeshObject(createPrimitiveMesh("Box"), { id: "other" });
+  const scene = [box, other];
+  const before = structuredClone(scene);
+  let id = 0;
+  const bed = [21, 21, 11];
+  const plan = planBuildVolumeSplit(scene, box.id, bed, () => `split-${++id}`);
+
+  assert.equal(plan.status, "ready");
+  assert.equal(plan.axis, "Y");
+  assert.equal(plan.partIds.length, 3);
+  assert.ok(Math.abs(plan.cutPositionsMm[0] + 15) < 1e-8);
+  assert.ok(Math.abs(plan.cutPositionsMm[1] - 5) < 1e-8);
+  assert.ok(plan.reports.every(piece => piece.valid && checkBuildVolumeFit(piece, bed).fits));
+  assert.ok(Math.abs(plan.reports.reduce((total, part) => total + part.volumeMm3, 0) - 12000) < 1e-6);
+  assert.ok(plan.objects.find(part => part.id === plan.partIds[0]).material.faceColors.some(color => color[0] === 0.8));
+  assert.equal(plan.objects.find(part => part.id === other.id), other);
+  assert.deepEqual(scene, before);
+});
+
+test("build-volume split does not stage cuts for parts that fit or exceed the supported scope", () => {
+  const box = createMeshObject(createPrimitiveMesh("Box"), { id: "source" });
+  const open = createMeshObject({ vertices: [[0, 0, 0], [1, 0, 0], [0, 1, 0]], faces: [[0, 1, 2]] }, { id: "open" });
+  const id = () => assert.fail("No new IDs should be allocated");
+  assert.deepEqual(planBuildVolumeSplit([box], box.id, [20, 20, 20], id), { status: "fits" });
+  assert.deepEqual(planBuildVolumeSplit([box], box.id, [19, 20, 19], id), { status: "multiple-axes" });
+  assert.deepEqual(planBuildVolumeSplit([box], box.id, [1, 20, 20], id), { status: "piece-limit" });
+  assert.deepEqual(planBuildVolumeSplit([open], open.id, [12, 12, 12], id), { status: "open" });
+});

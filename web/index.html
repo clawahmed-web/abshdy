@@ -326,6 +326,12 @@
                     <label><span data-i18n="printerFitApplyLabel">الاتجاه البديل</span><select id="printer-fit-orientation"></select></label>
                     <button class="quiet" id="apply-printer-fit-orientation" type="button" data-i18n="printerFitApplyButton" disabled>تطبيق الاتجاه على الجزء</button>
                   </div>
+                  <div id="printer-split-controls" hidden>
+                    <button class="quiet" id="preview-printer-split" type="button" data-i18n="printerSplitPreview">معاينة قص حسب المقاس</button>
+                    <p id="printer-split-summary" class="small-note" aria-live="polite"></p>
+                    <ol id="printer-split-parts" class="small-note"></ol>
+                    <button class="quiet" id="apply-printer-split" type="button" data-i18n="printerSplitApply" hidden>تنفيذ القص</button>
+                  </div>
                   <div id="printer-fit-placement-controls" hidden>
                     <label><span data-i18n="printerBedOriginLabel">أصل سرير الطابعة</span><select id="printer-bed-origin">
                       <option value="centered" data-i18n="printerBedOriginCentered">المنتصف: مركز القطعة عند X/Y=0</option>

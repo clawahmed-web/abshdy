@@ -1,4 +1,4 @@
-import { combineMeshObjects } from "./mesh-editor.js";
+import { combineMeshObjects, getMeshObjectWorldAxisPlane, splitMeshObjectIntoEqualParts } from "./mesh-editor.js";
 import { validateClosedMesh } from "./photo-relief.js";
 
 export function inspectMeshForPrint(objects, objectId) {
@@ -76,6 +76,44 @@ export function suggestBuildVolumeOrientations(report, bedDimensionsMm) {
       };
     })
   };
+}
+
+export function planBuildVolumeSplit(objects, objectId, bedDimensionsMm, createId) {
+  const report = inspectMeshForPrint(objects, objectId);
+  const fit = checkBuildVolumeFit(report, bedDimensionsMm);
+  if (!fit.valid) return { status: "open" };
+  if (fit.fits) return { status: "fits" };
+  if (fit.oversizedAxes.length !== 1) return { status: "multiple-axes" };
+  if (typeof createId !== "function") throw new TypeError("A local ID generator is required.");
+
+  const axis = fit.oversizedAxes[0];
+  const axisIndex = ["X", "Y", "Z"].indexOf(axis);
+  const limit = bedDimensionsMm[axisIndex];
+  const minimumPieces = Math.ceil((report.dimensionsMm[axisIndex] - 1e-6) / limit);
+  const maximumPieces = Math.min(12, minimumPieces + 2);
+  if (minimumPieces > maximumPieces) return { status: "piece-limit" };
+  const source = objects.find(object => object.id === objectId);
+  const plane = getMeshObjectWorldAxisPlane(source, axisIndex);
+
+  // A cap or nearby vertex can move an otherwise equal cut. Check the actual pieces before offering the plan.
+  for (let parts = minimumPieces; parts <= maximumPieces; parts++) {
+    let split;
+    try {
+      split = splitMeshObjectIntoEqualParts(objects, objectId, {
+        normal: plane.normal, parts, gap: 0, createId
+      });
+    } catch (error) {
+      if (!(error instanceof TypeError)) throw error;
+      continue;
+    }
+    const reports = split.partIds.map(id => inspectMeshForPrint(split.objects, id));
+    if (reports.some(piece => !checkBuildVolumeFit(piece, bedDimensionsMm).fits)) continue;
+    // Check the total scene limits before an edit is committed.
+    combineMeshObjects(split.objects);
+    const cutPositionsMm = split.cutOffsets.map(offset => plane.originCoordinate + offset * plane.worldUnitsPerLocalUnit);
+    return { status: "ready", axis, cutPositionsMm, reports, objects: split.objects, partIds: split.partIds };
+  }
+  return { status: "manual-cut" };
 }
 
 export function placeMeshObjectOnBuildPlate(objects, objectId, bedDimensionsMm, bedOrigin = "centered") {

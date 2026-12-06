@@ -72,3 +72,14 @@ test("printer fit suggestions can be applied to the selected part as an undoable
   assert.match(app, /printerFitApplied:[\s\S]*printerFitApplyError:/);
 });
 
+
+test("print split controls stage piece dimensions before making one undoable edit", () => {
+  assert.match(page, /id="printer-split-controls" hidden/);
+  assert.match(page, /id="preview-printer-split"[^>]*type="button"/);
+  assert.match(page, /<ol id="printer-split-parts"/);
+  assert.match(page, /id="apply-printer-split"[^>]*hidden/);
+  assert.match(app, /planBuildVolumeSplit\(scene, object\.id, bed, newMeshObjectId\)/);
+  assert.match(app, /preview\.scene !== state\.mesh\.objects/);
+  assert.match(app, /applyEditableMeshSplit\(preview\.objectId, preview\.plan\)/);
+  assert.match(app, /function applyEditableMeshSplit\(sourceId, split\) \{\s*rememberMeshEdit\(\);\s*state\.mesh\.objects = split\.objects/);
+});

@@ -3,7 +3,7 @@ import { parseObjMesh, parseObjScene } from "./obj-mesh.js";
 import { parseGlbScene } from "./glb-mesh.js";
 import { packMeshTriangles } from "./mesh-viewer.js";
 import { deserializeMeshProject, MAX_MESH_PROJECT_BYTES, serializeMeshProject } from "./mesh-project.js";
-import { checkBuildVolumeFit, inspectMeshForPrint, placeMeshObjectOnBuildPlate, suggestBuildVolumeOrientations } from "./mesh-print.js";
+import { checkBuildVolumeFit, inspectMeshForPrint, placeMeshObjectOnBuildPlate, planBuildVolumeSplit, suggestBuildVolumeOrientations } from "./mesh-print.js";
 import { exportThreeMfPackage } from "./mesh-3mf.js";
 import { exportStlBundle } from "./mesh-stl-bundle.js";
 import { reviewSql } from "./sql-review.js";
@@ -41,7 +41,7 @@ const state = {
     brushCursor: null, undoStack: [], redoStack: [], transformEditTracked: false,
     photoPixels: null, photoMesh: null, triposrReady: false, triposrMissing: [], triposrRuntime: null,
     triposrChecking: false, triposrUnavailable: false, generating: false,
-    splitOffsetObjectId: "",
+    splitOffsetObjectId: "", printSplitPreview: null,
     generatedMesh: null, generatedObjectId: "", generatedObj: "", generatedCompute: "", generatedInferenceDurationMs: null,
     photoUrl: "", photoName: "", photoSourceName: "", objects: [], selectedObjectId: "", editorInitialized: false, photoMode: false
   }
@@ -187,6 +187,12 @@ const words = {
     printerFitApplyLabel: "الاتجاه البديل", printerFitApplyButton: "تطبيق الاتجاه على الجزء", printerFitApplied: "اتطبق الاتجاه المختار على الجزء؛ تقدر تتراجع عنه.", printerFitApplyError: "تعذر تطبيق الاتجاه:",
     printerBedOriginLabel: "أصل سرير الطابعة", printerBedOriginCentered: "المنتصف: مركز القطعة عند X/Y=0", printerBedOriginCorner: "الزاوية: أقل X/Y يبدأ من 0",
     printerFitPlaceButton: "وضع الجزء على السرير", printerFitPlaced: "اتحط الجزء على السرير حسب الأصل المختار؛ تقدر تتراجع.", printerFitAlreadyPlaced: "الجزء موجود بالفعل عند أصل السرير المختار.", printerFitPlaceError: "تعذر وضع الجزء على السرير:", printerFitPlaceHint: "ينقل الجزء المحدد فقط ويضع قاعدته عند Z=0؛ الأجزاء الأخرى تظل في مكانها.",
+    printerSplitPreview: "معاينة قص حسب المقاس", printerSplitApply: "تنفيذ القص", printerSplitPlan: "{count} قطع. مستويات القص على محور {axis} عند {positions} مم.",
+    printerFitAlreadyFits: "الجزء مناسب للمقاس المدخل بالفعل.",
+    printerSplitApplied: "اتقسم المجسم إلى {count} قطع بتناسب المقاس المدخل. تقدر تتراجع.",
+    printerSplitMultiple: "المجسم أكبر من المقاس في أكتر من محور. استخدم القص اليدوي على كل محور.",
+    printerSplitLimit: "القص على المحور ده محتاج أكتر من 12 قطعة.",
+    printerSplitManual: "ما اتعملتش قطع مغلقة بتناسب المقاس بخطة القص دي. جرّب تغيّر الاتجاه أو تقص يدويًا.",
     modelImportHint: "اختَر ملف GLB أو ملف OBJ ومعه MTL لو موجود. ألوان الخامات تظهر في المعاينة؛ صور الخامات المضمّنة تُحفظ لكن لا تُرسم حاليًا.",
     scaleX: "مقياس X", scaleY: "مقياس Y", scaleZ: "مقياس Z", rotation: "دوران المعاينة",
     exportObj: "تصدير الأجزاء OBJ + MTL", objUnitsHint: "تصدير OBJ يحفظ محاور المشهد وأبعاده بالملليمتر.",
@@ -459,6 +465,12 @@ const words = {
     printerFitApplyLabel: "Alternative orientation", printerFitApplyButton: "Apply orientation to part", printerFitApplied: "Applied the selected orientation to the part. You can undo this edit.", printerFitApplyError: "Could not apply orientation:",
     printerBedOriginLabel: "Printer bed origin", printerBedOriginCentered: "Centered: part center at X/Y=0", printerBedOriginCorner: "Corner: minimum X/Y starts at 0",
     printerFitPlaceButton: "Place part on bed", printerFitPlaced: "Placed the part using the selected bed origin. You can undo this edit.", printerFitAlreadyPlaced: "The part is already at the selected bed origin.", printerFitPlaceError: "Could not place part on bed:", printerFitPlaceHint: "Moves only the selected part and puts its lowest Z at 0; other parts stay where they are.",
+    printerSplitPreview: "Preview cuts to fit", printerSplitApply: "Apply cuts", printerSplitPlan: "{count} pieces. Cut planes on {axis} at {positions} mm.",
+    printerFitAlreadyFits: "The selected part already fits.",
+    printerSplitApplied: "Split into {count} pieces that fit the entered dimensions. You can undo the edit.",
+    printerSplitMultiple: "The part is too large on more than one axis. Use manual cuts on each axis.",
+    printerSplitLimit: "Splitting along this axis would require more than 12 pieces.",
+    printerSplitManual: "This plan could not create closed pieces that fit. Try a different orientation or cut manually.",
     modelImportHint: "Choose a GLB, or an OBJ and its MTL file. Material colors show in the preview; embedded texture images are stored but not rendered yet.",
     scaleX: "Scale X", scaleY: "Scale Y", scaleZ: "Scale Z", rotation: "Preview rotation",
     exportObj: "Export parts as OBJ + MTL", objUnitsHint: "OBJ exports use the scene axes and millimeter dimensions.",
@@ -2063,6 +2075,11 @@ function updateBuildVolumeFit(report) {
   const applyOrientation = $("apply-printer-fit-orientation");
   const placementControls = $("printer-fit-placement-controls");
   const placeOnBed = $("place-printer-fit-part");
+  state.mesh.printSplitPreview = null;
+  $("printer-split-controls").hidden = true;
+  $("printer-split-summary").textContent = "";
+  $("printer-split-parts").replaceChildren();
+  $("apply-printer-split").hidden = true;
   const inputs = ["printer-bed-x", "printer-bed-y", "printer-bed-z"].map(id => $(id));
   const entered = inputs.map(input => input.value.trim());
   orientationResult.textContent = "";
@@ -2101,6 +2118,8 @@ function updateBuildVolumeFit(report) {
     if (fit.fits) {
       placementControls.hidden = false;
       placeOnBed.disabled = false;
+    } else {
+      $("printer-split-controls").hidden = false;
     }
     const alternatives = orientationFit.orientations.filter(orientation =>
       orientation.fits && orientation.sourceAxes.join("/") !== "X/Y/Z"
@@ -2130,6 +2149,52 @@ function updateBuildVolumeFit(report) {
 for (const id of ["printer-bed-x", "printer-bed-y", "printer-bed-z"]) {
   $(id).addEventListener("input", () => syncSplitPrintControls());
 }
+
+$("preview-printer-split").addEventListener("click", () => {
+  const object = selectedMeshObject();
+  if (!object) return;
+  const summary = $("printer-split-summary");
+  const parts = $("printer-split-parts");
+  const apply = $("apply-printer-split");
+  const bed = ["printer-bed-x", "printer-bed-y", "printer-bed-z"].map(id => $(id).valueAsNumber);
+  const scene = state.mesh.objects;
+  state.mesh.printSplitPreview = null;
+  parts.replaceChildren();
+  apply.hidden = true;
+  try {
+    const plan = planBuildVolumeSplit(scene, object.id, bed, newMeshObjectId);
+    if (plan.status !== "ready") {
+      const message = {
+        "open": "printerFitNeedsClosed",
+        "fits": "printerFitAlreadyFits",
+        "multiple-axes": "printerSplitMultiple",
+        "piece-limit": "printerSplitLimit",
+        "manual-cut": "printerSplitManual"
+      }[plan.status];
+      summary.textContent = t(message);
+      return;
+    }
+    const positions = plan.cutPositionsMm.map(position => position.toFixed(2)).join(", ");
+    summary.textContent = t("printerSplitPlan").replace("{count}", plan.partIds.length)
+      .replace("{axis}", plan.axis).replace("{positions}", positions);
+    for (const report of plan.reports) {
+      const item = document.createElement("li");
+      item.textContent = report.dimensionsMm.map(size => size.toFixed(2)).join(" × ") + " mm";
+      parts.append(item);
+    }
+    state.mesh.printSplitPreview = { scene, objectId: object.id, plan };
+    apply.hidden = false;
+  } catch {
+    summary.textContent = t("printerSplitManual");
+  }
+});
+
+$("apply-printer-split").addEventListener("click", () => {
+  const preview = state.mesh.printSplitPreview;
+  if (!preview || preview.scene !== state.mesh.objects || preview.objectId !== selectedMeshObject()?.id) return;
+  applyEditableMeshSplit(preview.objectId, preview.plan);
+  setNotice("mesh-status", t("printerSplitApplied").replace("{count}", preview.plan.partIds.length));
+});
 
 $("apply-printer-fit-orientation").addEventListener("click", () => {
   const object = selectedMeshObject();
@@ -3575,6 +3640,19 @@ $("build-photo-relief").addEventListener("click", () => {
   setPhotoMode(true);
   refreshPhotoRelief();
 });
+function applyEditableMeshSplit(sourceId, split) {
+  rememberMeshEdit();
+  state.mesh.objects = split.objects;
+  state.mesh.selectedObjectId = split.partIds.at(-1);
+  state.mesh.selectedVertexIndex = null;
+  state.mesh.objectMoveMode = false;
+  state.mesh.objectDragging = false;
+  state.mesh.objectDragContext = null;
+  if (state.mesh.generatedObjectId === sourceId) state.mesh.generatedObjectId = split.partIds.at(-1);
+  clearSurfaceSelection(false);
+  refreshEditorScene();
+}
+
 $("split-mesh-object").addEventListener("click", () => {
   const source = selectedMeshObject();
   if (!source) return;
@@ -3587,16 +3665,7 @@ $("split-mesh-object").addEventListener("click", () => {
       gap: $("split-gap").valueAsNumber,
       createId: newMeshObjectId
     });
-    rememberMeshEdit();
-    state.mesh.objects = split.objects;
-    state.mesh.selectedObjectId = split.partIds.at(-1);
-    state.mesh.selectedVertexIndex = null;
-    state.mesh.objectMoveMode = false;
-    state.mesh.objectDragging = false;
-    state.mesh.objectDragContext = null;
-    if (state.mesh.generatedObjectId === source.id) state.mesh.generatedObjectId = split.partIds.at(-1);
-    clearSurfaceSelection(false);
-    refreshEditorScene();
+    applyEditableMeshSplit(source.id, split);
     setNotice("mesh-status", t("splitSuccess").replace("{count}", String(split.partIds.length)));
   } catch (error) {
     setNotice("mesh-status", t("splitError") + " " + error.message, true);
