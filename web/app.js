@@ -4,6 +4,7 @@ import { parseGlbScene } from "./glb-mesh.js";
 import { packMeshTriangles } from "./mesh-viewer.js";
 import { deserializeMeshProject, MAX_MESH_PROJECT_BYTES, serializeMeshProject } from "./mesh-project.js";
 import { inspectMeshForPrint } from "./mesh-print.js";
+import { exportThreeMfPackage } from "./mesh-3mf.js";
 import { reviewSql } from "./sql-review.js";
 import { diagnoseDatabaseError, reviewExecutionPlan } from "./db-diagnostics.js";
 import {
@@ -177,6 +178,8 @@ const words = {
     modelImportHint: "اختَر ملف GLB أو ملف OBJ ومعه MTL لو موجود. ألوان الخامات تظهر في المعاينة؛ صور الخامات المضمّنة تُحفظ لكن لا تُرسم حاليًا.",
     scaleX: "مقياس X", scaleY: "مقياس Y", scaleZ: "مقياس Z", rotation: "دوران المعاينة",
     exportObj: "تصدير الأجزاء OBJ + MTL", objUnitsHint: "تصدير OBJ يحفظ محاور المشهد وأبعاده بالملليمتر.",
+    exportThreeMf: "تصدير المشهد 3MF للطباعة", threeMfHint: "يجمع القطع كأجسام منفصلة داخل ملف واحد وبوحدة المليمتر. لازم كل قطعة تكون شبكة مغلقة وسليمة. ألوان السطح قد تحتاج برنامج تقطيع يدعم امتداد ألوان 3MF؛ صور الخامات المضمّنة لا تُصدّر.",
+    threeMfReady: "تم تنزيل ملف 3MF بكل القطع المنفصلة. راجع الألوان واتجاه القطع والدعامات وإعدادات الطابعة والخامة في برنامج التقطيع.", threeMfError: "تعذر تجهيز ملف 3MF:", threeMfNeedsRepair: "تصدير الطباعة متوقف: لازم كل قطعة تكون مغلقة وسليمة. أصلح الفتحات البسيطة أو عدّل المجسم، ثم أعد المحاولة.",
     objColorHint: "ملف MTL يحفظ لون كل جزء والمساحات الملوّنة. STL لا يحمل اللون، وصور الخامات المضمّنة لا تُصدّر.", objPackageReady: "تم تنزيل ملفي OBJ وMTL. احتفظ بهما في المجلد نفسه لعرض الألوان.", objExportError: "تعذر تجهيز ملفي OBJ وMTL:",
     imageRef: "ارفع صورة", emptyScene: "المشهد فاضي. أضف شكلًا أو استورد ملف OBJ، وبعدها عدّل كل جزء منفصلًا.",
     meshLimit: "رفع الصورة يحاول إنشاء مجسم كامل عبر TripoSR المحلي. نقش 2.5D خيار منفصل لصورة بارزة مسطحة، وليس بديلًا عن إعادة بناء الجسم.",
@@ -431,6 +434,8 @@ const words = {
     modelImportHint: "Choose a GLB, or an OBJ and its MTL file. Material colors show in the preview; embedded texture images are stored but not rendered yet.",
     scaleX: "Scale X", scaleY: "Scale Y", scaleZ: "Scale Z", rotation: "Preview rotation",
     exportObj: "Export parts as OBJ + MTL", objUnitsHint: "OBJ exports use the scene axes and millimeter dimensions.",
+    exportThreeMf: "Export scene as printable 3MF", threeMfHint: "Keeps scene parts as separate objects in one file using millimeter units. Every part must be a valid closed mesh. Surface colors may need a slicer that supports the 3MF Materials extension; embedded texture images are not exported.",
+    threeMfReady: "Downloaded one 3MF file with the parts kept separate. Review colors, part orientation, supports, printer, and material settings in your slicer.", threeMfError: "Could not prepare the 3MF file:", threeMfNeedsRepair: "Print export stopped: every part must be a valid closed mesh. Repair simple openings or edit the mesh, then try again.",
     objColorHint: "The MTL file stores each part's color and painted surface areas. STL does not store color, and embedded texture images are not exported.", objPackageReady: "OBJ and MTL files downloaded. Keep them in the same folder to show the colors.", objExportError: "Could not prepare the OBJ and MTL files:",
     imageRef: "Upload a photo", emptyScene: "The scene is empty. Add a shape or import an OBJ, then edit each part separately.",
     meshLimit: "Uploading a photo tries full local reconstruction with TripoSR. A 2.5D relief is an optional flat-backed photo print, not a replacement for full object reconstruction.",
@@ -2111,6 +2116,7 @@ function syncMeshEditorControls() {
   syncMeshBooleanControls();
   syncSelectedVertexFields();
   $("export-obj").hidden = state.mesh.photoMode || state.mesh.objects.length === 0;
+  $("export-3mf").hidden = state.mesh.photoMode || state.mesh.objects.length === 0;
 }
 
 function ensureInitialMeshObject() {
@@ -3076,6 +3082,22 @@ $("export-obj").addEventListener("click", () => {
     setNotice("mesh-status", t("objExportError") + " " + error.message, true);
   }
 });
+$("export-3mf").addEventListener("click", () => {
+  if (!state.mesh.objects.length) return;
+  try {
+    const bytes = exportThreeMfPackage(state.mesh.objects);
+    const blob = new Blob([bytes], { type: "model/3mf" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "abshdy-scene.3mf";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+    setNotice("mesh-status", t("threeMfReady"));
+  } catch (error) {
+    const isOpenMesh = /closed|non-manifold|orientation|degenerate/i.test(error.message);
+    setNotice("mesh-status", isOpenMesh ? t("threeMfNeedsRepair") : t("threeMfError") + " " + error.message, true);
+  }
+});
 function syncPhotoActions() {
   const hasPhoto = Boolean(state.mesh.photoPixels);
   $("photo-controls").hidden = !state.mesh.photoMode;
@@ -3151,6 +3173,7 @@ function setPhotoMode(enabled) {
   $("primitive-controls").hidden = enabled;
   $("shape-control").hidden = false;
   $("export-obj").hidden = enabled || state.mesh.objects.length === 0;
+  $("export-3mf").hidden = enabled || state.mesh.objects.length === 0;
   $("export-stl").hidden = !enabled;
   $("photo-note").textContent = t("meshLimit");
   syncPhotoActions();
@@ -3162,6 +3185,7 @@ function setGeneratedMode(enabled) {
   $("primitive-controls").hidden = false;
   $("shape-control").hidden = false;
   $("export-obj").hidden = state.mesh.objects.length === 0;
+  $("export-3mf").hidden = state.mesh.objects.length === 0;
   $("photo-note").textContent = enabled ? t("generatedMeshReady") :
     state.mesh.objects.length ? t("sceneReady") : t("meshLimit");
   let check = null;

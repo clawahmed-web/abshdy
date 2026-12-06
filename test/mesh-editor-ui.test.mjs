@@ -14,6 +14,15 @@ test("3D editor can color a selected surface region and export its face material
   assert.match(app, /surfacePaintColor:[\s\S]*paintSurfaceSelection:[\s\S]*surfacePainted:/);
 });
 
+test("3D editor offers a localized multi-part 3MF export with slicer color limits", () => {
+  assert.match(page, /id="export-3mf"[^>]*data-i18n="exportThreeMf"/);
+  assert.match(page, /data-i18n="threeMfHint"/);
+  assert.match(app, /exportThreeMfPackage\(state\.mesh\.objects\)/);
+  assert.match(app, /threeMfReady:[\s\S]*threeMfError:[\s\S]*threeMfNeedsRepair:/);
+  assert.match(app, /export-3mf"\)\.addEventListener\("click"/);
+  assert.match(app, /model\/3mf/);
+});
+
 test("3D print splitter exposes a custom local plane normal", () => {
   for (const axis of ["x", "y", "z"]) assert.match(page, new RegExp(`id="split-normal-${axis}"`));
   assert.match(page, /option value="custom" data-i18n="customDirection"/);

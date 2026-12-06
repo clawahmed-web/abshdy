@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { validateClosedMesh } from "../web/photo-relief.js";
+import { exportThreeMfPackage } from "../web/mesh-3mf.js";
 import {
   appendMeshObject,
   applyMeshBoolean,
@@ -528,6 +529,70 @@ test("OBJ plus MTL package preserves painted surface colors by face", () => {
   assert.match(pack.obj, /usemtl part_1_painted-surface_surface_1[\s\S]*f /);
   assert.match(pack.mtl, /newmtl part_1_painted-surface_surface_1[\s\S]*Kd 1\.00000 0\.00000 0\.00000/);
   assert.match(pack.mtl, /newmtl part_1_painted-surface[\s\S]*Kd 0\.20000 0\.30000 0\.40000/);
+});
+
+test("3MF export packages separate printable parts, transforms, and surface colors", () => {
+  const source = createMeshObject(createPrimitiveMesh("Box"), {
+    id: "body", name: "Main <body>", material: { baseColorFactor: [0.3, 0.91, 0.83, 1] }
+  });
+  source.transform.position = [12, 0, 0];
+  const first = setMeshFaceColors([source], source.id, [0], "#ff0000")[0];
+  const second = createMeshObject(createPrimitiveMesh("Box"), {
+    id: "accent", name: "Blue accent", material: { baseColorFactor: [0, 0.25, 1, 0.75] }
+  });
+  second.transform.position = [-30, 0, 0];
+
+  const archive = exportThreeMfPackage([first, second]);
+  const view = new DataView(archive.buffer, archive.byteOffset, archive.byteLength);
+  const entries = new Map();
+  const checksum = bytes => {
+    let crc = 0xFFFFFFFF;
+    for (const byte of bytes) {
+      crc ^= byte;
+      for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (0xEDB88320 & -(crc & 1));
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  };
+  let offset = 0;
+  while (offset + 4 <= archive.length && view.getUint32(offset, true) === 0x04034B50) {
+    assert.equal(view.getUint16(offset + 8, true), 0, "entries use the ZIP store method");
+    const expectedCrc = view.getUint32(offset + 14, true);
+    const size = view.getUint32(offset + 18, true);
+    const nameLength = view.getUint16(offset + 26, true);
+    const extraLength = view.getUint16(offset + 28, true);
+    const nameStart = offset + 30;
+    const dataStart = nameStart + nameLength + extraLength;
+    const name = new TextDecoder().decode(archive.subarray(nameStart, nameStart + nameLength));
+    const data = archive.subarray(dataStart, dataStart + size);
+    assert.equal(checksum(data), expectedCrc, `${name} has a valid ZIP checksum`);
+    entries.set(name, new TextDecoder().decode(data));
+    offset = dataStart + size;
+  }
+  assert.equal(view.getUint32(archive.length - 22, true), 0x06054B50, "ZIP has an end record");
+  assert.equal(view.getUint16(archive.length - 14, true), 3, "all three package entries are indexed");
+  assert.deepEqual([...entries.keys()], ["[Content_Types].xml", "_rels/.rels", "3D/3dmodel.model"]);
+
+  const model = entries.get("3D/3dmodel.model");
+  assert.match(model, /unit="millimeter"/);
+  assert.match(model, /name="Main &lt;body&gt;"/);
+  assert.equal((model.match(/<object\b/g) || []).length, 2, "each scene part remains a separate object");
+  assert.equal((model.match(/<item\b/g) || []).length, 2, "each separate object is placed in the build");
+  assert.equal((model.match(/<triangle\b/g) || []).length, 24, "each box is triangulated for 3MF");
+  assert.match(model, /color="#FF0000FF"/);
+  assert.match(model, /color="#0040FFBF"/);
+
+  const firstObject = model.match(/<object id="2"[\s\S]*?<\/object>/)?.[0];
+  const exportedVertex = firstObject?.match(/<vertex x="([^\"]+)" y="([^\"]+)" z="([^\"]+)"\/>/);
+  const worldVertex = combineMeshObjects([first]).vertices[0];
+  assert.ok(exportedVertex, "the first transformed vertex is present");
+  assert.deepEqual(exportedVertex.slice(1).map(Number), worldVertex.map(value => Math.round(value * 1e6) / 1e6));
+});
+
+test("3MF export refuses an open mesh and an empty scene", () => {
+  const source = createMeshObject(createPrimitiveMesh("Box"), { id: "open", name: "Open box" });
+  const open = deleteMeshTriangles([source], source.id, [{ faceIndex: 0, triangleIndex: 0 }]);
+  assert.throws(() => exportThreeMfPackage(open), /closed/i);
+  assert.throws(() => exportThreeMfPackage([]), /between 1 and 64/i);
 });
 
 test("OBJ export includes named objects and their editable world transforms", () => {
