@@ -4,9 +4,9 @@ The 120 entries are focused completion items. Each actual patch commit adds a PA
 
 Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
-See [PATCH-065.md](PATCH-065.md) for this work's implementation, checks, and remaining verification.
+See [PATCH-065.md](PATCH-065.md) and [PATCH-065-A.md](PATCH-065-A.md) for the implementation, checks, and remaining verification.
 
-Current 3D focus: true local TripoSR reconstruction remains the target, with 2.5D relief optional. PATCH-065 now starts with smaller extraction chunks when total VRAM is below 6 GB and reports actual model-command duration after a successful run. It remains partial: no model inference or peak-memory measurement ran on the Lenovo because local TripoSR model files are unverified there. The editor supports vertex/surface shape edits, adding and deleting parts, per-part color, axis splitting into capped STL pieces, and OBJ/MTL color export; slicer import and physical printing remain unverified. Keep 3D first, then OCR, then chat.
+Current 3D focus: true local TripoSR reconstruction remains the target, with 2.5D relief optional. PATCH-065 now starts with smaller extraction chunks when total VRAM is below 6 GB and reports actual model-command duration after a successful run. It remains partial: no model inference or peak-memory measurement ran on the Lenovo because local TripoSR model files are unverified there. The editor supports vertex/surface shape edits, adding and deleting parts, per-part color, selected-face color, axis splitting into capped STL pieces, and OBJ/MTL color export; slicer import and physical printing remain unverified. Keep 3D first, then OCR, then chat.
 
 ## Recovery and release foundation (001–010)
 

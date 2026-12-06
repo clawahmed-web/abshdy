@@ -2,7 +2,13 @@
 
 Last reviewed: 2026-12-06
 
-## Current checkpoint — original PATCH-065 TripoSR low-VRAM startup (CI and preview passed)
+## Current checkpoint — inserted PATCH-065-A selected surface coloring (CI and preview passed)
+
+- The 3D editor now paints selected mesh faces, saves their colors in local project files, supports undo/redo, and exports painted faces as per-face materials in OBJ+MTL. STL carries geometry only.
+- Focused checks passed 58/58. CI [47610306406](https://github.com/clawahmed-web/abshdy/actions/runs/47610306406) passed Node, backup/package, Android build, and offline-permission checks; OCR [47610306402](https://github.com/clawahmed-web/abshdy/actions/runs/47610306402) passed. Preview [preview-a747a86cca5e](https://github.com/clawahmed-web/abshdy/releases/tag/preview-a747a86cca5e) includes APK, source ZIP, and checksums.
+- TripoSR model weights and real inference are still unverified. Browser, slicer, and physical-print review remain open; next work stays focused on direct 3D editing and printable cuts before OCR and chat.
+
+## Previous checkpoint — original PATCH-065 TripoSR low-VRAM startup (CI and preview passed)
 
 - The local inference preflight now selects conservative TripoSR extraction chunks from total CUDA VRAM, then falls back to CPU after out-of-memory retries. A successful run reports actual model-command duration in the UI; the measurement is not persisted.
 - Runner checks passed 6/6 and 3D UI checks 11/11 locally. The local API integration check was blocked by Windows loopback EACCES. Final CI [47608918556](https://github.com/clawahmed-web/abshdy/actions/runs/47608918556) passed syntax checks, Node tests (198/200; 2 skipped), backup, Android build/offline-permission, packaging, and preview release; OCR [47608918574](https://github.com/clawahmed-web/abshdy/actions/runs/47608918574) passed. Release [preview-3f740169e3e5](https://github.com/clawahmed-web/abshdy/releases/tag/preview-3f740169e3e5) contains APK, source ZIP, and checksums.

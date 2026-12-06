@@ -7,6 +7,13 @@
 - Focused runner tests passed 6/6 and 3D UI tests 11/11 locally. The local API integration test was blocked by Windows loopback EACCES. Final CI [47608918556](https://github.com/clawahmed-web/abshdy/actions/runs/47608918556) passed syntax checks, Node (198/200; 2 skipped), backup/package checks, Android APK build and offline-permission check; OCR [47608918574](https://github.com/clawahmed-web/abshdy/actions/runs/47608918574) passed. Preview [preview-3f740169e3e5](https://github.com/clawahmed-web/abshdy/releases/tag/preview-3f740169e3e5) contains APK, source ZIP and SHA-256 sums.
 - No TripoSR weights or target-device inference were run. Total VRAM is not peak model usage; repeated timing and peak-memory measurement remain open. The 4 GB path, slicer import, and physical printing are still unverified.
 
+## Inserted PATCH-065-A — paint selected 3D surface areas (CI and preview passed)
+
+- The editor can apply an RGB color to the selected mesh faces. The operation changes saved mesh material data, is covered by undo/redo and project save/load, and clears the temporary face selection after painting.
+- OBJ+MTL export writes per-face materials for painted areas. STL remains geometry-only and does not carry color.
+- Focused editor, project, UI, viewer, and TripoSR UI checks passed 58/58. GitHub Actions [47610306406](https://github.com/clawahmed-web/abshdy/actions/runs/47610306406) passed Node tests, backup/package checks, Android build, and the no-Internet-permission check; OCR [47610306402](https://github.com/clawahmed-web/abshdy/actions/runs/47610306402) passed. Preview [preview-a747a86cca5e](https://github.com/clawahmed-web/abshdy/releases/tag/preview-a747a86cca5e) includes APK, source ZIP, and SHA-256 sums.
+- Face selection currently paints whole source faces, so polygon triangulation may color more than one visible triangle. Real TripoSR inference, browser review, slicer import, and a physical print remain unverified.
+
 ## Original PATCH-064 — explicit local model-fit advisory (CI and preview passed)
 
 - The status API now reports whether its model-size ceiling comes from GPU VRAM or effective system RAM, the estimated byte budget, reserved headroom, and an explicit advisory flag. It chooses the largest installed model under that estimate; the estimate does not guarantee speed or exact GPU offload.
