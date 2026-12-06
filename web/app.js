@@ -826,11 +826,21 @@ async function refreshStatus() {
     const data = await api("/api/status");
     state.hardware = data.hardware;
     const hardware = data.hardware;
+    const graphics = hardware.graphics;
+    let graphicsText = "";
+    if (graphics?.vendor === "apple") {
+      graphicsText = graphics.unifiedMemoryGb ?
+        (state.lang === "ar" ? " · Apple Silicon، ذاكرة موحدة " : " · Apple Silicon, unified memory ") + graphics.unifiedMemoryGb + " GB" :
+        " · Apple Silicon";
+    } else if (graphics?.vendor === "amd") {
+      graphicsText = " · AMD" + (graphics.reportedVramGb ?
+        (state.lang === "ar" ? "، VRAM حسب التعريف " : ", driver-reported VRAM ") + graphics.reportedVramGb + " GB" : "");
+    }
     $("hardware-pill").textContent =
       hardware.profile + " · " + hardware.cpuThreads + (state.lang === "ar" ? " خيط CPU" : " CPU threads") +
       " · " + hardware.totalRamGb + (state.lang === "ar" ? " جيجابايت RAM" : " GB RAM") +
       (hardware.memorySource === "container" ? (state.lang === "ar" ? " (حد الحاوية)" : " (container limit)") : "") +
-      (hardware.vramGb ? " · " + hardware.vramGb + (state.lang === "ar" ? " جيجابايت VRAM" : " GB VRAM") : "");
+      (hardware.vramGb ? " · " + hardware.vramGb + (state.lang === "ar" ? " جيجابايت VRAM" : " GB VRAM") : "") + graphicsText;
     const dot = $("status").parentElement;
     const hasModels = data.models.length > 0;
     dot.classList.toggle("online", data.online && hasModels);

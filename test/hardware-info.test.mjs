@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  chooseLocalModelRecommendation, classifyHardwareResources, estimateLocalModelMemoryBudget,
+  detectGraphicsProfile, chooseLocalModelRecommendation, classifyHardwareResources, estimateLocalModelMemoryBudget,
   getHardwareResources, getNvidiaVramGb, parseCgroupCpuQuota, parseCgroupMemoryLimit,
   parseNvidiaSmiMemoryGb
 } from "../lib/hardware-info.mjs";
@@ -148,4 +148,48 @@ test("NVIDIA VRAM parsing reports unknown for missing, invalid, or failed probes
   assert.equal(getNvidiaVramGb({ status: 1, stdout: "4096" }), null);
   assert.equal(getNvidiaVramGb({ status: null, stdout: "4096", error: new Error("missing") }), null);
   assert.equal(getNvidiaVramGb({ status: 0, stdout: "4096" }), 4);
+});
+
+test("Apple Silicon reports shared memory without inventing dedicated VRAM", async () => {
+  const graphics = await detectGraphicsProfile({ platform: "darwin", architecture: "arm64", totalRamGb: 24 });
+  assert.deepEqual(graphics, {
+    vendor: "apple", memoryType: "unified", reportedVramGb: null, unifiedMemoryGb: 24, source: "apple-silicon"
+  });
+});
+
+test("AMD Linux uses the largest reported VRAM without assuming memory architecture", async () => {
+  const data = {
+    "/sys/class/drm/card0/device/vendor": "0x1002\n",
+    "/sys/class/drm/card0/device/mem_info_vram_total": "8589934592\n",
+    "/sys/class/drm/card1/device/vendor": "0x1002\n",
+    "/sys/class/drm/card1/device/mem_info_vram_total": "17179869184\n",
+    "/sys/class/drm/card2/device/vendor": "0x8086\n"
+  };
+  const graphics = await detectGraphicsProfile({
+    platform: "linux", listDrmCards: async () => ["card0", "card1", "card2", "card1-DP-1", "renderD128"],
+    readText: async file => data[file] ?? null
+  });
+  assert.deepEqual(graphics, {
+    vendor: "amd", memoryType: null, reportedVramGb: 16, unifiedMemoryGb: null, source: "linux-drm"
+  });
+});
+
+test("Windows detects AMD from PCI IDs and leaves unmeasured VRAM unknown", async () => {
+  const graphics = await detectGraphicsProfile({
+    platform: "win32", readWindowsIds: async () => "ROOT\\DISPLAY\\0000\r\nPCI\\VEN_1002&DEV_744C&SUBSYS_00000000"
+  });
+  assert.deepEqual(graphics, {
+    vendor: "amd", memoryType: null, reportedVramGb: null, unifiedMemoryGb: null, source: "windows-cim"
+  });
+  const unknown = await detectGraphicsProfile({ platform: "win32", readWindowsIds: async () => { throw Error("not available"); } });
+  assert.equal(unknown.vendor, null);
+});
+
+test("measured NVIDIA VRAM takes precedence on supported hosts", async () => {
+  const graphics = await detectGraphicsProfile({
+    platform: "linux", nvidiaVramGb: 6, listDrmCards: () => assert.fail("should use measured NVIDIA data")
+  });
+  assert.deepEqual(graphics, {
+    vendor: "nvidia", memoryType: "dedicated", reportedVramGb: 6, unifiedMemoryGb: null, source: "nvidia-smi"
+  });
 });

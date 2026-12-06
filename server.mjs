@@ -16,7 +16,7 @@ import { validatePdfPayload } from "./lib/pdf-validation.mjs";
 import { localOllamaBase } from "./lib/local-ollama-url.mjs";
 import {
   chooseLocalModelRecommendation, classifyHardwareResources, estimateLocalModelMemoryBudget,
-  getHardwareResources, getNvidiaVramGb
+  detectGraphicsProfile, getHardwareResources, getNvidiaVramGb
 } from "./lib/hardware-info.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -376,6 +376,9 @@ async function detectHardware() {
     ], { encoding: "utf8", timeout: 800, windowsHide: true });
     vramGb = getNvidiaVramGb(gpu);
   } catch {}
+  const graphics = await detectGraphicsProfile({
+    platform: os.platform(), architecture: os.arch(), totalRamGb, nvidiaVramGb: vramGb
+  });
   const classification = classifyHardwareResources(totalRamGb, vramGb);
   return {
     platform: os.platform(),
@@ -388,6 +391,7 @@ async function detectHardware() {
     cpuQuotaCores: resources.cpuQuotaCores,
     vramGb,
     vramSource: vramGb === null ? null : "nvidia-smi",
+    graphics,
     ...classification
   };
 }
