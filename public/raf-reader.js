@@ -578,3 +578,15 @@ if(!b.total)return plan(b);if(!rem(b))return block(t('مكتمل','Completed'));
 },(a,s,b,k,v)=>{});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 028  تقسيم الصفحات على جلسات
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(28,2,['تقسيم الصفحات على جلسات','Split pages into sessions'],(s,b,k)=>{
+let n=b.chunkCount||5;return num('n',t('عدد الجلسات','Sessions'),n,1,100)+choose(t('قسّم','Split'))+plan(b)+items(Array.from({length:Math.min(n,rem(b))},(_,j)=>{let start=Math.floor(j*rem(b)/n)+1,end=Math.floor((j+1)*rem(b)/n);if(n>rem(b))start=end=j+1;return block(t('الجلسة ','Session ')+(j+1)+' • '+((b.page||0)+start)+' – '+((b.page||0)+end))}))
+},(a,s,b,k,v)=>{b.chunkCount=+value('n')});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
