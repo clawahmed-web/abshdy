@@ -665,3 +665,18 @@ msg.textContent=C.create(i,a.value.slice(0,u)+' […] '+a.value.slice(v),a.value
 },'بطاقات الاسترجاع')
 })();
 
+
+// 046  مراجعة عكسية للجواب
+// 046  مراجعة عكسية للجواب
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const C=F.cards;
+tool('مراجعة عكسية للجواب',p=>{
+
+el('p',p,'سترى الوجه الخلفي. حاول استرجاع السؤال أو المصطلح.')
+const count=key(p,'number','الحد الأعلى للبطاقات',10);count.min=1;count.required=true
+btn(p,'ابدأ بالعكس',()=>{if(count.reportValidity())C.study(p,F.exam.shuffle(C.all).slice(0,+count.value),true)})
+
+},'بطاقات الاسترجاع')
+})();
+
