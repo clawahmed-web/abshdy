@@ -198,8 +198,38 @@
   if(added)next.studyConfidence=confidence
   return {changes:added,summary:'\nتقديرات ثقة جديدة '+added+' • محلية مختلفة '+conflicts+' • غير معروفة '+skipped}
  }
+ function validInterval(x){
+  return record(x)&&Number.isInteger(x.days)&&x.days>=1&&x.days<=60&&typeof x.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.day)&&Number.isFinite(Date.parse(x.day))&&new Date(x.day).toISOString().slice(0,10)===x.day
+ }
+ function intervalSnapshot(){
+  const saved=F.read('intervals',{})
+  return F.all.filter(j=>validInterval(saved[j])).map(j=>({id:id(j),days:saved[j].days,day:saved[j].day}))
+ }
+ function mergeIntervals(source,next,choices,review){
+  if(!Object.hasOwn(source,'studyIntervals'))return {changes:0,summary:''}
+  const incoming=source.studyIntervals
+  if(!Array.isArray(incoming)||incoming.length>500)invalid()
+  const intervals={...F.read('intervals',{})},seen=new Set()
+  let changed=0,conflicts=0,skipped=0
+  const label=x=>x.day+' • '+x.days+' يوم'
+  for(const x of incoming){
+   if(!validInterval(x)||!text(x.id)||seen.has(x.id))invalid()
+   seen.add(x.id)
+   if(!ids.has(x.id)){skipped++;continue}
+   const j=ids.get(x.id),old=intervals[j],remote={days:x.days,day:x.day}
+   if(validInterval(old)){
+    if(old.days===remote.days&&old.day===remote.day)continue
+    const key='interval:'+x.id
+    review.push({j,key,local:label(old),incoming:label(remote),kind:'interval'})
+    if(choices.get(key)!=='file'){conflicts++;continue}
+   }
+   intervals[j]=remote;changed++
+  }
+  if(changed)next.studyIntervals=intervals
+  return {changes:changed,summary:'\nمواعيد مراجعة الدروس '+changed+' • اختلافات محفوظة '+conflicts+' • غير معروفة '+skipped}
+ }
  function snapshot(){
-  return {format:'fasl-study',tests:E.log,errors:causes,version:1,...labExport(),stage:stageProgress(),studyTasks:taskSnapshot(),studyConfidence:confidenceSnapshot(),date:new Date().toISOString(),
+  return {format:'fasl-study',tests:E.log,errors:causes,version:1,...labExport(),stage:stageProgress(),studyTasks:taskSnapshot(),studyConfidence:confidenceSnapshot(),studyIntervals:intervalSnapshot(),date:new Date().toISOString(),
    lessons:F.all.map(j=>({id:id(j),done:done[id(j)]||0,note:F.notes[j]||'',star:!!fav[j]})),
    cards:F.cards.all.map(c=>({id:id(c.j),front:c.a,back:c.b,...Object.fromEntries(['box','due','tries','misses','created'].filter(k=>c[k]!==undefined).map(k=>[k,c[k]]))}))}
  }
@@ -277,9 +307,10 @@
   const stage=mergeStage(source,next)
   const tasks=mergeTasks(source,next)
   const confidence=mergeConfidence(source,next)
-  return {next,review,changes:answers+notes+stars+cards+schedules+exam.changes+lab.changes+stage.changes+tasks.changes+confidence.changes,
+  const intervals=mergeIntervals(source,next,choices,review)
+  return {next,review,changes:answers+notes+stars+cards+schedules+exam.changes+lab.changes+stage.changes+tasks.changes+confidence.changes+intervals.changes,
    summary:'إجابات جديدة '+answers+' • ملاحظات '+notes+' • نجوم '+stars+' • بطاقات '+cards+' • مواعيد مراجعة مستعادة '+schedules+
-    '\nملاحظات محلية مختلفة هنحتفظ بها '+conflicts+' • عناصر مكررة أو غير معروفة '+skipped+exam.summary+lab.summary+stage.summary+tasks.summary+confidence.summary}
+    '\nملاحظات محلية مختلفة هنحتفظ بها '+conflicts+' • عناصر مكررة أو غير معروفة '+skipped+exam.summary+lab.summary+stage.summary+tasks.summary+confidence.summary+intervals.summary}
  }
  function commit(next){
   const updates={'study2.tests':next.tests,'study2.errors':next.errors,faslCourse:{i,wrong,done:next.done},'study2.notes':next.notes,'study2.fav':next.fav,'study2.myCards':next.cards}
@@ -287,6 +318,7 @@
   if(Object.hasOwn(next,'stage'))updates['fasl-stage']=next.stage
   if(Object.hasOwn(next,'studyTasks'))updates['study2.tasks']=next.studyTasks
   if(Object.hasOwn(next,'studyConfidence'))updates['study2.confidence']=next.studyConfidence
+  if(Object.hasOwn(next,'studyIntervals'))updates['study2.intervals']=next.studyIntervals
   const previous=new Map()
   try{
    for(const [key,value] of Object.entries(updates)){
@@ -306,6 +338,7 @@
    const current=F.read('tasks',[]);current.splice(0,current.length,...next.studyTasks)
   }
   if(Object.hasOwn(next,'studyConfidence'))Object.assign(F.read('confidence',{}),next.studyConfidence)
+  if(Object.hasOwn(next,'studyIntervals'))Object.assign(F.read('intervals',{}),next.studyIntervals)
   E.log.splice(0,E.log.length,...next.tests);Object.assign(causes,next.errors)
   Object.assign(done,next.done);Object.assign(F.notes,next.notes);Object.assign(fav,next.fav)
   F.cards.all.splice(0,F.cards.all.length,...next.cards)
@@ -313,7 +346,7 @@
  }
  F.tool(title,p=>{
   F.el('h2',p,title)
-  F.el('p',p,'نزّل ملف JSON وانقله لجهازك الثاني. يشمل الإجابات المنجزة والملاحظات والنجوم ونصوص البطاقات وسجل الامتحانات وتشخيص الأخطاء وقراءات المعمل وتقاريره. نحتفظ بخانات التقرير المكتوبة على الجهاز. نحتفظ بمحاولات الجهاز ونضيف الأحدث حتى 50 محاولة. يشمل المشاهد المكتملة ومواعيد مراجعة البطاقات ومهام هذا الأسبوع. المهام المنجزة تظل منجزة عند الدمج. ننقل تقديرات الثقة للدروس غير المقدّرة محليًا. عند اختلاف إجابة البطاقة يمكنك اختيار إجابة الملف وسجل مراجعتها؛ وإلا نحتفظ بالبطاقة المحلية. عند تطابق الإجابة واختلاف مواعيد المراجعة يمكنك اختيار السجل دون تغيير الإجابة. احتفظ به في مكان خاص.')
+  F.el('p',p,'نزّل ملف JSON وانقله لجهازك الثاني. يشمل الإجابات المنجزة والملاحظات والنجوم ونصوص البطاقات وسجل الامتحانات وتشخيص الأخطاء وقراءات المعمل وتقاريره. نحتفظ بخانات التقرير المكتوبة على الجهاز. نحتفظ بمحاولات الجهاز ونضيف الأحدث حتى 50 محاولة. يشمل المشاهد المكتملة ومواعيد مراجعة البطاقات ومهام هذا الأسبوع. المهام المنجزة تظل منجزة عند الدمج. ننقل تقديرات الثقة للدروس غير المقدّرة محليًا ومواعيد مراجعة الدروس مع اختيار السجل عند الاختلاف. عند اختلاف إجابة البطاقة يمكنك اختيار إجابة الملف وسجل مراجعتها؛ وإلا نحتفظ بالبطاقة المحلية. عند تطابق الإجابة واختلاف مواعيد المراجعة يمكنك اختيار السجل دون تغيير الإجابة. احتفظ به في مكان خاص.')
   const exportBtn=F.btn(p,'تنزيل بيانات المذاكرة',()=>{
    const blob=new Blob([JSON.stringify(snapshot())],{type:'application/json'})
    if(blob.size>5000000){status.textContent='حجم النسخة أكبر من 5 ميجا. قلل حجم الملاحظات أو البطاقات.';return}
@@ -330,6 +363,7 @@
    for(const {j,local,incoming,key=j,question,kind} of list){
     F.el('h3',review,D[j][2])
     if(kind==='card'||kind==='schedule')F.el('p',review,(kind==='card'?'تعارض إجابة البطاقة: ':'تعارض مواعيد مراجعة البطاقة: ')+question).dir='auto'
+    if(kind==='interval')F.el('p',review,'تعارض موعد المراجعة المتباعدة للدرس')
     const pair=F.el('div',review)
     pair.style.cssText='display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))'
     for(const [label,note] of [['على الجهاز',local],['في الملف',incoming]]){
@@ -338,14 +372,14 @@
      F.el('b',box,label);F.el('p',box,note).dir='auto'
     }
     const pick=F.el('select',review)
-    pick.setAttribute('aria-label',(kind==='card'?'اختيار إجابة البطاقة • '+question:kind==='schedule'?'اختيار سجل مراجعة البطاقة • '+question:'اختيار الملاحظة')+' • '+D[j][2])
-    pick.add(new Option(kind==='card'?'احتفظ بإجابة الجهاز':kind==='schedule'?'احتفظ بسجل مراجعة الجهاز':'احتفظ بملاحظة الجهاز','local'))
-    pick.add(new Option(kind==='card'?'استخدم إجابة الملف وسجل مراجعتها':kind==='schedule'?'استخدم سجل مراجعة الملف':'استخدم ملاحظة الملف','file'))
+    pick.setAttribute('aria-label',(kind==='card'?'اختيار إجابة البطاقة • '+question:kind==='schedule'?'اختيار سجل مراجعة البطاقة • '+question:kind==='interval'?'اختيار موعد مراجعة الدرس':'اختيار الملاحظة')+' • '+D[j][2])
+    pick.add(new Option(kind==='card'?'احتفظ بإجابة الجهاز':kind==='schedule'?'احتفظ بسجل مراجعة الجهاز':kind==='interval'?'احتفظ بموعد الجهاز':'احتفظ بملاحظة الجهاز','local'))
+    pick.add(new Option(kind==='card'?'استخدم إجابة الملف وسجل مراجعتها':kind==='schedule'?'استخدم سجل مراجعة الملف':kind==='interval'?'استخدم موعد الملف':'استخدم ملاحظة الملف','file'))
     const both=new Option('اجمع الملاحظتين','both')
     if(local.length+incoming.length+divider.length>50000){
      both.disabled=true;both.textContent='الجمع يتجاوز الحد المسموح'
     }
-    if(kind!=='card'&&kind!=='schedule')pick.add(both)
+    if(kind!=='card'&&kind!=='schedule'&&kind!=='interval')pick.add(both)
     pick.onchange=()=>{
      choices.set(key,pick.value)
      const plan=prepare(staged,choices)
