@@ -692,3 +692,15 @@ return items((s.collections||[]).map(c=>{const bs=booksBy(c.ids),finished=bs.fil
 },(a,s,b,k,v)=>{});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 037  بحث يجمع عدة وسوم
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(37,1,['بحث يجمع عدة وسوم','Combine personal tags'],(s,b,k)=>{
+const q=lines(s.tagsQuery||''),mode=s.tagsMode||'all';return block(unique(notes().flatMap(([,x])=>x.tags||[])).join(' • '))+field('query',t('الوسوم مفصولة بفواصل','Tags, separated by commas'),s.tagsQuery)+select('mode',t('الشرط','Match'),[['all',t('كلها','All')],['any',t('أي منها','Any')],['none',t('استبعاد الكل','None')]],mode)+choose(t('بحث','Search'))+(q.length?links(all().filter(x=>{let n=q.filter(tag=>entry(x.id).tags?.includes(tag)).length;return mode==='all'?n===q.length:mode==='any'?n>0:n===0}).map(x=>x.id)):'')
+},(a,s,b,k,v)=>{s.tagsQuery=req('query');s.tagsMode=value('mode')});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
