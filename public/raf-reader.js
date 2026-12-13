@@ -928,3 +928,11 @@ const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الح�
 R.add(58,3,['مقارنة كتابين','Compare two books'],(s,b,k)=>{return select('other',t('قارن بالكتاب','Compare against'),pickList().filter(x=>x[0]!==k),s.compared)+btn(t('قارن','Compare'))+((y)=>y&&y.id!==k?block(t('الموضوعات المشتركة • ','Shared themes • ')+book().tags.filter(u=>y.tags.includes(u)).map(tag).join('، '))+'<div class="pair">'+[book(),y].map(x=>'<div><b>'+e(name(x))+'</b>'+block(name(x,'author'))+block(x.tags.map(tag).join(' • '))+block(name(x,'desc'))+block((entry(x.id).total||'?')+t(' صفحة',' pages'))+'</div>').join('')+'</div>':'')(find(s.compared))},(a,s,b,k,v)=>{s.compared=need('other')});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 059  بصمة الذوق حسب التقييم
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الحقول المطلوبة','Complete the required fields'));return v},pickList=()=>all().map(x=>[x.id,name(x)]),drop=(arr,k)=>arr.filter(x=>x.id!==k),D=(v)=>btn(t('إزالة','Remove'),'remove',v),tag=x=>core.vocab?.[x]?t(...core.vocab[x]):x,tags=()=>Object.keys(core.vocab||{}).map(x=>[x,tag(x)]),done=x=>entry(x.id).finished||core.shelf?.()[x.id]===3,choose=arr=>arr[Math.floor(Math.random()*arr.length)],plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),uniq=xs=>unique(xs.filter(Boolean)),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim();const profile=()=>tags().map(([t])=>{let r=rows().filter(([x,y])=>x.tags.includes(t)&&y.rating);return [t,{n:r.length,avg:sum(r.map(([x,y])=>y.rating))/r.length}]}).filter(x=>x[1].n).sort((a,b)=>b[1].avg-a[1].avg)
+R.add(59,3,['بصمة الذوق حسب التقييم','Taste profile'],(s,b,k)=>{return items(profile().map(([x,y])=>block(tag(x)+' • '+fmt(y.avg)+' / 5 • '+y.n+t(' تقييمات',' ratings'))+bar(y.avg,5)),t('قيّم كتابًا واحدًا على الأقل له تصنيف.','Rate at least one tagged book.'))},(a,s,b,k,v)=>{});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
