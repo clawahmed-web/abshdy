@@ -551,3 +551,24 @@ for(let [z,[j,title,correct,alt,reason]] of pool.entries()){
 },'مركز الاختبارات')
 })();
 
+
+// 040  تحدي تحويل البادئات العلمية
+// 040  تحدي تحويل البادئات العلمية
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const E=F.exam;
+tool('تحدي تحويل البادئات العلمية',p=>{
+
+const prefixes=[['n',-9],['µ',-6],['m',-3],['',0],['k',3],['M',6],['G',9]],box=el('div',p)
+let streak=0
+function round(){box.replaceChildren()
+let [[x,u],[y,v]]=E.shuffle(prefixes),a=1+Math.floor(Math.random()*90),unit=pick(['A','V','F','Ω','Hz']),expected=a*10**(u-v)
+el('p',box,'إجابات صحيحة متواصلة • '+streak)
+el('code',box,a+' '+x+unit+' = ? '+y+unit)
+let answer=key(box,'text','النتيجة، يقبل 2e-3 مثلًا'),feedback=el('p',box)
+const b=btn(box,'صحّح',()=>{if(!answer.value.trim())return;const ok=Math.abs(E.value(answer.value)-expected)<expected*1e-6;streak=ok?streak+1:0;feedback.textContent=(ok?'صحيح ✓ ':'راجع البادئتين. ')+'اضرب في 10 أس ('+(u-v)+') للحصول على '+Number(expected.toPrecision(6));b.disabled=true;btn(box,'تحدّي جديد',round)})
+}round()
+
+},'مركز الاختبارات')
+})();
+
