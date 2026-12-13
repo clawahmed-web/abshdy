@@ -554,3 +554,15 @@ let mins=s.slot||30;return num('slot',t('وقت الفراغ بالدقائق','
 },(a,s,b,k,v)=>{s.slot=+value('slot')});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 027  توقّع يوم الانتهاء
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(27,2,['توقّع يوم الانتهاء','Forecast completion'],(s,b,k)=>{
+if(!b.total)return plan(b);if(!rem(b))return block(t('مكتمل','Completed'));const weekly=s.pattern||Array(7).fill(s.minGoal||30),rate=pace(k);if(!rate||!sum(weekly))return block(t('سجّل سرعتك وحدد وقتًا أسبوعيًا.','Log reading speed and set weekly time.'));let target=rem(b)/rate,n=Math.max(0,Math.ceil(target/sum(weekly))-1);target-=n*sum(weekly);let j=0;for(;j<7;j++)if((target-=weekly[(new Date().getDay()+j)%7])<=0)break;return block(t('الموعد المتوقع إن بدأت اليوم • ','Estimated finish starting today • ')+(n>5000?t('أكثر من 5000 أسبوع','Over 5000 weeks'):shift(now(),n*7+j)))+block(t('دقائق الأسبوع • ','Weekly minutes • ')+sum(weekly))
+},(a,s,b,k,v)=>{});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
