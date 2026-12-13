@@ -272,3 +272,22 @@ btn(p,'ابدأ العد التنازلي',()=>{if(timer.reportValidity())E.star
 },'مركز الاختبارات')
 })();
 
+
+// 024  خريطة الأسئلة المؤجلة
+// 024  خريطة الأسئلة المؤجلة
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const E=F.exam
+E.buttons.push((p,s,x)=>{btn(p,x.flag?'إلغاء التأجيل':'★ أجّل المراجعة',()=>{x.flag=!x.flag;E.update();paint()});btn(p,'خريطة الورقة',()=>open('خريطة الأسئلة المؤجلة'))})
+
+tool('خريطة الأسئلة المؤجلة',p=>{
+
+const s=E.session
+if(!s||s.end){el('p',p,'تحتاج امتحانًا جاريًا.');return}
+const filter=choose(p,'اعرض',['كل الأسئلة','المؤجل','بدون إجابة','تمت إجابته']),box=el('div',p)
+filter.onchange=()=>{box.replaceChildren();s.questions.forEach((x,z)=>{if(![true,x.flag,!x.ans,x.ans][filter.value])return;btn(box,(z+1)+' • '+D[x.j][2]+(x.flag?' ★':'')+(x.ans?' ✓':''),()=>{s.at=z;E.update();open('ورقة الامتحان')})});if(!box.children.length)el('p',box,'لا أسئلة مطابقة.')}
+filter.onchange();btn(p,'العودة للورقة',()=>open('ورقة الامتحان'))
+
+},'مركز الاختبارات')
+})();
+
