@@ -21,7 +21,7 @@ const area=(p,l,v='')=>{let a=el('textarea',p);a.value=v;a.placeholder=l;a.setAt
 const notes=read('notes',{})
 tool('دفتر ملاحظاتي',p=>{el('h2',p,D[i][2]);let a=area(p,'اكتب ملاحظتك، الحفظ تلقائي',notes[i]||''),msg=el('small',p);a.oninput=()=>{notes[i]=a.value;put('notes',notes);msg.textContent='تم التحديث • '+a.value.length+' حرف'};list(p,all.filter(j=>notes[j]?.trim()&&j!=i))})
 btn($('lecture').querySelector('.flex'),'ملاحظاتي',()=>open('دفتر ملاحظاتي'))
-return {el,btn,read,put,tool,open,ui,tools,effects,paint,all,jump,key,list,area,notes,panel,finder}
+return {el,btn,read,put,remember:(key,value)=>{data[key]=value},tool,open,ui,tools,effects,paint,all,jump,key,list,area,notes,panel,finder}
 })();
 
 

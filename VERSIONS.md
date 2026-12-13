@@ -4,7 +4,8 @@
 
 | الباتش | التغيير المنفّذ | السورس الكامل |
 |---|---|---|
-| 115 | نقل مواضع قراءة الدروس واختيار العلامة عند التعارض | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/fasl-physics.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/fasl-physics) |
+| 116 | نقل موعد الامتحان وهدف الأسئلة اليومي مع اختيار مستقل للإعدادات | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/fasl-physics.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/fasl-physics) |
+| 115 | نقل مواضع قراءة الدروس واختيار العلامة عند التعارض | [ZIP](https://github.com/clawahmed-web/abshdy/archive/193262ca2fa56b4c11fc67ea3a6b18bbd0c42392.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/193262ca2fa56b4c11fc67ea3a6b18bbd0c42392) |
 | 114 | نقل مواعيد المراجعة المتباعدة للدروس واختيار السجل عند التعارض | [ZIP](https://github.com/clawahmed-web/abshdy/archive/8ceca6c30e9dee212d871964eadb6188d4121f26.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/8ceca6c30e9dee212d871964eadb6188d4121f26) |
 | 113 | نقل تقديرات الثقة في الدروس مع الحفاظ على التقييمات المحلية | [ZIP](https://github.com/clawahmed-web/abshdy/archive/2472bb50f8a983972dbc4133a891bea65b5a655f.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/2472bb50f8a983972dbc4133a891bea65b5a655f) |
 | 112 | نقل مهام المذاكرة الأسبوعية بين الأجهزة مع حفظ إنجازها ومنع التكرار | [ZIP](https://github.com/clawahmed-web/abshdy/archive/109dd4316bec3d639d44e7d14f907548888f8b4e.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/109dd4316bec3d639d44e7d14f907548888f8b4e) |
