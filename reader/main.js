@@ -836,3 +836,15 @@ const active=notes().filter(([j,x])=>!x.finished&&!x.pause&&core.shelf?.()[j]!==
 },(a,s,b,k,v)=>{s.split=+value('minutes')});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 050  كشف جلسات بين تاريخين
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(50,2,['كشف جلسات بين تاريخين','Reading date range report'],(s,b,k)=>{
+const from=s.range?.from||shift(now(),-29),to=s.range?.to||now(),list=sessions().filter(r=>r.date>=from&&r.date<=to);return date('begin',t('من','From'),from)+date('end',t('إلى','To'),to)+choose(t('احسب','Calculate'))+block(list.length+t(' جلسة • ',' sessions • ')+sum(list.map(r=>r.pages))+t(' صفحة • ',' pages • ')+sum(list.map(r=>r.minutes))+t(' دقيقة',' min'))+items(unique(list.map(r=>r.k)).map(j=>btn(name(j)||j,'pick',j)+block(sum(list.filter(r=>r.k===j).map(r=>r.minutes))+t(' دقيقة',' min'))))
+},(a,s,b,k,v)=>{check(value('begin')<=value('end'),'راجع ترتيب التاريخين','Start must precede end');s.range={from:value('begin'),to:value('end')}});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
