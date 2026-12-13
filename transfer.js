@@ -149,8 +149,34 @@
   const date=validTime(x.due)?new Date(x.due).toISOString().slice(0,10):'غير محدد'
   return 'المستوى '+(x.box??0)+' • موعد '+date+' • محاولات '+(x.tries??0)+' • أخطاء '+(x.misses??0)
  }
+ function taskSnapshot(){
+  return F.read('tasks',[]).filter(x=>F.all.includes(x.j)&&typeof x.text==='string'&&x.text.trim()).map(x=>({id:id(x.j),text:x.text,checked:x.checked===true}))
+ }
+ function mergeTasks(source,next){
+  if(!Object.hasOwn(source,'studyTasks'))return {changes:0,summary:''}
+  const incoming=source.studyTasks
+  if(!Array.isArray(incoming)||incoming.length>10000)invalid()
+  const tasks=F.read('tasks',[]).map(x=>({...x}))
+  const key=x=>JSON.stringify([x.j,x.text.trim()])
+  const known=new Map(tasks.map(x=>[key(x),x]))
+  let added=0,completed=0,skipped=0
+  for(const x of incoming){
+   if(!record(x)||!text(x.id)||!text(x.text)||!x.text.trim()||typeof x.checked!=='boolean')invalid()
+   if(!ids.has(x.id)){skipped++;continue}
+   const task={j:ids.get(x.id),text:x.text.trim(),checked:x.checked}
+   const k=key(task),old=known.get(k)
+   if(old){
+    if(task.checked&&!old.checked){old.checked=true;completed++}
+    continue
+   }
+   if(tasks.length>=10000){skipped++;continue}
+   known.set(k,task);tasks.push(task);added++
+  }
+  if(added||completed)next.studyTasks=tasks
+  return {changes:added+completed,summary:'\nمهام جديدة '+added+' • مهام أُنجزت '+completed+' • تخطّي '+skipped}
+ }
  function snapshot(){
-  return {format:'fasl-study',tests:E.log,errors:causes,version:1,...labExport(),stage:stageProgress(),date:new Date().toISOString(),
+  return {format:'fasl-study',tests:E.log,errors:causes,version:1,...labExport(),stage:stageProgress(),studyTasks:taskSnapshot(),date:new Date().toISOString(),
    lessons:F.all.map(j=>({id:id(j),done:done[id(j)]||0,note:F.notes[j]||'',star:!!fav[j]})),
    cards:F.cards.all.map(c=>({id:id(c.j),front:c.a,back:c.b,...Object.fromEntries(['box','due','tries','misses','created'].filter(k=>c[k]!==undefined).map(k=>[k,c[k]]))}))}
  }
@@ -226,14 +252,16 @@
   const exam=exams(source,next)
   const lab=laboratory(source,next.lab={})
   const stage=mergeStage(source,next)
-  return {next,review,changes:answers+notes+stars+cards+schedules+exam.changes+lab.changes+stage.changes,
+  const tasks=mergeTasks(source,next)
+  return {next,review,changes:answers+notes+stars+cards+schedules+exam.changes+lab.changes+stage.changes+tasks.changes,
    summary:'إجابات جديدة '+answers+' • ملاحظات '+notes+' • نجوم '+stars+' • بطاقات '+cards+' • مواعيد مراجعة مستعادة '+schedules+
-    '\nملاحظات محلية مختلفة هنحتفظ بها '+conflicts+' • عناصر مكررة أو غير معروفة '+skipped+exam.summary+lab.summary+stage.summary}
+    '\nملاحظات محلية مختلفة هنحتفظ بها '+conflicts+' • عناصر مكررة أو غير معروفة '+skipped+exam.summary+lab.summary+stage.summary+tasks.summary}
  }
  function commit(next){
   const updates={'study2.tests':next.tests,'study2.errors':next.errors,faslCourse:{i,wrong,done:next.done},'study2.notes':next.notes,'study2.fav':next.fav,'study2.myCards':next.cards}
   for(const [key,list] of Object.entries(next.lab))updates['study2.'+key]=list
   if(Object.hasOwn(next,'stage'))updates['fasl-stage']=next.stage
+  if(Object.hasOwn(next,'studyTasks'))updates['study2.tasks']=next.studyTasks
   const previous=new Map()
   try{
    for(const [key,value] of Object.entries(updates)){
@@ -249,6 +277,9 @@
   for(const [key,list] of Object.entries(next.lab)){
    const current=F.read(key,[]);current.splice(0,current.length,...list)
   }
+  if(Object.hasOwn(next,'studyTasks')){
+   const current=F.read('tasks',[]);current.splice(0,current.length,...next.studyTasks)
+  }
   E.log.splice(0,E.log.length,...next.tests);Object.assign(causes,next.errors)
   Object.assign(done,next.done);Object.assign(F.notes,next.notes);Object.assign(fav,next.fav)
   F.cards.all.splice(0,F.cards.all.length,...next.cards)
@@ -256,7 +287,7 @@
  }
  F.tool(title,p=>{
   F.el('h2',p,title)
-  F.el('p',p,'نزّل ملف JSON وانقله لجهازك الثاني. يشمل الإجابات المنجزة والملاحظات والنجوم ونصوص البطاقات وسجل الامتحانات وتشخيص الأخطاء وقراءات المعمل وتقاريره. نحتفظ بخانات التقرير المكتوبة على الجهاز. نحتفظ بمحاولات الجهاز ونضيف الأحدث حتى 50 محاولة. يشمل المشاهد المكتملة ومواعيد مراجعة البطاقات. عند اختلاف إجابة البطاقة يمكنك اختيار إجابة الملف وسجل مراجعتها؛ وإلا نحتفظ بالبطاقة المحلية. عند تطابق الإجابة واختلاف مواعيد المراجعة يمكنك اختيار السجل دون تغيير الإجابة. احتفظ به في مكان خاص.')
+  F.el('p',p,'نزّل ملف JSON وانقله لجهازك الثاني. يشمل الإجابات المنجزة والملاحظات والنجوم ونصوص البطاقات وسجل الامتحانات وتشخيص الأخطاء وقراءات المعمل وتقاريره. نحتفظ بخانات التقرير المكتوبة على الجهاز. نحتفظ بمحاولات الجهاز ونضيف الأحدث حتى 50 محاولة. يشمل المشاهد المكتملة ومواعيد مراجعة البطاقات ومهام هذا الأسبوع. المهام المنجزة تظل منجزة عند الدمج. عند اختلاف إجابة البطاقة يمكنك اختيار إجابة الملف وسجل مراجعتها؛ وإلا نحتفظ بالبطاقة المحلية. عند تطابق الإجابة واختلاف مواعيد المراجعة يمكنك اختيار السجل دون تغيير الإجابة. احتفظ به في مكان خاص.')
   const exportBtn=F.btn(p,'تنزيل بيانات المذاكرة',()=>{
    const blob=new Blob([JSON.stringify(snapshot())],{type:'application/json'})
    if(blob.size>5000000){status.textContent='حجم النسخة أكبر من 5 ميجا. قلل حجم الملاحظات أو البطاقات.';return}

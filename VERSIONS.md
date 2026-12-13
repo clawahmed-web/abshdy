@@ -4,7 +4,8 @@
 
 | الباتش | التغيير المنفّذ | السورس الكامل |
 |---|---|---|
-| 111 | معاينة تعارض سجلات مراجعة البطاقات المتطابقة واختيار الجدول دون تغيير الإجابة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/fasl-physics.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/fasl-physics) |
+| 112 | نقل مهام المذاكرة الأسبوعية بين الأجهزة مع حفظ إنجازها ومنع التكرار | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/fasl-physics.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/fasl-physics) |
+| 111 | معاينة تعارض سجلات مراجعة البطاقات المتطابقة واختيار الجدول دون تغيير الإجابة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/c00bf46b0373553a191d838345f004b671fbb256.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/c00bf46b0373553a191d838345f004b671fbb256) |
 | 110 | معاينة تعارض إجابات البطاقات واختيار الإجابة وسجل المراجعة دون مسح تلقائي | [ZIP](https://github.com/clawahmed-web/abshdy/archive/9caab26945c8aee4628d90bb26f5edf18abfef6a.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/9caab26945c8aee4628d90bb26f5edf18abfef6a) |
 | 109 | نقل مواعيد ومستويات مراجعة البطاقات وإحصاءات الاسترجاع مع الحفاظ على سجل الجهاز | [ZIP](https://github.com/clawahmed-web/abshdy/archive/b7d168551b14975a471ea7417b2f3b7deaa24b8a.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/b7d168551b14975a471ea7417b2f3b7deaa24b8a) |
 | 108 | نقل تقدّم مشاهد مسرح الفيزياء المكتملة مع دمج آمن دون تكرار | [ZIP](https://github.com/clawahmed-web/abshdy/archive/ac567af0ef8176c51f0e102751301a9c56821b88.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/ac567af0ef8176c51f0e102751301a9c56821b88) |
