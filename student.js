@@ -680,3 +680,27 @@ btn(p,'ابدأ بالعكس',()=>{if(count.reportValidity())C.study(p,F.exam.sh
 },'بطاقات الاسترجاع')
 })();
 
+
+// 047  لعبة وصل الأزواج
+// 047  لعبة وصل الأزواج
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const C=F.cards;
+tool('لعبة وصل الأزواج',p=>{
+
+let pairs=[],left,right
+for(let x of F.exam.shuffle(C.all))if(pairs.length<5&&!pairs.some(q=>q.a===x.a||q.b===x.b))pairs.push(x)
+if(pairs.length<2){el('p',p,'أضف بطاقتين مختلفتين أو أكثر.');return}
+el('p',p,'اختر من الجانبين حتى تصل كل سؤال بإجابته.')
+let area=el('div',p);area.style.cssText='display:grid;grid-template-columns:1fr 1fr'
+let score=0,tries=0,msg=el('p',p),selected=[]
+for(let side of ['a','b']){let column=el('div',area);column.style.minWidth=0
+for(let pair of F.exam.shuffle(pairs)){const b=btn(column,pair[side],()=>{selected[side]?.b.classList.remove('on');selected[side]={pair,b};b.classList.add('on')
+if(selected.a&&selected.b){let ok=selected.a.pair===selected.b.pair;tries++;if(ok)score++
+for(let s of ['a','b']){selected[s].b.disabled=ok;selected[s].b.classList.remove('on')}selected=[]
+msg.textContent=(ok?'صحيح':'جرّب من جديد')+' • '+score+' / '+pairs.length+' • '+tries+' محاولة'}});b.style.maxWidth='95%'}}
+btn(p,'اخلط من جديد',paint)
+
+},'بطاقات الاسترجاع')
+})();
+
