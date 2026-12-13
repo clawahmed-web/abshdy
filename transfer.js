@@ -116,8 +116,23 @@
   return {changes:added+fields+points,summary:'\nقياسات '+added+' • خانات تقرير جديدة '+fields+
    ' • قراءات استقصاء '+points+' • تخطّي لامتلاء السجل أو تعارض التقرير '+skipped}
  }
+ function stageProgress(){
+  try{
+   const stored=JSON.parse(localStorage.getItem('fasl-stage')||'[]')
+   return Array.isArray(stored)?[...new Set(stored.filter(x=>Number.isInteger(x)&&x>=0&&x<8))].sort((a,b)=>a-b):[]
+  }catch{return []}
+ }
+ function mergeStage(source,next){
+  if(!Object.hasOwn(source,'stage'))return {changes:0,summary:''}
+  const incoming=source.stage
+  if(!Array.isArray(incoming)||incoming.length>8||!incoming.every(x=>Number.isInteger(x)&&x>=0&&x<8))invalid()
+  const local=stageProgress()
+  next.stage=[...new Set([...local,...incoming])].sort((a,b)=>a-b)
+  const added=next.stage.length-local.length
+  return {changes:added,summary:'\nمشاهد مسرح جديدة '+added+' • إجمالي '+next.stage.length+' / 8'}
+ }
  function snapshot(){
-  return {format:'fasl-study',tests:E.log,errors:causes,version:1,...labExport(),date:new Date().toISOString(),
+  return {format:'fasl-study',tests:E.log,errors:causes,version:1,...labExport(),stage:stageProgress(),date:new Date().toISOString(),
    lessons:F.all.map(j=>({id:id(j),done:done[id(j)]||0,note:F.notes[j]||'',star:!!fav[j]})),
    cards:F.cards.all.map(c=>({id:id(c.j),front:c.a,back:c.b}))}
  }
@@ -160,13 +175,15 @@
   }
   const exam=exams(source,next)
   const lab=laboratory(source,next.lab={})
-  return {next,review,changes:answers+notes+stars+cards+exam.changes+lab.changes,
+  const stage=mergeStage(source,next)
+  return {next,review,changes:answers+notes+stars+cards+exam.changes+lab.changes+stage.changes,
    summary:'إجابات جديدة '+answers+' • ملاحظات '+notes+' • نجوم '+stars+' • بطاقات '+cards+
-    '\nملاحظات محلية مختلفة هنحتفظ بها '+conflicts+' • عناصر مكررة أو غير معروفة '+skipped+exam.summary+lab.summary}
+    '\nملاحظات محلية مختلفة هنحتفظ بها '+conflicts+' • عناصر مكررة أو غير معروفة '+skipped+exam.summary+lab.summary+stage.summary}
  }
  function commit(next){
   const updates={'study2.tests':next.tests,'study2.errors':next.errors,faslCourse:{i,wrong,done:next.done},'study2.notes':next.notes,'study2.fav':next.fav,'study2.myCards':next.cards}
   for(const [key,list] of Object.entries(next.lab))updates['study2.'+key]=list
+  if(Object.hasOwn(next,'stage'))updates['fasl-stage']=next.stage
   const previous=new Map()
   try{
    for(const [key,value] of Object.entries(updates)){
@@ -189,7 +206,7 @@
  }
  F.tool(title,p=>{
   F.el('h2',p,title)
-  F.el('p',p,'نزّل ملف JSON وانقله لجهازك الثاني. يشمل الإجابات المنجزة والملاحظات والنجوم ونصوص البطاقات وسجل الامتحانات وتشخيص الأخطاء وقراءات المعمل وتقاريره. نحتفظ بخانات التقرير المكتوبة على الجهاز. نحتفظ بمحاولات الجهاز ونضيف الأحدث حتى 50 محاولة. لا يشمل مواعيد مراجعة البطاقات. احتفظ به في مكان خاص.')
+  F.el('p',p,'نزّل ملف JSON وانقله لجهازك الثاني. يشمل الإجابات المنجزة والملاحظات والنجوم ونصوص البطاقات وسجل الامتحانات وتشخيص الأخطاء وقراءات المعمل وتقاريره. نحتفظ بخانات التقرير المكتوبة على الجهاز. نحتفظ بمحاولات الجهاز ونضيف الأحدث حتى 50 محاولة. يشمل المشاهد المكتملة من مسرح الفيزياء، ولا يشمل مواعيد مراجعة البطاقات. احتفظ به في مكان خاص.')
   const exportBtn=F.btn(p,'تنزيل بيانات المذاكرة',()=>{
    const blob=new Blob([JSON.stringify(snapshot())],{type:'application/json'})
    if(blob.size>5000000){status.textContent='حجم النسخة أكبر من 5 ميجا. قلل حجم الملاحظات أو البطاقات.';return}

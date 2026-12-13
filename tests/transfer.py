@@ -30,11 +30,13 @@ with sync_playwright() as pw:
         Array.from(F.panel.querySelectorAll('input[type=range]')).at(-1).value=137
     }""")
     a.get_by_text('قارن بهذه القراءة',exact=True).click()
+    a.evaluate("localStorage.setItem('fasl-stage','[1,3]')")
     a.click('#openTransfer')
     with a.expect_download() as dl:a.click('#exportStudy')
     raw=dl.value.path().read_bytes()
     t=page()
     t.evaluate("""()=>{done[id(0)]=2;save();F.notes[0]='local';F.put('notes',F.notes)}""")
+    t.evaluate("localStorage.setItem('fasl-stage','[2,3]')")
     t.click('#openTransfer')
     def upload(data):
         t.set_input_files('#importStudy',{'name':'data.json','mimeType':'application/json','buffer':data})
@@ -49,6 +51,7 @@ with sync_playwright() as pw:
     t.get_by_text('إلغاء',exact=True).first.click()
     assert t.evaluate('done[id(0)]===2 && F.cards.all.length===0')
     upload(raw);t.click('#mergeStudy')
+    assert t.evaluate("JSON.parse(localStorage.getItem('fasl-stage')).join(',')==='1,2,3'")
     assert t.evaluate('document.body.scrollWidth<=360')
     assert t.evaluate("F.exam.log.length===1 && F.exam.percent(F.exam.log[0])===50 && F.read('errors',{})['num-1'].note==='units'")
     assert t.evaluate("F.labbook.entries.length===1 && F.read('report-0',[])[2]==='linear'")
