@@ -235,3 +235,32 @@ new MutationObserver(attach).observe(app,{childList:true,subtree:true});attach()
 add(2,0,['يوميات الكتاب','Reading journal'],(s,b)=>area('memo',t('ملاحظات خاصة على الجهاز','Private notes on this device'),b.memo)+btn(t('حفظ الملاحظة','Save note'))+items(notes().filter(([,x])=>x.memo).map(([k,x])=>btn(name(k)||k,'pick',k)+block(x.memo.slice(0,150)))),(a,s,b)=>{b.memo=value('memo').trim();b.edited=stamp()});
 })();
 
+
+// 003  تقدّم الصفحات
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const lib=R.lib={
+ sessions:(k='')=>notes().flatMap(([j,x])=>k&&k!==j?[]:(x.sessions||[]).map(r=>({...r,k:j}))).sort((x,y)=>y.date.localeCompare(x.date)),
+ rem:b=>Math.max(0,(b.total||0)-(b.page||0)),
+ shift:(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),
+ dayTotal:(d,field='pages')=>sum(lib.sessions().filter(x=>x.date===d).map(x=>x[field])),
+ pace:k=>{const l=lib.sessions(k);return sum(l.map(r=>r.pages))/(sum(l.map(r=>r.minutes))||1)},
+ check:(v,a,b)=>{if(!v)throw Error(t(a,b));return v},
+ req:k=>lib.check(value(k).trim(),'أكمل البيانات أولاً.','Please fill in this field.'),
+ choose:(l='')=>btn(l||t('حفظ','Save')),
+ collection:(s,id)=>s.collections?.find(c=>c.id===id),
+ booksBy:ids=>ids.filter(k=>find(k)).map(k=>[k,entry(k)]),
+ plan:(b)=>b.total?bar(b.page||0,b.total)+' '+block((b.page||0)+' / '+b.total):block(t('سجّل عدد الصفحات في أداة تقدّم الصفحات.','Enter the page count in Page progress.')),
+ meter:(n,d)=>block(n+' / '+d)+bar(n,d)
+};
+const {plan,choose,check}=lib;
+
+R.add(3,0,['تقدّم الصفحات','Page progress'],(s,b,k)=>{
+return plan(b)+num('pos',t('آخر صفحة قرأتها بالكامل','Last completed page'),b.page||0)+num('max',t('صفحات الكتاب','Total pages'),b.total||'',1)+choose()+items(notes().filter(([,x])=>x.total).map(([i,x])=>btn(name(i)||i,'pick',i)+bar(x.page||0,x.total)))
+},(a,s,b,k,v)=>{
+const p=+value('pos'),m=+value('max');check(p<=m,'الصفحة أكبر من عدد الصفحات','Page exceeds total');b.total=m;b.page=p;if(p>0)b.started||=now();if(p===m)b.finished||=now();else delete b.finished;
+if(core.shelf&&core.commit){const shelf=core.shelf();if(p>0)shelf[k]=p===m?3:2;else if(shelf[k])shelf[k]=1;core.commit()}
+});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
