@@ -728,3 +728,15 @@ const scale=[t('بلا أولوية','Unassigned'),t('عادية','Normal'),t('�
 },(a,s,b,k,v)=>{b.priority=+value('priority')});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 040  دليل موقع النسخة
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(40,1,['دليل موقع النسخة','Locate a copy'],(s,b,k)=>{
+const places=unique(notes().map(([,x])=>x.place).filter(Boolean)).sort();return field('place',t('اسم المكتبة أو المسار الرقمي','Bookcase or digital folder'),b.place,'text','maxlength="120"')+field('spot',t('الرف أو اسم الملف','Shelf or filename'),b.spot,'text','maxlength="120"')+choose()+items(places.map(place=>block(place)+items(notes().filter(([,x])=>x.place===place).map(([i,x])=>btn(name(i)||i,'pick',i)+e(x.spot)))))
+},(a,s,b,k,v)=>{b.place=value('place').trim();b.spot=value('spot').trim()});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
