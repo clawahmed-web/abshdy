@@ -1204,3 +1204,14 @@ put('series',{x:'I (A)',y:'V (V)',raw:xs.sort((a,b)=>a-b).map(v=>[v/r,v].join(' 
  msg:`القدرة الظاهرية ${fmt(a*b)} فولت أمبير، والمتوسطة ${fmt(a*b*cos(x))} واط. عند فرق طور ربع دورة تتعادل الطاقة المرسلة والمسترجعة على دورة.`}
 })
 
+
+// 079  تسخين الموجات غير الجيبية
+;F.labSeries(79,"تسخين الموجات غير الجيبية",
+"قارن التسخين في مقاومة ثابتة لموجة جيبية وأخرى مربعة وثالثة مثلثة لها نفس القمة. ماذا تعني المساحة تحت المنحنى؟",
+[["قمة التيار A",1,10,4],["المقاومة Ω",1,20,5]],(a,b)=>{
+ const {abs,sqrt,cos,sin,exp,log,PI:pi,hypot,max,min,round,floor,atan,atan2}=Math,fmt=x=>Number(x.toPrecision(4));
+ const peak=a*a*b;
+ return {x:"Cycle fraction",y:"Heating (W)",lo:0,hi:1,curves:[["Sine",u=>peak*sin(2*pi*u)**2],["Square",u=>peak],["Triangle",u=>peak*(2/pi*Math.asin(sin(2*pi*u)))**2]],
+ msg:`المساحة النسبية تمثل متوسط القدرة خلال دورة. المتوسطات بالترتيب ${fmt(peak/2)} و${fmt(peak)} و${fmt(peak/3)} واط. القسمة على جذر اثنين تخص الجيبية هنا.`}
+})
+
