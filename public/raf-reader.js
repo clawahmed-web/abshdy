@@ -1256,3 +1256,11 @@ const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الح�
 R.add(99,4,['اختصارات أدوات المفكرة','Desk shortcuts'],(s,b,k)=>{return select('tool',t('أداة مفضلة','Favourite tool'),R.mods.filter(m=>m.n!==99).map(m=>[m.n,t(...m.label)]))+btn(t('تثبيت اختصار','Pin tool'))+items((s.pins||[]).map(n=>btn(t(...R.mods.find(m=>m.n===n).label),'goto',n)+D(n)))},(a,s,b,k,v)=>{s.pins=a==='remove'?s.pins.filter(n=>n!==+v):unique([...(s.pins||[]),+value('tool')]).slice(-6);R.pinset=s.pins});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 100  البحث في وظائف المفكرة
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الحقول المطلوبة','Complete the required fields'));return v},pickList=()=>all().map(x=>[x.id,name(x)]),drop=(arr,k)=>arr.filter(x=>x.id!==k),D=(v)=>btn(t('إزالة','Remove'),'remove',v),tag=x=>core.vocab?.[x]?t(...core.vocab[x]):x,tags=()=>Object.keys(core.vocab||{}).map(x=>[x,tag(x)]),done=x=>entry(x.id).finished||core.shelf?.()[x.id]===3,choose=arr=>arr[Math.floor(Math.random()*arr.length)],plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),uniq=xs=>unique(xs.filter(Boolean)),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim();new MutationObserver(()=>{let h=query('.dock');if(!h||h.querySelector('[data-do=goto]'))return;h.insertAdjacentHTML('beforeend',btn(t('بحث الأدوات','Find tools'),'goto',100))}).observe(ui,{childList:true})
+R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s,b,k)=>{return field('needle',t('ابحث باسم الأداة بالعربية أو الإنجليزية','Search tools in Arabic or English'),s.fn||'')+btn(t('بحث','Search'))+items(R.mods.filter(m=>m.n!==100&&norm(m.label.join(' ')).includes(norm(s.fn))).map(m=>btn(t(...m.label),'goto',m.n)))},(a,s,b,k,v)=>{s.fn=value('needle').trim()});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
