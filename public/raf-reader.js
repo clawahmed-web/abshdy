@@ -984,3 +984,11 @@ const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الح�
 R.add(65,3,['خارطة المؤلفين','Author explorer'],(s,b,k)=>{return select('writer',t('الكاتب','Writer'),uniq(all().map(x=>name(x,'author'))).sort(),s.writer||name(k,'author'))+btn(t('عرض الأعمال','Show works'))+items(all().filter(x=>name(x,'author')===(s.writer||name(k,'author'))).map(x=>btn(name(x),'pick',x.id)+block(x.tags.map(tag).join(' • '))+(done(x)?' ✓':'')))},(a,s,b,k,v)=>{s.writer=need('writer')});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 066  تحدي مؤلف جديد كل يوم
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الحقول المطلوبة','Complete the required fields'));return v},pickList=()=>all().map(x=>[x.id,name(x)]),drop=(arr,k)=>arr.filter(x=>x.id!==k),D=(v)=>btn(t('إزالة','Remove'),'remove',v),tag=x=>core.vocab?.[x]?t(...core.vocab[x]):x,tags=()=>Object.keys(core.vocab||{}).map(x=>[x,tag(x)]),done=x=>entry(x.id).finished||core.shelf?.()[x.id]===3,choose=arr=>arr[Math.floor(Math.random()*arr.length)],plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),uniq=xs=>unique(xs.filter(Boolean)),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim();function daily(){let pool=all().filter(x=>name(x,'author')&&!all().some(y=>done(y)&&name(y,'author')===name(x,'author')));return pool[Math.floor(Date.parse(now())/86400000)%pool.length]}
+R.add(66,3,['تحدي مؤلف جديد كل يوم','Daily new author'],(s,b,k)=>{return ((y)=>y?btn(name(y),'pick',y.id)+block(name(y,'author'))+block(name(y,'desc'))+block(now()):block(t('جرّبت كل المؤلفين المتاحين.','No new authors left.')))(daily())},(a,s,b,k,v)=>{});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
