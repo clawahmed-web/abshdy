@@ -334,3 +334,22 @@ E.history(p,(box,s)=>{let stats=arCh.map((title,c)=>{let subset=s.questions.filt
 },'مركز الاختبارات')
 })();
 
+
+// 028  تدريب الأخطاء التي لم تُصحّح
+// 028  تدريب الأخطاء التي لم تُصحّح
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const E=F.exam
+E.token=x=>x.kind+'-'+x.j
+E.unresolved=()=>{let a=new Map();for(let s of [...E.log].reverse())for(let x of s.questions){if(x.ok)a.delete(E.token(x));else a.set(E.token(x),{j:x.j,kind:x.kind})}return [...a.values()]}
+tool('تدريب الأخطاء التي لم تُصحّح',p=>{
+
+let pool=E.unresolved()
+if(!pool.length){el('p',p,'لا توجد أخطاء معلقة في آخر 50 محاولة.');return}
+el('p',p,'آخر إجابة لكل سؤال هي التي تحدّد احتياجك لإعادته.')
+btn(p,'أعد اختبار '+pool.length+' أسئلة',()=>E.start(E.shuffle(pool)))
+for(let x of pool)btn(p,D[x.j][2]+' • '+(x.kind==='mc'?'فهم':'حساب'),()=>jump(x.j))
+
+},'مركز الاختبارات')
+})();
+
