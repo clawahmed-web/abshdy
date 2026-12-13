@@ -440,3 +440,18 @@ btn(p,'تنزيل مفتاح التصحيح',()=>download('key.txt','\uFEFF'+she
 },'مركز الاختبارات')
 })();
 
+
+// 034  تصدير الدرجات بصيغة CSV
+// 034  تصدير الدرجات بصيغة CSV
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const E=F.exam;
+tool('تصدير الدرجات بصيغة CSV',p=>{
+
+el('p',p,'تقرير تفصيلي لكل سؤال يتضمن الفصل والتاريخ ونوع السؤال والدرجة.')
+const detail=E.log.flatMap(s=>s.questions.map((x,n)=>[day(s.end),s.time,n+1,arCh[group(x.j)],id(x.j),x.kind,+x.ok,x.ans?1:0,x.cert||0]))
+btn(p,'حفظ '+detail.length+' صفًا',()=>download('scores.csv','\uFEFF'+[['date','testId','question','chapter','lesson','type','score','attempted','confidence'],...detail].map(a=>a.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')).disabled=!detail.length
+
+},'مركز الاختبارات')
+})();
+
