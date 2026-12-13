@@ -800,3 +800,15 @@ return date('when',t('تاريخ إعادة القراءة','Reread date'),now()
 },(a,s,b,k,v)=>{if(a==='del')b.rereads=b.rereads.filter(r=>r.id!==v);else(b.rereads??=[]).push({id:id(),when:value('when'),text:req('change')})});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 047  تأجيل القراءة والتذكير الداخلي
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(47,1,['تأجيل القراءة والتذكير الداخلي','Pause and revisit'],(s,b,k)=>{
+return field('reason',t('سبب التوقف','Reason for pausing'),b.pause?.reason,'text','required maxlength="250"')+date('until',t('الرجوع في','Revisit on'),b.pause?.until||shift(now(),7))+choose(t('تأجيل','Pause'))+items(notes().filter(([,x])=>x.pause).sort((a,b)=>a[1].pause.until.localeCompare(b[1].pause.until)).map(([j,x])=>btn(name(j)||j,'pick',j)+block(x.pause.reason+' • '+x.pause.until+(x.pause.until<=now()?t(' • حان الموعد',' • due'):''))+btn(t('استئناف','Resume'),'resume',j)))
+},(a,s,b,k,v)=>{if(a==='resume')delete entry(v).pause;else b.pause={reason:req('reason'),until:value('until')}});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
