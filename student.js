@@ -135,3 +135,11 @@ let due=F.read('intervals',{})
 F.tool('المراجعة المتباعدة',p=>{F.el('h2',p,D[i][2]);F.el('p',p,'كيف كان استرجاع الدرس من الذاكرة؟');let interval=due[i]?.days||1;for(let [s,d] of [['صعب',1],['جيد',Math.min(interval*2,30)],['سهل',Math.min(interval*4,60)]])F.btn(p,s+' • '+d+' يوم',()=>{due[i]={days:d,day:F.day(Date.now()+d*86400000)};F.put('intervals',due);F.paint()});F.el('p',p,'المواعيد الأقرب أولًا');F.list(p,F.all.filter(j=>due[j]).sort((a,b)=>due[a].day.localeCompare(due[b].day)),j=>D[j][2]+' • '+(due[j].day<=F.day(Date.now())?'مستحق الآن':due[j].day))})
 })();
 
+
+// 016  استئناف آخر موضع قراءة داخل الدرس
+// 016  استئناف آخر موضع قراءة داخل الدرس
+;(()=>{
+let marks=F.read('positions',{})
+F.tool('علامة القراءة',p=>{F.el('p',p,'اضغط زر تحديد الموضع أسفل الشاشة أثناء القراءة. تحفظ العلامة نسبة التقدم داخل الشرح.');for(let j of F.all.filter(j=>marks[j]!=null))F.btn(p,D[j][2]+' · '+Math.round(marks[j]*100)+'%',()=>{show(j);F.ui.open=false;requestAnimationFrame(()=>scrollTo(0,$('lecture').getBoundingClientRect().top+scrollY+marks[j]*$('lecture').offsetHeight))});F.btn(p,'ابدأ تحديد الموضع',()=>{F.ui.open=false;let a=F.btn(document.body,'حفظ موضع القراءة',()=>{marks[i]=Math.max(0,Math.min(1,-$('lecture').getBoundingClientRect().top/$('lecture').offsetHeight));F.put('positions',marks);a.remove()});a.style='position:fixed;bottom:10px;left:10px;z-index:10'})})
+})();
+
