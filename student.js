@@ -903,3 +903,20 @@ table(out,['عدد القراءات','المتوسط','الانحراف المع
 },'كراسة المعمل')
 })();
 
+
+// 058  تحليل خطأ القياس وحدود القبول
+// 058  تحليل خطأ القياس وحدود القبول
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const L=F.labbook;
+tool('تحليل خطأ القياس وحدود القبول',p=>{
+
+const m=key(p,'number','القياس',9.9),r=key(p,'number','القيمة المرجعية',10),lim=key(p,'number','حد القبول بالمئة',2),out=el('p',p)
+function run(){let [a,b,c]=[m,r,lim].map(x=>x.valueAsNumber);if(![a,b,c].every(Number.isFinite)||c<0){out.textContent='راجع القيم';return}
+let e=Math.abs(a-b),pct=e*100/Math.abs(b)
+out.textContent='الخطأ المطلق '+Number(e.toPrecision(5))+(b?' • النسبي '+Number(pct.toPrecision(5))+'% • '+(pct<=c+1e-10?'ضمن الحد':'خارج الحد'):' • الخطأ النسبي غير معرّف عند مرجع صفري')}
+m.oninput=r.oninput=lim.oninput=run;run()
+
+},'كراسة المعمل')
+})();
+
