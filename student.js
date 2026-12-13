@@ -42,3 +42,11 @@ visit(i);F.effects.push(visit)
 F.tool('زياراتي الأخيرة',p=>{F.list(p,hist.map(a=>a[0]),j=>D[j][2]+'  ·  '+new Date(hist.find(t=>t[0]==j)[1]).toLocaleString('ar-EG'));F.btn(p,'مسح سجل الزيارة',()=>{hist=[];F.put('recent',hist);F.paint()})})
 })();
 
+
+// 005  جدول إنجاز الفصول والفجوات
+// 005  جدول إنجاز الفصول والفجوات
+;(()=>{
+F.table=(p,headers,rows)=>{let d=F.el('div',p);d.style.overflowX='auto';let t=F.el('table',d);for(let [j,row] of [headers,...rows].entries()){let tr=F.el('tr',t);row.forEach(c=>F.el(j?'td':'th',tr,c))}return t}
+F.tool('نقاط القوة والفجوات',p=>{let rows=arCh.map((name,c)=>{let a=F.all.filter(j=>group(j)==c),n=bit=>a.filter(j=>done[id(j)]&bit).length;return [name,n(1)+' / '+a.length,n(2)+' / '+a.length,Math.round((n(1)+n(2))*50/a.length)+'%']});F.table(p,['الفصل','الفهم','الحساب','الإنجاز'],rows);let next=F.all.find(j=>score(j)<2);if(next!=null)F.btn(p,'متابعة أول درس ناقص',()=>F.jump(next))})
+})();
+
