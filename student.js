@@ -312,3 +312,14 @@ btn(p,'انتقل لأول سؤال متروك',()=>{const n=s.questions.findInd
 },'مركز الاختبارات')
 })();
 
+
+// 026  أرشيف الأوراق وإعادة المحاولة
+// 026  أرشيف الأوراق وإعادة المحاولة
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const E=F.exam
+tool('أرشيف الأوراق وإعادة المحاولة',p=>{
+E.history(p,(box,s)=>{btn(box,'أعد نفس الأسئلة دون إجابات',()=>E.start(s.questions.map(({j,kind})=>({j,kind})),s.config));E.summary(box,s)})
+},'مركز الاختبارات')
+})();
+
