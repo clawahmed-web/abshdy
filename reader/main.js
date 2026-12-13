@@ -184,3 +184,54 @@ host.rafCore={books:()=>db,shelf:()=>shelf,commit:()=>{save();render()},search:q
 render();
 new MutationObserver(()=>{eng=document.documentElement.lang==='en';render()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
+
+// 002  يوميات الكتاب
+;(()=>{
+const host=document.querySelector('raf-discovery'),root=host?.shadowRoot;
+if(!root||host.rafDesk)return;
+const app=root.getElementById('app'),core=host.rafCore||{},key='raf-desk-v1',read=()=>{try{const data=JSON.parse(localStorage.getItem(key));return data&&data.books?data:null}catch{return null}};
+let state=read()||{books:{}},selected=state.selected||'',active=2,notice='',temporary=false;
+const mods=[],t=(a,b)=>app.lang==='en'?b:a,e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),stamp=()=>new Date().toISOString(),day=d=>{d=new Date(d??Date.now());return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)},now=()=>day(),days=(x,y)=>Math.round((Date.parse(y)-Date.parse(x))/86400000),pct=(x,y)=>y?Math.min(100,Math.max(0,Math.round(100*x/y))):0,fmt=x=>Number(x||0).toLocaleString(app.lang,{maximumFractionDigits:1}),sum=arr=>arr.reduce((a,b)=>a+Number(b||0),0),words=x=>String(x||'').trim().split(/\s+/).filter(Boolean),unique=a=>[...new Set(a)],id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const fallback=()=>Array.from(app.querySelectorAll('article[data-id]'),el=>({id:el.dataset.id,title:[el.querySelector('h3').textContent],author:[el.querySelector('small')?.textContent||''],tags:[],desc:[el.querySelector('p')?.textContent||''],url:el.querySelector('a').href}));
+const all=()=>[...(core.books?.()||fallback()),...(state.custom||[])],find=k=>all().find(x=>x.id===k),book=()=>find(selected),name=(x,p='title')=>{if(typeof x==='string')x=find(x);return (Array.isArray(x?.[p])?x[p][+(app.lang==='en')]||x[p][0]:x?.[p])||''},entry=k=>state.books[k]||{},notes=()=>Object.entries(state.books),rows=()=>all().map(x=>[x,entry(x.id)]),lines=x=>String(x||'').split(/[,،\n]/).map(x=>x.trim()).filter(Boolean);
+const opt=(v,l,sel)=>'<option value="'+e(v)+'"'+(String(v)===String(sel)?' selected':'')+'>'+e(l)+'</option>',select=(key,label,vs,val)=>'<label>'+e(label)+'<select name="'+key+'">'+vs.map(a=>opt(...(Array.isArray(a)?a:[a,a]),val)).join('')+'</select></label>',field=(key,label,val='',type='text',extra='')=>'<label>'+e(label)+'<input name="'+key+'" type="'+type+'" value="'+e(val)+'" '+extra+'></label>',area=(key,label,val='',max=6000)=>'<label>'+e(label)+'<textarea name="'+key+'" rows="4" maxlength="'+max+'">'+e(val)+'</textarea></label>',num=(key,l,v,min=0,max=100000)=>field(key,l,v,'number','min="'+min+'" max="'+max+'" step="1" required'),date=(key,l,v=now(),extra='')=>field(key,l,v,'date',extra+' required'),btn=(l,a='save',v='')=>'<button type="button" data-do="'+e(a)+'" data-val="'+e(v)+'">'+e(l)+'</button>',items=(xs,empty=t('لا توجد بيانات بعد.','Nothing here yet.'))=>xs.length?'<ul>'+xs.map(x=>'<li>'+x+'</li>').join('')+'</ul>':block(empty),block=x=>'<p dir="auto">'+e(x)+'</p>',bar=(v,m)=>'<progress value="'+pct(v,m)+'" max="100"></progress> '+pct(v,m)+'%',links=arr=>items(arr.map(k=>btn(name(k)||k,'pick',k))),download=(n,data,mime='text/plain;charset=utf-8')=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+const css=document.createElement('style');css.textContent=`
+#desk{width:min(720px,95vw);max-height:90dvh;margin:auto;padding:0;border:1px solid #7d988d;border-radius:20px;background:#faf9f3;color:#163731;line-height:1.65;font-family:system-ui,sans-serif;overflow:auto;overscroll-behavior:contain}#desk.night{background:#162d2b;color:#e8f0dc;color-scheme:dark}#desk::backdrop{background:#061e20ac}#desk .dock{position:sticky;top:0;z-index:1;background:inherit;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #9cad9b66;gap:8px}#desk .content{padding:14px 18px 25px;overflow-wrap:anywhere}#desk .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}#desk label{display:block;font-size:15px;font-weight:600;margin:6px 0 10px;min-width:0}#desk :is(input,select,textarea){display:block;border-radius:10px;border:1px solid #90a59c;color:inherit;background:transparent;padding:9px 11px;width:100%;max-width:100%;font:inherit;font-size:16px;font-weight:400;min-width:0}#desk option{background:Canvas;color:CanvasText}#desk button{background:#166450;color:#fff;border-color:transparent;font-size:14px;padding:7px 12px;margin:3px;max-width:98%;white-space:normal;overflow-wrap:anywhere}#desk button:hover{background:#104637}#desk button[data-do=pick]{background:#e1ede5;color:#194137}#desk button[data-do=close]{margin:0}#desk h2{margin:10px 0}#desk p,#desk small{color:inherit;white-space:pre-line}#desk ul{list-style:none;margin:10px 0;padding:0}#desk li{padding:10px 0;border-top:1px solid #8ba39566}#desk progress{width:75%}#desk .notice{font-weight:bold;color:inherit}#desk [data-pane]{display:block;background:transparent;border:0;padding:0}#desk main{padding:0}#desk a{text-decoration:underline;color:inherit}#desk select{appearance:auto}#desk .pin{background:#e3efe4;color:#133e39}#app .reader-open{border-color:#558e78}
+@media(max-width:520px){#desk .pair{grid-template-columns:1fr}#desk .content{padding:10px 13px}#desk label{margin:4px 0}}
+`;root.append(css);
+const ui=document.createElement('dialog');ui.id='desk';ui.setAttribute('aria-label',t('مفكرة القراءة','Reading desk'));root.append(ui);
+const query=s=>ui.querySelector(s),form=()=>query('[data-pane]'),value=k=>form()?.elements.namedItem(k)?.value||'';
+const groups=[['مفكرتي','Notebook'],['رفوفي','Shelves'],['خطة القراءة','Planning'],['الاكتشاف','Discover'],['الأدوات','Tools']];
+function save(){try{localStorage.setItem(key,JSON.stringify(state));temporary=false}catch{temporary=true}}
+function announce(msg){notice=msg;const live=query('.notice');if(live)live.textContent=msg}
+function close(){ui.close()}
+function go(n,k){if(k&&find(k))selected=k;active=Number(n);notice='';render();ui.scrollTop=0}
+function render(){
+ const mod=mods.find(m=>m.n===active)||mods[0],books=all();if(!find(selected))selected=books[0]?.id||'';
+ ui.dir=app.dir;ui.lang=app.lang;ui.className=app.classList.contains('dark')?'night':'';
+ if(!mod||!selected)return;
+ const pane=mod.html(state,entry(selected),selected);
+ ui.innerHTML='<div class="dock"><b>'+t('مفكرة القراءة','Reading desk')+'</b>'+btn(t('إغلاق','Close'),'close')+'</div><div class="content">'+select('book',t('الكتاب','Book'),books.map(x=>[x.id,name(x)]),selected)+'<div class="pair">'+select('group',t('القسم','Section'),groups.flatMap((g,i)=>mods.some(m=>m.g===i)?[[i,t(...g)]]:[]),mod.g)+select('feature',t('الأداة','Tool'),mods.filter(m=>m.g===mod.g).map(m=>[m.n,t(...m.label)]),mod.n)+'</div><h2>'+e(t(...mod.label))+'</h2><div class="notice" role="status">'+e(temporary?t('التخزين غير متاح. البيانات في الذاكرة فقط.','Storage unavailable. Changes are temporary.'):notice)+'</div><form data-pane>'+pane+'</form></div>';
+ form().onsubmit=ev=>{ev.preventDefault();form().querySelector('button')?.click()};
+}
+ui.addEventListener('change',ev=>{const x=ev.target;if(form()?.contains(x))return;if(x.name==='book')go(active,x.value);if(x.name==='group')go(mods.find(m=>m.g===+x.value).n);if(x.name==='feature')go(+x.value)});
+ui.addEventListener('click',async ev=>{
+ const el=ev.target.closest('[data-do]');if(!el)return;const {do:a,val:v}=el.dataset;
+ if(a==='close')return close();if(a==='pick')return go(2,v);if(a==='goto')return go(+v);
+ if(a==='save'&&!form().reportValidity())return;
+ const m=mods.find(m=>m.n===active),b=state.books[selected]??={};notice='';
+ try{const res=await m.action(a,state,b,selected,v);if(res===false)return;state.selected=selected;save();if(!notice)notice=t('تم التحديث','Updated');render()}catch(err){announce(err.message)}
+});
+const add=(n,g,label,html,action)=>mods.push({n,g,label,html,action});
+const R=host.rafDesk={t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read,add,mods,open:(n=2,k)=>{go(n,k);if(!ui.open)ui.showModal()}};
+function attach(){
+ for(const slot of app.querySelectorAll('nav,article .actions')){
+ if(slot.querySelector('.reader-open'))continue;
+ const b=document.createElement('button');b.type='button';b.className='reader-open';b.textContent=slot.closest('article')?t('دوّن','Journal'):t('مفكرة القراءة','Reading desk');slot.append(b)
+ }
+}
+app.addEventListener('click',ev=>{const b=ev.target.closest('.reader-open');if(!b)return;ev.stopImmediatePropagation();ev.preventDefault();R.open(2,b.closest('article')?.dataset.id)},true);
+new MutationObserver(attach).observe(app,{childList:true,subtree:true});attach();
+add(2,0,['يوميات الكتاب','Reading journal'],(s,b)=>area('memo',t('ملاحظات خاصة على الجهاز','Private notes on this device'),b.memo)+btn(t('حفظ الملاحظة','Save note'))+items(notes().filter(([,x])=>x.memo).map(([k,x])=>btn(name(k)||k,'pick',k)+block(x.memo.slice(0,150)))),(a,s,b)=>{b.memo=value('memo').trim();b.edited=stamp()});
+})();
+
