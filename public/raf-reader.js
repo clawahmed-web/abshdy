@@ -432,3 +432,16 @@ return field('mo',t('الشهر','Month'),mo,'month','required min="1900-01" max
 },(a,s,b,k,v)=>{if(a==='day')s.pickedDay=v;else{check(/^(19[0-9]{2}|20[0-9]{2}|21[0-9]{2}|2200)-(0[1-9]|1[0-2])$/.test(value('mo')),'اختر شهرًا صحيحًا','Select a valid month');s.month=value('mo');delete s.pickedDay}});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 016  سلسلة أيام القراءة
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(16,2,['سلسلة أيام القراءة','Reading streaks'],(s,b,k)=>{
+const dates=unique(sessions().map(r=>r.date)).sort();let run=0,best=0,end='',prior='';for(let d of dates){run=prior&&days(prior,d)===1?run+1:1;prior=d;if(run>best){best=run;end=d}}
+return block(t('أيام قراءة متتالية حتى اليوم • ','Streak through today • ')+(prior===now()?run:0))+block(t('أطول سلسلة • ','Best streak • ')+best+(end?' ('+shift(end,1-best)+' → '+end+')':''))+block(t('إجمالي أيام القراءة • ','Active days • ')+dates.length)
+},(a,s,b,k,v)=>{});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
