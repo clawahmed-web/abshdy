@@ -1,5 +1,10 @@
 # سجل الباتشات وخطة العمل
 
+## تم في 117
+منع تعارضات البطاقات المكررة داخل ملف النقل وتثبيت اختيار الإجابة وسجل المراجعة.
+
+**الاختبارات** 6/6 تحققًا جديدًا و66/66 تحققًا رجعيًا لمنطق النقل بتخزين محاكى. لم يُشغّل المتصفح.
+
 ## تم في 116
 نقل موعد الامتحان وهدف الأسئلة اليومي مع اختيار مستقل للإعدادات.
 
@@ -70,7 +75,7 @@
 
 **الاختبارات**  نقل بين جلستين منفصلتين، رفض ملف غير صالح، الإلغاء قبل الحفظ، الاحتفاظ بالملاحظة المحلية، ومنع تكرار البطاقات بعد إعادة التحميل.
 
-## المتبقي بعد 116
+## المتبقي بعد 117
 
 مراجعة مسارات النسخ والاستعادة واختبارات المتصفح، وتحسين إدارة النسخ المحلية. هذه متابعة بعد الخطة السابقة؛ لا تُعد البنود مكتملة قبل الاختبار.
 
@@ -79,7 +84,8 @@
 
 | الباتش | التغيير المنفّذ | السورس الكامل |
 |---|---|---|
-| 116 | نقل موعد الامتحان وهدف الأسئلة اليومي مع اختيار مستقل للإعدادات | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/fasl-physics.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/fasl-physics) |
+| 117 | منع تعارضات البطاقات المكررة داخل ملف النقل وتثبيت اختيار الإجابة وسجل المراجعة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/fasl-physics.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/fasl-physics) |
+| 116 | نقل موعد الامتحان وهدف الأسئلة اليومي مع اختيار مستقل للإعدادات | [ZIP](https://github.com/clawahmed-web/abshdy/archive/1f49f456ea00694e131ceeab153a5b6e161032cb.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/1f49f456ea00694e131ceeab153a5b6e161032cb) |
 | 115 | نقل مواضع قراءة الدروس واختيار العلامة عند التعارض | [ZIP](https://github.com/clawahmed-web/abshdy/archive/193262ca2fa56b4c11fc67ea3a6b18bbd0c42392.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/193262ca2fa56b4c11fc67ea3a6b18bbd0c42392) |
 | 114 | نقل مواعيد المراجعة المتباعدة للدروس واختيار السجل عند التعارض | [ZIP](https://github.com/clawahmed-web/abshdy/archive/8ceca6c30e9dee212d871964eadb6188d4121f26.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/8ceca6c30e9dee212d871964eadb6188d4121f26) |
 | 113 | نقل تقديرات الثقة في الدروس مع الحفاظ على التقييمات المحلية | [ZIP](https://github.com/clawahmed-web/abshdy/archive/2472bb50f8a983972dbc4133a891bea65b5a655f.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/2472bb50f8a983972dbc4133a891bea65b5a655f) |
