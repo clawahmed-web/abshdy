@@ -968,3 +968,11 @@ const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الح�
 R.add(63,3,['ترشيح مشترك لشخصين','Two-reader match'],(s,b,k)=>{return select('a',t('ذوقك','Your genre'),tags(),s.duo?.[0])+select('b',t('ذوق صديقك','Friend’s genre'),tags(),s.duo?.[1])+btn(t('ابحث عن التقاطع','Find matches'))+(s.duo?links(all().filter(x=>s.duo.every(y=>x.tags.includes(y))).map(x=>x.id)):'')},(a,s,b,k,v)=>{s.duo=[value('a'),value('b')]});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 064  استبعاد دائم من الاقتراحات
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الحقول المطلوبة','Complete the required fields'));return v},pickList=()=>all().map(x=>[x.id,name(x)]),drop=(arr,k)=>arr.filter(x=>x.id!==k),D=(v)=>btn(t('إزالة','Remove'),'remove',v),tag=x=>core.vocab?.[x]?t(...core.vocab[x]):x,tags=()=>Object.keys(core.vocab||{}).map(x=>[x,tag(x)]),done=x=>entry(x.id).finished||core.shelf?.()[x.id]===3,choose=arr=>arr[Math.floor(Math.random()*arr.length)],plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),uniq=xs=>unique(xs.filter(Boolean)),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim();R.hidden=new Set(read()?.hidden||[]);if(R.hidden.size)core.commit?.()
+R.add(64,3,['استبعاد دائم من الاقتراحات','Hide unwanted books'],(s,b,k)=>{return block(t('يُخفي الكتاب من قوائم الترشيح الرئيسية حتى تعيده.','Hide this book from the main recommendations until restored.'))+btn(t('استبعاد الكتاب','Hide book'))+items((s.hidden||[]).map(x=>btn(name(x)||x,'pick',x)+btn(t('إعادة','Restore'),'restore',x)))},(a,s,b,k,v)=>{s.hidden=a==='restore'?(s.hidden||[]).filter(x=>x!==v):unique([...(s.hidden||[]),k]);R.hidden=new Set(s.hidden);core.commit?.()});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
