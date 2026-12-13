@@ -23,3 +23,12 @@ btn($('lecture').querySelector('.flex'),'ملاحظاتي',()=>open('دفتر م
 return {el,btn,read,put,tool,open,ui,tools,effects,paint,all,jump,key,list,area,notes,panel,finder}
 })();
 
+
+// 003  النجوم وقائمة دروس الرجوع السريع
+// 003  النجوم وقائمة دروس الرجوع السريع
+;(()=>{
+const fav=F.read('fav',{}),b=F.btn($('lecture').querySelector('.flex'),'☆',()=>{fav[i]=!fav[i];F.put('fav',fav);update();if(F.ui.open)F.paint()})
+function update(){b.textContent=fav[i]?'★ محفوظ':'☆ احفظ';b.ariaPressed=String(!!fav[i])}update();F.effects.push(update)
+F.tool('دروسي المحفوظة',p=>{F.el('p',p,'استخدم النجمة عند اسم الدرس لإضافته أو إزالته.');F.list(p,F.all.filter(j=>fav[j]))})
+})();
+
