@@ -446,3 +446,15 @@ return block(fmt(rate*60)+t(' صفحة في الساعة',' pages per hour'))+pl
 },(a,s,b,k,v)=>{});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 018  مقارنة سرعة كتابين
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(18,2,['مقارنة سرعة كتابين','Compare two reading speeds'],(s,b,k)=>{
+const pair=s.against===k?null:s.against;return select('pair',t('الكتاب المقارن','Compare against'),all().filter(x=>x.id!==k).map(x=>[x.id,name(x)]),pair)+choose(t('مقارنة','Compare'))+(find(pair)?items([k,pair].map(j=>block(name(j)+' • '+(pace(j)?fmt(pace(j)*60)+t(' صفحة في الساعة',' pages/hour'):t('سجّل صفحات أولًا','Log pages first')))+bar(pace(j),Math.max(pace(k),pace(pair))))):'')
+},(a,s,b,k,v)=>{s.against=value('pair')});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
