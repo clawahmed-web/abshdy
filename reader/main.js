@@ -360,3 +360,23 @@ return block(t('السجل مستقل عن آخر صفحة عشان تقدر ت�
 },(a,s,b,k,v)=>{if(a==='del')b.sessions=b.sessions.filter(r=>r.id!==v);else(b.sessions??=[]).push({id:id(),date:value('when'),minutes:+value('minutes'),pages:+value('pages')})});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 012  ساعة القراءة مع إيقاف مؤقت
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+const elapsed=x=>Math.max(0,(x.seconds||0)+(x.from?Math.floor((Date.now()-x.from)/1000):0));
+setInterval(()=>{if(!ui.open)return;const el=query('[data-watch]');if(el)el.textContent=elapsed(entry(query('[name=book]').value).timer||{})},1000)
+
+R.add(12,2,['ساعة القراءة مع إيقاف مؤقت','Reading stopwatch'],(s,b,k)=>{
+const timer=b.timer||{},seconds=elapsed(timer);return '<output data-watch>'+seconds+'</output>'+e(t(' ثانية',' seconds'))+block(t('يُحسب الزمن حتى لو أغلقت الصفحة. تُقرّب الجلسة لأقرب دقيقة بحد أدنى دقيقة.','Time runs even when this page closes. Logs round to the nearest minute, minimum one.'))+btn(timer.from?t('إيقاف مؤقت','Pause'):t('تشغيل','Start'),'toggle')+num('pages',t('صفحات الجلسة','Session pages'),0)+choose(t('إنهاء وحفظ الجلسة','Finish and log'))+btn(t('تصفير','Reset'),'reset')
+},(a,s,b,k,v)=>{
+const timer=b.timer??={};let seconds=elapsed(timer);
+if(a==='toggle'){if(timer.from){timer.seconds=seconds;delete timer.from}else timer.from=Date.now()}
+if(a==='save'){check(seconds>=1&&seconds<=86400,'سجّل مدة بين ثانية ويوم','Log between one second and one day');(b.sessions??=[]).push({id:id(),date:now(),minutes:Math.max(1,Math.round(seconds/60)),pages:+value('pages')});delete b.timer}
+if(a==='reset')delete b.timer
+});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
