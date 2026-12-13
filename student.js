@@ -953,3 +953,67 @@ put('series',{x:'I (A)',y:'V (V)',raw:xs.sort((a,b)=>a-b).map(v=>[v/r,v].join(' 
 },'كراسة المعمل')
 })();
 
+
+// 061  مطابقة الحمل بالمصدر
+;F.labSeries=(n,title,objective,fields,model)=>{
+ const groups=['الكهرباء','المغناطيسية','الحث','المتردد','الازدواجية','الأطياف','الليزر','الإلكترونيات']
+ F.tool(title,p=>{
+  const {el,btn}=F
+  const fmt=x=>Math.abs(x)<1e-12?'0':Number(x.toPrecision(4)).toString()
+  el('h2',p,title);el('p',p,objective)
+  const knobs=fields.map(([s,min,max,v,step=1])=>{
+    let lab=el('label',p),title=el('span',lab,s),val=el('bdi',lab),r=el('input',lab)
+    Object.assign(r,{type:'range',min,max,step,value:v});r.dir='ltr';r.style.width='100%';r.setAttribute('aria-label',s)
+    r.oninput=draw;return [r,val]
+  })
+  const chart=el('canvas',p);chart.dir='ltr';chart.width=760;chart.height=410;chart.setAttribute("role","img");chart.style.cssText='width:100%;height:auto;display:block;cursor:crosshair;touch-action:pan-y'
+  const colors=['#5ce1c3','#ffbe66','#cc9bff','#a3c2ff']
+  const legend=el('div',p,'','row'),marker=el('input',p)
+  Object.assign(marker,{type:'range',min:0,max:200,value:100});marker.dir='ltr';marker.style.width='100%';marker.oninput=draw
+  chart.onpointerdown=ev=>{const b=chart.getBoundingClientRect();if(!b.width)return;marker.value=(760*(ev.clientX-b.left)/b.width-109)/621*200;draw()}
+  const point=el('output',p);point.dir='ltr';point.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:1rem'
+  const notes=el('p',p),actions=el('div',p,'','row'),log=el('div',p,'','list')
+  btn(actions,'قارن بهذه القراءة',()=>{const entry=el('div',log);el('small',entry,knobs.map(([r],j)=>fields[j][0]+' = '+r.value).join(' • '));el('p',entry,point.textContent).dir='ltr';btn(entry,'حذف',()=>entry.remove());log.prepend(entry)})
+  btn(actions,'إرجاع القيم',()=>{knobs.forEach(([r],j)=>r.value=fields[j][3]);marker.value=100;draw()})
+  function draw(){
+   const args=knobs.map(([r,v])=>{v.textContent=r.value;return +r.value})
+   const {x,y,lo=0,hi,curves,msg}=model(...args)
+   const a=chart.getContext('2d'),L=109,W=621,T=48,H=295
+   let raw=curves.map(([s,f])=>Array.from({length:601},(_,i)=>f(lo+i*(hi-lo)/600)))
+   let low=Math.min(0,...raw.flat()),high=Math.max(0,...raw.flat());if(high===low)high=1
+   const ypx=v=>T+H-H*(v-low)/(high-low)
+   a.fillStyle='#081827';a.fillRect(0,0,760,410);a.font='21px sans-serif'
+   function line(x1,y1,x2,y2,color='#34485a'){a.beginPath();a.lineWidth=1.5;a.moveTo(x1,y1);a.lineTo(x2,y2);a.strokeStyle=color;a.stroke()}
+   a.fillStyle='#d8ebff';a.textAlign='left';a.fillText(y,L,29);a.textAlign='right';a.fillText(x,L+W,402)
+   for(let i=0;i<=4;i++){
+    const xx=L+W*i/4,yy=T+H*i/4
+    line(L,yy,L+W,yy);line(xx,T,xx,T+H)
+    a.textAlign='right';a.fillText(fmt(high+(low-high)*i/4),L-8,yy+7,L-12)
+    a.textAlign='center';a.fillText(fmt(lo+(hi-lo)*i/4),xx,371,95)
+   }
+   line(L,ypx(0),L+W,ypx(0),'#778da3')
+   legend.replaceChildren()
+   let u=marker.value/200,probe=lo+(hi-lo)*u,px=L+W*u
+   line(px,T,px,T+H,'white');let txt=[x+' = '+fmt(probe)]
+   curves.forEach(([name,f],j)=>{
+    const c=colors[j];el('bdi',legend,'● '+name).style.color=c
+    a.strokeStyle=c;a.lineWidth=4;a.beginPath()
+    raw[j].forEach((v,i)=>a.lineTo(L+W*i/600,ypx(v)));a.stroke()
+    const sample=f(probe);a.beginPath();a.arc(px,ypx(sample),6,0,2*Math.PI);a.fillStyle=c;a.fill()
+    txt.push(name+' = '+fmt(sample))
+   })
+   chart.setAttribute('aria-label',y+' / '+x);marker.setAttribute('aria-label',x)
+   notes.textContent=msg;point.textContent=txt.join('   •   ')
+  }
+  draw()
+ },'استقصاء • '+groups[Math.floor((n-61)/5)])
+}
+;F.labSeries(61,"مطابقة الحمل بالمصدر",
+"حدّد بالمؤشر قيمة الحمل التي تعطي أعلى قدرة خارجية، وقارنها بنقطة أقل فقد داخلي.",
+[["القوة الدافعة V",2,24,12],["المقاومة الداخلية Ω",1,10,3]],(a,b)=>{
+ const {abs,sqrt,cos,sin,exp,log,PI:pi,hypot,max,min,round,floor,atan,atan2}=Math,fmt=x=>Number(x.toPrecision(4));
+ const sq=u=>(a/(u+b))**2;
+ return {x:"R (Ω)",y:"P (W)",lo:0,hi:5*b,curves:[["Load",u=>u*sq(u)],["Loss",u=>b*sq(u)]],
+ msg:`تبلغ قدرة الحمل ${fmt(a*a/(4*b))} واط عندما R = ${b} Ω. عندها يتساوى الفقد مع قدرة الحمل، والكفاءة 50%. زيادة المقاومة بعدها ترفع الكفاءة وتقلل القدرة.`}
+})
+
