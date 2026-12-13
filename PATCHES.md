@@ -1,5 +1,10 @@
 # سجل الباتشات وخطة العمل
 
+## تم في 112
+نقل ملخصات فصول الكتب مع حفظ النسخ المختلفة ومنع التكرار.
+
+**الاختبارات** 6 تحققًا جديدًا و34 تحققًا رجعيًا لكل من المصدر والواجهة (80 تحققًا ناجحًا). لم يُشغّل المتصفح.
+
 ## تم في 111
 نقل قاموس المفردات الشخصي مع معاينة تعارض المعاني والأمثلة.
 
@@ -45,7 +50,7 @@
 
 **الاختبارات**  استيراد نسخة من جهاز آخر وتجربة الإلغاء، رفض الملفات غير الصالحة، منع تكرار الجلسات، والتحقق من بقاء التقدم الأعلى.
 
-## المتبقي بعد 111
+## المتبقي بعد 112
 
 تحسين الاستعادة وتأمين النسخ الاحتياطية وإجراء اختبارات المتصفح. لا تُحسب الإضافات مكتملة قبل الاختبار.
 
@@ -54,7 +59,8 @@
 
 | الباتش | التغيير المنفّذ | السورس الكامل |
 |---|---|---|
-| 111 | نقل قاموس المفردات الشخصي مع معاينة تعارض المعاني والأمثلة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/alaraf-reader.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/alaraf-reader) |
+| 112 | نقل ملخصات فصول الكتب مع حفظ النسخ المختلفة ومنع التكرار | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/alaraf-reader.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/alaraf-reader) |
+| 111 | نقل قاموس المفردات الشخصي مع معاينة تعارض المعاني والأمثلة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/5599b7ef9ee2eba091437540ddfff9cb584ef985.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/5599b7ef9ee2eba091437540ddfff9cb584ef985) |
 | 110 | مقارنة سجلات مراجعة بطاقات الكتب المتطابقة واختيار سجل الجهاز أو الملف | [ZIP](https://github.com/clawahmed-web/abshdy/archive/fdbf088fd5e5ec973f5677054cb62778736eb5ae.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/fdbf088fd5e5ec973f5677054cb62778736eb5ae) |
 | 109 | نقل أرشيف الطبعات وعلاماتها ودمج تقدمها دون تغيير صفحة الطبعة النشطة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/802614a9c399bc98f3b86d93411dfa7a88877801.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/802614a9c399bc98f3b86d93411dfa7a88877801) |
 | 108 | نقل بطاقات الكتب ومواعيد المراجعة وإحصاءاتها ضمن معاينة المكتبة دون تكرار | [ZIP](https://github.com/clawahmed-web/abshdy/archive/ce5b1ba2dab7452f217eed0256c3034712757c1d.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/ce5b1ba2dab7452f217eed0256c3034712757c1d) |
