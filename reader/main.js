@@ -590,3 +590,15 @@ if(!b.due)return btn(t('حدّد موعدًا أولًا','Set a deadline'),'got
 },(a,s,b,k,v)=>{});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 030  خطوات متابعة الكتاب
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(30,0,['خطوات متابعة الكتاب','Book checklist'],(s,b,k)=>{
+let tasks=b.tasks||[];return field('task',t('الخطوة التالية','Next step'),'','text','required maxlength="240"')+choose(t('أضف','Add'))+meter(tasks.filter(r=>r.done).length,tasks.length)+items(tasks.map(r=>btn((r.done?'☑ ':'☐ ')+r.text,'toggle',r.id)+btn(t('حذف','Delete'),'del',r.id)))
+},(a,s,b,k,v)=>{if(a==='del')b.tasks=b.tasks.filter(r=>r.id!==v);else if(a==='toggle'){let r=b.tasks.find(r=>r.id===v);r.done=!r.done}else(b.tasks??=[]).push({id:id(),text:req('task'),done:false})});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
