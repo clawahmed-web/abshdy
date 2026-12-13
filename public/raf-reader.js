@@ -776,3 +776,15 @@ return date('on',t('التاريخ','Date'),now(),'max="'+now()+'"')+field('pric
 },(a,s,b,k,v)=>{if(a==='del')b.purchases=b.purchases.filter(r=>r.id!==v);else(b.purchases??=[]).unshift({id:id(),date:value('on'),shop:value('shop').trim(),price:+value('price')})});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 044  ميزانية شراء الكتب
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(44,1,['ميزانية شراء الكتب','Monthly book budget'],(s,b,k)=>{
+const spending=notes().flatMap(([j,x])=>(x.purchases||[]).filter(r=>r.date.startsWith(now().slice(0,7))).map(r=>({...r,j}))),used=sum(spending.map(r=>Math.round(r.price*100)))/100,limit=s.budget||500;return num('cap',t('ميزانية الشهر بالجنيه','Monthly limit in EGP'),limit,1,1000000)+choose()+meter(used,limit)+block((used>limit?t('تجاوز • ','Overspent • '):t('متبقي • ','Remaining • '))+Math.abs(limit-used).toFixed(2)+' EGP')+items(spending.map(r=>btn(name(r.j)||r.j,'pick',r.j)+e(r.price)+' EGP'))
+},(a,s,b,k,v)=>{s.budget=+value('cap')});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
