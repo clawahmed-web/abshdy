@@ -353,3 +353,23 @@ for(let x of pool)btn(p,D[x.j][2]+' • '+(x.kind==='mc'?'فهم':'حساب'),()
 },'مركز الاختبارات')
 })();
 
+
+// 029  تشخيص سبب الخطأ وخطوة علاجه
+// 029  تشخيص سبب الخطأ وخطوة علاجه
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const E=F.exam,causes=read('errors',{})
+tool('تشخيص سبب الخطأ وخطوة علاجه',p=>{
+
+const pool=E.unresolved()
+if(!pool.length){el('p',p,'لا توجد أخطاء معلقة.');return}
+const q=choose(p,'السؤال',pool.map(x=>E.format[x.kind].q(D[x.j]))),box=el('div',p)
+q.onchange=()=>{box.replaceChildren();const x=pool[q.value],k=E.token(x),old=causes[k]||{}
+ const z=choose(box,'السبب',['فهم المفهوم','تحويل الوحدات','تطبيق القانون','إشارة أو حساب','نقص الوقت'],old.c||0),text=area(box,'اكتب خطوتك لتجنب تكرار الخطأ',old.note||'')
+ const hint=el('p',box);z.onchange=()=>hint.textContent=['اكتب التفسير بأسلوبك أولًا.','حوّل كل المقادير للنظام الدولي.','دوّن المجهول ورتّب المعادلة قبل التعويض.','راجع الإشارات وقدّر رتبة الناتج.','ضع علامة تأجيل وعُد للسؤال في الجولة الثانية.'][z.value];z.onchange()
+ btn(box,'حفظ التشخيص',()=>{causes[k]={c:+z.value,note:text.value};put('errors',causes);hint.textContent='تم الحفظ'})
+};q.onchange()
+
+},'مركز الاختبارات')
+})();
+
