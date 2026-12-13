@@ -1008,3 +1008,11 @@ const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الح�
 R.add(68,4,['أعضاء نادي القراءة','Club roster'],(s,b,k)=>{return block(t('قائمة محلية. أضف أسماء مستعارة دون بيانات اتصال.','Local list. Use nicknames without contact information.'))+field('nick',t('اسم مستعار','Nickname'),'','text','required maxlength="60"')+btn(t('إضافة عضو','Add member'))+items((s.members||[]).map(x=>e(x)+D(x)))},(a,s,b,k,v)=>{s.members=a==='remove'?s.members.filter(x=>x!==v):uniq([...(s.members||[]),need('nick')])});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 069  ترشيحات النادي
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الحقول المطلوبة','Complete the required fields'));return v},pickList=()=>all().map(x=>[x.id,name(x)]),drop=(arr,k)=>arr.filter(x=>x.id!==k),D=(v)=>btn(t('إزالة','Remove'),'remove',v),tag=x=>core.vocab?.[x]?t(...core.vocab[x]):x,tags=()=>Object.keys(core.vocab||{}).map(x=>[x,tag(x)]),done=x=>entry(x.id).finished||core.shelf?.()[x.id]===3,choose=arr=>arr[Math.floor(Math.random()*arr.length)],plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),uniq=xs=>unique(xs.filter(Boolean)),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim();
+R.add(69,4,['ترشيحات النادي','Club nominations'],(s,b,k)=>{return btn(t('أضف الكتاب للتصويت','Nominate this book'))+items((s.nominees||[]).map(x=>btn(name(x),'pick',x)+D(x)))},(a,s,b,k,v)=>{s.nominees=a==='remove'?s.nominees.filter(x=>x!==v):uniq([...(s.nominees||[]),k]);if(a==='remove')s.ballots=(s.ballots||[]).filter(x=>x.title!==v)});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
