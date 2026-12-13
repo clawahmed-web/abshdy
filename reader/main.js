@@ -506,3 +506,15 @@ const target=s.minGoal||30,n=dayTotal(now(),'minutes');return num('goal',t('ال
 },(a,s,b,k,v)=>{s.minGoal=+value('goal')});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 023  تحدي إنهاء الكتب الشهري
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(23,2,['تحدي إنهاء الكتب الشهري','Monthly book challenge'],(s,b,k)=>{
+const n=notes().filter(([,x])=>x.finished?.startsWith(now().slice(0,7))),target=s.finishGoal||2;return num('goal',t('كتب في الشهر','Books per month'),target,1,999)+choose()+meter(n.length,target)+links(n.map(([i])=>i))
+},(a,s,b,k,v)=>{s.finishGoal=+value('goal')});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
