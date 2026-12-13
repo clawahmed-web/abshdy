@@ -1339,7 +1339,7 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
   check(raw?.version===1&&isRecord(raw.desk?.books)&&isRecord(raw.shelf))
   const desk=structuredClone(s),shelf={...core.shelf()},ids=new Map(),titles=new Map()
   for(const x of all()){ids.set(x.id,x.id);if(x.id.startsWith('user-'))titles.set(signature(x),x.id)}
-  const count={books:0,shelf:0,progress:0,notes:0,sessions:0,bookmarks:0,groups:0,links:0,queued:0,goals:0,cards:0,archives:0,archiveMarks:0,cardReviews:0,terms:0,abstracts:0}
+  const count={books:0,shelf:0,progress:0,notes:0,sessions:0,bookmarks:0,groups:0,links:0,queued:0,goals:0,cards:0,archives:0,archiveMarks:0,cardReviews:0,terms:0,abstracts:0,quotes:0}
   let skipped=0
   const cardIds=new Set(Object.values(desk.books).flatMap(b=>(b.cards||[]).map(c=>c.id)))
   const custom=raw.desk.custom??[]
@@ -1500,6 +1500,27 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
     const summary={id:aid,title,text}
     ;(dest.abstracts??=[]).push(summary);knownAbstracts.add(key);abstractIds.add(aid);count.abstracts++
    }
+   const incomingQuotes=from.quotes??[]
+   check(Array.isArray(incomingQuotes)&&incomingQuotes.length<=10000)
+   const quotes=dest.quotes??[]
+   const quoteKey=x=>JSON.stringify([x.ref.trim(),x.text.trim()])
+   const knownQuotes=new Set(quotes.map(quoteKey))
+   const quoteIds=new Set(quotes.map(x=>x.id))
+   for(const row of incomingQuotes){
+    check(isRecord(row))
+    let qid=safeId(row.id)
+    const ref=string(row.ref,6000).trim(),text=string(row.text,6000).trim()
+    check(ref&&text)
+    const key=quoteKey({ref,text})
+    if(knownQuotes.has(key)){skipped++;continue}
+    if(quoteIds.has(qid)){
+     let n=1
+     const prefix=qid.slice(0,86)
+     do{qid=prefix+'-copy-'+n++}while(quoteIds.has(qid))
+    }
+    const quote={id:qid,ref,text}
+    ;(dest.quotes??=[]).push(quote);knownQuotes.add(key);quoteIds.add(qid);count.quotes++
+   }
    let switched=false
    const mismatch=!!(from.total&&dest.total&&dest.total!==from.total)
    if(from.total!=null){
@@ -1616,8 +1637,8 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
   return {desk,shelf,count,skipped,order,options,changed:Object.values(count).some(Boolean)}
  }
  function summary({count:c,skipped}){
-  return t('كتب شخصية '+c.books+' · الرف '+c.shelf+' · تقدّم '+c.progress+' · ملاحظات '+c.notes+' · جلسات '+c.sessions+' · علامات '+c.bookmarks+' · مجموعات '+c.groups+' · كتب بالمجموعات '+c.links+' · بالطابور '+c.queued+' · أهداف ومواعيد '+c.goals+' · بطاقات '+c.cards+' · طبعات مؤرشفة '+c.archives+' · علامات أرشيف '+c.archiveMarks+' · سجلات مراجعة '+c.cardReviews+' · مفردات '+c.terms+' · ملخصات فصول '+c.abstracts+' · تخطّي '+skipped,
-   'Personal books '+c.books+' · Shelf '+c.shelf+' · Progress '+c.progress+' · Notes '+c.notes+' · Sessions '+c.sessions+' · Bookmarks '+c.bookmarks+' · Groups '+c.groups+' · Memberships '+c.links+' · Queued '+c.queued+' · Goals and deadlines '+c.goals+' · Cards '+c.cards+' · Archived editions '+c.archives+' · Archive bookmarks '+c.archiveMarks+' · Review records '+c.cardReviews+' · Glossary terms '+c.terms+' · Chapter summaries '+c.abstracts+' · Skipped '+skipped)
+  return t('كتب شخصية '+c.books+' · الرف '+c.shelf+' · تقدّم '+c.progress+' · ملاحظات '+c.notes+' · جلسات '+c.sessions+' · علامات '+c.bookmarks+' · مجموعات '+c.groups+' · كتب بالمجموعات '+c.links+' · بالطابور '+c.queued+' · أهداف ومواعيد '+c.goals+' · بطاقات '+c.cards+' · طبعات مؤرشفة '+c.archives+' · علامات أرشيف '+c.archiveMarks+' · سجلات مراجعة '+c.cardReviews+' · مفردات '+c.terms+' · ملخصات فصول '+c.abstracts+' · اقتباسات '+c.quotes+' · تخطّي '+skipped,
+   'Personal books '+c.books+' · Shelf '+c.shelf+' · Progress '+c.progress+' · Notes '+c.notes+' · Sessions '+c.sessions+' · Bookmarks '+c.bookmarks+' · Groups '+c.groups+' · Memberships '+c.links+' · Queued '+c.queued+' · Goals and deadlines '+c.goals+' · Cards '+c.cards+' · Archived editions '+c.archives+' · Archive bookmarks '+c.archiveMarks+' · Review records '+c.cardReviews+' · Glossary terms '+c.terms+' · Chapter summaries '+c.abstracts+' · Quotes '+c.quotes+' · Skipped '+skipped)
  }
  function persist(plan,s){
   const a='raf-desk-v1',b='raf-discover-2026-v2'
@@ -1632,7 +1653,7 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
  let pending=null
  R.add(103,4,['نقل مكتبتي','Transfer my library'],()=>{
   pending=null
-  return block(t('انقل نسخة المفكرة بين جهازين. الدمج يحتفظ بالملاحظات المحلية افتراضيًا؛ راجع النصين عند الاختلاف. ويحتفظ بالتقدم الأعلى. عند اختلاف الطبعات اختَر الطبعة وصفحة الاستكمال. نجمع المجموعات بنفس الاسم ونضيف الكتب في آخر الطابور. راجع الأهداف والمواعيد. تُنقل البطاقات الجديدة ومواعيدها مع إمكانية اختيار سجل المراجعة للبطاقات المطابقة. يُدمج أرشيف الطبعات دون تغيير صفحة الطبعة النشطة. تُنقل المفردات وملخصات الفصول مع الحفاظ على النسخ المختلفة من الملخصات.','Move your desk backup between devices. Local notes win by default; compare conflicting notes. Higher progress wins. Choose the edition and resume point when lengths differ. Collections with matching names are merged. New queue entries are appended. Review goals and deadlines. New flashcards and schedules are included; matching cards offer a choice of review record. Edition archives merge without changing the active page. Glossary terms and chapter summaries transfer, retaining distinct versions of summaries.'))+
+  return block(t('انقل نسخة المفكرة بين جهازين. الدمج يحتفظ بالملاحظات المحلية افتراضيًا؛ راجع النصين عند الاختلاف. ويحتفظ بالتقدم الأعلى. عند اختلاف الطبعات اختَر الطبعة وصفحة الاستكمال. نجمع المجموعات بنفس الاسم ونضيف الكتب في آخر الطابور. راجع الأهداف والمواعيد. تُنقل البطاقات الجديدة ومواعيدها مع إمكانية اختيار سجل المراجعة للبطاقات المطابقة. يُدمج أرشيف الطبعات دون تغيير صفحة الطبعة النشطة. تُنقل المفردات وملخصات الفصول والاقتباسات مع الحفاظ على النسخ المختلفة من الملخصات.','Move your desk backup between devices. Local notes win by default; compare conflicting notes. Higher progress wins. Choose the edition and resume point when lengths differ. Collections with matching names are merged. New queue entries are appended. Review goals and deadlines. New flashcards and schedules are included; matching cards offer a choice of review record. Edition archives merge without changing the active page. Glossary terms, chapter summaries and quotes transfer, retaining distinct versions of summaries.'))+
     block(t('الملف يتضمن بيانات خاصة وغير مشفر.','The file contains private, unencrypted data.'))+
     btn(t('تنزيل نسخة المفكرة','Download desk backup'),'exportDesk')+
     '<input aria-label="'+t('ملف المفكرة','Desk backup')+'" name="transferFile" type="file" accept=".json,application/json" required>'+
