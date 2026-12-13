@@ -288,3 +288,15 @@ return date('when',t('التاريخ','Date'),now(),'max="'+now()+'"')+area('bod
 },(a,s,b,k,v)=>{if(a==='del')b.journal=b.journal.filter(x=>x.id!==v);else(b.journal??=[]).unshift({id:id(),date:value('when'),text:req('body')})});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 006  بداية القراءة ونهايتها
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(6,0,['بداية القراءة ونهايتها','Reading timeline'],(s,b,k)=>{
+const end=b.finished||now();return date('start',t('بدأت في','Started on'),b.started||now(),'max="'+now()+'"')+field('end',t('انتهيت في • اختياري','Finished on • optional'),b.finished,'date','max="'+now()+'"')+choose()+(b.started?block(t('أيام من البداية حتى ','Calendar days through ')+end+' • '+(days(b.started,end)+1)):'')+items(notes().filter(([,x])=>x.finished).sort((x,y)=>y[1].finished.localeCompare(x[1].finished)).map(([i,x])=>btn(name(i)||i,'pick',i)+e(x.finished)))
+},(a,s,b,k,v)=>{const start=value('start'),end=value('end');check(!end||end>=start,'تاريخ النهاية يسبق البداية','End date is before the start');b.started=start;b.finished=end});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
