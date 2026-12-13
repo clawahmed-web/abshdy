@@ -1398,7 +1398,21 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
    if(from.memo){
     const text=string(from.memo,6000)
     if(!dest.memo?.trim()){dest.memo=text;count.notes++}
-    else if(dest.memo!==text)skipped++
+    else if(dest.memo!==text){
+     const separator='\n\n•••\n\n'
+     if(!dest.memo.split(separator).includes(text)){
+      const combined=dest.memo+separator+text
+      const choicesList=[
+       ['local',t('الجهاز','Device')+' • '+dest.memo],
+       ['file',t('الملف','File')+' • '+text]
+      ]
+      if(combined.length<=6000)choicesList.push(['both',t('اجمع النصين','Combine both notes')])
+      const mode=choice('memo-'+src,t('الملاحظات • ','Notes • ')+catalog.get(id),choicesList)
+      if(mode==='file'){dest.memo=text;count.notes++}
+      else if(mode==='both'&&combined.length<=6000){dest.memo=combined;count.notes++}
+      else skipped++
+     }
+    }
    }
    let switched=false
    const mismatch=!!(from.total&&dest.total&&dest.total!==from.total)
@@ -1500,7 +1514,7 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
  let pending=null
  R.add(103,4,['نقل مكتبتي','Transfer my library'],()=>{
   pending=null
-  return block(t('انقل نسخة المفكرة بين جهازين. الدمج يحتفظ بالملاحظات المحلية والتقدم الأعلى. عند اختلاف الطبعات اختَر الطبعة وصفحة الاستكمال. نجمع المجموعات بنفس الاسم ونضيف الكتب في آخر الطابور. راجع الأهداف والمواعيد. استخدم أداة البطاقات لنقلها منفصلة.','Move your desk backup between devices. Local notes and higher progress win. Choose the edition and resume point when lengths differ. Collections with matching names are merged. New queue entries are appended. Review goals and deadlines. Transfer flashcards separately.'))+
+  return block(t('انقل نسخة المفكرة بين جهازين. الدمج يحتفظ بالملاحظات المحلية افتراضيًا؛ راجع النصين عند الاختلاف. ويحتفظ بالتقدم الأعلى. عند اختلاف الطبعات اختَر الطبعة وصفحة الاستكمال. نجمع المجموعات بنفس الاسم ونضيف الكتب في آخر الطابور. راجع الأهداف والمواعيد. استخدم أداة البطاقات لنقلها منفصلة.','Move your desk backup between devices. Local notes win by default; compare conflicting notes. Higher progress wins. Choose the edition and resume point when lengths differ. Collections with matching names are merged. New queue entries are appended. Review goals and deadlines. Transfer flashcards separately.'))+
     block(t('الملف يتضمن بيانات خاصة وغير مشفر.','The file contains private, unencrypted data.'))+
     btn(t('تنزيل نسخة المفكرة','Download desk backup'),'exportDesk')+
     '<input aria-label="'+t('ملف المفكرة','Desk backup')+'" name="transferFile" type="file" accept=".json,application/json" required>'+

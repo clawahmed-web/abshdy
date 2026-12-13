@@ -1,5 +1,10 @@
 # سجل الباتشات وخطة العمل
 
+## تم في 107
+معاينة تعارض ملاحظات الكتب واختيار المحلي أو المستورد أو دمج النصين.
+
+**الاختبارات** 7/7 اختبارات منطق الدمج في كل من المصدر والنسخة المولدة (14 تحققًا). نجح تحليل JavaScript. لم يُشغّل اختبار المتصفح.
+
 ## تم في 106
 نقل أهداف الصفحات والدقائق وجدول الأسبوع واختيار موعد انتهاء كل كتاب.
 
@@ -20,16 +25,17 @@
 
 **الاختبارات**  استيراد نسخة من جهاز آخر وتجربة الإلغاء، رفض الملفات غير الصالحة، منع تكرار الجلسات، والتحقق من بقاء التقدم الأعلى.
 
-## المتبقي بعد 106
+## المتبقي بعد 107
 
-اكتملت البنود المقررة في هذه القائمة. حدود الإصدار موضحة في دليل الاستخدام.
+استكمال نقل البطاقات ومواعيدها والأرشيف وتحسين الاستعادة. لا تُحسب الإضافات مكتملة قبل الاختبار.
 
 ## الإصدارات المنفّذة
 كل صف يوضّح ما أضيف في الإصدار. رابط أحدث نسخة يتبع الفرع. الإصدارات السابقة مرتبطة بمعرّفات Git ثابتة. السجل القديم يلخص المنفّذ، والتخطيط للمتبقي يبدأ من 103.
 
 | الباتش | التغيير المنفّذ | السورس الكامل |
 |---|---|---|
-| 106 | نقل أهداف الصفحات والدقائق وجدول الأسبوع واختيار موعد انتهاء كل كتاب | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/alaraf-reader.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/alaraf-reader) |
+| 107 | معاينة تعارض ملاحظات الكتب واختيار المحلي أو المستورد أو دمج النصين | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/alaraf-reader.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/alaraf-reader) |
+| 106 | نقل أهداف الصفحات والدقائق وجدول الأسبوع واختيار موعد انتهاء كل كتاب | [ZIP](https://github.com/clawahmed-web/abshdy/archive/4a3290eba53a009de0650c64d01eabc26254683c.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/4a3290eba53a009de0650c64d01eabc26254683c) |
 | 105 | اختيار الطبعة وتحديد صفحة الاستكمال مع أرشفة علامات الطبعة السابقة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/3b68f1f0f866a77afd7bcd593af0d2aa25c818d0.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/3b68f1f0f866a77afd7bcd593af0d2aa25c818d0) |
 | 104 | نقل مجموعات المكتبة ومعاينة طابور القراءة بالترتيب النهائي | [ZIP](https://github.com/clawahmed-web/abshdy/archive/3687d1b0c201fce608bf9c0d60ce7a13f278ad68.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/3687d1b0c201fce608bf9c0d60ce7a13f278ad68) |
 | 103 | نقل الكتب الشخصية والرف والصفحات والجلسات والعلامات والملاحظات من نسخة المفكرة مع معاينة قبل الدمج | [ZIP](https://github.com/clawahmed-web/abshdy/archive/4903f5d5208acd5d0568aa5ee47f0e5e366603ee.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/4903f5d5208acd5d0568aa5ee47f0e5e366603ee) |
