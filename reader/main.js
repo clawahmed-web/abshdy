@@ -752,3 +752,15 @@ const kinds=[['',t('غير محدد','Unassigned')],['paper',t('ورقي','Print
 },(a,s,b,k,v)=>{b.format=value('kind')});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 043  سجل شراء نسخي
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(43,1,['سجل شراء نسخي','Purchase log'],(s,b,k)=>{
+return date('on',t('التاريخ','Date'),now(),'max="'+now()+'"')+field('price',t('التكلفة بالجنيه المصري','Cost in EGP'),'','number','required min="0" max="999999" step=".01"')+field('shop',t('اسم البائع','Vendor'),'','text','maxlength="120"')+choose(t('تسجيل شراء سابق','Record past purchase'))+items((b.purchases||[]).map(r=>block(r.date+' • '+r.price+' EGP • '+r.shop)+btn(t('حذف','Delete'),'del',r.id)))
+},(a,s,b,k,v)=>{if(a==='del')b.purchases=b.purchases.filter(r=>r.id!==v);else(b.purchases??=[]).unshift({id:id(),date:value('on'),shop:value('shop').trim(),price:+value('price')})});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
