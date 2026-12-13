@@ -510,3 +510,20 @@ btn(box,'ابدأ',()=>E.start(form,{mins:+budget.value}))}budget.oninput=run;ru
 },'مركز الاختبارات')
 })();
 
+
+// 038  جولة إنقاذ الأسئلة المتروكة
+// 038  جولة إنقاذ الأسئلة المتروكة
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const E=F.exam;
+tool('جولة إنقاذ الأسئلة المتروكة',p=>{
+
+E.history(p,(box,s)=>{let missed=s.questions.filter(x=>!x.ans)
+if(!missed.length){el('p',box,'كل الأسئلة لها إجابات.');return}
+el('p',box,'الأسئلة غير المجاب عنها فقط • '+missed.length)
+btn(box,'حل دون حد زمني',()=>E.start(missed.map(({j,kind})=>({j,kind}))))
+})
+
+},'مركز الاختبارات')
+})();
+
