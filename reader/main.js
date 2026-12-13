@@ -276,3 +276,15 @@ return num('mark',t('رقم الصفحة','Page'),b.page||1,1,b.total||100000)+f
 },(a,s,b,k,v)=>{if(a==='del')b.bookmarks=b.bookmarks.filter(x=>x.id!==v);else(b.bookmarks??=[]).push({id:id(),page:+value('mark'),text:req('label')})});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 005  تدوينات مؤرخة
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(5,0,['تدوينات مؤرخة','Dated reflections'],(s,b,k)=>{
+return date('when',t('التاريخ','Date'),now(),'max="'+now()+'"')+area('body',t('فكرة من جلسة اليوم','What stayed with you?'))+choose()+items([...(b.journal||[])].sort((a,b)=>b.date.localeCompare(a.date)).map(j=>block(j.date+' • '+j.text)+btn(t('إزالة','Remove'),'del',j.id)))
+},(a,s,b,k,v)=>{if(a==='del')b.journal=b.journal.filter(x=>x.id!==v);else(b.journal??=[]).unshift({id:id(),date:value('when'),text:req('body')})});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
