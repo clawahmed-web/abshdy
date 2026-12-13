@@ -980,3 +980,11 @@ const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الح�
 R.add(66,3,['تحدي مؤلف جديد كل يوم','Daily new author'],(s,b,k)=>{return ((y)=>y?btn(name(y),'pick',y.id)+block(name(y,'author'))+block(name(y,'desc'))+block(now()):block(t('جرّبت كل المؤلفين المتاحين.','No new authors left.')))(daily())},(a,s,b,k,v)=>{});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 067  أولوية حسب تاريخ الإرجاع
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الحقول المطلوبة','Complete the required fields'));return v},pickList=()=>all().map(x=>[x.id,name(x)]),drop=(arr,k)=>arr.filter(x=>x.id!==k),D=(v)=>btn(t('إزالة','Remove'),'remove',v),tag=x=>core.vocab?.[x]?t(...core.vocab[x]):x,tags=()=>Object.keys(core.vocab||{}).map(x=>[x,tag(x)]),done=x=>entry(x.id).finished||core.shelf?.()[x.id]===3,choose=arr=>arr[Math.floor(Math.random()*arr.length)],plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),uniq=xs=>unique(xs.filter(Boolean)),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim();const slack=(y,s)=>days(now(),y.due)+1-Math.ceil(Math.max(0,y.total-(y.page||0))/(s.dueSpeed||20))
+R.add(67,3,['أولوية حسب تاريخ الإرجاع','Return date triage'],(s,b,k)=>{return num('pace',t('عدد صفحاتك يوميًا','Pages per day'),s.dueSpeed||20,1,10000)+btn(t('رتّب حسب ضغط الموعد','Rank by deadline pressure'))+items(rows().filter(([x,y])=>y.due&&!done(x)&&y.total).sort((a,b)=>slack(a[1],s)-slack(b[1],s)).map(([x,y])=>btn(name(x),'pick',x.id)+block(y.due+' • '+(slack(y,s)<0?t('عجز بالأيام ','Days short '):t('هامش أيام ','Spare days '))+Math.abs(slack(y,s)))),t('سجّل عدد الصفحات وموعد إرجاع الكتاب.','Set a total and due date first.'))},(a,s,b,k,v)=>{s.dueSpeed=+value('pace')});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
