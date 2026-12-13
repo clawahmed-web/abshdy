@@ -39,7 +39,7 @@ $('go').onclick=()=>$('stage').scrollIntoView()
 chapters.forEach((c,j)=>$('ch').add(new Option((j+1)+' • '+c,j)))
 $('ch').onchange=e=>show(D.findIndex((_,j)=>group(j)==e.target.value));$('lesson').onchange=e=>show(+e.target.value);$('prev').onclick=()=>show(i-1);$('next').onclick=()=>show(i+1)
 $('continue').onclick=()=>{show((i+1)%D.length);window.scrollTo(0,0)}
-function show(j){i=j;k=group(i);save();$('ch').value=k;$('lesson').length=0;D.forEach((r,m)=>{if(group(m)==k)$('lesson').add(new Option(r[2],m))});$('lesson').value=i;$('prev').disabled=!i;$('next').disabled=i==D.length-1
+function show(j){i=j;k=group(i);theatreLink();save();$('ch').value=k;$('lesson').length=0;D.forEach((r,m)=>{if(group(m)==k)$('lesson').add(new Option(r[2],m))});$('lesson').value=i;$('prev').disabled=!i;$('next').disabled=i==D.length-1
  $('chapterTitle').textContent=arCh[k];$('continue').textContent=i===D.length-1?'العودة للبداية':'الدرس التالي ←'
  let r=D[i];page(r[0]);$('textbook').textContent='الكتاب • ص '+r[0]+(online?' أونلاين':'');['en','titleAr','explain','law','example','question'].forEach((s,j)=>$(s).textContent=r[j+1]);['depth','problem','reason','solve'].forEach((s,j)=>$(s).textContent=r[[10,11,13,14][j]])
  $('choices').replaceChildren();$('why').textContent='';$('number').value='';$('feedback').textContent='';$('work').open=false;$('bonus').hidden=true
@@ -64,3 +64,7 @@ $('clear').onclick=()=>{$('measurements').replaceChildren();$('clear').hidden=tr
 $('record').onclick=()=>{let el=document.createElement('p');el.style.cssText='font:14px/1.6 monospace;color:#a4d8ce';el.textContent=[...$('sliders').querySelectorAll('span')].map(x=>x.textContent).join(' | ')+' → '+$('result').textContent;$('measurements').prepend(el);$('clear').hidden=false}
 if(online){$('pages').hidden=true;$('openBook').textContent='الكتاب أونلاين'}
 show(i)
+
+// Deep link to the chapter and preserve the lesson when coming back.
+function theatreLink(){ $('theatre').href='theatre/index.html?chapter='+k+'&lesson='+(i+1) }
+theatreLink()
