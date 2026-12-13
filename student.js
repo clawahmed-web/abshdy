@@ -112,3 +112,11 @@ F.choose=(p,l,options,ix=0)=>{let a=F.el('label',p,l),q=F.el('select',a);options
 F.tool('قارن مفهومين',p=>{let q=F.choose(p,'قارن '+D[i][2]+' مع',D.map(r=>r[2]),(i+1)%D.length),box=F.el('div',p);function run(){box.replaceChildren();let r=D[q.value];F.table(box,['','الحالي','المقارنة'],[1,2,4,3,5,0].map((x,y)=>[['English','الاسم','العلاقة','الشرح','مثال','الصفحة'][y],D[i][x],r[x]]))}q.onchange=run;run()})
 })();
 
+
+// 013  تجميع وتصدير دفتر المذاكرة الشخصي
+// 013  تجميع وتصدير دفتر المذاكرة الشخصي
+;(()=>{
+F.download=(name,content,type='text/plain;charset=utf-8')=>{let a=F.el('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+F.tool('تصدير كراسة ملاحظاتي',p=>{let t=F.all.filter(j=>F.notes[j]?.trim()).map(j=>[D[j][2]+' • ص '+D[j][0],D[j][4],F.notes[j]].join('\n')).join('\n\n');if(!t){F.el('p',p,'احفظ ملاحظة أولًا.');return}F.btn(p,'تنزيل نص UTF-8',()=>F.download('Fasl-notes.txt','\uFEFF'+t));F.el('p',p,t)})
+})();
+
