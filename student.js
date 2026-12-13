@@ -407,3 +407,20 @@ el('p',p,'النسب تشمل كل المحاولات المسجلة. الشرط
 },'مركز الاختبارات')
 })();
 
+
+// 032  قياس الثقة مقابل الدقة
+// 032  قياس الثقة مقابل الدقة
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const E=F.exam;E.responses.push((p,s,x)=>{const c=choose(p,'ثقتك في الإجابة',['لم أحدد','منخفضة','متوسطة','مرتفعة'],+(x.cert||0));c.onchange=()=>{x.cert=c.value||null;E.update()}})
+tool('قياس الثقة مقابل الدقة',p=>{
+
+let tested=E.log.flatMap(a=>a.questions).filter(x=>x.cert)
+el('p',p,'سجّل ثقتك قبل تسليم الإجابة في ورقة الامتحان، ثم قارن توقعاتك بالنتيجة.')
+table(p,['الثقة','عدد الإجابات','الدقة'],['منخفضة','متوسطة','مرتفعة'].map((s,z)=>{let q=tested.filter(x=>+x.cert===z+1);return [s,q.length,q.length?Math.round(100*q.filter(x=>x.ok).length/q.length)+'%':'—']}))
+el('p',p,'أخطاء رغم الثقة المرتفعة')
+list(p,[...new Set(tested.filter(x=>+x.cert===3&&!x.ok).map(x=>x.j))])
+
+},'مركز الاختبارات')
+})();
+
