@@ -1052,3 +1052,11 @@ const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الح�
 R.add(75,4,['صندوق أسئلة النقاش','Discussion queue'],(s,b,k)=>{return area('q',t('سؤال للقاء','Discussion question'))+btn(t('إضافة سؤال','Queue question'))+items((b.discussion||[]).map(x=>block(x.q)+btn(x.done?t('إعادة فتح','Reopen'):t('تمت المناقشة','Discussed'),'toggle',x.id)+D(x.id)))},(a,s,b,k,v)=>{let list=b.discussion??=[];if(a==='remove')b.discussion=drop(list,v);else if(a==='toggle'){let x=list.find(u=>u.id===v);x.done=!x.done}else list.push({q:need('q'),id:id()})});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 076  وقت الكلام بالتساوي
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الحقول المطلوبة','Complete the required fields'));return v},pickList=()=>all().map(x=>[x.id,name(x)]),drop=(arr,k)=>arr.filter(x=>x.id!==k),D=(v)=>btn(t('إزالة','Remove'),'remove',v),tag=x=>core.vocab?.[x]?t(...core.vocab[x]):x,tags=()=>Object.keys(core.vocab||{}).map(x=>[x,tag(x)]),done=x=>entry(x.id).finished||core.shelf?.()[x.id]===3,choose=arr=>arr[Math.floor(Math.random()*arr.length)],plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),uniq=xs=>unique(xs.filter(Boolean)),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim();const clock=(i,s,b)=>{let sec=Math.floor((b.talk||30)*60*i/s.members.length);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+R.add(76,4,['وقت الكلام بالتساوي','Equal speaking slots'],(s,b,k)=>{return s.members?.length?num('mins',t('الوقت الإجمالي بالدقائق','Total minutes'),b.talk||30,1,240)+btn(t('حساب الأدوار','Time slots'))+items(s.members.map((x,i)=>block(x+' • '+clock(i,s,b)+' – '+clock(i+1,s,b)))):btn(t('الأعضاء','Roster'),'goto',68)},(a,s,b,k,v)=>{b.talk=+value('mins')});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
