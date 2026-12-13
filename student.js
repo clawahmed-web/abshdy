@@ -79,3 +79,11 @@ setInterval(()=>{let now=Date.now();if(!document.hidden&&now-active<120000&&now-
 F.tool('أين ذهب وقتي؟',p=>{F.el('p',p,'تقدير وقت التفاعل. يتوقف عند إخفاء الصفحة أو الخمول لدقيقتين.');let secs=j=>Math.round((clock[j]||0)/1000);F.el('h2',p,'الإجمالي '+Math.floor(F.all.reduce((n,j)=>n+secs(j),0)/60)+' دقيقة');F.list(p,F.all.filter(j=>secs(j)).sort((a,b)=>secs(b)-secs(a)),j=>D[j][2]+' · '+secs(j)+' ثانية')})
 })();
 
+
+// 009  بطاقات تقدير الثقة قبل المراجعة
+// 009  بطاقات تقدير الثقة قبل المراجعة
+;(()=>{
+let confidence=F.read('confidence',{})
+F.tool('مستوى ثقتي',p=>{F.el('h2',p,D[i][2]);['لسه بتعلم','محتاج أتدرب','أقدر أشرحها'].forEach((s,j)=>{let b=F.btn(p,s,()=>{confidence[i]=j;F.put('confidence',confidence);F.paint()});b.classList.toggle('on',confidence[i]===j)});F.el('p',p,'دروس تحتاج مراجعة مرتبة حسب الثقة');F.list(p,F.all.filter(j=>confidence[j]<2).sort((x,y)=>confidence[x]-confidence[y]))})
+})();
+
