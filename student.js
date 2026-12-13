@@ -252,3 +252,23 @@ btn(p,'اختبرني في مسائل الفصل',()=>E.start(E.shuffle(all.filt
 },'مركز الاختبارات')
 })();
 
+
+// 023  محاكاة بزمن محدد
+// 023  محاكاة بزمن محدد
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+
+const E=F.exam
+E.setup.push(p=>{const a=key(p,'number','دقائق الامتحان • 0 بدون حد',0);a.min=0;a.max=180;a.required=true;return cfg=>{if(!a.reportValidity())return false;cfg.mins=+a.value}})
+E.tick=(p,s)=>{if(!s.config.mins)return;const t=el('h2',p);p.prepend(t);function tick(){let left=Math.ceil((s.time+s.config.mins*60000-Date.now())/1000);if(left<=0){if(E.session===s)E.finish();return}t.textContent='متبقي '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')}let h=setInterval(tick,500);setTimeout(()=>{if(t.isConnected)tick()},0);return ()=>clearInterval(h)}
+const before=E.update;E.update=()=>{before();const s=E.session;if(!s?.end&&s?.config.mins&&!s.deadline){s.deadline=s.time+s.config.mins*60000;setTimeout(()=>{if(s===E.session&&!s.end){if(F.finder.value==='ورقة الامتحان')E.finish();else{E.finish()}}},Math.max(0,s.deadline-Date.now()))}}
+
+tool('محاكاة بزمن محدد',p=>{
+
+let timer=key(p,'number','الدقائق',10);timer.min=1;timer.max=180;timer.required=true
+el('p',p,'اختبار من 8 أسئلة بواقع سؤال من كل فصل. يستمر الوقت عند التنقل بين الأدوات.')
+btn(p,'ابدأ العد التنازلي',()=>{if(timer.reportValidity())E.start(E.shuffle(arCh.map((_,c)=>({j:pick(all.filter(j=>group(j)===c)),kind:Math.random()>.5?'mc':'num'}))),{mins:+timer.value})})
+
+},'مركز الاختبارات')
+})();
+
