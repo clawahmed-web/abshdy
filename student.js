@@ -491,3 +491,22 @@ btn(p,'إعادة تدريب الأكثر تكرارًا',()=>E.start(q.slice(0,
 },'مركز الاختبارات')
 })();
 
+
+// 037  اختبار متوازن للوقت المتاح
+// 037  اختبار متوازن للوقت المتاح
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const E=F.exam;
+tool('اختبار متوازن للوقت المتاح',p=>{
+
+const budget=key(p,'number','الدقائق المتاحة',12);budget.min=2;budget.max=165;budget.required=true
+const box=el('div',p);let form
+function run(){box.replaceChildren();if(!budget.checkValidity())return;let left=+budget.value
+const jobs=arCh.map((_,z)=>E.shuffle(all.filter(j=>group(j)===z)).flatMap(j=>[{j,kind:'mc'},{j,kind:'num'}]))
+form=[];for(let t=0;left>=1&&t<24;t++)for(let c of E.shuffle(jobs)){if(c[t]&&left>=(t%2)+1){form.push(c[t]);left-=(t%2)+1}}
+el('p',box,form.length+' سؤال في '+new Set(form.map(x=>group(x.j))).size+' فصول. دقيقة للفهم ودقيقتان للمسألة.')
+btn(box,'ابدأ',()=>E.start(form,{mins:+budget.value}))}budget.oninput=run;run()
+
+},'مركز الاختبارات')
+})();
+
