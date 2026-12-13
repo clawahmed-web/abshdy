@@ -4,7 +4,8 @@
 
 | الباتش | التغيير المنفّذ | السورس الكامل |
 |---|---|---|
-| 105 | نقل محاولات الامتحانات وتشخيص الأخطاء ومعاينة تغيّر حصيلة كل فصل | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/fasl-physics.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/fasl-physics) |
+| 106 | نقل كراسة المعمل والقياسات وتقارير التجارب ومواضع مؤشرات الاستقصاء | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/fasl-physics.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/fasl-physics) |
+| 105 | نقل محاولات الامتحانات وتشخيص الأخطاء ومعاينة تغيّر حصيلة كل فصل | [ZIP](https://github.com/clawahmed-web/abshdy/archive/ac7cacd249e0c30190a98faa3287466c0844408b.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/ac7cacd249e0c30190a98faa3287466c0844408b) |
 | 104 | مسرح تفاعلي بثمانية مشاهد للتوقع والتجربة والتفسير مع كاميرا وإضاءة وحفظ التقدّم | [ZIP](https://github.com/clawahmed-web/abshdy/archive/a3139681455faad290841d62e533cc270493b4ea.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/a3139681455faad290841d62e533cc270493b4ea) |
 | 103 | نقل تقدّم المذاكرة والنجوم والملاحظات والبطاقات بملف محلي مع معاينة ودمج بدون تكرار | [ZIP](https://github.com/clawahmed-web/abshdy/archive/4ab75c59933c673a98b65ea74178787432022475.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/4ab75c59933c673a98b65ea74178787432022475) |
 | 102 | فتح تجارب الاستقصاء من الفصل وحفظ القراءات واستعادة القيم والمؤشر | [ZIP](https://github.com/clawahmed-web/abshdy/archive/50b343551a6a320bdb87d30f00c8f5a79c2a9bbf.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/50b343551a6a320bdb87d30f00c8f5a79c2a9bbf) |

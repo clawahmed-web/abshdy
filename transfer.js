@@ -57,8 +57,67 @@
   }
   return {changes:added+diagnosed,summary}
  }
+ function labExport(){
+  const reports={},readings={}
+  labs.forEach((_,j)=>{
+   const fields=F.read('report-'+j,[])
+   if(fields.length)reports[j]=fields
+  })
+  F.experiments.forEach(({n})=>{
+   const rows=F.read('labReadings-'+n,[])
+   if(rows.length)readings[n]=rows
+  })
+  return {measurements:F.labbook.entries,reports,readings}
+ }
+ function validRange(value,[,min,max,,step=1]){
+  const steps=(value-min)/step
+  return Number.isFinite(value)&&value>=min&&value<=max&&Math.abs(steps-Math.round(steps))<1e-6
+ }
+ function laboratory(source,next){
+  const {measurements=[],reports={},readings={}}=source
+  if(!Array.isArray(measurements)||measurements.length>200||!record(reports)||!record(readings))invalid()
+  const rows=next.labBook=F.labbook.entries.slice()
+  const identity=x=>JSON.stringify([x.lab,x.when,x.values])
+  const seen=new Set(rows.map(identity))
+  let added=0,fields=0,points=0,skipped=0
+  for(const x of measurements){
+   if(!record(x)||!Number.isInteger(x.lab)||!labs[x.lab]||!validTime(x.when)||!text(x.result)||
+    !Array.isArray(x.values)||x.values.length!==2||!x.values.every((v,j)=>validRange(v,labs[x.lab][j+2])))invalid()
+   if(seen.has(identity(x)))continue
+   if(rows.length>=200){skipped++;continue}
+   rows.push({lab:x.lab,when:x.when,values:x.values,result:x.result});seen.add(identity(x));added++
+  }
+  rows.sort((a,b)=>b.when-a.when)
+  for(const [j,values] of Object.entries(reports)){
+   if(!/^\d+$/.test(j)||!labs[j]||!Array.isArray(values)||values.length!==4||!values.every(text))invalid()
+   const key='report-'+j,old=F.read(key,[])
+   next[key]=values.map((v,i)=>{
+    if(old[i]?.trim()){if(v.trim()&&old[i]!==v)skipped++;return old[i]}
+    if(v.trim())fields++
+    return v
+   })
+  }
+  for(const [n,list] of Object.entries(readings)){
+   const exp=F.experiments.find(x=>String(x.n)===n)
+   if(!exp||!Array.isArray(list)||list.length>30)invalid()
+   const key='labReadings-'+n,merged=next[key]=F.read(key,[]).slice()
+   const point=x=>JSON.stringify([x.values.map(Number),+x.marker])
+   const known=new Set(merged.map(point))
+   for(const x of list){
+    if(!record(x)||!text(x.result)||!text(x.settings)||!text(x.marker)||!/^\d+$/.test(x.marker)||+x.marker>200||
+     !Array.isArray(x.values)||x.values.length!==exp.fields.length||
+     !x.values.every((v,i)=>text(v)&&v.trim()&&validRange(+v,exp.fields[i])))invalid()
+    if(known.has(point(x)))continue
+    if(merged.length>=30){skipped++;continue}
+    known.add(point(x))
+    merged.push({values:x.values.map(v=>String(+v)),marker:String(+x.marker),result:x.result,settings:x.settings});points++
+   }
+  }
+  return {changes:added+fields+points,summary:'\nقياسات '+added+' • خانات تقرير جديدة '+fields+
+   ' • قراءات استقصاء '+points+' • تخطّي لامتلاء السجل أو تعارض التقرير '+skipped}
+ }
  function snapshot(){
-  return {format:'fasl-study',tests:E.log,errors:causes,version:1,date:new Date().toISOString(),
+  return {format:'fasl-study',tests:E.log,errors:causes,version:1,...labExport(),date:new Date().toISOString(),
    lessons:F.all.map(j=>({id:id(j),done:done[id(j)]||0,note:F.notes[j]||'',star:!!fav[j]})),
    cards:F.cards.all.map(c=>({id:id(c.j),front:c.a,back:c.b}))}
  }
@@ -90,12 +149,14 @@
    faces.add(face);next.cards.push({j,a:card.front,b:card.back,created:Date.now()});cards++
   }
   const exam=exams(source,next)
-  return {next,changes:answers+notes+stars+cards+exam.changes,
+  const lab=laboratory(source,next.lab={})
+  return {next,changes:answers+notes+stars+cards+exam.changes+lab.changes,
    summary:'إجابات جديدة '+answers+' • ملاحظات '+notes+' • نجوم '+stars+' • بطاقات '+cards+
-    '\nملاحظات محلية مختلفة هنحتفظ بها '+conflicts+' • عناصر مكررة أو غير معروفة '+skipped+exam.summary}
+    '\nملاحظات محلية مختلفة هنحتفظ بها '+conflicts+' • عناصر مكررة أو غير معروفة '+skipped+exam.summary+lab.summary}
  }
  function commit(next){
   const updates={'study2.tests':next.tests,'study2.errors':next.errors,faslCourse:{i,wrong,done:next.done},'study2.notes':next.notes,'study2.fav':next.fav,'study2.myCards':next.cards}
+  for(const [key,list] of Object.entries(next.lab))updates['study2.'+key]=list
   const previous=new Map()
   try{
    for(const [key,value] of Object.entries(updates)){
@@ -108,6 +169,9 @@
    }
    throw Error('تعذر الحفظ. راجع مساحة الجهاز وإعدادات تخزين المتصفح.')
   }
+  for(const [key,list] of Object.entries(next.lab)){
+   const current=F.read(key,[]);current.splice(0,current.length,...list)
+  }
   E.log.splice(0,E.log.length,...next.tests);Object.assign(causes,next.errors)
   Object.assign(done,next.done);Object.assign(F.notes,next.notes);Object.assign(fav,next.fav)
   F.cards.all.splice(0,F.cards.all.length,...next.cards)
@@ -115,7 +179,7 @@
  }
  F.tool(title,p=>{
   F.el('h2',p,title)
-  F.el('p',p,'نزّل ملف JSON وانقله لجهازك الثاني. يشمل الإجابات المنجزة والملاحظات والنجوم ونصوص البطاقات وسجل الامتحانات وتشخيص الأخطاء. نحتفظ بمحاولات الجهاز ونضيف الأحدث حتى 50 محاولة. لا يشمل مواعيد مراجعة البطاقات. احتفظ به في مكان خاص.')
+  F.el('p',p,'نزّل ملف JSON وانقله لجهازك الثاني. يشمل الإجابات المنجزة والملاحظات والنجوم ونصوص البطاقات وسجل الامتحانات وتشخيص الأخطاء وقراءات المعمل وتقاريره. نحتفظ بخانات التقرير المكتوبة على الجهاز. نحتفظ بمحاولات الجهاز ونضيف الأحدث حتى 50 محاولة. لا يشمل مواعيد مراجعة البطاقات. احتفظ به في مكان خاص.')
   const exportBtn=F.btn(p,'تنزيل بيانات المذاكرة',()=>{
    const blob=new Blob([JSON.stringify(snapshot())],{type:'application/json'})
    if(blob.size>5000000){status.textContent='حجم النسخة أكبر من 5 ميجا. قلل حجم الملاحظات أو البطاقات.';return}

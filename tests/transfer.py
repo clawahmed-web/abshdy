@@ -23,6 +23,13 @@ with sync_playwright() as pw:
         e.session.questions[0].ans=D[0][7];e.finish()
         F.read('errors',{})['num-1']={c:1,note:'units'}
     }""")
+    a.evaluate("""()=>{
+        labId=0;setup();$('record').click()
+        F.put('report-0',['Ohm','V','linear','ideal'])
+        F.open(F.experiments[0].title)
+        Array.from(F.panel.querySelectorAll('input[type=range]')).at(-1).value=137
+    }""")
+    a.get_by_text('قارن بهذه القراءة',exact=True).click()
     a.click('#openTransfer')
     with a.expect_download() as dl:a.click('#exportStudy')
     raw=dl.value.path().read_bytes()
@@ -33,6 +40,8 @@ with sync_playwright() as pw:
         t.set_input_files('#importStudy',{'name':'data.json','mimeType':'application/json','buffer':data})
     upload(b'{}');t.get_by_text('تعذرت قراءة',exact=False).first.wait_for()
     assert not t.is_visible('#mergeStudy')
+    invalid=json.loads(raw);invalid['readings']['61'][0]['marker']='201'
+    upload(json.dumps(invalid).encode());t.wait_for_function("document.querySelector('#studyPreview').innerText.includes('تعذرت')")
     bad=json.loads(raw);bad['tests'][0]['questions'][0]['j']=-1
     upload(json.dumps(bad).encode());t.wait_for_function("document.querySelector('#studyPreview').innerText.includes('تعذرت')")
     upload(raw);t.wait_for_selector('#mergeStudy')
@@ -42,7 +51,11 @@ with sync_playwright() as pw:
     upload(raw);t.click('#mergeStudy')
     assert t.evaluate('document.body.scrollWidth<=360')
     assert t.evaluate("F.exam.log.length===1 && F.exam.percent(F.exam.log[0])===50 && F.read('errors',{})['num-1'].note==='units'")
+    assert t.evaluate("F.labbook.entries.length===1 && F.read('report-0',[])[2]==='linear'")
     t.reload()
+    t.evaluate("F.open(F.experiments[0].title)")
+    t.get_by_text('استرجاع الضبط',exact=True).click()
+    assert t.evaluate("Array.from(F.panel.querySelectorAll('input[type=range]')).at(-1).value==='137'")
     assert t.evaluate("F.exam.log.length===1 && F.exam.unresolved()[0].j===1")
     assert t.evaluate("done[id(0)]===3 && F.notes[0]==='local' && F.notes[1]==='biology' && F.read('fav',{})[1] && F.cards.all.length===1")
     t.click('#openTransfer');upload(raw)
