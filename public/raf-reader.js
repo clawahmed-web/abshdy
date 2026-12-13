@@ -1072,3 +1072,11 @@ const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الح�
 R.add(76,4,['وقت الكلام بالتساوي','Equal speaking slots'],(s,b,k)=>{return s.members?.length?num('mins',t('الوقت الإجمالي بالدقائق','Total minutes'),b.talk||30,1,240)+btn(t('حساب الأدوار','Time slots'))+items(s.members.map((x,i)=>block(x+' • '+clock(i,s,b)+' – '+clock(i+1,s,b)))):btn(t('الأعضاء','Roster'),'goto',68)},(a,s,b,k,v)=>{b.talk=+value('mins')});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 077  تسجيل حضور لقاء
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الحقول المطلوبة','Complete the required fields'));return v},pickList=()=>all().map(x=>[x.id,name(x)]),drop=(arr,k)=>arr.filter(x=>x.id!==k),D=(v)=>btn(t('إزالة','Remove'),'remove',v),tag=x=>core.vocab?.[x]?t(...core.vocab[x]):x,tags=()=>Object.keys(core.vocab||{}).map(x=>[x,tag(x)]),done=x=>entry(x.id).finished||core.shelf?.()[x.id]===3,choose=arr=>arr[Math.floor(Math.random()*arr.length)],plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),uniq=xs=>unique(xs.filter(Boolean)),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim();
+R.add(77,4,['تسجيل حضور لقاء','Attendance sheet'],(s,b,k)=>{return b.meets?.length&&s.members?.length?select('meet',t('الموعد','Meeting'),b.meets.map(x=>[x.id,x.when+' '+x.topic]))+select('who',t('العضو','Member'),s.members)+btn(t('تبديل الحضور','Toggle attendance'))+items(b.meets.map(x=>block(x.when+' • '+x.topic)+block((x.attended||[]).join('، '))+bar((x.attended||[]).filter(n=>s.members.includes(n)).length,s.members.length))):btn(t('الأعضاء','Roster'),'goto',68)+btn(t('المواعيد','Meetings'),'goto',71)},(a,s,b,k,v)=>{let x=b.meets.find(z=>z.id===value('meet')),who=need('who'),ids=x.attended??=[];x.attended=ids.includes(who)?ids.filter(z=>z!==who):[...ids,who]});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
