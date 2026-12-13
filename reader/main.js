@@ -602,3 +602,15 @@ let tasks=b.tasks||[];return field('task',t('الخطوة التالية','Next 
 },(a,s,b,k,v)=>{if(a==='del')b.tasks=b.tasks.filter(r=>r.id!==v);else if(a==='toggle'){let r=b.tasks.find(r=>r.id===v);r.done=!r.done}else(b.tasks??=[]).push({id:id(),text:req('task'),done:false})});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 031  محطات الإنجاز
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(31,2,['محطات الإنجاز','Progress milestones'],(s,b,k)=>{
+if(!b.total)return plan(b);return num('n',t('تقسيم الكتاب إلى أجزاء','Split book into parts'),b.parts||4,2,20)+choose()+items(unique(Array.from({length:b.parts||4},(_,j)=>Math.ceil(b.total*(j+1)/(b.parts||4)))).map(mark=>block(t('صفحة ','Page ')+mark+' • '+(b.page>=mark?'✓':(mark-(b.page||0))+t(' متبقية',' left')))))
+},(a,s,b,k,v)=>{b.parts=+value('n')});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
