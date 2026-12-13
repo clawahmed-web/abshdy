@@ -1339,7 +1339,7 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
   check(raw?.version===1&&isRecord(raw.desk?.books)&&isRecord(raw.shelf))
   const desk=structuredClone(s),shelf={...core.shelf()},ids=new Map(),titles=new Map()
   for(const x of all()){ids.set(x.id,x.id);if(x.id.startsWith('user-'))titles.set(signature(x),x.id)}
-  const count={books:0,shelf:0,progress:0,notes:0,sessions:0,bookmarks:0,groups:0,links:0,queued:0,goals:0,cards:0,archives:0,archiveMarks:0,cardReviews:0}
+  const count={books:0,shelf:0,progress:0,notes:0,sessions:0,bookmarks:0,groups:0,links:0,queued:0,goals:0,cards:0,archives:0,archiveMarks:0,cardReviews:0,terms:0}
   let skipped=0
   const cardIds=new Set(Object.values(desk.books).flatMap(b=>(b.cards||[]).map(c=>c.id)))
   const custom=raw.desk.custom??[]
@@ -1443,6 +1443,42 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
     ;(dest.cards??=[]).push(card)
     cardKeys.set(key,card);cardIds.add(cid);count.cards++
    }
+   const glossary=from.lex??[]
+   check(Array.isArray(glossary)&&glossary.length<=10000)
+   const normalizeWord=x=>x.toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim()
+   const localTerms=dest.lex??[]
+   const termKeys=new Map(localTerms.map(x=>[normalizeWord(x.word),x]))
+   const termIds=new Set(localTerms.map(x=>x.id))
+   const seenTerms=new Set()
+   for(const [index,row] of glossary.entries()){
+    check(isRecord(row))
+    let tid=safeId(row.id)
+    const word=string(row.word,6000).trim(),meaning=string(row.meaning,6000).trim(),ctx=string(row.ctx??'',6000)
+    const key=normalizeWord(word)
+    check(key&&meaning)
+    if(seenTerms.has(key)){skipped++;continue}
+    seenTerms.add(key)
+    const existing=termKeys.get(key)
+    if(existing){
+     if(existing.meaning===meaning&&(existing.ctx??'')===ctx){skipped++;continue}
+     const label=x=>x.meaning+(x.ctx?' · '+x.ctx:'')
+     const mode=choice('glossary-'+src+'-'+index,t('مصطلح • ','Term • ')+word.slice(0,100),[
+      ['local',t('الجهاز','Device')+' • '+label(existing)],
+      ['file',t('الملف','File')+' • '+label({meaning,ctx})]
+     ])
+     if(mode==='file'){Object.assign(existing,{word,meaning,ctx});count.terms++}
+     else skipped++
+    }else{
+     if(termIds.has(tid)){
+      let n=1
+      const prefix=tid.slice(0,86)
+      do{tid=prefix+'-copy-'+n++}while(termIds.has(tid))
+     }
+     const term={id:tid,word,meaning,ctx}
+     ;(dest.lex??=[]).push(term);termIds.add(tid);termKeys.set(key,term);count.terms++
+    }
+   }
+   if(dest.lex&&glossary.length)dest.lex.sort((a,b)=>a.word.localeCompare(b.word))
    let switched=false
    const mismatch=!!(from.total&&dest.total&&dest.total!==from.total)
    if(from.total!=null){
@@ -1559,8 +1595,8 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
   return {desk,shelf,count,skipped,order,options,changed:Object.values(count).some(Boolean)}
  }
  function summary({count:c,skipped}){
-  return t('كتب شخصية '+c.books+' · الرف '+c.shelf+' · تقدّم '+c.progress+' · ملاحظات '+c.notes+' · جلسات '+c.sessions+' · علامات '+c.bookmarks+' · مجموعات '+c.groups+' · كتب بالمجموعات '+c.links+' · بالطابور '+c.queued+' · أهداف ومواعيد '+c.goals+' · بطاقات '+c.cards+' · طبعات مؤرشفة '+c.archives+' · علامات أرشيف '+c.archiveMarks+' · سجلات مراجعة '+c.cardReviews+' · تخطّي '+skipped,
-   'Personal books '+c.books+' · Shelf '+c.shelf+' · Progress '+c.progress+' · Notes '+c.notes+' · Sessions '+c.sessions+' · Bookmarks '+c.bookmarks+' · Groups '+c.groups+' · Memberships '+c.links+' · Queued '+c.queued+' · Goals and deadlines '+c.goals+' · Cards '+c.cards+' · Archived editions '+c.archives+' · Archive bookmarks '+c.archiveMarks+' · Review records '+c.cardReviews+' · Skipped '+skipped)
+  return t('كتب شخصية '+c.books+' · الرف '+c.shelf+' · تقدّم '+c.progress+' · ملاحظات '+c.notes+' · جلسات '+c.sessions+' · علامات '+c.bookmarks+' · مجموعات '+c.groups+' · كتب بالمجموعات '+c.links+' · بالطابور '+c.queued+' · أهداف ومواعيد '+c.goals+' · بطاقات '+c.cards+' · طبعات مؤرشفة '+c.archives+' · علامات أرشيف '+c.archiveMarks+' · سجلات مراجعة '+c.cardReviews+' · مفردات '+c.terms+' · تخطّي '+skipped,
+   'Personal books '+c.books+' · Shelf '+c.shelf+' · Progress '+c.progress+' · Notes '+c.notes+' · Sessions '+c.sessions+' · Bookmarks '+c.bookmarks+' · Groups '+c.groups+' · Memberships '+c.links+' · Queued '+c.queued+' · Goals and deadlines '+c.goals+' · Cards '+c.cards+' · Archived editions '+c.archives+' · Archive bookmarks '+c.archiveMarks+' · Review records '+c.cardReviews+' · Glossary terms '+c.terms+' · Skipped '+skipped)
  }
  function persist(plan,s){
   const a='raf-desk-v1',b='raf-discover-2026-v2'
@@ -1575,7 +1611,7 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
  let pending=null
  R.add(103,4,['نقل مكتبتي','Transfer my library'],()=>{
   pending=null
-  return block(t('انقل نسخة المفكرة بين جهازين. الدمج يحتفظ بالملاحظات المحلية افتراضيًا؛ راجع النصين عند الاختلاف. ويحتفظ بالتقدم الأعلى. عند اختلاف الطبعات اختَر الطبعة وصفحة الاستكمال. نجمع المجموعات بنفس الاسم ونضيف الكتب في آخر الطابور. راجع الأهداف والمواعيد. تُنقل البطاقات الجديدة ومواعيدها مع إمكانية اختيار سجل المراجعة للبطاقات المطابقة. يُدمج أرشيف الطبعات دون تغيير صفحة الطبعة النشطة.','Move your desk backup between devices. Local notes win by default; compare conflicting notes. Higher progress wins. Choose the edition and resume point when lengths differ. Collections with matching names are merged. New queue entries are appended. Review goals and deadlines. New flashcards and schedules are included; matching cards offer a choice of review record. Edition archives merge without changing the active page.'))+
+  return block(t('انقل نسخة المفكرة بين جهازين. الدمج يحتفظ بالملاحظات المحلية افتراضيًا؛ راجع النصين عند الاختلاف. ويحتفظ بالتقدم الأعلى. عند اختلاف الطبعات اختَر الطبعة وصفحة الاستكمال. نجمع المجموعات بنفس الاسم ونضيف الكتب في آخر الطابور. راجع الأهداف والمواعيد. تُنقل البطاقات الجديدة ومواعيدها مع إمكانية اختيار سجل المراجعة للبطاقات المطابقة. يُدمج أرشيف الطبعات دون تغيير صفحة الطبعة النشطة. تُنقل المفردات مع معاينة المعاني المختلفة.','Move your desk backup between devices. Local notes win by default; compare conflicting notes. Higher progress wins. Choose the edition and resume point when lengths differ. Collections with matching names are merged. New queue entries are appended. Review goals and deadlines. New flashcards and schedules are included; matching cards offer a choice of review record. Edition archives merge without changing the active page. Glossary terms transfer with a choice for conflicting definitions.'))+
     block(t('الملف يتضمن بيانات خاصة وغير مشفر.','The file contains private, unencrypted data.'))+
     btn(t('تنزيل نسخة المفكرة','Download desk backup'),'exportDesk')+
     '<input aria-label="'+t('ملف المفكرة','Desk backup')+'" name="transferFile" type="file" accept=".json,application/json" required>'+
