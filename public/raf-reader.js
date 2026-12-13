@@ -1128,3 +1128,11 @@ const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الح�
 R.add(83,4,['اختبار الكتابة والتصحيح','Typed recall quiz'],(s,b,k)=>{return b.cards?.length?block(cur(b).q)+field('attempt',t('الإجابة من الذاكرة','Recall the answer'))+btn(t('تصحيح والانتقال','Check and continue'))+bar(b.correct||0,b.tested||0)+block((b.correct||0)+' / '+(b.tested||0)):btn(t('أضف بطاقة','Create card'),'goto',80)},(a,s,b,k,v)=>{const x=cur(b),ok=norm(need('attempt'))===norm(x.ans);b.tested=(b.tested||0)+1;b.correct=(b.correct||0)+Number(ok);announce(ok?t('إجابة صحيحة','Correct'):t('النص الصحيح • ','Exact answer • ')+x.ans)});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 084  بطاقات تحتاج لدعم
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الحقول المطلوبة','Complete the required fields'));return v},pickList=()=>all().map(x=>[x.id,name(x)]),drop=(arr,k)=>arr.filter(x=>x.id!==k),D=(v)=>btn(t('إزالة','Remove'),'remove',v),tag=x=>core.vocab?.[x]?t(...core.vocab[x]):x,tags=()=>Object.keys(core.vocab||{}).map(x=>[x,tag(x)]),done=x=>entry(x.id).finished||core.shelf?.()[x.id]===3,choose=arr=>arr[Math.floor(Math.random()*arr.length)],plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),uniq=xs=>unique(xs.filter(Boolean)),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim();
+R.add(84,4,['بطاقات تحتاج لدعم','Trouble spots'],(s,b,k)=>{return items(rows().flatMap(([x,y])=>(y.cards||[]).filter(z=>z.errors>0).map(z=>[x,z])).sort((x,y)=>y[1].errors/y[1].attempts-x[1].errors/x[1].attempts).map(([x,z])=>btn(name(x),'pick',x.id)+block(z.q)+block(t('نسبة التعثر ','Miss rate ')+pct(z.errors,z.attempts)+'%')+btn(t('جدولة لليوم','Schedule today'),'reschedule',z.id)))},(a,s,b,k,v)=>{for(const [,y] of notes()){let x=y.cards?.find(z=>z.id===v);if(x)x.due=now()}});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
