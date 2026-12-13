@@ -458,3 +458,15 @@ const pair=s.against===k?null:s.against;return select('pair',t('الكتاب ا�
 },(a,s,b,k,v)=>{s.against=value('pair')});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 019  كتب متوقفة تحتاج متابعة
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(19,1,['كتب متوقفة تحتاج متابعة','Stalled reading'],(s,b,k)=>{
+const cutoff=s.sleepDays||7;return num('cutoff',t('غياب بالأيام','Days without a session'),cutoff,1,3650)+choose(t('اعرض','Find'))+items(notes().filter(([j,x])=>!x.finished&&(x.page||x.started||x.sessions?.length)).flatMap(([j,x])=>{let last=sessions(j)[0]?.date||x.started;return !last||days(last,now())>=cutoff?[btn(name(j)||j,'pick',j)+block(last||t('بلا تاريخ','Undated'))]:[]}))
+},(a,s,b,k,v)=>{s.sleepDays=+value('cutoff')});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
