@@ -127,3 +127,11 @@ F.tool('تصدير كراسة ملاحظاتي',p=>{let t=F.all.filter(j=>F.note
 F.tool('ماذا أدرس الآن؟',p=>{let c=F.read('confidence',{}),need=j=>(wrong[id(j)]?8:0)+2-score(j)+(c[j]===0?4:c[j]===1?2:0);F.el('p',p,'الأولوية للأخطاء غير المصححة ثم انخفاض الثقة ثم الأسئلة المتبقية.');F.list(p,F.all.filter(need).sort((x,y)=>need(y)-need(x)).slice(0,5),j=>D[j][2]+' · '+(wrong[id(j)]?'خطأ سابق':c[j]<2?'تدريب إضافي':(2-score(j))+' متبقٍ'))})
 })();
 
+
+// 015  مخطط مراجعة متباعدة بمواعيد حسب الاسترجاع
+// 015  مخطط مراجعة متباعدة بمواعيد حسب الاسترجاع
+;(()=>{
+let due=F.read('intervals',{})
+F.tool('المراجعة المتباعدة',p=>{F.el('h2',p,D[i][2]);F.el('p',p,'كيف كان استرجاع الدرس من الذاكرة؟');let interval=due[i]?.days||1;for(let [s,d] of [['صعب',1],['جيد',Math.min(interval*2,30)],['سهل',Math.min(interval*4,60)]])F.btn(p,s+' • '+d+' يوم',()=>{due[i]={days:d,day:F.day(Date.now()+d*86400000)};F.put('intervals',due);F.paint()});F.el('p',p,'المواعيد الأقرب أولًا');F.list(p,F.all.filter(j=>due[j]).sort((a,b)=>due[a].day.localeCompare(due[b].day)),j=>D[j][2]+' • '+(due[j].day<=F.day(Date.now())?'مستحق الآن':due[j].day))})
+})();
+
