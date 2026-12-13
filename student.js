@@ -68,3 +68,14 @@ function tick(){if(!timer.end){pill.textContent='مؤقت';return}let s=Math.max
 F.tool('وقت التركيز',p=>{let n=F.key(p,'number','مدة الجلسة بالدقائق',25);n.min=1;n.max=180;F.el('p',p,'العد التنازلي يظهر في رأس الصفحة حتى لو انتقلت لدرس آخر.');F.btn(p,'ابدأ من جديد',()=>{if(!n.reportValidity()||!n.value)return;timer={end:Date.now()+n.value*60000};F.put('timer',timer);tick()});F.btn(p,'إنهاء',()=>{timer={};F.put('timer',timer);tick()})})
 })();
 
+
+// 008  عداد وقت التعلّم الفعلي لكل درس
+// 008  عداد وقت التعلّم الفعلي لكل درس
+;(()=>{
+const clock=F.read('clock',{})
+let last=Date.now(),active=last
+for(let e of ['pointerdown','keydown','scroll','input'])window.addEventListener(e,()=>active=Date.now(),{passive:true})
+setInterval(()=>{let now=Date.now();if(!document.hidden&&now-active<120000&&now-last<10000){clock[i]=(clock[i]||0)+now-last;F.put('clock',clock)}last=now},5000)
+F.tool('أين ذهب وقتي؟',p=>{F.el('p',p,'تقدير وقت التفاعل. يتوقف عند إخفاء الصفحة أو الخمول لدقيقتين.');let secs=j=>Math.round((clock[j]||0)/1000);F.el('h2',p,'الإجمالي '+Math.floor(F.all.reduce((n,j)=>n+secs(j),0)/60)+' دقيقة');F.list(p,F.all.filter(j=>secs(j)).sort((a,b)=>secs(b)-secs(a)),j=>D[j][2]+' · '+secs(j)+' ثانية')})
+})();
+
