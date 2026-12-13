@@ -554,3 +554,15 @@ const daysAr=t('الأحد,الاثنين,الثلاثاء,الأربعاء,ال
 },(a,s,b,k,v)=>{s.pattern=Array.from({length:7},(_,j)=>+value('d'+j))});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 026  ماذا أقرأ في وقتي المتاح؟
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(26,2,['ماذا أقرأ في وقتي المتاح؟','What fits my time slot?'],(s,b,k)=>{
+let mins=s.slot||30;return num('slot',t('وقت الفراغ بالدقائق','Free minutes'),mins,1,1440)+choose(t('احسب','Calculate'))+items(notes().filter(([j,x])=>pace(j)>0&&rem(x)>0).sort(([j,x],[h,y])=>rem(x)/pace(j)-rem(y)/pace(h)).map(([j,x])=>btn(name(j)||j,'pick',j)+block(t('حتى الصفحة ','Up to page ')+Math.min(x.total,(x.page||0)+Math.floor(mins*pace(j)))+(rem(x)<=mins*pace(j)?t(' • ينتهي',' • finish'):''))),t('سجّل الصفحات والجلسات للكتب الحالية.','Log pages and sessions for current books.'))
+},(a,s,b,k,v)=>{s.slot=+value('slot')});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
