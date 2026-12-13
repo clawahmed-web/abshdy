@@ -704,3 +704,15 @@ const q=(s.queue||[]).filter(find);return (!q.includes(k)?btn(t('أضف الكت
 },(a,s,b,k,v)=>{const q=s.queue=(s.queue||[]).filter(find);if(a==='add'&&!q.includes(k))q.push(k);if(a==='del')s.queue=q.filter(j=>j!==v);if(['up','down'].includes(a)){let i=q.indexOf(v),j=i+(a==='up'?-1:1);if(q[j])[q[i],q[j]]=[q[j],q[i]]}});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 039  مصفوفة الأولويات
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(39,1,['مصفوفة الأولويات','Reading priorities'],(s,b,k)=>{
+const scale=[t('بلا أولوية','Unassigned'),t('عادية','Normal'),t('مهمة','Important'),t('عاجلة','Urgent')];return select('priority',t('الأولوية','Priority'),scale.map((l,j)=>[j,l]),b.priority||0)+choose()+items([3,2,1].map(n=>block(scale[n])+links(notes().filter(([j,x])=>x.priority===n&&!x.finished&&core.shelf?.()[j]!==3).map(([j])=>j))))
+},(a,s,b,k,v)=>{b.priority=+value('priority')});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
