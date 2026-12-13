@@ -1156,3 +1156,11 @@ const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الح�
 R.add(88,4,['ملخصات الفصول','Chapter abstracts'],(s,b,k)=>{return field('chapter',t('اسم الفصل أو رقمه','Chapter'))+area('summary',t('ملخصك بكلماتك','In your own words'))+btn(t('حفظ الفصل','Save chapter'))+items((b.abstracts||[]).map(x=>block(x.title+' • '+words(x.text).length+t(' كلمة',' words'))+block(x.text)+D(x.id)))},(a,s,b,k,v)=>{if(a==='remove')b.abstracts=drop(b.abstracts,v);else(b.abstracts??=[]).push({title:need('chapter'),text:need('summary'),id:id()})});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 089  سجل الشخصيات وعلاقاتها
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الحقول المطلوبة','Complete the required fields'));return v},pickList=()=>all().map(x=>[x.id,name(x)]),drop=(arr,k)=>arr.filter(x=>x.id!==k),D=(v)=>btn(t('إزالة','Remove'),'remove',v),tag=x=>core.vocab?.[x]?t(...core.vocab[x]):x,tags=()=>Object.keys(core.vocab||{}).map(x=>[x,tag(x)]),done=x=>entry(x.id).finished||core.shelf?.()[x.id]===3,choose=arr=>arr[Math.floor(Math.random()*arr.length)],plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),uniq=xs=>unique(xs.filter(Boolean)),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim();
+R.add(89,4,['سجل الشخصيات وعلاقاتها','Character connections'],(s,b,k)=>{return field('person',t('الشخصية','Character'))+field('link',t('العلاقة','Connection'))+field('other',t('الشخصية الأخرى','Other character'))+btn(t('إضافة رابط','Connect'))+items((b.edges||[]).map(x=>block(x.p+' ← '+x.rel+' → '+x.q)+D(x.id)))+block(t('الأكثر اتصالًا • ','Most links • ')+uniq((b.edges||[]).flatMap(x=>[x.p,x.q])).map(y=>[y,b.edges.filter(x=>x.p===y||x.q===y).length]).sort((x,y)=>y[1]-x[1]).slice(0,3).map(x=>x.join(' × ')).join(' • '))},(a,s,b,k,v)=>{if(a==='remove')b.edges=drop(b.edges,v);else(b.edges??=[]).push({p:need('person'),rel:need('link'),q:need('other'),id:id()})});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
