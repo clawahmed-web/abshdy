@@ -740,3 +740,15 @@ const places=unique(notes().map(([,x])=>x.place).filter(Boolean)).sort();return 
 },(a,s,b,k,v)=>{b.place=value('place').trim();b.spot=value('spot').trim()});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 041  جرد المكتبة حسب المكان
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(41,1,['جرد المكتبة حسب المكان','Inventory check by location'],(s,b,k)=>{
+const shelf=notes().filter(([,x])=>x.place&&(!b.place||x.place===b.place));return block(b.place||t('كل المواقع','All locations'))+meter(shelf.filter(([,x])=>x.checked===now()).length,shelf.length)+items(shelf.map(([j,x])=>block(name(j)+' • '+x.place+' / '+x.spot)+btn(x.checked===now()?t('✓ موجود اليوم','✓ Found today'):t('تأكيد وجوده','Mark as found'),'toggle',j)+block(x.checked||'')),t('سجّل مكان النسخة أولًا','Record copy locations first'))
+},(a,s,b,k,v)=>{let x=entry(v);if(x.checked===now())delete x.checked;else x.checked=now()});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
