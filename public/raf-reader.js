@@ -494,3 +494,15 @@ const y=String(s.year||now().slice(0,4)),annual=sessions().filter(x=>x.date.star
 },(a,s,b,k,v)=>{s.year=+value('year')});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 021  هدف الصفحات اليومي
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(21,2,['هدف الصفحات اليومي','Daily page goal'],(s,b,k)=>{
+const n=dayTotal(now()),target=s.pageGoal||20;return num('goal',t('صفحات في اليوم','Pages per day'),target,1,10000)+choose()+meter(n,target)+block(n>=target?t('حققت هدف اليوم','Goal reached'):t('متبقي • ','Pages to go • ')+(target-n))
+},(a,s,b,k,v)=>{s.pageGoal=+value('goal')});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
