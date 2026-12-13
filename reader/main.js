@@ -812,3 +812,15 @@ return field('reason',t('سبب التوقف','Reason for pausing'),b.pause?.rea
 },(a,s,b,k,v)=>{if(a==='resume')delete entry(v).pause;else b.pause={reason:req('reason'),until:value('until')}});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 048  المراجعة الدورية للعلامات
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(48,0,['المراجعة الدورية للعلامات','Bookmark review queue'],(s,b,k)=>{
+const pending=notes().flatMap(([j,x])=>(x.bookmarks||[]).filter(r=>!r.again||r.again<=now()).map(r=>({...r,j})));return block(t('علامات جاهزة للمراجعة • ','Ready for review • ')+pending.length)+items(pending.map(r=>btn(name(r.j)||r.j,'pick',r.j)+block(r.page+' • '+r.text)+btn(t('راجع غدًا','Tomorrow'),'soon',r.id)+btn(t('مراجعة بعد أسبوع','In one week'),'later',r.id)))
+},(a,s,b,k,v)=>{const mark=notes().flatMap(([,x])=>x.bookmarks||[]).find(r=>r.id===v);if(mark)mark.again=shift(now(),a==='soon'?1:7)});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
