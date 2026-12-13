@@ -680,3 +680,15 @@ const cc=s.collections||[];return items(cc.flatMap((c,j)=>cc.slice(j+1).map(d=>{
 },(a,s,b,k,v)=>{});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 036  إنجاز كل مجموعة
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(36,1,['إنجاز كل مجموعة','Progress by collection'],(s,b,k)=>{
+return items((s.collections||[]).map(c=>{const bs=booksBy(c.ids),finished=bs.filter(([j,x])=>x.finished||core.shelf?.()[j]===3).length;return block(c.title+' • '+t('مكتمل','finished'))+meter(finished,bs.length)+block(t('الصفحات المسجّلة • ','Recorded pages • '))+meter(sum(bs.map(([,x])=>x.page)),sum(bs.map(([,x])=>x.total)))}))
+},(a,s,b,k,v)=>{});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
