@@ -1160,3 +1160,11 @@ const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الح�
 R.add(87,4,['إخفاء كلمات النص للمراجعة','Cloze practice'],(s,b,k)=>{return area('passage',t('مقطع للاختبار','Passage'),b.cloze?.text)+field('word',t('الكلمة المخفية','Hidden word'),b.cloze?.word)+btn(t('صنع تمرين','Create exercise'))+(b.cloze?block(b.cloze.text.replaceAll(b.cloze.word,'_____'))+btn(t('حفظ في البطاقات','Make card'),'card'):'')},(a,s,b,k,v)=>{if(a==='card'){let x=b.cloze;(b.cards??=[]).push({id:id(),q:x.text.replaceAll(x.word,'_____'),ans:x.word,due:now(),level:0})}else{let word=need('word'),text=need('passage');if(!text.includes(word))throw Error(t('الكلمة غير موجودة في المقطع','Word not found'));b.cloze={word,text}}});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 088  ملخصات الفصول
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الحقول المطلوبة','Complete the required fields'));return v},pickList=()=>all().map(x=>[x.id,name(x)]),drop=(arr,k)=>arr.filter(x=>x.id!==k),D=(v)=>btn(t('إزالة','Remove'),'remove',v),tag=x=>core.vocab?.[x]?t(...core.vocab[x]):x,tags=()=>Object.keys(core.vocab||{}).map(x=>[x,tag(x)]),done=x=>entry(x.id).finished||core.shelf?.()[x.id]===3,choose=arr=>arr[Math.floor(Math.random()*arr.length)],plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),uniq=xs=>unique(xs.filter(Boolean)),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim();
+R.add(88,4,['ملخصات الفصول','Chapter abstracts'],(s,b,k)=>{return field('chapter',t('اسم الفصل أو رقمه','Chapter'))+area('summary',t('ملخصك بكلماتك','In your own words'))+btn(t('حفظ الفصل','Save chapter'))+items((b.abstracts||[]).map(x=>block(x.title+' • '+words(x.text).length+t(' كلمة',' words'))+block(x.text)+D(x.id)))},(a,s,b,k,v)=>{if(a==='remove')b.abstracts=drop(b.abstracts,v);else(b.abstracts??=[]).push({title:need('chapter'),text:need('summary'),id:id()})});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
