@@ -407,3 +407,16 @@ const metric=s.weekUnit||'pages',vals=Array.from({length:7},(_,j)=>shift(now(),j
 },(a,s,b,k,v)=>{s.weekUnit=value('unit')});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 015  تقويم القراءة الشهري
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(15,2,['تقويم القراءة الشهري','Monthly reading calendar'],(s,b,k)=>{
+const mo=s.month||now().slice(0,7),start=mo+'-01',n=new Date(Date.UTC(+mo.slice(0,4),+mo.slice(5),0)).getUTCDate(),offset=new Date(start).getUTCDay();
+return field('mo',t('الشهر','Month'),mo,'month','required min="1900-01" max="2200-12"')+choose(t('عرض','View'))+block(t('الأحد أول الأسبوع. اختر يومًا لمعرفة ما قرأته.','Sunday first. Choose a day for its reading log.'))+'<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));direction:ltr">'+Array.from({length:offset},()=>'<span></span>').join('')+Array.from({length:n},(_,j)=>{let d=shift(start,j);return '<button type="button" data-do="day" data-val="'+d+'" style="padding:5px 0;margin:2px;border:1px solid #719280;background:'+(dayTotal(d,'minutes')?'#166450;color:white':'transparent;color:inherit')+'">'+(j+1)+'</button>'}).join('')+'</div>'+(s.pickedDay?block(s.pickedDay)+items(sessions().filter(r=>r.date===s.pickedDay).map(r=>btn(name(r.k)||r.k,'pick',r.k)+block(r.minutes+t(' دقيقة',' min')))):'')
+},(a,s,b,k,v)=>{if(a==='day')s.pickedDay=v;else{check(/^(19[0-9]{2}|20[0-9]{2}|21[0-9]{2}|2200)-(0[1-9]|1[0-2])$/.test(value('mo')),'اختر شهرًا صحيحًا','Select a valid month');s.month=value('mo');delete s.pickedDay}});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
