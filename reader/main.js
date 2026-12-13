@@ -281,7 +281,7 @@ ui.addEventListener('click',async ev=>{
  if(a==='close')return close();if(a==='pick')return go(2,v);if(a==='goto')return go(+v);
  if(a==='save'&&!form().reportValidity())return;
  const m=mods.find(m=>m.n===active),b=state.books[selected]??={};notice='';
- try{const res=await m.action(a,state,b,selected,v);if(res===false)return;state.selected=selected;save();if([52,53,54].includes(active))publishPersonal();else core.resumeShelf?.();if(!notice)notice=t('تم التحديث','Updated');render()}catch(err){announce(err.message)}
+ try{const res=await m.action(a,state,b,selected,v);if(res===false||a==="cancelMerge"){if(a==="cancelMerge")render();return}state.selected=selected;save();if([52,53,54,103].includes(active))publishPersonal();else core.resumeShelf?.();if(!notice)notice=t('تم التحديث','Updated');render()}catch(err){announce(err.message)}
 });
 const add=(n,g,label,html,action)=>mods.push({n,g,label,html,action});
 const R=host.rafDesk={t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read,add,mods,open:(n=2,k)=>{go(n,k);if(!ui.open)ui.showModal()}};
@@ -1315,3 +1315,128 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
 
 
 ;document.querySelector('raf-discovery')?.rafCore?.resumeShelf();
+
+// 103 • Import only library fields from the private desk's v1 backup.
+;((R)=>{
+ if(!R)return
+ const {t,core,btn,block,query,announce,all,stamp,download,now}=R
+ const isRecord=x=>!!x&&typeof x==='object'&&!Array.isArray(x)
+ const check=x=>{if(!x)throw Error(t('ملف غير صالح. اختَر نسخة المفكرة الأصلية.','Invalid file. Select the original desk backup.'))}
+ const string=(x,n)=>{check(typeof x==='string'&&x.length<=n);return x}
+ const integer=(x,min,max)=>{check(Number.isInteger(x)&&x>=min&&x<=max);return x}
+ const dated=x=>{check(typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x);return x}
+ const safeId=x=>{check(typeof x==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(x)&&!Object.hasOwn(Object.prototype,x));return x}
+ const pair=(xs,n)=>{check(Array.isArray(xs)&&xs.length===2);return xs.map(x=>string(x,n))}
+ const signature=x=>JSON.stringify([x.title[0],x.author[0]].map(s=>s.trim().toLowerCase()))
+ function merge(raw,s){
+  check(raw?.version===1&&isRecord(raw.desk?.books)&&isRecord(raw.shelf))
+  const desk=structuredClone(s),shelf={...core.shelf()},ids=new Map(),titles=new Map()
+  for(const x of all()){ids.set(x.id,x.id);if(x.id.startsWith('user-'))titles.set(signature(x),x.id)}
+  const count={books:0,shelf:0,progress:0,notes:0,sessions:0,bookmarks:0}
+  let skipped=0
+  const custom=raw.desk.custom??[]
+  check(Array.isArray(custom))
+  const seen=new Set()
+  for(const item of custom){
+   check(isRecord(item))
+   const id=safeId(item.id)
+   check(id.startsWith('user-')&&!seen.has(id));seen.add(id)
+   const x={id,title:pair(item.title,180),author:pair(item.author,120),desc:pair(item.desc,600)}
+   check(x.title[0].trim()&&Array.isArray(item.tags))
+   x.tags=item.tags.filter(tag=>typeof tag==='string'&&Object.hasOwn(core.vocab,tag))
+   const same=titles.get(signature(x))
+   if(ids.has(id))continue
+   if(same){ids.set(id,same);continue}
+   ids.set(id,id);titles.set(signature(x),id);(desk.custom??=[]).push(x);count.books++
+  }
+  const keys=new Set([...Object.keys(raw.desk.books),...Object.keys(raw.shelf)])
+  for(const src of keys){
+   const id=ids.get(src)
+   if(!id){skipped++;continue}
+   const from=raw.desk.books[src]??{}
+   check(isRecord(from))
+   const dest=desk.books[id]??={}
+   const level=integer(raw.shelf[src]??0,0,3)
+   if(from.memo){
+    const text=string(from.memo,6000)
+    if(!dest.memo?.trim()){dest.memo=text;count.notes++}
+    else if(dest.memo!==text)skipped++
+   }
+   const mismatch=!!(from.total&&dest.total&&dest.total!==from.total)
+   if(from.total!=null){
+    const total=integer(from.total,1,100000),page=integer(from.page??0,0,total)
+    if(mismatch)skipped++
+    else if(!dest.total||page>(dest.page||0)){
+     dest.total=total;dest.page=page;dest.lastProgress=stamp()
+     if(page===total&&from.finished)dest.finished=dated(from.finished)
+     if(from.started&&!dest.started)dest.started=dated(from.started)
+     count.progress++
+    }
+   }
+   if(!mismatch&&level>(shelf[id]||0)){shelf[id]=level;count.shelf++}
+   for(const type of ['sessions','bookmarks']){
+    const entries=from[type]??[]
+    check(Array.isArray(entries))
+    if(type==='bookmarks'&&mismatch){skipped+=entries.length;continue}
+    const known=new Set((dest[type]||[]).map(x=>x.id))
+    for(const row of entries){
+     check(isRecord(row))
+     const rid=safeId(row.id)
+     if(known.has(rid))continue
+     const entry=type==='sessions'
+      ?{id:rid,date:dated(row.date),minutes:integer(row.minutes,1,1440),pages:integer(row.pages,0,100000)}
+      :{id:rid,page:integer(row.page,1,100000),text:string(row.text,240)}
+     ;(dest[type]??=[]).push(entry);known.add(rid);count[type]++
+    }
+   }
+  }
+  return {desk,shelf,count,skipped,changed:Object.values(count).some(Boolean)}
+ }
+ function summary({count:c,skipped}){
+  return t('كتب شخصية '+c.books+' · الرف '+c.shelf+' · تقدّم '+c.progress+' · ملاحظات '+c.notes+' · جلسات '+c.sessions+' · علامات '+c.bookmarks+' · تخطّي '+skipped,
+   'Personal books '+c.books+' · Shelf '+c.shelf+' · Progress '+c.progress+' · Notes '+c.notes+' · Sessions '+c.sessions+' · Bookmarks '+c.bookmarks+' · Skipped '+skipped)
+ }
+ function persist(plan,s){
+  const a='raf-desk-v1',b='raf-discover-2026-v2'
+  const original=localStorage.getItem(a),prefs=JSON.parse(localStorage.getItem(b)||'{}')
+  try{
+   localStorage.setItem(a,JSON.stringify(plan.desk))
+   try{localStorage.setItem(b,JSON.stringify({...prefs,shelf:plan.shelf}))}
+   catch(err){if(original===null)localStorage.removeItem(a);else localStorage.setItem(a,original);throw err}
+  }catch{throw Error(t('تعذر حفظ المكتبة. تحقق من المساحة.','Unable to save the library. Check storage space.'))}
+  Object.assign(s,plan.desk);Object.assign(core.shelf(),plan.shelf)
+ }
+ let pending=null
+ R.add(103,4,['نقل مكتبتي','Transfer my library'],()=>{
+  pending=null
+  return block(t('انقل نسخة المفكرة بين جهازين. الدمج يحتفظ بالملاحظات المحلية والتقدم الأعلى. لو اختلف عدد صفحات الكتاب، نتخطى تقدمه وعلاماته. لا يشمل النقل المجموعات أو الأهداف أو البطاقات.','Move your desk backup between devices. Local notes and higher progress win. Different page counts skip progress and bookmarks. Collections, goals and flashcards are excluded.'))+
+    block(t('الملف يتضمن بيانات خاصة وغير مشفر.','The file contains private, unencrypted data.'))+
+    btn(t('تنزيل نسخة المفكرة','Download desk backup'),'exportDesk')+
+    '<input aria-label="'+t('ملف المفكرة','Desk backup')+'" name="transferFile" type="file" accept=".json,application/json" required>'+
+    btn(t('معاينة الدمج','Preview merge'))+'<div id="mergeReview" role="status"></div>'
+ },async(a,s)=>{
+  if(a==='exportDesk'){
+   download('desk-'+now()+'.json',JSON.stringify({version:1,created:stamp(),desk:s,shelf:core.shelf()}),'application/json');return false
+  }
+  if(a==='cancelMerge'){pending=null;announce(t('تم الإلغاء بدون تغيير','Cancelled without changes'));return}
+  const picker=query('[name=transferFile]')
+  if(a==='applyMerge'){
+   check(pending&&pending.file===picker.files[0])
+   const plan=merge(pending.raw,s);persist(plan,s);pending=null
+   announce(t('تم الدمج • ','Merged • ')+summary(plan));return
+  }
+  const file=picker.files[0],review=query('#mergeReview')
+  review.replaceChildren();pending=null
+  picker.onchange=()=>{review.replaceChildren();pending=null}
+  check(file&&file.size<=5000000)
+  const raw=await file.text().then(x=>JSON.parse(x)).catch(()=>check(false))
+  if(!picker.isConnected||picker.files[0]!==file)return false
+  const plan=merge(raw,s)
+  review.textContent=(plan.changed?t('المعاينة • ','Preview • '):t('لا توجد إضافات جديدة • ','No new data • '))+summary(plan)
+  if(plan.changed){
+   pending={file,raw}
+   review.insertAdjacentHTML('beforeend',btn(t('تأكيد الدمج','Confirm merge'),'applyMerge')+btn(t('إلغاء','Cancel'),'cancelMerge'))
+  }
+  return false
+ })
+})(document.querySelector('raf-discovery')?.rafDesk)

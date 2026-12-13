@@ -1,9 +1,11 @@
 # سجل تنزيل السورس
-كل صف يفتح المشروع كاملًا عند هذا التعديل. رابط الإصدار الحالي يتبع الفرع، والنسخ السابقة مثبتة بمعرّف التعديل.
 
-| الباتش | التغيير | الكود |
+[المنفّذ والمتبقي](PATCHES.md)
+
+| الباتش | التغيير المنفّذ | السورس الكامل |
 |---|---|---|
-| 102 | متابعة القراءة من آخر صفحة وتقدير الوقت والأولوية حسب موعد الانتهاء | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/alaraf-reader.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/alaraf-reader) |
+| 103 | نقل الكتب الشخصية والرف والصفحات والجلسات والعلامات والملاحظات من نسخة المفكرة مع معاينة قبل الدمج | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/alaraf-reader.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/alaraf-reader) |
+| 102 | متابعة القراءة من آخر صفحة وتقدير الوقت والأولوية حسب موعد الانتهاء | [ZIP](https://github.com/clawahmed-web/abshdy/archive/78580b4587f857a88a9b77180a5b6dda3b30f3e8.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/78580b4587f857a88a9b77180a5b6dda3b30f3e8) |
 | 101 | ربط الكتب الشخصية بالبحث والرف والترشيحات وإتاحة تعديلها من بطاقة الكتاب | [ZIP](https://github.com/clawahmed-web/abshdy/archive/1146f33bcb3130f528a9d4fddca0a9b410f15e72.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/1146f33bcb3130f528a9d4fddca0a9b410f15e72) |
 | 100 | البحث في وظائف المفكرة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/f9f0691d553f27d3f986cb2eb19e18650affa06f.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/f9f0691d553f27d3f986cb2eb19e18650affa06f) |
 | 099 | اختصارات أدوات المفكرة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/930cbfd8536041d3403c63c25b00030060c26944.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/930cbfd8536041d3403c63c25b00030060c26944) |
