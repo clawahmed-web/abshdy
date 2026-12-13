@@ -632,3 +632,19 @@ btn(p,'ابدأ',()=>C.study(p,F.exam.shuffle(C.all.filter(x=>!+chapter.value||g
 },'بطاقات الاسترجاع')
 })();
 
+
+// 044  صناديق لايتنر للمراجعة
+// 044  صناديق لايتنر للمراجعة
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const C=F.cards;C.rating.push((x,pass)=>{x.box=pass?Math.min(5,(x.box||0)+1):0;x.due=pass?Date.now()+86400000*[0,1,3,7,14,30][x.box]:Date.now()})
+tool('صناديق لايتنر للمراجعة',p=>{
+
+const due=C.all.filter(x=>!x.due||x.due<=Date.now())
+el('p',p,'تذكّر الإجابة ينقل البطاقة إلى موعد أبعد، والخطأ يعيدها إلى البداية. تُراجع البطاقة الجديدة اليوم.')
+table(p,['الموعد بعد النجاح','بطاقات منتظرة'],[1,3,7,14,30].map((n,z)=>[n+' يوم',C.all.filter(x=>x.box===z+1&&x.due>Date.now()).length]))
+btn(p,'راجع المستحق الآن • '+due.length,()=>C.study(p,F.exam.shuffle(due))).disabled=!due.length
+
+},'بطاقات الاسترجاع')
+})();
+
