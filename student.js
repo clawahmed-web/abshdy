@@ -704,3 +704,20 @@ btn(p,'اخلط من جديد',paint)
 },'بطاقات الاسترجاع')
 })();
 
+
+// 048  إحصاءات أداء البطاقات
+// 048  إحصاءات أداء البطاقات
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const C=F.cards;
+tool('إحصاءات أداء البطاقات',p=>{
+
+const visited=C.all.filter(x=>x.tries)
+el('p',p,'راجعت '+visited.length+' من '+C.all.length+' بطاقات، الأصعب أولًا.')
+const rank=visited.sort((a,b)=>(b.misses||0)/b.tries-(a.misses||0)/a.tries)
+table(p,['الوجه','المحاولات','التعثر'],rank.map(x=>[x.a.slice(0,45),x.tries,(100*(x.misses||0)/x.tries).toFixed(1)+'%']))
+btn(p,'تدريب أكثر خمس بطاقات تعثرًا',()=>C.study(p,rank.filter(x=>x.misses).slice(0,5))).disabled=!rank.some(x=>x.misses)
+
+},'بطاقات الاسترجاع')
+})();
+
