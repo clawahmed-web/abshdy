@@ -1,5 +1,10 @@
 # سجل الباتشات وخطة العمل
 
+## تم في 115
+حفظ تقدم وعلامات الطبعة المستوردة في الأرشيف عند الاحتفاظ بالطبعة المحلية.
+
+**الاختبارات** 6 تحققًا جديدًا و55 تحققًا رجعيًا لكل من المصدر والواجهة (122 تحققًا ناجحًا). لم يُشغّل المتصفح.
+
 ## تم في 114
 نقل تقييمات الكتب والمراجعات النصية مع اختيار مستقل عند التعارض.
 
@@ -60,7 +65,7 @@
 
 **الاختبارات**  استيراد نسخة من جهاز آخر وتجربة الإلغاء، رفض الملفات غير الصالحة، منع تكرار الجلسات، والتحقق من بقاء التقدم الأعلى.
 
-## المتبقي بعد 114
+## المتبقي بعد 115
 
 تحسين الاستعادة وتأمين النسخ الاحتياطية وإجراء اختبارات المتصفح. لا تُحسب الإضافات مكتملة قبل الاختبار.
 
@@ -69,7 +74,8 @@
 
 | الباتش | التغيير المنفّذ | السورس الكامل |
 |---|---|---|
-| 114 | نقل تقييمات الكتب والمراجعات النصية مع اختيار مستقل عند التعارض | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/alaraf-reader.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/alaraf-reader) |
+| 115 | حفظ تقدم وعلامات الطبعة المستوردة في الأرشيف عند الاحتفاظ بالطبعة المحلية | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/alaraf-reader.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/alaraf-reader) |
+| 114 | نقل تقييمات الكتب والمراجعات النصية مع اختيار مستقل عند التعارض | [ZIP](https://github.com/clawahmed-web/abshdy/archive/b3ea2ab3bebf8e6adbed8de383a93a48dee79378.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/b3ea2ab3bebf8e6adbed8de383a93a48dee79378) |
 | 113 | نقل اقتباسات الكتب ومراجعها مع منع تكرار المحتوى والحفاظ على المصادر المختلفة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/a8806e40e94f8d9dd800e8b305778d024b15a6cc.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/a8806e40e94f8d9dd800e8b305778d024b15a6cc) |
 | 112 | نقل ملخصات فصول الكتب مع حفظ النسخ المختلفة ومنع التكرار | [ZIP](https://github.com/clawahmed-web/abshdy/archive/521b7bc7f57c4703f13836f6de496ca907e60eab.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/521b7bc7f57c4703f13836f6de496ca907e60eab) |
 | 111 | نقل قاموس المفردات الشخصي مع معاينة تعارض المعاني والأمثلة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/5599b7ef9ee2eba091437540ddfff9cb584ef985.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/5599b7ef9ee2eba091437540ddfff9cb584ef985) |

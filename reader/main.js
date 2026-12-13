@@ -1581,10 +1581,23 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
     const entries=from[type]??[]
     check(Array.isArray(entries))
     if(type==='bookmarks'&&mismatch&&!switched){
-     for(const row of entries){check(isRecord(row));safeId(row.id);integer(row.page,1,100000);string(row.text,240)}
+     const total=integer(from.total,1,100000),page=integer(from.page??0,0,total)
+     const prior=dest.editions?.[total],merged=[...(prior?.bookmarks||[])],known=new Set(merged.map(m=>m.id))
+     let added=0
+     for(const row of entries){
+      check(isRecord(row))
+      const mark={id:safeId(row.id),page:integer(row.page,1,total),text:string(row.text,240)}
+      if(known.has(mark.id))continue
+      known.add(mark.id);merged.push(mark);added++
+     }
      if(from.finished)dated(from.finished)
      if(from.started)dated(from.started)
-     skipped+=entries.length;continue
+     const best=Math.max(prior?.page||0,page)
+     if(!prior||prior.page!==best||added){
+      ;(dest.editions??={})[total]={page:best,bookmarks:merged}
+      count.archives++;count.archiveMarks+=added
+     }
+     continue
     }
     const known=new Set((dest[type]||[]).map(x=>x.id))
     for(const row of entries){
@@ -1676,7 +1689,7 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
  let pending=null
  R.add(103,4,['نقل مكتبتي','Transfer my library'],()=>{
   pending=null
-  return block(t('انقل نسخة المفكرة بين جهازين. الدمج يحتفظ بالملاحظات المحلية افتراضيًا؛ راجع النصين عند الاختلاف. ويحتفظ بالتقدم الأعلى. عند اختلاف الطبعات اختَر الطبعة وصفحة الاستكمال. نجمع المجموعات بنفس الاسم ونضيف الكتب في آخر الطابور. راجع الأهداف والمواعيد. تُنقل البطاقات الجديدة ومواعيدها مع إمكانية اختيار سجل المراجعة للبطاقات المطابقة. يُدمج أرشيف الطبعات دون تغيير صفحة الطبعة النشطة. تُنقل المفردات والملخصات والاقتباسات وتقييمات الكتب ومراجعاتها مع معاينة التعارضات.','Move your desk backup between devices. Local notes win by default; compare conflicting notes. Higher progress wins. Choose the edition and resume point when lengths differ. Collections with matching names are merged. New queue entries are appended. Review goals and deadlines. New flashcards and schedules are included; matching cards offer a choice of review record. Edition archives merge without changing the active page. Glossary terms, chapter summaries, quotes, ratings and book reviews transfer with conflict choices.'))+
+  return block(t('انقل نسخة المفكرة بين جهازين. الدمج يحتفظ بالملاحظات المحلية افتراضيًا؛ راجع النصين عند الاختلاف. ويحتفظ بالتقدم الأعلى. عند اختلاف الطبعات اختَر الطبعة وصفحة الاستكمال. نجمع المجموعات بنفس الاسم ونضيف الكتب في آخر الطابور. راجع الأهداف والمواعيد. تُنقل البطاقات الجديدة ومواعيدها مع إمكانية اختيار سجل المراجعة للبطاقات المطابقة. يُدمج أرشيف الطبعات، وتُحفظ علامات الطبعة المستوردة عند اختيار الطبعة المحلية، دون تغيير صفحة الطبعة النشطة. تُنقل المفردات والملخصات والاقتباسات وتقييمات الكتب ومراجعاتها مع معاينة التعارضات.','Move your desk backup between devices. Local notes win by default; compare conflicting notes. Higher progress wins. Choose the edition and resume point when lengths differ. Collections with matching names are merged. New queue entries are appended. Review goals and deadlines. New flashcards and schedules are included; matching cards offer a choice of review record. Edition archives merge, preserving incoming edition bookmarks when the local edition is kept, without changing the active page. Glossary terms, chapter summaries, quotes, ratings and book reviews transfer with conflict choices.'))+
     block(t('الملف يتضمن بيانات خاصة وغير مشفر.','The file contains private, unencrypted data.'))+
     btn(t('تنزيل نسخة المفكرة','Download desk backup'),'exportDesk')+
     '<input aria-label="'+t('ملف المفكرة','Desk backup')+'" name="transferFile" type="file" accept=".json,application/json" required>'+
