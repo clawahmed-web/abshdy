@@ -473,3 +473,21 @@ p.oninput=run;run();return ()=>p.oninput=null
 },'مركز الاختبارات')
 })();
 
+
+// 036  مراجعة مبنية على تكرار الخطأ
+// 036  مراجعة مبنية على تكرار الخطأ
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const E=F.exam;
+tool('مراجعة مبنية على تكرار الخطأ',p=>{
+
+let stat=new Map()
+E.log.flatMap(x=>x.questions).forEach(x=>{let key=E.token(x),row=stat.get(key)||{j:x.j,kind:x.kind,errors:0,n:0};row.n++;row.errors+=x.ok?0:1;stat.set(key,row)})
+let q=[...stat.values()].filter(x=>x.errors>=2).sort((x,y)=>y.errors-x.errors)
+if(!q.length){el('p',p,'يعرض التدريب الأسئلة التي تعثّرت فيها مرتين على الأقل.');return}
+table(p,['الدرس','الفئة','أخطاء/محاولات'],q.map(x=>[D[x.j][2],x.kind==='num'?'حساب':'فهم',x.errors+'/'+x.n]))
+btn(p,'إعادة تدريب الأكثر تكرارًا',()=>E.start(q.slice(0,10).map(({j,kind})=>({j,kind}))))
+
+},'مركز الاختبارات')
+})();
+
