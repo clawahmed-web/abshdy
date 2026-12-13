@@ -232,3 +232,23 @@ const hint=el('small',p)
 },'مركز الاختبارات')
 })();
 
+
+// 022  تدريب حسابي على فصل
+// 022  تدريب حسابي على فصل
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+
+const E=F.exam
+E.value=v=>Number(String(v).trim().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[٫,]/g,'.'))
+E.format.num={q:r=>r[11],solution:r=>r[12],why:r=>r[14],correct:(r,x)=>!!x&&Number.isFinite(E.value(x))&&Math.abs(E.value(x)-Number(r[12]))<=Math.abs(Number(r[12]))*.001,input(p,r,x,change){let a=key(p,'text','أدخل الرقم فقط بالوحدة المطلوبة',x.ans||'');a.dir='ltr';a.oninput=()=>change(a.value.trim())}}
+E.questions=(bank,c)=>bank.flatMap(j=>(c.kind===2?['mc','num']:[c.kind===1?'num':'mc']).map(kind=>({j,kind})))
+E.setup.push(p=>{let a=choose(p,'نوع الأسئلة',['اختيار','حسابي','مزيج']);return cfg=>cfg.kind=+a.value})
+
+tool('تدريب حسابي على فصل',p=>{
+
+const chapter=choose(p,'الفصل',arCh,k)
+btn(p,'اختبرني في مسائل الفصل',()=>E.start(E.shuffle(all.filter(j=>group(j)==chapter.value)).map(j=>({j,kind:'num'}))))
+
+},'مركز الاختبارات')
+})();
+
