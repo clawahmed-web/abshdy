@@ -788,3 +788,15 @@ const stats=notes().flatMap(([j,x])=>{let mins=sum(sessions(j).map(r=>r.minutes)
 },(a,s,b,k,v)=>{});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 046  سجل إعادة القراءة
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(46,0,['سجل إعادة القراءة','Reread log'],(s,b,k)=>{
+return date('when',t('تاريخ إعادة القراءة','Reread date'),now(),'max="'+now()+'"')+area('change',t('ما الذي لاحظته هذه المرّة؟','What changed for you this time?'))+choose()+block(t('عدد مرات الإعادة • ','Rereads • ')+(b.rereads?.length||0))+items([...(b.rereads||[])].sort((x,y)=>y.when.localeCompare(x.when)).map(r=>block(r.when+' • '+r.text)+btn(t('إزالة','Remove'),'del',r.id)))
+},(a,s,b,k,v)=>{if(a==='del')b.rereads=b.rereads.filter(r=>r.id!==v);else(b.rereads??=[]).push({id:id(),when:value('when'),text:req('change')})});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
