@@ -324,3 +324,15 @@ const tags=unique(notes().flatMap(([,x])=>x.tags||[]));return field('tags',t('ا
 },(a,s,b,k,v)=>{b.tags=unique([...lines(value('tags')),...(a==='tag'?[v]:[])])});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 009  بحث داخل مفكرتي
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(9,0,['بحث داخل مفكرتي','Search personal writing'],(s,b,k)=>{
+const q=(s.noteQuery||'').toLowerCase();return field('text',t('كلمة في ملاحظة أو مراجعة أو علامة','Search notes, reviews and bookmarks'),s.noteQuery)+btn(t('ابحث','Search'))+items(notes().flatMap(([i,x])=>[x.memo,x.review,...(x.bookmarks||[]).map(r=>r.text),...(x.journal||[]).map(r=>r.text)].filter(txt=>txt&&txt.toLowerCase().includes(q)).map(txt=>btn(name(i)||i,'pick',i)+block(txt))))
+},(a,s,b,k,v)=>{s.noteQuery=value('text').trim()});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
