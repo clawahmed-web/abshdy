@@ -312,3 +312,15 @@ const end=b.finished||now();return date('start',t('بدأت في','Started on'),
 },(a,s,b,k,v)=>{const start=value('start'),end=value('end');check(!end||end>=start,'تاريخ النهاية يسبق البداية','End date is before the start');b.started=start;b.finished=end});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 007  التقييم ومراجعتي للكتاب
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(7,0,['التقييم ومراجعتي للكتاب','Ratings and reviews'],(s,b,k)=>{
+return select('stars',t('تقييمي','My rating'),[[0,t('بدون تقييم','Unrated')],...[1,2,3,4,5].map(v=>[v,'★'.repeat(v)])],b.rating||0)+area('review',t('مراجعتي','My review'),b.review)+choose()+items(notes().filter(([,x])=>x.rating||x.review).sort((x,y)=>(y[1].rating||0)-(x[1].rating||0)).map(([i,x])=>btn(name(i)||i,'pick',i)+'★'.repeat(x.rating||0)+block(x.review||'')))
+},(a,s,b,k,v)=>{b.rating=+value('stars');b.review=value('review').trim()});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
