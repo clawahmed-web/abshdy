@@ -1112,3 +1112,11 @@ const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الح�
 R.add(81,4,['مراجعة متباعدة بالاسترجاع','Spaced recall'],(s,b,k)=>{return ((x)=>x?block(x.q)+'<details><summary>'+t('كشف الإجابة','Reveal answer')+'</summary>'+block(x.ans)+btn(t('نسيتها','Again'),'again',x.id)+btn(t('تذكرتها','Remembered'),'ok',x.id)+'</details>':block(t('لا توجد بطاقات مستحقة الآن.','No cards due.'))+btn(t('إنشاء بطاقة','Create card'),'goto',80))((b.cards||[]).find(x=>x.due<=now()))},(a,s,b,k,v)=>{let x=b.cards.find(y=>y.id===v);x.level=a==='again'?0:Math.min(6,x.level+1);x.due=plus(now(),[0,1,3,7,14,30,60][x.level]);x.attempts=(x.attempts||0)+1;x.errors=(x.errors||0)+Number(a==='again');b.cards=[...drop(b.cards,v),x]});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 082  جدول المراجعات لكل الكتب
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الحقول المطلوبة','Complete the required fields'));return v},pickList=()=>all().map(x=>[x.id,name(x)]),drop=(arr,k)=>arr.filter(x=>x.id!==k),D=(v)=>btn(t('إزالة','Remove'),'remove',v),tag=x=>core.vocab?.[x]?t(...core.vocab[x]):x,tags=()=>Object.keys(core.vocab||{}).map(x=>[x,tag(x)]),done=x=>entry(x.id).finished||core.shelf?.()[x.id]===3,choose=arr=>arr[Math.floor(Math.random()*arr.length)],plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),uniq=xs=>unique(xs.filter(Boolean)),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim();
+R.add(82,4,['جدول المراجعات لكل الكتب','Review forecast'],(s,b,k)=>{return items(rows().filter(([x,y])=>y.cards?.length).map(([x,y])=>btn(name(x),'pick',x.id)+block(t('اليوم والمتأخر ','Due now ')+y.cards.filter(z=>z.due<=now()).length+t(' • خلال الأسبوع القادم ',' • Next seven days ')+y.cards.filter(z=>z.due>now()&&z.due<=plus(now(),7)).length)+block(t('موعد أقرب بطاقة ','Next due ')+y.cards.map(z=>z.due).sort()[0])))},(a,s,b,k,v)=>{});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
