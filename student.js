@@ -572,3 +572,22 @@ const b=btn(box,'صحّح',()=>{if(!answer.value.trim())return;const ok=Math.abs
 },'مركز الاختبارات')
 })();
 
+
+// 041  أنشئ بطاقات للدرس
+// 041  أنشئ بطاقات للدرس
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const C=F.cards={all:read('myCards',[]),save:()=>put('myCards',C.all),create(j,a,b){a=a.trim();b=b.trim();if(!a||!b||C.all.some(x=>x.j===j&&x.a===a))return false;C.all.push({j,a,b,created:Date.now()});C.save();return true}}
+tool('أنشئ بطاقات للدرس',p=>{
+
+const deck=C.all.filter(x=>x.j===i)
+el('h2',p,D[i][2]);let front=area(p,'وجه البطاقة'),back=area(p,'الإجابة'),status=el('p',p)
+btn(p,'أضف البطاقة',()=>{if(!C.create(i,front.value,back.value)){status.textContent='أدخل نصين وتأكد أن السؤال جديد.';return}paint()})
+el('p',p,deck.length+' بطاقة لهذا الدرس')
+for(let x of deck){let details=el('details',p);el('summary',details,x.a);el('p',details,x.b)
+btn(details,'تعديل',()=>{details.replaceChildren();const a=area(details,'السؤال',x.a),b=area(details,'الجواب',x.b);btn(details,'حفظ',()=>{if(!a.value.trim()||!b.value.trim())return;x.a=a.value.trim();x.b=b.value.trim();C.save();paint()})})
+btn(details,'حذف',()=>{if(confirm('حذف البطاقة؟')){C.all.splice(C.all.indexOf(x),1);C.save();paint()}})}
+
+},'بطاقات الاسترجاع')
+})();
+
