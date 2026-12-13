@@ -424,3 +424,19 @@ list(p,[...new Set(tested.filter(x=>+x.cert===3&&!x.ok).map(x=>x.j))])
 },'مركز الاختبارات')
 })();
 
+
+// 033  ورقة طباعة مع مفتاح منفصل
+// 033  ورقة طباعة مع مفتاح منفصل
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const E=F.exam;
+tool('ورقة طباعة مع مفتاح منفصل',p=>{
+
+let q=choose(p,'الفصل',arCh,k)
+function sheet(answers){return all.filter(j=>group(j)==q.value).map((j,z)=>[String(z+1)+'. '+D[j][2],...(answers?[D[j][7],D[j][9],D[j][14]]:[D[j][6],...E.shuffle([D[j][7],D[j][8]]),D[j][11],'_____________________'])].join('\n')).join('\n\n')}
+btn(p,'تنزيل أسئلة الفصل',()=>download('questions.txt','\uFEFF'+sheet(false)))
+btn(p,'تنزيل مفتاح التصحيح',()=>download('key.txt','\uFEFF'+sheet(true)))
+
+},'مركز الاختبارات')
+})();
+
