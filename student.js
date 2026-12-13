@@ -721,3 +721,21 @@ btn(p,'تدريب أكثر خمس بطاقات تعثرًا',()=>C.study(p,rank.
 },'بطاقات الاسترجاع')
 })();
 
+
+// 049  نقل حزم البطاقات بين الأجهزة
+// 049  نقل حزم البطاقات بين الأجهزة
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const C=F.cards;
+tool('نقل حزم البطاقات بين الأجهزة',p=>{
+
+btn(p,'تنزيل البطاقات دون نتائج الإجابات',()=>download('deck.json',JSON.stringify(C.all.map(({j,a,b})=>({j,a,b}))), 'application/json'))
+const input=key(p,'file','استيراد حزمة JSON');input.accept='.json'
+const msg=el('p',p)
+input.onchange=async()=>{try{let f=input.files[0];if(!f||f.size>1e6)throw 0
+let batch=JSON.parse(await f.text());if(!Array.isArray(batch)||batch.length>500||!batch.every(x=>all.includes(x.j)&&[x.a,x.b].every(v=>typeof v==='string'&&v.trim()&&v.length<=5000)))throw 0
+let n=batch.reduce((a,x)=>a+Number(C.create(x.j,x.a,x.b)),0);msg.textContent='دمجنا '+n+' بطاقة جديدة.'}catch{msg.textContent='ملف غير صالح أو أكبر من 1 ميجابايت. الحد 500 بطاقة.'}}
+
+},'بطاقات الاسترجاع')
+})();
+
