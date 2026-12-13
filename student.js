@@ -455,3 +455,21 @@ btn(p,'حفظ '+detail.length+' صفًا',()=>download('scores.csv','\uFEFF'+[['
 },'مركز الاختبارات')
 })();
 
+
+// 035  تقدير الزمن المطلوب لكل سؤال
+// 035  تقدير الزمن المطلوب لكل سؤال
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const E=F.exam;
+tool('تقدير الزمن المطلوب لكل سؤال',p=>{
+
+let duration=key(p,'number','مدة الامتحان بالدقائق',60),mc=key(p,'number','عدد أسئلة الفهم',15),num=key(p,'number','عدد المسائل',10),reserve=key(p,'number','دقائق المراجعة',10),factor=key(p,'number','وزن وقت المسألة مقابل الفهم',2),result=el('div',p)
+function run(){const [d,a,b,r,w]=[duration,mc,num,reserve,factor].map(x=>x.valueAsNumber),unit=(d-r)*60/(a+b*w)
+result.replaceChildren()
+if(![d,a,b,r,w].every(Number.isFinite)||!(r>=0&&a>=0&&b>=0&&w>0&&d>r&&a+b>0&&Number.isInteger(a)&&Number.isInteger(b))){result.textContent='راجع الأعداد وزمن المراجعة';return}
+table(result,['الفئة','ثوانٍ لكل سؤال','إجمالي الدقائق'],[['فهم',Math.floor(unit),(unit*a/60).toFixed(1)],['مسائل',Math.floor(unit*w),(unit*w*b/60).toFixed(1)]])}
+p.oninput=run;run();return ()=>p.oninput=null
+
+},'مركز الاختبارات')
+})();
+
