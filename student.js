@@ -796,3 +796,24 @@ btn(p,'تشغيل بنفس القيم',()=>{const x=L.entries[q.value];labId=x.l
 },'كراسة المعمل')
 })();
 
+
+// 053  المقارنة بين قياسين
+// 053  المقارنة بين قياسين
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const L=F.labbook;
+tool('المقارنة بين قياسين',p=>{
+
+const entries=L.entries,types=labs.map((_,j)=>j).filter(j=>entries.filter(x=>x.lab===j).length>=2)
+if(!types.length){el('p',p,'تحتاج قراءتين لنفس المعمل.');return}
+const q=choose(p,'المعمل',types.map(j=>labs[j][0])),box=el('div',p)
+q.onchange=()=>{box.replaceChildren();let z=types[q.value],rows=entries.filter(x=>x.lab===z),options=rows.map(L.label)
+let a=choose(box,'الأولى',options,1),b=choose(box,'الثانية',options),out=el('div',box)
+a.onchange=b.onchange=()=>{out.replaceChildren();let x=rows[a.value],y=rows[b.value]
+table(out,['المتغير','الأول','الثاني','التغير'],[0,1].map(j=>[labs[z][j+2][0],x.values[j],y.values[j],y.values[j]-x.values[j]]))
+el('p',out,x.result+' → '+y.result).dir='ltr'
+el('p',out,['نفس الإعدادات.','غيّرت عاملًا واحدًا فلا تخلط أثره بعامل آخر.','غيّرت العاملين. ثبّت أحدهما لدراسة الآخر.'][x.values.filter((v,j)=>v!==y.values[j]).length])};a.onchange()};q.onchange()
+
+},'كراسة المعمل')
+})();
+
