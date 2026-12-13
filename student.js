@@ -935,3 +935,21 @@ const a=el('a');a.download='lab-'+labId+'.png';a.href=c.toDataURL();a.click()})
 },'كراسة المعمل')
 })();
 
+
+// 060  نقل قياسات الدائرة إلى الرسم البياني
+// 060  نقل قياسات الدائرة إلى الرسم البياني
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const L=F.labbook;
+tool('نقل قياسات الدائرة إلى الرسم البياني',p=>{
+
+const readings=L.entries.filter(x=>x.lab===0),groups=[...new Set(readings.map(x=>x.values[1]))]
+el('p',p,'لدراسة قانون أوم سجّل في تجربة الدائرة المغلقة قراءتين عند جهدين مختلفين وبنفس المقاومة. في رسم الجهد مقابل التيار يمثّل الميل المقاومة.')
+btn(p,'انتقل لتجربة الدائرة',()=>{labId=0;setup();$('stage').scrollIntoView()})
+for(let r of groups){const set=readings.filter(x=>x.values[1]===r),xs=[...new Set(set.map(x=>x.values[0]))]
+btn(p,'ارسم عند '+r+' Ω • '+xs.length+' قراءات',()=>{if(read('series',null)&&!confirm('استبدال نقاط الرسم الحالية بقراءات الدائرة؟'))return
+put('series',{x:'I (A)',y:'V (V)',raw:xs.sort((a,b)=>a-b).map(v=>[v/r,v].join(' ')).join('\n')});open('رسم منحنى القياسات العملية')}).disabled=xs.length<2}
+
+},'كراسة المعمل')
+})();
+
