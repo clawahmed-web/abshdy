@@ -32,3 +32,13 @@ function update(){b.textContent=fav[i]?'★ محفوظ':'☆ احفظ';b.ariaPre
 F.tool('دروسي المحفوظة',p=>{F.el('p',p,'استخدم النجمة عند اسم الدرس لإضافته أو إزالته.');F.list(p,F.all.filter(j=>fav[j]))})
 })();
 
+
+// 004  سجل آخر الدروس مع توقيت الزيارة
+// 004  سجل آخر الدروس مع توقيت الزيارة
+;(()=>{
+let hist=F.read('recent',[])
+function visit(j){hist=[[j,Date.now()],...hist.filter(e=>e[0]!=j)].slice(0,25);F.put('recent',hist)}
+visit(i);F.effects.push(visit)
+F.tool('زياراتي الأخيرة',p=>{F.list(p,hist.map(a=>a[0]),j=>D[j][2]+'  ·  '+new Date(hist.find(t=>t[0]==j)[1]).toLocaleString('ar-EG'));F.btn(p,'مسح سجل الزيارة',()=>{hist=[];F.put('recent',hist);F.paint()})})
+})();
+
