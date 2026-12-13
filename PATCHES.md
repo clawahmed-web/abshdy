@@ -1,5 +1,10 @@
 # سجل الباتشات وخطة العمل
 
+## تم في 114
+نقل تقييمات الكتب والمراجعات النصية مع اختيار مستقل عند التعارض.
+
+**الاختبارات** 8 تحققًا جديدًا و47 تحققًا رجعيًا لكل من المصدر والواجهة (110 تحققًا ناجحًا). لم يُشغّل المتصفح.
+
 ## تم في 113
 نقل اقتباسات الكتب ومراجعها مع منع تكرار المحتوى والحفاظ على المصادر المختلفة.
 
@@ -55,7 +60,7 @@
 
 **الاختبارات**  استيراد نسخة من جهاز آخر وتجربة الإلغاء، رفض الملفات غير الصالحة، منع تكرار الجلسات، والتحقق من بقاء التقدم الأعلى.
 
-## المتبقي بعد 113
+## المتبقي بعد 114
 
 تحسين الاستعادة وتأمين النسخ الاحتياطية وإجراء اختبارات المتصفح. لا تُحسب الإضافات مكتملة قبل الاختبار.
 
@@ -64,7 +69,8 @@
 
 | الباتش | التغيير المنفّذ | السورس الكامل |
 |---|---|---|
-| 113 | نقل اقتباسات الكتب ومراجعها مع منع تكرار المحتوى والحفاظ على المصادر المختلفة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/alaraf-reader.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/alaraf-reader) |
+| 114 | نقل تقييمات الكتب والمراجعات النصية مع اختيار مستقل عند التعارض | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/alaraf-reader.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/alaraf-reader) |
+| 113 | نقل اقتباسات الكتب ومراجعها مع منع تكرار المحتوى والحفاظ على المصادر المختلفة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/a8806e40e94f8d9dd800e8b305778d024b15a6cc.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/a8806e40e94f8d9dd800e8b305778d024b15a6cc) |
 | 112 | نقل ملخصات فصول الكتب مع حفظ النسخ المختلفة ومنع التكرار | [ZIP](https://github.com/clawahmed-web/abshdy/archive/521b7bc7f57c4703f13836f6de496ca907e60eab.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/521b7bc7f57c4703f13836f6de496ca907e60eab) |
 | 111 | نقل قاموس المفردات الشخصي مع معاينة تعارض المعاني والأمثلة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/5599b7ef9ee2eba091437540ddfff9cb584ef985.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/5599b7ef9ee2eba091437540ddfff9cb584ef985) |
 | 110 | مقارنة سجلات مراجعة بطاقات الكتب المتطابقة واختيار سجل الجهاز أو الملف | [ZIP](https://github.com/clawahmed-web/abshdy/archive/fdbf088fd5e5ec973f5677054cb62778736eb5ae.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/fdbf088fd5e5ec973f5677054cb62778736eb5ae) |
