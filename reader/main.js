@@ -692,3 +692,15 @@ const q=lines(s.tagsQuery||''),mode=s.tagsMode||'all';return block(unique(notes(
 },(a,s,b,k,v)=>{s.tagsQuery=req('query');s.tagsMode=value('mode')});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 038  طابور القراءة وترتيبه
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(38,1,['طابور القراءة وترتيبه','Reorder my reading queue'],(s,b,k)=>{
+const q=(s.queue||[]).filter(find);return (!q.includes(k)?btn(t('أضف الكتاب المختار','Queue this book'),'add'):'')+items(q.map((j,n)=>block((n+1)+' • '+name(j))+(n?btn(t('تقديم','Move up'),'up',j):'')+(n+1<q.length?btn(t('تأخير','Move down'),'down',j):'')+btn(t('حذف','Remove'),'del',j)))
+},(a,s,b,k,v)=>{const q=s.queue=(s.queue||[]).filter(find);if(a==='add'&&!q.includes(k))q.push(k);if(a==='del')s.queue=q.filter(j=>j!==v);if(['up','down'].includes(a)){let i=q.indexOf(v),j=i+(a==='up'?-1:1);if(q[j])[q[i],q[j]]=[q[j],q[i]]}});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
