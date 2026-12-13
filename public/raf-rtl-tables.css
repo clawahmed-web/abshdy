@@ -1,0 +1,26 @@
+/* 190: keep tables and numbers readable in RTL — Arabic cells stay right aligned,
+   numeric/latin cells read left-to-right without flipping the table direction. */
+table{direction:rtl}
+th,td{unicode-bidi:plaintext;text-align:right}
+td[dir="ltr"],th[dir="ltr"],.num,.amount,[data-num]{direction:ltr;unicode-bidi:isolate;text-align:left}
+tfoot td,tr.total td{font-weight:700}
+@media print{table{page-break-inside:auto}tr{page-break-inside:avoid}}
+
+/* Invoice printing: when the invoice view is printed, only the invoice itself goes
+   on paper — site header, account navigation, sidebar and footer are dropped. */
+@media print{
+  body.printing header,body.printing .site-header,body.printing nav,body.printing footer,
+  body.printing aside,body.printing .account-sections,body.printing .no-print{display:none!important}
+  body.printing main{padding:0!important;margin:0!important;max-width:none!important}
+  body.printing .box,body.printing article{border:0!important;box-shadow:none!important;background:#fff!important}
+  body.printing{background:#fff!important}
+}
+  body.printing thead{display:table-header-group}
+  body.printing tr,body.printing td,body.printing th{break-inside:avoid;page-break-inside:avoid}
+  body.printing h1,body.printing h2{break-after:avoid}
+/* Membership table on phones: keep every column reachable by scrolling the table
+   inside its own box instead of clipping it at the viewport edge. */
+@media (max-width:600px){
+  .raf-membership-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  .raf-membership-table{min-width:520px}
+}

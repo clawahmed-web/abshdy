@@ -1,0 +1,183 @@
+/* Ala Al Raf — Patch 7: responsive, site-wide reading and layout scale.
+   Separate from owner typography/color choices. No transforms or browser zoom hacks. */
+:root{
+  --raf-ui-scale:1.12;
+  --raf-content-width:97vw;
+  --raf-gap:clamp(10px,1.25vw,22px);
+}
+html,body{max-width:100%;}
+body{overflow-x:clip;}
+:where(main,.admin-content,.admin-panel,.section-shell,.book-grid,.admin-card,.form-grid,.god-columns){min-width:0;}
+/* The website's outer canvas and every regular page, not just the homepage. */
+body:not(.admin-body):not(.god-mode-page) .section-shell,
+body:not(.admin-body):not(.god-mode-page) .site-header,
+body:not(.admin-body):not(.god-mode-page) main > .book-language-tabs,
+body:not(.admin-body):not(.god-mode-page) main > .home-category-nav{
+  width:min(2400px,var(--raf-content-width));
+  max-width:none;
+  margin-inline:auto;
+}
+body:not(.admin-body):not(.god-mode-page) #intro.hero{
+  width:min(2400px,var(--raf-content-width));
+  max-width:none;
+  margin-inline:auto;
+}
+/* Keep long search and navigation labels usable as the screen grows. */
+.site-header{padding-inline:clamp(12px,1.6vw,32px);gap:clamp(8px,.9vw,16px)}
+.desktop-nav{gap:clamp(8px,.75vw,18px);font-size:clamp(12px,calc(12px * var(--raf-ui-scale)),17px)}
+.brand strong{font-size:clamp(20px,calc(21px * var(--raf-ui-scale)),28px)}
+.brand small,.brand-orbit-action{font-size:clamp(11px,calc(11px * var(--raf-ui-scale)),15px)}
+.search-box{min-height:44px;width:clamp(175px,15vw,330px)}
+.search-box input,.language-toggle,.cart-button,.nav-popover a{font-size:clamp(13px,calc(13px * var(--raf-ui-scale)),18px)}
+.header-actions{flex-wrap:wrap;justify-content:flex-end}
+.header-actions :where(.icon-button,.profile-open,.cart-button,.menu-toggle,.admin-entry){min-height:42px}
+/* Titles, descriptions, real copy, form labels and feedback across pages. */
+main :where(.section-heading p,.mood-intro>p,.hero-description,.hero-tagline,.demo-note,.book-author,.book-category,.book-stock-note,.book-sku,.track-row,.track-empty,.music-panel>small,.podcast-mini-item small,.edition-option small,.book-detail-price small,.service-card p,.community-card p,.magazine-card p),
+body :where(.form-note,.form-help,.form-feedback,.help-text,.account-summary p){
+  font-size:clamp(14px,calc(14px * var(--raf-ui-scale)),19px)!important;
+  line-height:1.65;
+}
+main p{font-size:clamp(15px,calc(15px * var(--raf-ui-scale)),20px);line-height:1.68}
+main :where(.eyebrow,.text-link,.home-category-chip,.category-chip,.book-badge,.cover-kicker,.cover-label,.book-cover strong){font-size:clamp(13px,calc(13px * var(--raf-ui-scale)),19px)}
+main :where(.book-info h3,.podcast-mini-item strong,.series-card h3){font-size:clamp(17px,calc(17px * var(--raf-ui-scale)),24px);line-height:1.4}
+main :where(.section-heading h2,.mood-intro h2){font-size:clamp(34px,3vw,60px);line-height:1.2}
+main :where(.section-heading,.book-info,.book-detail-section,.account-order-book,.community-card){min-width:0}
+main :where(.section-heading h2,.book-info h3,.book-author,.book-category,.book-sku){overflow-wrap:anywhere}
+main :where(.button,.text-link,.add-button,.shelf-sort,.reading-list-toggle,.home-category-chip){font-size:clamp(13px,calc(13px * var(--raf-ui-scale)),19px)}
+main :where(.button,.add-button,.reading-list-toggle){min-height:42px}
+body :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),select,textarea){
+  font-size:clamp(15px,calc(14px * var(--raf-ui-scale)),19px);
+  line-height:1.5;
+}
+body :where(select,option){font-size:clamp(15px,calc(14px * var(--raf-ui-scale)),19px)!important}
+body :where(dialog:not(.site-map-dialog),.cart-drawer,.assistant-panel){font-size:clamp(15px,calc(14px * var(--raf-ui-scale)),19px)}
+.assistant-message,.assistant-quick-prompts button{font-size:clamp(14px,calc(13px * var(--raf-ui-scale)),18px)}
+.cart-drawer{width:min(530px,96vw)}
+/* Bigger book artwork with predictable responsive grids; preserve gallery/compact skins. */
+main .book-grid{gap:var(--raf-gap)}
+body:not([data-design-shape="compact"]) main .book-card{padding:clamp(11px,1.1vw,19px)}
+body:not([data-design-shape="compact"]) main .book-cover{min-height:clamp(235px,19vw,365px)}
+body:not([data-design-shape="compact"]) main .book-cover img{max-width:100%}
+main .book-card :where(button,select){font-size:clamp(13px,calc(12px * var(--raf-ui-scale)),18px)}
+body:not([data-design-shape="gallery"]) main :is(.genre-shelf,.all-books-shelf) .book-grid{
+  grid-template-columns:none;
+  gap:var(--raf-gap);
+}
+body:not([data-design-shape="gallery"]) main .genre-shelf .book-grid,
+body:not([data-design-shape="gallery"]) main .all-books-shelf .book-grid{grid-auto-columns:calc((100% - 4 * var(--raf-gap))/5)}
+/* Headings / section control sizes vary with viewport, not a fixed 10px. */
+.section-block{padding-block:clamp(35px,4vw,76px)}
+.genre-shelf,.all-books-shelf{padding:clamp(17px,2vw,38px)}
+.shelf-actions{gap:12px}
+.shelf-sort{min-height:42px;padding:8px 12px}
+/* Footer, overlays, checkout and customer tools are part of the same site. */
+.site-footer{padding-inline:clamp(13px,1.8vw,36px)}
+.site-footer :where(p,.footer-note,.footer-map a,.footer-bottom,.footer-brand p,.footer-note span){font-size:clamp(14px,calc(13px * var(--raf-ui-scale)),18px);line-height:1.65}
+.site-footer :where(.footer-map strong,.brand-footer strong){font-size:clamp(20px,calc(19px * var(--raf-ui-scale)),28px)}
+body :where(.checkout-dialog,.service-dialog,.auth-dialog){width:min(680px,96vw);max-width:96vw}
+body :where(.checkout-dialog label,.service-dialog label,.auth-dialog label,.gift-card-form label,.cart-item,.cart-benefits,.checkout-summary,.checkout-summary>div,.community-card small){font-size:clamp(14px,calc(13px * var(--raf-ui-scale)),18px)}
+body :where(.checkout-summary .checkout-summary-final,.cart-total,.cart-item strong){font-size:clamp(17px,calc(16px * var(--raf-ui-scale)),23px)}
+body :where(.map-node,.shelf-plank,.site-map-dialog-head p,.site-map-dialog-head button){font-size:clamp(14px,calc(13px * var(--raf-ui-scale)),19px)}
+body :where(.assistant-panel,.music-panel,.podcast-player-panel){max-width:calc(100vw - 14px)}
+.admin-body :where(.admin-auth-card label,.admin-auth-card p,.admin-confirm-card p,.admin-toast){font-size:clamp(14px,calc(13px * var(--raf-ui-scale)),18px)}
+.admin-body .admin-auth-card :where(input,button){font-size:clamp(15px,calc(14px * var(--raf-ui-scale)),19px);min-height:43px}
+/* Admin, owner and every staff panel. */
+.admin-body .admin-layout{
+  width:min(2400px,var(--raf-content-width));
+  max-width:none;
+  grid-template-columns:clamp(230px,17vw,320px) minmax(0,1fr);
+  gap:clamp(16px,1.4vw,32px);
+  padding-inline:clamp(5px,1vw,20px);
+}
+.admin-body .admin-sidebar{max-height:calc(100dvh - 102px);overflow-y:auto;scrollbar-gutter:stable}
+.admin-body .admin-nav-item{font-size:clamp(13px,calc(13px * var(--raf-ui-scale)),18px);padding:12px 13px;min-height:45px}
+.admin-body :where(.sidebar-label,.sidebar-current,.sidebar-note){font-size:clamp(13px,calc(12px * var(--raf-ui-scale)),18px)}
+.admin-body :where(.admin-card,.admin-intro,.admin-panel,.form-grid>* ){min-width:0}
+.admin-body .admin-card{padding:clamp(16px,1.6vw,32px)}
+.admin-body .admin-card-title h2{font-size:clamp(22px,calc(21px * var(--raf-ui-scale)),29px)}
+.admin-body .admin-section-heading h1{font-size:clamp(34px,3vw,56px)}
+.admin-body :where(.admin-card-title p,.admin-hint,.form-help,.file-field small,.book-language-field small,.manage-row-main small,.raf-menu-editor p){font-size:clamp(13px,calc(13px * var(--raf-ui-scale)),18px);line-height:1.7}
+.admin-body :where(.form-grid label,.add-section-form label,.color-control,.check-row,.activity-status-label,.rental-extension label,.rental-manager-rating label){font-size:clamp(14px,calc(13px * var(--raf-ui-scale)),18px);line-height:1.55}
+.admin-body :where(.apply-color,.reset-color,.scene-select,.manage-actions button,.small-action,.admin-nav-item){min-height:42px;font-size:clamp(14px,calc(13px * var(--raf-ui-scale)),18px)}
+.admin-body :where(.form-grid input:not([type="color"]):not([type="range"]):not([type="checkbox"]),.form-grid select,.form-grid textarea){min-height:43px}
+.admin-body .admin-topbar{padding-inline:clamp(14px,1.7vw,36px)}
+.admin-body .admin-brand strong{font-size:clamp(20px,calc(20px * var(--raf-ui-scale)),28px)}
+.admin-body .admin-brand small,.admin-body .save-indicator{font-size:clamp(12px,calc(11px * var(--raf-ui-scale)),16px)}
+/* God Mode is a separate page, and must not be left narrow. */
+.god-mode-page .god-mode-main{width:min(2400px,var(--raf-content-width));max-width:none;margin:clamp(15px,2vw,36px) auto}
+.god-mode-page :where(.god-mode-main label,.god-mode-main p,.god-mode-main button,.god-toolbar){font-size:clamp(15px,calc(14px * var(--raf-ui-scale)),19px)}
+.god-mode-page .admin-card{padding:clamp(16px,1.6vw,30px)}
+/* User-controlled size preview in owner themes tab */
+.raf-layout-controls .raf-layout-sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,32px)}
+.raf-layout-controls label{display:grid;gap:9px;font-size:clamp(14px,calc(14px * var(--raf-ui-scale)),19px);font-weight:700}
+.raf-layout-controls input[type="range"]{width:100%;accent-color:#52745d;cursor:pointer;min-height:28px}
+.raf-layout-controls output{color:#326044;display:inline-block;min-width:55px;text-align:center;font-variant-numeric:tabular-nums}
+.raf-layout-preview{border:1px dashed #a3a195;background:linear-gradient(130deg,#eee6d4,#fbf9f0);border-radius:14px;margin:18px 0;padding:12px;overflow:hidden}
+.raf-layout-preview-inner{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;max-width:100%;margin-inline:auto;transition:width .18s ease}
+.raf-layout-preview-inner span{background:#fff;border:1px solid #bba88e;border-radius:8px;padding:12px 7px;line-height:1.35;text-align:center;font-size:calc(12px * var(--raf-ui-scale));overflow-wrap:anywhere}
+.raf-layout-status{min-height:18px;color:#315d47;font-size:13px}
+@media(min-width:1500px){
+  body:not([data-design-shape="gallery"]) main .book-grid:not(.genre-shelf .book-grid):not(.all-books-shelf .book-grid){grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(max-width:1650px){
+  .desktop-nav{display:none}
+  .menu-toggle{display:grid}
+}
+@media(max-width:1100px){
+  .desktop-nav{display:none}
+  .menu-toggle{display:grid}
+  .site-header .search-box{width:clamp(130px,22vw,230px)}
+  .admin-body .admin-layout{grid-template-columns:210px minmax(0,1fr);gap:14px}
+  body:not([data-design-shape="gallery"]) main .genre-shelf .book-grid,
+  body:not([data-design-shape="gallery"]) main .all-books-shelf .book-grid{grid-auto-columns:calc((100% - 2 * var(--raf-gap))/3)}
+}
+@media(max-width:800px){
+  .admin-body .admin-layout{display:block;width:min(100%,var(--raf-content-width));padding-inline:0}
+  .admin-body .admin-sidebar{position:sticky;top:68px;max-height:82px;min-height:0;display:block;overflow-x:auto;overflow-y:hidden;scrollbar-gutter:auto;z-index:35;padding:8px}
+  .admin-body .admin-nav{display:flex;width:max-content;max-width:none;gap:6px}
+  .admin-body .admin-nav-item{flex:0 0 auto;white-space:nowrap;min-height:42px}
+  .admin-body .panel-hero{grid-template-columns:minmax(0,1fr)}
+  .admin-body .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .raf-layout-controls .raf-layout-sliders{grid-template-columns:1fr}
+  body:not([data-design-shape="gallery"]) main .genre-shelf .book-grid,
+  body:not([data-design-shape="gallery"]) main .all-books-shelf .book-grid{grid-auto-columns:calc((100% - var(--raf-gap))/2)}
+}
+@media(max-width:600px){
+  :root{--raf-content-width:97vw}
+  .site-header{padding-inline:9px}
+  .site-header .header-actions{gap:5px}
+  .site-header .search-box{width:42px}
+  .book-grid{gap:10px}
+  body:not([data-design-shape="compact"]) main .book-cover{min-height:clamp(170px,42vw,245px)}
+  .section-heading{flex-wrap:wrap}
+  .admin-body .form-grid{grid-template-columns:1fr}
+  .admin-body .admin-card{padding:15px}
+  .admin-body .admin-sidebar{top:55px}
+  .admin-body .admin-topbar{gap:8px}
+  .admin-body .admin-top-actions{flex-wrap:wrap;gap:5px}
+  .god-mode-page .god-columns{grid-template-columns:1fr}
+  .raf-layout-preview-inner span{padding:8px 4px}
+}
+@media(max-width:400px){
+  main .book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  body:not([data-design-shape="gallery"]) main .genre-shelf .book-grid,
+  body:not([data-design-shape="gallery"]) main .all-books-shelf .book-grid{grid-auto-columns:calc((100% - 8px)/2)}
+  .book-info h3{font-size:16px}
+  .site-header .header-actions .cart-button{min-width:42px}
+}
+@media(prefers-reduced-motion:reduce){.raf-layout-preview-inner{transition:none}}
+
+/* Patch 8: make real content legible on large screens, not only the outer canvas. */
+@media(min-width:1101px){
+ :root{--raf-ui-scale:1.32;--raf-content-width:96vw;--raf-gap:clamp(16px,1.5vw,27px)}
+ body:not(.admin-body):not(.god-mode-page) .section-shell{padding-inline:clamp(20px,2vw,48px)}
+ .section-heading h2{font-size:clamp(35px,3vw,64px)}
+ .book-grid .book-card h3,.book-info h3{font-size:clamp(19px,1.25vw,26px)!important}
+ .admin-body .admin-nav-item{font-size:clamp(16px,1vw,21px)!important}
+ .admin-body .admin-sidebar{max-height:calc(100dvh - 90px)}
+}
+body:not(.admin-body):not(.god-mode-page) .account-section{width:min(2400px,var(--raf-content-width));max-width:none;margin-inline:auto}
+.account-section .account-summary article,.account-section .account-order,.account-section .account-review,.account-section .owned-book{font-size:clamp(15px,calc(14px * var(--raf-ui-scale)),20px)!important}
+.account-section :is(.account-order p,.account-order small,.account-summary article,.account-order-head span,.account-review p,.owned-book small,.account-complete,.account-return-toggle){font-size:clamp(14px,calc(13px * var(--raf-ui-scale)),19px)!important}
+.account-section :is(.account-subsection,.account-columns,.account-notifications,.account-summary,.account-gift-lookup){visibility:visible}
+@media(max-width:800px){.admin-body .admin-sidebar{max-height:52dvh;overflow-y:auto;overflow-x:hidden}.admin-body .admin-nav{display:flex;flex-direction:column;width:100%;max-width:100%;gap:7px}.admin-body .admin-nav-item{white-space:normal;width:100%}}

@@ -1,0 +1,22 @@
+[
+  {"id":"paper-drift","name":"غبار الورق","description":"نقاط ورقية تهيم بهدوء."},
+  {"id":"starfall","name":"نجوم ساقطة","description":"نجوم صغيرة تمر عبر السماء."},
+  {"id":"floating-pages","name":"صفحات طائرة","description":"صفحات خفيفة تطفو في الخلفية."},
+  {"id":"petal-dance","name":"بتلات متطايرة","description":"بتلات ورد تتحرك ببطء."},
+  {"id":"snowfall","name":"تساقط الثلج","description":"رقائق ثلج تنزل بهدوء."},
+  {"id":"rain-lines","name":"مطر هادئ","description":"خطوط مطر تميل مع الريح."},
+  {"id":"fireflies","name":"يراعات","description":"أضواء صغيرة تظهر وتختفي."},
+  {"id":"leaf-breeze","name":"نسيم أوراق","description":"أوراق خضراء تتأرجح."},
+  {"id":"coffee-steam","name":"بخار القهوة","description":"دوائر بخار تصعد للأعلى."},
+  {"id":"ink-waves","name":"موجات الحبر","description":"تموّجات حبر تتحرك جانبًا."},
+  {"id":"gold-dust","name":"ذرات ذهبية","description":"لمعات ذهبية ترتفع وتهبط."},
+  {"id":"bubbles","name":"فقاعات","description":"دوائر شفافة تصعد ببطء."},
+  {"id":"quill-feathers","name":"ريش وأقلام","description":"ريشات خفيفة تتمايل."},
+  {"id":"library-orbits","name":"مدارات الكتب","description":"نقاط تدور حول رفوف خفية."},
+  {"id":"candle-flicker","name":"وهج الشموع","description":"ضوء دافئ يتنفس."},
+  {"id":"blue-waves","name":"موج أزرق","description":"خطوط بحرية تنساب على الشاشة."},
+  {"id":"bookmark-confetti","name":"علامات كتب","description":"شرائط ملونة تنزل مثل الفواصل."},
+  {"id":"meteor-shower","name":"شهب","description":"ومضات قصيرة تعبر السماء."},
+  {"id":"bird-flight","name":"طيور محلّقة","description":"أشكال طيور تعبر بهدوء."},
+  {"id":"quiet-glow","name":"وهج هادئ","description":"هالات ناعمة تتحرك على الأطراف."}
+]

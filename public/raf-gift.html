@@ -1,0 +1,22 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>هديتك من على الرف</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#14181f;color:#f3efe6;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}main{max-width:26rem;padding:1.5rem;text-align:center}.card{border:1px solid #3a4757;border-radius:1rem;padding:1.5rem;background:#1d2530}.code{font-size:1.6rem;letter-spacing:.12em;margin:.8rem 0;direction:ltr;user-select:all}audio{width:100%;margin-top:1rem}small{opacity:.7}</style></head>
+<body><main><div class="card" id="g"><p id="msg">جاري فتح الهدية...</p></div></main>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search),t=q.get('t')||'',src=q.get('src')==='qr'?'&src=qr':'';
+  var g=document.getElementById('g');
+  function el(tag,txt,cls){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
+  fetch('/api/b/gift/open?t='+encodeURIComponent(t)+src).then(function(r){return r.ok?r.json():null}).then(function(d){
+    g.textContent='';
+    if(!d||!d.ok){g.appendChild(el('p','الرابط ده مش متاح دلوقتي.'));return}
+    var x=d.gift;
+    g.appendChild(el('h1','هدية لـ '+(x.recipient||'')));
+    if(x.sender)g.appendChild(el('p','من '+x.sender));
+    g.appendChild(el('div',x.code,'code'));
+    g.appendChild(el('p','الرصيد: '+x.balance+' ج.م'));
+    if(x.shared&&x.shared.length)g.appendChild(el('p','شارك في الهدية: '+x.shared.map(function(s){return s.name}).join('، ')));
+    if(x.voiceUrl){var a=document.createElement('audio');a.controls=true;a.preload='none';a.src=x.voiceUrl;g.appendChild(a)}
+    g.appendChild(el('small','استخدم الكود عند إتمام الطلب في على الرف.'));
+  }).catch(function(){g.textContent='ما قدرناش نفتح الهدية.'});
+})();
+</script></body></html>

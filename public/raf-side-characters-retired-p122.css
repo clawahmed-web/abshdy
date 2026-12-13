@@ -1,0 +1,8 @@
+/* P122 - user explicitly retired side speaking characters. Preserve stored profiles for rollback. */
+body:not(.admin-body) .raf-section-speaker,
+body:not(.admin-body) .assistant-mascot,
+body:not(.admin-body) #assistantMascot {display:none!important;visibility:hidden!important;pointer-events:none!important;}
+body:not(.admin-body) .section-shell:has(>.raf-section-speaker){padding-bottom:initial!important;}
+
+/* Speaker option removed everywhere (admin too). Stored profiles are kept. */
+.raf-section-speaker{display:none!important}

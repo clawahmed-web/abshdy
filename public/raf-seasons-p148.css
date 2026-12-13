@@ -1,0 +1,25 @@
+/* 148: seasonal palettes. Only applies when body[data-season] is set by raf-seasons-p148.js,
+   which stays off until the owner enables it. */
+body[data-season="ramadan"]{
+  --sky-a:#123a2e;--sky-b:#1a4a37;--sky-c:#23543d;
+  --accent:#d9b26a;--gold:#f0cf8b;--line:#2f5f47;
+}
+body[data-season="ramadan"] .site-header{border-bottom-color:#d9b26a55}
+body[data-season="winter"]{
+  --sky-a:#1a2533;--sky-b:#22303f;--sky-c:#2b3947;
+  --accent:#9dc3d6;--gold:#cfd9e2;--line:#3a4a5c;
+}
+body[data-season]{transition:background-color .4s ease}
+@media (prefers-reduced-motion:reduce){body[data-season]{transition:none}}
+
+/* 61: seasonal gift card frame (colour only, no text), only while a season is active */
+body[data-season="ramadan"] #giftCardLive{box-shadow:0 0 0 3px #d9b26a,0 8px 24px #0004}
+body[data-season="winter"] #giftCardLive{box-shadow:0 0 0 3px #9ecbe0,0 8px 24px #0004}
+
+/* seasonal Rafawi welcome bubble (text comes from admin) */
+#rafSeasonWelcome{position:fixed;inset-inline-start:14px;bottom:14px;z-index:60;display:flex;align-items:center;gap:10px;max-width:min(340px,calc(100vw - 28px));padding:10px 12px;border-radius:16px;background:var(--paper,#fffaf0);color:var(--ink,#2b2118);border:1px solid var(--accent,#c9a45c);box-shadow:0 8px 24px #0003;animation:rafWelcomeIn .5s ease both}
+#rafSeasonWelcome img{width:46px;height:46px;object-fit:contain;flex:none}
+#rafSeasonWelcome p{margin:0;font-size:.92rem;line-height:1.6}
+#rafSeasonWelcome button{border:0;background:none;font-size:1.2rem;min-width:32px;min-height:32px;cursor:pointer;color:inherit}
+@keyframes rafWelcomeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#rafSeasonWelcome{animation:none}}

@@ -1,0 +1,22 @@
+[
+  {"id":"classic-library","name":"مكتبة كلاسيكية","description":"رفوف متوازنة وبطاقات ناعمة.","shape":"classic"},
+  {"id":"storybook","name":"حكاية مصوّرة","description":"أقواس كبيرة ورسوم مستديرة.","shape":"storybook"},
+  {"id":"modern-grid","name":"شبكة عصرية","description":"زوايا واضحة وتقسيم هندسي.","shape":"grid"},
+  {"id":"magazine","name":"مجلة ثقافية","description":"عنوان كبير ومساحات تحريرية.","shape":"magazine"},
+  {"id":"quiet-minimal","name":"هدوء وبساطة","description":"مساحات بيضاء وحدود خفيفة.","shape":"minimal"},
+  {"id":"vintage-paper","name":"ورق قديم","description":"إطار مزدوج وملمس ورقي.","shape":"vintage"},
+  {"id":"night-cinema","name":"سينما ليلية","description":"واجهة داكنة وبطاقات عريضة.","shape":"cinema"},
+  {"id":"botanical","name":"بيت نباتي","description":"انحناءات عضوية وتفاصيل ورقية.","shape":"botanical"},
+  {"id":"seaside","name":"رف البحر","description":"تموّجات وأطراف مقوّسة.","shape":"seaside"},
+  {"id":"geometric","name":"أشكال هندسية","description":"قصّات مائلة وبطاقات مربّعة.","shape":"geometric"},
+  {"id":"luxury","name":"مخمل فاخر","description":"إطارات دقيقة ولمسات ذهبية.","shape":"luxury"},
+  {"id":"playful","name":"مرح وملوّن","description":"بطاقات دائرية وكتب مائلة.","shape":"playful"},
+  {"id":"editorial","name":"صفحة تحريرية","description":"عناوين جانبية وخطوط فاصلة.","shape":"editorial"},
+  {"id":"arched-window","name":"نافذة مقوّسة","description":"أقواس في الغلاف والواجهة.","shape":"arched"},
+  {"id":"glass-reading","name":"زجاج شفاف","description":"طبقات ضبابية وظلال خفيفة.","shape":"glass"},
+  {"id":"compact-shelves","name":"رفوف مضغوطة","description":"شبكة أكثر كثافة ومسافات أقصر.","shape":"compact"},
+  {"id":"gallery-wall","name":"معرض أغلفة","description":"كتب أفقية كلوحة عرض.","shape":"gallery"},
+  {"id":"notebook","name":"دفتر قراءة","description":"سطور وخطوط من دفتر ملاحظات.","shape":"notebook"},
+  {"id":"dark-academia","name":"أكاديمية داكنة","description":"سطوح داكنة وإطار كتابي.","shape":"academia"},
+  {"id":"mosaic-shelves","name":"فسيفساء الرفوف","description":"ترتيب بطاقات متناوب وغير متماثل.","shape":"mosaic"}
+]

@@ -1,0 +1,13 @@
+/* 203 — بند 29: كروت الأسئلة الشائعة صغيرة ورأسية جنب بعضها، والقياسات من الإدارة */
+#faq .faq-list{display:grid!important;grid-template-columns:repeat(var(--faq-cols,3),minmax(0,1fr))!important;gap:var(--faq-gap,12px)!important;max-width:none;margin:auto;font-family:var(--faq-font,var(--body-font,sans-serif))}
+#faq .raf-faq-card{height:var(--faq-height,165px)!important;border-radius:var(--faq-radius,14px)!important;font-family:var(--faq-font,var(--body-font,sans-serif))}
+#faq .raf-faq-card .raf-faq-front,#faq .raf-faq-card .raf-faq-back{padding:12px 13px!important;border-radius:var(--faq-radius,14px)!important}
+#faq .raf-faq-card strong{font-size:var(--faq-size,13px)!important;line-height:1.6}
+#faq .raf-faq-card .raf-faq-answer{font-size:calc(var(--faq-size,13px) - 0.5px)!important;line-height:1.75}
+#faq .raf-faq-card .raf-faq-hint,#faq .raf-faq-card small{font-size:calc(var(--faq-size,13px) - 3px)!important}
+#faq .raf-faq-card.raf-faq-lazy-hidden,#faq .raf-faq-card[hidden]{display:none!important}
+.raf-faq-more{display:block;margin:14px auto 0;padding:9px 18px;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));border-radius:22px;background:color-mix(in srgb,var(--gold) 10%,var(--card));color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.raf-faq-more[hidden]{display:none!important}
+.raf-faq-sentinel{height:1px}
+@media (max-width:1000px){#faq .faq-list{grid-template-columns:repeat(min(var(--faq-cols,3),2),minmax(0,1fr))!important}}
+@media (max-width:640px){#faq .faq-list{grid-template-columns:1fr!important}}

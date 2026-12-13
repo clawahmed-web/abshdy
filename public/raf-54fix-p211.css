@@ -1,0 +1,130 @@
+/* ==========================================================================
+   raf-54fix-p211.css — review pass 54 items, preview fixes (10 Dec 2026)
+   1) Demo catalog covers that have no photo showed as an empty colour block:
+      the title/kicker/label inside the cover were hidden by the demo-cover
+      rule (visibility:hidden!important). They come back only when the cover
+      has no photo, so photo covers stay exactly as they are.
+   2) Test SKUs (كود TEST-…) were printed on public cards and on the book
+      page. They are internal codes; hidden from the customer view only.
+   No colours, fonts, layout or data are changed for real products.
+   ========================================================================== */
+
+/* 1) demo cover without a photo: show its own text */
+.raf-demo-cover:not(:has(img.cover-photo)) {
+  display: grid;
+  align-content: end;
+  padding: 16px;
+  gap: 6px;
+}
+.raf-demo-cover:not(:has(img.cover-photo)) > .cover-kicker,
+.raf-demo-cover:not(:has(img.cover-photo)) > strong,
+.raf-demo-cover:not(:has(img.cover-photo)) > .cover-label {
+  visibility: visible !important;
+  position: relative;
+  z-index: 2;
+  text-align: start;
+}
+.raf-demo-cover:not(:has(img.cover-photo)) > strong {
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 700;
+  margin: 2px 0;
+}
+.raf-demo-cover:not(:has(img.cover-photo)) > .cover-kicker {
+  font-size: 9px;
+  letter-spacing: .12em;
+  opacity: .85;
+}
+.raf-demo-cover:not(:has(img.cover-photo)) > .cover-label {
+  font-size: 9px;
+  opacity: .85;
+}
+
+/* 2) test codes out of the customer view */
+.book-sku[data-raf-orig-text*="TEST-"],
+[data-raf-orig-text^="كود TEST-"] {
+  display: none !important;
+}
+
+/* 3) header showed the guest name twice: two identical account-meta blocks
+      side by side inside the account widget. Only the first one stays. */
+.raf-phone-account-meta ~ .raf-phone-account-meta {
+  display: none !important;
+}
+
+/* 4) An image that has not loaded yet showed its own light beige placeholder
+      (rgb 232,223,204) — a blank pale box exactly the size of the cover, which
+      reads as a broken cover on the phone. A dark placeholder matches the cover
+      art, and the white title always has contrast. Working covers are untouched:
+      their art paints over this.
+   Also a dark base colour under any cover, so a cover whose tone gradient is
+   missing can never come out as white-on-white. */
+.book-cover,
+.mini-cover,
+.series-cover-fallback,
+.trade-book-cover {
+  background-color: #243449 !important;
+}
+img.cover-photo {
+  background: #243449 !important;
+}
+
+/* 5) Phone: the side index tab squeezed "الفهرس" into a 26px strip and the
+      letters collided. Keep the ☰ icon, drop the word. */
+@media (max-width: 600px) {
+  .raf-index-tab .raf-index-tab-text {
+    display: none !important;
+  }
+  .raf-index-tab {
+    padding: 12px 6px !important;
+  }
+}
+
+/* 6) The romance tile in the home category row came out blank: its art
+      wrapper .romance-mascot--chip is pinned to 24x24 with opacity 0 by
+      #id-scoped bundle rules, so the tile showed only its pale background.
+      Give it the same footprint and visibility as the other chip icons. */
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip .romance-mascot--chip {
+  opacity: 1 !important;
+  visibility: visible !important;
+  width: 102px !important;
+  height: 94px !important;
+  flex-basis: 102px !important;
+  display: grid !important;
+  place-items: center !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip .romance-mascot--chip .romance-mascot-art {
+  position: static !important;
+  width: 102px !important;
+  height: 94px !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: cover !important;
+  object-position: 50% 50% !important;
+  transform: none !important;
+  opacity: 1 !important;
+  display: block !important;
+  margin: 0 !important;
+  border-radius: 14px !important;
+}
+
+/* 7) With the Rafawy assistant panel open, the floating docks (music, podcast,
+      quote, scroll rail) sat on top of its composer and covered the send
+      button. While the panel is open they step aside. The class is set by
+      raf-54fix-p211.js from the panel's own state. */
+body.raf-assistant-open .music-dock,
+body.raf-assistant-open .podcast-dock,
+body.raf-assistant-open .raf-quote-dock,
+body.raf-assistant-open .scroll-rail,
+body.raf-cart-open .music-dock,
+body.raf-cart-open .podcast-dock,
+body.raf-cart-open .raf-quote-dock,
+body.raf-cart-open .scroll-rail,
+body.raf-cart-open .raf-customer-notes {
+  display: none !important;
+}

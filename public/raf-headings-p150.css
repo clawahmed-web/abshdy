@@ -1,0 +1,7 @@
+/* 150: one Arabic heading font across the site, with a limited weight scale.
+   Cairo is already the site's body font, so headings stop drifting between
+   per-section families; only two weights are used for headings. */
+:root{--raf-heading-font:'Cairo',Tahoma,Arial,sans-serif}
+h1,h2,h3,h4,h5,h6{font-family:var(--raf-heading-font)!important}
+h1,h2{font-weight:700}
+h3,h4,h5,h6{font-weight:600}

@@ -1,0 +1,8 @@
+/* Patch 91: visible local validation, helper hints, robust admin navigation */
+.raf-inline-field-error { display:block; color:#a12e2e; font-weight:650; font-size:.85rem; margin:.3rem 0 .5rem; }
+.admin-panel [aria-invalid="true"] { outline:2px solid #ad3333; outline-offset:2px; }
+.raf-help-hint { display:inline-grid;place-items:center;width:1.35rem;height:1.35rem;border:1px solid currentColor;border-radius:50%;font-size:.78rem;line-height:1;margin-inline:.4rem;cursor:help;opacity:.8;vertical-align:middle; }
+.raf-help-hint:focus-visible {outline:2px solid #c4963a;outline-offset:2px;}
+.raf-admin-init-notice[data-error="true"]{border:1px solid #b57845;max-width:calc(100% - 2rem);overflow-wrap:anywhere;}
+.admin-nav-item { cursor:pointer; }
+.admin-panel[hidden] { display:none !important; }

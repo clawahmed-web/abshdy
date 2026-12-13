@@ -1,0 +1,77 @@
+/* 186: real contrast fixes found by a computed check that only counts text on a
+   flat, fully opaque background. The "+" add button was white on gold (2.66:1);
+   dark ink on the same gold clears 4.5:1 and keeps the button's look. */
+.raf-plus-btn{color:#241a08!important}
+
+/* Gift-card live preview: the recipient name uses the card's cream ink, but in
+   the "GIFT CARD" template it sits inside a white name field (1.1:1, invisible).
+   A dark translucent chip behind the name keeps the chosen ink and stays legible
+   on any template, light or dark. */
+.gift-card-live .gift-live-recipient{background:rgba(40,20,22,.62)!important;border-radius:6px;padding:1px 8px;display:inline-block;max-width:100%;text-shadow:0 1px 2px rgba(0,0,0,.5)!important}
+
+/* ------------------------------------------------------------------
+   44: contrast fixes found in the mixed checkout and on the home surface.
+   Gold stays on borders and tints; words use ink or --review-muted, so no
+   gold text sits on the cream card.
+   ------------------------------------------------------------------ */
+:root{--review-muted:#54606a;--gold-text:#8a6a2f}
+body[data-theme="night"]{--review-muted:#b1bdc8;--gold-text:#e8c17c}
+
+/* The mixed-checkout item chips used --sky-a, which this scene renders dark
+   navy (#1a2533), leaving dark ink at 1.5:1. A light card tint keeps the ink
+   readable and the chip still looks like part of the panel. */
+#checkoutMixedDialog .mixed-checkout-items{background:color-mix(in srgb,var(--gold) 10%,var(--card))!important;color:var(--ink)!important;border:1px solid color-mix(in srgb,var(--gold) 30%,var(--line))}
+
+/* .payment-details mixed --sky-a into the card, which lands on a mid grey in
+   this scene; muted labels fell to 2.5:1. Same light tint, darker labels. */
+.payment-details{background:color-mix(in srgb,var(--gold) 8%,var(--card))!important;color:var(--ink)!important}
+.payment-details small,.payment-details label,.payment-details .file-field small{color:var(--review-muted)!important}
+
+/* Gold text on the cream surface (home mood block, recommendation placeholder,
+   quote mark) read at 1.3-1.5:1. The darker gold keeps the accent and clears 4.5. */
+.mood-intro .eyebrow,.mood-intro h2 em,.recommendation-placeholder span,.recommendation-placeholder p,.quote-mark{color:var(--gold-text)!important}
+
+/* 43: تفاصيل الاستعارة في السلة — صندوق من نفس عائلة المراجعة: خلفية كريمي
+   بتلميح ذهبي، وكل الكلام بحبر غامق، والذهبي للحدود بس. */
+.cart-rental-details{display:grid;gap:9px;margin:12px 0;padding:11px 12px;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));border-radius:13px;background:color-mix(in srgb,var(--gold) 7%,var(--card));color:var(--ink)}
+.cart-rental-details[hidden]{display:none!important}
+.cart-rental-head{display:grid;gap:2px}
+.cart-rental-head strong{font:700 14px var(--serif,'Amiri',Georgia,serif);color:var(--ink)}
+.cart-rental-head small{font-size:9.5px;color:var(--review-muted)}
+.cart-rental-item{padding:9px 10px;border:1px solid color-mix(in srgb,var(--line) 75%,var(--card));border-radius:10px;background:var(--card)}
+.cart-rental-item h3{margin:0 0 6px;font:700 12.5px var(--serif,'Amiri',Georgia,serif);color:var(--ink)}
+.cart-rental-rows,.cart-rental-total,.cart-rental-verify{display:grid;gap:0}
+.cart-rental-rows>div,.cart-rental-total>div,.cart-rental-check{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:3px 0;font-size:10.5px}
+.cart-rental-rows span,.cart-rental-total span,.cart-rental-check span{color:var(--review-muted)}
+.cart-rental-rows b,.cart-rental-total b,.cart-rental-check b{color:var(--ink);font-weight:700;text-align:left;overflow-wrap:anywhere}
+.cart-rental-total{padding-top:6px;border-top:1px dashed color-mix(in srgb,var(--line) 70%,var(--card))}
+.cart-rental-total>div:last-child b{font-size:12px}
+.cart-rental-policy{margin:0;font-size:9.5px;line-height:1.7;color:var(--review-muted)}
+.cart-rental-policy b{color:var(--ink)}
+.cart-rental-verify{padding-top:6px;border-top:1px dashed color-mix(in srgb,var(--line) 70%,var(--card))}
+.cart-rental-verify>strong{margin-bottom:3px;font-size:11px;color:var(--ink)}
+.cart-rental-check[data-ok="1"] b{color:#1f6b4a}
+.cart-rental-note{margin:0;font-size:9px;line-height:1.7;color:var(--review-muted)}
+body[data-theme="night"] .cart-rental-check[data-ok="1"] b{color:#7fd0a6}
+
+/* The cart drawer's benefit and shipping boxes mix --sky-a into the card, and
+   this scene renders --sky-a as dark navy (#1a2533) — the boxes came out mid grey
+   with 2.8:1 labels. Light gold tint + the darker muted keeps them readable. */
+.cart-benefits{background:color-mix(in srgb,var(--gold) 6%,var(--card))!important;color:var(--review-muted)!important}
+.cart-benefits small,.cart-benefits label,.cart-benefits .raf-punch-reward-choice{color:var(--review-muted)!important}
+.shipping-progress{background:color-mix(in srgb,var(--gold) 8%,var(--card))!important;color:var(--review-muted)!important}
+.shipping-progress small,.shipping-progress #shippingMessage{color:var(--review-muted)!important}
+/* Same --sky-a mix on the cart's type groups: mid grey rows with 3.1:1 item
+   prices. Light card tint keeps the grouping and the ink readable. */
+.raf-cart-type-group{background:color-mix(in srgb,var(--gold) 5%,var(--card))!important}
+.raf-cart-type-group .cart-item small,.raf-cart-type-group .cart-item .cart-note{color:var(--review-muted)!important}
+
+/* 06: نجوم التقييم الذهبية (#aa7c32 = 3.66:1) وملاحظة "على ذوقكم" (#89715a = 4.35:1)
+   كانوا تحت 4.5 على الكريمي. نفس الذهبي الغامق المستخدم فوق، والبني أغمق درجة. */
+.raf-phone-account-meta>span,.community-stars{color:var(--gold-text)!important}
+.reader-request-sign small{color:#6f5a45!important}
+body[data-theme="night"] .reader-request-sign small{color:var(--review-muted)!important}
+
+/* 17: تنبيه إن الترشيح للعملاء المسجلين فقط */
+.raf-rec-gate{margin:0 0 8px;padding:9px 11px;border:1px dashed color-mix(in srgb,var(--gold) 55%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--gold) 8%,var(--card));color:var(--ink);font-size:11px;line-height:1.7}
+.raf-rec-gate[hidden]{display:none!important}

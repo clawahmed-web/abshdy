@@ -1,0 +1,21 @@
+/* Purchased library: chapter players, on-device progress, and touch controls. */
+.raf-audio-library{display:grid;grid-template-columns:minmax(105px,180px) minmax(0,1fr);gap:14px;align-items:center;border:1px solid #d8c8b5;border-radius:18px;background:#fdf8f1;padding:14px;max-width:100%;box-sizing:border-box}
+.raf-audio-art{position:relative;min-height:168px;display:grid;place-items:center}
+.raf-audio-cover{position:absolute;inset-inline:5%;width:90%;height:95%;object-fit:cover;border-radius:9px;box-shadow:0 8px 18px #1a17163c}
+.raf-audio-record{width:70%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#222 0 3px,#323232 4px 5px,#191919 6px 9px);box-shadow:0 4px 16px #0007;position:relative;display:grid;place-items:center;transform:translateX(-19%);animation:raf-vinyl-spin 5s linear infinite paused}
+.raf-audio-record-label{width:33%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#2f2b26 0 4px,#b99370 5px 90%);border:2px solid #b99370}
+.raf-audio-playing .raf-audio-record{animation-play-state:running}
+@keyframes raf-vinyl-spin{to{transform:translateX(-19%) rotate(360deg)}}
+.raf-audio-panel,.raf-owned-pdf{min-width:0;display:grid;gap:11px}
+.raf-audio-title{font-size:1.05rem}.raf-audio-panel label,.raf-owned-pdf label{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.raf-audio-panel select,.raf-owned-pdf select,.raf-audio-panel input{max-width:100%;min-width:0;border:1px solid #cebda8;border-radius:8px;background:white;padding:6px;font:inherit;color:#241e19}
+.raf-audio-time{display:flex;align-items:center;gap:6px;min-width:0;direction:ltr}.raf-audio-time input{flex:1;min-width:25px}
+.raf-audio-time span{font-size:.75rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.raf-audio-actions,.raf-audio-options,.raf-owned-pdf-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.raf-audio-actions button,.raf-audio-options button,.raf-owned-pdf-tools button{font:inherit;padding:8px;border-radius:9px;background:#fff;border:1px solid #b9aa98;cursor:pointer;min-height:40px}
+.raf-audio-options input[type=number]{max-width:60px}.raf-audio-panel output,.raf-owned-pdf output{font-size:.85rem;color:#735949}
+.raf-owned-pdf{border-radius:18px;background:#fbf5ea;border:1px solid #d8c8b5;padding:12px;box-sizing:border-box;max-width:100%}
+.raf-owned-pdf .raf-flip-spread{animation:raf-pdf-open .5s ease-out both}
+@keyframes raf-pdf-open{from{opacity:.25;transform:perspective(900px) rotateY(22deg) scale(.94)}to{opacity:1;transform:perspective(900px) rotateY(0) scale(1)}}
+@media(max-width:550px){.raf-audio-library{grid-template-columns:1fr;padding:10px}.raf-audio-art{max-width:170px;width:100%;margin:auto}.raf-audio-actions{justify-content:center}.raf-audio-actions button{font-size:.85rem;padding:6px}}
+@media(prefers-reduced-motion:reduce){.raf-audio-record,.raf-owned-pdf .raf-flip-spread{animation:none!important}}

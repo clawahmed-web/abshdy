@@ -1,0 +1,16 @@
+/* P115 per-card editor: no changes to admin behavior outside edit mode */
+.p115-workspace-bar{background:#fff9ee;border:1px solid #cbb88f;border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px;color:#40392d}
+.p115-workspace-bar label{display:flex;align-items:center;gap:6px;font-weight:700}.p115-workspace-bar button{border:1px solid #b6a27c;background:white;color:#40392d;padding:8px;border-radius:9px;cursor:pointer}.p115-workspace-bar small{width:100%;font-size:11px}
+.p115-layout-enabled .admin-panel.active{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:start}
+.p115-layout-enabled .admin-panel.active>*{grid-column:1/-1;min-width:0}
+.p115-layout-enabled .admin-panel.active>.admin-card[data-p115-size="half"]{grid-column:span 6}
+.p115-layout-enabled .admin-panel.active>.admin-card[data-p115-size="third"]{grid-column:span 4}
+.p115-card-tools{box-sizing:border-box;grid-column:1/-1;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#edf1eb;border:1px solid #b8c9bd;border-radius:8px;margin-bottom:12px;padding:8px;font-size:12px;color:#274535}
+.p115-card-tools[hidden]{display:none!important}.p115-card-name{font-weight:800;overflow-wrap:anywhere}.p115-card-actions{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.p115-card-actions button,.p115-card-actions select{background:#fff;border:1px solid #a2b3a5;border-radius:7px;color:#254332;padding:5px 7px;cursor:pointer;font-size:12px}.p115-card-actions label{display:inline-flex;align-items:center;gap:4px}
+ .p115-layout-enabled .admin-card[data-p115-collapsed="yes"]>:not(.p115-card-tools){display:none!important}
+ .p115-layout-enabled .admin-card[data-p115-collapsed="yes"]{min-height:0}
+@media(max-width:1000px){.p115-layout-enabled .admin-panel.active>.admin-card[data-p115-size="third"]{grid-column:span 6}}
+@media(max-width:750px){.p115-layout-enabled .admin-panel.active>.admin-card[data-p115-workspace-key]{grid-column:1/-1}.p115-workspace-bar{position:static}}
+
+/* Named admin layouts: immutable original plus personal copies */
+.raf-builder-profile-bar{padding:12px;margin:10px 0;border:1px solid #bea67d;background:#fff8e8;border-radius:12px;display:flex;gap:8px;align-items:end;flex-wrap:wrap;direction:rtl}.raf-builder-profile-bar label{display:grid;gap:3px;flex:1 1 140px}.raf-builder-profile-bar input,.raf-builder-profile-bar select{max-width:100%;padding:8px;border:1px solid #ab9676;border-radius:8px}.raf-builder-profile-bar button{padding:9px;border:1px solid #9d814d;border-radius:8px;background:#f1dbae;color:#42301e;cursor:pointer}.raf-builder-profile-bar strong{width:100%;color:#6c4d28}.raf-builder-profile-bar span{width:100%;font-size:12px;color:#665239}

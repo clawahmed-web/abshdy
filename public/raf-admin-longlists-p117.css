@@ -1,0 +1,12 @@
+/* Patch 117: admin long lists, scoped to the management page only */
+.raf-longlist-tools{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;margin:.65rem 0 .45rem;width:100%;direction:rtl}
+.raf-longlist-tools label{display:flex;align-items:center;gap:.45rem;flex:1 1 230px;max-width:440px;font-size:.93rem;color:inherit}
+.raf-longlist-tools input[type="search"]{box-sizing:border-box;width:100%;min-width:0;min-height:40px;padding:.55rem .7rem;border:1px solid #9caab3;border-radius:10px;background:var(--surface,#fff);color:var(--ink,#243238);font:inherit}
+.raf-longlist-tools input:focus-visible{outline:2px solid #286c80;outline-offset:2px}
+.raf-longlist-count{font-size:.85rem;opacity:.86;unicode-bidi:plaintext}
+.raf-longlist-scroll{box-sizing:border-box;width:100%;max-height:min(var(--raf-longlist-ten-height,450px),65vh);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;border-radius:8px}
+.raf-longlist-scroll table{width:100%;min-width:max-content}
+.raf-longlist-body{max-height:min(var(--raf-longlist-ten-height,450px),65vh);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.raf-longlist-no-match{font-size:.92rem;margin:.35rem 0;color:inherit}
+.raf-longlist-filtered{display:none!important}
+@media(max-width:720px){.raf-longlist-scroll,.raf-longlist-body{max-height:min(var(--raf-longlist-ten-height,360px),54vh)}.raf-longlist-tools label{flex-basis:100%}}

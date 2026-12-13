@@ -1,0 +1,31 @@
+/* P122 local WYSIWYG design preview. Original site layout is immutable on reset. */
+#rafDesignSwitch{border:1px solid #ae9474;border-radius:999px;background:#f3e4ca;color:#352517;padding:6px 9px;font:inherit;cursor:pointer;font-size:.8rem;white-space:nowrap}
+#rafDesignSwitch.is-on{background:#3e7957;color:white}
+#rafDesignStudioDialog{max-width:min(430px,94vw);max-height:90dvh;overflow:auto;border:1px solid #b49b7b;border-radius:15px;padding:18px;background:#fffaf3;color:#2d281d;box-shadow:0 16px 40px #0005;z-index:999999}
+#rafDesignStudioDialog::backdrop{background:#0005}
+#rafDesignStudioDialog form,#rafDesignControls{display:grid;gap:12px}
+#rafDesignStudioDialog :is(label){display:grid;gap:5px}
+#rafDesignStudioDialog input[type=color]{width:110px;height:38px}
+#rafDesignStudioDialog :is(button,input){font:inherit;max-width:100%;min-height:30px}
+.raf-design-studio-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.raf-design-studio-actions{display:flex;gap:8px;flex-wrap:wrap}
+.raf-design-studio-actions button{cursor:pointer;border:1px solid #b5a38c;background:#fff2de;border-radius:9px;padding:8px}
+body.raf-design-active main .section-shell[id]{outline:1px dashed #a0784c;outline-offset:2px;cursor:crosshair}
+body.raf-design-active main .raf-ds-selected{outline:3px solid #2a81c5!important;outline-offset:4px!important}
+main .section-shell[data-raf-studio-tuned]{background:var(--raf-studio-bg)!important;color:var(--raf-studio-text)!important}
+main .section-shell[data-raf-studio-tuned] :is(h1,h2,h3,p){color:var(--raf-studio-text)!important}
+main .section-shell[data-raf-studio-tuned] :is(.section-heading h2,.hero-description){font-size:var(--raf-studio-title-size)!important}
+main .section-shell[data-raf-studio-tuned] .hero-cover-image{transform:scale(var(--raf-studio-cover-scale))}
+main .raf-studio-hover-disabled :is(.book-card,.service-card,.reader-game-card):hover{transform:none!important;animation:none!important}
+@media(max-width:700px){#rafDesignSwitch{font-size:.68rem;padding:5px 6px}#rafDesignStudioDialog{width:min(92vw,430px)}}
+
+/* p172: استوديو التصميم — نصوص وصور الأقسام */
+.raf-ds-textblock{margin:10px 0 4px;border-top:1px dashed color-mix(in srgb,var(--line) 70%,transparent);padding-top:8px}
+.raf-ds-textblock>strong{display:block;font-size:.85rem;margin-bottom:6px;color:var(--muted)}
+.raf-ds-textrow{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.raf-ds-textrow>span{font-size:.7rem;color:var(--muted);min-width:34px;text-align:center;background:color-mix(in srgb,var(--gold) 12%,transparent);border-radius:6px;padding:2px 4px}
+.raf-ds-textrow>input{flex:1;min-width:0;font:inherit;font-size:.85rem;padding:5px 8px;border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:8px;background:var(--card);color:var(--ink)}
+.raf-ds-iconrow{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.raf-ds-iconrow>img{width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.raf-ds-iconbtn{position:relative;overflow:hidden;display:inline-block;font-size:.78rem;padding:5px 10px;border-radius:8px;background:color-mix(in srgb,var(--gold) 18%,var(--card));border:1px solid color-mix(in srgb,var(--line) 70%,transparent);cursor:pointer}
+.raf-ds-iconbtn input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}

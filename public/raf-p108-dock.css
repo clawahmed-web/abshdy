@@ -1,0 +1,69 @@
+/* Glass dock: fixed on screen, five custom slots, hover rises toward the top. */
+.raf-glass-dock[hidden],.raf-gd-restore[hidden]{display:none!important}
+.raf-glass-dock{--gd-height:64px;position:fixed;inset:auto auto max(10px,env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);z-index:4100;max-width:calc(100vw - 18px);min-width:260px;display:flex;flex-flow:column nowrap;align-items:center;gap:4px;padding:8px 12px;border:1px solid rgba(255,255,255,.65);border-radius:22px;background:linear-gradient(120deg,rgba(255,255,255,.4),rgba(204,228,235,.28));box-shadow:0 12px 38px #2839472b,inset 0 1px 3px #fff8;backdrop-filter:blur(18px) saturate(1.45);-webkit-backdrop-filter:blur(18px) saturate(1.45);direction:rtl;isolation:isolate}
+.raf-glass-dock[data-position=top]{top:12px;bottom:auto}.raf-glass-dock[data-position=left]{left:8px;right:auto;top:50%;bottom:auto;transform:translateY(-50%)}.raf-glass-dock[data-position=right]{right:8px;left:auto;top:50%;bottom:auto;transform:translateY(-50%)}
+.raf-glass-dock[data-position=custom]{right:auto;bottom:auto;transform:none}.raf-glass-dock.dragging{user-select:none}
+.raf-gd-icons{display:flex;align-items:flex-end;justify-content:center;gap:clamp(5px,1.2vw,12px);max-width:100%;flex-wrap:nowrap;min-height:48px}.raf-gd-icon{display:flex;position:relative;width:clamp(44px,11vw,58px);height:52px;flex:0 0 auto;align-items:center;justify-content:center;box-sizing:border-box;background:#ffffff7a;border:1px solid #fff9;border-radius:14px;color:#263d47;text-decoration:none;font-size:clamp(24px,5vw,31px);box-shadow:0 4px 10px #13253019;transition:transform .22s ease,box-shadow .22s ease}.raf-gd-icon img{width:34px;height:34px;object-fit:contain}.raf-gd-icon:hover,.raf-gd-icon:focus-visible{transform:translateY(-17px) scale(1.17);z-index:2;box-shadow:0 9px 20px #24394433;outline:2px solid #426a88;outline-offset:2px}.raf-gd-name{position:absolute;bottom:calc(100% + 16px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#213d44;border-radius:9px;box-shadow:0 4px 16px #0002;padding:4px 8px;font-size:12px;font-weight:800;opacity:0;visibility:hidden;pointer-events:none}.raf-gd-icon:is(:hover,:focus-visible) .raf-gd-name{opacity:1;visibility:visible}
+.raf-gd-shortcuts{max-width:min(450px,calc(100vw - 42px));overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;display:flex;gap:6px;padding:5px 4px 3px;white-space:nowrap;direction:rtl}.raf-gd-shortcuts[hidden]{display:none}.raf-gd-shortcuts a{display:inline-flex;white-space:nowrap;flex:none;padding:5px 9px;border:1px solid #fff8;border-radius:99px;text-decoration:none;color:#243b44;background:#ffffffe0;font-size:12px;font-weight:700}
+.raf-gd-drag,.raf-gd-through,.raf-gd-restore{font:inherit;min-height:26px;line-height:1.1;cursor:pointer;color:#2d4652;background:#ffffffe8;border:1px solid #abc3cf;border-radius:10px;padding:4px 9px;touch-action:none}.raf-gd-drag{position:absolute;right:8px;top:-18px;cursor:grab;font-size:20px}.raf-gd-through{font-size:11px}.raf-gd-restore{position:fixed;z-index:2147483000;bottom:max(6px,env(safe-area-inset-bottom));left:8px;background:#fffaed;font-size:12px;touch-action:manipulation}
+.raf-glass-dock.raf-gd-pass-through{pointer-events:none;opacity:.55}.raf-glass-dock.raf-gd-pass-through *{pointer-events:none}
+.raf-glass-dock-admin .raf-gda-options,.raf-glass-dock-admin .raf-gda-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px}.raf-gda-options{margin:12px 0}.raf-gda-slot{min-width:0;border:1px solid #e0d9ca;border-radius:12px;padding:10px;display:grid;gap:8px}.raf-gda-slot label{display:grid;gap:3px;font-size:.85rem}.raf-gda-slot :is(input,select){min-width:0;max-width:100%;padding:8px;box-sizing:border-box}.raf-gda-image-hint{font-size:11px;color:#666}.raf-gda-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.raf-gda-options label{display:flex;gap:8px;align-items:center}
+@media(max-width:600px){.raf-glass-dock{padding:5px 7px;border-radius:15px}.raf-gd-icon{height:45px;width:clamp(40px,10vw,49px)}.raf-gd-icons{gap:4px}.raf-gd-icon img{width:30px;height:30px}.raf-gd-shortcuts{max-width:calc(100vw - 32px)}}
+@media(prefers-reduced-motion:reduce){.raf-gd-icon{transition:none!important}.raf-gd-icon:hover,.raf-gd-icon:focus-visible{transform:translateY(-6px)}}
+
+/* Patch 108 - customer-selectable shelf skins; owner controls the default. */
+.raf-gd-controls{display:flex;justify-content:center;align-items:center;gap:6px;z-index:3}
+.raf-gd-settings{cursor:pointer;min-width:30px;min-height:28px;border-radius:9px;border:1px solid #abc3cf;background:#ffffffe8;color:#293b45;font-size:19px;line-height:1}
+.raf-gd-skin-picker[hidden]{display:none!important}
+.raf-gd-skin-picker{position:absolute;bottom:calc(100% + 11px);left:50%;transform:translateX(-50%);width:min(255px,calc(100vw - 28px));box-sizing:border-box;display:grid;gap:6px;padding:12px;background:#fdfaf2;color:#2b2520;border:1px solid #ac9a7d;border-radius:14px;box-shadow:0 12px 28px #0003;text-align:right;z-index:8}
+.raf-gd-skin-picker button{min-height:36px;text-align:right;border:1px solid #d7c7ae;background:#fff;border-radius:8px;padding:7px 10px;color:#31291d;cursor:pointer}
+.raf-gd-skin-picker button[aria-pressed=true]{border-color:#285c75;background:#e3f1f5;box-shadow:inset 3px 0 #285c75}
+.raf-glass-dock[data-position=top] .raf-gd-skin-picker{bottom:auto;top:calc(100% + 10px)}
+/* Wood hanging from ropes: two vertical cords and warm wooden plank. */
+.raf-glass-dock[data-skin=rope]{background:linear-gradient(0deg,#98683f,#c49a68 38%,#d9b88e);border:2px solid #704b2d;box-shadow:0 11px 21px #3829184a,inset 0 -8px 0 #755031;border-radius:9px;backdrop-filter:none}
+.raf-glass-dock[data-skin=rope]::before,.raf-glass-dock[data-skin=rope]::after{content:'';position:absolute;bottom:calc(100% - 3px);height:35px;width:3px;background:repeating-linear-gradient(120deg,#6f4e31 0 3px,#cfa56f 3px 6px);border-radius:4px;pointer-events:none}
+.raf-glass-dock[data-skin=rope]::before{left:24px}.raf-glass-dock[data-skin=rope]::after{right:24px}
+.raf-glass-dock[data-skin=rope] .raf-gd-icon{background:#fff0d9d9;border-color:#9b764c}
+/* Industrial iron book shelf with metallic side rails. */
+.raf-glass-dock[data-skin=iron]{background:linear-gradient(125deg,#3e4c58,#687d88 47%,#313d47);border:3px solid #263441;box-shadow:0 13px 30px #161e2980,inset 0 -6px #1c2530;border-radius:7px;backdrop-filter:none}
+.raf-glass-dock[data-skin=iron] .raf-gd-icon{background:#d9e4e7;border:1px solid #8b9da6;border-radius:6px}
+.raf-glass-dock[data-skin=iron] :is(.raf-gd-through,.raf-gd-settings){background:#e6eff3;color:#182935}
+/* Bookshelf-style wood cabinet, darker finish and recessed panel. */
+.raf-glass-dock[data-skin=library]{background:linear-gradient(120deg,#5d3620,#8a5534 45%,#693b25);border:8px ridge #a3754d;box-shadow:0 12px 28px #41271880,inset 0 0 0 3px #462817;border-radius:4px;backdrop-filter:none}
+.raf-glass-dock[data-skin=library] .raf-gd-icons{padding:5px;background:linear-gradient(#382417,#50321d);border-radius:3px}
+.raf-glass-dock[data-skin=library] .raf-gd-icon{background:linear-gradient(90deg,#f3d8ab,#fdf1ce);border:1px solid #c39c70;border-radius:3px}
+.raf-glass-dock.raf-gd-pass-through .raf-gd-skin-picker{display:none!important}
+@media(max-width:600px){.raf-gd-settings{min-width:36px;min-height:30px}.raf-glass-dock[data-skin=rope]::before,.raf-glass-dock[data-skin=rope]::after{height:19px}}
+
+/* Patch 118 / N120–N121: round glass shortcut orbs and transparent scroll track.
+   Keep every destination clickable and horizontal touch scrolling operational. */
+.raf-glass-dock .raf-gd-icon {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: visible;
+  touch-action: manipulation;
+}
+.raf-glass-dock .raf-gd-shortcuts {
+  scrollbar-color: transparent transparent;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  background: transparent;
+}
+.raf-glass-dock .raf-gd-shortcuts::-webkit-scrollbar {
+  height: 0;
+  background: transparent;
+}
+.raf-glass-dock .raf-gd-shortcuts::-webkit-scrollbar-thumb,
+.raf-glass-dock .raf-gd-shortcuts::-webkit-scrollbar-track {
+  background: transparent;
+}
+@media (max-width: 600px) {
+  .raf-glass-dock .raf-gd-icon {
+    width: clamp(40px, 10vw, 48px);
+    height: clamp(40px, 10vw, 48px);
+    flex-basis: clamp(40px, 10vw, 48px);
+  }
+}

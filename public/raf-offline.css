@@ -1,0 +1,10 @@
+/* Patch 89 · Offline notice */
+.raf-offline-banner{position:fixed;left:12px;right:12px;bottom:12px;max-width:750px;margin:auto;z-index:20004;background:#3f2718;color:#fff5de;border:2px solid #d6ae68;border-radius:16px;padding:12px 18px;font:700 14px/1.7 system-ui,sans-serif;text-align:center;box-shadow:0 10px 24px #0004;pointer-events:none}
+.raf-offline-banner[hidden]{display:none!important}
+.raf-test-network-controls{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;padding:10px;background:#f5f3ef;border:1px solid #acaaa4;border-radius:10px;direction:rtl}
+.raf-test-network-controls label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;white-space:nowrap;font-size:13px}
+.raf-test-network-controls select{min-width:94px;padding:4px}
+
+/* Patch 90: non-blocking progress while saving public files in small batches. */
+.raf-offline-progress{position:fixed;z-index:20002;left:10px;bottom:10px;max-width:min(90vw,350px);padding:6px 10px;background:#1f2937e8;color:white;border-radius:9px;font:12px/1.5 system-ui,sans-serif;pointer-events:none;direction:rtl;box-shadow:0 3px 12px #0002}
+.raf-offline-banner:not([hidden])~.raf-offline-progress{bottom:90px}

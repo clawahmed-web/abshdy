@@ -1,0 +1,10 @@
+/* A removable starter story. Existing authored stories always take precedence. */
+window.RAF_JOURNEY_STARTER={id:'rafawi-two-doors-test',title:'رحلة رفاوي · البابان (تجربة)',kind:'short',published:true,testFixture:true,chapters:[{id:'doors-chapter',title:'أول خطوة',scenes:[
+{id:'doors',title:'أي باب تختار؟',dialogue:'رفاوي: قدّامنا بابين. كل اختيار بيغيّر الحكاية. نفتح أنهي باب؟',background:'/assets/journey-doors.svg',character:'/assets/rafawy-mascot.png',mode:'branch',options:[{text:'الباب اليمين',next:'right',correct:true,points:0},{text:'الباب الشمال',next:'left',correct:true,points:0}]},
+{id:'right',title:'كنز أم نجدة؟',dialogue:'رفاوي: صندوق كنز قدامي، وفي بنت بتطلب المساعدة. أختار إيه؟',background:'/assets/sections/romance-scene.png',character:'/assets/rafawy-mascot.png',mode:'branch',options:[{text:'آخد صندوق الكنز',next:'chest',correct:true,points:0},{text:'أنقذ البنت',next:'monster',correct:true,points:0}]},
+{id:'left',title:'أي طريق؟',dialogue:'رفاوي: طريق شكله هادي وآمن، وطريق مليان مخاطر. نمشي فين؟',background:'/assets/site-map/brick-wall-day.jpg',character:'/assets/rafawy-mascot.png',mode:'branch',options:[{text:'الطريق المسالم',next:'trap',correct:true,points:0},{text:'الطريق الخطر',next:'safe-end',correct:true,points:0}]},
+{id:'chest',title:'الكنز معاك!',dialogue:'رفاوي أخد الصندوق ووصل بسلام. كسبت الرحلة!',background:'/assets/cover-ar.png',character:'/assets/rafawy-mascot.png',terminal:'win',mode:'single',options:[]},
+{id:'monster',title:'النجدة كانت فخًا',dialogue:'البنت طلعت وحش متنكر. هاجم رفاوي وقتله. خسرت الرحلة.',background:'/assets/site-map/brick-wall-night.jpg',character:'/assets/rafawy-mascot.png',terminal:'loss',mode:'single',options:[]},
+{id:'trap',title:'هدوء خادع',dialogue:'ورا الطريق المسالم كان مستني وحش. كانت خدعة، وخسرت الرحلة.',background:'/assets/site-map/brick-wall-night.jpg',character:'/assets/rafawy-mascot.png',terminal:'loss',mode:'single',options:[]},
+{id:'safe-end',title:'عدّيت المخاطر',dialogue:'رفاوي واجه المخاطر واحدة واحدة ووصل للنهاية. كسبت الرحلة!',background:'/assets/cover-ar.png',character:'/assets/rafawy-mascot.png',terminal:'win',mode:'single',options:[]}
+]}]};

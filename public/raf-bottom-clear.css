@@ -1,0 +1,31 @@
+/* على الرف — تفريغ أسفل الصفحة (6 ديسمبر 2026)
+   Ahmed: الرف الزجاجي (الدوك) بكل أيقوناته وشرايط الأقسام اللي فوقه يتشال،
+   والنوته الصفرا اللي مبعوتة جنب زر ✦ تتشال وتفضل جوّه الزر.
+   الإخفاء هنا بس: العناصر لسه في الصفحة، فزر السلة والملاحظات بيشتغلوا من المنيو. */
+#rafGlassDock,
+#rafNotesDock {
+  display: none !important;
+}
+/* المسافة السفلية اللي كانت بتتضاف عشان الدوك ما يغطّيش الفوتر مالهاش لازمة بعده. */
+#rafDockClearance {
+  display: none !important;
+}
+
+/* الأدمن: النوته ما تغطّيش الهيدر (كانت بتفتح من فوق وتغطي أزرار الشريط العلوي)،
+   ومنيو ✦ بتاع الأدمن يفضل كامل ومقروء لو زادت بنوده. */
+body.admin-body .raf-notes-popover {
+  max-height: calc(100dvh - 260px) !important;
+  bottom: 12px !important;
+}
+/* أزرار النوته (Submit / إغلاق / حذف الصفحة) تفضل ظاهرة تحت من غير ما تدوّر عليها. */
+body.admin-body .raf-notes-popover .raf-notes-controls {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  background: #fff6c7;
+  padding-top: 6px;
+}
+body.admin-body .raf-admin-tools nav {
+  max-height: calc(100dvh - 90px);
+  overflow: auto;
+}

@@ -1,0 +1,16 @@
+/* Classic Ludo visual board: four corner homes, ring, four finish lanes and center. */
+.raf-ludo-classic{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));aspect-ratio:1;max-width:660px;width:100%;margin:10px auto;border:2px solid #776b5a;background:#f5f1e8;direction:ltr}
+.raf-ludo-cell{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;border:1px solid #c3b9a7;font-size:clamp(7px,1vw,14px);overflow:hidden}
+.raf-ludo-cell.home-red{background:#f3abab}.raf-ludo-cell.home-green{background:#a7dfb2}.raf-ludo-cell.home-yellow{background:#f6e79c}.raf-ludo-cell.home-blue{background:#a9ccee}
+.raf-ludo-cell.track{background:#fff}.raf-ludo-cell.track.safe{box-shadow:inset 0 0 0 3px #e6cd82}.raf-ludo-cell.lane-red,.raf-ludo-cell.start-red{background:#eeb0b0}
+.raf-ludo-cell.lane-green,.raf-ludo-cell.start-green{background:#afe4b4}.raf-ludo-cell.lane-yellow,.raf-ludo-cell.start-yellow{background:#f8e798}.raf-ludo-cell.lane-blue,.raf-ludo-cell.start-blue{background:#aed0f2}
+.raf-ludo-cell.center{background:#e8dfc8}
+.raf-ludo-piece{display:inline-grid;place-items:center;width:clamp(15px,3.1vw,28px);height:clamp(15px,3.1vw,28px);border:2px solid white;border-radius:50%;box-shadow:0 1px 2px #0007;cursor:pointer;font-size:12px;color:#151515;z-index:1;padding:0;flex-shrink:0}
+.raf-ludo-piece.red{background:#d83b45}.raf-ludo-piece.green{background:#3aa85a}.raf-ludo-piece.yellow{background:#ecc842}.raf-ludo-piece.blue{background:#4187d5}
+.raf-ludo-piece.can-move{outline:2px solid #202020;outline-offset:1px;animation:raf-ludo-hint 1.1s infinite alternate}
+.raf-ludo-piece:disabled{cursor:default;opacity:.93}.raf-ludo-cell:has(.raf-ludo-piece){flex-wrap:wrap;align-content:center;gap:1px}
+.raf-ludo-controls{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:12px auto;max-width:660px}
+.raf-ludo-controls button,.raf-ludo-controls select{min-height:37px;padding:6px 12px}
+.raf-ludo-status{padding:8px 12px;background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:12px;text-align:center}
+@keyframes raf-ludo-hint{to{transform:scale(1.12)}}
+@media (max-width:500px){.raf-ludo-classic{max-width:calc(100vw - 40px)}.raf-ludo-piece{width:clamp(11px,3.5vw,19px);height:clamp(11px,3.5vw,19px);font-size:9px;border-width:1px}.raf-ludo-cell.track.safe{box-shadow:inset 0 0 0 1px #e6cd82}}

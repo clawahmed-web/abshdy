@@ -1,0 +1,36 @@
+/* Patch119: one accessible, horizontally scrolling book-section bar across home/catalog. */
+#homeCategoryNav[data-shared-book-ribbon],#categoryRow[data-shared-book-ribbon]{
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+  overflow:hidden!important;max-width:100%;min-width:0;gap:6px;
+}
+#homeCategoryNav[data-shared-book-ribbon] .raf-book-ribbon-chips,
+#categoryRow[data-shared-book-ribbon] .raf-book-ribbon-chips{
+  display:flex!important;flex:1 1 auto;min-width:0;overflow-x:auto!important;
+  overflow-y:hidden!important;flex-wrap:nowrap!important;
+  scroll-snap-type:x proximity;scrollbar-width:thin;
+}
+#homeCategoryNav[data-shared-book-ribbon] .raf-book-ribbon-chips>button,
+#categoryRow[data-shared-book-ribbon] .raf-book-ribbon-chips>button{
+  flex:0 0 auto!important;display:inline-flex!important;flex-flow:row nowrap!important;
+  align-items:center!important;justify-content:center!important;gap:6px;
+  min-width:112px;max-width:200px;white-space:normal;text-align:center;
+  background:color-mix(in srgb,var(--card) 82%,var(--accent) 4%);
+  border:1px solid var(--line);border-radius:24px;color:var(--ink);
+  scroll-snap-align:start;
+}
+#homeCategoryNav[data-shared-book-ribbon] .raf-book-ribbon-chips>button.active,
+#categoryRow[data-shared-book-ribbon] .raf-book-ribbon-chips>button.active{
+  border-color:var(--accent);background:color-mix(in srgb,var(--accent) 17%,var(--card));
+}
+#homeCategoryNav[data-shared-book-ribbon] .raf-book-ribbon-icon,
+#categoryRow[data-shared-book-ribbon] .raf-book-ribbon-icon,
+#homeCategoryNav[data-shared-book-ribbon] .raf-book-ribbon-default-icon,
+#categoryRow[data-shared-book-ribbon] .raf-book-ribbon-default-icon{
+  flex:0 0 32px!important;width:32px!important;height:32px!important;display:block;
+  object-fit:contain;
+}
+#homeCategoryNav[hidden]{display:none!important}
+@media(max-width:600px){
+ #homeCategoryNav[data-shared-book-ribbon] .raf-book-ribbon-chips>button,
+ #categoryRow[data-shared-book-ribbon] .raf-book-ribbon-chips>button{min-width:108px;max-width:160px;font-size:11px}
+}

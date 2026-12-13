@@ -1,0 +1,6 @@
+.raf-fb{display:flex;gap:.4rem;margin-top:.35rem}
+.raf-fb button{background:transparent;border:1px solid var(--line,#3a4757);border-radius:999px;padding:.1rem .55rem;cursor:pointer;font-size:.85rem;opacity:.75}
+.raf-fb button[aria-pressed="true"]{opacity:1;border-color:var(--accent,#9ecbe0)}
+#rafStaffBtn{margin:.4rem 0}
+#rafRecBox{display:grid;gap:.4rem;margin:.5rem 0;font-size:.9rem}
+#rafRecBox select{max-width:100%}

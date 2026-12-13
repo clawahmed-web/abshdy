@@ -1,0 +1,6 @@
+/* 154: subtle 3D tilt for the book shelves. Flat and static when the device is weak
+   or the visitor prefers reduced motion (html.raf-shelf-flat). */
+.raf-shelf-3d{perspective:1100px;perspective-origin:50% 40%}
+.raf-shelf-3d > *{transform:rotateY(calc(var(--raf-shelf-rot,0deg) * .35));transition:transform .28s ease;will-change:transform}
+html.raf-shelf-flat .raf-shelf-3d,html.raf-shelf-flat .raf-shelf-3d > *{transform:none !important;perspective:none;transition:none}
+@media (prefers-reduced-motion:reduce){.raf-shelf-3d,.raf-shelf-3d > *{transform:none !important;transition:none}}

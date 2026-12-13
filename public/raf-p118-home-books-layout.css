@@ -1,0 +1,10 @@
+/* Patch 118: user-selected layout affects the homepage books only. */
+.raf-home-books-layout{display:inline-flex;align-items:center;gap:3px;padding:3px;border:1px solid var(--line,#c4cdd1);border-radius:12px;background:var(--card,#fff);white-space:nowrap}
+.raf-home-books-layout button{border:0;border-radius:9px;padding:7px 10px;font:inherit;font-size:11px;color:var(--muted,#536470);background:transparent;cursor:pointer}
+.raf-home-books-layout button[aria-pressed="true"]{background:var(--accent,#244d4b);color:#fff}
+.all-books-shelf .book-grid.raf-home-books-rows{display:flex!important;flex-direction:column;overflow-x:visible;overflow-y:visible;scroll-snap-type:none;gap:11px}
+.all-books-shelf .book-grid.raf-home-books-rows .book-card{display:grid;grid-template-columns:minmax(80px,170px) minmax(0,1fr);gap:14px;width:100%;align-items:stretch;min-width:0;scroll-snap-align:none}
+.all-books-shelf .book-grid.raf-home-books-rows .book-card>.book-open-link{grid-column:1;grid-row:1;min-width:0}
+.all-books-shelf .book-grid.raf-home-books-rows .book-card>.book-info{grid-column:2;grid-row:1;min-width:0}
+.all-books-shelf .book-grid.raf-home-books-rows .book-cover{min-height:140px;height:100%}
+@media(max-width:600px){.raf-home-books-layout button{font-size:10px;padding:6px}.all-books-shelf .book-grid.raf-home-books-rows .book-card{grid-template-columns:105px minmax(0,1fr);gap:8px}.all-books-shelf .book-grid.raf-home-books-rows .book-cover{min-height:140px}}

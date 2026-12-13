@@ -1,0 +1,10 @@
+/* Patch 118 / Administration responsiveness: controls retain their functionality. */
+body.admin-body,body.admin-body *{scroll-behavior:auto!important;}
+body.admin-body *,body.admin-body *::before,body.admin-body *::after{
+  animation:none!important;animation-duration:0s!important;transition:none!important;
+}
+body.admin-body :where(.admin-sidebar,.admin-content,.admin-panel,.raf-longlist-scroll,.raf-longlist-body){
+  overscroll-behavior:contain;
+}
+/* Avoid offscreen previews competing with the active editor during scrolling. */
+body.admin-body .admin-panel[hidden]{display:none!important;}

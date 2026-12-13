@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#d9ecf5"><title>أدوات القارئ · على الرف</title>
+<style>
+:root{--bg:#f6f0e4;--ink:#264438;--green:#31574b;--gold:#d0a65d;--card:#fffaf1;--line:#cdb996}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.7 Tahoma,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+header a{color:var(--green);text-decoration:none;font-weight:700}h1{margin:0;font-size:1.2rem}
+main{max-width:680px;margin:0 auto;padding:16px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}nav button{flex:1 1 30%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation}
+nav button[aria-selected=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.panel[hidden]{display:none}
+label{display:grid;gap:4px;margin-bottom:10px;font-weight:700}input,select{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 120px}
+.btn{min-height:44px;padding:8px 16px;border:0;border-radius:12px;background:var(--green);color:#fff;font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation}.btn.alt{background:#fff;color:var(--green);border:1px solid var(--green)}.btn.sm{min-height:36px;padding:4px 10px}
+.big{font-size:2.4rem;font-weight:800;text-align:center;margin:8px 0;font-variant-numeric:tabular-nums}
+.prog{height:14px;border-radius:99px;background:#e8dfcc;overflow:hidden}.prog>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#b68e51)}
+ul{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}li{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:10px}
+li span{flex:1;overflow-wrap:anywhere}.note{color:#5b6b61;font-size:.9rem}.res{font-weight:800;margin:10px 0}
+</style><script src="/raf-embed-child.js?v=merge25" defer></script></head><body>
+<header><h1>أدوات القارئ</h1><a href="/">العودة للمكتبة ←</a></header>
+<main>
+<nav role="tablist"><button role="tab" aria-selected="true" data-t="timer">مؤقت قراءة</button><button role="tab" aria-selected="false" data-t="goal">هدف يومي</button><button role="tab" aria-selected="false" data-t="list">قائمتي</button><button role="tab" aria-selected="false" data-t="calc">حاسبات</button></nav>
+
+<section class="panel" id="timer"><div class="row"><label>مدة القراءة (دقيقة)<input id="tWork" type="number" min="1" max="180" value="25"></label><label>راحة (دقيقة)<input id="tRest" type="number" min="1" max="60" value="5"></label></div>
+<div class="big" id="tClock">25:00</div><p class="note" id="tState" style="text-align:center">جاهز</p><div class="row"><button class="btn" id="tStart">ابدأ</button><button class="btn alt" id="tReset">إعادة</button></div><p class="note">جلسات القراءة المكتملة النهارده: <b id="tDone">0</b></p></section>
+
+<section class="panel" id="goal" hidden><label>هدفي اليومي (صفحات)<input id="gTarget" type="number" min="1" max="2000" value="20"></label><label>قرأت النهارده (صفحات)<input id="gToday" type="number" min="0" max="5000" value="0"></label>
+<div class="prog"><i id="gBar"></i></div><p class="res" id="gMsg"></p><p class="note">أيام متتالية حققت فيها هدفك: <b id="gStreak">0</b></p></section>
+
+<section class="panel" id="list" hidden><form id="lForm" class="row"><label style="flex:2 1 200px">اسم الكتاب<input id="lTitle" maxlength="80" required></label><button class="btn" style="align-self:end;margin-bottom:10px">إضافة</button></form>
+<ul id="lItems"></ul><div class="row"><button class="btn alt" id="lPick">اختار لي كتاب عشوائي</button></div><p class="res" id="lPicked"></p><p class="note" id="lStats"></p></section>
+
+<section class="panel" id="calc" hidden><h2 style="margin:0 0 8px;font-size:1.05rem">كم يوم أخلّص الكتاب؟</h2><div class="row"><label>عدد صفحاته<input id="cPages" type="number" min="1" value="300"></label><label>صفحات في اليوم<input id="cPerDay" type="number" min="1" value="20"></label></div><p class="res" id="cDays"></p>
+<h2 style="margin:12px 0 8px;font-size:1.05rem">ميزانية الكتب</h2><div class="row"><label>ميزانيتي (جنيه)<input id="bBudget" type="number" min="0" value="500"></label><label>أسعار الكتب (بينهم مسافة)<input id="bPrices" placeholder="120 85 200"></label></div><p class="res" id="bRes"></p></section>
+<p class="note">كل البيانات بتتحفظ على جهازك بس.</p>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const st={get(k,d){try{const v=localStorage.getItem('raf-reader-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('raf-reader-'+k,JSON.stringify(v))}catch(e){}}};
+const today=()=>new Date().toISOString().slice(0,10);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));['timer','goal','list','calc'].forEach(id=>$(id).hidden=id!==b.dataset.t)});
+// Timer
+let phase='work',left=0,iv=0,end=0;const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const dn=st.get('done',{d:today(),n:0});if(dn.d!==today()){dn.d=today();dn.n=0}$('tDone').textContent=dn.n;
+const mins=id=>Math.max(1,Math.min(180,Number($(id).value)||1));
+function setIdle(){clearInterval(iv);iv=0;phase='work';left=mins('tWork')*60;$('tClock').textContent=fmt(left);$('tState').textContent='جاهز';$('tStart').textContent='ابدأ'}
+function run(){end=Date.now()+left*1000;clearInterval(iv);iv=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));$('tClock').textContent=fmt(left);document.title=fmt(left)+' · أدوات القارئ';
+ if(left<=0){clearInterval(iv);iv=0;if(phase==='work'){dn.n++;st.set('done',dn);$('tDone').textContent=dn.n;phase='rest';left=mins('tRest')*60;$('tState').textContent='خلصت جلسة! خد راحة';try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}run()}else{setIdle();$('tState').textContent='الراحة خلصت. جاهز لجلسة جديدة'}}},250);$('tState').textContent=phase==='work'?'بتقرأ…':'راحة';$('tStart').textContent='إيقاف مؤقت'}
+$('tStart').onclick=()=>{if(iv){clearInterval(iv);iv=0;$('tStart').textContent='كمّل';$('tState').textContent='متوقف'}else{if(!left)left=mins('tWork')*60;run()}};
+$('tReset').onclick=setIdle;$('tWork').onchange=()=>{if(!iv&&phase==='work')setIdle()};setIdle();
+// Goal
+const gd=st.get('goal',{target:20,day:today(),today:0,streak:0,last:''});if(gd.day!==today()){gd.day=today();gd.today=0}
+$('gTarget').value=gd.target;$('gToday').value=gd.today;
+function gUpd(){gd.target=Math.max(1,Number($('gTarget').value)||1);gd.today=Math.max(0,Number($('gToday').value)||0);const p=Math.min(100,Math.round(gd.today/gd.target*100));$('gBar').style.width=p+'%';
+ if(gd.today>=gd.target){if(gd.last!==gd.day){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);gd.streak=gd.last===y?gd.streak+1:1;gd.last=gd.day}$('gMsg').textContent='حققت هدف النهارده، برافو!'}else $('gMsg').textContent='باقي '+(gd.target-gd.today)+' صفحة ('+p+'٪)';
+ $('gStreak').textContent=gd.streak;st.set('goal',gd)}
+$('gTarget').oninput=$('gToday').oninput=gUpd;gUpd();
+// List
+let items=st.get('list',[]);if(!Array.isArray(items))items=[];
+function lDraw(){const ul=$('lItems');ul.textContent='';items.forEach((it,i)=>{const li=document.createElement('li');const sp=document.createElement('span');sp.textContent=(it.done?'✓ ':'')+it.t;if(it.done)sp.style.opacity='.6';const a=document.createElement('button');a.className='btn alt sm';a.textContent=it.done?'رجّعه':'خلصته';a.onclick=()=>{it.done=!it.done;st.set('list',items);lDraw()};const d=document.createElement('button');d.className='btn alt sm';d.textContent='حذف';d.onclick=()=>{items.splice(i,1);st.set('list',items);lDraw()};li.append(sp,a,d);ul.append(li)});
+ const n=items.filter(x=>x.done).length;$('lStats').textContent=items.length?('خلصت '+n+' من '+items.length+' كتاب'):'ضيف الكتب اللي عايز تقراها.'}
+$('lForm').onsubmit=e=>{e.preventDefault();const t=$('lTitle').value.trim();if(!t)return;items.push({t:t.slice(0,80),done:false});st.set('list',items);$('lTitle').value='';lDraw()};
+$('lPick').onclick=()=>{const p=items.filter(x=>!x.done);$('lPicked').textContent=p.length?'ابدأ بـ: '+p[Math.floor(Math.random()*p.length)].t:'مفيش كتب لسه ما خلصتهاش في القائمة.'};lDraw();
+// Calc
+function cUpd(){const p=Number($('cPages').value),d=Number($('cPerDay').value);$('cDays').textContent=p>0&&d>0?'هتخلصه في '+Math.ceil(p/d)+' يوم تقريبًا':'';
+ const b=Number($('bBudget').value)||0,prices=$('bPrices').value.split(/[\s,،]+/).map(Number).filter(x=>x>0);const s=prices.reduce((a,c)=>a+c,0);$('bRes').textContent=prices.length?('المجموع '+s+' ج.م. '+(s<=b?'باقي '+(b-s)+' ج.م من ميزانيتك.':'زيادة '+(s-b)+' ج.م عن ميزانيتك.')):''}
+['cPages','cPerDay','bBudget','bPrices'].forEach(id=>$(id).oninput=cUpd);cUpd();
+})();
+</script></body></html>

@@ -1,0 +1,198 @@
+(()=>{
+'use strict';
+const host=document.querySelector('raf-discovery');
+if(!host||host.shadowRoot)return;
+const root=host.attachShadow({mode:'open'});
+root.innerHTML="<style>:host{display:block;isolation:isolate;max-width:1200px;width:94%;margin:28px auto;line-height:1.6;color-scheme:light;font:16px/1.6 system-ui,Tahoma,sans-serif;letter-spacing:normal;text-align:start;--ink:#172e33;--paper:#fbf9f2;--jade:#156654;--muted:#596763;--line:#dce1d9;--coral:#f6ba77;--tile:white}\n*{box-sizing:border-box}#app{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:26px;overflow:hidden}#app.dark{--paper:#15272b;--ink:#fcf1d9;--jade:#79e3bf;--muted:#bed1ca;--tile:#20363b;--line:#385451;color-scheme:dark}\nbutton,input,select,a{font:inherit;color:inherit}button,a{touch-action:manipulation;cursor:pointer;text-decoration:none}button,select,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 15px;min-height:43px;border-radius:30px;border:1px solid var(--line);color:var(--ink);background:var(--tile);font-size:14px;font-weight:650;transition:transform .18s,border-color .18s}\nbutton:hover,a:hover,select:hover{border-color:var(--jade);transform:translateY(-1px)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #de833c;outline-offset:2px}button[aria-pressed=true],button.action,a.action{background:var(--jade);color:var(--paper);border-color:var(--jade)}button.action:disabled{opacity:.6;cursor:default}\nh1,h2,h3,p{margin:0}p{line-height:1.8}p,small{color:var(--muted)}small{font-size:13px}header,.row,nav,.actions,.tags,.coverRow,.titlebar,form,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row,header,.titlebar,footer{justify-content:space-between}.actions{gap:7px}header,footer{padding:15px 3.6%}header b{font-size:20px}.logo{font-size:25px;color:var(--jade)}.hero{padding:32px 3.6%;background:#133e39;color:#fff8e9;display:grid;grid-template-columns:1.65fr 1fr;align-items:center;gap:4%;position:relative;overflow:hidden}.hero p{color:#c9ded6;max-width:54ch;margin:10px 0 20px}.hero small{color:var(--coral);font-weight:700}.hero h1{font:700 clamp(28px,4vw,45px)/1.36 Georgia,'Times New Roman',serif;margin-top:10px;letter-spacing:-.5px}.hero svg{width:100%;max-height:250px;align-self:center;justify-self:center}\nform{border-radius:30px;background:white;padding:5px;gap:6px;flex-wrap:nowrap;max-width:590px}input{background:transparent;color:#162b29;border:0;padding:0 12px;width:100%;min-width:0;outline-offset:-2px;font-size:16px}form button{background:var(--coral);border-color:var(--coral);color:#292310;white-space:nowrap}\nmain{padding:23px 3.6%}nav{gap:8px;border-bottom:1px solid var(--line);padding-bottom:16px}nav button{border:0;background:none}nav button:last-child{margin-inline-start:auto}.tags{gap:7px;margin:20px 0}.tags button{padding:6px 13px;min-height:38px;font-size:14px}.titlebar{margin:23px 0 18px}h2{font-size:23px;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}article{display:flex;flex-direction:column;gap:13px;border:1px solid var(--line);border-radius:18px;padding:18px;background:var(--tile);min-width:0;overflow-wrap:anywhere}article p{font-size:15px;flex:1}.coverRow{flex-wrap:nowrap;gap:17px}.coverRow>div:last-child{flex:1;min-width:0}h3{font-size:19px;line-height:1.45;margin:5px 0}.cover{width:79px;height:111px;flex:none;box-shadow:3px 5px 8px #132e2421;border-radius:3px 7px 7px 3px;overflow:hidden}.cover svg{display:block;width:100%;height:100%}.tag,.badge{color:var(--jade);font-size:13px;font-weight:700}.badge{border:1px solid var(--line);border-radius:8px;padding:3px 8px;display:inline-block}.meta{border-top:1px dashed var(--line);padding-top:11px}.more{text-align:center;margin:20px auto 0}.empty{grid-column:1/-1;text-align:center;padding:40px 4px}.empty p{margin:10px 0}.row button,article button,article a.btn{font-size:13px;padding:7px 11px}.shelf{color:var(--jade)}.read{margin:0 0 10px;display:grid;gap:9px;grid-template-columns:1fr 1fr}.read button{min-width:0}progress{width:100%;height:8px;accent-color:var(--jade)}.note{padding:14px;border:1px dashed var(--line);border-radius:13px;margin-top:18px}.note summary{font-weight:700;cursor:pointer}.note p{margin-top:8px;font-size:14px}footer{border-top:1px solid var(--line)}footer a{color:var(--jade);font-weight:700}\n@media(max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1.7fr 1fr}}\n@media(max-width:700px){:host{margin:12px auto;width:96%}header{padding:11px 4%}header b{font-size:17px}.hero{display:block;padding:22px 5%}.hero svg{display:none}.hero h1{max-width:100%}.hero p{font-size:15px;margin:5px 0 14px}main{padding:15px 4%}.grid{grid-template-columns:1fr}.tags{flex-wrap:nowrap;overflow:auto;padding-bottom:9px;margin:14px 0}.tags button{white-space:nowrap}nav{gap:5px}nav button,header button{font-size:13px;padding:7px 10px}nav button:last-child{margin-inline-start:0}input{padding:0 8px}form button{padding:8px 11px}.titlebar{margin-top:14px}h2{font-size:20px}article{padding:15px}footer{padding:14px}header .actions{gap:5px}.coverRow{gap:14px}}\n@media(prefers-reduced-motion:reduce){*{transition:none!important}}\n.invite{background:#133e39;color:#fff8e9;display:flex;justify-content:space-between;align-items:center;padding:16px 4%;gap:8px;flex-wrap:wrap}.invite small{color:#c9ded6}.invite b{font-size:20px}.invite button{background:var(--coral);color:#1c312c;border-color:#fbc780}\n</style><div id=\"app\"></div>";
+let expanded=!host.dataset.compact;
+const app=root.getElementById('app'),$=id=>root.getElementById(id);
+const vocab={
+warm:['دفء وعائلة','Comfort','هادئ هدوء دافئ دافي دفء عائلة عائلي عائله مريح امل طيبه صداقة اصدقاء warm family comfort gentle cozy cosy hope friends heartwarming'],
+crime:['غموض وتحقيق','Mystery','جريمه غموض غامض تحقيق تشويق مشوق الغاز لغز بوليسي بوليسية محقق جرائم جريمة crime suspense mystery thriller detective'],
+adventure:['مغامرة','Adventure','رحلات سفر رحله رحلة مغامره مغامرات مغامرة حماس مشوق بحر جزيرة جزيره adventures adventure travel journey sea island'],
+love:['رومانسية','Romance','حب عاطفي رومانسيه رومانسي رومانسية زواج علاقات love romance romantic marriage'],
+fantasy:['فانتازيا','Fantasy','خيال فانتازيا سحر سحري خيالي عجيب خياليه fantasy magic magical wonder fairy'],
+short:['قراءة قصيرة','Short reads','خفيف خفيفه قصير قصيره قصيرة قصص سريعه وقت سريع يوم واحد جلسة short quick novella stories'],
+fun:['فكاهة','Humour','ضحك يضحك مضحك فكاهي كوميدي ساخر ساخره سخريه فكاهه fun funny comedy humor humour satire'],
+deep:['تأمل','Thoughtful','عميق تفكير فلسفه فلسفي فلسفية وجودي تامل تأمل نفسية نفسي مجتمع اجتماعي انساني deep reflective thoughtful philosophical philosophy society'],
+dark:['أجواء مظلمة','Dark','مخيف رعب مظلم قاتم مرعب اشباح سوداوي حزين horror scary gothic dark gloomy spooky'],
+science:['خيال علمي','Science fiction','علمي علمية علوم فضاء زمن مستقبل علمي science scifi sci-fi future time space'],
+long:['قراءة طويلة','Long reads','طويل طويله طويلة مطوله ضخم ملحمي ملحمة long epic saga']
+};
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0670ـ\u0300-\u036f]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const words=s=>norm(s).split(' ').filter(Boolean).map(x=>x.replace(/^ال(?=.{3})/,''));
+const tagsFor=s=>{const w=new Set(words(s));return Object.keys(vocab).filter(t=>words(vocab[t].join(' ')).some(x=>w.has(x)))};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key='raf-discover-2026-v2',site='el3rab-v2-site-data';
+function load(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}}
+let state=load(key);if(!state||typeof state!=='object')state={};
+let shelf=state.shelf&&typeof state.shelf==='object'?state.shelf:{},eng=state.eng??document.documentElement.lang==='en',dark=!!state.dark,stored=true,tab='all',query='',mood='',offset=6,ref='',shuffle=0;
+function save(){try{localStorage.setItem(key,JSON.stringify({shelf,eng,dark}));stored=true}catch{stored=false}}
+const tr=(a,b)=>eng?b:a;
+const picks=[["46", "ترنيمة عيد الميلاد", "A Christmas Carol", "تشارلز ديكنز", "Charles Dickens", "warm fantasy short", "في ليلة واحدة يواجه سكروج ثلاث صور للزمن. راقب كيف يغيّر مقعد فارغ على المائدة معنى المال في عينيه.", "Three visits in one night unsettle a miser. Watch how an empty seat at dinner changes what money means to Scrooge."], ["1661", "مغامرات شيرلوك هولمز", "The Adventures of Sherlock Holmes", "آرثر كونان دويل", "Arthur Conan Doyle", "crime short", "اثنتا عشرة قضية مستقلة يرويها واتسون. ابدأ بفضيحة في بوهيميا، واسأل نفسك ما الذي أغفله المحقق نفسه.", "Watson narrates twelve separate cases. Start with A Scandal in Bohemia and see what the detective himself misses."], ["1342", "كبرياء وتحامل", "Pride and Prejudice", "جين أوستن", "Jane Austen", "love fun long", "قراءة ساخرة للزواج والطبقة والسمعة. لاحظ كم يتغير رأيك في دارسي عندما تعيد إليزابيث قراءة رسالة واحدة.", "Marriage, class and reputation collide. Notice how a single letter changes Elizabeth’s judgement of Darcy, and perhaps your own."], ["103", "حول العالم في ثمانين يومًا", "Around the World in Eighty Days", "جول فيرن", "Jules Verne", "adventure fun", "رحلة بدأت برهان يتوقف نجاحه على قطار وباخرة وحساب دقيق للوقت. ارسم خط السير وتابع أين تتغير الأولويات.", "A wager rests on trains, ships and exact timing. Trace the route and notice when winning starts to matter less than helping someone."], ["84", "فرانكنشتاين", "Frankenstein", "ماري شيلي", "Mary Shelley", "dark deep science", "عالِم يهرب من نتيجة تجربته، ومخلوق يبحث عمّن ينصت إليه. قارن رواية كل منهما للحظة اللقاء.", "A scientist flees his experiment. His creation wants someone to listen. Compare their accounts of the moment they meet."], ["113", "الحديقة السرية", "The Secret Garden", "فرانسيس هودجسون برنيت", "Frances Hodgson Burnett", "warm adventure", "مفتاح صغير يقود ماري لحديقة مهجورة. تابع نموّ الصداقة مع تغيّر الفصول وعودة الحياة للنباتات.", "A small key leads Mary to an abandoned garden. Track new friendships alongside the changing seasons."], ["11", "أليس في بلاد العجائب", "Alice’s Adventures in Wonderland", "لويس كارول", "Lewis Carroll", "fantasy fun short", "وراء الأرنب الأبيض عالم تتبدل فيه الأحجام والقواعد. اختر حوارًا وحاول معرفة متى بدأ المنطق ينقلب على نفسه.", "Follow the White Rabbit into a world of shifting sizes and rules. Try to spot the exact moment a conversation turns logic inside out."], ["1184", "الكونت دي مونت كريستو", "The Count of Monte Cristo", "ألكسندر دوما", "Alexandre Dumas", "adventure crime long", "سجين يفقد أعوامًا من عمره ثم يحصل على فرصة للانتقام. دوّن الأسماء المستعارة حتى تتضح شبكة المصالح.", "After years in prison, a sailor gets a chance at revenge. Keep a list of aliases to untangle the alliances."], ["345", "دراكولا", "Dracula", "برام ستوكر", "Bram Stoker", "dark crime long", "يوميات ورسائل وتقارير تبني صورة الخطر قطعة قطعة. من أول شخص أدرك أن الوقائع المتفرقة مرتبطة؟", "Letters, diaries and reports build a portrait of danger one piece at a time. Who first sees the connection?"], ["1260", "جين إير", "Jane Eyre", "شارلوت برونتي", "Charlotte Brontë", "love dark long", "تبحث جين عن بيت يحفظ لها استقلالها. لاحظ الأبواب المغلقة والأسئلة التي يتجنب أهل القصر الإجابة عنها.", "Jane wants a home where she can keep her independence. Notice the locked doors and questions the household avoids."], ["120", "جزيرة الكنز", "Treasure Island", "روبرت لويس ستيفنسون", "Robert Louis Stevenson", "adventure crime", "خريطة تصل إلى فتى يعمل في نُزُل، وتبدأ رحلة بحرية. تتبع لحظات الثقة والشك بين جيم وسيلفر.", "A map arrives at an inn and sends a boy to sea. Follow the shifting trust between Jim and Silver."], ["35", "آلة الزمن", "The Time Machine", "هربرت جورج ويلز", "H. G. Wells", "science deep short", "يعود مسافر من المستقبل بحكاية عن عالم منقسم. اختبر تفسيره الأول لما يراه كلما ظهر دليل جديد.", "A traveller returns from a divided future. Test his first explanation of what he saw against each new clue."], ["74", "مغامرات توم سوير", "The Adventures of Tom Sawyer", "مارك توين", "Mark Twain", "fun adventure", "توم يحول طلاء سياج إلى امتياز يتنافس عليه أصحابه. راقب متى يتحول اللعب إلى مأزق حقيقي.", "Tom turns the chore of painting a fence into a coveted privilege. Watch where the games become real trouble."], ["2542", "بيت الدمية", "A Doll’s House", "هنريك إبسن", "Henrik Ibsen", "deep short", "سر مالي قديم يضع حياة نورا المنزلية تحت الاختبار. نص مسرحي يمكنكم توزيع أدواره وقراءته معًا.", "An old financial secret unsettles Nora’s household. This play lends itself to a group reading with assigned parts."], ["55", "ساحر أوز العجيب", "The Wonderful Wizard of Oz", "ليمان فرانك بوم", "L. Frank Baum", "fantasy adventure warm", "تسير دوروثي في طريق أصفر مع أصدقاء لكل منهم أمنية. دوّن المواقف التي يكشف فيها كل واحد ما يملكه فعلًا.", "Dorothy follows a yellow road with friends who each have a wish. Spot the moments that reveal what they already have."], ["215", "نداء البرية", "The Call of the Wild", "جاك لندن", "Jack London", "adventure short", "يُنتزع الكلب باك من حياته المريحة إلى برد الشمال. قصة بقاء فيها مشاهد قاسية، تقترب من العالم بحواس الحيوان.", "Buck is taken from comfort into the frozen north. A sometimes brutal survival story told close to an animal’s senses."], ["514", "نساء صغيرات", "Little Women", "لويزا ماي ألكوت", "Louisa May Alcott", "warm love long", "أربع شقيقات يواجهن قلة المال باختيارات متباينة. قارن أحلام كل منهن بما تقرر التضحية به.", "Four sisters meet financial hardship with different choices. Compare each ambition with what its owner is willing to give up."], ["174", "صورة دوريان جراي", "The Picture of Dorian Gray", "أوسكار وايلد", "Oscar Wilde", "dark deep fantasy", "صورة تتغير وصاحبها يحتفظ بشبابه. راقب كيف تشكل العبارات الذكية التي يسمعها دوريان قراراته.", "A portrait changes while its owner stays young. Listen for the clever phrases that start to govern Dorian’s choices."], ["2852", "كلب آل باسكرفيل", "The Hound of the Baskervilles", "آرثر كونان دويل", "Arthur Conan Doyle", "crime dark", "أسطورة عائلية تلاحق وريثًا وسط المستنقعات. اجمع مع واتسون الأدلة التي يمكن التحقق منها بعيدًا عن الشائعات.", "A family legend follows an heir across the moor. Join Watson in separating verifiable evidence from rumour."], ["36", "حرب العوالم", "The War of the Worlds", "هربرت جورج ويلز", "H. G. Wells", "science adventure dark", "تسقط أسطوانة غامضة قرب لندن. تأمل الفرق بين ما يراه الشهود وما تنشره الصحف أثناء الغزو.", "A mysterious cylinder lands near London. Compare eyewitness accounts with what the newspapers report during the invasion."], ["1524", "هاملت", "Hamlet", "وليام شكسبير", "William Shakespeare", "deep dark", "أمير يسمع من شبح أبيه اتهامًا خطيرًا. راقب كيف يستخدم عرضًا مسرحيًا لاختبار رواية الشبح.", "A prince hears a grave accusation from his father’s ghost. Watch him use a play to test the story."], ["158", "إيما", "Emma", "جين أوستن", "Jane Austen", "love fun long", "تحاول إيما ترتيب زيجات المحيطين بها. رصد أخطائها في قراءة مشاعر الآخرين جزء من متعة الرواية.", "Emma tries to arrange marriages for the people around her. Half the fun is catching her misread their feelings."], ["1952", "ورق الحائط الأصفر", "The Yellow Wallpaper", "شارلوت بيركنز جيلمان", "Charlotte Perkins Gilman", "dark short deep", "تكتب امرأة يومياتها سرًا أثناء فترة عزلة مفروضة. تتبع التحولات في وصف النقوش على الحائط.", "A woman secretly keeps a diary during enforced isolation. Watch how her description of a pattern on the wall changes."], ["16", "بيتر بان", "Peter Pan", "جيمس ماثيو باري", "J. M. Barrie", "fantasy warm adventure", "يصل صبي لا يريد أن يكبر إلى غرفة أطفال. ماذا تعني العودة إلى البيت لكل طفل بعد زيارة أرض الأحلام؟", "A boy who refuses to grow up visits a nursery. After Neverland, what does going home mean to each child?"]].map(([id,ar,en,author,writer,ts,desc,summary])=>({id:'g'+id,url:'https://www.gutenberg.org/ebooks/'+id,title:[ar,en],author:[author,writer],desc:[desc,summary],tags:ts.split(' ')}));
+function catalog(){
+ let db=window.__RAF_SEED__?.[site]??load(site);
+ if(typeof db==='string'){try{db=JSON.parse(db)}catch{return []}}
+ if(!Array.isArray(db?.products))return [];
+ const out=new Map();
+ for(const p of db.products){
+ if(!p?.id||!p.title||p.cartOnly||p.hidden||p.deleted||p.published===false||p.active===false||/^demo[-_]/i.test(p.id)||/تجريبي|نموذج وهمي|\bdemo\b/i.test(p.title+' '+p.description)||!/(ورقي|صوتي|استعارة|pdf|paper|audio|ebook)/i.test(p.type))continue;
+ const id='s'+p.id,desc=String(p.description||'').slice(0,220),author=String(p.author||''),title=String(p.title),cat=String(p.category||'');
+ out.set(id,{id,url:'/?page=bookDetail&book='+encodeURIComponent(p.id),shop:true,title:[title,p.titleEn||title],author:[author,p.authorEn||author],desc:[desc,p.descriptionEn||desc],tags:tagsFor(cat+' '+title+' '+desc),cat});
+ }
+ return Array.from(out.values())
+}
+let db=[];
+function refresh(){
+ db=[...catalog(),...picks];
+ const freq=new Map();
+ for(const b of db){
+ b.text=norm([...b.title,...b.author,b.cat||'',...b.desc].join(' '));
+ b.tokens=new Set(words(b.text));
+ for(const w of b.tokens)freq.set(w,(freq.get(w)||0)+1)
+ }
+ for(const b of db){
+ b.vector=new Map([...b.tokens].map(w=>[w,Math.log((db.length+1)/(freq.get(w)+1))]));
+ for(const t of b.tags)b.vector.set('#'+t,4);
+ const mag=Math.hypot(...b.vector.values())||1;
+ b.vector.forEach((v,t)=>b.vector.set(t,v/mag))
+ }
+}
+refresh();
+function score(){
+ const sample=db.find(b=>b.id===ref),liked=db.filter(b=>shelf[b.id]);
+ const seed=sample?[sample]:liked;
+ const profile=new Map();
+ for(const b of seed)for(const [w,x] of b.vector)profile.set(w,(profile.get(w)||0)+x/seed.length);
+ let q=norm(query),matched=tagsFor(q),terms=words(q).filter(w=>w.length>1&&!['عايز','عايزه','ابغي','كتاب','روايه','ممكن','عن','في','لي','رشحلي','انصحني','book','books','read','to','the','want','with','some','and','me','for'].includes(w));
+ const neg=new Set();for(const m of q.matchAll(/(?:بدون|بلا|من غير|مش|no|without|not)\s+(\S+)/g)){tagsFor(m[1]).forEach(t=>neg.add(t));terms=terms.filter(w=>w!==words(m[1])[0])}
+ matched=matched.filter(t=>!neg.has(t));terms=terms.filter(t=>!['بدون','بلا','من','غير','مش','no','without','not'].includes(t));
+ const results=[];
+ for(const [pos,b] of db.entries()){
+ if(tab==='shop'&&!b.shop||tab==='saved'&&!shelf[b.id]||tab==='free'&&b.shop||mood&&!b.tags.includes(mood)||b.id===ref||b.tags.some(t=>neg.has(t)))continue;
+ const tagHits=b.tags.filter(t=>matched.includes(t)),direct=terms.filter(w=>b.tokens.has(w));
+ const exact=q&&norm([...b.title,...b.author].join(' ')).includes(q);
+ if(!exact&&(terms.length||matched.length)&&!direct.length&&!tagHits.length)continue;
+ let similarity=0;for(const [w,x] of b.vector)similarity+=x*(profile.get(w)||0);
+ const related=seed.flatMap(other=>other.tags).find(t=>b.tags.includes(t));
+ if(sample&&!related&&similarity<.045)continue;
+ const preference=tagHits[0]||mood||related;
+ const reason=exact?tr('مطابق للعنوان أو المؤلف','Title or author match'):preference?(related&&!mood&&!tagHits.length?tr('ذوق مشترك · ','Shared theme · '):tr('اختيارك · ','Your pick · '))+vocab[preference][+eng]:direct.length?tr('في وصف الكتاب','Keyword match'):b.shop?tr('من كتالوج المتجر','From the store'):tr('من اختيارات المحرر','Editor’s selection');
+ const rank=(exact?30:0)+tagHits.length*10+direct.length*3+similarity*7+(b.shop?1.2:0)+(shuffle?Math.sin((pos+1)*shuffle)*2:0)-(tab!=='saved'&&!q&&!mood&&shelf[b.id]?9:0);
+ results.push({b,rank,reason});
+ }
+ return results.sort((a,b)=>b.rank-a.rank)
+}
+function cover(b){
+ const n=Array.from(b.id).reduce((n,c)=>(31*n+c.codePointAt(0))>>>0,9),palette=[['#274b66','#fbc77e'],['#752d38','#efba8f'],['#205c4e','#f5cf81'],['#474171','#dfc2fa'],['#ac552e','#ffe6a8'],['#204e59','#bce4d1']][n%6];
+ const [ink,c]=palette;
+ return '<div class="cover"><svg viewBox="0 0 80 112" aria-hidden="true"><rect width="80" height="112" fill="'+ink+'"/><path d="M0 0H7V112H0Z" fill="#0003"/><rect x="10" y="5" width="65" height="102" rx="2" fill="none" stroke="'+c+'" stroke-width=".8"/><g transform="translate(42 54)" stroke="'+c+'" fill="none">'+Array.from({length:10},(_,i)=>'<ellipse rx="'+(6+n%10)+'" ry="'+(23+n%6)+'" transform="rotate('+(18*i)+')"/>').join('')+'<circle r="5" fill="'+c+'"/></g><path d="M25 15H59M31 19H53M25 93H59M31 97H53" stroke="'+c+'"/></svg></div>'
+}
+function card({b,reason}){
+ const id=esc(b.id),language=+eng,saved=shelf[b.id]||0;
+ return '<article data-id="'+id+'"><div class="coverRow">'+cover(b)+'<div><span class="tag">'+esc(reason)+'</span><h3 dir="auto">'+esc(b.title[language])+'</h3><small dir="auto">'+esc(b.author[language])+'</small></div></div><p dir="auto">'+esc(b.desc[language]||b.cat||'')+'</p><small>'+esc(b.tags.map(t=>vocab[t][language]).join(' · ')||b.cat)+'</small><div class="meta">'+(saved?'<div class="read"><button data-act="start" aria-pressed="'+(saved===2)+'">'+tr('باقرأه','Reading')+'</button><button data-act="finish" aria-pressed="'+(saved===3)+'">'+tr('خلصته ✓','Finished ✓')+'</button></div>':'')+'<div class="actions"><a class="btn action" href="'+esc(b.url)+'" '+(b.shop?'':'target="_blank" rel="noopener noreferrer"')+'>'+(b.shop?tr('تفاصيل المتجر','Store details'):tr('اقرأ بالإنجليزي ↗','Read in English ↗'))+'</a><button data-act="save" aria-pressed="'+!!saved+'">'+(saved?tr('إزالة','Remove'):tr('＋ رفّي','＋ Save'))+'</button><button data-act="similar">'+tr('شبهه','Similar')+'</button></div></div></article>'
+}
+let chosen=0;
+const authorCount=b=>db.reduce((n,z)=>n+Number(z.author[+eng]===b.author[+eng]),0);
+const tools=[['الترتيب المقترح','Recommended','sort',()=>0],["ترتيب حسب عنوان الكتاب","Title A–Z","sort",(a,b)=>a.b.title[+eng].localeCompare(b.b.title[+eng],eng?'en':'ar')],
+["أسماء الكتّاب","Author A–Z","sort",(x,y)=>x.b.author[+eng].localeCompare(y.b.author[+eng],eng?'en':'ar')],
+["اللي بقرأه حاليًا","Reading now","filter",b=>shelf[b.id]===2],
+["المكتمل فقط","Completed","filter",b=>shelf[b.id]===3],
+["قائمة الانتظار","To read","filter",b=>shelf[b.id]===1],
+["اكتشاف خارج رفّي","Not on my shelf","filter",b=>!shelf[b.id]],
+["استبعاد المكتمل","Hide completed","filter",b=>shelf[b.id]!==3],
+["عناوين لها نبذة","With a synopsis","filter",b=>!!b.desc[+eng]?.trim()],
+["الأكثر تنوعًا في التصنيفات","Most varied themes","sort",(x,y)=>y.b.tags.length-x.b.tags.length],
+["الكتب المجانية أولًا","Free reads first","sort",(x,y)=>Number(!!x.b.shop)-Number(!!y.b.shop)],
+["استبعاد العائلة","Exclude family","filter",b=>!b.tags.includes("warm")],
+["استبعاد الجريمة","Exclude crime","filter",b=>!b.tags.includes("crime")],
+["استبعاد المغامرات","Exclude adventure","filter",b=>!b.tags.includes("adventure")],
+["استبعاد الرومانسية","Exclude romance","filter",b=>!b.tags.includes("love")],
+["استبعاد الفانتازيا","Exclude fantasy","filter",b=>!b.tags.includes("fantasy")],
+["استبعاد القصير","Exclude short books","filter",b=>!b.tags.includes("short")],
+["استبعاد الفكاهة","Exclude humour","filter",b=>!b.tags.includes("fun")],
+["استبعاد التأمل","Exclude reflective works","filter",b=>!b.tags.includes("deep")],
+["استبعاد الأجواء المظلمة","Exclude dark books","filter",b=>!b.tags.includes("dark")],
+["استبعاد الخيال العلمي","Exclude sci-fi","filter",b=>!b.tags.includes("science")],
+["استبعاد الكتب الطويلة","Exclude long books","filter",b=>!b.tags.includes("long")],
+["كتاب له رابط قراءة","Reading links","filter",b=>!b.shop&&!!b.url],
+["الأعمال القصيرة أولًا","Short works first","sort",(x,y)=>Number(y.b.tags.includes('short'))-Number(x.b.tags.includes('short'))],
+["الأعمال الطويلة أولًا","Long reads first","sort",(x,y)=>Number(y.b.tags.includes('long'))-Number(x.b.tags.includes('long'))],
+["عدد الكتب لنفس الكاتب","Most represented authors","sort",(x,y)=>db.filter(z=>z.author[+eng]===y.b.author[+eng]).length-db.filter(z=>z.author[+eng]===x.b.author[+eng]).length],
+["لغة العنوان العربية","Arabic titles","filter",b=>/[ء-ي]/.test(b.title[0])],
+["نبذات باللغتين","Bilingual summaries","filter",b=>b.desc[0]&&b.desc[1]&&b.desc[0]!==b.desc[1]],
+["كتّاب لم أقرأ لهم","Authors new to me","filter",b=>!db.some(z=>shelf[z.id]===3&&z.author[+eng]===b.author[+eng])]];
+function applyTools(list){
+ if(tab!=='saved')list=list.filter(({b})=>!host.rafDesk?.hidden?.has(b.id));
+ const [ar,en,kind,action]=tools[chosen]
+ return kind==='sort'?list.sort(action):list.filter(({b})=>action(b))
+}
+function render(){
+ app.lang=eng?'en':'ar';app.dir=eng?'ltr':'rtl';host.dataset.theme=dark?"dark":"light";app.className=dark?'dark':'';
+ if(!expanded){
+ app.innerHTML='<div class="invite"><div><b>'+tr('محتار تقرأ إيه؟','Need a reading idea?')+'</b><br><small>'+tr('ترشيحات شخصية ومكتبة مجانية','Personal picks and free books')+'</small></div><button id="expand">'+tr('رشّح لي كتاب ←','Find a book →')+'</button></div>';
+ return
+ }
+ const saved=db.filter(b=>shelf[b.id]),finished=saved.filter(b=>shelf[b.id]===3).length;
+ app.innerHTML=`<header>${host.dataset.compact?'<button id="collapse">'+tr('إغلاق','Close')+' ×</button>':''}<b><span class="logo">❧</span> ${tr('على الرف','Ala Raf')}</b><div class="actions"><button id="night" aria-pressed="${dark}">${dark?tr('☀ نهاري','☀ Light'):tr('☾ ليلي','☾ Dark')}</button><button id="lang">${eng?'العربية':'English'}</button></div></header>
+ <div class="hero"><div><small>${tr('رفّ القراءة الشخصي','YOUR READING SHELF')}</small><h1>${tr('نقرأ إيه النهارده؟','What will you read today?')}</h1><p>${tr('اكتب نوع الحكاية اللي نفسك فيها أو اختار مزاجك. كل كتاب تحفظه بيخلّي الترشيحات أقرب لذوقك.','Describe a story or choose a mood. Save books to personalise your next recommendations.')}</p>
+ <form id="ask"><input id="query" aria-label="${tr('البحث عن كتاب','Find a book')}" type="search" maxlength="120" value="${esc(query)}" placeholder="${tr('مثلاً غموض قصير بدون رعب','Short mystery without horror')}"><button>${tr('رشّح لي','Find books')}</button></form></div><svg viewBox="0 0 420 270" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<circle cx="209" cy="133" r="126" fill="#1d5149"/><circle cx="209" cy="133" r="109" stroke="#367466" stroke-dasharray="3 7"/>
+<path d="M51 104Q188-30 368 105M65 179Q197 280 368 180" stroke="#8ab3a0" stroke-dasharray="3 9"/>
+<g fill="#fcce8f"><path id="star" d="M70 37Q70 58 86 58Q70 58 70 79Q70 58 54 58Q70 58 70 37"/><use href="#star" x="260" y="14"/><use href="#star" x="315" y="114"/><use href="#star" x="-26" y="97"/></g>
+<circle cx="247" cy="65" r="41" fill="#f4b373"/><circle cx="264" cy="53" r="34" fill="#1d5149"/>
+<path d="M49 156Q117 147 210 203Q303 147 371 156L371 213Q305 206 210 247Q115 206 49 213Z" fill="#ec9262"/>
+<path d="M62 139Q125 127 210 187Q295 127 358 139L358 203Q300 190 210 237Q120 190 62 203Z" fill="#f3cc8e"/>
+<path d="M75 106Q154 104 210 174Q266 104 345 106L345 189Q282 177 210 231Q138 177 75 189Z" fill="#fff3d5"/>
+<path d="M210 174V231M91 130Q139 133 188 174M91 148Q139 151 188 192M328 130Q280 133 231 174M328 148Q280 151 231 192" stroke="#ce9c5f" stroke-width="3"/>
+<path d="M286 122L305 115V216L295 203L286 214Z" fill="#bf5642"/>
+<path d="M174 113Q149 94 145 56Q181 64 174 113M179 126Q177 86 203 78Q211 108 179 126" fill="#84c4aa"/>
+</svg>
+</div>
+ <main><nav>${[['all',tr('اكتشف','Explore')],['free',tr('مكتبة مجانية','Free reads')],...(db.some(b=>b.shop)?[['shop',tr('المتجر','Store')]]:[]),['saved',tr('رفّي','My shelf')+' ('+saved.length+')']].map(([id,name])=>'<button data-tab="'+id+'" aria-pressed="'+(tab===id)+'">'+name+'</button>').join('')}<button id="surprise">✦ ${tr('فاجئني','Surprise me')}</button></nav>
+ <div class="tags">${[['',tr('الكل','All')],...Object.entries(vocab).map(([id,a])=>[id,a[+eng]])].map(([id,title])=>'<button data-mood="'+id+'" aria-pressed="'+(id===mood)+'">'+title+'</button>').join('')}</div>
+ ${tab==='saved'&&saved.length?'<small>'+tr('أنهيت '+finished+' من '+saved.length+' كتب',finished+' of '+saved.length+' books finished')+'</small><progress value="'+finished+'" max="'+saved.length+'"></progress>':''}
+ <label style="display:block;margin:15px 0">${tr('أدوات الاختيار','Reading tools')} <select style="padding:10px;max-width:100%;border-radius:12px;font:inherit" id="tools">${tools.map((t,j)=>'<option value="'+j+'" '+(chosen===j?'selected':'')+'>'+esc(t[+eng])+'</option>').join('')}</select></label><div class="titlebar" id="results"  tabindex="-1"><div aria-live="polite"><h2 id="heading"></h2><small id="count"></small></div><button id="clear">${tr('ابدأ من جديد','Reset filters')}</button></div><div class="grid" id="cards"></div><div class="more" id="more"></div>
+ <details class="note"><summary>${tr('إزاي بنختار الكتب؟','How are picks ranked?')}</summary><p>${tr('بنقارن كلمات طلبك وتصنيفات الكتب ومحتويات رفّك على نفس الجهاز. لو عايز تستبعد نوع، اكتب «بدون رعب» مثلًا. زر «شبهه» بيقارن بكتاب واحد. الكتب المجانية اختيارات مستقلة بالإنجليزية من مشروع غوتنبرغ، ولها أغلفة رمزية. راجع حقوق القراءة في بلدك.','Ranking uses local keyword and genre similarity to your query and shelf. Try “without horror” to exclude a genre. Similar compares a single book. Free picks are independent English selections on Project Gutenberg with illustrative covers. Check copyright rules in your country.')}</p></details>
+ </main><footer><small>${stored?tr('رفّك محفوظ على المتصفح ده بس.','Your shelf is saved in this browser only.'):tr('الحفظ الدائم غير متاح هنا.','Persistent storage unavailable here.')}</small><a href="${host.dataset.standalone?'https://alaraf-full.clawahmed.workers.dev/':'/?page=catalog'}">${tr('تصفّح المتجر ←','Visit the store →')}</a></footer>`;
+ $('tools').onchange=e=>{chosen=+e.target.value;offset=6;display()};
+ $('ask').onsubmit=e=>{e.preventDefault();query=$('query').value.trim();ref='';shuffle=0;offset=6;display();go()};
+ $('query').onsearch=()=>{if(!$('query').value){query='';display()}};
+ display()
+}
+function display(){
+ const matches=applyTools(score()),sample=db.find(b=>b.id===ref);
+ $('heading').textContent=sample?tr('كتب شبه ','Similar to ')+sample.title[+eng]:tab==='saved'?tr('رفّي','My shelf'):query?tr('نتائج البحث','Your matches'):shuffle?tr('جرّب حاجة جديدة','Try something different'):tr('مختاراتك','Your picks');
+ $('count').textContent=tr('عدد النتائج ','Results ')+matches.length;
+ $('cards').innerHTML=matches.slice(0,offset).map(card).join('')||'<div class="empty"><p>'+ (tab==='saved'&&!db.some(b=>shelf[b.id])?tr('رفّك فاضي. اختار كتاب واضغط «＋ رفّي».','Your shelf is empty. Use ＋ Save on any book.'):tr('ملقيناش نتيجة. جرّب اسم الكاتب أو قلّل الفلاتر.','No match. Try an author or fewer filters.'))+'</p><button id="again">'+tr('كل الكتب','All books')+'</button></div>';
+ $('more').innerHTML=matches.length>offset?'<button id="next">'+tr('كتب أكتر','Show more')+'</button>':''
+}
+function go(){ $('results').focus({preventScroll:true});$('results').scrollIntoView({block:'nearest'}) }
+function reset(){chosen=0;mood=query=ref='';tab='all';offset=6;shuffle=0}
+app.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.closest('form'))return;
+ let move=false,keep=false;
+ const id=b.closest('article')?.dataset.id;
+ if(b.id==='expand'||b.id==='collapse'){expanded=!expanded;refresh();render();if(!expanded)$('expand').focus();return}
+ if(b.id==='lang'){eng=!eng;save()}
+ else if(b.id==='night'){dark=!dark;save()}
+ else if(b.id==='clear'||b.id==='again'){reset()}
+ else if(b.id==='next'){offset+=6;display();return}
+ else if(b.id==='surprise'){reset();shuffle=1+Math.random()*100;move=true}
+ else if(b.dataset.tab){reset();tab=b.dataset.tab;refresh()}
+ else if(b.dataset.mood!==undefined){mood=b.dataset.mood;offset=6;ref='';shuffle=0}
+ else if(id&&b.dataset.act==='similar'){reset();ref=id;move=true}
+ else if(id){if(b.dataset.act==='save'){if(shelf[id])delete shelf[id];else shelf[id]=1}else{const level=b.dataset.act==='start'?2:3;shelf[id]=shelf[id]===level?1:level}
+ save();keep=true}
+ // Preserve unsubmitted search text across theme or language changes.
+ const typed=$('query').value;
+ const oldPos=keep?b.getBoundingClientRect().top:0;
+ render();
+ if(b.id==='lang'||b.id==='night')$('query').value=typed;
+ if(keep){const found=Array.from(root.querySelectorAll('article')).find(a=>a.dataset.id===id)?.querySelector('[data-act="'+b.dataset.act+'"]');if(found){found.focus({preventScroll:true});window.scrollBy(0,found.getBoundingClientRect().top-oldPos)}}
+ if(move)go()
+});
+host.rafCore={books:()=>db,shelf:()=>shelf,commit:()=>{save();render()},search:q=>{reset();query=q;render();go()},tr,vocab};
+render();
+new MutationObserver(()=>{eng=document.documentElement.lang==='en';render()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();

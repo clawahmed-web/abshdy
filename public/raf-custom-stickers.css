@@ -1,0 +1,24 @@
+
+.raf-custom-sticker-card{margin:1.5rem auto;padding:1.2rem;border:1px solid #c3b690;border-radius:14px;max-width:790px;background:rgba(255,250,238,.86);color:#2a261f}
+.raf-custom-sticker-card form{display:grid;gap:.85rem}
+.raf-custom-sticker-card label{display:grid;gap:.3rem}
+.raf-custom-sticker-card input,.raf-custom-sticker-card textarea{width:100%;padding:.65rem;border:1px solid #b8ad9b;border-radius:8px;background:#fff;color:#262626}
+.raf-sticker-size-rows{display:grid;gap:.45rem}
+.raf-sticker-size-row{display:flex!important;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.55rem;border:1px solid #d8cbb3;border-radius:9px}
+.raf-sticker-size-row input{width:105px!important;max-width:40%}
+.raf-sticker-price-summary{padding:.85rem;border:1px solid #b7a271;border-radius:10px;font-weight:700;background:#fff8e5}
+.raf-sticker-settings-list{display:grid;gap:.6rem}.raf-sticker-admin-size,.raf-sticker-new-size{display:flex;align-items:flex-end;flex-wrap:wrap;gap:.7rem;margin:.55rem 0}.raf-sticker-admin-size label,.raf-sticker-new-size label{min-width:145px;display:grid;gap:.3rem}
+
+.raf-bundle-presets{display:grid;gap:.5rem}.raf-bundle-preset-buttons{display:flex;gap:.45rem;flex-wrap:wrap}.raf-bundle-preset-buttons button{border:1px solid currentColor;border-radius:9px;padding:.45rem .7rem;background:transparent;color:inherit;cursor:pointer}
+.raf-custom-sticker-card button:disabled{opacity:.55;cursor:not-allowed}
+
+/* Live price and dimension preview */
+.raf-sticker-size-picker-label{display:grid;gap:.35rem;font-weight:700}
+#customStickerSizePicker{width:100%;padding:.55rem;border-radius:8px;border:1px solid #ab9c7a;background:#fff;color:#333}
+.raf-sticker-size-row[hidden]{display:none!important}
+.raf-sticker-live-preview{display:flex;gap:1rem;align-items:center;justify-content:center;background:#f6f1e7;border:1px dashed #bba98a;padding:1rem;border-radius:10px;min-height:135px;flex-wrap:wrap}
+.raf-sticker-demo{display:flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;border:2px solid #9b7044;box-shadow:0 2px 9px #0002;background:#fff;overflow:hidden}
+.raf-sticker-demo img{object-fit:contain;max-height:100%;max-width:100%;width:100%;height:100%}
+.raf-sticker-size-caption{font-weight:700}.raf-sticker-size-caption small{display:block;font-size:.7rem;font-weight:400;max-width:180px}.raf-sticker-price-summary ul{margin:.3rem 0;padding-inline-start:1.2rem}.raf-sticker-price-summary>div{margin:.25rem 0}
+/* Patch 100: remove legacy arbitrary-size entry controls even when older display rules exist. */
+.raf-sticker-new-size[hidden]{display:none!important}

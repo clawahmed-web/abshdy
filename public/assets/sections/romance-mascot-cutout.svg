@@ -1,0 +1,8 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 430 230" role="img" aria-label="Rafawy romance mascot">
+  <defs>
+    <clipPath id="mascot" clipPathUnits="userSpaceOnUse">
+      <path d="M212 4 C196 4 181 12 171 23 C156 30 148 44 150 57 C143 67 145 82 151 94 C157 103 168 110 181 116 C188 121 192 130 192 139 C192 153 200 167 212 178 C224 190 239 198 254 199 C268 198 279 191 289 183 C302 191 315 197 329 197 C348 198 367 190 381 180 C392 172 394 162 385 153 C376 145 360 139 347 131 C336 124 327 114 320 103 C312 89 308 77 300 64 C292 48 281 34 269 23 C252 10 235 4 212 4 Z"/>
+    </clipPath>
+  </defs>
+  <image href="/assets/sections/category-artwork-source.png" xlink:href="/assets/sections/category-artwork-source.png" x="0" y="-130" width="1536" height="1024" preserveAspectRatio="none" clip-path="url(#mascot)"/>
+</svg>

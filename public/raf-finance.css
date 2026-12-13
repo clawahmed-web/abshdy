@@ -1,0 +1,4 @@
+.raf-finance-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:8px;margin:14px 0}
+.raf-finance-row{padding:12px;background:var(--surface,#f7f1ed);border:1px solid #d8c9c1;border-radius:9px;display:flex;flex-direction:column;gap:5px}
+.raf-finance-row span{font-size:.84rem;opacity:.8}.raf-finance-row strong{font-weight:700}
+@media(max-width:600px){.raf-finance-results{grid-template-columns:1fr}}

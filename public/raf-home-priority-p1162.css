@@ -1,0 +1,22 @@
+/* Patch 116.2 — HOME priority fixes only. Loaded last on public storefront. */
+/* These two dynamically injected panels are home widgets, NOT independent pages. */
+#rafBookExplore,#rafMysteryBook{display:none!important}
+body[data-page="home"] #rafBookExplore,body[data-page="home"] #rafMysteryBook{display:block!important}
+/* No legacy brand/title/second logo under cover, even during initial paint. */
+#intro .hero-copy #heroName,#intro .hero-copy #heroTagline,#intro .hero-copy .eyebrow{display:none!important}
+/* The HTML has no initial legacy logo or cover URL; JS resolves the saved brand. */
+#heroCoverImage:not([src]){visibility:hidden}
+#brandName:empty,#brandLogoFallback:empty{visibility:hidden}
+/* Native browser scroll instead of page-section navigation arrows. */
+.scroll-rail,#scrollUp,#scrollDown,#heroSlideScroll{display:none!important}
+/* Permit horizontal scrolling for genuinely oversized content at browser zoom. */
+html{overflow-x:auto!important}
+body{overflow-x:visible!important}
+/* Animations for both built-in and user-replaced icon assets. Never move drag handles. */
+:where(.site-header,.brand-action-orbit,.site-footer,.raf-glass-dock,.social-stack,.music-dock,.raf-p108-dock) :is(a,button):not(:disabled)>:is(span,img,svg,i,[aria-hidden="true"]){transition:transform .22s ease,filter .22s ease;transform-origin:center}
+@media(hover:hover){
+ :where(.site-header,.brand-action-orbit,.site-footer,.raf-glass-dock,.social-stack,.music-dock,.raf-p108-dock) :is(a,button):not(:disabled):hover>:is(span,img,svg,i,[aria-hidden="true"]){transform:translateY(-3px) scale(1.12);filter:drop-shadow(0 5px 6px #7b603b65)}
+ :where(.site-header,.brand-action-orbit,.site-footer,.raf-glass-dock,.social-stack,.music-dock,.raf-p108-dock) :is(.icon-button,.brand-orbit-action,.cart-button):not(:disabled):hover{filter:brightness(1.1);box-shadow:0 5px 16px #705a3760}
+}
+:where(.site-header,.brand-action-orbit,.site-footer,.raf-glass-dock,.social-stack,.music-dock,.raf-p108-dock) :is(a,button):not(:disabled):active>:is(span,img,svg,i,[aria-hidden="true"]){transform:scale(.92)}
+@media(prefers-reduced-motion:reduce){:where(.site-header,.site-footer,.raf-glass-dock) :is(a,button)>:is(span,img,svg,i){transition:none!important}}

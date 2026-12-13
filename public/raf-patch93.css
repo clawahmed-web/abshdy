@@ -1,0 +1,14 @@
+/* Patch 93: real configurable membership-plan UI, pending/manual local status only. */
+.raf-memberships-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:17px}
+.raf-membership-card{display:grid;gap:11px;padding:21px;background:var(--card);border:1px solid var(--line);border-radius:19px;min-height:230px}
+.raf-membership-card h3{margin:0;font-size:1.3rem}.raf-membership-card strong{font-size:1.4rem}
+.raf-membership-card p{white-space:pre-line;font-size:1rem;line-height:1.7}
+.raf-membership-card button{min-height:43px;border-radius:14px;background:var(--accent);color:white;border:0;cursor:pointer}
+.raf-memberships-status{margin-top:14px;font-weight:600}.raf-membership-pending{padding:11px;margin-block:8px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.raf-membership-pending label{display:grid;gap:8px;margin-top:10px}
+.raf-membership-admin-row{padding:12px;border-radius:12px;border:1px solid #8885;display:flex;gap:9px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.raf-membership-admin-row div{display:flex;gap:7px;flex-wrap:wrap}.raf-membership-admin-row button{min-height:35px;padding:5px 12px;cursor:pointer}
+#rafMembershipAdminStatus[data-error="true"]{color:#b62d2d}
+#accountHeaderWidget .profile-open{position:relative}
+.raf-account-unread-badge{position:absolute;display:grid;place-items:center;top:-8px;inset-inline-start:-8px;min-width:19px;height:19px;border-radius:999px;padding:0 4px;background:#cb2436;color:white;font:bold 11px/1.2 system-ui,sans-serif;box-shadow:0 0 0 2px var(--card);}
+.raf-account-unread-badge[hidden]{display:none!important}

@@ -1,0 +1,35 @@
+/* Independent owner and customer banners, and per-home-section color/font overrides. */
+.raf-presentation-banner{position:fixed;inset-inline:0;top:16%;z-index:9000;display:flex;justify-content:center;align-items:center;gap:12px;padding:0 16px;pointer-events:none;opacity:1}
+.raf-presentation-banner[hidden]{display:none!important}
+.raf-presentation-banner[data-position=center]{top:45%}
+.raf-presentation-banner[data-position=bottom]{top:auto;bottom:12%}
+.raf-presentation-banner .raf-presentation-shape{font-size:40px;filter:drop-shadow(0 4px 8px #0002)}
+.raf-presentation-banner[data-variant=balloon] .raf-presentation-shape{font-size:55px}
+.raf-presentation-banner[data-variant=ribbon] .raf-presentation-shape{font-size:45px}
+.raf-presentation-banner .raf-presentation-text{max-width:min(850px,80vw);padding:15px 27px;border-radius:12px;background:var(--raf-welcome-bg,#fff3dc);color:var(--raf-welcome-fg,#273e47);font:var(--raf-welcome-weight,700) clamp(18px,2.3vw,30px) var(--raf-welcome-font,Tahoma);box-shadow:0 12px 28px #1113;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.raf-presentation-banner[data-variant=ribbon] .raf-presentation-text{border-radius:4px 4px 18px 18px;clip-path:polygon(0 0,100% 0,100% 85%,50% 100%,0 85%);padding-bottom:27px}
+.raf-presentation-banner.raf-presentation-visible{animation:raf-banner-enter var(--raf-welcome-speed,1s) ease-out both}
+.raf-presentation-banner.raf-presentation-leaving{animation:raf-banner-exit var(--raf-welcome-speed,1s) ease-in both}
+@keyframes raf-ribbon-drop{from{transform:translateY(-115vh);opacity:0}to{transform:translateY(0);opacity:var(--raf-welcome-opacity,.95)}}
+@keyframes raf-ribbon-exit{from{transform:translateY(0);opacity:var(--raf-welcome-opacity,.95)}to{transform:translateY(-115vh);opacity:0}}
+.raf-presentation-banner[data-variant=ribbon].raf-presentation-visible{animation-name:raf-ribbon-drop}
+.raf-presentation-banner[data-variant=ribbon].raf-presentation-leaving{animation-name:raf-ribbon-exit}
+@keyframes raf-banner-enter{from{transform:translateX(110vw);opacity:0}to{transform:translateX(0);opacity:var(--raf-welcome-opacity,.95)}}
+@keyframes raf-banner-exit{from{transform:translateX(0);opacity:var(--raf-welcome-opacity,.95)}to{transform:translateX(-110vw);opacity:0}}
+.raf-presentation-section{background:var(--raf-sec-bg,transparent)!important;color:var(--raf-sec-color,inherit)!important;font-family:var(--raf-sec-font,inherit)!important}
+.raf-presentation-section > .section-heading h2,.raf-presentation-section > .section-heading h2 em,.raf-presentation-section > .section-heading h3,.raf-presentation-section .mood-intro h2,.raf-presentation-section .hero-copy h1{color:var(--raf-sec-heading,var(--raf-sec-color,inherit))!important;font-family:var(--raf-sec-font,inherit)!important}
+.raf-presentation-section .book-card,.raf-presentation-section .service-card,.raf-presentation-section .digital-card{background:var(--raf-sec-card,inherit)!important}
+.raf-presentation-section > .section-heading a,.raf-presentation-section .text-link{color:var(--raf-sec-accent,var(--raf-sec-heading,inherit))!important}
+.raf-presentation-section > .section-heading p,.raf-presentation-section > .section-heading .eyebrow,.raf-presentation-section .hero-tagline{color:var(--raf-sec-color,inherit)!important}
+.raf-section-music-control{display:block;min-height:34px;margin:12px auto 10px;padding:7px 15px;border:1px solid currentColor;border-radius:18px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer;position:relative;z-index:2}
+.raf-section-music-control:focus-visible{outline:3px solid #6a7a95}
+.raf-presentation-editor{margin:16px 0}.raf-presentation-editor .raf-form-group{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.raf-presentation-editor label{display:flex;flex-direction:column;gap:6px}.raf-presentation-editor input[type=checkbox]{width:auto}.raf-presentation-editor .raf-inline-checkbox{flex-direction:row;align-items:center}.raf-presentation-editor .raf-preview-tile{background:var(--preview-bg,#fff3dc);color:var(--preview-fg,#e9b83c);font-family:var(--preview-font,Tahoma);border-radius:10px;padding:16px;text-align:center;font-size:20px;min-height:54px;overflow-wrap:anywhere}.raf-presentation-editor .raf-palette{display:flex;gap:8px;flex-wrap:wrap}.raf-presentation-editor .raf-palette button{width:26px;height:26px;border-radius:50%;background:var(--swatch);border:2px solid #2225;cursor:pointer}.raf-presentation-editor .raf-palette button[aria-pressed=true]{outline:3px solid #879bbe;outline-offset:2px}.raf-presentation-editor .raf-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:15px}.raf-presentation-editor .raf-status{display:block;margin-top:10px}.raf-section-draft-preview{margin-top:12px;padding:20px;border-radius:16px;background:var(--preview-bg,#f7eadc);color:var(--preview-fg,#273e47);font-family:var(--preview-font,Tahoma)}.raf-section-draft-preview h3{color:var(--preview-title,#273e47);font-family:inherit}
+@media (prefers-reduced-motion:reduce){.raf-presentation-banner.raf-presentation-visible,.raf-presentation-banner.raf-presentation-leaving{animation:none;opacity:var(--raf-welcome-opacity,.95)}}
+@media (max-width:600px){.raf-presentation-banner .raf-presentation-text{padding:11px 16px;font-size:17px}.raf-presentation-banner .raf-presentation-shape{font-size:27px}}
+
+section[data-raf-preview-selected="1"]{outline:3px solid var(--accent,#4c7868);outline-offset:3px;scroll-margin-block:70px}
+
+/* Keep admin greetings moving gently while the whole saved sentence stays readable. */
+#rafPresentationBanner[data-audience=admin].raf-presentation-visible > *{animation:raf-admin-welcome-float 4.8s ease-in-out var(--raf-welcome-speed,1s) infinite!important;animation-duration:4.8s!important;will-change:transform}
+@keyframes raf-admin-welcome-float{0%,100%{transform:translate(-6px,0)}50%{transform:translate(6px,-4px)}}
+@media(prefers-reduced-motion:reduce){#rafPresentationBanner[data-audience=admin].raf-presentation-visible > *{animation:none!important;will-change:auto}}

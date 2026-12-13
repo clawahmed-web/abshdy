@@ -1,0 +1,141 @@
+/* Task 37: accessible account hover/tap card and reliable floating widgets. */
+.account-header-widget { position:relative;display:flex;align-items:center;flex:0 0 auto;min-width:0;z-index:10; }
+.account-header-widget .profile-open {white-space:nowrap;}
+.account-quick-info { position:absolute;top:calc(100% + 9px);inset-inline-end:0;min-width:186px;max-width:min(260px,calc(100vw - 24px));padding:12px 13px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:5px;opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .15s,transform .15s,visibility .15s;pointer-events:none;direction:rtl;text-align:right;line-height:1.5;z-index:1000; }
+.account-quick-info strong {font-size:14px;overflow-wrap:anywhere;}
+.account-quick-info span {color:var(--muted);font-size:12px;}
+.account-quick-info a {color:var(--accent);font-weight:700;font-size:12px;text-decoration:underline;text-underline-offset:3px;}
+@media (hover:hover) and (pointer:fine) { .account-header-widget:hover .account-quick-info,.account-header-widget:focus-within .account-quick-info {opacity:1;visibility:visible;transform:translateY(0);pointer-events:auto;} }
+.account-header-widget.peek-open .account-quick-info {opacity:1;visibility:visible;transform:translateY(0);pointer-events:auto;}
+.account-header-widget .profile-open:focus-visible {outline:2px solid var(--accent);outline-offset:3px;}
+:is(.music-dock,#podcastDock,.social-hub)[hidden] {display:none!important;}
+:is(#musicToggle,#podcastToggle,#socialHubToggle) {touch-action:none;}
+@media(max-width:600px) { .account-quick-info {min-width:166px;inset-inline-end:0;} .site-header .account-header-widget {flex:0 0 auto;} }
+
+/* Task 49: customer order invoice is visible on every order card. */
+.account-order-invoice{display:grid;gap:5px;margin:10px 0 12px;padding:10px 12px;background:color-mix(in srgb,var(--card) 90%,var(--ink) 3%);border:1px solid var(--line);border-radius:10px;max-width:100%;font-variant-numeric:tabular-nums}.account-order-invoice>div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.account-order-invoice dt{font-size:11px;color:var(--muted)}.account-order-invoice dd{margin:0;font-size:12px;font-weight:700}.account-order-invoice .invoice-final{border-top:1px solid var(--line);padding-top:8px}.account-order-invoice .invoice-final :is(dt,dd){font-size:13px;color:var(--ink)}.account-order-cover-link{display:block;flex-shrink:0}.account-order-cover-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:5px}
+
+/* Header priority: collapsed icon-first actions, expandable on hover/focus, correctly layered */
+.site-header .admin-entry{display:none!important} /* owner control remains reachable from the main owner switch */
+.account-header-widget .profile-open #headerPoints{display:none!important}
+.site-header :is(.header-actions,.brand-orbit-wrap,.raf-cart-quick-wrap,.account-header-widget){overflow:visible}
+.site-header .header-actions{position:relative;z-index:150}
+.site-header .header-actions :is(.theme-open,.sitemap-open-button,.profile-open,.cart-button){min-height:48px;min-width:48px}
+.site-header .header-actions :is(.sitemap-open-button,.profile-open,.cart-button):hover,.site-header .header-actions :is(.sitemap-open-button,.profile-open,.cart-button):focus-visible{position:relative;z-index:180}
+.raf-cart-quick-wrap{position:relative;display:flex;align-items:center;flex-shrink:0}
+.raf-cart-quick-info{position:absolute;top:calc(100% + 8px);inset-inline-end:0;min-width:235px;max-width:min(340px,90vw);background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:13px;z-index:250;opacity:0;visibility:hidden;transform:translateY(-5px);transition:opacity .18s,transform .18s;pointer-events:none;color:var(--ink);max-height:min(390px,65vh);overflow-y:auto}
+.raf-cart-quick-info h3{font-size:1rem;margin:0 0 9px}.raf-cart-quick-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.raf-cart-quick-item strong{font-size:.8rem;max-width:70%;overflow-wrap:anywhere}.raf-cart-quick-item small{font-size:.72rem;color:var(--muted);white-space:nowrap}
+.raf-cart-quick-info button{margin-top:9px;padding:7px 12px;border-radius:10px;border:0;background:var(--accent);color:white;cursor:pointer}
+@media (hover:hover) and (pointer:fine){.raf-cart-quick-wrap:hover .raf-cart-quick-info,.raf-cart-quick-wrap:focus-within .raf-cart-quick-info{opacity:1;visibility:visible;transform:translateY(0);pointer-events:auto}}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){
+ .site-header .search-box{width:50px!important;min-width:50px;flex:0 0 auto;overflow:hidden;position:relative;transition:width .22s ease;z-index:151}
+ .site-header .search-box:has(input:focus),.site-header .search-box:hover{width:clamp(230px,23vw,380px)!important;z-index:180}
+ .site-header .search-box input{min-width:210px;opacity:0;transition:opacity .17s;pointer-events:none}
+ .site-header .search-box:hover input,.site-header .search-box:focus-within input{opacity:1;pointer-events:auto}
+ .site-header .search-box kbd{display:none}
+}
+@media(max-width:700px){.raf-cart-quick-info{display:none}}
+
+/* P1-18/19/20: independently configurable picture icons, fluid hover, direction-aware label. */
+.site-header { isolation: isolate; }
+.site-header .desktop-nav {display:flex;align-items:center;gap:5px;flex:0 1 auto;min-width:0;overflow:visible;position:relative;z-index:210;}
+.site-header .desktop-nav a.raf-header-nav-link {
+ display:inline-flex;align-items:center;justify-content:flex-start;flex:0 0 auto;gap:0;
+ box-sizing:border-box;min-width:52px;max-width:52px;height:53px;overflow:hidden;
+ border:1px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:16px;
+ padding:4px 8px;background:transparent;box-shadow:none;white-space:nowrap;
+ transition:max-width .23s ease,background-color .23s ease,border-color .23s ease,box-shadow .23s ease;
+ text-decoration:none;direction:inherit;isolation:isolate;
+}
+.site-header .desktop-nav a.raf-header-nav-link[hidden]{display:none!important}
+.site-header .desktop-nav a.raf-header-nav-link:after{display:none}
+.site-header .desktop-nav .raf-header-nav-img {width:36px;height:36px;max-width:none;flex:0 0 36px;object-fit:contain;display:block;background:transparent;border:0;box-shadow:none;filter:drop-shadow(0 2px 2px #291f151c);}
+.site-header .desktop-nav .raf-header-nav-label {display:block;max-width:0;opacity:0;overflow:hidden;font-size:13px;font-weight:700;line-height:1.4;white-space:nowrap;transition:max-width .23s ease,opacity .18s ease,margin-inline-start .23s ease;margin-inline-start:0;}
+.site-header .desktop-nav a.raf-header-nav-link:is(:hover,:focus-visible,:focus-within) {
+ max-width:210px;gap:0;position:relative;z-index:260;background:color-mix(in srgb,var(--card) 94%,transparent);border-color:var(--gold);box-shadow:0 8px 24px #211d1825;
+}
+.site-header .desktop-nav a.raf-header-nav-link:is(:hover,:focus-visible,:focus-within) .raf-header-nav-label {max-width:155px;opacity:1;margin-inline-start:9px;}
+.site-header .desktop-nav a.raf-header-nav-link:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+.site-header .header-actions {z-index:205;}
+.site-header .search-box {position:relative;min-width:50px;min-height:50px;background:transparent!important;box-shadow:none;border-radius:16px;}
+.site-header .search-box .raf-search-image {width:34px;height:34px;object-fit:contain;flex:0 0 34px;pointer-events:none;}
+.site-header .search-box:focus-within {z-index:280;}
+.site-header .search-box input {direction:inherit;}
+.site-header .brand-orbit-wrap {z-index:205;}
+@media (min-width:801px) and (max-width:1200px) {
+  .site-header .desktop-nav {gap:3px}
+  .site-header .desktop-nav a.raf-header-nav-link {min-width:45px;max-width:45px;height:47px;padding:3px 6px}
+  .site-header .desktop-nav .raf-header-nav-img {width:32px;height:32px;flex-basis:32px}
+}
+@media(max-width:800px){.site-header .desktop-nav{display:none!important}}
+@media(prefers-reduced-motion:reduce){.site-header .desktop-nav a.raf-header-nav-link,.site-header .desktop-nav .raf-header-nav-label{transition:none!important}}
+
+/* RAF header refinements: keep picture-first controls compact while allowing labels to push siblings. */
+.site-header .desktop-nav a.raf-header-nav-link {outline-offset:2px;will-change:auto;}
+.site-header .desktop-nav .raf-header-nav-img {user-select:none;-webkit-user-drag:none;}
+.site-header .desktop-nav a.raf-header-nav-link[aria-current="page"] {border-color:var(--gold);}
+.site-header .desktop-nav a.raf-header-nav-link:is(:hover,:focus-visible,:focus-within) {z-index:400;}
+.site-header .header-actions {overflow:visible;}
+@media (hover:none) { .site-header .desktop-nav a.raf-header-nav-link {max-width:56px} }
+
+/* P1-34/35: recommendation cards use the same cart + saved-list buttons as catalog cards. */
+.mini-recommendation .raf-mini-actions {display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-top:9px}
+.mini-recommendation .raf-mini-actions button {margin:0!important;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--accent);font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;width:40px;min-width:40px;height:39px;min-height:39px;padding:4px}
+.mini-recommendation .raf-mini-actions .reading-list-toggle.is-saved {color:#cc536b}
+.mini-recommendation .raf-mini-price {display:block;font-size:12px;font-weight:700;color:var(--ink);margin:4px 0}
+@media(max-width:600px){.mini-recommendation .raf-mini-actions button{width:36px;min-width:36px;height:36px;min-height:36px}}
+
+/* P1-33: videos are the primary carousel slide, not a detached audio/video strip. */
+.journey-slide figure>video.journey-video-cover{display:block;width:100%;height:clamp(260px,39vw,540px);object-fit:contain;background:#101113}
+.rafawy-journey[data-layout="cinema"] .journey-slide figure>video.journey-video-cover{height:clamp(310px,46vw,640px)}
+.rafawy-journey[data-layout="compact"] .journey-slide figure>video.journey-video-cover{height:clamp(220px,30vw,380px)}
+.journey-video-warning{display:block;margin:9px;color:var(--muted);font-size:12px}
+@media(max-width:600px){.journey-slide figure>video.journey-video-cover{height:240px}}
+
+/* P1-32: badge hugs the assigned weekly-deal mascot. */
+.weekly-deal-section .section-heading>div:first-child{position:relative;min-height:146px}
+.weekly-deal-section .section-heading>div:first-child>.weekly-deal-badge{position:absolute;inset-inline-end:0;top:105px;z-index:3;padding:7px 11px;white-space:nowrap;box-shadow:0 6px 19px #1a150c30}
+.journey-slide figure:has(video) figcaption{pointer-events:none}
+@media(max-width:600px){.weekly-deal-section .section-heading>div:first-child>.weekly-deal-badge{top:94px}}
+
+/* Library services: four cards per page and owner-defined extra cards. */
+#services .service-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#services .service-grid>.service-card[hidden]{display:none!important}
+/* Generated services use the original card layout, backgrounds and typography. */
+#services .raf-service-custom{min-width:0}
+#services .raf-service-custom .service-icon{overflow:hidden}
+#services .raf-service-custom .service-icon .raf-service-card-image{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;margin:0}
+#services .raf-service-slider-nav{display:flex;align-items:center;justify-content:center;gap:15px;margin-block:13px}
+#services .raf-service-slider-nav[hidden]{display:none!important}
+#services .raf-service-slider-nav button{cursor:pointer;border:1px solid var(--line);color:var(--accent);background:var(--card);border-radius:50%;width:39px;height:39px;font-size:23px}
+#services .raf-service-slider-nav span{font-size:13px;min-width:54px;text-align:center}
+.raf-service-admin-row .manage-actions{display:flex;flex-wrap:wrap;gap:4px}
+@media(max-width:1000px){#services .service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){#services .service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#services .service-card{padding:10px}#services .service-card h3{font-size:18px}#services .service-card p{font-size:11px}}
+
+/* FAQ: two-sided, keyboard accessible flip cards, scrollable long answers. */
+#faq .faq-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;gap:16px}
+#faq .raf-faq-card{position:relative;height:215px;padding:0;overflow:hidden;perspective:900px;background:transparent;border:0}
+#faq .raf-faq-toggle{width:100%;height:100%;border:1px solid var(--line);border-radius:16px;color:var(--ink);background:var(--card);padding:0;cursor:pointer;font:inherit;position:relative;transform-style:preserve-3d;transition:transform .5s ease}
+#faq .raf-faq-open .raf-faq-toggle{transform:rotateY(180deg)}
+#faq .raf-faq-toggle>.raf-faq-front,#faq .raf-faq-toggle>.raf-faq-back{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#faq .raf-faq-toggle>.raf-faq-back{transform:rotateY(180deg);align-items:stretch}
+#faq .raf-faq-front strong{font-size:clamp(15px,1.6vw,20px);line-height:1.5}
+#faq .raf-faq-toggle small,#faq .raf-faq-hint{font-size:11px;color:var(--muted)}
+#faq .raf-faq-answer{max-height:130px;overflow-y:auto;overscroll-behavior:contain;font-size:13px;line-height:1.8;display:block;flex:auto;white-space:pre-line;scrollbar-width:thin;text-align:start}
+@media(max-width:650px){#faq .faq-list{grid-template-columns:1fr}#faq .raf-faq-card{height:205px}}
+@media(prefers-reduced-motion:reduce){#faq .raf-faq-toggle{transition:none}}
+
+.site-footer{--raf-footer-scale:1}
+.site-footer .footer-map a{font-size:calc(11px * var(--raf-footer-scale))!important;line-height:1.9}
+.site-footer .footer-map>strong,.site-footer .footer-brand strong{font-size:calc(17px * var(--raf-footer-scale))!important}
+.site-footer .footer-brand p,.site-footer .footer-note,.site-footer .footer-bottom{font-size:calc(11px * var(--raf-footer-scale))!important}
+.raf-footer-editor-preview{min-height:140px;border:1px dashed #aaa;padding:15px;border-radius:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#f7f5ee;color:#303a42}
+.raf-footer-editor-preview h3{width:100%;margin:0;font-size:1.4em}
+.raf-footer-editor-preview span{padding:6px 9px;border-radius:6px;background:#e6eadf;font-size:1em}
+
+/* item 74: centre the restored search icon in its circle; keep it centred only while collapsed */
+.search-box{display:flex;align-items:center;justify-content:center}
+.search-box .raf-search-image{margin:0 auto;display:block}
+.search-box:has(input:focus),.site-header .search-box:hover{justify-content:flex-start}
+.search-box:has(input:focus) .raf-search-image,.site-header .search-box:hover .raf-search-image{margin:0 6px 0 0}

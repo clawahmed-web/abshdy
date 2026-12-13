@@ -1,0 +1,14 @@
+/* 172: section intro styling - one small muted line under each home section heading.
+   !important keeps the line consistent where section-specific heading rules set their own sizes. */
+p.raf-section-intro{
+  display:block;
+  margin:.4rem 0 1rem !important;
+  max-width:52ch;
+  font-size:.9rem !important;
+  line-height:1.75 !important;
+  font-weight:400 !important;
+  color:var(--muted) !important;
+  opacity:.92;
+  text-align:start;
+}
+@media (max-width:520px){p.raf-section-intro{font-size:.85rem !important;line-height:1.7 !important}}

@@ -1,0 +1,12 @@
+/* بند 06 — القمر بمرحلته، لمعان النجوم، وإيقاف الثلج */
+.weather-moon{--moon-illum:.5;--moon-dir:1;background:#eef3ff;border-radius:50%;overflow:hidden}
+.weather-moon::after{content:'';position:absolute;inset:0;border-radius:50%;background:#0b1220;transform:translateX(calc(var(--moon-dir) * var(--moon-illum) * 100%))}
+.weather-moon.is-eclipse{background:#c96a52;box-shadow:0 0 46px 16px #c96a5266!important}
+.weather-moon.is-eclipse::after{background:#5b1f16}
+body[data-theme="night"] .weather-moon{background:#eef3ff}
+.raf-twinkle-layer{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s ease;background-image:radial-gradient(circle at 12% 18%,#fff 0 1.4px,transparent 2px),radial-gradient(circle at 38% 62%,#fff 0 1.1px,transparent 2px),radial-gradient(circle at 66% 28%,#ffe9b0 0 1.6px,transparent 2.4px),radial-gradient(circle at 82% 74%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 24% 86%,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 54% 8%,#fff 0 1.3px,transparent 2px),radial-gradient(circle at 92% 44%,#fff 0 1px,transparent 1.8px);background-size:100% 100%}
+body[data-theme="night"] .raf-twinkle-layer,body[data-theme="sunset"] .raf-twinkle-layer,body[data-bg-effect="starfall"] .raf-twinkle-layer{opacity:1;animation:raf-star-twinkle 4.5s ease-in-out infinite alternate}
+@keyframes raf-star-twinkle{0%{opacity:.35;filter:brightness(.85)}45%{opacity:.95;filter:brightness(1.25)}100%{opacity:.55;filter:brightness(1)}}
+@media (prefers-reduced-motion:reduce){body[data-theme="night"] .raf-twinkle-layer,body[data-theme="sunset"] .raf-twinkle-layer,body[data-bg-effect="starfall"] .raf-twinkle-layer{animation:none!important;opacity:.75}}
+/* إيقاف الثلج نهائيًا */
+body[data-bg-effect="snowfall"] .background-motion:before,body[data-bg-effect="snowfall"] .background-motion:after,.effect-swatch[data-bg-effect="snowfall"]:before,.effect-swatch[data-bg-effect="snowfall"]:after{--fx-pattern:none!important;animation:none!important;opacity:0!important}

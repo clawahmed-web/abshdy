@@ -1,0 +1,201 @@
+/* ==========================================================================
+   raf-themes-p1.css — Al-Raf theme system (8 themes + auto)
+   Add as the LAST stylesheet in <head>, after raf-faq-p203.css.
+   Surface ladder per theme:
+     page background (darkest) -> section panel (middle) -> card (lightest)
+   The hero is NOT touched (.section-shell:not(.hero)). No new fonts, images
+   or libraries; no layout, copy or feature changes.
+   These declarations beat the inline --time-* / --ink / --card values the
+   boot script writes, and beat admin timeThemePalettes, via !important.
+   ========================================================================== */
+/* warm — ورق دافي */
+body[data-theme="warm"]{
+  --ink:#2a1f15!important; --muted:#675640!important; --line:#e2cfae!important;
+  --accent:#8a3b2a!important; --gold:#b8862f!important; --gold-ink:#815e25!important;
+  --card:#fdf6e8!important; --panel:#f0e4ce!important; --paper:#e3d1b3!important;
+  --shadow:0 1px 2px rgba(88,55,22,.17),0 16px 38px rgba(88,55,22,.17)!important;
+  --sky-a:#e3d1b3!important; --sky-b:#f0e4ce!important; --sky-c:#fdf6e8!important;
+  --scene-start:#e3d1b3!important; --scene-end:#f0e4ce!important; --scene-accent:#8a3b2a!important;
+  --scene-card:#fdf6e8!important; --scene-gold:#b8862f!important;
+  --time-start:#e3d1b3!important; --time-end:#f0e4ce!important;
+  --time-accent:#8a3b2a!important; --time-ink:#2a1f15!important; --time-muted:#675640!important;
+  --time-card:#fdf6e8!important; --time-line:#e2cfae!important;
+  background:#e3d1b3!important;
+}
+body[data-theme="warm"] .site-header{background:#e3d1b3!important;border-color:#e2cfae!important}
+body[data-theme="warm"] #bestsellers,body[data-theme="warm"] #catalog,body[data-theme="warm"] .section-shell:not(.hero){background:#f0e4ce!important;border-color:#e2cfae!important}
+body[data-theme="warm"] .book-card{background:#fdf6e8!important}
+body[data-theme="warm"] .book-card .book-stock-note{background:#f4e6c9!important;color:#66451f!important;border:1px solid #dfc69c!important}
+body[data-theme="warm"] .raf-book-quantity button{background:#f2e3c6!important;color:#573619!important}
+body[data-theme="warm"] .button-primary,body[data-theme="warm"] .hero .button-primary,body[data-theme="warm"] .mood-form .button-primary{background:#8a3b2a!important;color:#fff8ec!important;border-color:#8a3b2a!important}
+body[data-theme="warm"] .button-primary:hover,body[data-theme="warm"] .hero .button-primary:hover{background:#7a3323!important;border-color:#7a3323!important}
+body[data-theme="warm"] #rafLoadB12{background-image:linear-gradient(90deg,#b8862f,#8a3b2a)!important}
+body[data-theme="warm"] .track-series,body[data-theme="warm"] .quote-mark,body[data-theme="warm"] .hero-star{color:#815e25!important}
+
+/* clean — نهار صافي */
+body[data-theme="clean"]{
+  --ink:#13202a!important; --muted:#4a5a68!important; --line:#cddbe6!important;
+  --accent:#0f5a8f!important; --gold:#c1882a!important; --gold-ink:#7e602a!important;
+  --card:#f2f8fd!important; --panel:#dee6ef!important; --paper:#c9d5e1!important;
+  --shadow:0 1px 2px rgba(14,40,64,.14),0 16px 38px rgba(14,40,64,.14)!important;
+  --sky-a:#c9d5e1!important; --sky-b:#dee6ef!important; --sky-c:#f2f8fd!important;
+  --scene-start:#c9d5e1!important; --scene-end:#dee6ef!important; --scene-accent:#0f5a8f!important;
+  --scene-card:#f2f8fd!important; --scene-gold:#c1882a!important;
+  --time-start:#c9d5e1!important; --time-end:#dee6ef!important;
+  --time-accent:#0f5a8f!important; --time-ink:#13202a!important; --time-muted:#4a5a68!important;
+  --time-card:#f2f8fd!important; --time-line:#cddbe6!important;
+  background:#c9d5e1!important;
+}
+body[data-theme="clean"] .site-header{background:#c9d5e1!important;border-color:#cddbe6!important}
+body[data-theme="clean"] #bestsellers,body[data-theme="clean"] #catalog,body[data-theme="clean"] .section-shell:not(.hero){background:#dee6ef!important;border-color:#cddbe6!important}
+body[data-theme="clean"] .book-card{background:#f2f8fd!important}
+body[data-theme="clean"] .book-card .book-stock-note{background:#e8f1f8!important;color:#122430!important;border:1px solid #c6d9e7!important}
+body[data-theme="clean"] .raf-book-quantity button{background:#eaf3fa!important;color:#10202c!important}
+body[data-theme="clean"] .button-primary,body[data-theme="clean"] .hero .button-primary,body[data-theme="clean"] .mood-form .button-primary{background:#0f5a8f!important;color:#ffffff!important;border-color:#0f5a8f!important}
+body[data-theme="clean"] .button-primary:hover,body[data-theme="clean"] .hero .button-primary:hover{background:#0d4c79!important;border-color:#0d4c79!important}
+body[data-theme="clean"] #rafLoadB12{background-image:linear-gradient(90deg,#0f5a8f,#6fa9d0)!important}
+body[data-theme="clean"] .track-series,body[data-theme="clean"] .quote-mark,body[data-theme="clean"] .hero-star{color:#7e602a!important}
+
+/* rose — ورد مجفف */
+body[data-theme="rose"]{
+  --ink:#2b1917!important; --muted:#6a4a47!important; --line:#dfc6bd!important;
+  --accent:#7a2b36!important; --gold:#a1732c!important; --gold-ink:#835d27!important;
+  --card:#fbf0eb!important; --panel:#f0e0da!important; --paper:#e4cfc9!important;
+  --shadow:0 1px 2px rgba(85,35,35,.16),0 16px 38px rgba(85,35,35,.16)!important;
+  --sky-a:#e4cfc9!important; --sky-b:#f0e0da!important; --sky-c:#fbf0eb!important;
+  --scene-start:#e4cfc9!important; --scene-end:#f0e0da!important; --scene-accent:#7a2b36!important;
+  --scene-card:#fbf0eb!important; --scene-gold:#a1732c!important;
+  --time-start:#e4cfc9!important; --time-end:#f0e0da!important;
+  --time-accent:#7a2b36!important; --time-ink:#2b1917!important; --time-muted:#6a4a47!important;
+  --time-card:#fbf0eb!important; --time-line:#dfc6bd!important;
+  background:#e4cfc9!important;
+}
+body[data-theme="rose"] .site-header{background:#e4cfc9!important;border-color:#dfc6bd!important}
+body[data-theme="rose"] #bestsellers,body[data-theme="rose"] #catalog,body[data-theme="rose"] .section-shell:not(.hero){background:#f0e0da!important;border-color:#dfc6bd!important}
+body[data-theme="rose"] .book-card{background:#fbf0eb!important}
+body[data-theme="rose"] .book-card .book-stock-note{background:#f4e2db!important;color:#632a2a!important;border:1px solid #ddbfb6!important}
+body[data-theme="rose"] .raf-book-quantity button{background:#f3e0d8!important;color:#552020!important}
+body[data-theme="rose"] .button-primary,body[data-theme="rose"] .hero .button-primary,body[data-theme="rose"] .mood-form .button-primary{background:#7a2b36!important;color:#fff7f4!important;border-color:#7a2b36!important}
+body[data-theme="rose"] .button-primary:hover,body[data-theme="rose"] .hero .button-primary:hover{background:#67232c!important;border-color:#67232c!important}
+body[data-theme="rose"] #rafLoadB12{background-image:linear-gradient(90deg,#a1732c,#7a2b36)!important}
+body[data-theme="rose"] .track-series,body[data-theme="rose"] .quote-mark,body[data-theme="rose"] .hero-star{color:#835d27!important}
+
+/* night — ليل هادي */
+body[data-theme="night"]{
+  --ink:#f4efe4!important; --muted:#c2cddc!important; --line:#31415c!important;
+  --accent:#e6c78c!important; --gold:#efd49b!important; --gold-ink:#efd49b!important;
+  --card:#19263e!important; --panel:#121c30!important; --paper:#0a1322!important;
+  --shadow:0 1px 2px rgba(0,0,0,.55),0 16px 38px rgba(0,0,0,.55)!important;
+  --sky-a:#0a1322!important; --sky-b:#121c30!important; --sky-c:#19263e!important;
+  --scene-start:#0a1322!important; --scene-end:#121c30!important; --scene-accent:#e6c78c!important;
+  --scene-card:#19263e!important; --scene-gold:#efd49b!important;
+  --time-start:#0a1322!important; --time-end:#121c30!important;
+  --time-accent:#e6c78c!important; --time-ink:#f4efe4!important; --time-muted:#c2cddc!important;
+  --time-card:#19263e!important; --time-line:#31415c!important;
+  background:#0a1322!important;
+}
+body[data-theme="night"] .site-header{background:#0a1322!important;border-color:#31415c!important}
+body[data-theme="night"] #bestsellers,body[data-theme="night"] #catalog,body[data-theme="night"] .section-shell:not(.hero){background:#121c30!important;border-color:#31415c!important}
+body[data-theme="night"] .book-card{background:#19263e!important}
+body[data-theme="night"] .book-card .book-stock-note{background:#22304c!important;color:#efe6d2!important;border:1px solid #3d4e6c!important}
+body[data-theme="night"] .raf-book-quantity button{background:#22304c!important;color:#f4efe4!important}
+body[data-theme="night"] .button-primary,body[data-theme="night"] .hero .button-primary,body[data-theme="night"] .mood-form .button-primary{background:#e6c78c!important;color:#16233a!important;border-color:#e6c78c!important}
+body[data-theme="night"] .button-primary:hover,body[data-theme="night"] .hero .button-primary:hover{background:#d3b273!important;border-color:#d3b273!important}
+body[data-theme="night"] #rafLoadB12{background-image:linear-gradient(90deg,#efd49b,#e6c78c)!important}
+body[data-theme="night"] .track-series,body[data-theme="night"] .quote-mark,body[data-theme="night"] .hero-star{color:#efd49b!important}
+
+/* ink-paper — حبر وورق */
+body[data-theme="ink-paper"]{
+  --ink:#1b1814!important; --muted:#55504a!important; --line:#d6cfbf!important;
+  --accent:#2b4a3a!important; --gold:#85703f!important; --gold-ink:#756339!important;
+  --card:#f7f4ec!important; --panel:#e8e4da!important; --paper:#d8d3c7!important;
+  --shadow:0 1px 2px rgba(50,42,28,.15),0 16px 38px rgba(50,42,28,.15)!important;
+  --sky-a:#d8d3c7!important; --sky-b:#e8e4da!important; --sky-c:#f7f4ec!important;
+  --scene-start:#d8d3c7!important; --scene-end:#e8e4da!important; --scene-accent:#2b4a3a!important;
+  --scene-card:#f7f4ec!important; --scene-gold:#85703f!important;
+  --time-start:#d8d3c7!important; --time-end:#e8e4da!important;
+  --time-accent:#2b4a3a!important; --time-ink:#1b1814!important; --time-muted:#55504a!important;
+  --time-card:#f7f4ec!important; --time-line:#d6cfbf!important;
+  background:#d8d3c7!important;
+}
+body[data-theme="ink-paper"] .site-header{background:#d8d3c7!important;border-color:#d6cfbf!important}
+body[data-theme="ink-paper"] #bestsellers,body[data-theme="ink-paper"] #catalog,body[data-theme="ink-paper"] .section-shell:not(.hero){background:#e8e4da!important;border-color:#d6cfbf!important}
+body[data-theme="ink-paper"] .book-card{background:#f7f4ec!important}
+body[data-theme="ink-paper"] .book-card .book-stock-note{background:#e6e0d0!important;color:#332e26!important;border:1px solid #cfc7b4!important}
+body[data-theme="ink-paper"] .raf-book-quantity button{background:#e7e2d3!important;color:#26221c!important}
+body[data-theme="ink-paper"] .button-primary,body[data-theme="ink-paper"] .hero .button-primary,body[data-theme="ink-paper"] .mood-form .button-primary{background:#2b4a3a!important;color:#fbf9f2!important;border-color:#2b4a3a!important}
+body[data-theme="ink-paper"] .button-primary:hover,body[data-theme="ink-paper"] .hero .button-primary:hover{background:#223b2e!important;border-color:#223b2e!important}
+body[data-theme="ink-paper"] #rafLoadB12{background-image:linear-gradient(90deg,#85703f,#2b4a3a)!important}
+body[data-theme="ink-paper"] .track-series,body[data-theme="ink-paper"] .quote-mark,body[data-theme="ink-paper"] .hero-star{color:#756339!important}
+
+/* olive — زيتون */
+body[data-theme="olive"]{
+  --ink:#23260f!important; --muted:#585c3e!important; --line:#d2cfb2!important;
+  --accent:#45561c!important; --gold:#93752a!important; --gold-ink:#776123!important;
+  --card:#f5f3e3!important; --panel:#e6e4ce!important; --paper:#d7d4ba!important;
+  --shadow:0 1px 2px rgba(60,64,24,.16),0 16px 38px rgba(60,64,24,.16)!important;
+  --sky-a:#d7d4ba!important; --sky-b:#e6e4ce!important; --sky-c:#f5f3e3!important;
+  --scene-start:#d7d4ba!important; --scene-end:#e6e4ce!important; --scene-accent:#45561c!important;
+  --scene-card:#f5f3e3!important; --scene-gold:#93752a!important;
+  --time-start:#d7d4ba!important; --time-end:#e6e4ce!important;
+  --time-accent:#45561c!important; --time-ink:#23260f!important; --time-muted:#585c3e!important;
+  --time-card:#f5f3e3!important; --time-line:#d2cfb2!important;
+  background:#d7d4ba!important;
+}
+body[data-theme="olive"] .site-header{background:#d7d4ba!important;border-color:#d2cfb2!important}
+body[data-theme="olive"] #bestsellers,body[data-theme="olive"] #catalog,body[data-theme="olive"] .section-shell:not(.hero){background:#e6e4ce!important;border-color:#d2cfb2!important}
+body[data-theme="olive"] .book-card{background:#f5f3e3!important}
+body[data-theme="olive"] .book-card .book-stock-note{background:#e6e8c9!important;color:#33380f!important;border:1px solid #cfd2a8!important}
+body[data-theme="olive"] .raf-book-quantity button{background:#e8ead0!important;color:#2c3109!important}
+body[data-theme="olive"] .button-primary,body[data-theme="olive"] .hero .button-primary,body[data-theme="olive"] .mood-form .button-primary{background:#45561c!important;color:#fbfdf0!important;border-color:#45561c!important}
+body[data-theme="olive"] .button-primary:hover,body[data-theme="olive"] .hero .button-primary:hover{background:#384715!important;border-color:#384715!important}
+body[data-theme="olive"] #rafLoadB12{background-image:linear-gradient(90deg,#93752a,#45561c)!important}
+body[data-theme="olive"] .track-series,body[data-theme="olive"] .quote-mark,body[data-theme="olive"] .hero-star{color:#776123!important}
+
+/* mint — شاي بالنعناع */
+body[data-theme="mint"]{
+  --ink:#12302a!important; --muted:#3e6155!important; --line:#c6dbc9!important;
+  --accent:#1a6b50!important; --gold:#a3743a!important; --gold-ink:#796136!important;
+  --card:#eef7ef!important; --panel:#dce7de!important; --paper:#c9d7cc!important;
+  --shadow:0 1px 2px rgba(18,55,45,.15),0 16px 38px rgba(18,55,45,.15)!important;
+  --sky-a:#c9d7cc!important; --sky-b:#dce7de!important; --sky-c:#eef7ef!important;
+  --scene-start:#c9d7cc!important; --scene-end:#dce7de!important; --scene-accent:#1a6b50!important;
+  --scene-card:#eef7ef!important; --scene-gold:#a3743a!important;
+  --time-start:#c9d7cc!important; --time-end:#dce7de!important;
+  --time-accent:#1a6b50!important; --time-ink:#12302a!important; --time-muted:#3e6155!important;
+  --time-card:#eef7ef!important; --time-line:#c6dbc9!important;
+  background:#c9d7cc!important;
+}
+body[data-theme="mint"] .site-header{background:#c9d7cc!important;border-color:#c6dbc9!important}
+body[data-theme="mint"] #bestsellers,body[data-theme="mint"] #catalog,body[data-theme="mint"] .section-shell:not(.hero){background:#dce7de!important;border-color:#c6dbc9!important}
+body[data-theme="mint"] .book-card{background:#eef7ef!important}
+body[data-theme="mint"] .book-card .book-stock-note{background:#dcefe0!important;color:#12402f!important;border:1px solid #bedcc6!important}
+body[data-theme="mint"] .raf-book-quantity button{background:#def0e2!important;color:#0f3828!important}
+body[data-theme="mint"] .button-primary,body[data-theme="mint"] .hero .button-primary,body[data-theme="mint"] .mood-form .button-primary{background:#1a6b50!important;color:#f7fdf9!important;border-color:#1a6b50!important}
+body[data-theme="mint"] .button-primary:hover,body[data-theme="mint"] .hero .button-primary:hover{background:#155743!important;border-color:#155743!important}
+body[data-theme="mint"] #rafLoadB12{background-image:linear-gradient(90deg,#a3743a,#1a6b50)!important}
+body[data-theme="mint"] .track-series,body[data-theme="mint"] .quote-mark,body[data-theme="mint"] .hero-star{color:#796136!important}
+
+/* sky — سماء إسكندرية */
+body[data-theme="sky"]{
+  --ink:#0f2138!important; --muted:#425c76!important; --line:#c1d7e7!important;
+  --accent:#17507f!important; --gold:#b3873a!important; --gold-ink:#745f39!important;
+  --card:#e9f2fa!important; --panel:#d8e4ee!important; --paper:#c7d5e3!important;
+  --shadow:0 1px 2px rgba(15,40,65,.15),0 16px 38px rgba(15,40,65,.15)!important;
+  --sky-a:#c7d5e3!important; --sky-b:#d8e4ee!important; --sky-c:#e9f2fa!important;
+  --scene-start:#c7d5e3!important; --scene-end:#d8e4ee!important; --scene-accent:#17507f!important;
+  --scene-card:#e9f2fa!important; --scene-gold:#b3873a!important;
+  --time-start:#c7d5e3!important; --time-end:#d8e4ee!important;
+  --time-accent:#17507f!important; --time-ink:#0f2138!important; --time-muted:#425c76!important;
+  --time-card:#e9f2fa!important; --time-line:#c1d7e7!important;
+  background:#c7d5e3!important;
+}
+body[data-theme="sky"] .site-header{background:#c7d5e3!important;border-color:#c1d7e7!important}
+body[data-theme="sky"] #bestsellers,body[data-theme="sky"] #catalog,body[data-theme="sky"] .section-shell:not(.hero){background:#d8e4ee!important;border-color:#c1d7e7!important}
+body[data-theme="sky"] .book-card{background:#e9f2fa!important}
+body[data-theme="sky"] .book-card .book-stock-note{background:#dceaf5!important;color:#123049!important;border:1px solid #bad2e5!important}
+body[data-theme="sky"] .raf-book-quantity button{background:#deebf6!important;color:#0e2a42!important}
+body[data-theme="sky"] .button-primary,body[data-theme="sky"] .hero .button-primary,body[data-theme="sky"] .mood-form .button-primary{background:#17507f!important;color:#f8fbff!important;border-color:#17507f!important}
+body[data-theme="sky"] .button-primary:hover,body[data-theme="sky"] .hero .button-primary:hover{background:#114168!important;border-color:#114168!important}
+body[data-theme="sky"] #rafLoadB12{background-image:linear-gradient(90deg,#b3873a,#17507f)!important}
+body[data-theme="sky"] .track-series,body[data-theme="sky"] .quote-mark,body[data-theme="sky"] .hero-star{color:#745f39!important}

@@ -1,0 +1,42 @@
+/* P138 · Design Studio entry on the public pages + a smaller music player. */
+
+/* The studio entry: a small pill the owner can press anywhere on the site. */
+.raf-studio-entry {
+  position: fixed;
+  left: 14px;
+  bottom: 70px;
+  z-index: 60;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid #d9cbb4;
+  border-radius: 20px;
+  background: #fffaf3;
+  color: #4a3a24;
+  font: 700 12px/1 inherit;
+  box-shadow: 0 8px 22px #142b3c26;
+  cursor: pointer;
+}
+.raf-studio-entry.is-on { background: #2f7a5a; border-color: #2f7a5a; color: #fff; }
+.raf-studio-entry[hidden] { display: none !important; }
+
+/* Music player: small panel, never the whole page. */
+.music-dock .music-panel {
+  width: min(300px, calc(100vw - 24px)) !important;
+  max-height: min(48vh, 400px) !important;
+  padding: 12px !important;
+  border-radius: 14px !important;
+}
+.music-dock .music-panel .panel-head h2 { font-size: 15px !important; }
+.music-dock .music-panel .music-intro { display: none !important; }
+.music-dock .music-panel .track-list { max-height: 132px; overflow: auto; }
+.music-dock .music-panel .music-media { margin-top: 6px; }
+.music-dock .music-panel .music-media iframe { height: 118px; }
+.music-dock .music-panel .music-media audio { height: 34px; }
+.music-dock .music-panel > small { font-size: 8px; }
+.music-dock .music-panel details.raf-music-add { margin-top: 8px; border-top: 1px solid var(--line, #e6dcc9); padding-top: 8px; }
+.music-dock .music-panel details.raf-music-add > summary { cursor: pointer; font-size: 11px; font-weight: 700; color: var(--accent, #2f7a5a); }
+.music-dock .music-panel details.raf-music-add[open] > summary { margin-bottom: 6px; }
+@media (max-width: 640px) {
+  .raf-studio-entry { bottom: 62px; left: 10px; height: 32px; font-size: 11px; }
+  .music-dock .music-panel { max-height: min(44vh, 330px) !important; }
+}

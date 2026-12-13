@@ -1,0 +1,29 @@
+/* Visual adventure 18 scene map — intentionally independent of other games. */
+#p115AdventureMap{margin:14px 0 20px;max-width:100%;min-width:0;border:1px solid #c5af89;background:#fdf9ee;border-radius:14px;overflow:hidden}
+#p115AdventureMap .p118-map-toolbar{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#f5ebd8;flex-wrap:wrap}
+#p115AdventureMap .p118-map-toolbar strong{font-size:13px}
+#p115AdventureMap .p118-map-toolbar span{font-size:11px;color:#665b4b;flex:1 1 190px}
+#p115AdventureMap .p118-map-toolbar button{width:auto;min-width:38px;padding:5px 9px;background:#fff;color:#534026;border:1px solid #a98c65}
+#p115AdventureMap .p118-map-toolbar output{min-width:42px;text-align:center;font-variant-numeric:tabular-nums;font-size:12px}
+#p115AdventureMap .p118-map-viewport{height:min(490px,65vh);min-height:250px;overflow:auto;overscroll-behavior:contain;cursor:grab;touch-action:pan-x pan-y;scrollbar-width:thin;direction:ltr}
+#p115AdventureMap .p118-map-viewport:active{cursor:grabbing}
+#p115AdventureMap .p118-map-viewport:focus-visible{outline:2px solid #5285be;outline-offset:-2px}
+#p115AdventureMap .p118-map-diagram{display:block;max-width:none;background:radial-gradient(circle,#dbcdb4 1px,transparent 1px) 0 0/20px 20px}
+#p115AdventureMap .p118-map-link{stroke:#8a663f;stroke-width:2.5;fill:none}
+#p115AdventureMap .p118-map-link.is-choice{stroke:#4c817e;stroke-width:3}
+#p115AdventureMap .p118-map-link-label{font:600 12px Tahoma,Arial,sans-serif;fill:#654521;paint-order:stroke;stroke:#fffaf0;stroke-width:5px;stroke-linejoin:round}
+#p115AdventureMap .p118-map-node{cursor:pointer}
+#p115AdventureMap .p118-map-node rect{fill:#fff;stroke:#a78a62;stroke-width:2;filter:drop-shadow(0 3px 3px #654e2624)}
+#p115AdventureMap .p118-map-node.is-selected rect{stroke:#176b9b;stroke-width:4;fill:#eff9ff}
+#p115AdventureMap .p118-map-node:focus-visible rect{stroke:#176b9b;stroke-width:4}
+#p115AdventureMap .p118-map-number{font:700 12px Tahoma,Arial,sans-serif;fill:#735430}
+#p115AdventureMap .p118-map-title{font:700 16px Tahoma,Arial,sans-serif;fill:#322a22;direction:rtl;unicode-bidi:plaintext}
+#p115AdventureMap .p118-map-type{font:500 11px Tahoma,Arial,sans-serif;fill:#706656}
+#p115AdventureMap .p118-map-end rect{fill:#e5f4e6;stroke:#5b8f65;stroke-width:2}
+#p115AdventureMap .p118-map-end text{font:700 13px Tahoma,Arial,sans-serif;fill:#305735}
+#p115AdventureMap .p118-map-empty{padding:18px;text-align:center;font-size:13px;color:#735430}
+@media(max-width:650px){#p115AdventureMap .p118-map-toolbar{gap:6px}#p115AdventureMap .p118-map-viewport{height:390px}}
+
+.p118-dialogue-editor{padding:14px;margin:12px 0;background:#fdf6e9;border:1px solid #bda786;border-radius:12px;color:#312419}
+.p118-dialogue-turn{display:flex;align-items:end;flex-wrap:wrap;gap:8px;padding:10px;border-bottom:1px solid #ddc7a5}
+.p118-dialogue-turn label:nth-child(2){flex:1 1 280px}.p118-dialogue-turn textarea{width:100%}

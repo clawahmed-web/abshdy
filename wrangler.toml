@@ -1,0 +1,21 @@
+name = "alaraf-full"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# نسخة السورس العامة: معرّف الحساب ومعرّف قاعدة البيانات متشالين.
+# حطّ قيمك قبل أي نشر.
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "alaraf-db"
+database_id = "<REDACTED>"
+
+[vars]
+HOSTED_ORDERS = "0"
+STAGING_RECEIPTS = "0"
+STAGING_TEST_ACCESS = "0"

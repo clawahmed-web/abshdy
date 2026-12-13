@@ -1,0 +1,49 @@
+/* P1 / Task 45 — Arabic and English layout parity. Loaded LAST so legacy
+   physical left/right declarations cannot pull interface labels out of place. */
+html[lang="ar"] body { direction: rtl; }
+html[lang="en"] body { direction: ltr; }
+
+/* Avoid grid/flex min-content expansion by long translated words and names. */
+:where(.site-header, .header-actions, .desktop-nav, .nav-popover,
+  .section-shell, .section-heading, .book-grid, .book-card, .book-info,
+  .service-grid, .service-card, .digital-card, .account-section,
+  .account-panel, .raf-account-panel-container, .admin-layout,
+  .admin-main, .admin-section, .admin-card, .form-grid, .form-row,
+  .god-mode-main, .cart-drawer, .cart-item, .mixed-checkout-panel,
+  .gift-card-builder, .gift-card-form, .faq-card) { min-width: 0; }
+:where(.section-heading, .book-info, .service-card, .account-section,
+  .account-panel, .admin-section, .admin-card, .faq-card, .cart-item,
+  .mixed-checkout-panel, .gift-card-form) :where(h1,h2,h3,h4,p,small,label,strong,span) {
+  overflow-wrap: break-word;
+}
+:where(.section-heading, .book-info, .service-card, .account-panel,
+  .gift-card-form, .admin-section, .mixed-checkout-panel) {
+  text-align: start;
+}
+/* User-entered titles can be in a language different from the interface. */
+:where(.book-info h3, .book-detail-title, .book-author, .edition-title,
+  .author-card strong, .review-text, .trade-listing h3) {
+  unicode-bidi: plaintext;
+}
+/* Codes and numeric fields must stay ordered, even in RTL forms. */
+:where(.book-sku, .order-code, .product-code, input[type="email"],
+  input[type="tel"], input[type="number"], input[type="url"], code, kbd) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+:where(input[type="search"], textarea) { text-align: start; }
+:where(input, textarea, select, button) { min-width: 0; }
+/* Prevent system-level dark input colors on pale card backgrounds. */
+:where(.admin-body, .god-mode-page) :where(input:not([type="color"]), textarea, select) {
+  color: var(--ink, #302b24);
+}
+:where(.admin-body, .god-mode-page) :where(input, textarea)::placeholder { opacity: .75; }
+
+@media (max-width: 700px) {
+  :where(.section-heading, .account-panel, .admin-section, .mixed-checkout-panel) {
+    max-width: 100%;
+  }
+  :where(.book-info, .book-card, .service-card) :where(h2,h3,p,small) {
+    overflow-wrap: anywhere;
+  }
+}

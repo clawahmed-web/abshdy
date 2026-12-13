@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#d9ecf5"><title>ألعاب سريعة · على الرف</title>
+<style>
+:root{--bg:#f6f0e4;--ink:#264438;--green:#31574b;--gold:#d0a65d;--card:#fffaf1;--line:#cdb996}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.7 Tahoma,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+header a{color:var(--green);text-decoration:none;font-weight:700}h1{margin:0;font-size:1.2rem}
+main{max-width:640px;margin:0 auto;padding:16px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}nav button{flex:1 1 30%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation}
+nav button[aria-selected=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.panel[hidden]{display:none}
+.bar{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{aspect-ratio:1;border:1px solid var(--line);border-radius:12px;background:var(--green);color:transparent;font-size:2rem;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;padding:0}
+.tile[data-s=up],.tile[data-s=done]{background:var(--card);color:var(--ink)}.tile[data-s=done]{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+.btn{min-height:44px;padding:8px 16px;border:0;border-radius:12px;background:var(--green);color:#fff;font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation}
+.btn.alt{background:var(--card);color:var(--green);border:1px solid var(--green)}
+.opts{display:grid;gap:8px;margin:12px 0}.opts button{min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;cursor:pointer;color:var(--ink)}
+.opts button[data-r=ok]{background:#d8f0e0;border-color:#2f8f5b}.opts button[data-r=bad]{background:#f8dcdc;border-color:#b33}
+.target{padding:12px;border-radius:12px;background:var(--card);color:var(--ink);border:1px dashed var(--gold);font-size:1.15rem;margin-bottom:10px}
+textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);border-radius:12px;font:inherit;resize:vertical;background:var(--card);color:var(--ink)}textarea::placeholder{color:var(--ink);opacity:.55}
+.note{color:#5b6b61;font-size:.9rem}.big{font-size:1.4rem;font-weight:800;margin:8px 0}
+@media(prefers-reduced-motion:no-preference){.tile{transition:background .15s}}
+</style><script src="/raf-embed-child.js?v=merge25" defer></script></head><body>
+<header><h1>ألعاب سريعة</h1><a href="/">العودة للمكتبة ←</a></header>
+<main>
+<nav role="tablist"><button role="tab" aria-selected="true" data-t="mem">ذاكرة الكتب</button><button role="tab" aria-selected="false" data-t="quiz">من الكاتب؟</button><button role="tab" aria-selected="false" data-t="type">سرعة الكتابة</button><button role="tab" aria-selected="false" data-t="prov">كمّل المثل</button><button role="tab" aria-selected="false" data-t="ord">رتّب الأحداث</button><button role="tab" aria-selected="false" data-t="daily">تحدي النهارده</button></nav>
+<section class="panel" id="mem"><div class="bar"><span>الحركات: <b id="mMoves">0</b></span><span>أفضل نتيجة: <b id="mBest">-</b></span></div><div class="grid" id="mGrid"></div><p><button class="btn" id="mNew">لعبة جديدة</button></p><p class="note" id="mMsg">اقلب بطاقتين متشابهتين.</p></section>
+<section class="panel" id="quiz" hidden><div class="bar"><span id="qNum"></span><span>أفضل نتيجة: <b id="qBest">-</b></span></div><div class="big" id="qText"></div><div class="opts" id="qOpts"></div><p class="note" id="qMsg"></p><button class="btn alt" id="qNew" hidden>العب تاني</button></section>
+<section class="panel" id="type" hidden><div class="bar"><span>الوقت: <b id="tTime">0</b> ث</span><span>أفضل سرعة: <b id="tBest">-</b></span></div><div class="target" id="tText"></div><textarea id="tIn" placeholder="اكتب الجملة هنا" autocomplete="off" spellcheck="false"></textarea><p><button class="btn" id="tNew">جملة جديدة</button></p><p class="note" id="tMsg">ابدأ الكتابة وهيبدأ العد.</p></section>
+<p class="note">النتائج بتتحفظ على جهازك بس.</p>
+
+<section class="panel" id="prov" hidden><div class="bar"><span id="pNum"></span><span>أفضل نتيجة: <b id="pBest">-</b></span></div><div class="big" id="pText"></div><div class="opts" id="pOpts"></div><p class="msg" id="pMsg"></p><p><button class="btn" id="pNew">ابدأ من الأول</button></p></section>
+<section class="panel" id="ord" hidden><div class="bar"><span id="oTitle"></span><span>أفضل نتيجة: <b id="oBest">-</b></span></div><p>اضغط الأحداث بالترتيب الصح:</p><div class="opts" id="oOpts"></div><p class="msg" id="oMsg"></p><p><button class="btn" id="oNew">حكاية تانية</button></p></section>
+<section class="panel" id="daily" hidden><div class="bar"><span id="dNum"></span><span id="dDay"></span></div><div class="big" id="dText"></div><div class="opts" id="dOpts"></div><p class="msg" id="dMsg"></p></section>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),rnd=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k){try{return localStorage.getItem('raf-play-'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('raf-play-'+k,String(v))}catch(e){}}};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));['mem','quiz','type'].forEach(id=>$(id).hidden=id!==b.dataset.t)});
+// Memory
+const icons=['📚','📖','✒️','🕯️','☕','🔖'];let first=null,lock=false,moves=0,found=0;
+const bestM=store.get('mem');if(bestM)$('mBest').textContent=bestM;
+function mNew(){const g=$('mGrid');g.textContent='';moves=0;found=0;first=null;lock=false;$('mMoves').textContent='0';$('mMsg').textContent='اقلب بطاقتين متشابهتين.';
+ shuf(icons.concat(icons)).forEach(ic=>{const b=document.createElement('button');b.className='tile';b.type='button';b.dataset.i=ic;b.setAttribute('aria-label','بطاقة');b.onclick=()=>flip(b);g.append(b)})}
+function flip(b){if(lock||b.dataset.s)return;b.dataset.s='up';b.textContent=b.dataset.i;if(!first){first=b;return}
+ moves++;$('mMoves').textContent=moves;const a=first;first=null;
+ if(a.dataset.i===b.dataset.i){a.dataset.s=b.dataset.s='done';found++;if(found===icons.length){const best=Number(store.get('mem'))||999;$('mMsg').textContent='كسبت في '+moves+' حركة!';if(moves<best){store.set('mem',moves);$('mBest').textContent=moves;$('mMsg').textContent+=' وده رقم قياسي جديد.'}}}
+ else{lock=true;setTimeout(()=>{[a,b].forEach(x=>{delete x.dataset.s;x.textContent=''});lock=false},700)}}
+$('mNew').onclick=mNew;mNew();
+// Quiz
+const Q=[['مين كاتب رواية «الأسود يليق بك»؟','أحلام مستغانمي',['علاء الأسواني','رضوى عاشور','نجيب محفوظ']],['مين كاتب «عمارة يعقوبيان»؟','علاء الأسواني',['يوسف إدريس','أحلام مستغانمي','طه حسين']],['مين كاتبة «ثلاثية غرناطة»؟','رضوى عاشور',['أحلام مستغانمي','نوال السعداوي','أهداف سويف']],['مين كاتب «أولاد حارتنا»؟','نجيب محفوظ',['طه حسين','يحيى حقي','توفيق الحكيم']],['مين كاتب «الخيميائي»؟','باولو كويلو',['جورج أورويل','دان براون','هاروكي موراكامي']],['مين كاتب رواية «1984»؟','جورج أورويل',['ألدوس هكسلي','إرنست همنغواي','فرانز كافكا']],['مين كاتبة «هاري بوتر»؟','ج. ك. رولينغ',['أجاثا كريستي','سوزان كولينز','ستيفاني ماير']],['مين عرّب كتاب «كليلة ودمنة»؟','ابن المقفع',['الجاحظ','المتنبي','ابن خلدون']],['مين كاتب «قنديل أم هاشم»؟','يحيى حقي',['نجيب محفوظ','إحسان عبد القدوس','يوسف السباعي']],['مين كاتب سيرة «الأيام»؟','طه حسين',['العقاد','مصطفى لطفي المنفلوطي','أحمد أمين']]];
+let qs=[],qi=0,score=0;const bestQ=store.get('quiz');if(bestQ)$('qBest').textContent=bestQ+'/10';
+function qNew(){qs=shuf(Q);qi=0;score=0;$('qNew').hidden=true;qShow()}
+function qShow(){const q=qs[qi];$('qNum').textContent='سؤال '+(qi+1)+' من '+qs.length;$('qText').textContent=q[0];$('qMsg').textContent='';const o=$('qOpts');o.textContent='';
+ shuf([q[1]].concat(q[2])).forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{if(o.dataset.done)return;o.dataset.done='1';const ok=t===q[1];if(ok)score++;b.dataset.r=ok?'ok':'bad';if(!ok)[...o.children].find(x=>x.textContent===q[1]).dataset.r='ok';$('qMsg').textContent=ok?'صح!':'الإجابة: '+q[1];setTimeout(()=>{delete o.dataset.done;qi++;if(qi<qs.length)qShow();else{$('qText').textContent='نتيجتك '+score+' من '+qs.length;o.textContent='';$('qNum').textContent='';$('qMsg').textContent='';$('qNew').hidden=false;if(score>(Number(store.get('quiz'))||0)){store.set('quiz',score);$('qBest').textContent=score+'/10'}}},1100)};o.append(b)})}
+$('qNew').onclick=qNew;qNew();
+// Typing
+const S=['القراءة غذاء العقل وصحبة الكتاب لا تمل','الكتاب خير جليس في الزمان','اقرأ باسم ربك الذي خلق','العلم نور والجهل ظلام','من قرأ كتابا فقد عاش حياة أخرى','خير الكلام ما قل ودل','القارئ يعيش ألف حياة قبل أن يموت','لا تؤجل قراءة كتاب اشتريته اليوم'];
+let target='',t0=0,tick=0;const bestT=store.get('type');if(bestT)$('tBest').textContent=bestT;
+function tNew(){clearInterval(tick);target=rnd(S);$('tText').textContent=target;$('tIn').value='';$('tTime').textContent='0';$('tMsg').textContent='ابدأ الكتابة وهيبدأ العد.';t0=0;$('tIn').focus()}
+$('tIn').oninput=()=>{const v=$('tIn').value;if(!t0&&v){t0=Date.now();tick=setInterval(()=>{$('tTime').textContent=Math.floor((Date.now()-t0)/1000)},250)}
+ if(v.trim()===target){clearInterval(tick);const sec=Math.max(1,(Date.now()-t0)/1000),words=target.split(' ').length,wpm=Math.round(words/(sec/60));$('tTime').textContent=sec.toFixed(1);$('tMsg').textContent='خلصت! سرعتك '+wpm+' كلمة في الدقيقة.';if(wpm>(Number(store.get('type'))||0)){store.set('type',wpm);$('tBest').textContent=wpm;$('tMsg').textContent+=' رقم قياسي جديد.'}t0=0}};
+$('tNew').onclick=tNew;tNew();$('tIn').blur();
+})();
+</script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k){try{return localStorage.getItem('raf-play-'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('raf-play-'+k,String(v))}catch(e){}}};
+const ALL=['mem','quiz','type','prov','ord','daily'];
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{ALL.forEach(id=>{const el=$(id);if(el)el.hidden=id!==b.dataset.t})}));
+const wantTab=new URLSearchParams(location.search).get('tab');if(wantTab){const tab=[...document.querySelectorAll('nav button')].find(b=>b.dataset.t===wantTab);if(tab)tab.click()}
+const P=[['الصبر مفتاح ...','الفرج',['النجاح','الراحة','القوة']],['العلم في الصغر كالنقش على ...','الحجر',['الورق','الماء','الرمل']],['الجار قبل ...','الدار',['الطريق','الحارة','البيت']],['من جدّ وجد ومن زرع ...','حصد',['أكل','باع','نام']],['الكتاب خير ...','جليس',['صديق','هدية','معلم']],['اطلبوا العلم ولو في ...','الصين',['مصر','الهند','الجبل']],['القناعة ...','كنز لا يفنى',['راحة البال','نصف الغنى','طريق السعادة']],['الطيور على أشكالها ...','تقع',['تطير','تعيش','تغني']],['خير الكلام ما قلّ و...','دلّ',['كثر','طال','غلا']],['الوقت كالسيف إن لم تقطعه ...','قطعك',['ضاع منك','سبقك','خانك']],['عصفور في الإيد ولا ... على الشجرة','عشرة',['اتنين','خمسة','مية']],['اللي ما يعرفش ...','يقول عدس',['يسأل','يتعلم','يسكت']]];
+function quiz(prefix,list,onEnd){let qs=[],qi=0,score=0;const num=$(prefix+'Num'),text=$(prefix+'Text'),opts=$(prefix+'Opts'),msg=$(prefix+'Msg');
+ function show(){const q=qs[qi];num.textContent='سؤال '+(qi+1)+' من '+qs.length;text.textContent=q[0];msg.textContent='';opts.textContent='';delete opts.dataset.done;
+  shuf([q[1]].concat(q[2])).forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{if(opts.dataset.done)return;opts.dataset.done='1';const ok=t===q[1];if(ok)score++;b.style.outline='3px solid '+(ok?'#2e7d32':'#b4472d');msg.textContent=ok?'صح!':'الإجابة: '+q[1];setTimeout(()=>{qi++;if(qi<qs.length)show();else{text.textContent='خلصت: '+score+' من '+qs.length;opts.textContent='';num.textContent='';msg.textContent='';onEnd(score,qs.length)}},900)};opts.appendChild(b)})}
+ return {start(l){qs=l||shuf(list).slice(0,8);qi=0;score=0;show()}}}
+// 129 proverbs
+const pb=store.get('prov');if(pb)$('pBest').textContent=pb+'/8';
+const pg=quiz('p',P,(s,n)=>{if(s>(Number(store.get('prov'))||0)){store.set('prov',s);$('pBest').textContent=s+'/8'}});
+$('pNew').onclick=()=>pg.start();pg.start();
+// 130 order the events
+const T=[['سندريلا',['ظلمتها زوجة أبيها','راحت الحفلة بمساعدة الجنية','نسيت الحذاء وهربت','الأمير لقاها بالحذاء']],['ذات الرداء الأحمر',['أمها طلبت منها تزور جدتها','قابلت الذئب في الغابة','الذئب سبقها لبيت الجدة','الصياد أنقذهم']],['الخنازير الثلاثة',['الأول بنى بيت من القش','التاني بنى بيت من الخشب','الذئب نفخ البيتين','التالت بنى من الطوب وصمد']],['علاء الدين',['لقى المصباح','فرك المصباح وظهر المارد','اتجوز الأميرة','المارد سلّم نفسه للشرير']]];
+const ob=store.get('ord');if(ob)$('oBest').textContent=ob;
+let cur=null,pick=0,errs=0,oc=0;
+function oNew(){cur=T[oc++%T.length];pick=0;errs=0;$('oTitle').textContent='حكاية: '+cur[0];$('oMsg').textContent='';const o=$('oOpts');o.textContent='';
+ shuf(cur[1].map((t,i)=>[t,i])).forEach(([t,i])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{if(b.disabled)return;if(i===pick){b.disabled=true;b.style.opacity='.5';pick++;if(pick===cur[1].length){$('oMsg').textContent=errs?'خلصتها بـ '+errs+' غلطة.':'ممتاز! كلها صح من أول مرة.';const best=store.get('ord');if(best===null||errs<Number(best)){store.set('ord',errs);$('oBest').textContent=errs+' غلطة'}}else $('oMsg').textContent='صح، كمّل.'}else{errs++;$('oMsg').textContent='لأ، دور على الحدث اللي بييجي الأول.'}};o.appendChild(b)})}
+$('oNew').onclick=oNew;oNew();
+// 132 daily challenge: same 5 questions for everyone on the same day, one score per day
+const day=Math.floor(Date.now()/864e5);function rng(seed){return()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296}}
+const r=rng(day),pool=P.map(x=>[r(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,5);
+$('dDay').textContent='نفس الأسئلة لكل الناس النهارده';
+const prev=store.get('daily-'+day);
+const dg=quiz('d',P,(s,n)=>{store.set('daily-'+day,s);$('dMsg').textContent='نتيجتك النهارده '+s+' من '+n+'. ارجع بكره لأسئلة جديدة.'});
+if(prev!==null){$('dNum').textContent='';$('dText').textContent='لعبت تحدي النهارده: '+prev+' من 5';$('dOpts').textContent='';$('dMsg').textContent='ارجع بكره لأسئلة جديدة.'}else dg.start(pool);
+})();
+</script></body></html>

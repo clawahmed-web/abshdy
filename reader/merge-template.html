@@ -1,0 +1,65 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>على الرف · دمج مساعد القراءة</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e6ede9;color:#173934;font:16px/1.8 system-ui,sans-serif}main{max-width:730px;margin:30px auto;padding:15px}header,section{padding:24px;background:white;border-radius:21px;margin:15px 0}header{background:#133e39;color:#fffaee}h1,h2,p{margin:6px 0}h1{font-size:28px}h2{font-size:21px}small{color:#f5c787}button,a,input{font:inherit}input{max-width:100%;padding:12px 0}button,a{display:inline-block;border-radius:30px;padding:9px 20px;border:none;cursor:pointer;text-decoration:none;color:white;background:#166753;margin:8px 0}a{background:#f6ba77;color:#192f2b;font-weight:700}textarea{width:100%;height:140px;border:1px solid #b2c4bb;padding:10px;border-radius:12px}#feedback{background:#eff5f1;border-radius:12px;padding:12px}#feedback.error{background:#ffe9e4;color:#771d0a}[hidden]{display:none}details{margin:15px 0;cursor:pointer}summary{font-weight:700}
+</style></head><body><main>
+<header><small>على الرف ✦ أداة دمج محلية</small><h1>أضف ترشيحات الكتب لمتجرك</h1><p>اختَر ملف العامل الأصلي الذي تشغّله حاليًا. الأداة تعمل داخل المتصفح، ولا ترفع ملفك ولا تشغّل محتواه.</p></header>
+<section>
+<h2>١. اختَر ملف JavaScript الأصلي</h2>
+<p>استخدم نسخة محفوظة من الكود الفعلي لموقعك. لا تختَر ملف ZIP أو ملف الإعدادات أو الأسرار. احتفظ بالأصل للرجوع إليه.</p>
+<input type="file" id="file" accept=".js,.mjs,.txt" aria-label="ملف العامل الأصلي">
+<details><summary>أو الصق الكود من محرر Cloudflare</summary><textarea dir="ltr" id="source" spellcheck="false" autocomplete="off" placeholder="worker.js"></textarea><button id="paste">دمج الكود المكتوب</button></details>
+<div id="feedback" role="status">بانتظار الملف أو الكود.</div>
+<div id="done" hidden>
+<h2>٢. احفظ النسخة الجديدة</h2>
+<a id="download" download="worker-with-reader.js">تنزيل worker-with-reader.js</a>
+<details><summary>أو اعرض الكود الجديد للنسخ اليدوي</summary><textarea dir="ltr" readonly id="out" spellcheck="false"></textarea><button id="select">تحديد الكل</button></details>
+</div></section>
+<section><h2>التشغيل على Cloudflare</h2>
+<p>راجع الناتج أولًا. هذه الطريقة تغيّر الردّ الخاص بالصفحة الرئيسية فقط وتضيف زر «رشّح لي كتاب» بعد المقدمة. لا تستعمل معها حزمة تحديث public. لا ترفعها إلى Pages.</p>
+<p>داخل مشروع Workers الأصلي احتفظ بارتباطات ASSETS وD1 والإعدادات والأسرار كما هي. استخدم النسخة الجديدة مكان ملف JavaScript الرئيسي في نسخة اختبار قبل النشر. لو العامل عندك مبني بأداة تجميع، أعد بناء المشروع بالطريقة المعتادة. جرّب الرئيسية والبحث عن «غموض قصير» والسلة قبل اعتماد التحديث.</p>
+<p>الأداة تفحص بنية الكود فقط ولا تتحقق من الحساب أو الاختبارات أو صلاحيات نشره. لو لم تتعرف على بنية العامل استخدم حزمة ملفات الواجهة بدلًا منها.</p>
+</section></main><script>
+'use strict';
+const patch=__PATCH__;
+const marker='/* RAF-READER-INLINE-1 */';
+function merge(source){
+ if(!source.trim())throw Error('الملف فارغ.');
+ if(source.length>8000000)throw Error('الملف أكبر من حد الأداة المحلية.');
+ if(source.includes(marker)||source.includes('<raf-discovery'))throw Error('المساعد موجود بالفعل. اختَر النسخة الأصلية قبل الدمج.');
+ const start=Array.from(source.matchAll(/async\s+function\s+serveSeeded\s*\(\s*request\s*,\s*env\s*,\s*page\b/g));
+ if(start.length!==1)throw Error('بنية العامل مختلفة. لم نجد دالة عرض الصفحات المتوقعة بنسخة واحدة.');
+ const anchor=/^[ \t]*return\s+new\s+Response\s*\(\s*html\s*,\s*\{\s*status\s*:\s*200\b/gm;
+ const targets=Array.from(source.matchAll(anchor));
+ if(targets.length!==1||targets[0].index<start[0].index)throw Error('لم يمكن تحديد استجابة الصفحة الرئيسية بأمان.');
+ const pos=targets[0].index;
+ const before=source.slice(start[0].index,pos);
+ if(!/let\s+html\s*=\s*await\s+asset\.text\(\)/.test(before)||!before.includes('window.__RAF_SEED__')||!before.includes('env.ASSETS.fetch')||/\n\}\s*\n/.test(before)||!source.includes('serveSeeded(request, env, "index.html"'))throw Error('إصدار العامل غير متوافق مع هذه الأداة. لم يجرِ أي تعديل.');
+ return source.slice(0,pos)+patch+source.slice(pos);
+}
+const el=id=>document.getElementById(id);
+let url='',revision=0;
+function clear(){
+ if(url)URL.revokeObjectURL(url);
+ el('done').hidden=true;el('out').value='';el('download').removeAttribute('href');url='';
+}
+function notify(text,error=false){el('feedback').textContent=text;el('feedback').className=error?'error':''}
+function make(source){
+ clear();
+ try{
+ const result=merge(source);
+ url=URL.createObjectURL(new Blob([result],{type:'text/javascript;charset=utf-8'}));
+ el('download').href=url;el('out').value=result;el('done').hidden=false;
+ notify(source.includes('REDACTED')?'تم دمج المساعد. الملف فيه بيانات محجوبة وقد يكون نسخة عامة غير كاملة. تأكّد أنه كود التشغيل الأصلي قبل استبداله.':'تم دمج المساعد في نقطة واحدة. ملفك الأصلي محفوظ بدون تغيير.');
+ }catch(e){notify(e.message,true)}
+}
+el('file').onchange=async()=>{
+ const file=el('file').files[0],ticket=++revision;clear();
+ if(!file)return;
+ if(file.size>8000000||!/[.](js|mjs|txt)$/i.test(file.name))return notify('اختَر ملف JavaScript أو نص بحد أقصى 8 ميجابايت.',true);
+ try{const source=await file.text();if(ticket===revision)make(source)}catch{notify('تعذّرت قراءة الملف. جرب لصق الكود.',true)}
+};
+el('paste').onclick=()=>{revision++;make(el('source').value)};
+el('select').onclick=()=>{el('out').focus();el('out').select()};
+</script></body></html>

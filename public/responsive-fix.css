@@ -1,0 +1,114 @@
+/* Patch 12 — Task 26 / Task 136: shared PC, tablet and phone layout corrections.
+   This file loads LAST so old overlapping media rules do not override it.
+   No global zoom, and no content is hidden just to suppress overflow. */
+:root { --raf-mobile-safe-gutter:clamp(8px,2vw,28px); }
+*, *::before, *::after { box-sizing:border-box; }
+body:not(.admin-body):not(.god-mode-page) :is(.site-header,.section-shell,.account-section) {
+  max-width:calc(100% - 2 * var(--raf-mobile-safe-gutter));
+}
+:where(.site-header,.admin-topbar,.admin-layout,.god-mode-main,.book-grid,.account-section,.account-columns,.admin-card,.admin-panel) { min-width:0; }
+:where(.book-card,.service-card,.account-summary article,.account-order,.admin-card,.manage-row) { overflow-wrap:anywhere; }
+:where(.site-header,.admin-topbar) :where(a,button,span,b) { overflow-wrap:normal; }
+
+/* Desktop / PC: keep navigation and actions usable at real laptop widths. */
+.site-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; row-gap:8px; }
+.site-header .brand-orbit-wrap { min-width:0; flex:0 1 auto; }
+.site-header .desktop-nav { min-width:0; flex:1 1 480px; flex-wrap:wrap; justify-content:center; white-space:normal; }
+.site-header .header-actions { min-width:0; max-width:100%; flex:0 1 auto; flex-wrap:wrap; justify-content:flex-end; gap:clamp(5px,.6vw,12px); }
+.site-header .header-actions > * { flex-shrink:0; }
+.site-header .search-box { flex:0 1 auto; }
+.site-header :is(.sitemap-open-button,.admin-entry,.language-toggle,.profile-open,.cart-button) { max-width:100%; }
+:where(.site-map-dialog,.checkout-dialog,.auth-dialog,.service-dialog) { max-width:calc(100vw - 20px); }
+:where(.checkout-dialog,.auth-dialog,.service-dialog) :where(input,select,textarea) { max-width:100%; }
+main :where(.book-grid,.digital-grid,.service-grid,.account-columns,.gift-template-gallery) { min-width:0; }
+main :where(.book-card,.digital-card,.service-card) { min-width:0; max-width:100%; }
+main :is(.book-card img,.digital-card img,.service-card img) { max-width:100%; height:auto; }
+
+/* Admin: protect the PC grid and allow independent sidebar scroll. */
+.admin-body .admin-topbar { min-width:0; flex-wrap:wrap; row-gap:8px; gap:12px; }
+.admin-body .admin-top-actions { display:flex; flex-wrap:wrap; gap:8px; min-width:0; max-width:100%; justify-content:flex-end; }
+.admin-body .admin-layout { min-width:0; max-width:100%; }
+.admin-body .admin-sidebar { min-width:0; overflow-y:auto; overscroll-behavior:contain; }
+.admin-body .admin-content { min-width:0; }
+.admin-body .admin-panel { min-width:0; }
+.admin-body .admin-card :where(input,select,textarea) { max-width:100%; }
+.admin-body :is(.manage-list,.admin-table-wrap,.report-table-wrap,.table-scroll) { max-width:100%; overflow-x:auto; }
+.admin-body :where(.admin-intro,.panel-hero) { min-width:0; }
+.god-mode-page .god-mode-main { min-width:0; max-width:calc(100% - 2 * var(--raf-mobile-safe-gutter)); }
+.god-mode-page :where(.god-toolbar,.god-columns,.god-columns .admin-card) { min-width:0; }
+
+/* Tablets and compact laptops: do not force both an oversized search and full nav. */
+@media (max-width:1200px) {
+  .site-header .desktop-nav { display:none; }
+  .site-header .menu-toggle { display:grid; }
+  .site-header .header-actions { margin-inline-start:auto; }
+  .admin-body .admin-top-actions .site-open { font-size:clamp(12px,1vw,16px); }
+}
+@media (max-width:800px) {
+  .site-header .header-actions { flex:1 1 auto; }
+  .site-header .search-box { width:clamp(42px,18vw,150px); }
+  .admin-body .admin-layout { display:block; width:min(100%,var(--raf-content-width)); padding:12px var(--raf-mobile-safe-gutter) 32px; }
+  .admin-body .admin-sidebar {
+    position:relative; top:auto; width:100%; max-height:min(42dvh,340px);
+    min-height:0; margin:0 0 14px; overflow-y:auto; overflow-x:hidden;
+    scrollbar-gutter:stable; z-index:2;
+  }
+  .admin-body .admin-sidebar .admin-nav { display:grid !important; width:100% !important; max-width:100% !important; gap:5px; }
+  .admin-body .admin-sidebar .admin-nav-item { width:100% !important; min-width:0; white-space:normal !important; }
+  .admin-body :where(.admin-intro,.panel-hero) { grid-template-columns:minmax(0,1fr); }
+  .admin-body .form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .god-mode-page .god-columns { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:600px) {
+  :root { --raf-mobile-safe-gutter:8px; }
+  .site-header { gap:6px; padding:8px; justify-content:center; }
+  .site-header .brand-orbit-wrap { flex:1 1 155px; max-width:100%; }
+  .site-header .header-actions { flex:1 1 190px; min-width:0; max-width:100%; justify-content:space-evenly; gap:5px; }
+  .site-header .header-actions > * { flex-shrink:0; }
+  .site-header .search-box { width:42px; }
+  .site-header .search-box input { z-index:50; }
+  .site-header .brand { min-width:0; }
+  .site-header .brand strong { font-size:clamp(16px,4vw,23px); }
+  .site-header .brand-action-orbit { max-width:100%; flex-wrap:wrap; }
+  .section-shell,.account-section { min-width:0; }
+  main .section-heading { min-width:0; }
+  main :where(.section-heading h2,.hero h1) { overflow-wrap:anywhere; }
+  main .book-grid:not(.genre-shelf .book-grid):not(.all-books-shelf .book-grid) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  main :where(.book-card,.book-cover,.book-info) { min-width:0; }
+  main .book-cover img { max-width:100%; }
+  #account.raf-account-enhanced { grid-template-columns:minmax(0,1fr); }
+  #account.raf-account-enhanced > .raf-account-panel-container { min-width:0; }
+  #account.raf-account-enhanced > .raf-account-menu { width:100%; max-width:100%; }
+  .admin-body .admin-topbar { flex-direction:column; align-items:stretch; gap:7px; }
+  .admin-body .admin-brand { max-width:100%; }
+  .admin-body .admin-top-actions {
+    flex:1 1 100%; width:100%; max-width:100%;
+    flex-wrap:nowrap; justify-content:flex-start;
+    overflow-x:auto; overscroll-behavior-x:contain; padding:2px 0 8px;
+    scrollbar-width:thin;
+  }
+  .admin-body .admin-top-actions > * { flex:0 0 auto; }
+  .admin-body .admin-sidebar { max-height:min(38dvh,310px); }
+  .admin-body .form-grid,.admin-body .add-section-form { grid-template-columns:minmax(0,1fr); }
+  .admin-body .form-grid > *,.admin-body .add-section-form > * { min-width:0; }
+  .admin-body .form-grid .full-span { grid-column:1/-1; }
+  .admin-body .admin-card { padding:clamp(10px,3vw,17px); }
+  .god-mode-page .admin-topbar { flex-wrap:wrap; gap:8px; }
+  .god-mode-page .god-toolbar { display:flex; flex-wrap:wrap; }
+  .god-mode-page .god-toolbar > * { min-width:0; flex:1 1 190px; }
+}
+@media (max-width:360px) {
+  .site-header .brand-orbit-wrap { flex-basis:100%; }
+  .site-header .header-actions { flex-basis:100%; }
+  .admin-body .admin-layout { padding-inline:5px; }
+  .admin-body .admin-card { padding:10px; }
+}
+/* Auth panels must also fit 320px phones; a long label cannot widen the grid. */
+@media (max-width:400px) {
+  .admin-body .admin-auth-gate { grid-template-columns:minmax(0,1fr); padding:12px; }
+  .admin-body .admin-auth-card {
+    width:min(420px,100%); max-width:100%; min-width:0; justify-self:center;
+    padding:clamp(14px,4vw,24px);
+  }
+  .admin-body .admin-auth-card > * { min-width:0; }
+}

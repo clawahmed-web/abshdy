@@ -1,0 +1,14 @@
+/* P151: on phones the category chips row no longer rides up over the language picker. */
+@media (max-width:760px){
+ #homeCategoryNav[data-shared-book-ribbon],#categoryRow[data-shared-book-ribbon]{margin-top:0!important;padding-top:16px!important}
+ .raf-book-ribbon-chips{margin-top:0!important;padding-block:16px 10px!important}
+ .book-language-tabs{position:relative;z-index:1;margin-bottom:10px}
+}
+
+/* p151b: mobile cart drawer was painted under the sticky header (z 55 vs 60),
+   hiding its title and close button. Lift it above the header and keep the
+   notch/safe-area clear. */
+@media (max-width:760px){
+  #cartDrawer{z-index:70;padding-top:calc(env(safe-area-inset-top,0px) + 74px)}
+  #cartDrawer::before{content:"";display:block;height:6px}
+}

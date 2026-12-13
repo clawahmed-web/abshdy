@@ -1,0 +1,9 @@
+.raf-public-bulletin{display:flex;flex-direction:column;gap:7px;width:min(360px,100%);margin:12px auto;padding:14px 17px;box-sizing:border-box;background:#fff4c9;color:#493822;border:1px solid #be9e5e;border-radius:9px;box-shadow:0 4px 15px #0002;white-space:pre-wrap;overflow-wrap:anywhere}
+.raf-public-bulletin img{object-fit:contain;width:100%;max-height:160px}
+.raf-public-bulletin--right{margin-right:0;margin-left:auto}.raf-public-bulletin--left{margin-left:0;margin-right:auto}
+.raf-public-bulletin p{margin:0}
+
+.raf-public-bulletin{position:relative;padding-top:25px;border-radius:1px 1px 15px 2px;box-shadow:2px 7px 12px #49382226;background:linear-gradient(135deg,#fff6b6,#ffed9c);max-width:280px;font-size:15px;line-height:1.6}
+.raf-bulletin-pin{position:absolute;top:5px;left:50%;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffc9b4,#b43128 65%);box-shadow:1px 3px 3px #41251c66;transform:translateX(-50%)}
+.raf-bulletin-take{font:inherit;font-size:13px;background:#fff9d5;border:1px dashed #94723a;border-radius:5px;padding:7px;cursor:grab;touch-action:none}
+@media(max-width:640px){.raf-customer-notes .raf-cn-sheet{position:fixed!important;left:12px!important;right:12px!important;bottom:70px!important;width:auto!important;max-height:70dvh!important;overflow:auto!important;z-index:4600!important}.raf-customer-notes{z-index:4600!important}.raf-cn-paper textarea{min-height:90px!important;max-height:160px!important}.raf-cn-actions{display:grid!important;grid-template-columns:1fr 1fr!important}}

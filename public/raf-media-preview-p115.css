@@ -1,0 +1,37 @@
+/* P115 — non-destructive media previews, local to the administration page. */
+.raf-upload-peek{margin:8px 0 12px;padding:10px;border:1px solid #d9c9a8;border-radius:12px;background:#fcf7ed;min-width:0}
+.raf-upload-peek strong{display:block;font-size:13px;color:#4a3b25;overflow-wrap:anywhere}
+.raf-upload-peek .raf-upload-peek-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.raf-upload-peek-item{display:grid;gap:5px;max-width:160px;min-width:96px;align-content:start}
+.raf-upload-peek img,.raf-upload-peek video{width:128px;height:95px;max-width:100%;object-fit:contain;background:#e8e3dc;border-radius:8px}
+.raf-upload-peek audio{width:180px;max-width:100%}
+.raf-upload-peek button,.raf-upload-peek .raf-peek-btn{font-size:12px;padding:5px 9px;border:1px solid #947044;background:#fff7e8;color:#48361f;border-radius:7px;cursor:pointer}
+.raf-upload-peek span{font-size:11px;color:#625b52;overflow-wrap:anywhere}
+.raf-peek-open{border:1px solid #b89866;background:#fff9ec;color:#4c3624;padding:6px 10px;border-radius:8px;cursor:pointer;font:inherit;font-size:12px}
+.raf-peek-inline{display:inline-flex;align-items:center;gap:6px;min-width:75px}
+.raf-peek-inline img{width:66px;height:68px;object-fit:contain;background:#ece6de;border-radius:8px;border:1px solid #d8c7aa}
+.raf-peek-thumb{width:95px;height:70px;object-fit:contain;border-radius:8px;cursor:zoom-in}
+#rafMediaLibraryLauncher{white-space:nowrap;border:1px solid #c9a977;border-radius:8px;padding:7px 12px;background:#fff8e8;color:#46321b;cursor:pointer;font-weight:600}
+.raf-media-dialog{border:0;border-radius:16px;max-width:min(950px,96vw);width:min(950px,96vw);max-height:94vh;overflow:auto;background:#fffaf1;color:#342a21;padding:0;box-shadow:0 20px 65px #0006}
+.raf-media-dialog::backdrop{background:#0b121bbd}
+.raf-media-dialog-head{display:flex;align-items:center;gap:10px;justify-content:space-between;position:sticky;top:0;z-index:2;background:#eee3d1;padding:13px 17px;border-bottom:1px solid #bca17c}
+.raf-media-dialog-head h2{margin:0;font-size:19px}
+.raf-media-dialog-head button{border:1px solid #887152;background:white;border-radius:8px;padding:7px 13px;cursor:pointer}
+.raf-media-viewer-body{min-height:100px;display:flex;justify-content:center;align-items:center;flex-direction:column;gap:12px;padding:22px;overflow:auto}
+.raf-media-viewer-body img,.raf-media-viewer-body video{max-width:100%;max-height:72vh;object-fit:contain}
+.raf-media-viewer-body audio{width:min(650px,95%)}
+.raf-media-viewer-body iframe{width:100%;height:min(70vh,740px);border:1px solid #c6b59c}
+.raf-media-library-tools{padding:13px 17px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.raf-media-library-tools input{flex:2 1 180px;min-width:100px;padding:10px;border:1px solid #bbab94;border-radius:8px;background:white}
+.raf-media-library-tools select{flex:1 1 130px;min-width:120px;padding:9px;border:1px solid #bbab94;border-radius:8px;background:white}
+.raf-media-library-status{padding:4px 17px 10px;color:#675a48;font-size:12px}
+.raf-media-library-grid{padding:0 16px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:12px}
+.raf-media-library-card{border:1px solid #ddceba;background:white;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.raf-media-library-card .raf-media-library-picture{height:118px;background:#ede8df;border-radius:7px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+.raf-media-library-picture img{max-width:100%;max-height:100%;object-fit:contain}
+.raf-media-library-card strong{font-size:12px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.raf-media-library-card small{font-size:11px;color:#776858}
+.raf-media-library-card button{border:1px solid #c5a477;background:#fdf7ec;padding:6px;border-radius:7px;cursor:pointer}
+.raf-media-library-actions{padding:10px 16px 18px;display:flex;justify-content:center;align-items:center;gap:10px}
+.raf-peek-err{color:#9e2b26!important;font-weight:700}
+@media(max-width:480px){.raf-media-dialog{width:99vw;max-width:99vw}.raf-media-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.raf-media-viewer-body{padding:9px}.raf-media-dialog-head h2{font-size:15px}}

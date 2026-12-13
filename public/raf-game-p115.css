@@ -1,0 +1,75 @@
+/* Patch 115 — scoped author and game-player styles. */
+.p115-studio{background:#f9f1e3;color:#372817;border:1px solid #be985c;border-radius:15px;margin:20px 0;padding:16px;direction:rtl;box-shadow:0 8px 30px #00000012;font:14px Tahoma,Arial,sans-serif}
+.p115-studio h3,.p115-studio h4{margin:6px 0 10px;color:#593e23}.p115-studio p{line-height:1.75}
+.p115-studio .p115-toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:end;margin:14px 0}
+.p115-studio .p115-toolbar label{display:flex;flex:1 1 160px;flex-direction:column;gap:5px;min-width:130px}
+.p115-studio .p115-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:10px 0}
+.p115-studio .p115-grid label,.p115-studio .p115-choice label{display:flex;flex-direction:column;gap:5px}
+.p115-studio button,.p115-studio a{padding:9px 12px;border:1px solid #a87940;border-radius:8px;background:#f7dfb1;color:#3e2a16;text-decoration:none;cursor:pointer}
+.p115-studio input:not([type="checkbox"]):not([type="range"]):not([type="file"]),.p115-studio select,.p115-studio textarea{font:inherit;width:100%;min-height:37px;max-width:100%;padding:7px;border:1px solid #bdac91;border-radius:7px;background:white;color:#352719}
+.p115-studio input[type="file"]{max-width:100%}.p115-studio input[type="range"]{width:100%}
+.p115-studio .p115-note{font-size:12px;color:#6c5e4d}
+.p115-studio .p115-list{border:1px solid #d4c3a8;border-radius:9px;margin:12px 0;max-height:260px;overflow:auto}
+.p115-studio .p115-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;border-bottom:1px solid #ddd1c0}
+.p115-studio .p115-row span{flex:1}.p115-studio .p115-demo{min-height:52px;background:#e8d3ab;border-radius:12px;padding:14px}
+.p115-studio .p115-choice{display:grid;grid-template-columns:1.6fr 1.2fr 90px auto auto;align-items:end;gap:8px;margin:7px 0;padding:12px;border:1px solid #cabba2;background:#fff9ee;border-radius:9px}
+.p115-studio .p115-stage{width:100%;height:min(56vh,510px);overflow:auto;--p115-zoom:1;display:grid;place-items:center;background:#3d3931;border-radius:12px;padding:12px}
+.p115-studio .p115-stage-inner{position:relative;transform:scale(var(--p115-zoom));transform-origin:top center;width:min(100%,720px);aspect-ratio:16/9;cursor:crosshair}
+.p115-studio .p115-stage-inner>img{width:100%;height:100%;object-fit:contain}
+.p115-studio .p115-hotspot{position:absolute!important;display:grid;place-items:center;background:#b7f5e559!important;border:2px dashed #ffdc79!important;padding:0!important;color:#fff!important;z-index:2;font-size:22px}
+.p115-studio .p115-hotspot img{width:100%;height:100%;object-fit:contain}
+.p115-studio #p115Status{margin:10px 0;min-height:23px;font-weight:700;color:#6e4623}
+.p115-player{margin:0;background:#161a22;color:#f2e4cd;font:15px Tahoma,Arial,sans-serif}
+.p115-player *{box-sizing:border-box}
+.p115-player-shell{max-width:1000px;margin:0 auto;padding:14px}
+.p115-player h1{color:#f1ca86}.p115-player header p{color:#bdb3a8}
+.p115-player .p115-toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:15px 0}
+.p115-player button,.p115-player a,.p115-player select{font:inherit;border:1px solid #a78a61;border-radius:9px;background:#513b2b;color:#fff0d4;padding:10px 14px;cursor:pointer;text-decoration:none}
+.p115-player-stats{display:flex;justify-content:space-between;gap:9px;padding:12px;background:#29303c;border-radius:9px;flex-wrap:wrap}
+.p115-player-scene{position:relative;min-height:290px;height:min(54vh,480px);overflow:hidden;background:radial-gradient(circle at 50% 40%,#53685e,#152d2e 70%);border:2px solid #94734a;border-radius:12px}
+.p115-player-scene>img:first-child{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.p115-player-scene>img:nth-child(2){position:absolute;bottom:16%;left:18%;width:23%;height:67%;object-fit:contain;filter:drop-shadow(0 7px 10px #0007)}
+.p115-player-scene[data-effect="pan"]>img:first-child{animation:p115-pan 9s linear infinite alternate}.p115-player-scene[data-effect="zoom"]>img:first-child{animation:p115-zoom 8s ease-in-out infinite alternate}
+@keyframes p115-pan{to{transform:translateX(15px)}}@keyframes p115-zoom{to{transform:scale(1.08)}}
+#shelf{position:absolute;bottom:4%;right:7%;width:min(170px,28%);height:85px;border:7px solid #b78348;border-bottom:15px solid #865632;border-radius:6px;background:#6e4a2c;box-shadow:2px 4px 12px #151414ae;opacity:.92}
+#shelf .shelf-books{font-size:25px;white-space:nowrap;overflow:hidden;text-align:center;padding-top:10px}
+#crackSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.p115-story-text{border-radius:10px;background:#292c35;margin:14px 0;padding:19px}.p115-story-text h2{color:#f8d394}
+.p115-story-text #dialogue{font-size:17px;line-height:2;white-space:pre-line}
+.p115-story-text #choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.p115-story-text #status{color:#e1bd7c;min-height:24px}
+.p115-story-text #history{white-space:pre-wrap;line-height:1.7;background:#131720;padding:12px;max-height:270px;overflow:auto}
+.p115-treasure-stage{position:relative;overflow:auto;background:#302f35;border:2px solid #bc975d;border-radius:12px;min-height:270px;max-height:72vh}
+.p115-treasure-art{position:relative;width:min(100%,940px);margin:auto;aspect-ratio:16/9;transform-origin:top right}
+.p115-treasure-art>img{width:100%;height:100%;object-fit:contain}
+.p115-treasure-art button{position:absolute;padding:0;border:0;background:transparent;color:transparent;transform-origin:center;cursor:pointer}
+.p115-treasure-art button img{height:100%;width:100%;object-fit:contain;pointer-events:none}
+.p115-treasure-art button[data-found="true"]{outline:3px solid #ffd96d;box-shadow:0 0 25px #ffd96d;border-radius:50%}
+@media(max-width:620px){.p115-studio{padding:11px}.p115-studio .p115-choice{grid-template-columns:1fr 1fr}.p115-player-shell{padding:8px}.p115-player-scene{height:340px}.p115-player-stats{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.p115-player-scene>img{animation:none!important}}
+
+.p115-studio .p115-choice{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}.p115-studio .p115-choice>label:first-child{grid-column:span 2}@media(max-width:480px){.p115-studio .p115-choice>label:first-child{grid-column:span 1}}
+
+/* Patch 118: multi-character dialogue in editor and adventure player */
+.p118-player-dialogue{display:grid;gap:12px;max-width:780px}
+.p118-player-dialogue[hidden]{display:none}
+.p118-dialogue-bubble{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;border:1px solid #a98b62;border-radius:14px;background:#fff8e8;color:#272119}
+.p118-dialogue-bubble img{width:44px;height:44px;object-fit:contain;border-radius:50%}
+.p118-dialogue-bubble strong{font-weight:800}
+.p118-dialogue-bubble p{flex-basis:100%;white-space:pre-line;margin:0}
+.p118-player-dialogue button{justify-self:start;padding:9px 16px}
+
+/* Starter story: side character and chat-like dialogue. */
+.p115-player-scene #shelf{display:none}
+.p115-player-scene #character{left:1%;bottom:0;width:26%;height:70%;object-fit:contain}
+.p115-story-text #dialogue{background:#24463d;color:#fff5d9;border-radius:18px 18px 4px 18px;padding:18px;line-height:1.9;font-size:18px;max-width:760px;margin-inline-start:auto}
+.p115-story-text #choices button{min-height:48px;font-size:17px}
+
+/* Keep dialogue readable without changing the editor's section order. */
+#p115SceneForm .p115-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#p115SceneForm .p115-grid>label:has(#p115Dialogue){grid-column:1/-1}
+#p115SceneForm #p115Dialogue{min-height:140px;line-height:1.9;resize:vertical}
+@media(max-width:600px){#p115SceneForm .p115-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* 149: game page background (CSS only), warm library shelves look behind the player */
+.p115-player{background-color:#161a22;background-image:repeating-linear-gradient(180deg,transparent 0 118px,#3a2a1d66 118px 124px),radial-gradient(ellipse at 50% 0,#2b3447 0,#161a22 70%);background-attachment:fixed}

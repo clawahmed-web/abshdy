@@ -1,0 +1,19 @@
+/* Patch94: user-controlled rail and footer-media elements. Overrides legacy hidden rule. */
+.scroll-rail:not([hidden]){display:grid!important;bottom:var(--raf-rail-bottom,16px)!important;right:var(--raf-rail-right,134px)!important;left:auto!important;top:auto!important;transform:none!important;pointer-events:none;}
+.scroll-rail:not([hidden])[data-side="left"]{left:var(--raf-rail-left,76px)!important;right:auto!important;}
+.scroll-rail .rail-arrows{display:flex!important;flex-direction:column;gap:8px;pointer-events:auto!important}
+.scroll-rail .rail-arrows button{width:45px!important;height:45px!important;font-size:23px!important;}
+.raf-disable-hover .book-card:hover,.raf-disable-hover .home-category-chip:hover,.raf-disable-hover .service-card:hover,.raf-disable-hover .raf-see-more-tile:hover{transform:none!important;box-shadow:initial!important;}
+.raf-enable-loop .book-card.is-featured:not(:hover){animation:raf-gentle-bob 4s ease-in-out infinite;}
+@keyframes raf-gentle-bob{50%{transform:translateY(-3px)}}
+.raf-footer-media{display:flex;gap:12px;flex-wrap:wrap;align-items:start;padding:13px 0;}
+.raf-footer-media-item{display:grid;gap:7px;max-width:245px;min-width:130px;flex:1 1 165px}
+.raf-footer-media-item img,.raf-footer-media-item video{display:block;max-width:100%;width:100%;max-height:160px;object-fit:contain;border-radius:12px;background:#0001;}
+.raf-footer-media-item figcaption{font-size:clamp(13px,1.1vw,17px);font-weight:600}
+.raf-footer-media-editor .raf-footer-media-row{padding:12px;border:1px solid #7775;border-radius:12px;margin:7px 0;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.raf-footer-media-editor .raf-footer-media-row button{min-height:35px;padding:5px 10px}
+#rafFooterMediaStatus[data-error="true"]{color:#c03535}
+@media(max-width:700px){.scroll-rail:not([hidden]){--raf-rail-right:110px;--raf-rail-left:58px}.scroll-rail .rail-arrows button{width:39px!important;height:39px!important}}
+@media(prefers-reduced-motion:reduce){.raf-enable-loop .book-card{animation:none!important}}
+
+.raf-library-single-product{max-width:300px;min-width:0}.raf-library-single-product img{max-width:100%;width:100%;object-fit:cover}.raf-library-single-product p{line-height:1.55;font-size:1rem}.raf-library-single-product .raf-card88-select{width:100%;min-height:43px;font-size:1rem}

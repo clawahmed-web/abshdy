@@ -1,0 +1,22 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm'),path=require('node:path');
+process.chdir(path.resolve(__dirname,'..'));
+const html=fs.readFileSync('../Alaraf-Merge.html','utf8');
+const code=html.split('<script>')[1].split('</script>')[0];
+new vm.Script(code);
+const ctx={};vm.runInNewContext(code.split('const el=id')[0]+';this.snippet=patch;',ctx);
+const original=fs.readFileSync('worker.js','utf8'), output=ctx.merge(original);
+assert.equal(output.replace(ctx.snippet,''),original);
+const temp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'raf-check-'));
+const codePath=path.join(temp,'check.mjs');
+try{fs.writeFileSync(codePath,output);require('node:child_process').execFileSync(process.execPath,['--check',codePath])}finally{fs.unlinkSync(codePath);fs.rmdirSync(temp)}
+assert.throws(()=>ctx.merge('not a worker'));
+assert.throws(()=>ctx.merge(output));
+assert.throws(()=>ctx.merge(original.replaceAll('let html = await asset.text()','let pageHTML = ""')));
+const mount=(page,html)=>{const scope={page,html};vm.runInNewContext(ctx.snippet,scope);return scope.html};
+const before='<main><section id="intro">Example</section><footer></footer></main>',after=mount('index.html',before);
+assert.ok(after.includes('</section><raf-discovery data-compact="1">'));
+assert.ok(after.includes('</script><footer>'));
+assert.equal(mount('admin.html',before),before);
+assert.equal(mount('index.html',after),after);
+assert.equal(after.split('<script>')[1].split('</script>')[0],fs.readFileSync('public/raf-reader.js','utf8'));
+console.log('Worker syntax, unchanged original, admin exclusion, storefront injection, duplicate rejection and source parity OK');

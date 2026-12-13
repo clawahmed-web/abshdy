@@ -1,0 +1,16 @@
+/* Patch 114.3: settings search pinned to the existing admin sidebar */
+.admin-body .raf-admin-settings-search{position:sticky;top:0;z-index:24;display:grid;gap:5px;flex:none;min-width:0;padding:10px 7px;margin:2px -2px 6px;background:var(--raf-personal-sidebar,#fffcf5);border:1px solid #d4c7b5;border-radius:13px;box-shadow:0 4px 13px #26201616}
+.admin-body .raf-admin-settings-search label{font-size:12px;font-weight:800;color:#27463b}
+.admin-body #rafAdminSettingsSearch{width:100%;min-width:0;min-height:43px;padding:9px 11px;border-radius:9px;border:1px solid #b2a38e;background:#fffefa;color:#252d28;font:inherit;font-size:14px;direction:rtl}
+.admin-body #rafAdminSettingsSearch:focus-visible{outline:3px solid #487f74;outline-offset:1px}
+.admin-body .raf-admin-search-results{display:grid;gap:5px;max-height:290px;overflow:auto;overscroll-behavior:contain;padding:3px}
+.admin-body .raf-admin-search-results[hidden]{display:none!important}
+.admin-body .raf-admin-search-result{display:grid;gap:4px;width:100%;padding:10px 11px;border:1px solid #d2c1a9;border-radius:9px;background:#fffaf1;color:#253b31;text-align:right;cursor:pointer;font:inherit;font-size:13px;white-space:normal}
+.admin-body .raf-admin-search-result small{font-size:11px;color:#64665c}
+.admin-body .raf-admin-search-result:hover,.admin-body .raf-admin-search-result:focus-visible,.admin-body .raf-admin-search-selected{background:#e4eee5;outline:2px solid #497c65;outline-offset:0}
+.admin-body .raf-admin-search-status{margin:0;font-size:11px;line-height:1.5;color:#555e54}
+.admin-body .raf-admin-search-status:empty{display:none}
+.admin-body .raf-admin-search-hit{outline:3px solid #be8a32!important;outline-offset:3px;scroll-margin-top:100px;animation:raf-admin-search-pulse .8s ease-out 2}
+@keyframes raf-admin-search-pulse{50%{box-shadow:0 0 0 7px #c9994766}}
+@media(prefers-reduced-motion:reduce){.admin-body .raf-admin-search-hit{animation:none}}
+@media(max-width:760px){.admin-body .raf-admin-settings-search{position:sticky;top:0;margin:0 0 5px}.admin-body .raf-admin-search-results{max-height:190px}}

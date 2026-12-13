@@ -1,0 +1,22 @@
+[
+  {"id":"paper-morning","name":"صباح الورق","group":"هادئة","pattern":"paper","start":"#efe3cd","end":"#fffaf0","accent":"#6e4b32","card":"#fffdf8","ink":"#33281f","muted":"#786c60","gold":"#b48c50"},
+  {"id":"moon-library","name":"مكتبة القمر","group":"ليلية","pattern":"stars","start":"#18223f","end":"#35456d","accent":"#d8bd82","card":"#253252","ink":"#f7f1e6","muted":"#c1c8d8","gold":"#efcc79"},
+  {"id":"rose-reading","name":"ورد بين الصفحات","group":"هادئة","pattern":"petals","start":"#f2d9de","end":"#fff5f1","accent":"#9c5368","card":"#fffaf8","ink":"#3a2730","muted":"#806d73","gold":"#c79473"},
+  {"id":"coffee-corner","name":"ركن القهوة","group":"دافئة","pattern":"coffee","start":"#ddbb98","end":"#f5e8d6","accent":"#71432d","card":"#fff8ee","ink":"#38271d","muted":"#786457","gold":"#ba8152"},
+  {"id":"greenhouse","name":"بيت الحكايات الأخضر","group":"طبيعية","pattern":"leaves","start":"#d3e2d0","end":"#f3f6eb","accent":"#41654d","card":"#fbfff8","ink":"#26372d","muted":"#637368","gold":"#b29a5a"},
+  {"id":"sea-glass","name":"زجاج البحر","group":"طبيعية","pattern":"waves","start":"#c7e5e2","end":"#f0f8f5","accent":"#286c70","card":"#fafffd","ink":"#20383a","muted":"#5f7778","gold":"#cba66d"},
+  {"id":"sunset-pages","name":"صفحات الغروب","group":"دافئة","pattern":"sun","start":"#efc2a7","end":"#fff0dc","accent":"#a34735","card":"#fff9f1","ink":"#452b28","muted":"#806760","gold":"#d19a5c"},
+  {"id":"blue-porcelain","name":"خزف أزرق","group":"هادئة","pattern":"grid","start":"#d3e1f0","end":"#f4f8fc","accent":"#365b80","card":"#fbfdff","ink":"#253345","muted":"#68788a","gold":"#c7a564"},
+  {"id":"golden-shelf","name":"الرف الذهبي","group":"كلاسيكية","pattern":"glimmer","start":"#ebdcad","end":"#fbf4d9","accent":"#75521c","card":"#fffdf2","ink":"#3b301c","muted":"#76694e","gold":"#c69a42"},
+  {"id":"lilac-letters","name":"رسائل ليلكية","group":"هادئة","pattern":"lilac","start":"#e3daf1","end":"#faf6ff","accent":"#705389","card":"#fdfaff","ink":"#352c40","muted":"#756a82","gold":"#c7a768"},
+  {"id":"winter-window","name":"نافذة شتوية","group":"ليلية","pattern":"snow","start":"#d6e7ef","end":"#f7fbff","accent":"#416b83","card":"#fcfeff","ink":"#263b48","muted":"#687d88","gold":"#c9ad77"},
+  {"id":"olive-garden","name":"حديقة الزيتون","group":"طبيعية","pattern":"olive","start":"#d9e1c5","end":"#f5f6e7","accent":"#53643a","card":"#fcfdf5","ink":"#303627","muted":"#707660","gold":"#b29955"},
+  {"id":"velvet-merlot","name":"مخمل وعنبر","group":"ليلية","pattern":"velvet","start":"#3c2437","end":"#674057","accent":"#e7bd84","card":"#4b2e46","ink":"#fff3e7","muted":"#dbc7d2","gold":"#edc578"},
+  {"id":"midnight-ink","name":"حبر منتصف الليل","group":"ليلية","pattern":"constellation","start":"#101b2c","end":"#2c4258","accent":"#f0c86c","card":"#1e3144","ink":"#edf4f6","muted":"#b7c8d1","gold":"#f0c86c"},
+  {"id":"citrus-grove","name":"بستان الليمون","group":"طبيعية","pattern":"citrus","start":"#f0e4b5","end":"#fffbea","accent":"#68712c","card":"#fffff6","ink":"#343822","muted":"#71745a","gold":"#c69d4d"},
+  {"id":"old-map","name":"خريطة قديمة","group":"كلاسيكية","pattern":"map","start":"#d8c5a1","end":"#f1e5cb","accent":"#725b3e","card":"#fbf3e4","ink":"#3a3025","muted":"#796e60","gold":"#b58c50"},
+  {"id":"lavender-sky","name":"سماء بنفسجية","group":"هادئة","pattern":"sky","start":"#d8def0","end":"#fbf8ff","accent":"#5965a0","card":"#fdfcff","ink":"#30364d","muted":"#737a91","gold":"#c6a66d"},
+  {"id":"botanical-cream","name":"أوراق على الكتان","group":"طبيعية","pattern":"botanical","start":"#e1ead9","end":"#f8faf1","accent":"#57714d","card":"#fffef8","ink":"#30372e","muted":"#6e7867","gold":"#baa06a"},
+  {"id":"copper-night","name":"ليلة نحاسية","group":"ليلية","pattern":"candle","start":"#40252a","end":"#70423a","accent":"#f3c896","card":"#563239","ink":"#fff5e8","muted":"#e0c8b8","gold":"#f0bd76"},
+  {"id":"morning-mosaic","name":"فسيفساء الصباح","group":"كلاسيكية","pattern":"mosaic","start":"#e5d6bd","end":"#f9f1e1","accent":"#52675c","card":"#fffdf5","ink":"#30352e","muted":"#72766b","gold":"#ba9457"}
+]

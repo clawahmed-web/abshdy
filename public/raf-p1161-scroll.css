@@ -1,0 +1,5 @@
+/* Patch 116.1: hide custom section arrows; keep native browser scrollbars and book shelves. */
+.scroll-rail{display:none!important}
+
+/* Patch 118 N087: hide section names beside the scroll rail. */
+.scroll-rail .rail-label{display:none!important}

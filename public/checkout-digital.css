@@ -1,0 +1,39 @@
+/* Mixed physical/digital order classification, desktop and mobile. */
+.checkout-product-breakdown:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:12px 0}
+.checkout-product-group{min-width:0;border:1px solid #b7a88c;border-radius:12px;padding:12px;background:rgba(190,170,135,.08)}
+.checkout-product-group strong{display:block;margin-bottom:8px;font-size:1rem}
+.checkout-product-group ul{margin:0 0 8px;padding-inline-start:20px;max-height:140px;overflow:auto}
+.checkout-product-group li{overflow-wrap:anywhere;margin-block:3px}
+.checkout-product-group small{display:block;line-height:1.7}
+@media(max-width:640px){.checkout-product-breakdown:not([hidden]){grid-template-columns:minmax(0,1fr)}}
+
+/* Task 56: separate owned-paper, PDF and audiobook shelves. */
+#accountOwnedBooks .account-shelf-section{grid-column:1/-1;min-width:0;width:100%;padding-block:6px 16px}
+#accountOwnedBooks .account-shelf-section>h3{margin-block:0 12px}
+#accountOwnedBooks .account-shelf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+#accountOwnedBooks .purchased-digital-content>a{display:block;margin-block:0 10px}
+
+/* Tasks 62–64: book club ticket. */
+.bookclub-ticket-template:not([hidden]){display:block;max-width:min(100%,420px);height:auto;border-radius:12px;margin-block:12px}
+.club-ticket-fee{padding:10px;border:1px solid #b7a88c;border-radius:10px;line-height:1.7}
+#bookClubReservationForm button.sold-out{opacity:.45;filter:grayscale(1);cursor:not-allowed}
+
+/* P41: unreleased PDF/audio cover, yellow crossed ribbons; digital file stays locked. */
+.raf-digital-preapproval-cover{position:relative;isolation:isolate;display:grid;place-items:center;width:min(100%,260px);height:220px;overflow:hidden;margin:.7rem auto;border:2px solid #b5a56b;border-radius:12px;background:#3b3b3b}
+.raf-digital-obscured-art{position:absolute;inset:0;overflow:hidden;filter:blur(14px) brightness(.42);transform:scale(1.14);pointer-events:none;user-select:none}
+.raf-digital-obscured-art img{width:100%;height:100%;object-fit:cover}
+.raf-digital-warning-band{position:absolute;z-index:2;left:-20%;top:calc(50% - 18px);width:140%;height:36px;display:flex;align-items:center;justify-content:center;transform:rotate(31deg);font-weight:800;letter-spacing:.02em;color:#342a04;background:#ffd52a;border-top:2px solid #f9e991;border-bottom:2px solid #ad8510;box-shadow:0 2px 5px #0008;white-space:nowrap;font-size:.88rem}
+.raf-digital-warning-band-b{transform:rotate(-31deg)}
+.raf-digital-cover-fallback{display:grid;place-items:center;height:100%;color:#f7e9c0}
+
+/* P82: book remains inaccessible until approval; display metallic crossed chains
+   instead of the old yellow ribbons. Embedded SVG repeat is self-contained/offline. */
+.raf-digital-preapproval-cover{border-color:#7c828b;box-shadow:0 7px 24px #0005,inset 0 0 30px #0007}
+.raf-digital-obscured-art{filter:blur(9px) grayscale(.45) brightness(.57)}
+.raf-digital-chain{position:absolute;z-index:2;left:-28%;top:calc(50% - 14px);width:156%;height:28px;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2242%22%20height%3D%2228%22%20viewBox%3D%220%200%2042%2028%22%3E%3Cellipse%20cx%3D%229%22%20cy%3D%2214%22%20rx%3D%2210%22%20ry%3D%226%22%20fill%3D%22none%22%20stroke%3D%22%2345484f%22%20stroke-width%3D%226%22%2F%3E%3Cellipse%20cx%3D%229%22%20cy%3D%2214%22%20rx%3D%2210%22%20ry%3D%226%22%20fill%3D%22none%22%20stroke%3D%22%23c1c5cc%22%20stroke-width%3D%223%22%2F%3E%3Cellipse%20cx%3D%2230%22%20cy%3D%2214%22%20rx%3D%2210%22%20ry%3D%226%22%20fill%3D%22none%22%20stroke%3D%22%23393c42%22%20stroke-width%3D%226%22%2F%3E%3Cellipse%20cx%3D%2230%22%20cy%3D%2214%22%20rx%3D%2210%22%20ry%3D%226%22%20fill%3D%22none%22%20stroke%3D%22%23bbc0c9%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M16%2010L22%2010M16%2018L22%2018%22%20stroke%3D%22%23f4f6f8%22%20stroke-width%3D%221%22%20opacity%3D%22.7%22%2F%3E%3C%2Fsvg%3E");background-repeat:repeat-x;background-size:42px 28px;filter:drop-shadow(0 3px 3px #000b)}
+.raf-digital-chain-a{transform:rotate(37deg)}
+.raf-digital-chain-b{transform:rotate(-37deg)}
+.raf-digital-chain-lock{position:relative;z-index:3;display:grid;place-items:center;gap:3px;padding:8px 13px;border:2px solid #b8a682;border-radius:13px;background:linear-gradient(#41464f,#202329);box-shadow:0 4px 15px #000a;color:#fff6dd;text-shadow:0 1px 2px #0009;font-size:.8rem;text-align:center}
+.raf-digital-chain-lock span{font-size:1.35rem}
+@media(max-width:420px){.raf-digital-preapproval-cover{width:min(100%,225px);height:192px}.raf-digital-chain-lock{font-size:.72rem;padding:6px 9px}}
+@media(prefers-reduced-motion:reduce){.raf-digital-chain{transition:none;animation:none}}

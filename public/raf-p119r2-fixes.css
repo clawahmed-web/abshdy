@@ -1,0 +1,40 @@
+/* PATCH119-R2 — visual fixes, scoped and reversible. */
+/* User requested removal of the section-edge talking mascot, without deleting saved profiles. */
+body:not(.admin-body) .raf-section-speaker {display:none!important}
+body:not(.admin-body) .section-shell:has(>.raf-section-speaker) {padding-bottom:inherit}
+/* A transparent, single strip, with scroll still available. */
+#homeCategoryNav[data-shared-book-ribbon],
+#categoryRow[data-shared-book-ribbon],
+#homeCategoryNav .raf-book-ribbon-chips,
+#categoryRow .raf-book-ribbon-chips {background:transparent!important;box-shadow:none!important}
+#homeCategoryNav .raf-book-ribbon-chips,
+#categoryRow .raf-book-ribbon-chips{scrollbar-color:transparent transparent;scrollbar-width:thin}
+#homeCategoryNav .raf-book-ribbon-chips::-webkit-scrollbar,
+#categoryRow .raf-book-ribbon-chips::-webkit-scrollbar{height:3px;background:transparent}
+#homeCategoryNav .raf-book-ribbon-chips::-webkit-scrollbar-thumb,
+#categoryRow .raf-book-ribbon-chips::-webkit-scrollbar-thumb{background:transparent}
+#homeCategoryNav .raf-ribbon-arrow,#categoryRow .raf-ribbon-arrow {
+ background:rgba(255,255,255,.14)!important;box-shadow:none!important
+}
+/* Hero media must fit the authored frame, not crop uploaded image or video. */
+#heroCoverImage,.hero-cover-image,.hero-cover-video{object-fit:contain!important;object-position:center}
+/* Customer notepad alongside music at bottom-right; keep content inside viewport. */
+.raf-customer-notes{right:12px!important;left:auto!important;bottom:12px}
+.raf-customer-notes .raf-cn-sheet{right:0;left:auto}
+.music-dock{right:155px!important;left:auto!important;bottom:12px}
+.music-dock .music-panel{right:0!important;left:auto!important}
+/* Preserve original service-card shape in the library-card service. */
+#rafLibraryStockService .service-icon{width:auto;height:auto}
+.raf-wish-quick-add{
+ display:inline-flex;align-items:center;justify-content:center;min-height:32px;
+ border-radius:18px;border:1px solid var(--line,#d1baa3);
+ color:var(--accent,#3b4d55);background:var(--card,#fff9eb);
+ padding:4px 12px;cursor:pointer;font:inherit;font-size:.85rem;margin-top:6px
+}
+.raf-wish-quick-add:focus-visible{outline:3px solid #1d94e1;outline-offset:2px}
+@media(max-width:600px){
+  .music-dock{right:105px!important;bottom:8px}
+  .raf-customer-notes{right:6px!important;bottom:8px}
+  .raf-customer-notes .raf-cn-sheet{right:0;max-width:calc(100vw - 12px)}
+  #homeCategoryNav .raf-book-ribbon-chips,#categoryRow .raf-book-ribbon-chips{min-width:0}
+}

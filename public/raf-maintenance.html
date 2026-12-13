@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>على الرف — صيانة</title>
+<style>
+  :root{--bg:#12161c;--panel:#1b2430;--ink:#e7eef5;--muted:#9fb0c2;--gold:#c9a227;--edge:#2b3a4b}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:radial-gradient(1200px 600px at 50% -10%,#22303f 0%,var(--bg) 60%);color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;display:grid;place-items:center;padding:24px;min-height:100vh}
+  .card{max-width:640px;width:100%;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),var(--panel);border:1px solid var(--edge);border-radius:20px;padding:34px 28px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+  .mascot{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);box-shadow:0 6px 24px rgba(0,0,0,.4);margin-bottom:14px}
+  h1{margin:0 0 6px;font-size:1.9rem;letter-spacing:.5px}
+  .banner{margin:14px 0 8px;font-size:1.35rem;font-weight:700;color:var(--gold)}
+  p{margin:8px 0;color:var(--muted);line-height:1.8}
+  .timer{display:flex;gap:10px;justify-content:center;margin:22px 0 6px;direction:ltr}
+  .unit{min-width:78px;background:rgba(255,255,255,.04);border:1px solid var(--edge);border-radius:14px;padding:10px 6px}
+  .unit b{display:block;font-size:1.7rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .unit span{font-size:.72rem;color:var(--muted)}
+  .msg{color:var(--ink);opacity:.9;margin-top:14px}
+  .foot{margin-top:26px;padding-top:16px;border-top:1px solid var(--edge);font-size:.85rem;color:var(--muted)}
+  a{color:var(--gold);text-decoration:none}
+  a:hover{text-decoration:underline}
+  @media(max-width:420px){.unit{min-width:62px}.unit b{font-size:1.3rem}h1{font-size:1.5rem}}
+</style>
+</head>
+<body>
+  <main class="card">
+    <img class="mascot" src="/assets/rafawy-mascot.png" alt="رفاوي" onerror="this.style.display='none'">
+    <h1>على الرف</h1>
+    <div class="banner">الموقع تحت الصيانة</div>
+    <p>بنظبط حاجة صغيرة وهنرجع لك حالًا.</p>
+    <div class="timer" id="rafTimer" hidden>
+      <div class="unit"><b id="tD">0</b><span>يوم</span></div>
+      <div class="unit"><b id="tH">0</b><span>ساعة</span></div>
+      <div class="unit"><b id="tM">0</b><span>دقيقة</span></div>
+      <div class="unit"><b id="tS">0</b><span>ثانية</span></div>
+    </div>
+    <div class="msg" id="rafMaintMsg"></div>
+    <div class="foot">لو إنت المسؤول: <a href="/admin">ادخل لوحة الإدارة</a></div>
+  </main>
+<script>
+(function(){
+  var S=window.__RAF_MAINT__||{};
+  var box=document.getElementById('rafTimer'),msg=document.getElementById('rafMaintMsg');
+  if(S.message)msg.textContent=S.message;
+  function pad(n){return n<10?'0'+n:''+n}
+  function tick(){
+    if(!S.until){box.hidden=true;return}
+    var t=new Date(S.until).getTime();
+    if(!isFinite(t)){box.hidden=true;return}
+    var d=t-Date.now();
+    if(d<=0){box.hidden=true;msg.textContent='بنرجع حالًا… استنى لحظة وهتفتح الصفحة لوحدها.';setTimeout(function(){location.replace('/')},8000);return}
+    box.hidden=false;
+    var s=Math.floor(d/1000);
+    document.getElementById('tD').textContent=Math.floor(s/86400);
+    document.getElementById('tH').textContent=pad(Math.floor(s%86400/3600));
+    document.getElementById('tM').textContent=pad(Math.floor(s%3600/60));
+    document.getElementById('tS').textContent=pad(s%60);
+  }
+  tick();setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>

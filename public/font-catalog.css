@@ -1,0 +1,14 @@
+/* Task 35: readable typography samples and local-catalog messaging */
+.raf-font-catalog-preview{display:grid;gap:6px;min-height:62px;padding:10px 13px;margin-block:6px 12px;border:1px solid #d5c9b7;border-radius:12px;background:#fbf8f2;color:#302b27;max-width:100%;overflow:hidden}
+.raf-font-catalog-preview .raf-font-sample{display:block;font-size:clamp(15px,1.55vw,22px);line-height:1.6;overflow-wrap:anywhere;text-align:start}
+.raf-font-catalog-preview .raf-font-catalog-info,.raf-font-catalog-hint{font-size:12px;line-height:1.5;color:#61584c}
+.raf-font-catalog-hint{grid-column:1/-1;display:block;padding:6px 3px}
+.gift-card-live>div:not(.gift-live-background){font-weight:var(--gift-font-weight,700)}
+@media(max-width:600px){.raf-font-catalog-preview{padding:9px;min-height:56px}.raf-font-catalog-preview .raf-font-sample{font-size:16px}}
+
+/* Task 43 — paired local Arabic and English font controls. */
+.raf-font-pair-control{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;margin:6px 0}
+.raf-font-pair-choice{min-width:0;display:grid;gap:5px;font-size:12px;text-align:start}
+.raf-font-pair-choice select{width:100%;min-width:0;min-height:38px;box-sizing:border-box;padding:7px;border:1px solid var(--line,#d6cfc2);border-radius:8px;background:var(--card,#fff);color:var(--ink,#333)}
+.raf-font-pair-legacy{display:none!important}
+@media(max-width:440px){.raf-font-pair-control{grid-template-columns:1fr}}

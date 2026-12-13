@@ -1,0 +1,26 @@
+/* Patch 87: temporary Library Card designs, no personal-data text overlays yet. */
+.raf-library-stock-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:1.15rem;margin-top:1.2rem}
+.raf-library-stock-item{min-width:0;padding:1rem;border-radius:16px;background:color-mix(in srgb,var(--raf-sec-card,#fff) 92%,transparent);border:1px solid #d7c8a8;box-shadow:0 6px 22px #0000000e;display:grid;gap:.7rem}
+.raf-library-stock-item img{display:block;width:100%;height:auto;aspect-ratio:729/460;object-fit:contain;background:#fff;border-radius:5px}
+.raf-library-stock-item h3{font-size:1.1rem;margin:0}.raf-library-stock-item p{margin:0}.raf-library-stock-item strong{font-size:1.15rem;color:inherit}
+.raf-library-stock-item small{font-size:.8rem;opacity:.72}.raf-library-stock-item[hidden]{display:none}
+.raf-library-stock-service-image{width:100%;max-height:110px;object-fit:contain;display:block;margin-bottom:.6rem}
+.raf-library-stock-service-link{display:inline-flex;align-items:center;justify-content:center;padding:.6rem .9rem;border-radius:10px;border:1px solid currentColor;text-decoration:none;font-weight:700}
+.raf-library-admin-designs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:.9rem}
+.raf-library-admin-design{display:grid;gap:.5rem;min-width:0;border:1px solid #c8c9bf;padding:.8rem;border-radius:12px}.raf-library-admin-design img{width:100%;height:auto;object-fit:contain}
+.raf-library-admin-design label{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+@media(max-width:640px){.raf-library-stock-gallery{grid-template-columns:1fr}}
+
+.raf-library-admin-design label{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.raf-library-admin-design input[type="number"]{width:82px;padding:.35rem}.raf-library-admin-design{background:#fffdf7}.raf-library-stock-section .raf-library-stock-gallery{grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr))}
+
+/* P119: selectable 21 real designs, one membership-card product in checkout. */
+.raf-library-stock-section .raf-library-stock-gallery{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:stretch}
+.raf-library-design-card{gap:.45rem;align-content:start;min-width:0}
+.raf-library-design-card.is-selected{outline:3px solid #956b26;outline-offset:1px}
+.raf-library-design-picture{display:block;background:none;border:0;padding:0;margin:0;cursor:pointer;width:100%;max-width:100%;text-align:inherit}
+.raf-library-design-picture img{display:block;width:100%;aspect-ratio:729/460;object-fit:contain;border-radius:8px}
+.raf-library-design-card h3{font-size:.95rem;margin:.1rem 0;min-height:2.1em}
+.raf-library-design-card strong{font-size:1rem}
+.raf-library-design-card .raf-card88-select{width:100%;min-height:42px;margin-top:auto;cursor:pointer}
+@media(max-width:640px){.raf-library-stock-section .raf-library-stock-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.raf-library-design-card{padding:.55rem}.raf-library-design-card .raf-card88-select{font-size:.79rem;padding:.4rem}}
+@media(max-width:380px){.raf-library-stock-section .raf-library-stock-gallery{grid-template-columns:1fr}}

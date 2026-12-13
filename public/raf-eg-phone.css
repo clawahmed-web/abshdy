@@ -1,0 +1,6 @@
+/* P39: Egypt national digits remain separate from the international country dial code. */
+.raf-phone-field{display:flex;align-items:stretch;gap:.5rem;width:100%;direction:ltr}
+.raf-phone-field select{flex:0 0 auto;max-width:125px;border:1px solid #aaa;border-radius:9px;padding:.48rem .35rem;font:inherit;background:#fff;color:#262626}
+.raf-phone-field input{flex:1 1 0;min-width:0;direction:ltr;text-align:left}
+.raf-phone-field + small{display:block;margin-top:.25rem;font-size:.78em}
+@media(max-width:360px){.raf-phone-field{gap:.25rem}.raf-phone-field select{max-width:102px;font-size:.81rem}}

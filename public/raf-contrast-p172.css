@@ -1,0 +1,9 @@
+/* p172: keep dialog text readable on whatever surface the theme or the custom sky colour gives it */
+.theme-dialog .weather-permission{background:var(--card,#fffefa);border-color:var(--line,#dce3e4)}
+.theme-dialog .weather-permission strong{color:var(--ink,#1b2d3d)}
+.theme-dialog .weather-permission small{color:var(--muted,#64727d)}
+.theme-dialog .weather-permission button{background:var(--accent,#275b78);color:#fff}
+/* close buttons inside the dark dialogs were white-on-cream */
+.site-map-dialog .icon-button,.magazine-view-dialog .icon-button,.reader-game-dialog .icon-button{background:#322b28;border:1px solid #f6d49b;color:#fff8ec}
+/* calculator operator keys were 4.2:1 on their own key colour */
+#rafCalcDialog .is-op{color:#6f531f}

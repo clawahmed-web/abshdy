@@ -1,0 +1,66 @@
+/* Patch 107: mobile usability refinements. No page-wide zoom or hidden content. */
+@supports (width:100dvw){html{width:100%;max-width:100dvw}}
+html{overflow-x:clip;scroll-padding-top:64px}
+body{min-width:0;max-width:100%;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:where(main,header,footer,section,article,nav,aside,.section-shell,.account-section,.admin-panel,.admin-card,.book-detail-hero,.raf-book-explore,.raf-control-builder,.raf-builder-editor,.raf-builder-canvas,.raf-visual-theme-composer){min-inline-size:0;max-inline-size:100%;}
+:where(img,video,svg,canvas,iframe){max-inline-size:100%}
+:where(input,select,textarea,button){max-inline-size:100%;min-inline-size:0}
+:where(.raf-book-explore,.raf-discount-admin-card,.raf-builder-section,.raf-builder-control,.raf-flipbook){overflow-wrap:anywhere}
+:where(.raf-explore-compare,.raf-explore-requests,.raf-discount-admin-card,.raf-builder-canvas,.raf-workspace-canvas){max-inline-size:100%}
+:where(.raf-explore-compare,.raf-discount-admin-card) table{border-collapse:collapse;max-width:100%}
+:where(.raf-explore-compare,.raf-discount-admin-card){overflow-x:auto;overscroll-behavior-x:contain}
+:where(.raf-book-explore button,.raf-flipbook button,.raf-builder-editor button,.raf-theme-import){touch-action:manipulation}
+:where(.site-header,.admin-topbar){padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+:where(.floating-button,.raf-customer-note-toggle,.raf-notes-toggle){bottom:max(10px,env(safe-area-inset-bottom))}
+@media(max-width:720px){
+  .raf-builder-layout,.raf-visual-theme-layout{display:grid;grid-template-columns:minmax(0,1fr)!important}
+  .raf-builder-library{max-height:32dvh;overflow-y:auto;overscroll-behavior:contain}
+  .raf-builder-toolbar,.raf-builder-section-header{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+  .raf-builder-toolbar>*,.raf-builder-section-header>*{min-width:0;flex:1 1 170px}
+  .raf-builder-dropzone,.raf-builder-editor,.raf-builder-control{min-width:0;max-width:100%}
+  .raf-visual-theme-controls{grid-template-columns:minmax(0,1fr)!important}
+  .raf-visual-theme-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .raf-visual-theme-actions>*{min-width:0;max-width:100%}
+  .raf-book-explore .raf-explore-form{display:grid;grid-template-columns:minmax(0,1fr)!important}
+  .raf-book-explore .raf-explore-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .raf-book-explore .raf-explore-actions>*{flex:1 1 130px}
+  .raf-book-explore .raf-explore-picked{display:flex;flex-wrap:wrap;gap:6px}
+  :where(.raf-digital-sample-inner,.dialog-content,.checkout-dialog,.auth-dialog){width:min(100%,calc(100dvw - 16px));max-height:92dvh;overflow-y:auto}
+  :where(.admin-panel,.admin-card,.section-shell){scroll-margin-top:15px}
+  :where(.admin-body .admin-nav-item,.admin-body .admin-sidebar button){min-height:42px}
+  :where(.admin-body .admin-content,.admin-body .admin-sidebar){max-width:100%}
+}
+@media(max-width:460px){
+  :root{--raf-mobile-safe-gutter:8px}
+  .site-header{gap:5px}
+  .site-header .header-actions{min-inline-size:0;max-inline-size:100%;row-gap:6px}
+  .site-header :where(.header-actions button,.menu-toggle,.icon-button){min-width:40px;min-height:40px}
+  .site-header .brand strong{font-size:clamp(15px,4vw,20px);line-height:1.2}
+  main :where(.section-heading,.shelf-actions){flex-wrap:wrap;gap:7px;min-width:0}
+  main :where(.section-heading h2,.section-heading p){max-width:100%;overflow-wrap:anywhere}
+  main :where(.book-grid,.digital-grid,.service-grid){gap:8px}
+  main :where(.book-card,.service-card){overflow-wrap:anywhere}
+  main .book-card :where(.button,button){min-height:42px}
+  main .book-grid:not(.raf-auto-carousel)>.book-card{min-width:0}
+  .raf-flip-toolbar{align-items:center;justify-content:space-evenly}
+  :where(.admin-body,.god-mode-page) :is(input,textarea,select){font-size:16px;max-width:100%}
+  body:not(.admin-body):not(.god-mode-page) :is(input,textarea,select){font-size:16px}
+  .admin-body .admin-content{padding-inline:0}
+  .admin-body :where(.admin-card,.admin-panel){min-width:0;max-width:100%;overflow-wrap:anywhere}
+  .admin-body :where(.admin-card button,.admin-nav-item){white-space:normal}
+  .raf-visual-theme-preview.raf-theme-preview-mobile{width:100%}
+  .raf-theme-preview-books{gap:8px}
+}
+@media(max-width:350px){
+  .site-header .header-actions{justify-content:space-between}
+  .raf-visual-theme-actions{grid-template-columns:minmax(0,1fr)}
+  .raf-flip-toolbar{gap:4px}
+  .raf-flip-toolbar label{flex:1 1 100%;justify-content:center}
+  .raf-flip-toolbar a{flex:1 1 100%;text-align:center}
+  .admin-body .admin-layout{padding-inline:5px}
+}
+@media(hover:none) and (pointer:coarse){
+  :where(.raf-book-explore button,.raf-visual-theme-actions button,.raf-builder-toolbar button,.raf-flip-toolbar button){min-height:44px}
+  :where(button,a,[role=button]){-webkit-tap-highlight-color:transparent}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.raf-flip-paper .raf-flip-turn{animation:none!important}}

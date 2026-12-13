@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#d9ecf5"><title>أدوات على الرف</title>
+<style>
+:root{--bg:#f6f0e4;--ink:#264438;--green:#31574b;--gold:#d0a65d;--card:#fffaf1;--line:#cdb996;--in:#fff}
+html.night{--bg:#16201b;--ink:#e8eee9;--green:#7fb59f;--card:#1f2c26;--line:#3a4d44;--in:#2a3a33}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.7 Tahoma,Arial,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+header a{color:var(--green);text-decoration:none;font-weight:700}h1{margin:0;font-size:1.2rem}
+main{max-width:680px;margin:0 auto;padding:16px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}nav button{flex:1 1 30%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+nav button[aria-selected=true]{background:var(--green);color:var(--bg);border-color:var(--green)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.panel[hidden]{display:none}
+label{display:grid;gap:4px;margin-bottom:10px;font-weight:700}input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--in);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 120px}
+.btn{min-height:44px;padding:8px 16px;border:0;border-radius:12px;background:var(--green);color:var(--bg);font:inherit;font-weight:700;cursor:pointer}.btn.alt{background:transparent;color:var(--green);border:1px solid var(--green)}
+.res{font-weight:800;font-size:1.15rem;margin:10px 0}.note{opacity:.75;font-size:.9rem}
+ul{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}li{padding:8px 10px;background:var(--in);border:1px solid var(--line);border-radius:10px}
+li a{color:var(--green);font-weight:700;text-decoration:none}
+.prog{height:14px;border-radius:99px;background:var(--line);overflow:hidden}.prog>i{display:block;height:100%;width:0;background:var(--gold)}
+</style><script src="/raf-embed-child.js?v=merge25" defer></script></head><body>
+<header><h1>أدوات على الرف</h1><span><button class="btn alt" id="nt" type="button" style="min-height:36px">وضع ليلي</button> <a href="/">المكتبة ←</a></span></header>
+<main>
+<nav role="tablist"><button role="tab" aria-selected="true" data-t="used">سعر مستعمل</button><button role="tab" aria-selected="false" data-t="swap">نقاط مقايضة</button><button role="tab" aria-selected="false" data-t="gift">أفكار هدايا</button><button role="tab" aria-selected="false" data-t="shelf">قرأتهم</button></nav>
+
+<section class="panel" id="used"><label>سعر الكتاب الأصلي (جنيه)<input id="uPrice" type="number" min="1" value="200"></label>
+<label>الحالة<select id="uCond"><option value="0.6">ممتاز (زي الجديد)</option><option value="0.45" selected>جيد</option><option value="0.3">مقبول (فيه علامات)</option></select></label>
+<p class="res" id="uRes"></p><p class="note">تقدير مبدئي بس. السعر النهائي بيحدده فريق على الرف.</p></section>
+
+<section class="panel" id="swap" hidden><label>سعر الكتاب الأصلي (جنيه)<input id="sPrice" type="number" min="1" value="200"></label>
+<label>الحالة<select id="sCond"><option value="0.6">ممتاز</option><option value="0.45" selected>جيد</option><option value="0.3">مقبول</option></select></label>
+<p class="res" id="sRes"></p><p class="note">تقدير مبدئي لقيمة كتابك بالنقاط. القيمة الفعلية بتتأكد عند الفحص.</p></section>
+
+<section class="panel" id="gift" hidden><div class="row"><label>الميزانية (جنيه)<input id="gBud" type="number" min="1" value="250"></label><label>النوع<select id="gCat"><option value="">أي نوع</option></select></label></div>
+<button class="btn" id="gGo" type="button">رشّح لي</button><ul id="gList"></ul><p class="note" id="gNote"></p></section>
+
+<section class="panel" id="shelf" hidden><form id="rForm" class="row"><label style="flex:2 1 180px">اسم الكتاب<input id="rTitle" maxlength="80" required></label><label>تقييمي<select id="rStars"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label></form>
+<label>ملاحظة صغيرة (اختياري)<input id="rNote" maxlength="160"></label><button class="btn" id="rAdd" type="button">أضف لقرأتهم</button>
+<ul id="rList"></ul>
+<label>هدفي لسنة 2027 (عدد كتب)<input id="yGoal" type="number" min="1" max="500" value="12"></label><div class="prog"><i id="yBar"></i></div><p class="res" id="yRes"></p>
+<p class="note">كل ده بيتحفظ على جهازك بس.</p></section>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const st={get(k,d){try{const v=localStorage.getItem('raf-tools-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('raf-tools-'+k,JSON.stringify(v))}catch(e){}}};
+if(st.get('night',false))document.documentElement.classList.add('night');
+$('nt').onclick=()=>{const n=document.documentElement.classList.toggle('night');st.set('night',n)};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));['used','swap','gift','shelf'].forEach(id=>$(id).hidden=id!==b.dataset.t)});
+const r5=n=>Math.max(5,Math.round(n/5)*5);
+function uu(){const p=Number($('uPrice').value),f=Number($('uCond').value);$('uRes').textContent=p>0?'السعر المقترح: حوالي '+r5(p*f)+' ج.م':''}
+$('uPrice').oninput=$('uCond').onchange=uu;uu();
+function ss(){const p=Number($('sPrice').value),f=Number($('sCond').value);$('sRes').textContent=p>0?'قيمة كتابك: حوالي '+r5(p*f*2)+' نقطة':''}
+$('sPrice').oninput=$('sCond').onchange=ss;ss();
+// gift ideas: read-only catalog
+let cat=null;
+async function load(){if(cat)return cat;try{const d=await (await fetch('/api/seed')).json();let s=d['el3rab-v2-site-data'];s=typeof s==='string'?JSON.parse(s):s;cat=(s.products||[]).filter(p=>p.price>0&&!/gift|بطاقة|sticker|استيكر/i.test((p.type||'')+(p.category||'')));}catch(e){cat=[]}
+ const cs=[...new Set(cat.map(p=>p.category).filter(Boolean))].sort();const sel=$('gCat');cs.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;sel.appendChild(o)});return cat}
+load();
+$('gGo').onclick=async()=>{const c=await load();const b=Number($('gBud').value)||0,g=$('gCat').value;let m=c.filter(p=>p.price<=b&&(!g||p.category===g)&&(p.stockUnlimited||p.stockQuantity==null||p.stockQuantity>0));
+ m.sort((a,b2)=>(b2.weeklySales||0)-(a.weeklySales||0));m=m.slice(0,6);const ul=$('gList');ul.textContent='';
+ m.forEach(p=>{const li=document.createElement('li');const a=document.createElement('a');a.href='/?page=bookDetail&book='+encodeURIComponent(p.id);a.textContent=p.title;li.appendChild(a);li.appendChild(document.createTextNode(' · '+p.price+' ج.م'));ul.appendChild(li)});
+ $('gNote').textContent=m.length?'مرتبة بالأكتر مبيعًا في حدود ميزانيتك.':'مفيش كتب مناسبة بالميزانية دي. جرّب ميزانية أعلى أو نوع تاني.'};
+// shelf
+let sh=st.get('shelf',[]);if(!Array.isArray(sh))sh=[];
+function yDraw(){const y=Math.max(1,Number($('yGoal').value)||1);const n=sh.filter(x=>x.y===new Date().getFullYear()||true).length;$('yBar').style.width=Math.min(100,Math.round(n/y*100))+'%';$('yRes').textContent='قرأت '+n+' من '+y+' كتاب'}
+function rDraw(){const ul=$('rList');ul.textContent='';sh.forEach((x,i)=>{const li=document.createElement('li');li.textContent='★'.repeat(x.s)+' '+x.t+(x.n?' — '+x.n:'')+' ';const b=document.createElement('button');b.className='btn alt';b.style.minHeight='36px';b.textContent='حذف';b.onclick=()=>{sh.splice(i,1);st.set('shelf',sh);rDraw()};li.appendChild(b);ul.appendChild(li)});yDraw()}
+$('rAdd').onclick=()=>{const t=$('rTitle').value.trim();if(!t)return;sh.unshift({t:t.slice(0,80),s:Number($('rStars').value)||5,n:$('rNote').value.trim().slice(0,160)});st.set('shelf',sh);$('rTitle').value='';$('rNote').value='';rDraw()};
+$('yGoal').value=st.get('ygoal',12);$('yGoal').oninput=()=>{st.set('ygoal',Number($('yGoal').value)||12);yDraw()};rDraw();
+})();
+</script></body></html>

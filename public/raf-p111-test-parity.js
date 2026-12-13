@@ -1,0 +1,4 @@
+/* TEST frame reports ONLY fingerprint of presentation/public configuration. */
+(()=>{'use strict';if(!window.RAF_TEST_MODE||window.top===window)return;const origin=(()=>{try{return sessionStorage.getItem('raf-test-parent-origin')||new URL(document.referrer).origin}catch{return ''}})();if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin))return;
+window.addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==origin||!e.data?.rafTest)return;if(e.data.type==='p111-parity-request'){const M=window.RAF_LIVE_TEST_SYNC;if(!M)return;const pub=M.publicData(localStorage.getItem(M.KEY)),data=JSON.stringify(pub),hash=Array.from(data).reduce((a,c)=>Math.imul(a^c.charCodeAt(0),16777619)>>>0,2166136261)>>>0;window.parent.postMessage({rafTest:true,type:'p111-parity-result',hash,products:pub.products?.length||0},origin)}});
+})();

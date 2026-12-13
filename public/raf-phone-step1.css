@@ -1,0 +1,234 @@
+/* Scoped exclusively to mobile CSS viewport. Desktop request keeps original layout. */
+@media(max-width:640px){
+.site-header#top{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:9px!important;padding:12px!important;position:sticky!important;top:0!important;z-index:60!important;min-height:0!important}
+.site-header#top .brand-orbit-wrap{width:100%!important;display:flex!important;justify-content:flex-start!important;min-height:40px!important}
+.site-header#top .brand{display:flex!important;gap:8px!important;max-width:100%!important}
+.site-header#top .brand-mark{width:38px!important;height:38px!important;min-width:38px!important}
+.site-header#top .brand strong{font-size:19px!important;line-height:1.3!important}
+.site-header#top .brand small{font-size:11px!important}
+.site-header#top .header-actions{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:7px!important;width:100%!important;align-items:center!important;justify-items:stretch!important;position:static!important}
+.site-header#top .header-actions>*{min-width:0!important;max-width:100%!important;margin:0!important;position:relative!important;transform:none!important;justify-content:center!important}
+.site-header#top .search-box{grid-column:1/7!important;grid-row:1!important;height:38px!important;width:100%!important;border:1px solid var(--line,#ddcdbb)!important;display:flex!important;border-radius:12px!important;padding:4px 9px!important;background:var(--card,#fffaf3)!important}
+.site-header#top .search-box input{display:block!important;opacity:1!important;position:static!important;height:30px!important;flex:1!important;width:100%!important;background:transparent!important;border:0!important}
+.site-header#top .search-box>img{width:25px!important;height:25px!important;object-fit:contain!important}
+.site-header#top .search-box .raf-new-badge,.site-header#top .search-box kbd{display:none!important}
+.site-header#top #themeOpen{grid-column:6;grid-row:2}
+.site-header#top #siteLanguageToggle{grid-column:4/6;grid-row:2;font-size:12px!important;white-space:nowrap!important;padding:4px!important}
+.site-header#top #siteMapOpen{grid-column:1/4;grid-row:2;display:flex!important;gap:5px!important;border:1px solid var(--line,#ddcdbb)!important;border-radius:12px!important;background:transparent!important;font-size:12px!important;padding:4px!important}
+.site-header#top #siteMapOpen img{width:29px!important;height:29px!important;object-fit:contain!important}
+.site-header#top #siteMapOpen b{font-size:12px!important;font-weight:500!important}
+.site-header#top .header-actions>button,.site-header#top .header-actions>.account-header-widget,.site-header#top .header-actions>.raf-cart-quick-wrap{height:38px!important}
+.site-header#top #accountHeaderWidget{grid-column:1;grid-row:3;display:flex!important}
+.site-header#top .profile-open{height:38px!important;width:42px!important;padding:3px!important;display:flex!important;justify-content:center!important}
+.site-header#top .profile-open>span{width:32px!important;height:32px!important}
+.site-header#top .raf-ui-icon{width:32px!important;height:32px!important;object-fit:contain!important}
+.site-header#top .raf-cart-quick-wrap{grid-column:2;grid-row:3}
+.site-header#top #cartOpen{height:38px!important;min-width:0!important;width:100%!important;padding:3px!important;gap:1px!important}
+.site-header#top #cartOpen b{font-size:11px!important}
+.site-header#top #menuToggle{grid-column:6;grid-row:3;display:grid!important;padding:3px!important}
+.site-header#top #rafP112FinderButton{grid-column:3/5;grid-row:3;font-size:11px!important;padding:3px!important;line-height:1.3!important}
+.site-header#top #rafP112WishOpen{grid-column:5;grid-row:3;font-size:10px!important;padding:2px!important;line-height:1.3!important}
+.site-header#top .view-mode-switch{grid-column:1/7;grid-row:4;justify-self:center!important;height:22px!important;font-size:9px!important}
+.site-header#top .admin-entry{display:none!important}
+#rafPhoneCategories{margin-block:6px 14px;padding:10px 14px;border:1px solid var(--line,#ddcdbb);border-radius:14px;background:var(--card,#fffaf3)}
+#rafPhoneCategories summary{font-size:14px;cursor:pointer;font-weight:600}
+.raf-phone-category-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px;max-height:55dvh;overflow:auto}
+.raf-phone-category-list button{font:inherit;font-size:12px;border:1px solid var(--line,#ddcdbb);border-radius:12px;padding:10px;background:transparent;color:inherit}
+#allBooksShelf .section-heading{gap:9px!important;margin-bottom:14px!important}
+#allBooksShelf .section-heading h2{font-size:28px!important;margin-block:4px!important}
+#allBooksShelf .section-heading p{font-size:12px!important;line-height:1.7!important;margin-block:4px!important}
+#allBooksShelf .shelf-actions{flex-wrap:wrap!important;gap:6px!important}
+#allBooksShelfGrid:not(.raf-home-books-rows) .book-card,#rafUnifiedGenreGrid .book-card{height:auto!important;min-height:0!important;display:flex!important;flex-direction:column!important}
+#allBooksShelfGrid:not(.raf-home-books-rows) .book-open-link,#rafUnifiedGenreGrid .book-open-link{height:142px!important;min-height:0!important;display:block!important;flex:0 0 142px!important}
+#allBooksShelfGrid:not(.raf-home-books-rows) .book-cover,#rafUnifiedGenreGrid .book-cover{height:142px!important;min-height:0!important;padding:12px!important;gap:5px!important}
+#allBooksShelfGrid .book-cover strong,#rafUnifiedGenreGrid .book-cover strong{font-size:17px!important;line-height:1.5!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#allBooksShelfGrid .cover-kicker,#allBooksShelfGrid .cover-label,#rafUnifiedGenreGrid .cover-kicker,#rafUnifiedGenreGrid .cover-label{font-size:10px!important}
+#allBooksShelfGrid .book-info,#rafUnifiedGenreGrid .book-info{padding:9px!important;gap:5px!important;flex:1!important}
+#allBooksShelfGrid .book-info h3,#rafUnifiedGenreGrid .book-info h3{font-size:14px!important;line-height:1.5!important;margin:3px 0!important}
+#allBooksShelfGrid .book-info .book-category,#allBooksShelfGrid .book-sku,#rafUnifiedGenreGrid .book-category,#rafUnifiedGenreGrid .book-sku{font-size:10px!important;line-height:1.4!important}
+#allBooksShelfGrid .book-author,#rafUnifiedGenreGrid .book-author{font-size:11px!important}
+#allBooksShelfGrid .romance-mascot,#rafUnifiedGenreGrid .romance-mascot{width:30px!important;height:22px!important;min-width:30px!important}
+#allBooksShelfGrid .book-buy-row,#rafUnifiedGenreGrid .book-buy-row{gap:4px!important;flex-wrap:wrap!important;margin-top:auto!important}
+#allBooksShelfGrid .book-price,#rafUnifiedGenreGrid .book-price{font-size:13px!important;width:100%!important}
+#allBooksShelfGrid .raf-book-quantity,#rafUnifiedGenreGrid .raf-book-quantity{gap:3px!important}
+#allBooksShelfGrid .raf-book-quantity button,#rafUnifiedGenreGrid .raf-book-quantity button{min-width:30px!important;min-height:32px!important;padding:3px!important}
+#allBooksShelfGrid .add-button,#rafUnifiedGenreGrid .add-button{width:34px!important;min-height:32px!important}
+}
+.raf-phone-book-expand{display:none}
+@media(max-width:640px){
+.site-header#top .brand-orbit-wrap,.site-header#top .brand{height:44px!important;min-height:44px!important;max-height:44px!important;padding:0!important}
+.site-header#top .brand-action-orbit{display:none!important}
+#allBooksShelfGrid:not(.raf-home-books-rows),#rafUnifiedGenreGrid{display:grid!important;grid-auto-flow:column!important;grid-template-columns:none!important;grid-auto-columns:calc((100% - 10px)/2)!important;gap:10px!important;overflow-x:auto!important;align-items:start!important}
+#allBooksShelfGrid:not(.raf-home-books-rows) .book-card,#rafUnifiedGenreGrid .book-card{width:100%!important;min-width:0!important;padding:0!important}
+#allBooksShelfGrid .book-info,#rafUnifiedGenreGrid .book-info{display:flex!important;flex-direction:column!important}
+#allBooksShelfGrid .book-card:not(.raf-phone-expanded) .raf-cn-save-product,#allBooksShelfGrid .book-card:not(.raf-phone-expanded) .raf-explore-add-btn,#allBooksShelfGrid .book-card:not(.raf-phone-expanded) .raf-p109-share,#allBooksShelfGrid .book-card:not(.raf-phone-expanded) .raf-p111-book-actions,#allBooksShelfGrid .book-card:not(.raf-phone-expanded) .raf-wish-quick-add,#rafUnifiedGenreGrid .book-card:not(.raf-phone-expanded) .raf-cn-save-product,#rafUnifiedGenreGrid .book-card:not(.raf-phone-expanded) .raf-explore-add-btn,#rafUnifiedGenreGrid .book-card:not(.raf-phone-expanded) .raf-p109-share,#rafUnifiedGenreGrid .book-card:not(.raf-phone-expanded) .raf-p111-book-actions,#rafUnifiedGenreGrid .book-card:not(.raf-phone-expanded) .raf-wish-quick-add{display:none!important}
+.raf-phone-book-expand{display:block;width:100%;font:inherit;font-size:11px;padding:8px 4px;border:1px solid var(--line,#ddcdbb);border-radius:10px;background:transparent;color:inherit}
+}
+@media(min-width:641px){#rafPhoneCategories{display:none!important}}
+@media(max-width:640px){
+#accountQuickInfo{display:none!important}
+#homeCategoryNav .raf-phone-category-toggle{display:grid!important;place-items:center;flex:0 0 32px!important;width:32px!important;height:38px!important;min-width:32px!important;font-size:23px;border:1px solid var(--line,#ddcdbb);background:var(--card,#fffaf3);border-radius:50%}
+#homeCategoryNav>.raf-phone-replaced-arrow{display:none!important}
+#rafPhoneCategories[hidden]{display:none!important}
+.raf-phone-category-list button{display:flex;align-items:center;gap:7px;text-align:start}
+.raf-phone-category-list img{width:34px;height:34px;object-fit:contain}
+#allBooksShelfGrid .book-card .book-info [data-phone-icon],#rafUnifiedGenreGrid .book-card .book-info [data-phone-icon]{display:inline-grid!important;place-items:center!important;width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;border-radius:50%!important;padding:0!important;font-size:0!important;line-height:1!important;vertical-align:middle!important;margin:2px!important;flex:0 0 34px!important;background:var(--card,#fffaf3)!important;color:var(--ink,#503c2b)!important}
+#allBooksShelfGrid .book-card .book-info [data-phone-icon]::after,#rafUnifiedGenreGrid .book-card .book-info [data-phone-icon]::after{content:attr(data-phone-icon);font-size:18px!important}
+#allBooksShelfGrid .book-card:not(.raf-phone-expanded) .book-info [data-phone-icon],#rafUnifiedGenreGrid .book-card:not(.raf-phone-expanded) .book-info [data-phone-icon]{display:none!important}
+#allBooksShelfGrid .book-info,#rafUnifiedGenreGrid .book-info{display:block!important}
+#allBooksShelfGrid .book-info>.book-author,#allBooksShelfGrid .book-info>.book-sku,#allBooksShelfGrid .book-info>.book-stock-note,#rafUnifiedGenreGrid .book-info>.book-author,#rafUnifiedGenreGrid .book-info>.book-sku,#rafUnifiedGenreGrid .book-info>.book-stock-note{display:block}
+#allBooksShelfGrid .book-card.raf-phone-expanded .raf-p111-book-actions,#rafUnifiedGenreGrid .book-card.raf-phone-expanded .raf-p111-book-actions{display:contents!important}
+#rafPhoneActionTip{position:fixed;z-index:100020;bottom:74px;left:12px;right:12px;text-align:center;padding:11px;border-radius:12px;background:#31574b;color:white;font-size:12px;box-shadow:0 4px 15px #0003}
+#rafPhoneActionTip[hidden]{display:none}
+#allBooksShelfGrid.raf-home-books-rows{display:flex!important;flex-direction:column!important;overflow:visible!important;gap:12px!important}
+#allBooksShelfGrid.raf-home-books-rows .book-card{display:grid!important;grid-template-columns:100px minmax(0,1fr)!important;width:100%!important;min-width:0!important;height:auto!important;align-items:start!important;gap:8px!important;padding:8px!important}
+#allBooksShelfGrid.raf-home-books-rows .book-open-link{grid-column:1!important;grid-row:1!important;width:100px!important;height:150px!important;min-height:0!important}
+#allBooksShelfGrid.raf-home-books-rows .book-cover{height:150px!important;min-height:0!important;padding:8px!important}
+#allBooksShelfGrid.raf-home-books-rows .book-cover strong{font-size:14px!important}
+#allBooksShelfGrid.raf-home-books-rows .book-info{grid-column:2!important;grid-row:1!important;width:auto!important;min-width:0!important;padding:3px!important;overflow-wrap:normal!important;word-break:normal!important}
+#allBooksShelfGrid.raf-home-books-rows .raf-card-controls{position:absolute!important;width:98px!important;inset-inline-start:8px!important;inset-inline-end:auto!important}
+#allBooksShelfGrid.raf-home-books-rows .book-buy-row{display:flex!important;flex-wrap:wrap!important}
+#allBooksShelfGrid.raf-home-books-rows .book-title-link{word-break:normal!important;overflow-wrap:normal!important}
+}
+@media(max-width:640px){
+.site-header#top #themeOpen{width:38px!important;height:38px!important;border-radius:50%!important;aspect-ratio:1;justify-self:center!important}
+dialog[open]>.dialog-head,dialog[open]>.modal-head,dialog[open]>.panel-head,#assistantPanel .assistant-head,.music-panel .panel-head{position:sticky!important;top:0!important;z-index:25!important;background:var(--card,#fffaf3)!important;padding-block:8px!important}
+#assistantPanel{position:fixed!important;inset:20px 12px!important;width:auto!important;max-width:none!important;max-height:calc(100dvh - 40px)!important;overflow:auto!important;padding:14px!important}
+#assistantPanel .assistant-head h2{font-size:23px!important}
+#assistantPanel .assistant-chat{min-height:120px!important;max-height:35dvh!important;overflow:auto!important}
+#assistantPanel .assistant-chat-form{display:grid!important;grid-template-columns:1fr 42px!important;gap:8px!important}
+#assistantPanel .assistant-chat-form textarea{grid-column:1/3!important;width:100%!important;min-height:64px!important}
+}
+@keyframes raf-icon-nudge{50%{transform:translateY(-3px) scale(1.045)}}
+@media(prefers-reduced-motion:no-preference){.site-header a:hover img,.site-header button:hover img,.raf-phone-category-list button:hover img{animation:raf-icon-nudge .5s ease}.site-header a,.site-header button{transition:transform .2s}.site-header a:active,.site-header button:active{transform:scale(.96)}}
+@media(max-width:640px){
+.site-header#top.raf-phone-header-ready{padding:10px!important;gap:8px!important}
+.raf-phone-header-row{display:grid;grid-template-columns:minmax(92px,1.25fr) 42px minmax(94px,1fr) 32px;align-items:center;gap:6px;width:100%}
+#top.raf-phone-header-ready .brand-orbit-wrap{width:auto!important;min-width:0!important;grid-column:auto!important;grid-row:auto!important}
+#top.raf-phone-header-ready .brand{gap:4px!important}
+#top.raf-phone-header-ready .brand strong{font-size:16px!important}
+#top.raf-phone-header-ready .brand small{display:none!important}
+#top.raf-phone-header-ready .brand-mark{width:34px!important;height:34px!important;min-width:34px!important}
+#top.raf-phone-header-ready .header-actions{display:none!important}
+#top .raf-phone-search-toggle,#top .raf-phone-header-more{width:36px!important;height:36px!important;padding:3px!important;border:1px solid var(--line,#ddcdbb);border-radius:50%;background:var(--card,#fffaf3);color:inherit;display:grid;place-items:center;font-size:23px}
+#top .raf-phone-search-toggle img{width:28px;height:28px;object-fit:contain}
+#top.raf-phone-header-ready #accountHeaderWidget{display:flex!important;align-items:center;gap:4px;min-width:0;grid-column:auto!important;grid-row:auto!important}
+#top.raf-phone-header-ready .profile-open{width:34px!important;height:38px!important;min-width:34px!important}
+#top.raf-phone-header-ready #headerPoints{display:none!important}
+.raf-phone-account-meta{display:grid;line-height:1.3;text-align:center;min-width:0;max-width:77px}
+.raf-phone-account-meta strong{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.raf-phone-account-meta small{font-size:9px}
+.raf-phone-account-meta>span{font-size:13px;color:#aa7c32;letter-spacing:0;white-space:nowrap}
+#top .raf-phone-header-tools{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding-top:6px;border-top:1px solid var(--line,#ddcdbb)}
+#top .raf-phone-header-tools[hidden],#top .raf-phone-search-wrap[hidden]{display:none!important}
+#top .raf-phone-header-tools>*[hidden]{display:none!important}
+#top .raf-phone-header-tools>button,#top .raf-phone-header-tools>.raf-cart-quick-wrap{min-height:36px;max-width:100%;font-size:12px}
+#top .raf-phone-header-tools #siteMapOpen b{display:none!important}
+#top .raf-phone-header-tools #siteMapOpen{padding:2px!important;width:40px!important}
+#top .raf-phone-header-tools #siteLanguageToggle{font-size:0!important;width:45px!important}
+#top .raf-phone-header-tools #siteLanguageToggle::after{content:'A/ع';font-size:13px!important}
+#top .raf-phone-header-tools #menuToggle{display:none!important}
+.raf-phone-header-links{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.raf-phone-header-links a{display:flex!important;align-items:center;justify-content:center;gap:3px;flex-direction:column;padding:6px;border:1px solid var(--line,#ddcdbb);border-radius:12px;font-size:10px;text-align:center;text-decoration:none;color:inherit}
+.raf-phone-header-links img{width:32px;height:32px;object-fit:contain}
+#top .raf-phone-search-wrap{width:100%}
+#top .raf-phone-search-wrap .search-box{display:flex!important;position:relative!important;width:100%!important;min-height:42px!important}
+#top .raf-phone-search-wrap .search-box img{display:none!important}
+#top .raf-phone-search-wrap .search-box input{width:100%!important;position:static!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+#top .raf-p112-search-hints{position:absolute!important;inset:100% 0 auto!important;z-index:10000!important;max-height:55dvh!important;overflow:auto!important;min-width:0!important;width:100%!important}
+#homeCategoryNav .romance-mascot,#homeCategoryNav .romance-mascot img,.raf-phone-category-list img,.raf-phone-category-list .romance-mascot{width:48px!important;height:48px!important;min-width:48px!important;max-width:48px!important;object-fit:contain!important;transform:none!important;aspect-ratio:1!important}
+.raf-phone-category-list button{display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:7px!important;min-height:62px}
+.raf-phone-category-list button>span{white-space:normal;line-height:1.5}
+.raf-phone-category-list button:hover,.raf-phone-category-list button:focus{background:#b68b5c18;transform:scale(1.025)}
+#homeCategoryNav .romance-mascot{display:inline-flex!important;align-items:center;justify-content:center}
+}
+@media(max-width:640px){
+.raf-phone-two-books:not(.raf-home-books-rows){display:grid!important;grid-auto-flow:column!important;grid-template-columns:none!important;grid-auto-columns:calc((100% - 10px)/2)!important;gap:10px!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory!important;align-items:start!important}
+.raf-phone-two-books:not(.raf-home-books-rows)>.book-card{width:100%!important;min-width:0!important;height:auto!important;padding:0!important;display:flex!important;flex-direction:column!important;scroll-snap-align:start}
+.raf-phone-two-books:not(.raf-home-books-rows) .book-open-link{height:142px!important;min-height:0!important;flex:0 0 142px!important}
+.raf-phone-two-books:not(.raf-home-books-rows) .book-cover{height:142px!important;min-height:0!important;padding:12px!important}
+.raf-phone-two-books .book-cover strong{font-size:15px!important;line-height:1.5!important}
+.raf-phone-compact-card .book-info{min-width:0!important;padding:9px!important;display:block!important}
+.raf-phone-compact-card .book-info h3{font-size:13px!important;line-height:1.5!important;margin:4px 0!important}
+.raf-phone-compact-card .book-info>.book-author,.raf-phone-compact-card .book-info>.book-sku,.raf-phone-compact-card .book-info>.book-stock-note{display:block;font-size:10px!important}
+.raf-phone-compact-card .book-buy-row{display:flex!important;flex-wrap:wrap!important;gap:4px!important}
+.raf-phone-compact-card .book-price{font-size:13px!important}
+.raf-phone-compact-card .romance-mascot{width:30px!important;height:24px!important}
+.raf-phone-compact-card [data-phone-icon]{display:inline-grid!important;place-items:center;width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;padding:0!important;font-size:0!important;border-radius:50%!important;margin:2px!important}
+.raf-phone-compact-card [data-phone-icon]::after{content:attr(data-phone-icon);font-size:18px!important}
+.raf-phone-compact-card:not(.raf-phone-expanded) [data-phone-icon],.raf-phone-compact-card:not(.raf-phone-expanded) .raf-p111-book-actions{display:none!important}
+.raf-phone-compact-card.raf-phone-expanded .raf-p111-book-actions{display:contents!important}
+.raf-phone-compact-card .raf-phone-book-expand{display:block!important;max-width:100%!important}
+.raf-phone-compact-card .book-category{font-size:10px!important}
+}
+@media(max-width:640px){#top .raf-phone-search-wrap{position:relative;padding-inline-end:35px;box-sizing:border-box}#top .raf-phone-search-close{position:absolute;inset-inline-end:0;top:4px;width:30px;height:32px;border:1px solid var(--line,#ddcdbb);border-radius:50%;background:transparent;color:inherit;font-size:20px}}
+@media(max-width:640px){#top .raf-phone-header-tools #themeOpen{width:38px!important;height:38px!important;min-height:38px!important;max-height:38px!important;min-width:38px!important}.raf-phone-category-list img{border-radius:9px}.raf-phone-category-list button{transition:transform .2s,background .2s}#categoryRow .romance-mascot,#categoryRow .romance-mascot img{width:48px!important;height:48px!important;min-width:48px!important;object-fit:contain!important;transform:none!important}}
+
+/* Short horizontal strips. All original destinations and admin visibility stay intact. */
+@media(max-width:640px){
+#services .service-grid,#teamGrid,#gamesGrid{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:76%!important;gap:12px!important;overflow-x:auto!important;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scroll-padding-inline:2px;padding:8px 2px 15px!important;align-items:stretch!important;scrollbar-width:thin}
+#services .service-grid>.service-card,#teamGrid>.team-card,#gamesGrid>.reader-game-card{width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;scroll-snap-align:start;box-sizing:border-box!important}
+#services .service-card{padding:16px!important;min-height:210px!important;display:flex!important;flex-direction:column!important;gap:7px!important}
+#services .service-card h3{font-size:21px!important;margin:0!important}
+#services .service-card p{font-size:14px!important;line-height:1.65!important;margin:0!important}
+#services .service-card .service-icon{font-size:27px!important;width:36px!important;height:36px!important}
+#services .service-card button{margin-top:auto!important;min-height:38px!important}
+#teamGrid{grid-auto-columns:80%!important}
+#teamGrid>.team-card{display:flex!important;align-items:center!important;gap:12px!important;padding:14px!important;min-height:160px!important}
+#teamGrid .team-avatar,#teamGrid .team-avatar img{width:78px!important;height:90px!important;min-width:78px!important;object-fit:contain!important}
+#teamGrid .team-card-copy{min-width:0!important}
+#teamGrid h3{font-size:21px!important;margin:6px 0!important}
+#teamGrid p{font-size:14px!important;line-height:1.65!important}
+#gamesGrid{grid-auto-columns:44%!important}
+#gamesGrid>.reader-game-card{min-height:150px!important;padding:12px 8px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:8px!important;text-align:center!important}
+#gamesGrid .reader-game-card strong{font-size:16px!important;line-height:1.5!important}
+#gamesGrid .reader-game-card small{font-size:12px!important;line-height:1.5!important}
+#gamesGrid .reader-game-card>span{font-size:27px!important}
+}
+@media(max-width:640px){
+#services .service-card{gap:5px!important;min-height:235px!important}
+#services .service-card>.raf-mascot--service{height:76px!important;min-height:76px!important;max-width:100%!important;margin:0 0 4px!important}
+#services .service-card>small{margin-top:0!important}
+#services .service-card .service-icon{display:none!important}
+#teamGrid .raf-mascot,#teamGrid .team-avatar{flex-shrink:0!important}
+}
+/* Keep the live card visible while entering its fields, without changing desktop. */
+@media(max-width:640px){
+#giftCards .gift-template-gallery,#rafLibraryStockGallery{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:46%!important;gap:9px!important;overflow-x:auto!important;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;padding:5px 2px 12px!important;align-items:stretch!important}
+#giftCards .gift-template-gallery>* ,#rafLibraryStockGallery>*{min-width:0!important;scroll-snap-align:start}
+#giftCards .gift-template-option{margin:0!important}
+#giftCards .gift-template-option img{height:auto!important;aspect-ratio:16/9!important;object-fit:contain!important}
+#giftCards .gift-card-builder{display:block!important;padding:8px!important;margin-top:10px!important;background:var(--card,#fff9ef)!important}
+#giftCards .gift-card-builder:before{display:none!important}
+#giftCardLive{position:sticky!important;top:6px!important;z-index:6!important;width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:16/9!important;margin:0 0 12px!important;box-shadow:0 4px 14px #39271730!important;outline:5px solid var(--card,#fff9ef)}
+#giftCardLive [data-gift-field="recipient"]{font-size:clamp(10px,3.2vw,15px)!important;line-height:1.15!important}
+#giftCardLive [data-gift-field="message"]{font-size:clamp(8px,2.3vw,12px)!important;line-height:1.2!important}
+#giftCards .gift-card-form{gap:10px!important}
+#giftCards .gift-card-form>label,#giftCards .gift-card-style-options>label{font-size:15px!important}
+#rafLibraryStockGallery .raf-library-design-card{padding:8px!important}
+#rafLibraryStockGallery .raf-library-design-card h3{font-size:14px!important;min-height:2.6em!important}
+#rafLibraryCardBuilder{padding:10px!important;margin-top:10px!important}
+#rafLibraryCardBuilder .raf-card88-form{display:flex!important;flex-direction:column!important;gap:11px!important}
+#rafLibraryCardLivePreview{order:-1!important;position:sticky!important;top:6px!important;z-index:6!important;background:var(--card,#fff9ef);outline:5px solid var(--card,#fff9ef);margin:4px 0 10px!important;width:100%!important}
+#rafLibraryCardLivePreview .raf-card88-canvas{width:100%!important;max-width:100%!important}
+}
+@media(max-width:640px){
+#authors{padding-block:15px!important;margin-block:0!important;min-height:0!important}
+#authors .section-heading{margin-bottom:10px!important;gap:7px!important}
+#authors .section-heading p{font-size:14px!important;line-height:1.55!important}
+#authorStrip{padding-bottom:5px!important;margin:0!important;min-height:0!important}
+#authors+.section-block{margin-top:12px!important}
+#rafLibraryCardBuilder h3{font-size:18px!important;line-height:1.55!important;margin:0 0 8px!important}
+#rafLibraryCardSelectedTitle{font-size:15px!important;line-height:1.5!important}
+#rafLibraryCardBuilder label{font:600 15px/1.6 Tahoma,Arial,sans-serif!important;display:grid!important;gap:5px!important}
+#rafLibraryCardBuilder input,#rafLibraryCardBuilder select{width:100%!important;box-sizing:border-box!important;min-height:42px!important;border:1px solid var(--line,#d5bda7)!important;border-radius:9px!important;padding:8px 10px!important;background:var(--card,#fff9f0)!important;color:inherit!important;font:16px/1.5 Tahoma,Arial,sans-serif!important}
+#rafLibraryCardBuilder .raf-card88-hint{font-size:13px!important;line-height:1.7!important;margin:0!important}
+#rafLibraryCardLivePreview{margin-top:0!important}
+}
+
+/* Existing desktop geometry is unchanged. Names reveal below the icon on hover. */
+@media(hover:hover) and (min-width:641px){#homeCategoryNav .raf-book-ribbon-chips>button{position:relative}#homeCategoryNav .raf-book-ribbon-chips>button>span:last-child{visibility:hidden}#homeCategoryNav .raf-book-ribbon-chips>button:hover>span:last-child,#homeCategoryNav .raf-book-ribbon-chips>button:focus-visible>span:last-child{visibility:visible;position:absolute;top:calc(100% - 2px);left:50%;transform:translateX(-50%);font-size:16px;white-space:nowrap;background:var(--card,#fff9ef);padding:3px 7px;border-radius:5px;z-index:4}}
+@keyframes rafCategoryBreathe{50%{scale:1.035}}
+@keyframes rafCategoryTap{50%{scale:1.09;rotate:-3deg}}
+@media(prefers-reduced-motion:no-preference){#homeCategoryNav .raf-book-ribbon-icon,#homeCategoryNav .romance-mascot{animation:rafCategoryBreathe 3.4s ease-in-out infinite}#homeCategoryNav .raf-category-tap .romance-mascot,#homeCategoryNav .raf-category-tap .raf-book-ribbon-icon{animation:rafCategoryTap .17s ease-out 1}}
+@media(max-width:640px){#homeCategoryNav .romance-mascot,#homeCategoryNav .romance-mascot img{object-fit:cover!important;object-position:center!important}#homeCategoryNav .raf-book-ribbon-chips>button>span:last-child{font-size:17px!important;line-height:1.4!important}}

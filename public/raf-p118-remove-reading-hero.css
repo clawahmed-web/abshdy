@@ -1,0 +1,14 @@
+/* PATCH 118 — User requested removal of the reading promo strip shown in screenshot 03.
+   Keep the real cover carousel and its controls intact. Keep DOM targets so
+   existing legacy JavaScript does not throw null-access errors. Reversible. */
+#intro.hero > .hero-copy,
+#intro.hero > .hero-footnote {
+  display: none !important;
+}
+/* Prevent a large, empty panel from remaining under the cover. */
+#intro.hero {
+  padding-bottom: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#intro.hero::before { display: none !important; }

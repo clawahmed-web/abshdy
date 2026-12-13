@@ -1,0 +1,40 @@
+/* Patch 109: original inline search retained for Rafawy Search Escape. */
+.raf-p109-filter-open,.raf-p109-layout-switch{display:none}
+.raf-p109-filter-dialog{box-sizing:border-box;color:var(--ink,#292928);background:var(--card,#fffaf0);border:1px solid #9c947e;box-shadow:0 14px 55px #0006}
+.raf-p109-filter-dialog::backdrop{background:#101b26b3;backdrop-filter:blur(4px)}
+.raf-p109-filter-head.raf-p109-filter-head{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.raf-p109-search-header>button,.raf-p109-filter-head button{font-size:24px;min-width:46px;min-height:46px;border-radius:10px;border:1px solid #ccc;background:#fff;color:#232d37}
+.raf-p109-filter-option,.raf-p109-filter-done{font:inherit;padding:8px 12px;border:1px solid #b5a996;border-radius:9px;background:#fff;color:#302d28;cursor:pointer}
+.raf-p109-filter-choices{max-height:60dvh;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding-block:12px}.raf-p109-filter-option{min-height:45px;white-space:normal;overflow-wrap:anywhere}
+.raf-p109-filter-option[aria-pressed=true]{outline:2px solid #315b65;background:#e3f0f1}.raf-p109-filter-done{width:100%;background:#315b65;color:#fff}
+.raf-p109-layout-switch{gap:5px;align-items:center;flex-wrap:wrap;margin-block:6px}.raf-p109-layout-switch button{border:1px solid #a6a3a0;background:#fff;padding:6px 10px;border-radius:8px;color:#243840}.raf-p109-layout-switch button[aria-pressed=true]{background:#315b65;color:#fff}
+.raf-p109-back-top[hidden],.raf-p109-undo[hidden]{display:none!important}.raf-p109-back-top{position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(130px,calc(env(safe-area-inset-bottom) + 120px));z-index:4200;width:43px;height:43px;border:1px solid #a0a7ab;border-radius:50%;color:#224956;background:#fffdf3f0;box-shadow:0 5px 18px #0003;font-size:22px}
+.raf-p109-undo{position:fixed;bottom:max(145px,calc(env(safe-area-inset-bottom) + 135px));right:12px;z-index:5500;max-width:calc(100vw - 70px);background:#fffaf0;color:#233a43;border:1px solid #bdad91;border-radius:13px;box-shadow:0 7px 24px #0004;display:flex;gap:12px;align-items:center;padding:10px 14px;font-weight:700}.raf-p109-undo button{color:#fff;background:#385d67;border:0;padding:9px 15px;border-radius:9px;min-height:40px}
+.raf-p109-share{border:1px solid #b0afb0;background:transparent;color:inherit;border-radius:10px;padding:6px 9px;margin-top:8px;font-size:12px;cursor:pointer}
+.raf-flipbook.raf-p109-night{background:#17222e!important;color:#f4f4ee!important}.raf-flipbook.raf-p109-night .raf-flip-toolbar{background:#273747;color:#f5f7fa}.raf-flipbook.raf-p109-night .raf-flip-hint{color:#e1e6eb}.raf-p109-night-toggle{min-height:38px}
+/* Inventory badge belongs below the cover and does not obscure it. */
+.book-card .book-stock-note{display:inline-flex;max-width:100%;position:static!important;line-height:1.45;border-radius:7px;padding:3px 7px;margin:4px 0;color:#314d43;background:#ecf3e6}
+.book-card.is-sold-out .book-stock-note{color:#872b37;background:#fff0ee}
+@media(max-width:720px){
+ .raf-p109-filter-open{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #b4aa97;border-radius:10px;background:#fffaf1;color:#243740;font:inherit;font-weight:750;min-height:42px;padding:8px 12px}
+ .raf-p109-filter-dialog{position:fixed;inset:auto 0 0!important;width:100dvw!important;max-width:100dvw!important;max-height:82dvh!important;overflow-y:auto;margin:0!important;padding:16px;border-radius:22px 22px 0 0}
+ .raf-p109-layout-switch{display:inline-flex}.raf-p109-filter-open{margin:7px 0 11px}
+ #catalogGrid[data-mobile-columns=one]{grid-template-columns:minmax(0,1fr)!important}
+ #catalogGrid[data-mobile-columns=two]{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+ #catalogGrid[data-mobile-columns=two] .book-card{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ #catalogGrid[data-mobile-columns=two] .book-card .book-info{padding-inline:6px}
+ #catalogGrid[data-mobile-columns=two] .raf-book-quantity button{min-width:35px;min-height:41px}
+ #catalogGrid[data-mobile-columns=two] .book-card .book-title-link{font-size:clamp(13px,3.6vw,17px)}
+ .raf-p109-share{min-height:40px}
+}
+@media(max-width:360px){#catalogGrid[data-mobile-columns=two] .book-card .book-buy-row{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.raf-p109-back-top,.raf-p109-undo,.raf-p109-suggestion{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* Selected 18: swipe actual photographs per product, only when the owner uploaded >1. */
+.book-card.raf-p109-has-gallery{position:relative}.raf-p109-gallery-controls{display:flex;gap:4px;align-items:center;justify-content:space-between;position:absolute;z-index:2;inset:auto 7px auto;top:clamp(115px,18vw,185px);pointer-events:none}.raf-p109-gallery-controls :is(button,output){pointer-events:auto;background:#fffffff2;color:#283e46;border:1px solid #aab9bd;border-radius:8px;min-height:34px;padding:4px 8px;font-size:14px;font-weight:700}.raf-p109-gallery-controls button{min-width:36px;cursor:pointer}.raf-p109-gallery-controls output{font-size:11px;min-height:0}
+@media(max-width:720px){.raf-p109-gallery-controls{top:88px}.raf-p109-gallery-controls button{min-width:36px;min-height:39px}}
+
+.raf-p109-gallery-admin{display:grid;gap:8px;padding:12px;border:1px solid #d2c3ac;border-radius:12px;background:#fdfaf3;max-width:100%;min-width:0}.raf-p109-gallery-admin label{min-width:0;display:grid;gap:5px}.raf-p109-gallery-admin textarea{width:100%;max-width:100%;min-height:75px}.raf-p109-gallery-admin h3{margin:0}
+/* Save status follows the actual Save button; errors are viewport/top-layer anchored. */
+#rafP109SaveFeedback[hidden]{display:none!important}#rafP109SaveFeedback{position:fixed;z-index:2147483000;background:#fffaf0;color:#293a3f;border:1px solid #a6b0ae;padding:10px 12px;box-shadow:0 9px 28px #0003;border-radius:10px;text-align:center;font-size:13px;font-weight:700;pointer-events:none;overflow-wrap:anywhere}#rafP109SaveFeedback[data-kind=success]{border-color:#398361;background:#ecf7ef}#rafP109SaveFeedback[data-kind=error]{border-color:#bb3f49;background:#fff0ef}#rafP109SaveFeedback[data-kind=warning]{border-color:#b8913a;background:#fff4d6}
+#rafP109ErrorOverlay{position:fixed!important;inset:max(10px,env(safe-area-inset-top)) 12px auto!important;margin:0 auto!important;z-index:2147483600!important;max-width:min(580px,calc(100vw - 24px));width:100%;box-sizing:border-box;border:2px solid #b34950;border-radius:12px;padding:14px 16px;background:#fff8f6;color:#4a1822;box-shadow:0 14px 44px #0006;font:inherit}#rafP109ErrorOverlay:not(:popover-open){display:none}#rafP109ErrorOverlay button{padding:8px 14px;min-height:40px;border-radius:8px;border:1px solid #bc6069;background:#f9e1df;color:#461b22}
+@media(max-width:720px){.admin-body :where(.admin-panel,.admin-card,.raf-admin-workspace,.raf-builder-editor,.raf-visual-theme-preview,.raf-old-admin-group,.raf-admin-menu-group,.admin-sidebar,.raf-motion-stage,.raf-motion-track-list),.admin-body :where(.admin-panel,.admin-card,.raf-admin-workspace,.raf-builder-editor,.raf-visual-theme-preview,.raf-old-admin-group,.raf-admin-menu-group,.admin-sidebar,.raf-motion-stage,.raf-motion-track-list) *{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}.admin-body .form-grid{grid-template-columns:minmax(0,1fr)!important}.admin-body .form-grid>*{min-width:0;max-width:100%}.admin-body :where(input,select,textarea){font-size:16px!important}}

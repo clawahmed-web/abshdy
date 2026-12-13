@@ -1,0 +1,42 @@
+/* Preserve the existing section row, with supplied mascot images and one fixed entry. */
+#homeCategoryNav[data-shared-book-ribbon],#categoryRow[data-shared-book-ribbon]{padding-top:55px;margin-top:-35px;isolation:isolate}
+.raf-book-ribbon-chips{padding-block:28px 10px;margin-top:-20px}
+.raf-book-ribbon-chips>button:first-child{position:sticky;inset-inline-start:0;z-index:5;background:var(--card,#fffaf0)!important;box-shadow:-5px 0 12px #0002}
+.raf-book-ribbon-chips>button{position:relative;overflow:visible!important;min-height:52px}
+.raf-book-ribbon-chips>button>.raf-book-ribbon-icon,.raf-book-ribbon-chips>button>.romance-mascot{transition:transform .25s ease;transform-origin:bottom center;animation:raf-category-idle 4.2s ease-in-out infinite}
+.raf-book-ribbon-chips>button:is(:hover,:focus-visible,.raf-category-tap)>.raf-book-ribbon-icon,.raf-book-ribbon-chips>button:is(:hover,:focus-visible,.raf-category-tap)>.romance-mascot{transform:translateY(-23px) scale(1.6)!important;animation:none;z-index:9;filter:drop-shadow(0 5px 5px #0004)}
+@keyframes raf-category-idle{50%{transform:translateY(-3px) rotate(2deg)}}
+body[data-theme=night] .eyebrow,body[data-theme=night] .book-sku,body[data-theme=night] .book-author,body[data-theme=night] .section-heading small,body[data-theme=night] .cover-kicker{color:#f4d6a0!important}
+body[data-theme=night] .section-heading p,body[data-theme=night] .book-stock-note{color:#d4dfec!important}
+body .raf-card-controls{height:auto!important;min-height:54px;overflow:visible!important;align-items:start!important}
+body .reading-list-toggle{display:flex!important;flex-direction:column!important;width:55px!important;height:auto!important;min-height:54px!important;max-height:none!important;padding:3px!important;overflow:visible!important;gap:2px!important;font-size:10px!important;line-height:1.4!important}
+body .reading-list-toggle:after{content:'المفضلة';display:block;font-size:10px;line-height:1.4;color:var(--ink)}
+body .reading-list-toggle .raf-ui-icon{width:29px!important;height:29px!important;object-fit:contain}
+body #cartOpen .raf-ui-icon,body .add-button .raf-ui-icon{width:37px!important;height:37px!important;max-width:none!important;object-fit:contain}
+@media(prefers-reduced-motion:reduce){.raf-book-ribbon-chips>button>.raf-book-ribbon-icon,.raf-book-ribbon-chips>button>.romance-mascot{animation:none}}
+
+body[data-theme=night] .book-category,body[data-theme=night] .book-sku,body[data-theme=night] .catalog-read-level-row,body[data-theme=night] .catalog-read-level-row label{color:#eed8b4!important}
+.raf-library-entry{max-width:420px}.raf-library-entry img{max-width:100%;aspect-ratio:729/460;object-fit:contain}.raf-membership-table{width:100%;border-collapse:collapse;background:var(--card);color:var(--ink)}.raf-membership-table :is(td,th){border:1px solid var(--line);padding:12px;text-align:start;vertical-align:top}.raf-membership-table ul{margin:0;padding-inline-start:18px}.raf-membership-table-wrap{overflow:auto;width:100%}
+@media(max-width:640px){body #catalogGrid .book-card{min-width:0!important;overflow:hidden}body #catalogGrid .book-info,body #catalogGrid .book-title-link{word-break:normal!important;overflow-wrap:normal!important}body #catalogGrid .book-cover strong{font-size:16px!important;line-height:1.5!important}body #catalogGrid .book-info h3{font-size:14px!important;line-height:1.6!important}}
+/* Fixed light card surfaces need dark text even during the night skin. */
+body .raf-library-stock-item,body .raf-card88-builder{color:#263b45!important;background:#fffaf0!important}
+body .raf-library-stock-item :is(h3,strong,small),body .raf-card88-builder :is(h3,strong,label,p){color:#263b45!important}
+body .raf-library-stock-item .raf-card88-select{background:#31574b!important;color:#fff!important}
+#libraryCardStock .raf-card88-preview-wrap{color:#f7e5bd!important}
+body #services .service-card{color:#244038!important}
+body #services .service-card :is(h3,p,small){color:#244038!important}
+body #services .service-card>button{color:#684817!important}
+body .raf-card88-builder :is(input,select){background:#fff!important;color:#263b45!important}
+html body[data-theme] #rafLibraryCardBuilder :is(input,select){background:#fff!important;background-color:#fff!important;color:#263b45!important;-webkit-text-fill-color:#263b45!important}
+html body[data-theme] #services .service-library{background:#f7f1df!important;color:#244038!important}#services .service-library .raf-mascot-image{object-fit:contain!important;object-position:center!important}
+
+/* Rows are one book per line; card mode retains the two-book swipe. */
+#allBooksShelfGrid.raf-home-books-rows{display:flex!important;flex-direction:column!important;grid-auto-flow:row!important;overflow:visible!important;max-height:none!important;width:100%!important;box-sizing:border-box!important}
+#allBooksShelfGrid.raf-home-books-rows>.book-card{flex:none!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+#allBooksShelfGrid:not(.raf-home-books-rows){padding-bottom:18px!important;scrollbar-gutter:stable;scrollbar-width:thin}
+#allBooksShelfGrid.raf-home-books-rows .book-stock{color:var(--ink,#273e47)!important}
+
+/* Keep each horizontal shelf's scrollbar inside its own padded track. */
+.raf-phone-two-books:not(.raf-home-books-rows){padding-bottom:18px!important;scrollbar-width:thin;scrollbar-gutter:stable;box-sizing:border-box}
+.raf-membership-table-wrap{overflow-x:auto;max-width:100%;padding-bottom:14px;scrollbar-width:thin}.raf-membership-table{min-width:650px;width:100%;border-collapse:collapse;text-align:start}.raf-membership-table th,.raf-membership-table td{padding:12px;vertical-align:top;border-bottom:1px solid #b9aa8a55;line-height:1.8}.raf-membership-table input{box-sizing:border-box;max-width:160px;min-width:0;min-height:40px}.raf-membership-table button{min-height:40px;font:inherit}.raf-library-entry p{line-height:1.8;overflow-wrap:anywhere}
+@media(max-width:640px){#top #accountHeaderWidget:has(#rafSessionExit){display:grid!important;grid-template-columns:42px minmax(0,1fr) 40px!important;gap:3px!important;align-items:center!important;min-width:150px!important;width:150px!important}#top #accountHeaderWidget .profile-open{grid-column:1!important;grid-row:1!important}#top #accountHeaderWidget .raf-phone-account-meta{grid-column:2!important;grid-row:1!important;min-width:0!important;width:auto!important}#top #accountHeaderWidget #rafSessionExit{grid-column:3!important;grid-row:1!important}#top #accountHeaderWidget .account-quick-info{display:none!important}}

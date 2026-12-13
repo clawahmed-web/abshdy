@@ -1,0 +1,50 @@
+
+/* Patch 97 — interactive, reduced-motion-friendly spiral notebook. */
+.raf-notes-dock{position:fixed;bottom:22px;left:15px;z-index:1250;display:flex;flex-wrap:wrap;gap:5px;max-width:min(520px,92vw);direction:rtl}
+.admin-locked .raf-notes-dock,.admin-locked .raf-notes-popover,.admin-locked .raf-notes-pinned-area{display:none!important}
+.raf-notes-dock button{background:#f7d37b;border:1px solid #7f6946;border-radius:12px;color:#38270f;font-weight:800;padding:9px 12px;box-shadow:0 3px 10px #0002;cursor:pointer;min-height:39px}
+.raf-notes-dock button[aria-pressed=true]{background:#bce5cf}
+.raf-notes-popover{position:fixed;left:15px;bottom:76px;width:min(380px,94vw);height:min(490px,68dvh);z-index:1249;display:flex;flex-direction:column;background:#fff6c7;box-shadow:0 18px 55px #0005;border:1px solid #ae945a;border-radius:14px;overflow:auto;color:#2d2d2d;transition:opacity .2s}
+.raf-notes-popover[hidden]{display:none!important}.raf-notes-popover[data-click-through=true]{pointer-events:none!important;user-select:none}
+.raf-notes-coil{height:30px;background:linear-gradient(#9d7d47 0 11px,#f0df9f 11px 100%);display:flex;justify-content:space-around;align-items:start;flex-shrink:0}
+.raf-notes-coil span{width:14px;height:27px;border:3px solid #59534c;border-radius:40%;transform:translateY(-7px);box-shadow:1px 2px 2px #0004}
+.raf-notes-paper{background:repeating-linear-gradient(#fff7cb 0,#fff7cb 31px,#b3cdd4 32px);padding:10px 18px;flex:1;min-height:130px;animation:raf-note-paper-open .35s ease-out;transform-origin:top}
+.raf-notes-paper h2{font-size:18px;margin:5px 0 10px}.raf-notes-paper label{display:grid;gap:3px;font-size:13px;font-weight:700;margin-bottom:9px}
+.raf-notes-paper input,.raf-notes-paper textarea{width:100%;background:#fffbeadb;border:1px solid #b19c78;border-radius:7px;font:inherit;padding:7px;resize:vertical}
+.raf-notes-controls{padding:8px 12px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}.raf-notes-controls label{font-size:12px;display:flex;align-items:center;gap:5px}.raf-notes-controls input{width:80px}.raf-notes-controls button{border:1px solid #8e774f;background:#ffdfa0;color:#3f3014;border-radius:6px;font-weight:700;padding:6px 9px;cursor:pointer}
+.raf-notes-status{padding:0 12px 8px;margin:0;font-size:12px;color:#5b4922}
+.raf-note-list-notebook{background:linear-gradient(90deg,#e9d9a4,#fff4ca);border:1px solid #b19c69;border-radius:14px;max-width:750px;padding:24px;box-shadow:inset -10px 0 14px #9d8e6b20}
+.raf-note-list-page{min-height:260px;padding:24px;background:repeating-linear-gradient(white 0,white 33px,#cdd6df 34px);border-radius:7px;transform-origin:right center;overflow-wrap:anywhere;white-space:pre-wrap}
+.raf-note-list-page h2{margin:0 0 10px}.raf-notes-body{line-height:2;white-space:pre-wrap}.raf-note-list-page small{display:block;margin-top:20px;color:#625b4c}.raf-note-flip{animation:raf-note-page-flip .4s ease-out}
+.raf-note-page-actions{display:flex;justify-content:space-between;align-items:center;margin-top:15px}.raf-note-page-actions button{border:1px solid #9e8254;border-radius:50%;width:38px;height:38px;background:#fff4cc;cursor:pointer;font-size:22px}.raf-note-page-actions button:disabled{opacity:.35}
+.raf-notes-pinned-area{position:fixed;inset:0;z-index:1246;pointer-events:none}.raf-notes-detached{position:absolute;pointer-events:auto;touch-action:none;width:240px;max-height:310px;overflow:auto;box-shadow:0 8px 24px #0004;background:#fff6ae;border-top:14px solid #e9b86d;padding:15px;white-space:pre-wrap;border-radius:5px;transform:rotate(-3deg);animation:raf-note-paper-open .2s}.raf-notes-detached:before{content:'📌';position:absolute;right:47%;top:-20px;font-size:20px}.raf-notes-detached p{overflow-wrap:anywhere}.raf-notes-detached div{display:flex;gap:5px;flex-wrap:wrap}.raf-notes-detached button{cursor:pointer;border-radius:6px;border:1px solid #846b4a;background:#fff7d3;padding:5px}.raf-note-throw{animation:raf-note-trash .24s forwards}.raf-note-return{animation:raf-note-trash .24s reverse forwards}
+@keyframes raf-note-paper-open{0%{transform:rotateX(75deg);opacity:.4}100%{transform:rotateX(0);opacity:1}}
+@keyframes raf-note-page-flip{0%{transform:perspective(750px) rotateY(-37deg);opacity:.5}100%{transform:perspective(750px) rotateY(0);opacity:1}}
+@keyframes raf-note-trash{to{transform:translateY(160px) rotate(55deg) scale(.15);opacity:0}}
+@media(prefers-reduced-motion:reduce){.raf-notes-paper,.raf-note-flip,.raf-notes-detached,.raf-note-throw,.raf-note-return{animation:none!important}}
+@media(max-width:480px){.raf-notes-dock{bottom:8px;left:5px}.raf-notes-dock button{font-size:11px;padding:7px}.raf-notes-popover{left:4px;bottom:64px;width:calc(100vw - 8px)}}
+
+/* Patch 114.4 — Keep the familiar floating notebook with personal page switch and to-do mode. */
+.raf-notes-popover{width:min(480px,94vw);height:min(570px,78dvh);min-width:300px;min-height:340px;max-width:calc(100vw - 15px);max-height:calc(100dvh - 90px);resize:both;overflow:auto}
+.raf-notes-paper{display:flex;flex-direction:column;gap:8px}
+.raf-notes-paper label{margin-bottom:3px}
+.raf-notes-paper #rafNotesTextWrap{flex:1;min-height:125px}
+.raf-notes-paper #rafNotesText{min-height:118px;height:100%;line-height:1.85;resize:vertical}
+.raf-notes-bottom-switch{display:flex;gap:6px;align-items:center;justify-content:stretch;margin-top:auto}
+.raf-notes-bottom-switch button{flex:1;min-height:36px;border:1px solid #88704a;background:#fbebbc;color:#352912;border-radius:8px;font:700 12px inherit;cursor:pointer;padding:6px}
+.raf-notes-bottom-switch button[aria-pressed="true"]{background:#997641;color:#fff;border-color:#634922;box-shadow:inset 0 1px 3px #0003}
+.raf-notes-personal-pages{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;padding-top:7px;border-top:1px solid #b9a67a}
+.raf-notes-personal-pages button,.raf-notes-task-add button,.raf-notes-task-row button{padding:5px 8px;border-radius:6px;border:1px solid #97815f;background:#fbe6b2;color:#3f311c;cursor:pointer;font-weight:700}
+.raf-notes-personal-pages button:disabled{opacity:.45;cursor:not-allowed}
+.raf-notes-personal-pages span{font-size:12px;font-weight:800;margin-inline:4px}
+.raf-notes-todo[hidden],#rafNotesTextWrap[hidden]{display:none!important}
+.raf-notes-todo{min-height:130px;overflow-y:auto;max-height:250px}
+.raf-notes-todo-items{display:grid;gap:6px}
+.raf-notes-task-row{display:flex;align-items:center;gap:6px;padding:5px;background:#fff9ddbd;border:1px solid #d3c19f;border-radius:7px}
+.raf-notes-task-row input[type=checkbox]{width:19px;height:19px;flex:0 0 auto;cursor:pointer}
+.raf-notes-task-row input[type=text]{flex:1;min-width:0;border:none;background:transparent;font:inherit;outline-offset:2px}
+.raf-notes-task-row.done input[type=text]{text-decoration:line-through;opacity:.64}
+.raf-notes-task-add{display:flex;gap:6px;margin-top:8px}
+.raf-notes-task-add input{min-width:0;flex:1}
+.raf-notes-popover button:focus-visible,.raf-notes-popover input:focus-visible{outline:2px solid #195c99;outline-offset:2px}
+@media(max-width:480px){.raf-notes-popover{left:4px;bottom:64px;width:calc(100vw - 8px);max-width:calc(100vw - 8px);min-width:0;max-height:calc(100dvh - 74px);resize:vertical}.raf-notes-personal-pages button{padding:5px 6px;font-size:11px}}

@@ -1,0 +1,77 @@
+/* Local interactive TEST control, always within the current site. */
+.raf-test-launch{border:1px solid #97782e;background:#fff5dc;color:#3b2e17;border-radius:999px;padding:.54rem .8rem;font-weight:800;cursor:pointer;white-space:nowrap}
+.raf-test-launch:hover{background:#fff0bb}
+.raf-test-dialog{position:fixed;inset:0;max-width:none;max-height:none;width:100vw;height:100dvh;margin:0;padding:0;border:0;background:#f4f2ec;color:#201e1c;overflow:auto;z-index:2147483500}
+.raf-test-dialog::backdrop{background:#101010a8}
+.raf-test-login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:1rem}
+.raf-test-card{width:min(440px,100%);background:#fff;border:1px solid #ddd;border-radius:18px;padding:1.5rem;box-shadow:0 10px 40px #0002;display:grid;gap:1rem}
+.raf-test-card h2{margin:0}.raf-test-card label{display:grid;gap:.4rem;font-weight:700}.raf-test-card input{padding:.8rem;font:inherit;border:1px solid #bbb;border-radius:8px}
+.raf-test-card button,.raf-test-tools button,.raf-test-tools select{font:inherit;padding:.55rem .8rem;border:1px solid #bbb;border-radius:8px;background:#fff;cursor:pointer}
+.raf-test-card button[type=submit]{background:#203f33;color:#fff}
+.raf-test-error{color:#a12626;min-height:1.5em}
+.raf-test-lab{height:100%;min-height:600px;display:flex;flex-direction:column}
+.raf-test-tools{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;padding:.7rem;border-bottom:1px solid #ccc;background:#fff;position:sticky;top:0;z-index:2}
+.raf-test-tools strong{margin-inline-end:auto}.raf-test-tools .raf-test-live{color:#a53030;font-weight:bold}
+.raf-test-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem;padding:.5rem;flex:1;min-height:0}
+.raf-test-pane{border:1px solid #bbb;border-radius:12px;display:flex;flex-direction:column;min-height:350px;overflow:hidden;background:#fff}
+.raf-test-pane-header{padding:.45rem .65rem;display:flex;align-items:center;gap:.5rem;background:#efefef;font-weight:700}
+.raf-test-pane-header select{margin-inline-start:auto;max-width:55%}
+.raf-test-pane iframe{width:100%;height:100%;flex:1;border:0;background:white}
+.raf-test-hint{font-size:.85rem;color:#565656;margin:0;padding:.3rem .7rem}
+[hidden].raf-test-login,[hidden].raf-test-lab{display:none}
+@media(max-width:720px){.raf-test-split{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.raf-test-pane{min-height:380px}.raf-test-tools{position:relative}.raf-test-dialog{height:100dvh}}
+
+.raf-test-pane-header{flex-wrap:wrap}.raf-test-balance{width:100%;font-size:.77rem;font-weight:normal;color:#47584b}
+
+.raf-is-test #rafTestOpen,.raf-is-test #rafTestDialog{display:none!important}
+.raf-payment-review{padding:1rem;border:1px solid #ccc;border-radius:12px;margin-top:1rem}.raf-payment-review button{margin:.3rem}.raf-payment-resubmit{padding:.7rem;margin:.7rem 0;background:#fff8ee;border:1px solid #e3bd84;border-radius:10px}.raf-payment-resubmit label{display:block}.raf-payment-resubmit button{margin-top:.4rem}
+
+/* TEST entry never appears on the public site or while administration is locked. */
+body.admin-locked .raf-test-launch,.raf-test-launch[hidden]{display:none!important}
+
+/* P33 — optional third TEST pane and configurable viewports. */
+.raf-test-setup{display:grid;gap:.55rem;border:1px solid #bbb;border-radius:10px;padding:1rem;min-width:0}
+.raf-test-setup legend{font-weight:800;padding-inline:.35rem}
+.raf-test-setup select,.raf-test-tools select,.raf-test-float select{font:inherit;min-width:0;border:1px solid #aaa;border-radius:8px;padding:.35rem;background:white}
+.raf-test-setup label[hidden]{display:none!important}
+.raf-test-subnote{margin:0;font-size:.8rem;line-height:1.5;color:#625846}
+.raf-test-split[data-count="1"]{grid-template-columns:minmax(0,1fr)}
+.raf-test-split[data-arrangement="stack"]{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(350px,1fr))}
+.raf-test-split[data-count="1"][data-arrangement="stack"]{grid-template-rows:minmax(350px,1fr)}
+.raf-test-pane[hidden],.raf-test-float[hidden]{display:none!important}
+.raf-test-rotate{border:1px solid #aaa;background:#fff;border-radius:7px;padding:.3rem .45rem;cursor:pointer;white-space:nowrap}
+.raf-test-pane[data-orientation="portrait"] iframe,.raf-test-float[data-orientation="portrait"] iframe{width:min(100%,430px);margin-inline:auto}
+.raf-test-float{position:fixed;top:105px;left:max(8px,calc(100vw - 610px));width:min(550px,90vw);height:min(640px,78dvh);min-width:min(320px,92vw);min-height:250px;max-width:100vw;max-height:95dvh;resize:both;overflow:hidden;z-index:7;background:#fff;border:2px solid #536f64;border-radius:12px;box-shadow:0 15px 55px #0007;display:flex;flex-direction:column}
+.raf-test-float-bar{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;min-height:46px;padding:.4rem .5rem;background:#e7eee9;cursor:grab;touch-action:none;user-select:none}
+.raf-test-float-bar:active{cursor:grabbing}
+.raf-test-float-bar strong{margin-inline-end:auto;font-size:.83rem}
+.raf-test-float-bar button{font:inherit;border:1px solid #aaa;background:#fff;border-radius:6px;padding:.25rem .45rem;cursor:pointer}
+.raf-test-float .raf-test-balance{padding:.2rem .55rem;background:#f7f7f7}
+.raf-test-float iframe{flex:1;min-height:100px;width:100%;height:100%;border:0;background:white}
+.raf-test-float-tip{font-size:.69rem;background:#f7f7f7;text-align:center;padding:.2rem}
+.raf-test-tools #rafTestPopupToggle{background:#e8f5e9;font-weight:700}
+@media(max-width:720px){.raf-test-split[data-arrangement="side"]{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(350px,1fr))}.raf-test-split[data-count="1"]{grid-template-rows:1fr}.raf-test-float{min-width:min(280px,90vw)}}
+
+/* P42 / task 86: third TEST overlay transparency and safe click-through. */
+.raf-test-opacity-control,.raf-test-clickthrough-control{display:flex;align-items:center;gap:.25rem;padding:.1rem .2rem;font-size:.76rem;cursor:pointer;white-space:nowrap}
+.raf-test-opacity-control input{width:90px;max-width:15vw;accent-color:#386857;cursor:ew-resize}
+.raf-test-clickthrough-control input{width:16px;height:16px;accent-color:#386857}
+.raf-test-float[data-click-through="true"]{pointer-events:none!important;user-select:none}
+.raf-test-tools #rafTestClickThroughRestore:not([hidden]){border:2px solid #386857;background:#fff4bc;color:#18271f;font-weight:700}
+
+/* Fixed accessible Click Through toggle remains outside the pointer-transparent pane. */
+.raf-test-tools #rafTestClickThroughRestore:not([hidden]){display:inline-flex;position:relative;z-index:15;align-items:center;justify-content:center;min-height:38px;border:2px solid #386857;background:#f8f2da;color:#18271f;font-weight:800;pointer-events:auto!important}
+.raf-test-tools #rafTestClickThroughRestore[aria-pressed="true"]{background:#ffe6a3}
+
+/* Patch 98: LIVE/TEST feature-list parity diagnostics in each test pane. */
+.raf-test-menu-status{font-size:11px;line-height:1.5;color:#27654a;overflow-wrap:anywhere}
+.raf-test-menu-status[data-ok="false"]{color:#a63d2e;font-weight:700}
+
+/* Keep the only Click Through exit control above a dragged third TEST screen. */
+.raf-test-tools{z-index:20}
+.raf-test-tools #rafTestClickThroughRestore:not([hidden]){z-index:21}
+/* p150: TEST room only. Screens come right after the top bar and are tall enough to use; the controls and notes follow below. */
+.raf-test-dialog .raf-test-lab{height:auto;min-height:100%}
+.raf-test-dialog .raf-test-tools{order:-2}
+.raf-test-dialog .raf-test-split{order:-1;flex:none;grid-template-rows:none!important;grid-auto-rows:auto}
+.raf-test-dialog .raf-test-pane{height:max(420px,calc(100dvh - 150px));min-height:420px}

@@ -1,0 +1,173 @@
+/* على الرف — تنسيقات دفعة القايمة (84، 65، 76) */
+/* 84: خانات الصفقة الأسبوعية الفاضية تاخد عرض كارت طبيعي ومفيش نص رأسي */
+.weekly-deal-grid .book-slot { min-width: 0; min-height: 260px; }
+.weekly-deal-grid .book-slot-cover { min-height: 230px; }
+.weekly-deal-grid .book-slot-line { writing-mode: horizontal-tb; }
+.weekly-deal-grid .book-card { min-width: 0; }
+
+/* 65: العداد حجمه ثابت مهما اتحرك */
+#rafTreasureClock { box-sizing: border-box; }
+#rafTreasureClock.raf-treasure-clock { max-width: 340px; }
+
+/* 76: بانر الترحيب بالشخصية — طرف ← منتصف (وقفة) ← طرف تاني */
+.raf-presentation-banner.raf-welcome-travel {
+  animation: raf-welcome-travel 4.6s cubic-bezier(.42, 0, .25, 1) both;
+}
+@keyframes raf-welcome-travel {
+  0% { transform: translateX(-125vw); opacity: 0; }
+  26% { transform: translateX(0); opacity: var(--raf-welcome-opacity, .95); }
+  74% { transform: translateX(0); opacity: var(--raf-welcome-opacity, .95); }
+  100% { transform: translateX(125vw); opacity: 0; }
+}
+.raf-presentation-banner .raf-welcome-char {
+  width: 64px; height: 64px; object-fit: contain;
+  filter: drop-shadow(0 6px 12px #0003);
+  animation: raf-welcome-bob 1.3s ease-in-out infinite;
+}
+@keyframes raf-welcome-bob { 50% { transform: translateY(-8px) rotate(-3deg); } }
+@media (max-width: 600px) {
+  .raf-presentation-banner .raf-welcome-char { width: 46px; height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .raf-presentation-banner.raf-welcome-travel { animation-duration: .01s; }
+  .raf-presentation-banner .raf-welcome-char { animation: none; }
+}
+
+/* 84: صف الصفقة الأسبوعية لما الإدارة ما اختارتش كتب — 3 كروت جنب بعض */
+.weekly-deal-demo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.weekly-deal-demo-grid .book-card{min-width:0}
+@media (max-width:900px){.weekly-deal-demo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.weekly-deal-demo-grid{grid-template-columns:1fr}}
+
+/* 84: القايمة الفاضية بتتخفي حتى لو السلايدر حاطط display:flex !important */
+#weekly-dealGrid[hidden],.weekly-deal-grid[hidden]{display:none!important}
+
+/* 84/76: عنوان القسم ما يتخبى تحت الشريط الثابت، وبانر الترحيب ما يعديش فوق الشريط */
+html{scroll-padding-top:104px}
+main > section[id],main > .section-shell[id]{scroll-margin-top:104px}
+.raf-presentation-banner[data-position=top]{top:112px}
+.raf-presentation-banner[data-position=center]{top:42%}
+
+main > .book-language-tabs + .home-category-nav,
+main > .book-language-tabs + nav,
+#bookLanguageTabs + #homeCategoryNav,
+#bookLanguageTabs + .home-category-nav{margin-top:30px}
+@media(max-width:600px){main > .book-language-tabs + .home-category-nav,#bookLanguageTabs + #homeCategoryNav{margin-top:22px}}
+
+/* 13: متصفح الكتب الدراسية سنة → مادة → كتب */
+.raf-study-browser{display:grid;gap:14px;margin:6px 0 20px}
+.raf-study-step{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.raf-study-step>strong{font-size:.9rem;color:var(--muted)}
+.raf-study-chips{display:flex;gap:8px;flex-wrap:wrap}
+.raf-study-chip{padding:8px 14px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:999px;background:var(--card);color:inherit;cursor:pointer;font:inherit;font-size:.9rem}
+.raf-study-chip.is-on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* 81: أيقونات الأقسام تملأ الزر، ترفع لفوق عند الهوفر ويظهر الاسم تحتها */
+#homeCategoryNav .home-category-chip{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:6px}
+#homeCategoryNav .home-category-chip .raf-book-ribbon-icon{width:100%!important;height:100%!important;min-width:0;max-width:none!important;max-height:none!important;object-fit:contain;border-radius:12px;transition:transform .25s ease}
+#homeCategoryNav .home-category-chip span{position:absolute;inset-inline:4px;bottom:5px;text-align:center;font-size:11px;line-height:1.2;color:var(--ink);background:color-mix(in srgb,var(--card) 88%,transparent);border-radius:8px;padding:2px 4px;opacity:0;transform:translateY(8px);transition:opacity .25s ease,transform .25s ease;pointer-events:none}
+#homeCategoryNav .home-category-chip:hover .raf-book-ribbon-icon,
+#homeCategoryNav .home-category-chip:focus-visible .raf-book-ribbon-icon,
+#homeCategoryNav .home-category-chip.active .raf-book-ribbon-icon{transform:translateY(-16%) scale(.92)}
+#homeCategoryNav .home-category-chip:hover span,
+#homeCategoryNav .home-category-chip:focus-visible span,
+#homeCategoryNav .home-category-chip.active span{opacity:1;transform:none}
+@media(max-width:600px){#homeCategoryNav .home-category-chip span{font-size:10px;bottom:4px}}
+
+/* 81 (v2): الأيقونة تملأ الزرار، وعند الهوفر/اللمس ترتفع ويظهر الاسم تحتها */
+#homeCategoryNav[data-shared-book-ribbon] .raf-book-ribbon-chips .home-category-chip,
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip{min-height:80px;height:80px;padding:6px!important;overflow:hidden;position:relative}
+#homeCategoryNav[data-shared-book-ribbon] .raf-book-ribbon-chips .home-category-chip .raf-book-ribbon-icon,
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip .raf-book-ribbon-icon{width:100%!important;height:100%!important;flex:1 1 auto!important;max-width:none!important;max-height:none!important;object-fit:contain!important;border-radius:12px}
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip span{position:absolute!important;inset-inline:3px!important;bottom:2px!important;z-index:10;text-align:center;font-size:11px!important;line-height:1.15;color:var(--ink);background:color-mix(in srgb,var(--card) 90%,transparent);border-radius:8px;padding:1px 3px;opacity:0!important;transform:translateY(6px);transition:opacity .2s ease,transform .2s ease;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#homeCategoryNav[data-shared-book-ribbon] .raf-book-ribbon-chips>button:is(:hover,:focus-visible,.raf-category-tap,.active)>.raf-book-ribbon-icon,
+#homeCategoryNav .raf-book-ribbon-chips>button:is(:hover,:focus-visible,.raf-category-tap,.active)>.raf-book-ribbon-icon{animation:none!important;transform:translateY(-20%) scale(.96)!important;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}
+#homeCategoryNav .raf-book-ribbon-chips>button:is(:hover,:focus-visible,.raf-category-tap,.active) span{opacity:1!important;transform:none!important}
+
+/* 81 (v4): الوضع العادي = الأيقونة مالية الزرار بدون اسم. الهوفر/اللمس = الأيقونة ترتفع وتكبر ويظهر الاسم كامل تحتها */
+#homeCategoryNav[data-shared-book-ribbon] .raf-book-ribbon-chips .home-category-chip,
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip{height:104px!important;min-height:104px!important;padding:4px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;position:relative!important;overflow:visible!important}
+#homeCategoryNav[data-shared-book-ribbon] .raf-book-ribbon-chips .home-category-chip .raf-book-ribbon-icon,
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip .raf-book-ribbon-icon{width:100%!important;height:100%!important;flex:1 1 auto!important;min-height:0!important;max-height:none!important;max-width:none!important;object-fit:contain!important;border-radius:10px;transform:none;transition:transform .24s ease,filter .24s ease}
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip>span:not([class]),
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip>span[class=""]{position:absolute!important;top:auto!important;inset-block-start:auto!important;height:auto!important;max-height:none!important;inset-inline:2px!important;bottom:2px!important;left:2px!important;right:2px!important;z-index:6;visibility:hidden!important;opacity:0!important;transform:translateY(6px)!important;font-family:Arial,Helvetica,sans-serif!important;font-size:12px!important;font-weight:700!important;line-height:1.15!important;color:#1f2a24!important;background:color-mix(in srgb,var(--card) 94%,transparent)!important;border:0!important;border-radius:7px!important;padding:2px 3px!important;box-shadow:0 2px 6px rgba(0,0,0,.10)!important;width:auto!important;max-width:none!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;text-align:center;pointer-events:none!important;transition:opacity .2s ease,transform .2s ease,visibility .2s}
+#homeCategoryNav[data-shared-book-ribbon] .raf-book-ribbon-chips>button:is(:hover,:focus-visible,.raf-category-tap)>.raf-book-ribbon-icon,
+#homeCategoryNav .raf-book-ribbon-chips>button:is(:hover,:focus-visible,.raf-category-tap)>.raf-book-ribbon-icon{animation:none!important;transform:translateY(-14px) scale(1.04)!important;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
+#homeCategoryNav .raf-book-ribbon-chips>button:is(:hover,:focus-visible,.raf-category-tap)>span:not([class]),
+#homeCategoryNav .raf-book-ribbon-chips>button:is(:hover,:focus-visible,.raf-category-tap)>span[class=""]{visibility:visible!important;opacity:1!important;transform:none!important}
+@media(max-width:600px){#homeCategoryNav .raf-book-ribbon-chips .home-category-chip>span:not([class]),#homeCategoryNav .raf-book-ribbon-chips .home-category-chip>span[class=""]{font-size:11px!important}}
+
+/* 81 (v7): اللوح يتهز ويتأرجح على السلسلتين زي الحقيقي (تذبذب مخمد) */
+@keyframes rafPlankSwing{
+0%{rotate:-10deg}
+14%{rotate:8deg}
+30%{rotate:-6deg}
+46%{rotate:4.5deg}
+62%{rotate:-3deg}
+76%{rotate:2deg}
+88%{rotate:-1deg}
+100%{rotate:0deg}}
+#homeCategoryNav .raf-book-ribbon-chips>button:is(:hover,:focus-visible,.raf-category-tap)>span:not([class]),
+#homeCategoryNav .raf-book-ribbon-chips>button:is(:hover,:focus-visible,.raf-category-tap)>span[class=""]{transform-origin:50% -16px!important;rotate:0deg;animation:rafPlankSwing 2s cubic-bezier(.3,.75,.4,1) 1 both!important}
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip>span:not([class])::before,
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip>span:not([class])::after,
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip>span[class=""]::before,
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip>span[class=""]::after{background:linear-gradient(180deg,#e7ded0,#9a9184 45%,#6f675c)!important;box-shadow:inset 0 0 1px rgba(255,255,255,.9),0 0 2px rgba(0,0,0,.5)!important;width:2px!important}
+/* 81 (v6): الاسم ينزل على لوح خشب مربوط بسلسلتين، بخط أسود، عند الهوفر/اللمس بس */
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip>span:not([class]),
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip>span[class=""]{
+left:50%!important;right:auto!important;bottom:-26px!important;top:auto!important;
+width:max-content!important;max-width:132%!important;min-width:0!important;
+transform:translate(-50%,8px)!important;opacity:0!important;visibility:hidden!important;
+font-family:Arial,Helvetica,sans-serif!important;font-size:12px!important;font-weight:700!important;
+line-height:1.15!important;color:#140f08!important;text-align:center!important;
+padding:4px 9px!important;border-radius:5px!important;
+background:repeating-linear-gradient(90deg,rgba(58,31,12,.16) 0 1px,rgba(255,255,255,0) 1px 7px),repeating-linear-gradient(0deg,rgba(78,44,18,.10) 0 2px,rgba(255,255,255,0) 2px 6px),linear-gradient(180deg,#ab7341,#8a5527 55%,#6d3f1a)!important;
+border:1px solid #57320f!important;
+box-shadow:inset 0 1px 0 rgba(255,226,182,.38),0 3px 6px rgba(0,0,0,.35)!important;
+z-index:8!important;pointer-events:none!important;
+white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+transition:opacity .2s ease,transform .2s ease,visibility .2s!important}
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip>span:not([class])::before,
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip>span:not([class])::after,
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip>span[class=""]::before,
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip>span[class=""]::after{content:"";position:absolute;top:-14px;width:3px;height:14px;border-radius:2px;background:repeating-linear-gradient(180deg,#d3cabb 0 2px,#867e70 2px 4px);box-shadow:0 0 2px rgba(0,0,0,.45)}
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip>span:not([class])::before,
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip>span[class=""]::before{left:16%}
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip>span:not([class])::after,
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip>span[class=""]::after{right:16%}
+#homeCategoryNav .raf-book-ribbon-chips>button:is(:hover,:focus-visible,.raf-category-tap)>span:not([class]),
+#homeCategoryNav .raf-book-ribbon-chips>button:is(:hover,:focus-visible,.raf-category-tap)>span[class=""]{visibility:visible!important;opacity:1!important;transform:translate(-50%,0)}
+
+#homeCategoryNav.home-category-nav{overflow:visible!important}
+#homeCategoryNav .raf-book-ribbon-chips{overflow-y:visible!important;overflow-x:auto!important}
+/* 81 (v5): الأيقونة تطلع فوق حدود الزرار وتكبر، من غير قص */
+#homeCategoryNav .raf-book-ribbon-chips{padding-top:54px!important;margin-top:-46px!important;padding-bottom:46px!important;margin-bottom:-36px!important;overflow:visible!important}
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip{overflow:visible!important;isolation:auto!important}
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip:is(:hover,:focus-visible,.raf-category-tap){z-index:60!important}
+#homeCategoryNav .raf-book-ribbon-chips>button:is(:hover,:focus-visible,.raf-category-tap)>.raf-book-ribbon-icon,
+#homeCategoryNav[data-shared-book-ribbon] .raf-book-ribbon-chips>button:is(:hover,:focus-visible,.raf-category-tap)>.raf-book-ribbon-icon{animation:none!important;transform:translateY(-34px) scale(1.2)!important;transform-origin:center center!important;filter:drop-shadow(0 7px 12px rgba(0,0,0,.28))!important}
+
+/* p171: الشخصيات المكتشفة بتلف حوالين عداد الوقت */
+#rafTreasureOrbit{position:fixed;width:0;height:0;transform:translate(-50%,-50%);pointer-events:none;z-index:9996;display:none}
+#rafTreasureOrbit .raf-treasure-orbit-char{position:absolute;left:0;top:0;width:46px;height:46px;object-fit:contain;border-radius:50%;background:color-mix(in srgb,var(--card) 85%,transparent);padding:2px;box-shadow:0 4px 10px rgba(0,0,0,.28);will-change:transform}
+#rafTreasureOrbit.is-stopped .raf-treasure-orbit-char{opacity:.92}
+@media(max-width:600px){#rafTreasureOrbit .raf-treasure-orbit-char{width:38px;height:38px}}
+
+/* 83: قائمة اختيار الكتاب ببحث واحدة */
+.raf-explore-booklist{max-height:280px;overflow:auto;border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:14px;background:var(--card);box-shadow:0 10px 26px rgba(0,0,0,.12);margin-top:6px;padding:4px}
+.raf-explore-booklist button{display:block;width:100%;text-align:start;background:none;border:0;border-radius:10px;padding:9px 12px;font:inherit;color:var(--ink);cursor:pointer}
+.raf-explore-booklist button:hover,.raf-explore-booklist button:focus-visible{background:color-mix(in srgb,var(--gold) 16%,var(--card))}
+.raf-explore-empty{margin:0;padding:10px 12px;color:var(--muted)}
+
+/* 81 (v8): اللوح في نص الزرار بالظبط — مفيش إزاحة يمين أو شمال */
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip>span:not([class]),
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip>span[class=""]{left:50%!important;right:auto!important;inset-inline:auto!important;transform:translateX(-50%) translateY(6px)!important}
+#homeCategoryNav .raf-book-ribbon-chips>button:is(:hover,:focus-visible,.raf-category-tap,.active)>span:not([class]),
+#homeCategoryNav .raf-book-ribbon-chips>button:is(:hover,:focus-visible,.raf-category-tap,.active)>span[class=""]{left:50%!important;right:auto!important;inset-inline:auto!important;transform:translateX(-50%)!important;transform-origin:50% -16px!important}
+
+/* 81 (v9): توسيط مضمون بالمارجن الأوتوماتيك بدل الإزاحة اليدوية */
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip>span:not([class]),
+#homeCategoryNav .raf-book-ribbon-chips .home-category-chip>span[class=""]{left:0!important;right:0!important;inset-inline:0!important;margin-inline:auto!important;width:max-content!important;max-width:calc(100% - 6px)!important;text-align:center!important;transform:translateY(6px)!important}
+#homeCategoryNav .raf-book-ribbon-chips>button:is(:hover,:focus-visible,.raf-category-tap,.active)>span:not([class]),
+#homeCategoryNav .raf-book-ribbon-chips>button:is(:hover,:focus-visible,.raf-category-tap,.active)>span[class=""]{left:0!important;right:0!important;inset-inline:0!important;margin-inline:auto!important;width:max-content!important;max-width:calc(100% - 6px)!important;text-align:center!important;transform:none!important;transform-origin:50% -16px!important}

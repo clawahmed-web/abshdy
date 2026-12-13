@@ -1,0 +1,18 @@
+
+/* Patch 100: physical-size reference preview. Never auto-shrink the real-size sticker. */
+.raf-sticker-live-preview{display:block;min-width:0;background:#faf7f0;max-width:100%;}
+.raf-sticker-physical-controls{display:grid;gap:.6rem;align-items:start;width:100%;}
+.raf-sticker-physical-controls label{font-weight:500!important;max-width:100%}
+.raf-sticker-physical-controls input[type="range"]{width:min(100%,420px)}
+.raf-sticker-physical-controls output{display:inline;font-variant-numeric:tabular-nums}
+.raf-sticker-physical-card{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e7e0ce,#fcfbf3);border:2px solid #745638;border-radius:12px;box-shadow:0 2px 8px #0002;font-weight:700;flex-shrink:0;box-sizing:border-box;max-width:none}
+.raf-sticker-physical-controls button{width:max-content;border:1px solid #7e6247;padding:.4rem .8rem;border-radius:8px;background:#fff;cursor:pointer}
+.raf-sticker-calibration-warning{font-size:.8rem;line-height:1.6;color:#554935;margin:0}
+.raf-sticker-physical-scroll{overflow:auto;max-width:100%;width:100%;min-height:200px;border:1px solid #dfd1b5;background:repeating-linear-gradient(0deg,#fff,#fff 23px,#f6f4ed 24px);border-radius:9px;direction:ltr;overscroll-behavior:contain}
+.raf-sticker-physical-stage{display:flex;justify-content:flex-start;align-items:flex-start;padding:16px;min-width:max-content;min-height:180px}
+.raf-sticker-physical-demo{box-sizing:border-box;flex:0 0 auto;border:2px dashed #805c32;background:#fff;box-shadow:0 4px 12px #0002;display:grid;place-items:center;overflow:hidden}
+.raf-sticker-physical-demo img{width:100%;height:100%;object-fit:contain}
+.raf-sticker-physical-readout{font-weight:750;margin:.6rem 0 .1rem;direction:rtl}
+.raf-sticker-admin-size input[readonly]{background:#edece9!important;color:#554c41;opacity:1;cursor:default}
+@media(max-width:600px){.raf-sticker-live-preview{padding:.65rem}.raf-sticker-physical-stage{padding:10px}.raf-sticker-physical-scroll{min-height:180px}}
+@media(prefers-reduced-motion:reduce){.raf-sticker-physical-demo,.raf-sticker-physical-card{animation:none!important;transition:none!important}}

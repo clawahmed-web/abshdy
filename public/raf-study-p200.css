@@ -1,0 +1,9 @@
+.raf-study-bar{display:grid;gap:8px;margin:0 0 14px}
+.raf-study-grades,.raf-study-subjects{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.raf-study-grade,.raf-study-subject{flex:0 0 auto;border:1px solid #d8c7a7;background:#fffdf6;color:#2f5449;border-radius:999px;padding:7px 13px;font:700 12.5px/1.2 var(--sans,'Cairo',Tahoma,sans-serif);cursor:pointer}
+.raf-study-grade.is-active,.raf-study-subject.is-active{background:#2f5449;border-color:#2f5449;color:#fffdf6}
+.raf-study-grade:focus-visible,.raf-study-subject:focus-visible{outline:2px solid #2f5449;outline-offset:2px}
+.raf-study-note{margin:0;font-size:12px;color:#8a7857}
+.raf-study-empty{grid-column:1/-1}
+body[data-theme="night"] .raf-study-grade,body[data-theme="night"] .raf-study-subject{background:#1b2b3f;border-color:#2f4257;color:#e8edf2}
+body[data-theme="night"] .raf-study-grade.is-active,body[data-theme="night"] .raf-study-subject.is-active{background:#e8c17c;border-color:#e8c17c;color:#16243a}

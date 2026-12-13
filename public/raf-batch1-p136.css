@@ -1,0 +1,6 @@
+/* 136: long sections skip rendering until near the viewport. 149: light icon entrance. */
+main section.section-shell{content-visibility:auto;contain-intrinsic-size:auto 700px}
+@media (prefers-reduced-motion:no-preference){
+ .raf-section-enter .section-icon,.raf-section-enter img[src*="ui-icons"],.raf-section-enter .section-mascot{animation:rafIconIn .5s ease both}
+ @keyframes rafIconIn{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}
+}

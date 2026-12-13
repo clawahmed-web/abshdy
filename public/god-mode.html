@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#203d35">
+  <title>God Mode — مكتبة العرب</title>
+  <link rel="stylesheet" href="styles.css?v=20261209a">
+  <link rel="stylesheet" href="admin.css?v=20261120d">
+  <link rel="stylesheet" href="layout-scale.css?v=20261120p7">
+  <link rel="stylesheet" href="responsive-fix.css?v=20261120p12">
+  <script src="layout-scale.js?v=20261120p7" defer></script>
+  <script src="gift-wallet-ownership.js?v=20261121"></script>
+  <script src="test-frame-bridge.js?v=20261121"></script>
+  <link rel="stylesheet" href="test-console.css?v=20261121">
+  <link rel="stylesheet" href="transaction-inbox.css?v=20261121">
+  <link rel="stylesheet" href="fluid-layout.css?v=20261121-wide">
+  <link rel="stylesheet" href="language-layout.css?v=20261121task45">
+</head>
+<body class="god-mode-page">
+  <header class="admin-topbar"><a class="admin-brand" href="admin.html"><span class="brand-mark">ع</span><span><strong>EL 3RAB</strong><small>God Mode · إدارة العملاء</small></span></a><a class="site-open" href="admin.html">إعدادات الموقع ←</a></header>
+  <main class="god-mode-main">
+    <section class="admin-section-heading"><span class="eyebrow"><i></i> إدارة حسابات القراء</span><h1>God <em>Mode</em></h1><p>ابحث عن حساب عميل وعدّل بياناته ونقاطه وتحدي القراءة. هذه الصفحة منفصلة عن إعدادات الموقع.</p></section>
+    <section class="admin-card" id="godAuthCard">
+      <form id="godSetupForm" hidden><h2>إعداد دخول الإدارة لأول مرة</h2><p>أنشئ اسم مستخدم وكلمة مرور خاصة بـ God Mode.</p><label>اسم المستخدم<input name="username" required minlength="3"></label><label>كلمة المرور<input name="password" type="password" required minlength="10"></label><button class="apply-color">إنشاء دخول الإدارة</button></form>
+      <form id="godLoginForm" hidden><h2>تسجيل دخول الإدارة</h2><p class="form-note">اكتب اسم الموظف وكلمة مروره للدخول بصلاحياته فقط. اسم الموظف مع الـUniversal Password يفتح كل الصلاحيات مؤقتًا مع تسجيل العمليات باسم الموظف ومراجعتها ضمن سجل المالك. دخول المالك بالـUniversal Password ممكن بدون اسم مستخدم في النسخة المحلية.</p><label>اسم المستخدم (اختياري مع Universal Password)<input name="username"></label><label>كلمة المرور<input name="password" type="password" required></label><button class="apply-color">دخول</button></form>
+      <p class="form-note">تغييرات الأرصدة والحظر للتجربة المحلية فقط، ويمكن تعديلها من المتصفح؛ لا تعتبر صلاحيات آمنة أو رصيدًا ماليًا حقيقيًا. في هذه المعاينة بيانات الحسابات محفوظة على هذا المتصفح فقط. هذا الدخول ليس حماية إنتاجية قبل ربط الموقع بخادم وقاعدة بيانات.</p>
+    </section>
+    <section id="godDashboard" hidden><div class="admin-card"><h2>دفتر متابعة التعديلات (على هذا الجهاز فقط)</h2><p>المتصفح المحلي ليس سجل تدقيق آمنًا للإنتاج. انسخ بياناتك قبل الانتقال للخادم.</p><button type="button" id="godExportAudit">تصدير سجل التعديلات JSON</button><div id="godAuditPreview" class="manage-list" aria-live="polite"></div></div>
+      <div class="god-toolbar"><label>ابحث باسم المستخدم أو الاسم أو البريد أو الهاتف<input id="godSearch" type="search"></label><button type="button" id="godLogout">تسجيل الخروج</button></div>
+      <div class="god-columns"><div class="admin-card"><h2>حسابات العملاء <span id="godCustomerCount">0</span></h2><div id="godCustomerList" class="manage-list"></div></div><div class="admin-card"><h2 id="godCustomerTitle">اختار حسابًا</h2><div id="godCustomerDetails" class="manage-empty">تفاصيل العميل ستظهر هنا.</div><section id="godLibraryPanel" class="raf-library-god-panel" hidden><h3>كارت المكتبة وسجل الأختام</h3><div id="godLibrarySummary"></div><button type="button" id="godIssueLibrary">إصدار كارت مجاني للعميل من الإدارة</button></section><form id="godCustomerForm" hidden><input type="hidden" name="id"><label>اسم المستخدم<input name="username" readonly></label><label>الاسم الظاهر<input name="displayName" required></label><label>البريد الإلكتروني<input name="email" type="email" required></label><label>رقم الهاتف<input name="phone" required></label><label>رصيد النقاط<input name="points" type="number" step="1"></label><label>رصيد الائتمان المحلي (جنيه) <input name="creditBalance" type="number" min="0" step="0.01"></label><label>أكواد القسائم المخصصة للعميل (سطر لكل كود)<textarea name="vouchers" rows="3"></textarea></label><label class="check-row"><input name="blocked" type="checkbox"> إيقاف هذا الحساب محليًا مؤقتًا (ليس حماية خادم)</label><label>تأكيد كلمة المرور قبل تعديل نقاط العميل أو الأرصدة<input name="sensitivePassword" type="password" autocomplete="off" placeholder="كلمة مرور المالك أو God Mode أو Universal Password"></label><label>سبب تعديل الرصيد أو إيقاف الحساب (إجباري عند التغيير)<textarea name="changeReason" rows="2" placeholder="سبب إداري واضح"></textarea></label><label>بطاقة هدية مملوكة للحساب<select name="giftCardCode" id="godGiftCardCode"><option value="">لا تغيير</option></select></label><label>الرصيد الجديد للبطاقة المحددة<input name="giftCardBalance" id="godGiftCardBalance" type="number" min="0" step="0.01"></label><label>هدف تحدي القراءة<input name="goal" type="number" min="0"></label><label>موعد نهاية التحدي<input name="deadline" type="date"></label><label>الكتب المنجزة (كتاب في كل سطر)<textarea name="readBooks" rows="5"></textarea></label><label class="check-row"><input name="publicReadingList" type="checkbox"><span>قائمة «أريد قراءته» عامة</span></label><label>تغيير كلمة المرور (اختياري)<input name="newPassword" type="password" minlength="8"></label><button class="apply-color">حفظ بيانات العميل</button></form></div></div>
+    </section>
+  </main>
+  <link rel="stylesheet" href="raf-library-program.css?v=p88">
+  <link rel="stylesheet" href="raf-library-card-template.css?v=p88"><script src="raf-library-card-template.js?v=p88"></script><script src="raf-library-stock.js?v=p88" defer></script><script src="raf-library-program.js?v=p88"></script><script src="raf-library-admin.js?v=p88" defer></script>
+  <script src="translations-en.js?v=20261120d"></script><script src="i18n.js?v=20261120d"></script><script src="god-mode.js?v=p123-auth"></script>
+<script src="media-store.js?v=20261121-final"></script><script src="test-media-bridge.js?v=20261121"></script><script src="universal-icon-editor.js?v=20261121-every-icon"></script>
+<script src="transaction-chat-core.js?v=20261121"></script>
+  <script src="transaction-inbox.js?v=20261121"></script>
+<script src="western-digits.js?v=20261121"></script>
+  <script src="raf-click-away.js?v=20261121qa14"></script>
+</body>
+</html>

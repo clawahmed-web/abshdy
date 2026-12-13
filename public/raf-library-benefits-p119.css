@@ -1,0 +1,24 @@
+/* Public membership-benefits table and owner-configurable Excel-like grid. */
+.raf-benefits-display{box-sizing:border-box;min-width:0;margin:1.1rem 0;padding:1rem;border:1px solid rgba(110,102,85,.24);border-radius:14px;background:rgba(250,246,238,.82);color:#29271f}
+.raf-benefits-display[hidden]{display:none!important}
+.raf-benefits-title{margin:0 0 .75rem;font-size:1.13rem}
+.raf-benefits-table-scroll,.raf-benefits-editor-scroll{overflow:auto;max-width:100%;overscroll-behavior:contain;scrollbar-gutter:stable}
+.raf-benefits-table,.raf-benefits-editor-table{width:100%;border-collapse:collapse;font-size:.93rem;table-layout:auto}
+.raf-benefits-table td,.raf-benefits-table th,.raf-benefits-editor-table td,.raf-benefits-editor-table th{border:1px solid rgba(95,86,70,.28);padding:.55rem .7rem;text-align:start;vertical-align:middle;white-space:pre-wrap}
+.raf-benefits-table th{background:rgba(176,150,103,.19);font-weight:700}
+.raf-benefits-editor-table{min-width:480px}
+.raf-benefits-editor-table input{min-width:120px;max-width:250px;width:100%;box-sizing:border-box;border:1px solid #95a2ac;background:#fff;color:#1e2933;padding:.45rem .4rem;border-radius:5px;font:inherit}
+.raf-benefits-editor-table button{cursor:pointer;white-space:nowrap;font-size:.85rem;margin:.25rem 0}
+.raf-benefits-editor-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.7rem 0}
+.raf-benefits-editor-actions button{padding:.5rem .8rem;cursor:pointer}
+.raf-benefits-editor-fields{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin:.5rem 0}
+.raf-benefits-editor-fields label{display:flex;gap:.35rem;align-items:center}
+.raf-card88-form .raf-benefits-display{grid-column:1/-1}
+@media(min-width:950px){.raf-card88-preview-wrap:has(+ .raf-benefits-display:not([hidden])){max-width:100%}.raf-card88-form .raf-benefits-display{width:100%}}
+@media(max-width:720px){.raf-benefits-display{padding:.7rem}.raf-benefits-table{min-width:360px}.raf-benefits-table td,.raf-benefits-table th{padding:.4rem}}
+
+.raf-library-card-benefits-pair{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:1rem;min-width:0}
+.raf-library-card-benefits-pair .raf-card88-preview-wrap{grid-column:auto;min-width:0;margin:0}
+.raf-library-card-benefits-pair .raf-benefits-display{grid-column:auto;margin:0;min-width:0}
+.raf-library-card-benefits-pair .raf-benefits-display[hidden]{display:none!important}
+@media(max-width:820px){.raf-library-card-benefits-pair{grid-template-columns:minmax(0,1fr)}}

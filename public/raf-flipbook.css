@@ -1,0 +1,16 @@
+/* Touch-first book preview; the original clipped PDF remains the only document. */
+.raf-flipbook{inline-size:100%;max-inline-size:100%;min-inline-size:0;margin:auto;position:relative}
+.raf-flip-toolbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:10px;background:#faf5ed;border:1px solid #dacbb9;border-radius:12px}
+.raf-flip-toolbar button,.raf-flip-toolbar a{min-height:44px;max-width:100%;border:1px solid #bea98d;border-radius:9px;padding:8px 12px;font:inherit;background:#fff;color:#382d23;cursor:pointer;text-decoration:none}
+.raf-flip-toolbar button:disabled{opacity:.42;cursor:default}.raf-flip-toolbar output{min-width:6em;text-align:center;font-weight:700;direction:rtl}
+.raf-flip-toolbar label{display:flex;align-items:center;gap:6px}.raf-flip-toolbar input{min-width:75px;max-width:110px}
+.raf-flip-spread{width:min(100%,760px);height:min(65vh,640px);min-height:240px;overflow:hidden;margin:12px auto;display:flex;align-items:center;justify-content:center;perspective:1300px;touch-action:pan-y;background:linear-gradient(120deg,#e5d5bd,#f7f0e6);border-radius:12px}
+.raf-flip-paper{width:calc(100% * var(--raf-book-zoom,1));height:calc(100% * var(--raf-book-zoom,1));position:relative;background:white;box-shadow:8px 8px 22px #34271833;max-width:none;transform-style:preserve-3d;border-inline-start:5px solid #b8a48c}
+.raf-flip-paper iframe{width:100%;height:100%;border:0;background:white}
+.raf-flip-turn{pointer-events:none;position:absolute;inset:0;transform-origin:100% 50%;opacity:0;background:linear-gradient(90deg,#ffffff00,#eadaca88 52%,#ffffffbf)}
+.raf-flip-paper.turn-forward .raf-flip-turn{animation:raf-page-next .42s ease-out}.raf-flip-paper.turn-back .raf-flip-turn{animation:raf-page-prev .42s ease-out}
+@keyframes raf-page-next{0%{opacity:0;transform:rotateY(0)}32%{opacity:.82;transform:rotateY(-65deg)}100%{opacity:0;transform:rotateY(-175deg)}}
+@keyframes raf-page-prev{0%{opacity:0;transform:rotateY(175deg)}50%{opacity:.75;transform:rotateY(65deg)}100%{opacity:0;transform:rotateY(0)}}
+.raf-flip-hint{text-align:center;font-size:.81rem;color:#71685b}.raf-digital-sample-inner{max-width:min(98vw,900px);box-sizing:border-box}.raf-digital-sample-dialog{max-width:98vw;max-height:96dvh}
+@media(max-width:600px){.raf-flip-spread{height:min(56dvh,520px);min-height:260px}.raf-flip-toolbar{gap:6px;padding:6px}.raf-flip-toolbar button,.raf-flip-toolbar a{font-size:.85rem;padding:7px}.raf-flip-hint{font-size:.75rem}}
+@media(prefers-reduced-motion:reduce){.raf-flip-turn{animation:none!important}}

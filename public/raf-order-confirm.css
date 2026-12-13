@@ -1,0 +1,3 @@
+.raf-order-code-row{display:flex;align-items:center;justify-content:center;gap:.7rem;flex-wrap:wrap}
+.raf-order-code-row .order-confirm-code{margin:0;direction:ltr}
+.raf-order-code-row [data-copy-value]{min-width:85px}

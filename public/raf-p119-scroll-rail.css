@@ -1,0 +1,2 @@
+/* User request: no section title beside the floating scroll rail; keep the rail and its arrows. */
+.scroll-rail .rail-label{display:none!important}

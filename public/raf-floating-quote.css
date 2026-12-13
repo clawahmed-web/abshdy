@@ -1,0 +1,25 @@
+/* P1-29: Floating daily quote instead of a large hero quote. */
+.raf-quote-dock{position:fixed;right:76px;bottom:16px;z-index:85;display:flex;align-items:flex-end;flex-direction:column;max-width:calc(100vw - 28px)}
+.raf-quote-dock-toggle{width:46px;height:46px;display:grid;place-items:center;cursor:pointer;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--accent);box-shadow:0 9px 28px #142b3c38;font:700 24px/1 Georgia,serif}
+.raf-quote-dock-toggle:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.raf-quote-panel{position:absolute;bottom:58px;right:0;width:min(460px,calc(100vw - 26px));max-height:min(68vh,450px);overflow:auto;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(9px);transition:opacity .65s ease,transform .65s ease,visibility .65s ease;direction:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 15px 45px #142b3c44}
+.raf-quote-panel[hidden]{display:none!important}
+.raf-quote-panel.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+.raf-quote-panel .daily-quote{margin:0!important;width:100%!important;min-height:0!important;padding:19px!important;box-sizing:border-box;background:var(--card);color:var(--ink);border:0!important;border-radius:18px}
+.raf-quote-panel .daily-quote blockquote{font-size:clamp(16px,2vw,22px);color:var(--ink);overflow-wrap:anywhere;margin:8px 0;line-height:1.8}
+.raf-quote-panel .daily-quote cite,.raf-quote-panel .daily-quote .quote-label{color:var(--muted);font-size:13px}
+.raf-quote-panel .daily-quote .quote-mark,.raf-quote-panel .daily-quote .quote-refresh{color:var(--accent)}
+.raf-quote-panel .daily-quote[data-quote-design]{isolation:isolate;background-image:linear-gradient(90deg,rgba(5,6,9,.73),rgba(5,6,9,.5)),var(--daily-quote-art);background-size:cover;background-position:center;}
+.raf-quote-panel .daily-quote[data-quote-design] :is(blockquote,cite,.quote-label,.quote-mark,.quote-refresh){color:#fff9e7;text-shadow:0 1px 5px #0009}
+@media(max-width:600px){.raf-quote-dock{right:62px;bottom:10px}.raf-quote-dock-toggle{width:42px;height:42px}.raf-quote-panel{bottom:54px;right:-10px}}
+@media(prefers-reduced-motion:reduce){.raf-quote-panel{transition:opacity .15s ease}}
+
+/* P1-28: compact, movable previous/next section navigator beside contact. */
+.scroll-rail{position:fixed;z-index:82;top:auto;right:134px;bottom:16px;width:42px;height:auto;min-height:88px;transform:none;align-content:center;justify-items:center;gap:3px;pointer-events:none}
+.scroll-rail svg{display:none}
+.scroll-rail .rail-label{position:absolute;top:-29px!important;right:50%!important;transform:translateX(50%)!important;font-size:11px;line-height:1.2;padding:5px 9px;white-space:nowrap;cursor:grab;touch-action:none;pointer-events:auto;user-select:none}
+.scroll-rail .rail-label:active{cursor:grabbing}
+.scroll-rail .rail-arrows{display:grid;gap:5px;margin:0;pointer-events:auto}
+.scroll-rail .rail-arrows button{width:36px;height:36px;font-size:19px;line-height:1;min-width:36px;min-height:36px}
+.scroll-rail[data-side="left"]{right:auto;left:76px}
+@media(max-width:600px){.scroll-rail{right:111px;bottom:9px;top:auto;transform:none;width:36px}.scroll-rail[data-side="left"]{left:58px;right:auto}.scroll-rail .rail-arrows button{min-width:32px;min-height:32px;width:32px;height:32px}}

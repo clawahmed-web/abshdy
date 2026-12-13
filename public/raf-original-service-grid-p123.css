@@ -1,0 +1,8 @@
+/* Patch 123 — layout only. Service cards retain their ORIGINAL styles.css HTML/classes/JS. */
+#services .service-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;overflow:visible;align-items:stretch}
+#services .service-grid > .service-card {display:block;min-width:0}
+#services .raf-service-slider-nav {display:none!important}
+@media(max-width:600px){
+  #services .service-grid {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,78vw);grid-template-columns:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;overscroll-behavior-inline:contain;scrollbar-width:thin;padding-bottom:10px}
+  #services .service-grid > .service-card {scroll-snap-align:start}
+}

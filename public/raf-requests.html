@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>صندوق الطلبات · على الرف</title>
+<style>
+:root{--bg:#f6f0e4;--ink:#264438;--green:#31574b;--card:#fffaf1;--line:#cdb996}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Tahoma,Arial,sans-serif}
+header{padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line);display:flex;justify-content:space-between}h1{margin:0;font-size:1.2rem}a{color:var(--green);font-weight:700;text-decoration:none}
+main{max-width:760px;margin:0 auto;padding:16px}.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}.item.done{opacity:.55}
+.k{font-weight:800}.m{font-size:.85rem;opacity:.75}button{min-height:44px;padding:6px 14px;border:1px solid var(--green);border-radius:10px;background:#fff;color:var(--green);font:inherit;font-weight:700;cursor:pointer}
+</style></head><body><header><h1>صندوق الطلبات</h1><a href="/admin">لوحة الإدارة ←</a></header><main><section id="st" class="item" hidden></section><div id="m">جاري التحميل...</div></main><script src="/raf-embed-page.js?v=embed1"></script>
+<script>
+const L={subscription:'طلب اشتراك',cart_bargain:'فصال على السلة',challenge:'تحدي القراءة',restock:'تنبيه توفر',waitlist:'قائمة انتظار',extend:'تمديد استعارة',sell_used:'بيع مستعمل',buyback:'شراء كتب قديمة',rare_offer:'عرض كتاب نادر',missing_book:'كتاب غير موجود',report_review:'بلاغ مراجعة',student:'عرض طلاب',partner:'شراكة',referral:'دعوة صديق',other:'أخرى'};
+const m=document.getElementById('m');
+async function load(){const r=await fetch('/api/b/req',{credentials:'same-origin'});if(r.status===401){m.textContent='الصفحة دي للمالك فقط. سجّل الدخول من لوحة الإدارة.';return}
+ const d=await r.json();m.textContent='';if(!d.requests.length){m.textContent='مفيش طلبات لسه.';return}
+ d.requests.forEach(x=>{const el=document.createElement('div');el.className='item'+(x.status==='done'?' done':'');
+  const k=document.createElement('div');k.className='k';k.textContent=(L[x.kind]||x.kind)+' · '+(x.ref||'');el.appendChild(k);
+  const c=document.createElement('div');c.textContent=[x.contact,x.note].filter(Boolean).join(' · ');el.appendChild(c);
+  const t=document.createElement('div');t.className='m';t.textContent=new Date(x.created_at).toLocaleString('ar-EG');el.appendChild(t);
+  const b=document.createElement('button');b.textContent=x.status==='done'?'رجّعه جديد':'تم';b.onclick=async()=>{await fetch('/api/b/req/done',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({id:x.id,status:x.status==='done'?'new':'done'})});load()};el.appendChild(b);m.appendChild(el)})}
+async function stats(){try{const r=await fetch('/api/b/stats',{credentials:'same-origin'});if(!r.ok)return;const d=await r.json();const st=document.getElementById('st');st.hidden=false;st.textContent='';
+ const add=(t,b)=>{const e=document.createElement('div');if(b)e.className='k';e.textContent=t;st.appendChild(e)};
+ add('أرقام النهارده',1);add('الطلبات: '+(d.orders??'-')+' (النهارده '+(d.ordersToday??'-')+')');add('العملاء: '+(d.customers??'-'));add('طلبات جديدة في الصندوق: '+(d.newRequests??0));
+ if(d.byStatus&&d.byStatus.length)add('حسب الحالة: '+d.byStatus.map(x=>x.status+' '+x.n).join(' · '));
+ add('كتب مخزونها 3 أو أقل',1);if(d.lowStock&&d.lowStock.length)d.lowStock.forEach(x=>add(x.title+' — '+x.stock));else add('مفيش');
+ const a=document.createElement('a');a.href='/api/b/orders.csv';a.textContent='تنزيل الطلبات (CSV بيفتح في إكسل)';st.appendChild(a)}catch(e){}}
+load();stats();
+</script></body></html>
