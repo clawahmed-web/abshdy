@@ -776,3 +776,15 @@ const spending=notes().flatMap(([j,x])=>(x.purchases||[]).filter(r=>r.date.start
 },(a,s,b,k,v)=>{s.budget=+value('cap')});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 045  تكلفة ساعة القراءة
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(45,1,['تكلفة ساعة القراءة','Cost per reading hour'],(s,b,k)=>{
+const stats=notes().flatMap(([j,x])=>{let mins=sum(sessions(j).map(r=>r.minutes));if(!mins||!x.purchases?.length)return [];return [[j,sum(x.purchases.map(r=>r.price))*60/mins]]});return block(t('من تكلفة كل النسخ ووقت القراءة المسجّل.','Uses all recorded copies and logged reading time.'))+items(stats.sort((x,y)=>x[1]-y[1]).map(([j,cost])=>btn(name(j)||j,'pick',j)+block(cost.toFixed(2)+' EGP / h')),t('سجّل تكلفة الشراء ووقت القراءة.','Record both purchases and reading time.'))
+},(a,s,b,k,v)=>{});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
