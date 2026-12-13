@@ -42,9 +42,23 @@ function catalog(){
  }
  return Array.from(out.values())
 }
-let db=[];
+let db=[], personalSource=()=>[];
+function personalCatalog(){
+ return personalSource().filter(x=>typeof x?.id==='string'&&x.id.startsWith('user-')&&x.title?.[0]).map(x=>{
+  const pair=v=>[String(v?.[0]||''),String(v?.[1]||v?.[0]||'')];
+  const title=pair(x.title),author=pair(x.author),desc=pair(x.desc);
+  const tags=Array.isArray(x.tags)?x.tags.filter(k=>Object.hasOwn(vocab,k)):[];
+  return {id:x.id,personal:true,title,author,desc,tags:tags.length?tags:tagsFor([...title,...desc].join(' '))};
+ });
+}
+function syncPersonal(source){
+ personalSource=source;
+ const typed=$('query')?.value;
+ refresh();render();
+ if(typed!==undefined&&$('query'))$('query').value=typed;
+}
 function refresh(){
- db=[...catalog(),...picks];
+ db=[...catalog(),...picks,...personalCatalog()];
  const freq=new Map();
  for(const b of db){
  b.text=norm([...b.title,...b.author,b.cat||'',...b.desc].join(' '));
@@ -69,7 +83,7 @@ function score(){
  matched=matched.filter(t=>!neg.has(t));terms=terms.filter(t=>!['بدون','بلا','من','غير','مش','no','without','not'].includes(t));
  const results=[];
  for(const [pos,b] of db.entries()){
- if(tab==='shop'&&!b.shop||tab==='saved'&&!shelf[b.id]||tab==='free'&&b.shop||mood&&!b.tags.includes(mood)||b.id===ref||b.tags.some(t=>neg.has(t)))continue;
+ if(tab==='shop'&&!b.shop||tab==='saved'&&!shelf[b.id]||tab==='free'&&(b.shop||b.personal)||tab==='personal'&&!b.personal||mood&&!b.tags.includes(mood)||b.id===ref||b.tags.some(t=>neg.has(t)))continue;
  const tagHits=b.tags.filter(t=>matched.includes(t)),direct=terms.filter(w=>b.tokens.has(w));
  const exact=q&&norm([...b.title,...b.author].join(' ')).includes(q);
  if(!exact&&(terms.length||matched.length)&&!direct.length&&!tagHits.length)continue;
@@ -77,7 +91,7 @@ function score(){
  const related=seed.flatMap(other=>other.tags).find(t=>b.tags.includes(t));
  if(sample&&!related&&similarity<.045)continue;
  const preference=tagHits[0]||mood||related;
- const reason=exact?tr('مطابق للعنوان أو المؤلف','Title or author match'):preference?(related&&!mood&&!tagHits.length?tr('ذوق مشترك · ','Shared theme · '):tr('اختيارك · ','Your pick · '))+vocab[preference][+eng]:direct.length?tr('في وصف الكتاب','Keyword match'):b.shop?tr('من كتالوج المتجر','From the store'):tr('من اختيارات المحرر','Editor’s selection');
+ const reason=b.personal?tr('كتاب شخصي · محفوظ على الجهاز','Personal · on this device'):exact?tr('مطابق للعنوان أو المؤلف','Title or author match'):preference?(related&&!mood&&!tagHits.length?tr('ذوق مشترك · ','Shared theme · '):tr('اختيارك · ','Your pick · '))+vocab[preference][+eng]:direct.length?tr('في وصف الكتاب','Keyword match'):b.shop?tr('من كتالوج المتجر','From the store'):tr('من اختيارات المحرر','Editor’s selection');
  const rank=(exact?30:0)+tagHits.length*10+direct.length*3+similarity*7+(b.shop?1.2:0)+(shuffle?Math.sin((pos+1)*shuffle)*2:0)-(tab!=='saved'&&!q&&!mood&&shelf[b.id]?9:0);
  results.push({b,rank,reason});
  }
@@ -90,7 +104,7 @@ function cover(b){
 }
 function card({b,reason}){
  const id=esc(b.id),language=+eng,saved=shelf[b.id]||0;
- return '<article data-id="'+id+'"><div class="coverRow">'+cover(b)+'<div><span class="tag">'+esc(reason)+'</span><h3 dir="auto">'+esc(b.title[language])+'</h3><small dir="auto">'+esc(b.author[language])+'</small></div></div><p dir="auto">'+esc(b.desc[language]||b.cat||'')+'</p><small>'+esc(b.tags.map(t=>vocab[t][language]).join(' · ')||b.cat)+'</small><div class="meta">'+(saved?'<div class="read"><button data-act="start" aria-pressed="'+(saved===2)+'">'+tr('باقرأه','Reading')+'</button><button data-act="finish" aria-pressed="'+(saved===3)+'">'+tr('خلصته ✓','Finished ✓')+'</button></div>':'')+'<div class="actions"><a class="btn action" href="'+esc(b.url)+'" '+(b.shop?'':'target="_blank" rel="noopener noreferrer"')+'>'+(b.shop?tr('تفاصيل المتجر','Store details'):tr('اقرأ بالإنجليزي ↗','Read in English ↗'))+'</a><button data-act="save" aria-pressed="'+!!saved+'">'+(saved?tr('إزالة','Remove'):tr('＋ رفّي','＋ Save'))+'</button><button data-act="similar">'+tr('شبهه','Similar')+'</button></div></div></article>'
+ return '<article data-id="'+id+'"><div class="coverRow">'+cover(b)+'<div><span class="tag">'+esc(reason)+'</span><h3 dir="auto">'+esc(b.title[language])+'</h3><small dir="auto">'+esc(b.author[language])+'</small></div></div><p dir="auto">'+esc(b.desc[language]||b.cat||'')+'</p><small>'+esc(b.tags.map(t=>vocab[t][language]).join(' · ')||b.cat)+'</small><div class="meta">'+(saved?'<div class="read"><button data-act="start" aria-pressed="'+(saved===2)+'">'+tr('باقرأه','Reading')+'</button><button data-act="finish" aria-pressed="'+(saved===3)+'">'+tr('خلصته ✓','Finished ✓')+'</button></div>':'')+'<div class="actions">'+(b.personal?'<button data-act="editPersonal">'+tr('تعديل بياناتي','Edit book')+'</button>':'<a class="btn action" href="'+esc(b.url)+'" '+(b.shop?'':'target="_blank" rel="noopener noreferrer"')+'>'+(b.shop?tr('تفاصيل المتجر','Store details'):tr('اقرأ بالإنجليزي ↗','Read in English ↗'))+'</a>')+'<button data-act="save" aria-pressed="'+!!saved+'">'+(saved?tr('إزالة','Remove'):tr('＋ رفّي','＋ Save'))+'</button><button data-act="similar">'+tr('شبهه','Similar')+'</button></div></div></article>'
 }
 let chosen=0;
 const authorCount=b=>db.reduce((n,z)=>n+Number(z.author[+eng]===b.author[+eng]),0);
@@ -137,7 +151,7 @@ function render(){
  app.innerHTML=`<header>${host.dataset.compact?'<button id="collapse">'+tr('إغلاق','Close')+' ×</button>':''}<b><span class="logo">❧</span> ${tr('على الرف','Ala Raf')}</b><div class="actions"><button id="night" aria-pressed="${dark}">${dark?tr('☀ نهاري','☀ Light'):tr('☾ ليلي','☾ Dark')}</button><button id="lang">${eng?'العربية':'English'}</button></div></header>
  <div class="hero"><div><small>${tr('رفّ القراءة الشخصي','YOUR READING SHELF')}</small><h1>${tr('نقرأ إيه النهارده؟','What will you read today?')}</h1><p>${tr('اكتب نوع الحكاية اللي نفسك فيها أو اختار مزاجك. كل كتاب تحفظه بيخلّي الترشيحات أقرب لذوقك.','Describe a story or choose a mood. Save books to personalise your next recommendations.')}</p>
  <form id="ask"><input id="query" aria-label="${tr('البحث عن كتاب','Find a book')}" type="search" maxlength="120" value="${esc(query)}" placeholder="${tr('مثلاً غموض قصير بدون رعب','Short mystery without horror')}"><button>${tr('رشّح لي','Find books')}</button></form></div>__ART__</div>
- <main><nav>${[['all',tr('اكتشف','Explore')],['free',tr('مكتبة مجانية','Free reads')],...(db.some(b=>b.shop)?[['shop',tr('المتجر','Store')]]:[]),['saved',tr('رفّي','My shelf')+' ('+saved.length+')']].map(([id,name])=>'<button data-tab="'+id+'" aria-pressed="'+(tab===id)+'">'+name+'</button>').join('')}<button id="surprise">✦ ${tr('فاجئني','Surprise me')}</button></nav>
+ <main><nav>${[['all',tr('اكتشف','Explore')],['free',tr('مكتبة مجانية','Free reads')],...(db.some(b=>b.personal)?[['personal',tr('كتبي الشخصية','Personal books')]]:[]),...(db.some(b=>b.shop)?[['shop',tr('المتجر','Store')]]:[]),['saved',tr('رفّي','My shelf')+' ('+saved.length+')']].map(([id,name])=>'<button data-tab="'+id+'" aria-pressed="'+(tab===id)+'">'+name+'</button>').join('')}<button id="surprise">✦ ${tr('فاجئني','Surprise me')}</button></nav>
  <div class="tags">${[['',tr('الكل','All')],...Object.entries(vocab).map(([id,a])=>[id,a[+eng]])].map(([id,title])=>'<button data-mood="'+id+'" aria-pressed="'+(id===mood)+'">'+title+'</button>').join('')}</div>
  ${tab==='saved'&&saved.length?'<small>'+tr('أنهيت '+finished+' من '+saved.length+' كتب',finished+' of '+saved.length+' books finished')+'</small><progress value="'+finished+'" max="'+saved.length+'"></progress>':''}
  <label style="display:block;margin:15px 0">${tr('أدوات الاختيار','Reading tools')} <select style="padding:10px;max-width:100%;border-radius:12px;font:inherit" id="tools">${tools.map((t,j)=>'<option value="'+j+'" '+(chosen===j?'selected':'')+'>'+esc(t[+eng])+'</option>').join('')}</select></label><div class="titlebar" id="results"  tabindex="-1"><div aria-live="polite"><h2 id="heading"></h2><small id="count"></small></div><button id="clear">${tr('ابدأ من جديد','Reset filters')}</button></div><div class="grid" id="cards"></div><div class="more" id="more"></div>
@@ -150,7 +164,7 @@ function render(){
 }
 function display(){
  const matches=applyTools(score()),sample=db.find(b=>b.id===ref);
- $('heading').textContent=sample?tr('كتب شبه ','Similar to ')+sample.title[+eng]:tab==='saved'?tr('رفّي','My shelf'):query?tr('نتائج البحث','Your matches'):shuffle?tr('جرّب حاجة جديدة','Try something different'):tr('مختاراتك','Your picks');
+ $('heading').textContent=sample?tr('كتب شبه ','Similar to ')+sample.title[+eng]:tab==='personal'?tr('كتبي الشخصية','Personal books'):tab==='saved'?tr('رفّي','My shelf'):query?tr('نتائج البحث','Your matches'):shuffle?tr('جرّب حاجة جديدة','Try something different'):tr('مختاراتك','Your picks');
  $('count').textContent=tr('عدد النتائج ','Results ')+matches.length;
  $('cards').innerHTML=matches.slice(0,offset).map(card).join('')||'<div class="empty"><p>'+ (tab==='saved'&&!db.some(b=>shelf[b.id])?tr('رفّك فاضي. اختار كتاب واضغط «＋ رفّي».','Your shelf is empty. Use ＋ Save on any book.'):tr('ملقيناش نتيجة. جرّب اسم الكاتب أو قلّل الفلاتر.','No match. Try an author or fewer filters.'))+'</p><button id="again">'+tr('كل الكتب','All books')+'</button></div>';
  $('more').innerHTML=matches.length>offset?'<button id="next">'+tr('كتب أكتر','Show more')+'</button>':''
@@ -162,6 +176,7 @@ app.addEventListener('click',e=>{
  let move=false,keep=false;
  const id=b.closest('article')?.dataset.id;
  if(b.id==='expand'||b.id==='collapse'){expanded=!expanded;refresh();render();if(!expanded)$('expand').focus();return}
+ if(id&&b.dataset.act==='editPersonal'){host.rafDesk.open(53,id);return}
  if(b.id==='lang'){eng=!eng;save()}
  else if(b.id==='night'){dark=!dark;save()}
  else if(b.id==='clear'||b.id==='again'){reset()}
@@ -180,7 +195,7 @@ app.addEventListener('click',e=>{
  if(keep){const found=Array.from(root.querySelectorAll('article')).find(a=>a.dataset.id===id)?.querySelector('[data-act="'+b.dataset.act+'"]');if(found){found.focus({preventScroll:true});window.scrollBy(0,found.getBoundingClientRect().top-oldPos)}}
  if(move)go()
 });
-host.rafCore={books:()=>db,shelf:()=>shelf,commit:()=>{save();render()},search:q=>{reset();query=q;render();go()},tr,vocab};
+host.rafCore={syncPersonal,books:()=>db.filter(b=>!b.personal),shelf:()=>shelf,commit:()=>{save();render()},search:q=>{reset();query=q;render();go()},tr,vocab};
 render();
 new MutationObserver(()=>{eng=document.documentElement.lang==='en';render()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
@@ -193,6 +208,8 @@ const app=root.getElementById('app'),core=host.rafCore||{},key='raf-desk-v1',rea
 let state=read()||{books:{}},selected=state.selected||'',active=2,notice='',temporary=false;
 const mods=[],t=(a,b)=>app.lang==='en'?b:a,e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),stamp=()=>new Date().toISOString(),day=d=>{d=new Date(d??Date.now());return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)},now=()=>day(),days=(x,y)=>Math.round((Date.parse(y)-Date.parse(x))/86400000),pct=(x,y)=>y?Math.min(100,Math.max(0,Math.round(100*x/y))):0,fmt=x=>Number(x||0).toLocaleString(app.lang,{maximumFractionDigits:1}),sum=arr=>arr.reduce((a,b)=>a+Number(b||0),0),words=x=>String(x||'').trim().split(/\s+/).filter(Boolean),unique=a=>[...new Set(a)],id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const fallback=()=>Array.from(app.querySelectorAll('article[data-id]'),el=>({id:el.dataset.id,title:[el.querySelector('h3').textContent],author:[el.querySelector('small')?.textContent||''],tags:[],desc:[el.querySelector('p')?.textContent||''],url:el.querySelector('a').href}));
+const publishPersonal=()=>core.syncPersonal?.(()=>state.custom||[]);
+if(state.custom?.length)publishPersonal();
 const all=()=>[...(core.books?.()||fallback()),...(state.custom||[])],find=k=>all().find(x=>x.id===k),book=()=>find(selected),name=(x,p='title')=>{if(typeof x==='string')x=find(x);return (Array.isArray(x?.[p])?x[p][+(app.lang==='en')]||x[p][0]:x?.[p])||''},entry=k=>state.books[k]||{},notes=()=>Object.entries(state.books),rows=()=>all().map(x=>[x,entry(x.id)]),lines=x=>String(x||'').split(/[,،\n]/).map(x=>x.trim()).filter(Boolean);
 const opt=(v,l,sel)=>'<option value="'+e(v)+'"'+(String(v)===String(sel)?' selected':'')+'>'+e(l)+'</option>',select=(key,label,vs,val)=>'<label>'+e(label)+'<select name="'+key+'">'+vs.map(a=>opt(...(Array.isArray(a)?a:[a,a]),val)).join('')+'</select></label>',field=(key,label,val='',type='text',extra='')=>'<label>'+e(label)+'<input name="'+key+'" type="'+type+'" value="'+e(val)+'" '+extra+'></label>',area=(key,label,val='',max=6000)=>'<label>'+e(label)+'<textarea name="'+key+'" rows="4" maxlength="'+max+'">'+e(val)+'</textarea></label>',num=(key,l,v,min=0,max=100000)=>field(key,l,v,'number','min="'+min+'" max="'+max+'" step="1" required'),date=(key,l,v=now(),extra='')=>field(key,l,v,'date',extra+' required'),btn=(l,a='save',v='')=>'<button type="button" data-do="'+e(a)+'" data-val="'+e(v)+'">'+e(l)+'</button>',items=(xs,empty=t('لا توجد بيانات بعد.','Nothing here yet.'))=>xs.length?'<ul>'+xs.map(x=>'<li>'+x+'</li>').join('')+'</ul>':block(empty),block=x=>'<p dir="auto">'+e(x)+'</p>',bar=(v,m)=>'<progress value="'+pct(v,m)+'" max="100"></progress> '+pct(v,m)+'%',links=arr=>items(arr.map(k=>btn(name(k)||k,'pick',k))),download=(n,data,mime='text/plain;charset=utf-8')=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
 const css=document.createElement('style');css.textContent=`
@@ -220,7 +237,7 @@ ui.addEventListener('click',async ev=>{
  if(a==='close')return close();if(a==='pick')return go(2,v);if(a==='goto')return go(+v);
  if(a==='save'&&!form().reportValidity())return;
  const m=mods.find(m=>m.n===active),b=state.books[selected]??={};notice='';
- try{const res=await m.action(a,state,b,selected,v);if(res===false)return;state.selected=selected;save();if(!notice)notice=t('تم التحديث','Updated');render()}catch(err){announce(err.message)}
+ try{const res=await m.action(a,state,b,selected,v);if(res===false)return;state.selected=selected;save();if([52,53,54].includes(active))publishPersonal();if(!notice)notice=t('تم التحديث','Updated');render()}catch(err){announce(err.message)}
 });
 const add=(n,g,label,html,action)=>mods.push({n,g,label,html,action});
 const R=host.rafDesk={t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read,add,mods,open:(n=2,k)=>{go(n,k);if(!ui.open)ui.showModal()}};
