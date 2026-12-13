@@ -817,3 +817,20 @@ el('p',out,['نفس الإعدادات.','غيّرت عاملًا واحدًا �
 },'كراسة المعمل')
 })();
 
+
+// 054  تقرير تجربة بفرضية واستنتاج
+// 054  تقرير تجربة بفرضية واستنتاج
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const L=F.labbook;
+tool('تقرير تجربة بفرضية واستنتاج',p=>{
+
+if(!L.entries.length){el('p',p,'سجّل قراءة للبدء.');return}
+const types=[...new Set(L.entries.map(x=>x.lab))],q=choose(p,'التجربة',types.map(j=>labs[j][0])),box=el('div',p)
+q.onchange=()=>{box.replaceChildren();const j=types[q.value],key='report-'+j,old=read(key,{}),fields=['الفرضية','ما غيّرته وما ثبّتّه','الاستنتاج','حدود النموذج'].map((s,z)=>area(box,s,old[z]||''));box.oninput=()=>put(key,fields.map(a=>a.value))
+btn(box,'تنزيل التقرير',()=>download('lab-report.txt','\uFEFF'+[labs[j][0],labs[j][1],...fields.map(x=>x.placeholder+'\n'+x.value),...L.entries.filter(x=>x.lab===j).map(x=>L.label(x)+' → '+x.result)].join('\n\n')))
+};q.onchange()
+
+},'كراسة المعمل')
+})();
+
