@@ -391,3 +391,19 @@ el('p',p,'متوسط آخر '+n+' محاولات • '+Math.round(last.reduce((a
 },'مركز الاختبارات')
 })();
 
+
+// 031  مقارنة الفهم بالحل العددي
+// 031  مقارنة الفهم بالحل العددي
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const E=F.exam;
+tool('مقارنة الفهم بالحل العددي',p=>{
+
+const stats=arCh.map((c,z)=>{let qs=E.log.flatMap(a=>a.questions).filter(x=>group(x.j)===z)
+return [c,...['mc','num'].map(k=>{let a=qs.filter(x=>x.kind===k);return a.length?Math.round(100*a.filter(x=>x.ok).length/a.length)+'%':'—'})]})
+table(p,['الفصل','فهم','مسائل'],stats)
+el('p',p,'النسب تشمل كل المحاولات المسجلة. الشرطة تعني أنك لم تحل هذا النوع بعد.')
+
+},'مركز الاختبارات')
+})();
+
