@@ -924,3 +924,11 @@ const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الح�
 R.add(59,3,['بصمة الذوق حسب التقييم','Taste profile'],(s,b,k)=>{return items(profile().map(([x,y])=>block(tag(x)+' • '+fmt(y.avg)+' / 5 • '+y.n+t(' تقييمات',' ratings'))+bar(y.avg,5)),t('قيّم كتابًا واحدًا على الأقل له تصنيف.','Rate at least one tagged book.'))},(a,s,b,k,v)=>{});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 060  ترشيحات مبنية على إعجابك
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الحقول المطلوبة','Complete the required fields'));return v},pickList=()=>all().map(x=>[x.id,name(x)]),drop=(arr,k)=>arr.filter(x=>x.id!==k),D=(v)=>btn(t('إزالة','Remove'),'remove',v),tag=x=>core.vocab?.[x]?t(...core.vocab[x]):x,tags=()=>Object.keys(core.vocab||{}).map(x=>[x,tag(x)]),done=x=>entry(x.id).finished||core.shelf?.()[x.id]===3,choose=arr=>arr[Math.floor(Math.random()*arr.length)],plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),uniq=xs=>unique(xs.filter(Boolean)),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim();const best=x=>all().filter(y=>entry(y.id).rating>=4&&(y.tags.some(z=>x.tags.includes(z))||name(y,'author')&&name(y,'author')===name(x,'author')))
+R.add(60,3,['ترشيحات مبنية على إعجابك','Ratings-based picks'],(s,b,k)=>{return items(all().filter(x=>!done(x)&&!entry(x.id).rating).map(x=>[x,best(x)]).filter(x=>x[1].length).sort((a,b)=>b[1].length-a[1].length).slice(0,8).map(([x,y])=>btn(name(x),'pick',x.id)+block(t('يشبه ما أحببت في ','Similar to favourites such as ')+y.slice(0,3).map(z=>name(z)).join(' • '))),t('قيّم كتبًا بأربع نجوم أو أكثر للحصول على اقتراحات مشابهة.','Rate books 4 or 5 stars to see related picks.'))},(a,s,b,k,v)=>{});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
