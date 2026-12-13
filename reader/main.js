@@ -1076,3 +1076,11 @@ const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الح�
 R.add(78,4,['قرارات ومهام النادي','Action items'],(s,b,k)=>{return field('task',t('التكليف','Task'))+field('owner',t('المسؤول','Owner'))+date('limit',t('الموعد','Deadline'))+btn(t('تسجيل قرار','Add item'))+items((b.actions||[]).map(x=>block(x.task+' • '+x.owner+' • '+x.limit+(x.done?' ✓':x.limit<now()?' ⚠':''))+btn(t('تبديل الإنجاز','Toggle done'),'toggle',x.id)+D(x.id)))},(a,s,b,k,v)=>{if(a==='remove')b.actions=drop(b.actions,v);else if(a==='toggle'){let y=b.actions.find(x=>x.id===v);y.done=!y.done}else (b.actions??=[]).push({id:id(),task:need('task'),owner:need('owner'),limit:need('limit')})});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 079  تقرير النادي القابل للمشاركة
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الحقول المطلوبة','Complete the required fields'));return v},pickList=()=>all().map(x=>[x.id,name(x)]),drop=(arr,k)=>arr.filter(x=>x.id!==k),D=(v)=>btn(t('إزالة','Remove'),'remove',v),tag=x=>core.vocab?.[x]?t(...core.vocab[x]):x,tags=()=>Object.keys(core.vocab||{}).map(x=>[x,tag(x)]),done=x=>entry(x.id).finished||core.shelf?.()[x.id]===3,choose=arr=>arr[Math.floor(Math.random()*arr.length)],plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),uniq=xs=>unique(xs.filter(Boolean)),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim();const report=(b,k)=>[name(k),...(b.meets||[]).map(x=>x.when+' '+x.hour+' • '+x.topic),...(b.discussion||[]).filter(x=>!x.done).map(x=>'? '+x.q),...(b.actions||[]).map(x=>(x.done?'✓ ':'□ ')+x.task+' • '+x.owner+' • '+x.limit)].join('\n')
+R.add(79,4,['تقرير النادي القابل للمشاركة','Club report'],(s,b,k)=>{return block(report(b,k))+btn(t('تنزيل التقرير دون ملاحظاتي الشخصية','Download without personal notes'))},(a,s,b,k,v)=>{download('club.txt',report(b,k))});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
