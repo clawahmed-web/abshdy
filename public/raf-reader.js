@@ -1351,7 +1351,7 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
   check(raw?.version===1&&isRecord(raw.desk?.books)&&isRecord(raw.shelf))
   const desk=structuredClone(s),shelf={...core.shelf()},ids=new Map(),titles=new Map()
   for(const x of all()){ids.set(x.id,x.id);if(x.id.startsWith('user-'))titles.set(signature(x),x.id)}
-  const count={books:0,shelf:0,progress:0,notes:0,sessions:0,bookmarks:0,groups:0,links:0,queued:0,goals:0,cards:0,archives:0,archiveMarks:0}
+  const count={books:0,shelf:0,progress:0,notes:0,sessions:0,bookmarks:0,groups:0,links:0,queued:0,goals:0,cards:0,archives:0,archiveMarks:0,cardReviews:0}
   let skipped=0
   const cardIds=new Set(Object.values(desk.books).flatMap(b=>(b.cards||[]).map(c=>c.id)))
   const custom=raw.desk.custom??[]
@@ -1418,8 +1418,9 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
    const incomingCards=from.cards??[]
    check(Array.isArray(incomingCards)&&incomingCards.length<=10000)
    const existingCards=dest.cards??[]
-   const cardKeys=new Set(existingCards.map(c=>JSON.stringify([c.q,c.ans])))
-   for(const row of incomingCards){
+   const cardKeys=new Map(existingCards.map(c=>[JSON.stringify([c.q,c.ans]),c]))
+   const seenCards=new Set()
+   for(const [index,row] of incomingCards.entries()){
     check(isRecord(row))
     let cid=safeId(row.id)
     const q=string(row.q,6000),ans=string(row.ans,6000)
@@ -1427,14 +1428,32 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
     const level=integer(row.level??0,0,6),due=row.due==null?now():dated(row.due)
     const attempts=integer(row.attempts??0,0,10000000),errors=integer(row.errors??0,0,attempts)
     const key=JSON.stringify([q,ans])
-    if(cardKeys.has(key)){skipped++;continue}
+    if(seenCards.has(key)){skipped++;continue}
+    seenCards.add(key)
+    if(cardKeys.has(key)){
+     const local=cardKeys.get(key)
+     const remote={level,due,attempts,errors}
+     const hasReview=['level','due','attempts','errors'].some(k=>Object.hasOwn(row,k))
+     const old={level:local.level??0,due:local.due??now(),attempts:local.attempts??0,errors:local.errors??0}
+     if(hasReview&&JSON.stringify(old)!==JSON.stringify(remote)){
+      const label=x=>t('مستوى ','Level ')+x.level+' · '+x.due+t(' · محاولات ',' · Attempts ')+x.attempts+t(' · أخطاء ',' · Errors ')+x.errors
+      const mode=choice('card-review-'+src+'-'+index,t('مراجعة بطاقة • ','Card review • ')+catalog.get(id)+' · '+q.slice(0,100),[
+       ['local',t('الجهاز','Device')+' • '+label(old)],
+       ['file',t('الملف','File')+' • '+label(remote)]
+      ])
+      if(mode==='file'){Object.assign(local,remote);count.cardReviews++}
+      else skipped++
+     }else skipped++
+     continue
+    }
     if(cardIds.has(cid)){
      let n=1
      const prefix=cid.slice(0,86)
      do{cid=prefix+'-copy-'+n++}while(cardIds.has(cid))
     }
-    ;(dest.cards??=[]).push({id:cid,q,ans,level,due,attempts,errors})
-    cardKeys.add(key);cardIds.add(cid);count.cards++
+    const card={id:cid,q,ans,level,due,attempts,errors}
+    ;(dest.cards??=[]).push(card)
+    cardKeys.set(key,card);cardIds.add(cid);count.cards++
    }
    let switched=false
    const mismatch=!!(from.total&&dest.total&&dest.total!==from.total)
@@ -1552,8 +1571,8 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
   return {desk,shelf,count,skipped,order,options,changed:Object.values(count).some(Boolean)}
  }
  function summary({count:c,skipped}){
-  return t('كتب شخصية '+c.books+' · الرف '+c.shelf+' · تقدّم '+c.progress+' · ملاحظات '+c.notes+' · جلسات '+c.sessions+' · علامات '+c.bookmarks+' · مجموعات '+c.groups+' · كتب بالمجموعات '+c.links+' · بالطابور '+c.queued+' · أهداف ومواعيد '+c.goals+' · بطاقات '+c.cards+' · طبعات مؤرشفة '+c.archives+' · علامات أرشيف '+c.archiveMarks+' · تخطّي '+skipped,
-   'Personal books '+c.books+' · Shelf '+c.shelf+' · Progress '+c.progress+' · Notes '+c.notes+' · Sessions '+c.sessions+' · Bookmarks '+c.bookmarks+' · Groups '+c.groups+' · Memberships '+c.links+' · Queued '+c.queued+' · Goals and deadlines '+c.goals+' · Cards '+c.cards+' · Archived editions '+c.archives+' · Archive bookmarks '+c.archiveMarks+' · Skipped '+skipped)
+  return t('كتب شخصية '+c.books+' · الرف '+c.shelf+' · تقدّم '+c.progress+' · ملاحظات '+c.notes+' · جلسات '+c.sessions+' · علامات '+c.bookmarks+' · مجموعات '+c.groups+' · كتب بالمجموعات '+c.links+' · بالطابور '+c.queued+' · أهداف ومواعيد '+c.goals+' · بطاقات '+c.cards+' · طبعات مؤرشفة '+c.archives+' · علامات أرشيف '+c.archiveMarks+' · سجلات مراجعة '+c.cardReviews+' · تخطّي '+skipped,
+   'Personal books '+c.books+' · Shelf '+c.shelf+' · Progress '+c.progress+' · Notes '+c.notes+' · Sessions '+c.sessions+' · Bookmarks '+c.bookmarks+' · Groups '+c.groups+' · Memberships '+c.links+' · Queued '+c.queued+' · Goals and deadlines '+c.goals+' · Cards '+c.cards+' · Archived editions '+c.archives+' · Archive bookmarks '+c.archiveMarks+' · Review records '+c.cardReviews+' · Skipped '+skipped)
  }
  function persist(plan,s){
   const a='raf-desk-v1',b='raf-discover-2026-v2'
@@ -1568,7 +1587,7 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
  let pending=null
  R.add(103,4,['نقل مكتبتي','Transfer my library'],()=>{
   pending=null
-  return block(t('انقل نسخة المفكرة بين جهازين. الدمج يحتفظ بالملاحظات المحلية افتراضيًا؛ راجع النصين عند الاختلاف. ويحتفظ بالتقدم الأعلى. عند اختلاف الطبعات اختَر الطبعة وصفحة الاستكمال. نجمع المجموعات بنفس الاسم ونضيف الكتب في آخر الطابور. راجع الأهداف والمواعيد. تُنقل البطاقات الجديدة ومواعيدها مع الحفاظ على البطاقات المحلية المطابقة. يُدمج أرشيف الطبعات دون تغيير صفحة الطبعة النشطة.','Move your desk backup between devices. Local notes win by default; compare conflicting notes. Higher progress wins. Choose the edition and resume point when lengths differ. Collections with matching names are merged. New queue entries are appended. Review goals and deadlines. New flashcards and schedules are included; matching local cards stay unchanged. Edition archives merge without changing the active page.'))+
+  return block(t('انقل نسخة المفكرة بين جهازين. الدمج يحتفظ بالملاحظات المحلية افتراضيًا؛ راجع النصين عند الاختلاف. ويحتفظ بالتقدم الأعلى. عند اختلاف الطبعات اختَر الطبعة وصفحة الاستكمال. نجمع المجموعات بنفس الاسم ونضيف الكتب في آخر الطابور. راجع الأهداف والمواعيد. تُنقل البطاقات الجديدة ومواعيدها مع إمكانية اختيار سجل المراجعة للبطاقات المطابقة. يُدمج أرشيف الطبعات دون تغيير صفحة الطبعة النشطة.','Move your desk backup between devices. Local notes win by default; compare conflicting notes. Higher progress wins. Choose the edition and resume point when lengths differ. Collections with matching names are merged. New queue entries are appended. Review goals and deadlines. New flashcards and schedules are included; matching cards offer a choice of review record. Edition archives merge without changing the active page.'))+
     block(t('الملف يتضمن بيانات خاصة وغير مشفر.','The file contains private, unencrypted data.'))+
     btn(t('تنزيل نسخة المفكرة','Download desk backup'),'exportDesk')+
     '<input aria-label="'+t('ملف المفكرة','Desk backup')+'" name="transferFile" type="file" accept=".json,application/json" required>'+
