@@ -756,3 +756,28 @@ const msg=el('p',p)
 },'بطاقات الاسترجاع')
 })();
 
+
+// 051  سجل دائم للقياسات
+// 051  سجل دائم للقياسات
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const L=F.labbook={entries:read('labBook',[]),save:()=>put('labBook',L.entries),label:x=>labs[x.lab][0]+' • '+x.values.map((v,j)=>labs[x.lab][j+2][0]+' '+v).join(' / ')}
+L.snapshot=()=>({lab:labId,when:Date.now(),values:[+$('r0').value,+$('r1').value],result:$('result').textContent})
+$('record').addEventListener('click',()=>{L.entries.unshift(L.snapshot());L.entries.splice(200);L.save()})
+
+tool('سجل دائم للقياسات',p=>{
+
+el('p',p,'زر تسجيل القياس في المعمل يحفظ آخر 200 قراءة من التجارب الست عشرة.')
+btn(p,'سجّل الإعداد الحالي',()=>{$('record').click();paint()})
+const filter=choose(p,'التجربة',['كل التجارب',...labs.map(x=>x[0])])
+const box=el('div',p)
+filter.onchange=()=>{box.replaceChildren();for(let x of L.entries.filter(x=>!+filter.value||x.lab===+filter.value-1)){
+ const d=el('details',box);el('summary',d,L.label(x));el('p',d,x.result)
+ el('small',d,new Date(x.when).toLocaleString('ar-EG'))
+ btn(d,'حذف القراءة',()=>{L.entries.splice(L.entries.indexOf(x),1);L.save();filter.onchange()})
+}}
+filter.onchange()
+
+},'كراسة المعمل')
+})();
+
