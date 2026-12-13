@@ -834,3 +834,34 @@ btn(box,'تنزيل التقرير',()=>download('lab-report.txt','\uFEFF'+[labs
 },'كراسة المعمل')
 })();
 
+
+// 055  رسم منحنى القياسات العملية
+// 055  رسم منحنى القياسات العملية
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const L=F.labbook;L.overlays=[]
+L.data=()=>{let lines=read('series',{raw:''}).raw.trim().split(/\n/).filter(x=>x.trim());if(lines.length>500)return []
+let rows=lines.map(x=>x.trim().split(/[\s,،]+/).map(F.exam.value));return rows.every(a=>a.length===2&&a.every(Number.isFinite))?rows:[]}
+tool('رسم منحنى القياسات العملية',p=>{
+
+const meta=read('series',{x:'I (A)',y:'V (V)',raw:'1 3\n2 6\n3 9'})
+const x=key(p,'text','اسم المحور الأفقي',meta.x),y=key(p,'text','اسم المحور الرأسي',meta.y),a=area(p,'كل سطر زوج x y',meta.raw);a.dir='ltr'
+const out=el('div',p)
+function run(){let v={x:x.value,y:y.value,raw:a.value};put('series',v);out.replaceChildren()
+let data=L.data()
+if(data.length<2){el('p',out,'اكتب سطرين على الأقل، في كل سطر رقمان بينهما مسافة. الحد 500 نقطة.');return}
+const canvas=el('canvas',out);canvas.width=700;canvas.height=360;canvas.style.width='100%'
+const c=canvas.getContext('2d'),xs=data.map(a=>a[0]),ys=data.map(a=>a[1]),xl=Math.min(...xs),xh=Math.max(...xs),yl=Math.min(...ys),yh=Math.max(...ys)
+const xp=x=>85+550*(xh===xl?.5:(x-xl)/(xh-xl)),yp=y=>290-245*(yh===yl?.5:(y-yl)/(yh-yl))
+c.strokeStyle='#6eacc5';c.lineWidth=2;c.beginPath();c.moveTo(80,30);c.lineTo(80,300);c.lineTo(650,300);c.stroke();c.fillStyle='#ffcd67'
+for(let [x,y] of data){c.beginPath();c.arc(xp(x),yp(y),6,0,2*Math.PI);c.fill()}
+c.fillStyle='white';c.font='18px sans-serif';c.textAlign='center';c.fillText(v.x,350,336);c.fillText(v.y,90,23)
+for(let i of new Set([xl,xh]))c.fillText(i,xp(i),320)
+for(let i of new Set([yl,yh]))c.fillText(i,42,yp(i),68)
+for(let f of L.overlays)f(c,data,xp,yp)
+}
+x.oninput=y.oninput=a.oninput=run;run()
+
+},'كراسة المعمل')
+})();
+
