@@ -1332,14 +1332,14 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
  const signature=x=>JSON.stringify([x.title[0],x.author[0]].map(s=>s.trim().toLowerCase()))
  function merge(raw,s,choices=new Map()){
   const options=[]
-  const choice=(key,label,entries)=>{
-   options.push({key,label,entries})
-   return choices.get(key)||'local'
+  const choice=(key,label,entries,initial="local")=>{
+   options.push({key,label,entries,initial})
+   return choices.get(key)||initial
   }
   check(raw?.version===1&&isRecord(raw.desk?.books)&&isRecord(raw.shelf))
   const desk=structuredClone(s),shelf={...core.shelf()},ids=new Map(),titles=new Map()
   for(const x of all()){ids.set(x.id,x.id);if(x.id.startsWith('user-'))titles.set(signature(x),x.id)}
-  const count={books:0,shelf:0,progress:0,notes:0,sessions:0,bookmarks:0,groups:0,links:0,queued:0}
+  const count={books:0,shelf:0,progress:0,notes:0,sessions:0,bookmarks:0,groups:0,links:0,queued:0,goals:0}
   let skipped=0
   const custom=raw.desk.custom??[]
   check(Array.isArray(custom))
@@ -1356,6 +1356,23 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
    if(same){ids.set(id,same);continue}
    ids.set(id,id);titles.set(signature(x),id);(desk.custom??=[]).push(x);count.books++
   }
+  function goal(obj,key,value,label,code=key){
+   const old=obj[key]
+   if(JSON.stringify(old)===JSON.stringify(value))return
+   const fmt=x=>Array.isArray(x)?x.join(' · '):x??t('غير محدد','Not set')
+   const mode=choice('goal-'+code,label,[
+    ['local',t('الجهاز','Device')+' • '+fmt(old)],
+    ['file',t('الملف','File')+' • '+fmt(value)]
+   ],old==null?'file':'local')
+   if(mode==='file'){obj[key]=value;count.goals++}
+  }
+  const {pageGoal,minGoal,pattern}=raw.desk
+  if(pageGoal!=null)goal(desk,'pageGoal',integer(pageGoal,1,10000),t('صفحات في اليوم','Pages per day'))
+  if(minGoal!=null)goal(desk,'minGoal',integer(minGoal,1,1440),t('دقائق في اليوم','Minutes per day'))
+  if(pattern!=null){
+   check(Array.isArray(pattern)&&pattern.length===7)
+   goal(desk,'pattern',pattern.map(v=>integer(v,0,1440)),t('دقائق الأسبوع من الأحد للسبت','Daily minutes from Sun to Sat'))
+  }
   const catalog=new Map([...all(),...desk.custom||[]].map(x=>[x.id,R.name(x)]))
   const keys=new Set([...Object.keys(raw.desk.books),...Object.keys(raw.shelf)])
   for(const src of keys){
@@ -1365,6 +1382,7 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
    check(isRecord(from))
    const dest=desk.books[id]??={}
    const level=integer(raw.shelf[src]??0,0,3)
+   if(from.due)goal(dest,'due',dated(from.due),t('موعد الانتهاء • ','Deadline • ')+catalog.get(id),'due-'+src)
    if(from.memo){
     const text=string(from.memo,6000)
     if(!dest.memo?.trim()){dest.memo=text;count.notes++}
@@ -1454,8 +1472,8 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
   return {desk,shelf,count,skipped,order,options,changed:Object.values(count).some(Boolean)}
  }
  function summary({count:c,skipped}){
-  return t('كتب شخصية '+c.books+' · الرف '+c.shelf+' · تقدّم '+c.progress+' · ملاحظات '+c.notes+' · جلسات '+c.sessions+' · علامات '+c.bookmarks+' · مجموعات '+c.groups+' · كتب بالمجموعات '+c.links+' · بالطابور '+c.queued+' · تخطّي '+skipped,
-   'Personal books '+c.books+' · Shelf '+c.shelf+' · Progress '+c.progress+' · Notes '+c.notes+' · Sessions '+c.sessions+' · Bookmarks '+c.bookmarks+' · Groups '+c.groups+' · Memberships '+c.links+' · Queued '+c.queued+' · Skipped '+skipped)
+  return t('كتب شخصية '+c.books+' · الرف '+c.shelf+' · تقدّم '+c.progress+' · ملاحظات '+c.notes+' · جلسات '+c.sessions+' · علامات '+c.bookmarks+' · مجموعات '+c.groups+' · كتب بالمجموعات '+c.links+' · بالطابور '+c.queued+' · أهداف ومواعيد '+c.goals+' · تخطّي '+skipped,
+   'Personal books '+c.books+' · Shelf '+c.shelf+' · Progress '+c.progress+' · Notes '+c.notes+' · Sessions '+c.sessions+' · Bookmarks '+c.bookmarks+' · Groups '+c.groups+' · Memberships '+c.links+' · Queued '+c.queued+' · Goals and deadlines '+c.goals+' · Skipped '+skipped)
  }
  function persist(plan,s){
   const a='raf-desk-v1',b='raf-discover-2026-v2'
@@ -1470,7 +1488,7 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
  let pending=null
  R.add(103,4,['نقل مكتبتي','Transfer my library'],()=>{
   pending=null
-  return block(t('انقل نسخة المفكرة بين جهازين. الدمج يحتفظ بالملاحظات المحلية والتقدم الأعلى. عند اختلاف الطبعات اختَر الطبعة وصفحة الاستكمال. نجمع المجموعات بنفس الاسم ونضيف الكتب في آخر الطابور. لا يشمل النقل الأهداف أو البطاقات.','Move your desk backup between devices. Local notes and higher progress win. Choose the edition and resume point when lengths differ. Collections with matching names are merged. New queue entries are appended. Goals and flashcards are excluded.'))+
+  return block(t('انقل نسخة المفكرة بين جهازين. الدمج يحتفظ بالملاحظات المحلية والتقدم الأعلى. عند اختلاف الطبعات اختَر الطبعة وصفحة الاستكمال. نجمع المجموعات بنفس الاسم ونضيف الكتب في آخر الطابور. راجع الأهداف والمواعيد. استخدم أداة البطاقات لنقلها منفصلة.','Move your desk backup between devices. Local notes and higher progress win. Choose the edition and resume point when lengths differ. Collections with matching names are merged. New queue entries are appended. Review goals and deadlines. Transfer flashcards separately.'))+
     block(t('الملف يتضمن بيانات خاصة وغير مشفر.','The file contains private, unencrypted data.'))+
     btn(t('تنزيل نسخة المفكرة','Download desk backup'),'exportDesk')+
     '<input aria-label="'+t('ملف المفكرة','Desk backup')+'" name="transferFile" type="file" accept=".json,application/json" required>'+
@@ -1506,9 +1524,10 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
    review.append(document.createElement('br'),label,list)
   }
   if(plan.options.length){
-   review.insertAdjacentHTML('beforeend',block(t('عند تغيير الطبعة نحتفظ بالعلامات السابقة في أرشيف علامات الصفحة. تحويل النسبة تقديري.','Switching editions archives earlier bookmarks in Page bookmarks. Percentage conversions are estimates.')))
+   if(plan.options.some(x=>x.key.startsWith('edition-')))review.insertAdjacentHTML('beforeend',block(t('عند تغيير الطبعة نحتفظ بالعلامات السابقة في أرشيف علامات الصفحة. تحويل النسبة تقديري.','Switching editions archives earlier bookmarks in Page bookmarks. Percentage conversions are estimates.')))
    for(const opt of plan.options){
-    review.insertAdjacentHTML('beforeend',R.select(opt.key,opt.label,opt.entries,'local'))
+    review.insertAdjacentHTML('beforeend',R.select(opt.key,opt.label,opt.entries,opt.initial))
+    if(opt.key==='goal-pattern')review.lastElementChild.querySelector('select').dir='ltr'
     review.lastElementChild.querySelector('select').onchange=ev=>{
      choices.set(opt.key,ev.target.value)
      const updated=merge(raw,s,choices)
