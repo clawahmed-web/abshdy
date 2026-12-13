@@ -95,3 +95,12 @@ F.norm=s=>s.toLowerCase().normalize('NFKD').replace(/[\u064b-\u065fـ]/g,'').rep
 F.tool('بحث داخل المحتوى',p=>{let q=F.key(p,'search','كلمة أو أكثر'),box=F.el('div',p);q.oninput=()=>{box.replaceChildren();let terms=F.norm(q.value.trim()).split(/\s+/);if(!q.value.trim())return;let hits=F.all.map(j=>{let chunks=[...D[j].slice(1,7),D[j][10],D[j][11],F.notes[j]||''];return [j,chunks.find(s=>terms.every(t=>F.norm(s).includes(t)))]}).filter(a=>a[1]);F.el('small',box,hits.length+' نتيجة');for(let [j,s] of hits){let start=Math.max(0,F.norm(s).indexOf(terms[0])-36);F.btn(box,D[j][2]+' · '+s.slice(start,start+110),()=>F.jump(j))}}})
 })();
 
+
+// 011  قائمة مهام قابلة للربط بالدروس
+// 011  قائمة مهام قابلة للربط بالدروس
+;(()=>{
+let tasks=F.read('tasks',[])
+F.tool('مهام هذا الأسبوع',p=>{const a=F.key(p,'text','مهمة في '+D[i][2]);F.btn(p,'أضف',()=>{if(a.value.trim()){tasks.push({j:i,text:a.value.trim(),checked:false});flush()}});function flush(){F.put('tasks',tasks);F.paint()}
+tasks.forEach((t,n)=>{let r=F.el('div',p,'','row'),c=F.key(r,'checkbox',t.text);c.checked=t.checked;c.onchange=()=>{t.checked=c.checked;flush()};F.btn(r,D[t.j][2],()=>F.jump(t.j));F.btn(r,'حذف',()=>{tasks.splice(n,1);flush()})})})
+})();
+
