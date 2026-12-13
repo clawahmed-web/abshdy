@@ -848,3 +848,15 @@ const from=s.range?.from||shift(now(),-29),to=s.range?.to||now(),list=sessions()
 },(a,s,b,k,v)=>{check(value('begin')<=value('end'),'راجع ترتيب التاريخين','Start must precede end');s.range={from:value('begin'),to:value('end')}});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 051  لوحة قراءة اليوم
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(51,2,['لوحة قراءة اليوم','Today dashboard'],(s,b,k)=>{
+const due=notes().filter(([,x])=>x.due&&!x.finished&&x.due<=now()),resume=notes().filter(([,x])=>x.pause?.until<=now()),queue=(s.queue||[]).filter(j=>find(j)&&!entry(j).finished&&!entry(j).pause&&core.shelf?.()[j]!==3);return block(now()+t(' • الصفحات',' • Pages'))+meter(dayTotal(now()),s.pageGoal||20)+block(t('الدقائق','Minutes'))+meter(dayTotal(now(),'minutes'),s.minGoal||30)+btn(t('جلسة جديدة','Log session'),'goto',11)+btn(t('مؤقت','Timer'),'goto',12)+block(t('موعدها اليوم أو فات','Due today or overdue'))+links(due.map(x=>x[0]))+block(t('مؤجّل حان موعده','Ready to resume'))+links(resume.map(x=>x[0]))+block(t('التالي في الطابور','Next in queue'))+links(queue.slice(0,3))
+},(a,s,b,k,v)=>{});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
