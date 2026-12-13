@@ -609,3 +609,26 @@ const msg=el('p',p)
 },'بطاقات الاسترجاع')
 })();
 
+
+// 043  جلسة استرجاع مع إعادة الصعب
+// 043  جلسة استرجاع مع إعادة الصعب
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const C=F.cards;C.rating=[]
+C.study=(p,cards,reverse=false)=>{let seen=0,wrong=0
+ function next(){p.replaceChildren()
+ if(!cards.length){el('p',p,seen?'أنهيت الجلسة بعد '+seen+' محاولات، أعدت '+wrong+' بطاقات.':'لا بطاقات مطابقة. أضف بطاقات أولًا.');btn(p,'عودة',paint);return}
+ const x=cards.shift();el('small',p,D[x.j][2]+' • متبقي '+(cards.length+1));el('h2',p,reverse?x.b:x.a).dir='auto'
+ const reveal=btn(p,'كشف الجواب',()=>{reveal.remove();el('p',p,reverse?x.a:x.b).dir='auto'
+ for(let [pass,label] of [[true,'تذكرت'],[false,'أعدها في النهاية']])btn(p,label,()=>{seen++;x.tries=(x.tries||0)+1;if(!pass){wrong++;x.misses=(x.misses||0)+1;cards.push(x)}
+ C.rating.forEach(f=>f(x,pass));C.save();next()})})
+ }next()
+}
+tool('جلسة استرجاع مع إعادة الصعب',p=>{
+
+const chapter=choose(p,'المجموعة',['كل البطاقات',...arCh])
+btn(p,'ابدأ',()=>C.study(p,F.exam.shuffle(C.all.filter(x=>!+chapter.value||group(x.j)===+chapter.value-1))))
+
+},'بطاقات الاسترجاع')
+})();
+
