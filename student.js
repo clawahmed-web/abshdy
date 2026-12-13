@@ -648,3 +648,20 @@ btn(p,'راجع المستحق الآن • '+due.length,()=>C.study(p,F.exam.sh
 },'بطاقات الاسترجاع')
 })();
 
+
+// 045  إنشاء بطاقات من الملاحظات
+// 045  إنشاء بطاقات من الملاحظات
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const C=F.cards;
+tool('إنشاء بطاقات من الملاحظات',p=>{
+
+const note=F.notes[i]||'',a=area(p,'حدّد الجزء المطلوب إخفاؤه',note)
+const msg=el('p',p,'حدّد كلمة أو عبارة من نص الملاحظة.')
+btn(p,'إخفاء المحدد وصنع بطاقة',()=>{const u=a.selectionStart,v=a.selectionEnd
+if(u===v||!a.value.slice(u,v).trim()){msg.textContent='حدّد الإجابة أولًا.';return}
+msg.textContent=C.create(i,a.value.slice(0,u)+' […] '+a.value.slice(v),a.value.slice(u,v))?'أضيفت البطاقة':'البطاقة موجودة بالفعل'})
+
+},'بطاقات الاسترجاع')
+})();
+
