@@ -324,3 +324,15 @@ return select('stars',t('تقييمي','My rating'),[[0,t('بدون تقييم',
 },(a,s,b,k,v)=>{b.rating=+value('stars');b.review=value('review').trim()});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 008  تصنيف شخصي بالوسوم
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(8,1,['تصنيف شخصي بالوسوم','Personal tags'],(s,b,k)=>{
+const tags=unique(notes().flatMap(([,x])=>x.tags||[]));return field('tags',t('افصل الوسوم بفواصل','Comma-separated tags'),(b.tags||[]).join(', '),'text','maxlength="450"')+choose()+items(tags.map(tag=>btn('+ '+tag,'tag',tag)+' × '+notes().filter(([,x])=>x.tags?.includes(tag)).length))
+},(a,s,b,k,v)=>{b.tags=unique([...lines(value('tags')),...(a==='tag'?[v]:[])])});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
