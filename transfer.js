@@ -6,8 +6,59 @@
  const text=x=>typeof x==='string' && x.length<=50000
  const invalid=()=>{throw Error('الملف غير متوافق أو بياناته غير سليمة. لم يتغير شيء.')}
  const fav=F.read('fav',{})
+ const E=F.exam,causes=F.read('errors',{})
+ const validTime=v=>Number.isSafeInteger(v)&&v>0&&v<=8640000000000000
+ const testKey=s=>JSON.stringify([s.time,s.end,s.questions.map(E.token)])
+ function exams(source,next){
+  const incoming=source.tests??[],errors=source.errors??{}
+  if(!Array.isArray(incoming)||incoming.length>50||!record(errors))invalid()
+  next.tests=E.log.slice();next.errors={...causes}
+  const seen=new Set(next.tests.map(testKey))
+  let added=0,diagnosed=0,full=0
+  const verified=incoming.map(s=>{
+   if(!record(s)||!validTime(s.time)||!validTime(s.end)||s.end<s.time||
+      !Array.isArray(s.questions)||!s.questions.length||s.questions.length>110)invalid()
+   const questions=s.questions.map(x=>{
+    if(!record(x)||!Number.isInteger(x.j)||!D[x.j]||!['mc','num'].includes(x.kind)||
+       !text(x.ans??''))invalid()
+    const {j,kind,ans=''}=x,order=[D[j][7],D[j][8]]
+    if(kind==='mc'&&ans&&!order.includes(ans))invalid()
+    return {j,kind,ans,order,ok:!!E.format[kind].correct(D[j],ans),
+     flag:x.flag===true,cert:[1,2,3].includes(+x.cert)?+x.cert:0}
+   })
+   const {mins=0,kind=0}=s.config??{}
+   if(!Number.isInteger(mins)||mins<0||mins>180||![0,1,2].includes(kind))invalid()
+   return {time:s.time,end:s.end,questions,at:0,config:{mins,kind}}
+  }).sort((a,b)=>b.end-a.end)
+  for(const s of verified){
+   const key=testKey(s)
+   if(seen.has(key))continue
+   seen.add(key)
+   if(next.tests.length>=50){full++;continue}
+   next.tests.push(s);added++
+  }
+  next.tests.sort((a,b)=>b.end-a.end)
+  for(const [key,x] of Object.entries(errors)){
+   if(!/^(mc|num)-\d+$/.test(key)||!D[+key.split('-')[1]]||!record(x)||
+      ![0,1,2,3,4].includes(x.c)||!text(x.note))invalid()
+   if(!next.errors[key]){next.errors[key]={c:x.c,note:x.note};diagnosed++}
+  }
+  const scores=(log,k)=>{
+   const qs=log.flatMap(s=>s.questions).filter(x=>group(x.j)===k)
+   return qs.length?qs.filter(x=>x.ok).length+' / '+qs.length:'—'
+  }
+  let summary='\nمحاولات جديدة '+added+' • تشخيصات '+diagnosed+' • تخطّي لاكتمال السجل '+full
+  if(added){
+   summary+='\nإجابات صحيحة من الإجمالي قبل الدمج وبعده'
+   arCh.forEach((name,k)=>{
+    const before=scores(E.log,k),after=scores(next.tests,k)
+    if(before!==after)summary+='\n'+name+'   '+before+' ← '+after
+   })
+  }
+  return {changes:added+diagnosed,summary}
+ }
  function snapshot(){
-  return {format:'fasl-study',version:1,date:new Date().toISOString(),
+  return {format:'fasl-study',tests:E.log,errors:causes,version:1,date:new Date().toISOString(),
    lessons:F.all.map(j=>({id:id(j),done:done[id(j)]||0,note:F.notes[j]||'',star:!!fav[j]})),
    cards:F.cards.all.map(c=>({id:id(c.j),front:c.a,back:c.b}))}
  }
@@ -38,12 +89,13 @@
    if(faces.has(face)){skipped++;continue}
    faces.add(face);next.cards.push({j,a:card.front,b:card.back,created:Date.now()});cards++
   }
-  return {next,changes:answers+notes+stars+cards,
+  const exam=exams(source,next)
+  return {next,changes:answers+notes+stars+cards+exam.changes,
    summary:'إجابات جديدة '+answers+' • ملاحظات '+notes+' • نجوم '+stars+' • بطاقات '+cards+
-    '\nملاحظات محلية مختلفة هنحتفظ بها '+conflicts+' • عناصر مكررة أو غير معروفة '+skipped}
+    '\nملاحظات محلية مختلفة هنحتفظ بها '+conflicts+' • عناصر مكررة أو غير معروفة '+skipped+exam.summary}
  }
  function commit(next){
-  const updates={faslCourse:{i,wrong,done:next.done},'study2.notes':next.notes,'study2.fav':next.fav,'study2.myCards':next.cards}
+  const updates={'study2.tests':next.tests,'study2.errors':next.errors,faslCourse:{i,wrong,done:next.done},'study2.notes':next.notes,'study2.fav':next.fav,'study2.myCards':next.cards}
   const previous=new Map()
   try{
    for(const [key,value] of Object.entries(updates)){
@@ -56,13 +108,14 @@
    }
    throw Error('تعذر الحفظ. راجع مساحة الجهاز وإعدادات تخزين المتصفح.')
   }
+  E.log.splice(0,E.log.length,...next.tests);Object.assign(causes,next.errors)
   Object.assign(done,next.done);Object.assign(F.notes,next.notes);Object.assign(fav,next.fav)
   F.cards.all.splice(0,F.cards.all.length,...next.cards)
   save();F.ui.dispatchEvent(new Event('studymerged'))
  }
  F.tool(title,p=>{
   F.el('h2',p,title)
-  F.el('p',p,'نزّل ملف JSON وانقله لجهازك الثاني. يشمل الإجابات المنجزة والملاحظات والنجوم ونصوص البطاقات. لا يشمل سجل الامتحانات أو مواعيد مراجعة البطاقات. احتفظ به في مكان خاص.')
+  F.el('p',p,'نزّل ملف JSON وانقله لجهازك الثاني. يشمل الإجابات المنجزة والملاحظات والنجوم ونصوص البطاقات وسجل الامتحانات وتشخيص الأخطاء. نحتفظ بمحاولات الجهاز ونضيف الأحدث حتى 50 محاولة. لا يشمل مواعيد مراجعة البطاقات. احتفظ به في مكان خاص.')
   const exportBtn=F.btn(p,'تنزيل بيانات المذاكرة',()=>{
    const blob=new Blob([JSON.stringify(snapshot())],{type:'application/json'})
    if(blob.size>5000000){status.textContent='حجم النسخة أكبر من 5 ميجا. قلل حجم الملاحظات أو البطاقات.';return}

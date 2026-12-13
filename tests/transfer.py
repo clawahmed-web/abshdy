@@ -18,6 +18,11 @@ with sync_playwright() as pw:
         t.goto(url);return t
     a=page()
     a.evaluate("""()=>{done[id(0)]=1;save();F.notes[0]='remote';F.notes[1]='biology';F.read('fav',{})[1]=true;F.cards.create(0,'Q','A')}""")
+    a.evaluate("""()=>{const e=F.exam
+        e.start([{j:0,kind:'mc'},{j:1,kind:'num'}])
+        e.session.questions[0].ans=D[0][7];e.finish()
+        F.read('errors',{})['num-1']={c:1,note:'units'}
+    }""")
     a.click('#openTransfer')
     with a.expect_download() as dl:a.click('#exportStudy')
     raw=dl.value.path().read_bytes()
@@ -28,11 +33,17 @@ with sync_playwright() as pw:
         t.set_input_files('#importStudy',{'name':'data.json','mimeType':'application/json','buffer':data})
     upload(b'{}');t.get_by_text('تعذرت قراءة',exact=False).first.wait_for()
     assert not t.is_visible('#mergeStudy')
-    upload(raw);t.wait_for_selector('#mergeStudy');t.get_by_text('إلغاء',exact=True).first.click()
+    bad=json.loads(raw);bad['tests'][0]['questions'][0]['j']=-1
+    upload(json.dumps(bad).encode());t.wait_for_function("document.querySelector('#studyPreview').innerText.includes('تعذرت')")
+    upload(raw);t.wait_for_selector('#mergeStudy')
+    assert '1 / 2' in t.inner_text('#studyPreview')
+    t.get_by_text('إلغاء',exact=True).first.click()
     assert t.evaluate('done[id(0)]===2 && F.cards.all.length===0')
     upload(raw);t.click('#mergeStudy')
     assert t.evaluate('document.body.scrollWidth<=360')
+    assert t.evaluate("F.exam.log.length===1 && F.exam.percent(F.exam.log[0])===50 && F.read('errors',{})['num-1'].note==='units'")
     t.reload()
+    assert t.evaluate("F.exam.log.length===1 && F.exam.unresolved()[0].j===1")
     assert t.evaluate("done[id(0)]===3 && F.notes[0]==='local' && F.notes[1]==='biology' && F.read('fav',{})[1] && F.cards.all.length===1")
     t.click('#openTransfer');upload(raw)
     t.get_by_text('لا توجد بيانات جديدة',exact=False).first.wait_for()
