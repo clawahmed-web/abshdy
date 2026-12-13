@@ -373,3 +373,21 @@ q.onchange=()=>{box.replaceChildren();const x=pool[q.value],k=E.token(x),old=cau
 },'مركز الاختبارات')
 })();
 
+
+// 030  رسم تطور نتائج المحاولات
+// 030  رسم تطور نتائج المحاولات
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const E=F.exam
+tool('رسم تطور نتائج المحاولات',p=>{
+
+const logs=E.log.slice(0,12).reverse()
+if(!logs.length){el('p',p,'سلّم امتحانًا لعرض خط التطور.');return}
+el('p',p,'من الأقدم للأحدث. الصعوبة تختلف بين الأوراق.')
+for(let s of logs){const row=el('div',p,'','row');el('small',row,day(s.end));el('progress',row).value=E.percent(s)/100;el('strong',row,E.percent(s)+'%')}
+let n=Math.min(3,logs.length),last=logs.slice(-n)
+el('p',p,'متوسط آخر '+n+' محاولات • '+Math.round(last.reduce((a,s)=>a+E.percent(s),0)/n)+'%')
+
+},'مركز الاختبارات')
+})();
+
