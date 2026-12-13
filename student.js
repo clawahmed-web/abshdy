@@ -1,0 +1,25 @@
+
+// 002  دفتر الطالب وحفظ الملاحظات لكل درس
+// 002  دفتر الطالب وحفظ الملاحظات لكل درس
+const F=(()=>{
+const el=(t,p,s='',cls='')=>{let a=document.createElement(t);a.textContent=s;if(p)p.append(a);if(cls)a.className=cls;return a}
+const btn=(p,s,f)=>{let a=el('button',p,s);a.type='button';a.onclick=f;return a}
+const data={},read=(key,fallback)=>{if(key in data)return data[key];try{return data[key]=JSON.parse(localStorage.getItem('study2.'+key)??'null')??fallback}catch{return data[key]=fallback}}
+const put=(key,v)=>{data[key]=v;try{localStorage.setItem('study2.'+key,JSON.stringify(v))}catch{warn.textContent='حفظ المتصفح غير متاح. ستبقى التغييرات في الجلسة الحالية فقط.'}}
+const ui=el('details'),summary=el('summary',ui,'حقيبة الطالب'),warn=el('small',ui),finder=el('select',ui),panel=el('div',ui);ui.id='studybox';finder.setAttribute('aria-label','أداة المذاكرة');$('directory').after(ui)
+el('style',document.head,`#studybox {border-color:#2b6764}#studybox select{width:100%;margin:6px 0;flex:auto}#studybox textarea,#studybox input{font:inherit;background:#091623;color:#eef6ff;border:1px solid #42586f;border-radius:10px;padding:8px;max-width:100%;box-sizing:border-box}#studybox textarea{width:100%;min-height:7em}#studybox button{margin:4px;overflow-wrap:anywhere}#studybox textarea,#studybox p{white-space:pre-wrap;overflow-wrap:anywhere}#studybox label{direction:inherit;flex-wrap:wrap}#studybox input[type=number]{width:135px}#studybox .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#studybox canvas{background:#081827}#studybox hr{border:1px solid #253f55}#studybox table{width:100%;text-align:center;font-size:15px;border-collapse:collapse}#studybox td,#studybox th{border:1px solid #345466;padding:4px;overflow-wrap:anywhere}#studybox .list{max-height:52vh;overflow:auto}#studybox option{background:#10283c}#studybox input{cursor:text}`)
+let tools={},effects=[],clean=()=>{}
+function paint(){clean();panel.replaceChildren();let n=tools[finder.value];clean=n?.fn(panel)||(()=>{})}
+function tool(name,fn,group='خطتي'){let g=[...finder.children].find(t=>t.label==group);if(!g){g=el('optgroup',finder);g.label=group}g.append(new Option(name,name));tools[name]={fn,group}}
+function open(name){finder.value=name;ui.open=true;paint();ui.scrollIntoView({block:'start'})}
+finder.onchange=paint;ui.ontoggle=()=>{if(ui.open)paint();else clean()}
+let original=show;show=j=>{let prev=i;original(j);effects.forEach(f=>f(j,prev));if(ui.open)paint()}
+const all=D.map((_,j)=>j),jump=j=>{show(j);ui.open=false;$('lecture').scrollIntoView()},key=(p,t,l,v='')=>{let wrap=el('label',p,l);let a=el('input',wrap);a.type=t;a.value=v;return a}
+const list=(p,arr,fmt=j=>D[j][2])=>{let l=el('div',p,'','list');if(!arr.length)el('p',l,'القائمة فارغة حاليًا.');for(let j of arr)btn(l,fmt(j),()=>jump(j));return l}
+const area=(p,l,v='')=>{let a=el('textarea',p);a.value=v;a.placeholder=l;a.setAttribute('aria-label',l);return a}
+const notes=read('notes',{})
+tool('دفتر ملاحظاتي',p=>{el('h2',p,D[i][2]);let a=area(p,'اكتب ملاحظتك، الحفظ تلقائي',notes[i]||''),msg=el('small',p);a.oninput=()=>{notes[i]=a.value;put('notes',notes);msg.textContent='تم التحديث • '+a.value.length+' حرف'};list(p,all.filter(j=>notes[j]?.trim()&&j!=i))})
+btn($('lecture').querySelector('.flex'),'ملاحظاتي',()=>open('دفتر ملاحظاتي'))
+return {el,btn,read,put,tool,open,ui,tools,effects,paint,all,jump,key,list,area,notes,panel,finder}
+})();
+
