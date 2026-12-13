@@ -642,3 +642,17 @@ if(a==='del')s.collections=s.collections.filter(x=>x.id!==v||x.ids.length)
 });
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 034  دمج مجموعتين دون تكرار
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(34,1,['دمج مجموعتين دون تكرار','Merge unique books'],(s,b,k)=>{
+const c=(s.collections||[]).map(r=>[r.id,r.title]);return c.length<2?btn(t('أنشئ مجموعتين أولًا','Create two collections first'),'goto',33):select('first',t('الأولى','First'),c,c[0][0])+select('second',t('الثانية','Second'),c,c[1][0])+field('merged',t('اسم النسخة المدمجة','New name'),'','text','required maxlength="80"')+choose(t('احتفظ بالأصلين وأنشئ نسخة مدمجة','Keep originals and create merged copy'))+block(s.merged||'')
+},(a,s,b,k,v)=>{
+let c=collection(s,value('first')),d=collection(s,value('second')),title=req('merged');check(c!==d&&!s.collections.some(c=>c.title===title),'اختر مجموعتين مختلفتين واسمًا جديدًا','Choose different collections and a new name');let ids=unique([...c.ids,...d.ids]);s.collections.push({id:id(),title,ids});s.merged=title+' • '+ids.length+t(' كتابًا • عدد التكرارات المستبعدة ',' books • duplicates avoided ')+(c.ids.length+d.ids.length-ids.length)
+});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
