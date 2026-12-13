@@ -506,3 +506,15 @@ const n=dayTotal(now()),target=s.pageGoal||20;return num('goal',t('صفحات ف
 },(a,s,b,k,v)=>{s.pageGoal=+value('goal')});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 022  هدف وقت القراءة
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(22,2,['هدف وقت القراءة','Daily reading minutes'],(s,b,k)=>{
+const target=s.minGoal||30,n=dayTotal(now(),'minutes');return num('goal',t('الدقائق اليومية','Minutes per day'),target,1,1440)+choose()+meter(n,target)+block(t('جلسات 15 دقيقة متبقية • ','15-minute slots to go • ')+Math.max(0,Math.ceil((target-n)/15)))
+},(a,s,b,k,v)=>{s.minGoal=+value('goal')});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
