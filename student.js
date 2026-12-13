@@ -865,3 +865,25 @@ x.oninput=y.oninput=a.oninput=run;run()
 },'كراسة المعمل')
 })();
 
+
+// 056  خط أفضل توافق والميل
+// 056  خط أفضل توافق والميل
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const L=F.labbook;L.fit=data=>{let n=data.length;if(n<2)return null
+let x=data.reduce((s,v)=>s+v[0],0)/n,y=data.reduce((s,v)=>s+v[1],0)/n
+let xx=0,yy=0,xy=0;for(let [a,b] of data){xx+=(a-x)**2;yy+=(b-y)**2;xy+=(a-x)*(b-y)}if(!xx)return null
+return {m:xy/xx,b:y-xy*x/xx,r:yy?xy**2/(xx*yy):null}}
+L.overlays.push((c,data,xp,yp)=>{const f=L.fit(data);if(!f)return;let vals=data.map(x=>x[0]);c.strokeStyle='#61eccc';c.beginPath();for(let x of [Math.min(...vals),Math.max(...vals)])c.lineTo(xp(x),yp(x*f.m+f.b));c.stroke()})
+tool('خط أفضل توافق والميل',p=>{
+
+const f=L.fit(L.data())
+if(!f){el('p',p,'أدخل قياسات لها قيم أفقية مختلفة في أداة الرسم.');btn(p,'القياسات',()=>open('رسم منحنى القياسات العملية'));return}
+el('code',p,'y = '+Number(f.m.toPrecision(6))+'x '+(f.b<0?'−':'+')+' '+Number(Math.abs(f.b).toPrecision(6)))
+el('p',p,'معامل التحديد R² • '+(f.r===null?'غير معرّف للقيم الثابتة':f.r.toFixed(4)))
+btn(p,'اعرض المستقيم فوق البيانات',()=>open('رسم منحنى القياسات العملية'))
+const x=key(p,'number','توقع عند x',0),out=el('output',p);x.oninput=()=>out.textContent=x.value?'y ≈ '+Number((f.m*x.valueAsNumber+f.b).toPrecision(6)):'—';x.oninput()
+
+},'كراسة المعمل')
+})();
+
