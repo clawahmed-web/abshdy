@@ -61,6 +61,16 @@ with sync_playwright() as pw:
     t.click('#openTransfer');upload(raw)
     t.get_by_text('لا توجد بيانات جديدة',exact=False).first.wait_for()
     assert not t.is_visible('#mergeStudy') and not errors,errors
+    pick=t.locator('select[aria-label^="اختيار الملاحظة"]')
+    pick.select_option('file');t.click('#mergeStudy')
+    assert t.evaluate("F.notes[0]==='remote'")
+    t.evaluate("F.notes[0]='local';F.put('notes',F.notes)")
+    upload(raw);pick.select_option('both');t.click('#mergeStudy')
+    t.reload()
+    assert t.evaluate("F.notes[0].startsWith('local') && F.notes[0].endsWith('remote')")
+    t.click('#openTransfer');upload(raw)
+    t.get_by_text('لا توجد بيانات جديدة',exact=False).first.wait_for()
+    assert not pick.count() and not errors,errors
     b.close()
 server.shutdown()
 print('Transfer passed')

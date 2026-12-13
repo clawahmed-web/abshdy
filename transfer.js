@@ -121,7 +121,9 @@
    lessons:F.all.map(j=>({id:id(j),done:done[id(j)]||0,note:F.notes[j]||'',star:!!fav[j]})),
    cards:F.cards.all.map(c=>({id:id(c.j),front:c.a,back:c.b}))}
  }
- function prepare(source){
+ const divider='\n\n•••\n\n'
+ function prepare(source,choices=new Map()){
+  const review=[]
   if(source?.format!=='fasl-study'||source.version!==1||!Array.isArray(source.lessons)||
    !Array.isArray(source.cards)||source.cards.length>10000||source.lessons.length>500)invalid()
   const next={done:{...done},notes:{...F.notes},fav:{...fav},cards:[...F.cards.all]}
@@ -138,7 +140,15 @@
    if(x.star&&!next.fav[j]){next.fav[j]=true;stars++}
    if(x.note.trim()){
     if(!next.notes[j]?.trim()){next.notes[j]=x.note;notes++}
-    else if(next.notes[j]!==x.note)conflicts++
+    else if(next.notes[j]!==x.note&&!next.notes[j].split(divider).includes(x.note)){
+     const local=next.notes[j],mode=choices.get(j)
+     review.push({j,local,incoming:x.note})
+     if(mode==='file'||mode==='both'){
+      next.notes[j]=mode==='file'?x.note:local+divider+x.note
+      if(!text(next.notes[j]))invalid()
+      notes++
+     }else conflicts++
+    }
    }
   }
   for(const card of source.cards){
@@ -150,7 +160,7 @@
   }
   const exam=exams(source,next)
   const lab=laboratory(source,next.lab={})
-  return {next,changes:answers+notes+stars+cards+exam.changes+lab.changes,
+  return {next,review,changes:answers+notes+stars+cards+exam.changes+lab.changes,
    summary:'إجابات جديدة '+answers+' • ملاحظات '+notes+' • نجوم '+stars+' • بطاقات '+cards+
     '\nملاحظات محلية مختلفة هنحتفظ بها '+conflicts+' • عناصر مكررة أو غير معروفة '+skipped+exam.summary+lab.summary}
  }
@@ -191,22 +201,50 @@
   const input=F.key(p,'file','اختار ملف المذاكرة من جهازك')
   input.accept='.json,application/json';input.id='importStudy'
   const status=F.el('p',p);status.setAttribute('role','status');status.id='studyPreview'
+  const review=F.el('div',p),choices=new Map()
+  function compare(list){
+   for(const {j,local,incoming} of list){
+    F.el('h3',review,D[j][2])
+    const pair=F.el('div',review)
+    pair.style.cssText='display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))'
+    for(const [label,note] of [['على الجهاز',local],['في الملف',incoming]]){
+     const box=F.el('div',pair)
+     box.style.cssText='min-width:0;border:1px solid #386071;padding:10px;border-radius:12px'
+     F.el('b',box,label);F.el('p',box,note).dir='auto'
+    }
+    const pick=F.el('select',review)
+    pick.setAttribute('aria-label','اختيار الملاحظة • '+D[j][2])
+    pick.add(new Option('احتفظ بملاحظة الجهاز','local'))
+    pick.add(new Option('استخدم ملاحظة الملف','file'))
+    const both=new Option('اجمع الملاحظتين','both')
+    if(local.length+incoming.length+divider.length>50000){
+     both.disabled=true;both.textContent='الجمع يتجاوز الحد المسموح'
+    }
+    pick.add(both)
+    pick.onchange=()=>{
+     choices.set(j,pick.value)
+     const plan=prepare(staged,choices)
+     status.textContent=(plan.changes?'معاينة قبل الدمج':'لا توجد بيانات جديدة')+'\n'+plan.summary
+     apply.hidden=!plan.changes
+    }
+   }
+  }
   let staged=null,revision=0
   const apply=F.btn(p,'دمج البيانات الجديدة',()=>{
    if(!staged)return
    try{
-    const plan=prepare(staged)
+    const plan=prepare(staged,choices)
     commit(plan.next);status.textContent='تم الدمج.\n'+plan.summary
     clear()
    }catch(e){status.textContent=e.message}
   })
   apply.id='mergeStudy'
   const cancel=F.btn(p,'إلغاء',()=>{clear();status.textContent='تم الإلغاء بدون تغيير.'})
-  function clear(){revision++;staged=null;input.value='';apply.hidden=cancel.hidden=true}
+  function clear(){review.replaceChildren();choices.clear();revision++;staged=null;input.value='';apply.hidden=cancel.hidden=true}
   clear()
   input.onchange=async()=>{
    const file=input.files[0],ticket=++revision
-   staged=null;apply.hidden=cancel.hidden=true;status.textContent=''
+   review.replaceChildren();choices.clear();staged=null;apply.hidden=cancel.hidden=true;status.textContent=''
    if(!file)return
    try{
     if(file.size>5000000)invalid()
@@ -214,7 +252,9 @@
     if(ticket!==revision)return
     const plan=prepare(source)
     status.textContent=(plan.changes?'معاينة قبل الدمج':'لا توجد بيانات جديدة')+'\n'+plan.summary
-    if(plan.changes){staged=source;apply.hidden=cancel.hidden=false}
+    if(plan.changes||plan.review.length){
+     staged=source;apply.hidden=!plan.changes;cancel.hidden=false;compare(plan.review)
+    }
    }catch{if(ticket===revision)status.textContent='تعذرت قراءة الملف. اختار نسخة JSON صادرة من الفسل بحجم لا يتجاوز 5 ميجا.'}
   }
  },'نقل البيانات')
