@@ -948,3 +948,11 @@ const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الح�
 R.add(62,3,['اختيار يناسب وقتك','Fit a time budget'],(s,b,k)=>{return num('mins',t('الدقائق المتاحة','Minutes available'),s.fit?.mins||60,1,10000)+num('rate',t('سرعتك بالصفحات في الساعة','Pages per hour'),s.fit?.rate||25,1,1000)+btn(t('ماذا أستطيع إنهاءه؟','What can I finish?'))+(s.fit?items(rows().filter(([x,y])=>!done(x)&&y.total>Number(y.page||0)&&mins(y,s)<=s.fit.mins).map(([x,y])=>btn(name(x),'pick',x.id)+block(mins(y,s)+t(' دقيقة',' min'))),t('لا يوجد كتاب يناسب المدة وله عدد صفحات مسجّل.','No book with a recorded page count fits this time.')):'')},(a,s,b,k,v)=>{s.fit={mins:+value('mins'),rate:+value('rate')}});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 063  ترشيح مشترك لشخصين
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الحقول المطلوبة','Complete the required fields'));return v},pickList=()=>all().map(x=>[x.id,name(x)]),drop=(arr,k)=>arr.filter(x=>x.id!==k),D=(v)=>btn(t('إزالة','Remove'),'remove',v),tag=x=>core.vocab?.[x]?t(...core.vocab[x]):x,tags=()=>Object.keys(core.vocab||{}).map(x=>[x,tag(x)]),done=x=>entry(x.id).finished||core.shelf?.()[x.id]===3,choose=arr=>arr[Math.floor(Math.random()*arr.length)],plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),uniq=xs=>unique(xs.filter(Boolean)),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim();
+R.add(63,3,['ترشيح مشترك لشخصين','Two-reader match'],(s,b,k)=>{return select('a',t('ذوقك','Your genre'),tags(),s.duo?.[0])+select('b',t('ذوق صديقك','Friend’s genre'),tags(),s.duo?.[1])+btn(t('ابحث عن التقاطع','Find matches'))+(s.duo?links(all().filter(x=>s.duo.every(y=>x.tags.includes(y))).map(x=>x.id)):'')},(a,s,b,k,v)=>{s.duo=[value('a'),value('b')]});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
