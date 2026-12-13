@@ -739,3 +739,20 @@ let n=batch.reduce((a,x)=>a+Number(C.create(x.j,x.a,x.b)),0);msg.textContent='د
 },'بطاقات الاسترجاع')
 })();
 
+
+// 050  توليد بطاقات من أخطائي
+// 050  توليد بطاقات من أخطائي
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const C=F.cards;
+tool('توليد بطاقات من أخطائي',p=>{
+
+const pool=F.exam.unresolved()
+el('p',p,'حوّل الأخطاء غير المصححة إلى أسئلة بإجابات مشروحة.')
+const check=pool.map(x=>{const b=key(p,'checkbox',F.exam.format[x.kind].q(D[x.j]));b.checked=true;return b})
+btn(p,'أنشئ البطاقات المحددة',()=>{let n=0;pool.forEach((x,z)=>{const cfg=F.exam.format[x.kind],r=D[x.j];if(check[z].checked&&C.create(x.j,cfg.q(r),cfg.solution(r)+' • '+cfg.why(r)))n++});msg.textContent='بطاقات جديدة • '+n}).disabled=!pool.length
+const msg=el('p',p)
+
+},'بطاقات الاسترجاع')
+})();
+
