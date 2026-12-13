@@ -433,3 +433,16 @@ return block(t('أيام قراءة متتالية حتى اليوم • ','Stre
 },(a,s,b,k,v)=>{});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 017  سرعة القراءة والوقت المتبقي
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(17,2,['سرعة القراءة والوقت المتبقي','Reading speed and time left'],(s,b,k)=>{
+const rate=pace(k);if(!rate)return block(t('سجّل جلسة بعدد صفحات موجب أولًا.','Log a session with pages read first.'))+btn(t('تسجيل جلسة','Log session'),'goto',11)
+return block(fmt(rate*60)+t(' صفحة في الساعة',' pages per hour'))+plan(b)+(b.total?block(t('وقت متبقٍ تقريبي بالدقائق • ','Estimated minutes remaining • ')+Math.ceil(rem(b)/rate)):'')
+},(a,s,b,k,v)=>{});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
