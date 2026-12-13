@@ -168,3 +168,10 @@ F.tool('هدفي اليومي',p=>{let goal=F.key(p,'number','أسئلة جدي�
 F.tool('تصفية مسار التدريب',p=>{let c=F.choose(p,'الفصل',['الكل',...arCh]),t=F.choose(p,'المطلوب',['لم أبدأ','ناقص الفهم','ناقص الحساب','مكتمل']),out=F.el('div',p);function run(){out.replaceChildren();F.list(out,F.all.filter(j=>(!+c.value||group(j)==+c.value-1)&&[!score(j),!(done[id(j)]&1),!(done[id(j)]&2),score(j)==2][t.value]))}c.onchange=t.onchange=run;run()})
 })();
 
+
+// 020  خريطة مفردات ثنائية اللغة مع اختبار إخفاء المعاني
+// 020  خريطة مفردات ثنائية اللغة مع اختبار إخفاء المعاني
+;(()=>{
+F.tool('قاموس عربي وإنجليزي',p=>{let q=F.key(p,'search','مصطلح'),b=F.key(p,'checkbox','اخفِ الترجمة للتدريب'),out=F.el('div',p);function run(){out.replaceChildren();for(let j of F.all.filter(j=>F.norm(id(j)+' '+D[j][2]).includes(F.norm(q.value))).sort((a,b)=>id(a).localeCompare(id(b)))){let row=F.el('div',out,'','row');F.btn(row,id(j),()=>F.jump(j));let l=F.btn(row,b.checked?'اكشف':D[j][2],()=>l.textContent=D[j][2])}}q.oninput=b.onchange=run;run()})
+})();
+
