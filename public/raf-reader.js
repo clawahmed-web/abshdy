@@ -1216,3 +1216,11 @@ const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الح�
 R.add(94,4,['تصدير سجل الجلسات','Session spreadsheet'],(s,b,k)=>{return block(t('صفحات ودقائق كل جلسة في ملف CSV.','Download session pages and minutes as CSV.'))+btn(t('تنزيل الجدول','Download spreadsheet'))},(a,s,b,k,v)=>{const cell=x=>'"'+String(x??'').replace(/^(\s*[+=@-])/,"'$1").replaceAll('"','""')+'"';const data=rows().flatMap(([x,y])=>(y.sessions||[]).map(z=>[name(x),z.date,z.minutes,z.pages].map(cell).join(',')));if(!data.length)throw Error(t('لا توجد جلسات','No sessions'));download('sessions.csv','\uFEFFtitle,date,minutes,pages\r\n'+data.join('\r\n'),'text/csv')});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 095  تجميع مذكرة كتاب
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الحقول المطلوبة','Complete the required fields'));return v},pickList=()=>all().map(x=>[x.id,name(x)]),drop=(arr,k)=>arr.filter(x=>x.id!==k),D=(v)=>btn(t('إزالة','Remove'),'remove',v),tag=x=>core.vocab?.[x]?t(...core.vocab[x]):x,tags=()=>Object.keys(core.vocab||{}).map(x=>[x,tag(x)]),done=x=>entry(x.id).finished||core.shelf?.()[x.id]===3,choose=arr=>arr[Math.floor(Math.random()*arr.length)],plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),uniq=xs=>unique(xs.filter(Boolean)),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim();const bundle=(k,b)=>[name(k),name(k,'author'),b.memo,b.review,...(b.abstracts||[]).map(x=>x.title+'\n'+x.text),...(b.lex||[]).map(x=>x.word+' — '+x.meaning+'\n'+x.ctx),...(b.cards||[]).map(x=>x.q+'\n'+x.ans)].filter(Boolean).join('\n\n')
+R.add(95,4,['تجميع مذكرة كتاب','Build a study booklet'],(s,b,k)=>{return block(bundle(k,b))+btn(t('تحميل المذكرة','Download booklet'))},(a,s,b,k,v)=>{download('notebook.txt',bundle(k,b))});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
