@@ -348,3 +348,15 @@ return area('quote',t('اقتباس من نسختك','Quote from your copy'),' '
 },(a,s,b,k,v)=>{if(a==='del')b.quotes=b.quotes.filter(x=>x.id!==v);else(b.quotes??=[]).unshift({id:id(),ref:req('source'),text:req('quote')})});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 011  تسجيل جلسات القراءة
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(11,2,['تسجيل جلسات القراءة','Reading session log'],(s,b,k)=>{
+return block(t('السجل مستقل عن آخر صفحة عشان تقدر تسجّل إعادة القراءة.','Logging a session leaves your page marker unchanged, including for rereads.'))+date('when',t('اليوم','Day'),now(),'max="'+now()+'"')+num('minutes',t('مدة الجلسة بالدقائق','Minutes'),20,1,1440)+num('pages',t('قرأت كام صفحة؟','Pages read'),10)+choose()+items(sessions(k).map(r=>block(r.date+' • '+r.minutes+t(' د • ',' min • ')+r.pages+t(' ص',' pp'))+btn(t('إزالة','Remove'),'del',r.id)))
+},(a,s,b,k,v)=>{if(a==='del')b.sessions=b.sessions.filter(r=>r.id!==v);else(b.sessions??=[]).push({id:id(),date:value('when'),minutes:+value('minutes'),pages:+value('pages')})});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
