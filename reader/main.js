@@ -518,3 +518,15 @@ const n=notes().filter(([,x])=>x.finished?.startsWith(now().slice(0,7))),target=
 },(a,s,b,k,v)=>{s.finishGoal=+value('goal')});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 024  موعد إنهاء الكتاب
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(24,2,['موعد إنهاء الكتاب','Book deadline'],(s,b,k)=>{
+let left=b.due?days(now(),b.due)+1:0;return date('due',t('آخر يوم للقراءة','Last reading day'),b.due||shift(now(),14))+choose()+btn(t('إلغاء الموعد','Clear deadline'),'del')+plan(b)+(b.total&&b.due?block(!rem(b)?t('مكتمل','Completed'):left<=0?t('الموعد فات. اختَر موعدًا جديدًا.','Past due. Pick another date.'):t('صفحات يوميًا بدءًا من اليوم • ','Daily pages starting today • ')+Math.ceil(rem(b)/left)):'')
+},(a,s,b,k,v)=>{if(a==='del')delete b.due;else b.due=value('due')});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
