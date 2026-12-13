@@ -860,3 +860,11 @@ const due=notes().filter(([,x])=>x.due&&!x.finished&&x.due<=now()),resume=notes(
 },(a,s,b,k,v)=>{});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 052  إضافة كتاب شخصي
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الحقول المطلوبة','Complete the required fields'));return v},pickList=()=>all().map(x=>[x.id,name(x)]),drop=(arr,k)=>arr.filter(x=>x.id!==k),D=(v)=>btn(t('إزالة','Remove'),'remove',v),tag=x=>core.vocab?.[x]?t(...core.vocab[x]):x,tags=()=>Object.keys(core.vocab||{}).map(x=>[x,tag(x)]),done=x=>entry(x.id).finished||core.shelf?.()[x.id]===3,choose=arr=>arr[Math.floor(Math.random()*arr.length)],plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),uniq=xs=>unique(xs.filter(Boolean)),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim();
+R.add(52,3,['إضافة كتاب شخصي','Add a personal book'],(s,b,k)=>{return field('ttl',t('عنوان الكتاب','Book title'),'','text','maxlength="180" required')+field('auth',t('المؤلف','Author'),'','text','maxlength="120"')+select('genre',t('التصنيف','Genre'),[['',t('أخرى','Other')],...tags()])+btn(t('إضافة لمفكرتي','Add to my desk'))+links((s.custom||[]).map(x=>x.id))},(a,s,b,k,v)=>{const title=need('ttl'),author=value('auth').trim();if(all().some(x=>norm(name(x))===norm(title)&&norm(name(x,'author'))===norm(author)))throw Error(t('الكتاب موجود بالفعل','Book already present'));(s.custom??=[]).push({id:'user-'+id(),title:[title,title],author:[author,author],desc:['',''],tags:lines(value('genre'))})});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
