@@ -186,6 +186,17 @@
    const j=ids.get(card.id),face=JSON.stringify([j,card.front]),existing=faces.get(face)
    if(existing){
     const keys=['box','due','tries','misses']
+    if(existing.b!==card.back){
+     const key='card:'+face
+     review.push({j,key,question:card.front,local:existing.b,incoming:card.back,kind:'card'})
+     if(choices.get(key)==='file'){
+      existing.b=card.back
+      for(const k of keys)delete existing[k]
+      Object.assign(existing,schedule)
+      cards++
+     }else skipped++
+     continue
+    }
     if(existing.b===card.back&&!keys.some(k=>Object.hasOwn(existing,k))&&keys.some(k=>Object.hasOwn(schedule,k))){
      for(const k of keys)if(Object.hasOwn(schedule,k))existing[k]=schedule[k]
      schedules++
@@ -228,7 +239,7 @@
  }
  F.tool(title,p=>{
   F.el('h2',p,title)
-  F.el('p',p,'نزّل ملف JSON وانقله لجهازك الثاني. يشمل الإجابات المنجزة والملاحظات والنجوم ونصوص البطاقات وسجل الامتحانات وتشخيص الأخطاء وقراءات المعمل وتقاريره. نحتفظ بخانات التقرير المكتوبة على الجهاز. نحتفظ بمحاولات الجهاز ونضيف الأحدث حتى 50 محاولة. يشمل المشاهد المكتملة ومواعيد مراجعة البطاقات. عند تعارض سجل المراجعة نحتفظ بالسجل المحلي. احتفظ به في مكان خاص.')
+  F.el('p',p,'نزّل ملف JSON وانقله لجهازك الثاني. يشمل الإجابات المنجزة والملاحظات والنجوم ونصوص البطاقات وسجل الامتحانات وتشخيص الأخطاء وقراءات المعمل وتقاريره. نحتفظ بخانات التقرير المكتوبة على الجهاز. نحتفظ بمحاولات الجهاز ونضيف الأحدث حتى 50 محاولة. يشمل المشاهد المكتملة ومواعيد مراجعة البطاقات. عند اختلاف إجابة البطاقة يمكنك اختيار إجابة الملف وسجل مراجعتها؛ وإلا نحتفظ بالبطاقة المحلية. احتفظ به في مكان خاص.')
   const exportBtn=F.btn(p,'تنزيل بيانات المذاكرة',()=>{
    const blob=new Blob([JSON.stringify(snapshot())],{type:'application/json'})
    if(blob.size>5000000){status.textContent='حجم النسخة أكبر من 5 ميجا. قلل حجم الملاحظات أو البطاقات.';return}
@@ -242,8 +253,9 @@
   const status=F.el('p',p);status.setAttribute('role','status');status.id='studyPreview'
   const review=F.el('div',p),choices=new Map()
   function compare(list){
-   for(const {j,local,incoming} of list){
+   for(const {j,local,incoming,key=j,question,kind} of list){
     F.el('h3',review,D[j][2])
+    if(kind==='card')F.el('p',review,'تعارض إجابة البطاقة: '+question).dir='auto'
     const pair=F.el('div',review)
     pair.style.cssText='display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))'
     for(const [label,note] of [['على الجهاز',local],['في الملف',incoming]]){
@@ -252,16 +264,16 @@
      F.el('b',box,label);F.el('p',box,note).dir='auto'
     }
     const pick=F.el('select',review)
-    pick.setAttribute('aria-label','اختيار الملاحظة • '+D[j][2])
-    pick.add(new Option('احتفظ بملاحظة الجهاز','local'))
-    pick.add(new Option('استخدم ملاحظة الملف','file'))
+    pick.setAttribute('aria-label',(kind==='card'?'اختيار إجابة البطاقة • '+question:'اختيار الملاحظة')+' • '+D[j][2])
+    pick.add(new Option(kind==='card'?'احتفظ بإجابة الجهاز':'احتفظ بملاحظة الجهاز','local'))
+    pick.add(new Option(kind==='card'?'استخدم إجابة الملف وسجل مراجعتها':'استخدم ملاحظة الملف','file'))
     const both=new Option('اجمع الملاحظتين','both')
     if(local.length+incoming.length+divider.length>50000){
      both.disabled=true;both.textContent='الجمع يتجاوز الحد المسموح'
     }
-    pick.add(both)
+    if(kind!=='card')pick.add(both)
     pick.onchange=()=>{
-     choices.set(j,pick.value)
+     choices.set(key,pick.value)
      const plan=prepare(staged,choices)
      status.textContent=(plan.changes?'معاينة قبل الدمج':'لا توجد بيانات جديدة')+'\n'+plan.summary
      apply.hidden=!plan.changes

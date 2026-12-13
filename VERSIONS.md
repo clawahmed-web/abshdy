@@ -4,7 +4,8 @@
 
 | الباتش | التغيير المنفّذ | السورس الكامل |
 |---|---|---|
-| 109 | نقل مواعيد ومستويات مراجعة البطاقات وإحصاءات الاسترجاع مع الحفاظ على سجل الجهاز | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/fasl-physics.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/fasl-physics) |
+| 110 | معاينة تعارض إجابات البطاقات واختيار الإجابة وسجل المراجعة دون مسح تلقائي | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/fasl-physics.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/fasl-physics) |
+| 109 | نقل مواعيد ومستويات مراجعة البطاقات وإحصاءات الاسترجاع مع الحفاظ على سجل الجهاز | [ZIP](https://github.com/clawahmed-web/abshdy/archive/b7d168551b14975a471ea7417b2f3b7deaa24b8a.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/b7d168551b14975a471ea7417b2f3b7deaa24b8a) |
 | 108 | نقل تقدّم مشاهد مسرح الفيزياء المكتملة مع دمج آمن دون تكرار | [ZIP](https://github.com/clawahmed-web/abshdy/archive/ac567af0ef8176c51f0e102751301a9c56821b88.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/ac567af0ef8176c51f0e102751301a9c56821b88) |
 | 107 | معاينة ملاحظات الدروس المتعارضة واختيار النص المحلي أو المستورد أو جمعهما | [ZIP](https://github.com/clawahmed-web/abshdy/archive/c9e8fb1df8c24b7c094b5ef14d7e90c502c39f9a.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/c9e8fb1df8c24b7c094b5ef14d7e90c502c39f9a) |
 | 106 | نقل كراسة المعمل والقياسات وتقارير التجارب ومواضع مؤشرات الاستقصاء | [ZIP](https://github.com/clawahmed-web/abshdy/archive/b38953015127153b9f57f7f14564c4beddfca809.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/b38953015127153b9f57f7f14564c4beddfca809) |
