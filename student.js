@@ -143,3 +143,12 @@ let marks=F.read('positions',{})
 F.tool('علامة القراءة',p=>{F.el('p',p,'اضغط زر تحديد الموضع أسفل الشاشة أثناء القراءة. تحفظ العلامة نسبة التقدم داخل الشرح.');for(let j of F.all.filter(j=>marks[j]!=null))F.btn(p,D[j][2]+' · '+Math.round(marks[j]*100)+'%',()=>{show(j);F.ui.open=false;requestAnimationFrame(()=>scrollTo(0,$('lecture').getBoundingClientRect().top+scrollY+marks[j]*$('lecture').offsetHeight))});F.btn(p,'ابدأ تحديد الموضع',()=>{F.ui.open=false;let a=F.btn(document.body,'حفظ موضع القراءة',()=>{marks[i]=Math.max(0,Math.min(1,-$('lecture').getBoundingClientRect().top/$('lecture').offsetHeight));F.put('positions',marks);a.remove()});a.style='position:fixed;bottom:10px;left:10px;z-index:10'})})
 })();
 
+
+// 017  ربط الدرس بعنوان قابل للمشاركة وتتبّع أزرار الرجوع
+// 017  ربط الدرس بعنوان قابل للمشاركة وتتبّع أزرار الرجوع
+;(()=>{
+function hash(){let n=Number(location.hash.match(/^#lesson-(\d+)$/)?.[1])-1;if(Number.isInteger(n)&&D[n]&&i!=n)F.jump(n)}
+window.addEventListener('hashchange',hash);F.effects.push(j=>{if(location.hash.startsWith('#lesson-')&&location.hash!=='#lesson-'+(j+1))location.hash='lesson-'+(j+1)})
+F.tool('عنوان الدرس',p=>{let href=location.href.split('#')[0]+'#lesson-'+(i+1);F.el('p',p,'العنوان المحلي يعمل عند وجود الملفات في نفس المسار.');let a=F.key(p,'text','عنوان مباشر',href);a.readOnly=true;a.dir='ltr';F.btn(p,'تحديد للنسخ',()=>a.select());F.btn(p,'فعّل التنقل بالروابط',()=>location.hash='lesson-'+(i+1))});hash()
+})();
+
