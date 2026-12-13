@@ -59,3 +59,12 @@ F.tool('جدول حتى الامتحان',p=>{let a=F.key(p,'date','موعد ا�
 function run(){out.replaceChildren();let now=Date.parse(F.day(Date.now())),days=(Date.parse(a.value)-now)/86400000;if(!(days>0)){out.textContent='اختر يومًا قادمًا.';return}F.put('examDate',a.value);let pending=F.all.filter(j=>score(j)<2);if(!pending.length){out.textContent='أنهيت المنهج. راجع الأخطاء.';return}let n=Math.ceil(pending.length/days);F.el('p',out,'المتبقي '+pending.length+' درسًا • بحد أقصى '+n+' في اليوم');for(let z=0;z<Math.min(days,pending.length);z++){let stamp=new Date(now+86400000*z).toISOString().slice(0,10);F.el('small',out,stamp);F.list(out,pending.slice(Math.floor(z*pending.length/Math.min(days,pending.length)),Math.floor((z+1)*pending.length/Math.min(days,pending.length))))}}a.onchange=run;run()})
 })();
 
+
+// 007  مؤقت تركيز مستمر ينجو من إعادة التحميل
+// 007  مؤقت تركيز مستمر ينجو من إعادة التحميل
+;(()=>{
+let timer=F.read('timer',{}),pill=F.btn(document.querySelector('header'),'مؤقت',()=>F.open('وقت التركيز'))
+function tick(){if(!timer.end){pill.textContent='مؤقت';return}let s=Math.max(0,Math.ceil((timer.end-Date.now())/1000));pill.textContent=s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'انتهى الوقت ✓'}tick();setInterval(tick,1000)
+F.tool('وقت التركيز',p=>{let n=F.key(p,'number','مدة الجلسة بالدقائق',25);n.min=1;n.max=180;F.el('p',p,'العد التنازلي يظهر في رأس الصفحة حتى لو انتقلت لدرس آخر.');F.btn(p,'ابدأ من جديد',()=>{if(!n.reportValidity()||!n.value)return;timer={end:Date.now()+n.value*60000};F.put('timer',timer);tick()});F.btn(p,'إنهاء',()=>{timer={};F.put('timer',timer);tick()})})
+})();
+
