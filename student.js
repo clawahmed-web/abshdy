@@ -1446,3 +1446,53 @@ put('series',{x:'I (A)',y:'V (V)',raw:xs.sort((a,b)=>a-b).map(v=>[v/r,v].join(' 
  msg:`طُبّقت إزاحات رأسية للفصل البصري. اطرح الإزاحة من كل قراءة. المجموع هو XOR والحمل هو AND. تحقّق من A + B = Sum + 2 × Carry. نفترض بوابات مثالية بلا تأخير.`}
 })
 
+
+// 101 • Search and pin study tools without resetting the active session.
+;(()=>{
+ const {finder,ui,tools,el,btn,read,put}=F
+ const panel=el('div',null,'','quick-tools')
+ finder.before(panel)
+ const names=Object.keys(tools)
+ const normalize=x=>String(x).normalize('NFD').toLowerCase().replace(/[\u064b-\u065f\u0670ـ]/g,'').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim()
+ const keys=names.map(name=>normalize(name+' '+tools[name].group))
+ const saved=read('pinnedTools',[])
+ const pins=new Set((Array.isArray(saved)?saved:[]).filter(name=>names.includes(name)))
+ const form=el('form',panel),search=el('input',form)
+ search.type='search';search.placeholder='ابحث في '+names.length+' أداة بالاسم أو المجموعة';search.setAttribute('aria-label','بحث الأدوات')
+ const results=el('div',panel,'','list')
+ const message=el('small',panel);message.setAttribute('aria-live','polite')
+ const pin=btn(panel,'',()=>{
+  const name=finder.value
+  if(pins.has(name))pins.delete(name);else pins.add(name)
+  put('pinnedTools',[...pins]);update()
+ })
+ const links=el('div',panel,'','pinned')
+ el('style',document.head,'.quick-tools input[type=search]{width:100%;cursor:text}.quick-tools .list{max-height:36vh}.quick-tools .list button{display:block;width:calc(100% - 8px);text-align:start}.quick-tools .pinned button{font-size:.93rem;color:#ffce7e}.quick-tools button[aria-pressed=true]{border-color:#ffce7e}.quick-tools small{display:block}')
+ function choose(name){
+  search.value='';filter()
+  if(finder.value!==name)F.open(name)
+  update();finder.focus()
+ }
+ function update(){
+  const selected=pins.has(finder.value)
+  pin.textContent=selected?'★ إلغاء تثبيت الأداة الحالية':'☆ تثبيت الأداة الحالية'
+  pin.setAttribute('aria-pressed',String(selected))
+  links.replaceChildren()
+  for(const name of pins)btn(links,'★ '+name,()=>choose(name))
+ }
+ function filter(){
+  results.replaceChildren()
+  const q=normalize(search.value)
+  if(!q){message.textContent='';return}
+  const terms=q.split(/\s+/)
+  const matches=names.filter((_,n)=>terms.every(w=>keys[n].includes(w)))
+  message.textContent=matches.length?'عدد النتائج '+matches.length:'مفيش أداة مطابقة. جرّب كلمة أقصر.'
+  for(const name of matches)btn(results,name+' · '+tools[name].group,()=>choose(name))
+ }
+ form.onsubmit=e=>{e.preventDefault();results.querySelector('button')?.click()}
+ search.oninput=filter
+ finder.addEventListener('change',update)
+ ui.addEventListener('toggle',update)
+ new MutationObserver(update).observe(F.panel,{childList:true})
+ update()
+})()
