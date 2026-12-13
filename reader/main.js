@@ -824,3 +824,15 @@ const pending=notes().flatMap(([j,x])=>(x.bookmarks||[]).filter(r=>!r.again||r.a
 },(a,s,b,k,v)=>{const mark=notes().flatMap(([,x])=>x.bookmarks||[]).find(r=>r.id===v);if(mark)mark.again=shift(now(),a==='soon'?1:7)});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 049  تقسيم الوقت بين الكتب
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(49,2,['تقسيم الوقت بين الكتب','Split time across books'],(s,b,k)=>{
+const active=notes().filter(([j,x])=>!x.finished&&!x.pause&&core.shelf?.()[j]!==3&&(core.shelf?.()[j]===2||x.started||x.page)),mins=s.split||60,total=sum(active.map(([,x])=>x.priority||1));let n=0;return num('minutes',t('دقائق متاحة','Available minutes'),mins,1,1440)+choose(t('وزّع الوقت','Allocate'))+block(t('التوزيع موزون بالأولوية للكتب الحالية.','Weighted by priority across active books.'))+items(active.map(([j,x])=>{let was=Math.floor(mins*n/total);n+=x.priority||1;return btn(name(j)||j,'pick',j)+block(Math.floor(mins*n/total)-was+t(' دقيقة',' min'))}))
+},(a,s,b,k,v)=>{s.split=+value('minutes')});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
