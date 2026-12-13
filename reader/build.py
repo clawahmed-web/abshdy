@@ -12,7 +12,7 @@ public=proj/'public'
 (public/'raf-reader.js').write_text(js)
 head='''<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>على الرف | اكتشف قراءتك القادمة</title><meta name="theme-color" content="#133e39"><style>body{margin:0;background:#e6ede9}body:has(raf-discovery[data-theme="dark"]){background:#0d1a1d}</style></head><body>'''
 tail='<noscript>فعّل JavaScript لتجربة رف القراءة.</noscript></body></html>'
-frag='<raf-discovery></raf-discovery><script src="/raf-reader.js?v=reader107" defer></script>'
+frag='<raf-discovery></raf-discovery><script src="/raf-reader.js?v=reader108" defer></script>'
 standalone=head+'<raf-discovery data-standalone="1"></raf-discovery><script>'+js+'</script>'+tail
 (public/'discover.html').write_text(head+frag+tail)
 (dest/'Alaraf-Reader.html').write_text(standalone)
