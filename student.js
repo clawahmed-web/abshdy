@@ -120,3 +120,10 @@ F.download=(name,content,type='text/plain;charset=utf-8')=>{let a=F.el('a');a.hr
 F.tool('تصدير كراسة ملاحظاتي',p=>{let t=F.all.filter(j=>F.notes[j]?.trim()).map(j=>[D[j][2]+' • ص '+D[j][0],D[j][4],F.notes[j]].join('\n')).join('\n\n');if(!t){F.el('p',p,'احفظ ملاحظة أولًا.');return}F.btn(p,'تنزيل نص UTF-8',()=>F.download('Fasl-notes.txt','\uFEFF'+t));F.el('p',p,t)})
 })();
 
+
+// 014  أولويات المذاكرة بناء على التقدم والثقة والأخطاء
+// 014  أولويات المذاكرة بناء على التقدم والثقة والأخطاء
+;(()=>{
+F.tool('ماذا أدرس الآن؟',p=>{let c=F.read('confidence',{}),need=j=>(wrong[id(j)]?8:0)+2-score(j)+(c[j]===0?4:c[j]===1?2:0);F.el('p',p,'الأولوية للأخطاء غير المصححة ثم انخفاض الثقة ثم الأسئلة المتبقية.');F.list(p,F.all.filter(need).sort((x,y)=>need(y)-need(x)).slice(0,5),j=>D[j][2]+' · '+(wrong[id(j)]?'خطأ سابق':c[j]<2?'تدريب إضافي':(2-score(j))+' متبقٍ'))})
+})();
+
