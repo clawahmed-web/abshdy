@@ -591,3 +591,21 @@ btn(details,'حذف',()=>{if(confirm('حذف البطاقة؟')){C.all.splice(C.
 },'بطاقات الاسترجاع')
 })();
 
+
+// 042  أنشئ حزمة من المنهج
+// 042  أنشئ حزمة من المنهج
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const C=F.cards;
+tool('أنشئ حزمة من المنهج',p=>{
+
+let chapter=choose(p,'الفصل',[...arCh,'المنهج كله'],k),type=choose(p,'محتوى البطاقة',['قانون الدرس','مصطلحات','السؤال وتفسيره','المسألة وطريقة حلها'])
+btn(p,'أنشئ البطاقات',()=>{let count=0
+for(let j of all.filter(z=>+chapter.value===8||group(z)==chapter.value)){let r=D[j],v=[['قانون '+r[2],r[4]],[r[1],r[2]],[r[6],r[7]+' • '+r[9]],[r[11],r[14]]][type.value]
+if(C.create(j,...v))count++}
+msg.textContent='تمت إضافة '+count+' بطاقة مع تجاهل المكرر.'})
+const msg=el('p',p)
+
+},'بطاقات الاسترجاع')
+})();
+
