@@ -955,7 +955,9 @@ put('series',{x:'I (A)',y:'V (V)',raw:xs.sort((a,b)=>a-b).map(v=>[v/r,v].join(' 
 
 
 // 061  مطابقة الحمل بالمصدر
+F.experiments=[];
 ;F.labSeries=(n,title,objective,fields,model)=>{
+ F.experiments.push({n,title,objective,chapter:Math.floor((n-61)/5)})
  const groups=['الكهرباء','المغناطيسية','الحث','المتردد','الازدواجية','الأطياف','الليزر','الإلكترونيات']
  F.tool(title,p=>{
   const {el,btn}=F
@@ -973,8 +975,33 @@ put('series',{x:'I (A)',y:'V (V)',raw:xs.sort((a,b)=>a-b).map(v=>[v/r,v].join(' 
   chart.onpointerdown=ev=>{const b=chart.getBoundingClientRect();if(!b.width)return;marker.value=(760*(ev.clientX-b.left)/b.width-109)/621*200;draw()}
   const point=el('output',p);point.dir='ltr';point.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:1rem'
   const notes=el('p',p),actions=el('div',p,'','row'),log=el('div',p,'','list')
-  btn(actions,'قارن بهذه القراءة',()=>{const entry=el('div',log);el('small',entry,knobs.map(([r],j)=>fields[j][0]+' = '+r.value).join(' • '));el('p',entry,point.textContent).dir='ltr';btn(entry,'حذف',()=>entry.remove());log.prepend(entry)})
+  const key='labReadings-'+n
+  const saved=F.read(key,[])
+  let history=Array.isArray(saved)?saved:[]
+  const status=el('small',p)
+  status.setAttribute('role','status')
+  function showReadings(){
+   log.replaceChildren()
+   for(const item of history){
+    const entry=el('div',log)
+    el('small',entry,item.settings)
+    el('p',entry,item.result).dir='ltr'
+    btn(entry,'استرجاع الضبط',()=>{
+     knobs.forEach(([r],j)=>r.value=item.values[j]);marker.value=item.marker;draw()
+     status.textContent='تم استرجاع القيم وموضع المؤشر'
+    })
+    btn(entry,'حذف',()=>{history=history.filter(x=>x!==item);F.put(key,history);showReadings()})
+   }
+   status.textContent=history.length?'القراءات المحفوظة على الجهاز • '+history.length+' / 30':''
+  }
+  btn(actions,'قارن بهذه القراءة',()=>{
+   if(history.length>=30){status.textContent='احذف قراءة قبل إضافة أخرى. الحد 30 لكل تجربة.';return}
+   history.unshift({values:knobs.map(([r])=>r.value),marker:marker.value,settings:knobs.map(([r],j)=>fields[j][0]+' = '+r.value).join(' • '),result:point.textContent})
+   F.put(key,history);showReadings()
+  })
   btn(actions,'إرجاع القيم',()=>{knobs.forEach(([r],j)=>r.value=fields[j][3]);marker.value=100;draw()})
+  btn(actions,'العودة لتجارب الفصل',()=>{F.ui.open=false;$('chapterLabs').open=true;$('chapterLabs').scrollIntoView()})
+  showReadings()
   function draw(){
    const args=knobs.map(([r,v])=>{v.textContent=r.value;return +r.value})
    const {x,y,lo=0,hi,curves,msg}=model(...args)
@@ -1495,4 +1522,21 @@ put('series',{x:'I (A)',y:'V (V)',raw:xs.sort((a,b)=>a-b).map(v=>[v/r,v].join(' 
  ui.addEventListener('toggle',update)
  new MutationObserver(update).observe(F.panel,{childList:true})
  update()
+})()
+
+// 102 • Launch the current chapter’s investigations from the lesson.
+;(()=>{
+ const labs=F.el('details',$('stage'));labs.id='chapterLabs'
+ const head=F.el('summary',labs), links=F.el('div',labs)
+ function update(){
+  links.replaceChildren()
+  const current=F.experiments.filter(x=>x.chapter===k)
+  head.textContent='تجارب استقصائية • '+arCh[k]+' ('+current.length+')'
+  for(const x of current){
+   const row=F.el('div',links)
+   F.btn(row,x.title,()=>F.open(x.title))
+   F.el('p',row,x.objective)
+  }
+ }
+ F.effects.push(update);update()
 })()
