@@ -781,3 +781,18 @@ filter.onchange()
 },'كراسة المعمل')
 })();
 
+
+// 052  إعادة بناء تجربة محفوظة
+// 052  إعادة بناء تجربة محفوظة
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const L=F.labbook;
+tool('إعادة بناء تجربة محفوظة',p=>{
+
+if(!L.entries.length){el('p',p,'سجّل قراءة أولًا.');return}
+const q=choose(p,'أعد الإعدادات',L.entries.map(L.label))
+btn(p,'تشغيل بنفس القيم',()=>{const x=L.entries[q.value];labId=x.lab;setup();x.values.forEach((v,z)=>$('r'+z).value=v);draw();$('stage').scrollIntoView()})
+
+},'كراسة المعمل')
+})();
+
