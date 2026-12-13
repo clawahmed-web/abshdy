@@ -530,3 +530,15 @@ let left=b.due?days(now(),b.due)+1:0;return date('due',t('آخر يوم للقر
 },(a,s,b,k,v)=>{if(a==='del')delete b.due;else b.due=value('due')});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 025  جدول أيام الأسبوع
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(25,2,['جدول أيام الأسبوع','Weekly reading schedule'],(s,b,k)=>{
+const daysAr=t('الأحد,الاثنين,الثلاثاء,الأربعاء,الخميس,الجمعة,السبت','Sun,Mon,Tue,Wed,Thu,Fri,Sat').split(','),pattern=s.pattern||[15,15,15,15,15,30,30];return block(t('اختر دقائق القراءة لكل يوم. الصفر يوم راحة.','Set minutes per day. Zero means rest.'))+'<div class="pair">'+daysAr.map((d,j)=>num('d'+j,d,pattern[j],0,1440)).join('')+'</div>'+choose()+block(t('وقت الأسبوع بالدقائق • ','Weekly minutes • ')+sum(pattern))+block(t('بالسرعة المسجّلة لهذا الكتاب • ','At this book’s pace • ')+Math.floor(sum(pattern)*pace(k))+t(' صفحة',' pages'))
+},(a,s,b,k,v)=>{s.pattern=Array.from({length:7},(_,j)=>+value('d'+j))});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
