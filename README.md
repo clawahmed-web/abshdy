@@ -1,4 +1,7 @@
 # على الرف · مصدر المشروع
+
+[تنزيل آخر سورس كامل](https://github.com/clawahmed-web/abshdy/archive/refs/heads/alaraf-reader.zip) · [فهرس كل الإصدارات](VERSIONS.md)
+
 ابدأ بـ START-HERE.md. افتح public/discover.html عبر خادم محلي جذره public، أو شغّل python reader/build.py لتوليد النسخة المستقلة وحزمة التحديث. سجل التغييرات في PATCHES.txt. صفحة المساعد منفصلة عن خدمات المتجر التي تعتمد على إعدادات Cloudflare الأصلية.
 ## وصف الملفات عند تسليمها قبل التحديث
 # سورس موقع «على الرف» — نسخة للقراءة

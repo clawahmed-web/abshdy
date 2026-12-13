@@ -151,7 +151,7 @@ function render(){
  app.innerHTML=`<header>${host.dataset.compact?'<button id="collapse">'+tr('إغلاق','Close')+' ×</button>':''}<b><span class="logo">❧</span> ${tr('على الرف','Ala Raf')}</b><div class="actions"><button id="night" aria-pressed="${dark}">${dark?tr('☀ نهاري','☀ Light'):tr('☾ ليلي','☾ Dark')}</button><button id="lang">${eng?'العربية':'English'}</button></div></header>
  <div class="hero"><div><small>${tr('رفّ القراءة الشخصي','YOUR READING SHELF')}</small><h1>${tr('نقرأ إيه النهارده؟','What will you read today?')}</h1><p>${tr('اكتب نوع الحكاية اللي نفسك فيها أو اختار مزاجك. كل كتاب تحفظه بيخلّي الترشيحات أقرب لذوقك.','Describe a story or choose a mood. Save books to personalise your next recommendations.')}</p>
  <form id="ask"><input id="query" aria-label="${tr('البحث عن كتاب','Find a book')}" type="search" maxlength="120" value="${esc(query)}" placeholder="${tr('مثلاً غموض قصير بدون رعب','Short mystery without horror')}"><button>${tr('رشّح لي','Find books')}</button></form></div>__ART__</div>
- <main><nav>${[['all',tr('اكتشف','Explore')],['free',tr('مكتبة مجانية','Free reads')],...(db.some(b=>b.personal)?[['personal',tr('كتبي الشخصية','Personal books')]]:[]),...(db.some(b=>b.shop)?[['shop',tr('المتجر','Store')]]:[]),['saved',tr('رفّي','My shelf')+' ('+saved.length+')']].map(([id,name])=>'<button data-tab="'+id+'" aria-pressed="'+(tab===id)+'">'+name+'</button>').join('')}<button id="surprise">✦ ${tr('فاجئني','Surprise me')}</button></nav>
+ <main><section id="resumeShelf" aria-label="${tr('تابع القراءة','Continue reading')}"></section><nav>${[['all',tr('اكتشف','Explore')],['free',tr('مكتبة مجانية','Free reads')],...(db.some(b=>b.personal)?[['personal',tr('كتبي الشخصية','Personal books')]]:[]),...(db.some(b=>b.shop)?[['shop',tr('المتجر','Store')]]:[]),['saved',tr('رفّي','My shelf')+' ('+saved.length+')']].map(([id,name])=>'<button data-tab="'+id+'" aria-pressed="'+(tab===id)+'">'+name+'</button>').join('')}<button id="surprise">✦ ${tr('فاجئني','Surprise me')}</button></nav>
  <div class="tags">${[['',tr('الكل','All')],...Object.entries(vocab).map(([id,a])=>[id,a[+eng]])].map(([id,title])=>'<button data-mood="'+id+'" aria-pressed="'+(id===mood)+'">'+title+'</button>').join('')}</div>
  ${tab==='saved'&&saved.length?'<small>'+tr('أنهيت '+finished+' من '+saved.length+' كتب',finished+' of '+saved.length+' books finished')+'</small><progress value="'+finished+'" max="'+saved.length+'"></progress>':''}
  <label style="display:block;margin:15px 0">${tr('أدوات الاختيار','Reading tools')} <select style="padding:10px;max-width:100%;border-radius:12px;font:inherit" id="tools">${tools.map((t,j)=>'<option value="'+j+'" '+(chosen===j?'selected':'')+'>'+esc(t[+eng])+'</option>').join('')}</select></label><div class="titlebar" id="results"  tabindex="-1"><div aria-live="polite"><h2 id="heading"></h2><small id="count"></small></div><button id="clear">${tr('ابدأ من جديد','Reset filters')}</button></div><div class="grid" id="cards"></div><div class="more" id="more"></div>
@@ -162,7 +162,51 @@ function render(){
  $('query').onsearch=()=>{if(!$('query').value){query='';display()}};
  display()
 }
+function resumeShelf(){
+ const desk=host.rafDesk,slot=$('resumeShelf')
+ if(!desk||!slot)return
+ const today=desk.now()
+ const entries=db.map(book=>({book,r:desk.entry(book.id)}))
+  .filter(({book,r})=>shelf[book.id]===2 && !r.finished && !desk.hidden?.has(book.id)
+     && !(r.pause?.until>today) && +r.page>0 && +r.total>+r.page)
+  .sort((a,b)=>(a.r.due||'9999').localeCompare(b.r.due||'9999')||
+    String(b.r.lastProgress||'').localeCompare(String(a.r.lastProgress||''))||a.book.id.localeCompare(b.book.id))
+ slot.hidden=!entries.length
+ slot.replaceChildren()
+ if(!entries.length)return
+ const heading=document.createElement('h2')
+ heading.textContent=tr('كمّل من مكانك','Continue reading')
+ slot.append(heading)
+ for(const {book,r} of entries.slice(0,3)){
+  const left=r.total-r.page
+  const pace=desk.lib?.pace(book.id)
+  const info=[tr('ابدأ من صفحة ','Start on page ')+(+r.page+1),tr('المتبقي ','Pages left ')+left]
+  if(pace>0&&Number.isFinite(pace))info.push(tr('حوالي ','About ')+Math.ceil(left/pace)+tr(' دقيقة حسب جلساتك',' min at your pace'))
+  if(r.due){
+   const gap=desk.days(today,r.due)
+   if(gap<0)info.push(tr('فات الموعد','Overdue'))
+   else if(gap===0)info.push(tr('الموعد النهارده','Due today'))
+   else info.push(Math.ceil(left/(gap+1))+tr(' صفحة يوميًا حتى ',' pages/day through ')+r.due)
+  }
+  const row=document.createElement('div')
+  row.className='resumeRow'
+  row.innerHTML='<strong dir="auto">'+esc(book.title[+eng])+'</strong><progress max="'+Number(r.total)+'" value="'+Number(r.page)+'" aria-label="'+esc(book.title[+eng])+'"></progress><small>'+esc(info.join(' · '))+'</small>'
+  for(const [n,label] of [[3,tr('تحديث الصفحة','Update page')],[11,tr('تسجيل جلسة','Log session')],[24,tr('موعد الانتهاء','Set deadline')]]){
+   const btn=document.createElement('button')
+   btn.type='button';btn.textContent=label;btn.onclick=ev=>{ev.stopPropagation();desk.open(n,book.id)}
+   row.append(btn)
+  }
+  slot.append(row)
+ }
+ if(entries.length>3){
+  const show=document.createElement('button')
+  show.textContent=tr('عرض كل الكتب الجاري قراءتها','All books in progress')
+  show.onclick=ev=>{ev.stopPropagation();reset();tab='saved';chosen=tools.findIndex(x=>x[1]==='Reading now');if(chosen<0)chosen=0;render();go()}
+  slot.append(show)
+ }
+}
 function display(){
+ resumeShelf()
  const matches=applyTools(score()),sample=db.find(b=>b.id===ref);
  $('heading').textContent=sample?tr('كتب شبه ','Similar to ')+sample.title[+eng]:tab==='personal'?tr('كتبي الشخصية','Personal books'):tab==='saved'?tr('رفّي','My shelf'):query?tr('نتائج البحث','Your matches'):shuffle?tr('جرّب حاجة جديدة','Try something different'):tr('مختاراتك','Your picks');
  $('count').textContent=tr('عدد النتائج ','Results ')+matches.length;
@@ -195,7 +239,7 @@ app.addEventListener('click',e=>{
  if(keep){const found=Array.from(root.querySelectorAll('article')).find(a=>a.dataset.id===id)?.querySelector('[data-act="'+b.dataset.act+'"]');if(found){found.focus({preventScroll:true});window.scrollBy(0,found.getBoundingClientRect().top-oldPos)}}
  if(move)go()
 });
-host.rafCore={syncPersonal,books:()=>db.filter(b=>!b.personal),shelf:()=>shelf,commit:()=>{save();render()},search:q=>{reset();query=q;render();go()},tr,vocab};
+host.rafCore={resumeShelf,syncPersonal,books:()=>db.filter(b=>!b.personal),shelf:()=>shelf,commit:()=>{save();render()},search:q=>{reset();query=q;render();go()},tr,vocab};
 render();
 new MutationObserver(()=>{eng=document.documentElement.lang==='en';render()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
@@ -237,7 +281,7 @@ ui.addEventListener('click',async ev=>{
  if(a==='close')return close();if(a==='pick')return go(2,v);if(a==='goto')return go(+v);
  if(a==='save'&&!form().reportValidity())return;
  const m=mods.find(m=>m.n===active),b=state.books[selected]??={};notice='';
- try{const res=await m.action(a,state,b,selected,v);if(res===false)return;state.selected=selected;save();if([52,53,54].includes(active))publishPersonal();if(!notice)notice=t('تم التحديث','Updated');render()}catch(err){announce(err.message)}
+ try{const res=await m.action(a,state,b,selected,v);if(res===false)return;state.selected=selected;save();if([52,53,54].includes(active))publishPersonal();else core.resumeShelf?.();if(!notice)notice=t('تم التحديث','Updated');render()}catch(err){announce(err.message)}
 });
 const add=(n,g,label,html,action)=>mods.push({n,g,label,html,action});
 const R=host.rafDesk={t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read,add,mods,open:(n=2,k)=>{go(n,k);if(!ui.open)ui.showModal()}};
@@ -276,7 +320,7 @@ const {plan,choose,check}=lib;
 R.add(3,0,['تقدّم الصفحات','Page progress'],(s,b,k)=>{
 return plan(b)+num('pos',t('آخر صفحة قرأتها بالكامل','Last completed page'),b.page||0)+num('max',t('صفحات الكتاب','Total pages'),b.total||'',1)+choose()+items(notes().filter(([,x])=>x.total).map(([i,x])=>btn(name(i)||i,'pick',i)+bar(x.page||0,x.total)))
 },(a,s,b,k,v)=>{
-const p=+value('pos'),m=+value('max');check(p<=m,'الصفحة أكبر من عدد الصفحات','Page exceeds total');b.total=m;b.page=p;if(p>0)b.started||=now();if(p===m)b.finished||=now();else delete b.finished;
+const p=+value('pos'),m=+value('max');check(p<=m,'الصفحة أكبر من عدد الصفحات','Page exceeds total');b.total=m;b.page=p;b.lastProgress=stamp();if(p>0)b.started||=now();if(p===m)b.finished||=now();else delete b.finished;
 if(core.shelf&&core.commit){const shelf=core.shelf();if(p>0)shelf[k]=p===m?3:2;else if(shelf[k])shelf[k]=1;core.commit()}
 });
 })(document.querySelector('raf-discovery')?.rafDesk);
@@ -1269,3 +1313,5 @@ const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الح�
 R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s,b,k)=>{return field('needle',t('ابحث باسم الأداة بالعربية أو الإنجليزية','Search tools in Arabic or English'),s.fn||'')+btn(t('بحث','Search'))+items(R.mods.filter(m=>m.n!==100&&norm(m.label.join(' ')).includes(norm(s.fn))).map(m=>btn(t(...m.label),'goto',m.n)))},(a,s,b,k,v)=>{s.fn=value('needle').trim()});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+;document.querySelector('raf-discovery')?.rafCore?.resumeShelf();
