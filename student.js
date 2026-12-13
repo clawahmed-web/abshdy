@@ -291,3 +291,24 @@ filter.onchange();btn(p,'العودة للورقة',()=>open('ورقة الام�
 },'مركز الاختبارات')
 })();
 
+
+// 025  حفظ واستئناف ورقة الامتحان
+// 025  حفظ واستئناف ورقة الامتحان
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+
+const E=F.exam,prior=E.update,oldStart=E.start
+E.update=()=>{prior();put('running',E.session.end?null:E.session)}
+E.start=(q,s)=>{if(E.session&&!E.session.end&&!confirm('بدء ورقة جديدة سيفقدك إجابات الورقة الحالية. متابعة؟'))return;oldStart(q,s)}
+const saved=read('running',null);if(saved?.questions?.length){E.session=saved;delete E.session.deadline;E.update()}
+
+tool('حفظ واستئناف ورقة الامتحان',p=>{
+
+const s=E.session;if(!s||s.end){el('p',p,'تُحفظ ورقتك تلقائيًا أثناء الحل.');btn(p,'أنشئ امتحانًا',()=>open('امتحان فصول من اختياري'));return}
+el('p',p,'منذ '+new Date(s.time).toLocaleString('ar-EG')+' • '+s.questions.filter(x=>x.ans).length+' إجابات محفوظة')
+btn(p,'استئناف السؤال '+(s.at+1),()=>open('ورقة الامتحان'))
+btn(p,'انتقل لأول سؤال متروك',()=>{const n=s.questions.findIndex(x=>!x.ans);if(n>=0)s.at=n;open('ورقة الامتحان')})
+
+},'مركز الاختبارات')
+})();
+
