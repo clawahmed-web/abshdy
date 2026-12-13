@@ -323,3 +323,14 @@ E.history(p,(box,s)=>{btn(box,'أعد نفس الأسئلة دون إجابات'
 },'مركز الاختبارات')
 })();
 
+
+// 027  تحليل الدرجة حسب الفصل
+// 027  تحليل الدرجة حسب الفصل
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const E=F.exam
+tool('تحليل الدرجة حسب الفصل',p=>{
+E.history(p,(box,s)=>{let stats=arCh.map((title,c)=>{let subset=s.questions.filter(x=>group(x.j)===c);return [title,subset.filter(x=>x.ok).length,subset.length,subset.filter(x=>!x.ans).length]}).filter(r=>r[2]);table(box,['الفصل','صح','الكل','متروك'],stats);let c=stats.sort((a,b)=>a[1]/a[2]-b[1]/b[2])[0];if(c[1]<c[2]){el('p',box,'ابدأ المراجعة بفصل '+c[0]);list(box,all.filter(j=>arCh[group(j)]===c[0]))}})
+},'مركز الاختبارات')
+})();
+
