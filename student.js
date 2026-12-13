@@ -527,3 +527,27 @@ btn(box,'حل دون حد زمني',()=>E.start(missed.map(({j,kind})=>({j,kind}
 },'مركز الاختبارات')
 })();
 
+
+// 039  بنك أسئلة بمفتاح من إعداد الطالب
+// 039  بنك أسئلة بمفتاح من إعداد الطالب
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const E=F.exam;
+tool('بنك أسئلة بمفتاح من إعداد الطالب',p=>{
+
+let pool=read('myQuestions',[]),q=area(p,'نص السؤال'),a=area(p,'الإجابة الصحيحة'),d=area(p,'اختيار بديل'),why=area(p,'سبب الإجابة')
+let msg=el('small',p)
+btn(p,'حفظ في بنك هذا الدرس',()=>{
+ let values=[q,a,d,why].map(x=>x.value.trim());if(values.some(v=>!v)||values[1]===values[2]){msg.textContent='أكمل البيانات واجعل الاختيارين مختلفين.';return}
+ pool.push([i,...values]);put('myQuestions',pool);paint()
+})
+for(let [z,[j,title,correct,alt,reason]] of pool.entries()){
+ const r=el('details',p);el('summary',r,D[j][2]+' • '+title)
+ for(let x of E.shuffle([correct,alt]))btn(r,x,()=>msg2.textContent=(x===correct?'صحيح • ':'راجع • ')+reason)
+ let msg2=el('p',r)
+ btn(r,'حذف السؤال',()=>{if(confirm('حذف هذا السؤال؟')){pool.splice(z,1);put('myQuestions',pool);paint()}})
+}
+
+},'مركز الاختبارات')
+})();
+
