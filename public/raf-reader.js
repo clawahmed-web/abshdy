@@ -348,3 +348,15 @@ const q=(s.noteQuery||'').toLowerCase();return field('text',t('كلمة في م�
 },(a,s,b,k,v)=>{s.noteQuery=value('text').trim()});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 010  دفتر الاقتباسات والمواضع
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(10,0,['دفتر الاقتباسات والمواضع','Quotation notebook'],(s,b,k)=>{
+return area('quote',t('اقتباس من نسختك','Quote from your copy'),' ',800)+field('source',t('صفحة أو فصل','Page or chapter'),'','text','required maxlength="120"')+choose()+items(notes().flatMap(([i,x])=>(x.quotes||[]).map(r=>btn(name(i)||i,'pick',i)+block(r.ref+' • '+r.text)+(i===k?btn(t('إزالة','Remove'),'del',r.id):''))))
+},(a,s,b,k,v)=>{if(a==='del')b.quotes=b.quotes.filter(x=>x.id!==v);else(b.quotes??=[]).unshift({id:id(),ref:req('source'),text:req('quote')})});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
