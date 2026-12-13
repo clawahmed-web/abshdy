@@ -50,3 +50,12 @@ F.table=(p,headers,rows)=>{let d=F.el('div',p);d.style.overflowX='auto';let t=F.
 F.tool('نقاط القوة والفجوات',p=>{let rows=arCh.map((name,c)=>{let a=F.all.filter(j=>group(j)==c),n=bit=>a.filter(j=>done[id(j)]&bit).length;return [name,n(1)+' / '+a.length,n(2)+' / '+a.length,Math.round((n(1)+n(2))*50/a.length)+'%']});F.table(p,['الفصل','الفهم','الحساب','الإنجاز'],rows);let next=F.all.find(j=>score(j)<2);if(next!=null)F.btn(p,'متابعة أول درس ناقص',()=>F.jump(next))})
 })();
 
+
+// 006  خطة مذاكرة محسوبة إلى موعد الامتحان
+// 006  خطة مذاكرة محسوبة إلى موعد الامتحان
+;(()=>{
+F.day=d=>{let a=new Date(d);return [a.getFullYear(),String(a.getMonth()+1).padStart(2,'0'),String(a.getDate()).padStart(2,'0')].join('-')}
+F.tool('جدول حتى الامتحان',p=>{let a=F.key(p,'date','موعد الامتحان',F.read('examDate',F.day(Date.now()+14*86400000))),out=F.el('div',p)
+function run(){out.replaceChildren();let now=Date.parse(F.day(Date.now())),days=(Date.parse(a.value)-now)/86400000;if(!(days>0)){out.textContent='اختر يومًا قادمًا.';return}F.put('examDate',a.value);let pending=F.all.filter(j=>score(j)<2);if(!pending.length){out.textContent='أنهيت المنهج. راجع الأخطاء.';return}let n=Math.ceil(pending.length/days);F.el('p',out,'المتبقي '+pending.length+' درسًا • بحد أقصى '+n+' في اليوم');for(let z=0;z<Math.min(days,pending.length);z++){let stamp=new Date(now+86400000*z).toISOString().slice(0,10);F.el('small',out,stamp);F.list(out,pending.slice(Math.floor(z*pending.length/Math.min(days,pending.length)),Math.floor((z+1)*pending.length/Math.min(days,pending.length))))}}a.onchange=run;run()})
+})();
+
