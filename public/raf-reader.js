@@ -1136,3 +1136,11 @@ const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الح�
 R.add(84,4,['بطاقات تحتاج لدعم','Trouble spots'],(s,b,k)=>{return items(rows().flatMap(([x,y])=>(y.cards||[]).filter(z=>z.errors>0).map(z=>[x,z])).sort((x,y)=>y[1].errors/y[1].attempts-x[1].errors/x[1].attempts).map(([x,z])=>btn(name(x),'pick',x.id)+block(z.q)+block(t('نسبة التعثر ','Miss rate ')+pct(z.errors,z.attempts)+'%')+btn(t('جدولة لليوم','Schedule today'),'reschedule',z.id)))},(a,s,b,k,v)=>{for(const [,y] of notes()){let x=y.cards?.find(z=>z.id===v);if(x)x.due=now()}});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 085  قاموس المفردات الشخصي
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الحقول المطلوبة','Complete the required fields'));return v},pickList=()=>all().map(x=>[x.id,name(x)]),drop=(arr,k)=>arr.filter(x=>x.id!==k),D=(v)=>btn(t('إزالة','Remove'),'remove',v),tag=x=>core.vocab?.[x]?t(...core.vocab[x]):x,tags=()=>Object.keys(core.vocab||{}).map(x=>[x,tag(x)]),done=x=>entry(x.id).finished||core.shelf?.()[x.id]===3,choose=arr=>arr[Math.floor(Math.random()*arr.length)],plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),uniq=xs=>unique(xs.filter(Boolean)),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim();
+R.add(85,4,['قاموس المفردات الشخصي','Personal glossary'],(s,b,k)=>{return field('word',t('المصطلح','Term'))+field('meaning',t('المعنى','Meaning'))+field('ctx',t('مثال من الكتاب','Usage example'))+btn(t('إضافة أو تنقيح','Save or update'))+items((b.lex||[]).map(x=>block(x.word+' — '+x.meaning)+e(x.ctx)+D(x.id)))},(a,s,b,k,v)=>{if(a==='remove')b.lex=drop(b.lex,v);else{let x={id:id(),word:need('word'),meaning:need('meaning'),ctx:value('ctx')};b.lex=[...(b.lex||[]).filter(y=>norm(y.word)!==norm(x.word)),x].sort((u,v)=>u.word.localeCompare(v.word))}});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
