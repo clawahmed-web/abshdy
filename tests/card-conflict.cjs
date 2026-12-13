@@ -16,7 +16,7 @@ function runConflicts(source){
  check('legacy answer clears incompatible schedule',()=>{const raw=input({id:'L0',front:'Q',back:'B'}),key=core.prepare(raw).review[0].key,p=core.prepare(raw,new Map([[key,'file']]));assert(p.next.cards[0].b==='B'&&!Object.hasOwn(p.next.cards[0],'due')&&!Object.hasOwn(p.next.cards[0],'tries'),'reset')})
  check('note and card decisions independent',()=>{const raw=input(incoming);raw.lessons[0].note='remote note';const p=core.prepare(raw),card=p.review.find(r=>r.kind==='card');assert(p.review.length===2,'two conflicts');const next=core.prepare(raw,new Map([[0,'file'],[card.key,'local']]));assert(next.next.notes[0]==='remote note'&&next.next.cards[0].b==='A','independent')})
  check('unrecognized choice keeps local',()=>{const raw=input(incoming),key=core.prepare(raw).review[0].key;assert(!core.prepare(raw,new Map([[key,'both']])).changes,'invalid choice')})
- check('no conflict on matching answer',()=>{assert(core.prepare(input({...incoming,back:'A'})).review.length===0,'matching')})
+ check('matching answer has no answer conflict',()=>{const p=core.prepare(input({...incoming,back:'A'}));assert(p.review.every(r=>r.kind!=='card'),'matching')})
  return n
 }
 console.log(runConflicts(fs.readFileSync(path.join(__dirname,'..','transfer.js'),'utf8'))+' checks passed');

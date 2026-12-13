@@ -144,6 +144,11 @@
   if(schedule.misses!==undefined&&schedule.tries!==undefined&&schedule.misses>schedule.tries)invalid()
   return schedule
  }
+ const reviewKeys=['box','due','tries','misses']
+ function scheduleText(x){
+  const date=validTime(x.due)?new Date(x.due).toISOString().slice(0,10):'غير محدد'
+  return 'المستوى '+(x.box??0)+' • موعد '+date+' • محاولات '+(x.tries??0)+' • أخطاء '+(x.misses??0)
+ }
  function snapshot(){
   return {format:'fasl-study',tests:E.log,errors:causes,version:1,...labExport(),stage:stageProgress(),date:new Date().toISOString(),
    lessons:F.all.map(j=>({id:id(j),done:done[id(j)]||0,note:F.notes[j]||'',star:!!fav[j]})),
@@ -185,7 +190,7 @@
    if(!ids.has(card.id)){skipped++;continue}
    const j=ids.get(card.id),face=JSON.stringify([j,card.front]),existing=faces.get(face)
    if(existing){
-    const keys=['box','due','tries','misses']
+    const keys=reviewKeys
     if(existing.b!==card.back){
      const key='card:'+face
      review.push({j,key,question:card.front,local:existing.b,incoming:card.back,kind:'card'})
@@ -197,9 +202,21 @@
      }else skipped++
      continue
     }
-    if(existing.b===card.back&&!keys.some(k=>Object.hasOwn(existing,k))&&keys.some(k=>Object.hasOwn(schedule,k))){
+    const remoteHas=keys.some(k=>Object.hasOwn(schedule,k))
+    const localHas=keys.some(k=>Object.hasOwn(existing,k))
+    if(remoteHas&&!localHas){
      for(const k of keys)if(Object.hasOwn(schedule,k))existing[k]=schedule[k]
      schedules++
+    }else if(remoteHas&&keys.some(k=>existing[k]!==schedule[k])){
+     const key='schedule:'+face
+     review.push({j,key,question:card.front,local:scheduleText(existing),incoming:scheduleText(schedule),kind:'schedule'})
+     if(choices.get(key)==='file'){
+      for(const k of keys){
+       if(Object.hasOwn(schedule,k))existing[k]=schedule[k]
+       else delete existing[k]
+      }
+      schedules++
+     }else skipped++
     }else skipped++
     continue
    }
@@ -239,7 +256,7 @@
  }
  F.tool(title,p=>{
   F.el('h2',p,title)
-  F.el('p',p,'نزّل ملف JSON وانقله لجهازك الثاني. يشمل الإجابات المنجزة والملاحظات والنجوم ونصوص البطاقات وسجل الامتحانات وتشخيص الأخطاء وقراءات المعمل وتقاريره. نحتفظ بخانات التقرير المكتوبة على الجهاز. نحتفظ بمحاولات الجهاز ونضيف الأحدث حتى 50 محاولة. يشمل المشاهد المكتملة ومواعيد مراجعة البطاقات. عند اختلاف إجابة البطاقة يمكنك اختيار إجابة الملف وسجل مراجعتها؛ وإلا نحتفظ بالبطاقة المحلية. احتفظ به في مكان خاص.')
+  F.el('p',p,'نزّل ملف JSON وانقله لجهازك الثاني. يشمل الإجابات المنجزة والملاحظات والنجوم ونصوص البطاقات وسجل الامتحانات وتشخيص الأخطاء وقراءات المعمل وتقاريره. نحتفظ بخانات التقرير المكتوبة على الجهاز. نحتفظ بمحاولات الجهاز ونضيف الأحدث حتى 50 محاولة. يشمل المشاهد المكتملة ومواعيد مراجعة البطاقات. عند اختلاف إجابة البطاقة يمكنك اختيار إجابة الملف وسجل مراجعتها؛ وإلا نحتفظ بالبطاقة المحلية. عند تطابق الإجابة واختلاف مواعيد المراجعة يمكنك اختيار السجل دون تغيير الإجابة. احتفظ به في مكان خاص.')
   const exportBtn=F.btn(p,'تنزيل بيانات المذاكرة',()=>{
    const blob=new Blob([JSON.stringify(snapshot())],{type:'application/json'})
    if(blob.size>5000000){status.textContent='حجم النسخة أكبر من 5 ميجا. قلل حجم الملاحظات أو البطاقات.';return}
@@ -255,7 +272,7 @@
   function compare(list){
    for(const {j,local,incoming,key=j,question,kind} of list){
     F.el('h3',review,D[j][2])
-    if(kind==='card')F.el('p',review,'تعارض إجابة البطاقة: '+question).dir='auto'
+    if(kind==='card'||kind==='schedule')F.el('p',review,(kind==='card'?'تعارض إجابة البطاقة: ':'تعارض مواعيد مراجعة البطاقة: ')+question).dir='auto'
     const pair=F.el('div',review)
     pair.style.cssText='display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))'
     for(const [label,note] of [['على الجهاز',local],['في الملف',incoming]]){
@@ -264,14 +281,14 @@
      F.el('b',box,label);F.el('p',box,note).dir='auto'
     }
     const pick=F.el('select',review)
-    pick.setAttribute('aria-label',(kind==='card'?'اختيار إجابة البطاقة • '+question:'اختيار الملاحظة')+' • '+D[j][2])
-    pick.add(new Option(kind==='card'?'احتفظ بإجابة الجهاز':'احتفظ بملاحظة الجهاز','local'))
-    pick.add(new Option(kind==='card'?'استخدم إجابة الملف وسجل مراجعتها':'استخدم ملاحظة الملف','file'))
+    pick.setAttribute('aria-label',(kind==='card'?'اختيار إجابة البطاقة • '+question:kind==='schedule'?'اختيار سجل مراجعة البطاقة • '+question:'اختيار الملاحظة')+' • '+D[j][2])
+    pick.add(new Option(kind==='card'?'احتفظ بإجابة الجهاز':kind==='schedule'?'احتفظ بسجل مراجعة الجهاز':'احتفظ بملاحظة الجهاز','local'))
+    pick.add(new Option(kind==='card'?'استخدم إجابة الملف وسجل مراجعتها':kind==='schedule'?'استخدم سجل مراجعة الملف':'استخدم ملاحظة الملف','file'))
     const both=new Option('اجمع الملاحظتين','both')
     if(local.length+incoming.length+divider.length>50000){
      both.disabled=true;both.textContent='الجمع يتجاوز الحد المسموح'
     }
-    if(kind!=='card')pick.add(both)
+    if(kind!=='card'&&kind!=='schedule')pick.add(both)
     pick.onchange=()=>{
      choices.set(key,pick.value)
      const plan=prepare(staged,choices)
