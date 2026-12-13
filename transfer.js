@@ -131,20 +131,33 @@
   const added=next.stage.length-local.length
   return {changes:added,summary:'\nمشاهد مسرح جديدة '+added+' • إجمالي '+next.stage.length+' / 8'}
  }
+ function reviewState(card){
+  const schedule={}
+  for(const key of ['box','due','tries','misses','created']){
+   if(!Object.hasOwn(card,key))continue
+   const val=card[key]
+   if(key==='box'){if(!Number.isInteger(val)||val<0||val>5)invalid()}
+   else if(key==='due'||key==='created'){if(!validTime(val))invalid()}
+   else if(!Number.isSafeInteger(val)||val<0||val>10000000)invalid()
+   schedule[key]=val
+  }
+  if(schedule.misses!==undefined&&schedule.tries!==undefined&&schedule.misses>schedule.tries)invalid()
+  return schedule
+ }
  function snapshot(){
   return {format:'fasl-study',tests:E.log,errors:causes,version:1,...labExport(),stage:stageProgress(),date:new Date().toISOString(),
    lessons:F.all.map(j=>({id:id(j),done:done[id(j)]||0,note:F.notes[j]||'',star:!!fav[j]})),
-   cards:F.cards.all.map(c=>({id:id(c.j),front:c.a,back:c.b}))}
+   cards:F.cards.all.map(c=>({id:id(c.j),front:c.a,back:c.b,...Object.fromEntries(['box','due','tries','misses','created'].filter(k=>c[k]!==undefined).map(k=>[k,c[k]]))}))}
  }
  const divider='\n\n•••\n\n'
  function prepare(source,choices=new Map()){
   const review=[]
   if(source?.format!=='fasl-study'||source.version!==1||!Array.isArray(source.lessons)||
    !Array.isArray(source.cards)||source.cards.length>10000||source.lessons.length>500)invalid()
-  const next={done:{...done},notes:{...F.notes},fav:{...fav},cards:[...F.cards.all]}
-  const faces=new Set(next.cards.map(c=>JSON.stringify([c.j,c.a])))
+  const next={done:{...done},notes:{...F.notes},fav:{...fav},cards:F.cards.all.map(c=>({...c}))}
+  const faces=new Map(next.cards.map(c=>[JSON.stringify([c.j,c.a]),c]))
   const seen=new Set()
-  let answers=0,notes=0,stars=0,cards=0,conflicts=0,skipped=0
+  let answers=0,notes=0,stars=0,cards=0,schedules=0,conflicts=0,skipped=0
   for(const x of source.lessons){
    if(!record(x)||!text(x.id)||!Number.isInteger(x.done)||x.done<0||x.done>3||
       !text(x.note)||typeof x.star!=='boolean'||seen.has(x.id))invalid()
@@ -168,16 +181,25 @@
   }
   for(const card of source.cards){
    if(!record(card)||!text(card.front)||!text(card.back)||!card.front.trim()||!card.back.trim()||!text(card.id))invalid()
+   const schedule=reviewState(card)
    if(!ids.has(card.id)){skipped++;continue}
-   const j=ids.get(card.id),face=JSON.stringify([j,card.front])
-   if(faces.has(face)){skipped++;continue}
-   faces.add(face);next.cards.push({j,a:card.front,b:card.back,created:Date.now()});cards++
+   const j=ids.get(card.id),face=JSON.stringify([j,card.front]),existing=faces.get(face)
+   if(existing){
+    const keys=['box','due','tries','misses']
+    if(existing.b===card.back&&!keys.some(k=>Object.hasOwn(existing,k))&&keys.some(k=>Object.hasOwn(schedule,k))){
+     for(const k of keys)if(Object.hasOwn(schedule,k))existing[k]=schedule[k]
+     schedules++
+    }else skipped++
+    continue
+   }
+   const added={j,a:card.front,b:card.back,created:Date.now(),...schedule}
+   faces.set(face,added);next.cards.push(added);cards++
   }
   const exam=exams(source,next)
   const lab=laboratory(source,next.lab={})
   const stage=mergeStage(source,next)
-  return {next,review,changes:answers+notes+stars+cards+exam.changes+lab.changes+stage.changes,
-   summary:'إجابات جديدة '+answers+' • ملاحظات '+notes+' • نجوم '+stars+' • بطاقات '+cards+
+  return {next,review,changes:answers+notes+stars+cards+schedules+exam.changes+lab.changes+stage.changes,
+   summary:'إجابات جديدة '+answers+' • ملاحظات '+notes+' • نجوم '+stars+' • بطاقات '+cards+' • مواعيد مراجعة مستعادة '+schedules+
     '\nملاحظات محلية مختلفة هنحتفظ بها '+conflicts+' • عناصر مكررة أو غير معروفة '+skipped+exam.summary+lab.summary+stage.summary}
  }
  function commit(next){
@@ -206,7 +228,7 @@
  }
  F.tool(title,p=>{
   F.el('h2',p,title)
-  F.el('p',p,'نزّل ملف JSON وانقله لجهازك الثاني. يشمل الإجابات المنجزة والملاحظات والنجوم ونصوص البطاقات وسجل الامتحانات وتشخيص الأخطاء وقراءات المعمل وتقاريره. نحتفظ بخانات التقرير المكتوبة على الجهاز. نحتفظ بمحاولات الجهاز ونضيف الأحدث حتى 50 محاولة. يشمل المشاهد المكتملة من مسرح الفيزياء، ولا يشمل مواعيد مراجعة البطاقات. احتفظ به في مكان خاص.')
+  F.el('p',p,'نزّل ملف JSON وانقله لجهازك الثاني. يشمل الإجابات المنجزة والملاحظات والنجوم ونصوص البطاقات وسجل الامتحانات وتشخيص الأخطاء وقراءات المعمل وتقاريره. نحتفظ بخانات التقرير المكتوبة على الجهاز. نحتفظ بمحاولات الجهاز ونضيف الأحدث حتى 50 محاولة. يشمل المشاهد المكتملة ومواعيد مراجعة البطاقات. عند تعارض سجل المراجعة نحتفظ بالسجل المحلي. احتفظ به في مكان خاص.')
   const exportBtn=F.btn(p,'تنزيل بيانات المذاكرة',()=>{
    const blob=new Blob([JSON.stringify(snapshot())],{type:'application/json'})
    if(blob.size>5000000){status.textContent='حجم النسخة أكبر من 5 ميجا. قلل حجم الملاحظات أو البطاقات.';return}
