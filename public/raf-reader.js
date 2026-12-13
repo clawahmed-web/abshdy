@@ -668,3 +668,15 @@ let c=collection(s,value('first')),d=collection(s,value('second')),title=req('me
 });
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 035  التداخل بين المجموعات
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(35,1,['التداخل بين المجموعات','Collection overlaps'],(s,b,k)=>{
+const cc=s.collections||[];return items(cc.flatMap((c,j)=>cc.slice(j+1).map(d=>{const keys=c.ids.filter(i=>d.ids.includes(i));return block(c.title+' ∩ '+d.title+' • '+keys.length)+bar(keys.length,unique([...c.ids,...d.ids]).length)+(keys.length?links(keys):'')})),t('أنشئ مجموعتين للمقارنة.','Create two collections first.'))+block(t('النسبة هي عدد الكتب المشتركة مقسومًا على مجموع الكتب دون تكرار.','Overlap equals shared titles divided by distinct titles.'))
+},(a,s,b,k,v)=>{});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
