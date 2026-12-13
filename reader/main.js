@@ -614,3 +614,15 @@ if(!b.total)return plan(b);return num('n',t('تقسيم الكتاب إلى أج
 },(a,s,b,k,v)=>{b.parts=+value('n')});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 032  مراجعة انتظام الأهداف
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(32,2,['مراجعة انتظام الأهداف','Goal consistency'],(s,b,k)=>{
+const n=s.audit||14,windowDays=Array.from({length:n},(_,j)=>shift(now(),-j)),hits=windowDays.filter(d=>dayTotal(d)>=(s.pageGoal||20)&&dayTotal(d,'minutes')>=(s.minGoal||30));return num('n',t('عدد الأيام حتى اليوم','Days through today'),n,1,90)+choose()+block(t('أيام تجاوزت أو بلغت هدفي الوقت والصفحات معًا','Days meeting both current goals'))+meter(hits.length,n)+items(windowDays.filter(d=>!hits.includes(d)).map(d=>block(d+' • '+t('العجز ','Gap ')+Math.max(0,(s.pageGoal||20)-dayTotal(d))+t(' ص، ',' pp, ')+Math.max(0,(s.minGoal||30)-dayTotal(d,'minutes'))+t(' د',' min'))))
+},(a,s,b,k,v)=>{s.audit=+value('n')});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
