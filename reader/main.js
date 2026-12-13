@@ -900,3 +900,11 @@ const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الح�
 R.add(56,3,['ترتيب الأجزاء في سلسلة','Series navigator'],(s,b,k)=>{return field('series',t('السلسلة','Series'),b.series)+num('part',t('رقم الجزء','Volume'),b.part||1,1,999)+btn(t('ربط بالسلسلة','Link to series'))+(b.series?btn(t('فصل الجزء','Unlink'),'unlink')+items(rows().filter(([x,y])=>norm(y.series)===norm(b.series)).sort((a,b)=>a[1].part-b[1].part).map(([x,y])=>e(y.part)+' • '+btn(name(x),'pick',x.id)+(done(x)?' ✓':''))):'')},(a,s,b,k,v)=>{if(a==='unlink'){delete b.series;delete b.part}else{b.series=need('series');b.part=+value('part')}});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 057  دفتر الإعارة والاسترجاع
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الحقول المطلوبة','Complete the required fields'));return v},pickList=()=>all().map(x=>[x.id,name(x)]),drop=(arr,k)=>arr.filter(x=>x.id!==k),D=(v)=>btn(t('إزالة','Remove'),'remove',v),tag=x=>core.vocab?.[x]?t(...core.vocab[x]):x,tags=()=>Object.keys(core.vocab||{}).map(x=>[x,tag(x)]),done=x=>entry(x.id).finished||core.shelf?.()[x.id]===3,choose=arr=>arr[Math.floor(Math.random()*arr.length)],plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),uniq=xs=>unique(xs.filter(Boolean)),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim();
+R.add(57,3,['دفتر الإعارة والاسترجاع','Lending register'],(s,b,k)=>{return field('who',t('الاسم المستعار للمستعير','Borrower nickname'),b.loan?.who)+date('until',t('موعد الاسترجاع','Return by'),b.loan?.until||plus(now(),14))+btn(t('تسجيل الإعارة','Record loan'))+items(rows().filter(([x,y])=>y.loan).sort((u,v)=>u[1].loan.until.localeCompare(v[1].loan.until)).map(([x,y])=>btn(name(x),'pick',x.id)+block(y.loan.who+' • '+y.loan.until+(y.loan.until<now()?t(' • متأخر',' • Overdue'):''))+btn(t('استلمته','Returned'),'returned',x.id)))},(a,s,b,k,v)=>{if(a==='returned')delete s.books[v].loan;else b.loan={who:need('who'),until:value('until')}});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
