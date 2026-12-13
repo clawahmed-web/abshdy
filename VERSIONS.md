@@ -4,7 +4,8 @@
 
 | الباتش | التغيير المنفّذ | السورس الكامل |
 |---|---|---|
-| 108 | نقل بطاقات الكتب ومواعيد المراجعة وإحصاءاتها ضمن معاينة المكتبة دون تكرار | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/alaraf-reader.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/alaraf-reader) |
+| 109 | نقل أرشيف الطبعات وعلاماتها ودمج تقدمها دون تغيير صفحة الطبعة النشطة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/alaraf-reader.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/alaraf-reader) |
+| 108 | نقل بطاقات الكتب ومواعيد المراجعة وإحصاءاتها ضمن معاينة المكتبة دون تكرار | [ZIP](https://github.com/clawahmed-web/abshdy/archive/ce5b1ba2dab7452f217eed0256c3034712757c1d.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/ce5b1ba2dab7452f217eed0256c3034712757c1d) |
 | 107 | معاينة تعارض ملاحظات الكتب واختيار المحلي أو المستورد أو دمج النصين | [ZIP](https://github.com/clawahmed-web/abshdy/archive/1bd67e30dfc3ec18c0d73b51999b6d5c856ef307.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/1bd67e30dfc3ec18c0d73b51999b6d5c856ef307) |
 | 106 | نقل أهداف الصفحات والدقائق وجدول الأسبوع واختيار موعد انتهاء كل كتاب | [ZIP](https://github.com/clawahmed-web/abshdy/archive/4a3290eba53a009de0650c64d01eabc26254683c.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/4a3290eba53a009de0650c64d01eabc26254683c) |
 | 105 | اختيار الطبعة وتحديد صفحة الاستكمال مع أرشفة علامات الطبعة السابقة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/3b68f1f0f866a77afd7bcd593af0d2aa25c818d0.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/3b68f1f0f866a77afd7bcd593af0d2aa25c818d0) |

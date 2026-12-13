@@ -1351,7 +1351,7 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
   check(raw?.version===1&&isRecord(raw.desk?.books)&&isRecord(raw.shelf))
   const desk=structuredClone(s),shelf={...core.shelf()},ids=new Map(),titles=new Map()
   for(const x of all()){ids.set(x.id,x.id);if(x.id.startsWith('user-'))titles.set(signature(x),x.id)}
-  const count={books:0,shelf:0,progress:0,notes:0,sessions:0,bookmarks:0,groups:0,links:0,queued:0,goals:0,cards:0}
+  const count={books:0,shelf:0,progress:0,notes:0,sessions:0,bookmarks:0,groups:0,links:0,queued:0,goals:0,cards:0,archives:0,archiveMarks:0}
   let skipped=0
   const cardIds=new Set(Object.values(desk.books).flatMap(b=>(b.cards||[]).map(c=>c.id)))
   const custom=raw.desk.custom??[]
@@ -1490,6 +1490,38 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
      ;(dest[type]??=[]).push(entry);known.add(rid);count[type]++
     }
    }
+   const archives=from.editions??{}
+   check(isRecord(archives)&&Object.keys(archives).length<=1000)
+   for(const [size,archive] of Object.entries(archives)){
+    check(/^[1-9]\d{0,5}$/.test(size))
+    const total=integer(Number(size),1,100000)
+    check(isRecord(archive))
+    const page=integer(archive.page,0,total)
+    check(Array.isArray(archive.bookmarks)&&archive.bookmarks.length<=10000)
+    const marks=archive.bookmarks.map(row=>{
+     check(isRecord(row))
+     return {id:safeId(row.id),page:integer(row.page,1,total),text:string(row.text,240)}
+    })
+    const active=dest.total===total
+    const prior=active?{page:dest.page||0,bookmarks:dest.bookmarks||[]}:dest.editions?.[size]
+    const merged=[...(prior?.bookmarks||[])]
+    const known=new Set(merged.map(m=>m.id))
+    let added=0
+    for(const mark of marks){
+     if(known.has(mark.id))continue
+     known.add(mark.id);merged.push(mark);added++
+    }
+    if(active){
+     if(added)dest.bookmarks=merged
+    }else{
+     const best=Math.max(prior?.page||0,page)
+     if(!prior||best!==prior.page||added){
+      ;(dest.editions??={})[size]={page:best,bookmarks:merged}
+      count.archives++
+     }
+    }
+    count.archiveMarks+=added
+   }
   }
   const collections=raw.desk.collections??[],queue=raw.desk.queue??[]
   check(Array.isArray(collections)&&Array.isArray(queue))
@@ -1520,8 +1552,8 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
   return {desk,shelf,count,skipped,order,options,changed:Object.values(count).some(Boolean)}
  }
  function summary({count:c,skipped}){
-  return t('كتب شخصية '+c.books+' · الرف '+c.shelf+' · تقدّم '+c.progress+' · ملاحظات '+c.notes+' · جلسات '+c.sessions+' · علامات '+c.bookmarks+' · مجموعات '+c.groups+' · كتب بالمجموعات '+c.links+' · بالطابور '+c.queued+' · أهداف ومواعيد '+c.goals+' · بطاقات '+c.cards+' · تخطّي '+skipped,
-   'Personal books '+c.books+' · Shelf '+c.shelf+' · Progress '+c.progress+' · Notes '+c.notes+' · Sessions '+c.sessions+' · Bookmarks '+c.bookmarks+' · Groups '+c.groups+' · Memberships '+c.links+' · Queued '+c.queued+' · Goals and deadlines '+c.goals+' · Cards '+c.cards+' · Skipped '+skipped)
+  return t('كتب شخصية '+c.books+' · الرف '+c.shelf+' · تقدّم '+c.progress+' · ملاحظات '+c.notes+' · جلسات '+c.sessions+' · علامات '+c.bookmarks+' · مجموعات '+c.groups+' · كتب بالمجموعات '+c.links+' · بالطابور '+c.queued+' · أهداف ومواعيد '+c.goals+' · بطاقات '+c.cards+' · طبعات مؤرشفة '+c.archives+' · علامات أرشيف '+c.archiveMarks+' · تخطّي '+skipped,
+   'Personal books '+c.books+' · Shelf '+c.shelf+' · Progress '+c.progress+' · Notes '+c.notes+' · Sessions '+c.sessions+' · Bookmarks '+c.bookmarks+' · Groups '+c.groups+' · Memberships '+c.links+' · Queued '+c.queued+' · Goals and deadlines '+c.goals+' · Cards '+c.cards+' · Archived editions '+c.archives+' · Archive bookmarks '+c.archiveMarks+' · Skipped '+skipped)
  }
  function persist(plan,s){
   const a='raf-desk-v1',b='raf-discover-2026-v2'
@@ -1536,7 +1568,7 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
  let pending=null
  R.add(103,4,['نقل مكتبتي','Transfer my library'],()=>{
   pending=null
-  return block(t('انقل نسخة المفكرة بين جهازين. الدمج يحتفظ بالملاحظات المحلية افتراضيًا؛ راجع النصين عند الاختلاف. ويحتفظ بالتقدم الأعلى. عند اختلاف الطبعات اختَر الطبعة وصفحة الاستكمال. نجمع المجموعات بنفس الاسم ونضيف الكتب في آخر الطابور. راجع الأهداف والمواعيد. تُنقل البطاقات الجديدة ومواعيدها مع الحفاظ على البطاقات المحلية المطابقة.','Move your desk backup between devices. Local notes win by default; compare conflicting notes. Higher progress wins. Choose the edition and resume point when lengths differ. Collections with matching names are merged. New queue entries are appended. Review goals and deadlines. New flashcards and schedules are included; matching local cards stay unchanged.'))+
+  return block(t('انقل نسخة المفكرة بين جهازين. الدمج يحتفظ بالملاحظات المحلية افتراضيًا؛ راجع النصين عند الاختلاف. ويحتفظ بالتقدم الأعلى. عند اختلاف الطبعات اختَر الطبعة وصفحة الاستكمال. نجمع المجموعات بنفس الاسم ونضيف الكتب في آخر الطابور. راجع الأهداف والمواعيد. تُنقل البطاقات الجديدة ومواعيدها مع الحفاظ على البطاقات المحلية المطابقة. يُدمج أرشيف الطبعات دون تغيير صفحة الطبعة النشطة.','Move your desk backup between devices. Local notes win by default; compare conflicting notes. Higher progress wins. Choose the edition and resume point when lengths differ. Collections with matching names are merged. New queue entries are appended. Review goals and deadlines. New flashcards and schedules are included; matching local cards stay unchanged. Edition archives merge without changing the active page.'))+
     block(t('الملف يتضمن بيانات خاصة وغير مشفر.','The file contains private, unencrypted data.'))+
     btn(t('تنزيل نسخة المفكرة','Download desk backup'),'exportDesk')+
     '<input aria-label="'+t('ملف المفكرة','Desk backup')+'" name="transferFile" type="file" accept=".json,application/json" required>'+
