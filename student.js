@@ -104,3 +104,11 @@ F.tool('مهام هذا الأسبوع',p=>{const a=F.key(p,'text','مهمة ف�
 tasks.forEach((t,n)=>{let r=F.el('div',p,'','row'),c=F.key(r,'checkbox',t.text);c.checked=t.checked;c.onchange=()=>{t.checked=c.checked;flush()};F.btn(r,D[t.j][2],()=>F.jump(t.j));F.btn(r,'حذف',()=>{tasks.splice(n,1);flush()})})})
 })();
 
+
+// 012  مقارنات بين درسين في جدول واحد
+// 012  مقارنات بين درسين في جدول واحد
+;(()=>{
+F.choose=(p,l,options,ix=0)=>{let a=F.el('label',p,l),q=F.el('select',a);options.forEach((x,j)=>q.add(new Option(x,j)));q.selectedIndex=ix;return q}
+F.tool('قارن مفهومين',p=>{let q=F.choose(p,'قارن '+D[i][2]+' مع',D.map(r=>r[2]),(i+1)%D.length),box=F.el('div',p);function run(){box.replaceChildren();let r=D[q.value];F.table(box,['','الحالي','المقارنة'],[1,2,4,3,5,0].map((x,y)=>[['English','الاسم','العلاقة','الشرح','مثال','الصفحة'][y],D[i][x],r[x]]))}q.onchange=run;run()})
+})();
+
