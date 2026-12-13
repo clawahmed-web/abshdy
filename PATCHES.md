@@ -1,5 +1,10 @@
 # سجل الباتشات وخطة العمل
 
+## تم في 115
+نقل مواضع قراءة الدروس واختيار العلامة عند التعارض.
+
+**الاختبارات** 8/8 تحققًا جديدًا و51/51 تحققًا رجعيًا لمنطق النقل في JavaScript مع تخزين محاكى. لم يُشغّل المتصفح.
+
 ## تم في 114
 نقل مواعيد المراجعة المتباعدة للدروس واختيار السجل عند التعارض.
 
@@ -60,7 +65,7 @@
 
 **الاختبارات**  نقل بين جلستين منفصلتين، رفض ملف غير صالح، الإلغاء قبل الحفظ، الاحتفاظ بالملاحظة المحلية، ومنع تكرار البطاقات بعد إعادة التحميل.
 
-## المتبقي بعد 114
+## المتبقي بعد 115
 
 مراجعة مسارات النسخ والاستعادة واختبارات المتصفح، وتحسين إدارة النسخ المحلية. هذه متابعة بعد الخطة السابقة؛ لا تُعد البنود مكتملة قبل الاختبار.
 
@@ -69,7 +74,8 @@
 
 | الباتش | التغيير المنفّذ | السورس الكامل |
 |---|---|---|
-| 114 | نقل مواعيد المراجعة المتباعدة للدروس واختيار السجل عند التعارض | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/fasl-physics.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/fasl-physics) |
+| 115 | نقل مواضع قراءة الدروس واختيار العلامة عند التعارض | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/fasl-physics.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/fasl-physics) |
+| 114 | نقل مواعيد المراجعة المتباعدة للدروس واختيار السجل عند التعارض | [ZIP](https://github.com/clawahmed-web/abshdy/archive/8ceca6c30e9dee212d871964eadb6188d4121f26.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/8ceca6c30e9dee212d871964eadb6188d4121f26) |
 | 113 | نقل تقديرات الثقة في الدروس مع الحفاظ على التقييمات المحلية | [ZIP](https://github.com/clawahmed-web/abshdy/archive/2472bb50f8a983972dbc4133a891bea65b5a655f.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/2472bb50f8a983972dbc4133a891bea65b5a655f) |
 | 112 | نقل مهام المذاكرة الأسبوعية بين الأجهزة مع حفظ إنجازها ومنع التكرار | [ZIP](https://github.com/clawahmed-web/abshdy/archive/109dd4316bec3d639d44e7d14f907548888f8b4e.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/109dd4316bec3d639d44e7d14f907548888f8b4e) |
 | 111 | معاينة تعارض سجلات مراجعة البطاقات المتطابقة واختيار الجدول دون تغيير الإجابة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/c00bf46b0373553a191d838345f004b671fbb256.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/c00bf46b0373553a191d838345f004b671fbb256) |
