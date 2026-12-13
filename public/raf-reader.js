@@ -482,3 +482,15 @@ const cutoff=s.sleepDays||7;return num('cutoff',t('غياب بالأيام','Day
 },(a,s,b,k,v)=>{s.sleepDays=+value('cutoff')});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 020  ملخص سنة القراءة
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(20,2,['ملخص سنة القراءة','Year in books'],(s,b,k)=>{
+const y=String(s.year||now().slice(0,4)),annual=sessions().filter(x=>x.date.startsWith(y)),books=notes().filter(([,x])=>x.finished?.startsWith(y));return num('year',t('السنة','Year'),y,1900,2200)+choose(t('اعرض السنة','View year'))+block(t('صفحات • ','Pages • ')+sum(annual.map(r=>r.pages))+' / '+t('ساعات • ','Hours • ')+fmt(sum(annual.map(r=>r.minutes))/60))+block(t('كتب أنهيتها • ','Books finished • ')+books.length)+links(books.map(r=>r[0]))
+},(a,s,b,k,v)=>{s.year=+value('year')});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
