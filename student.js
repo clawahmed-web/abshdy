@@ -152,3 +152,12 @@ window.addEventListener('hashchange',hash);F.effects.push(j=>{if(location.hash.s
 F.tool('عنوان الدرس',p=>{let href=location.href.split('#')[0]+'#lesson-'+(i+1);F.el('p',p,'العنوان المحلي يعمل عند وجود الملفات في نفس المسار.');let a=F.key(p,'text','عنوان مباشر',href);a.readOnly=true;a.dir='ltr';F.btn(p,'تحديد للنسخ',()=>a.select());F.btn(p,'فعّل التنقل بالروابط',()=>location.hash='lesson-'+(i+1))});hash()
 })();
 
+
+// 018  هدف يومي وتتبع عدد الأسئلة المنجزة لأول مرة
+// 018  هدف يومي وتتبع عدد الأسئلة المنجزة لأول مرة
+;(()=>{
+const tally=F.read('daily',{});let known=F.all.map(score),orig=save
+save=()=>{orig();let cur=F.all.map(score),delta=cur.reduce((s,x,j)=>s+Math.max(x-known[j],0),0);if(delta){let d=F.day(Date.now());tally[d]=(tally[d]||0)+delta;F.put('daily',tally)}known=cur}
+F.tool('هدفي اليومي',p=>{let goal=F.key(p,'number','أسئلة جديدة يوميًا',F.read('goal',4));goal.min=1;goal.max=110;goal.onchange=()=>{if(goal.value&&goal.reportValidity()){F.put('goal',+goal.value);F.paint()}};let v=tally[F.day(Date.now())]||0;F.el('p',p,v+' من '+goal.value+' سؤال جديد');F.el('progress',p).value=Math.min(1,v/+goal.value);F.table(p,['اليوم','أسئلة أنهيتها'],Object.entries(tally).slice(-7))})
+})();
+
