@@ -392,3 +392,18 @@ if(a==='reset')delete b.timer
 });
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 013  جلسة تركيز واستراحة
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+function timer(f){if(!f)return '';let sec=Math.floor((Date.now()-f.from)/1000),left=f.read*60-sec,active=left>0;if(!active)left+=f.pause*60;if(left<=0)return t('انتهت الدورة','Cycle complete');return (active?t('قراءة','Read'):t('استراحة','Rest'))+' '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')}
+setInterval(()=>{if(!ui.open)return;const p=query('[data-cycle]');if(p)p.textContent=timer(entry(query('[name=book]').value).focus)},1000)
+
+R.add(13,2,['جلسة تركيز واستراحة','Focus and break cycles'],(s,b,k)=>{
+return num('focus',t('قراءة بالدقائق','Reading minutes'),b.focus?.read||25,1,180)+num('pause',t('استراحة بالدقائق','Break minutes'),b.focus?.pause||5,1,60)+choose(t('ابدأ دورة','Start cycle'))+btn(t('إيقاف','Stop'),'stop')+'<p data-cycle role="timer">'+e(timer(b.focus))+'</p>'
+},(a,s,b,k,v)=>{if(a==='stop')delete b.focus;else b.focus={from:Date.now(),read:+value('focus'),pause:+value('pause')}});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
