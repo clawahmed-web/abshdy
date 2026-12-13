@@ -1096,3 +1096,11 @@ const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الح�
 R.add(79,4,['تقرير النادي القابل للمشاركة','Club report'],(s,b,k)=>{return block(report(b,k))+btn(t('تنزيل التقرير دون ملاحظاتي الشخصية','Download without personal notes'))},(a,s,b,k,v)=>{download('club.txt',report(b,k))});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 080  إنشاء بطاقات الاستذكار
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الحقول المطلوبة','Complete the required fields'));return v},pickList=()=>all().map(x=>[x.id,name(x)]),drop=(arr,k)=>arr.filter(x=>x.id!==k),D=(v)=>btn(t('إزالة','Remove'),'remove',v),tag=x=>core.vocab?.[x]?t(...core.vocab[x]):x,tags=()=>Object.keys(core.vocab||{}).map(x=>[x,tag(x)]),done=x=>entry(x.id).finished||core.shelf?.()[x.id]===3,choose=arr=>arr[Math.floor(Math.random()*arr.length)],plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),uniq=xs=>unique(xs.filter(Boolean)),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim();
+R.add(80,4,['إنشاء بطاقات الاستذكار','Create study cards'],(s,b,k)=>{return field('q',t('السؤال','Question'))+area('ans',t('الإجابة','Answer'))+btn(t('إضافة بطاقة','Add card'))+items((b.cards||[]).map(x=>block(x.q)+e(x.ans)+D(x.id)))},(a,s,b,k,v)=>{if(a==='remove')b.cards=drop(b.cards,v);else (b.cards??=[]).push({id:id(),q:need('q'),ans:need('ans'),due:now(),level:0})});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
