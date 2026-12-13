@@ -1104,3 +1104,11 @@ const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الح�
 R.add(80,4,['إنشاء بطاقات الاستذكار','Create study cards'],(s,b,k)=>{return field('q',t('السؤال','Question'))+area('ans',t('الإجابة','Answer'))+btn(t('إضافة بطاقة','Add card'))+items((b.cards||[]).map(x=>block(x.q)+e(x.ans)+D(x.id)))},(a,s,b,k,v)=>{if(a==='remove')b.cards=drop(b.cards,v);else (b.cards??=[]).push({id:id(),q:need('q'),ans:need('ans'),due:now(),level:0})});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 081  مراجعة متباعدة بالاسترجاع
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الحقول المطلوبة','Complete the required fields'));return v},pickList=()=>all().map(x=>[x.id,name(x)]),drop=(arr,k)=>arr.filter(x=>x.id!==k),D=(v)=>btn(t('إزالة','Remove'),'remove',v),tag=x=>core.vocab?.[x]?t(...core.vocab[x]):x,tags=()=>Object.keys(core.vocab||{}).map(x=>[x,tag(x)]),done=x=>entry(x.id).finished||core.shelf?.()[x.id]===3,choose=arr=>arr[Math.floor(Math.random()*arr.length)],plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),uniq=xs=>unique(xs.filter(Boolean)),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim();
+R.add(81,4,['مراجعة متباعدة بالاسترجاع','Spaced recall'],(s,b,k)=>{return ((x)=>x?block(x.q)+'<details><summary>'+t('كشف الإجابة','Reveal answer')+'</summary>'+block(x.ans)+btn(t('نسيتها','Again'),'again',x.id)+btn(t('تذكرتها','Remembered'),'ok',x.id)+'</details>':block(t('لا توجد بطاقات مستحقة الآن.','No cards due.'))+btn(t('إنشاء بطاقة','Create card'),'goto',80))((b.cards||[]).find(x=>x.due<=now()))},(a,s,b,k,v)=>{let x=b.cards.find(y=>y.id===v);x.level=a==='again'?0:Math.min(6,x.level+1);x.due=plus(now(),[0,1,3,7,14,30,60][x.level]);x.attempts=(x.attempts||0)+1;x.errors=(x.errors||0)+Number(a==='again');b.cards=[...drop(b.cards,v),x]});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
