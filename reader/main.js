@@ -1332,7 +1332,7 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
   check(raw?.version===1&&isRecord(raw.desk?.books)&&isRecord(raw.shelf))
   const desk=structuredClone(s),shelf={...core.shelf()},ids=new Map(),titles=new Map()
   for(const x of all()){ids.set(x.id,x.id);if(x.id.startsWith('user-'))titles.set(signature(x),x.id)}
-  const count={books:0,shelf:0,progress:0,notes:0,sessions:0,bookmarks:0}
+  const count={books:0,shelf:0,progress:0,notes:0,sessions:0,bookmarks:0,groups:0,links:0,queued:0}
   let skipped=0
   const custom=raw.desk.custom??[]
   check(Array.isArray(custom))
@@ -1390,11 +1390,38 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
     }
    }
   }
-  return {desk,shelf,count,skipped,changed:Object.values(count).some(Boolean)}
+  const collections=raw.desk.collections??[],queue=raw.desk.queue??[]
+  check(Array.isArray(collections)&&Array.isArray(queue))
+  const catalog=new Map([...all(),...desk.custom||[]].map(x=>[x.id,R.name(x)]))
+  const mapped=(target,incoming)=>{
+   const prior=new Set(target)
+   let added=0
+   for(const key of incoming){
+    const id=ids.get(safeId(key))
+    if(!id){skipped++;continue}
+    if(!prior.has(id)){prior.add(id);target.push(id);added++}
+   }
+   return added
+  }
+  const byName=new Map((desk.collections||[]).map(c=>[c.title.trim(),c]))
+  for(const c of collections){
+   check(isRecord(c)&&Array.isArray(c.ids))
+   const title=string(c.title,80).trim()
+   check(title)
+   let group=byName.get(title)
+   if(!group){
+    group={id:R.id(),title,ids:[]}
+    byName.set(title,group);(desk.collections??=[]).push(group);count.groups++
+   }
+   count.links+=mapped(group.ids,c.ids)
+  }
+  count.queued=mapped(desk.queue??=[],queue)
+  const order=queue.length?desk.queue.map(k=>catalog.get(k)||k):[]
+  return {desk,shelf,count,skipped,order,changed:Object.values(count).some(Boolean)}
  }
  function summary({count:c,skipped}){
-  return t('كتب شخصية '+c.books+' · الرف '+c.shelf+' · تقدّم '+c.progress+' · ملاحظات '+c.notes+' · جلسات '+c.sessions+' · علامات '+c.bookmarks+' · تخطّي '+skipped,
-   'Personal books '+c.books+' · Shelf '+c.shelf+' · Progress '+c.progress+' · Notes '+c.notes+' · Sessions '+c.sessions+' · Bookmarks '+c.bookmarks+' · Skipped '+skipped)
+  return t('كتب شخصية '+c.books+' · الرف '+c.shelf+' · تقدّم '+c.progress+' · ملاحظات '+c.notes+' · جلسات '+c.sessions+' · علامات '+c.bookmarks+' · مجموعات '+c.groups+' · كتب بالمجموعات '+c.links+' · بالطابور '+c.queued+' · تخطّي '+skipped,
+   'Personal books '+c.books+' · Shelf '+c.shelf+' · Progress '+c.progress+' · Notes '+c.notes+' · Sessions '+c.sessions+' · Bookmarks '+c.bookmarks+' · Groups '+c.groups+' · Memberships '+c.links+' · Queued '+c.queued+' · Skipped '+skipped)
  }
  function persist(plan,s){
   const a='raf-desk-v1',b='raf-discover-2026-v2'
@@ -1409,7 +1436,7 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
  let pending=null
  R.add(103,4,['نقل مكتبتي','Transfer my library'],()=>{
   pending=null
-  return block(t('انقل نسخة المفكرة بين جهازين. الدمج يحتفظ بالملاحظات المحلية والتقدم الأعلى. لو اختلف عدد صفحات الكتاب، نتخطى تقدمه وعلاماته. لا يشمل النقل المجموعات أو الأهداف أو البطاقات.','Move your desk backup between devices. Local notes and higher progress win. Different page counts skip progress and bookmarks. Collections, goals and flashcards are excluded.'))+
+  return block(t('انقل نسخة المفكرة بين جهازين. الدمج يحتفظ بالملاحظات المحلية والتقدم الأعلى. لو اختلف عدد صفحات الكتاب، نتخطى تقدمه وعلاماته. نجمع المجموعات بنفس الاسم ونضيف الكتب في آخر الطابور. لا يشمل النقل الأهداف أو البطاقات.','Move your desk backup between devices. Local notes and higher progress win. Different page counts skip progress and bookmarks. Collections with matching names are merged. New queue entries are appended. Goals and flashcards are excluded.'))+
     block(t('الملف يتضمن بيانات خاصة وغير مشفر.','The file contains private, unencrypted data.'))+
     btn(t('تنزيل نسخة المفكرة','Download desk backup'),'exportDesk')+
     '<input aria-label="'+t('ملف المفكرة','Desk backup')+'" name="transferFile" type="file" accept=".json,application/json" required>'+
@@ -1433,6 +1460,14 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
   if(!picker.isConnected||picker.files[0]!==file)return false
   const plan=merge(raw,s)
   review.textContent=(plan.changed?t('المعاينة • ','Preview • '):t('لا توجد إضافات جديدة • ','No new data • '))+summary(plan)
+  if(plan.order.length){
+   const label=document.createElement('b'),list=document.createElement('ol')
+   label.textContent=t('ترتيب الطابور بعد الدمج','Queue after merge')
+   for(const name of plan.order){
+    const li=document.createElement('li');li.textContent=name;list.append(li)
+   }
+   review.append(document.createElement('br'),label,list)
+  }
   if(plan.changed){
    pending={file,raw}
    review.insertAdjacentHTML('beforeend',btn(t('تأكيد الدمج','Confirm merge'),'applyMerge')+btn(t('إلغاء','Cancel'),'cancelMerge'))
