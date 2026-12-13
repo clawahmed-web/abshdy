@@ -175,3 +175,60 @@ F.tool('تصفية مسار التدريب',p=>{let c=F.choose(p,'الفصل',['
 F.tool('قاموس عربي وإنجليزي',p=>{let q=F.key(p,'search','مصطلح'),b=F.key(p,'checkbox','اخفِ الترجمة للتدريب'),out=F.el('div',p);function run(){out.replaceChildren();for(let j of F.all.filter(j=>F.norm(id(j)+' '+D[j][2]).includes(F.norm(q.value))).sort((a,b)=>id(a).localeCompare(id(b)))){let row=F.el('div',out,'','row');F.btn(row,id(j),()=>F.jump(j));let l=F.btn(row,b.checked?'اكشف':D[j][2],()=>l.textContent=D[j][2])}}q.oninput=b.onchange=run;run()})
 })();
 
+
+// 021  امتحان فصول من اختياري
+// 021  امتحان فصول من اختياري
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+
+const E=F.exam={setup:[],buttons:[],responses:[],results:[],submitted:[],update(){},log:read('tests',[]),
+ shuffle(a){let v=[...a];for(let j=v.length-1;j>0;j--){let h=Math.floor(Math.random()*(j+1));[v[j],v[h]]=[v[h],v[j]]}return v},
+ questions:bank=>bank.map(j=>({j,kind:'mc'})),
+ format:{mc:{q:r=>r[6],solution:r=>r[7],why:r=>r[9],correct:(r,x)=>x===r[7],input(p,r,item,change){for(let value of item.order){const b=btn(p,value,()=>{change(value);paint()});b.classList.toggle('on',item.ans===value)}}}},
+ item(q){return {...q,order:E.shuffle([D[q.j][7],D[q.j][8]])}},
+ start(bank,config={}){if(!bank.length)return;E.session={questions:bank.map(E.item),at:0,time:Date.now(),config};E.update();open('ورقة الامتحان')},
+ finish(){const s=E.session;if(!s||s.end)return;s.end=Date.now()
+ for(const x of s.questions){x.ok=!!E.format[x.kind].correct(D[x.j],x.ans);if(x.ok){done[id(x.j)]|=x.kind==='mc'?1:2;if(x.kind==='mc')delete wrong[id(x.j)]}else if(x.kind==='mc'&&x.ans)wrong[id(x.j)]=1}
+ save();E.log.unshift(s);E.log.splice(50);put('tests',E.log);E.update();E.submitted.forEach(f=>f(s));paint()},
+ total:s=>s.questions.filter(x=>x.ok).length,percent:s=>Math.round(E.total(s)*100/s.questions.length),
+ summary(p,s){el('h2',p,'نتيجتك '+E.total(s)+' / '+s.questions.length+' • '+E.percent(s)+'%')
+ el('p',p,'متروك بدون إجابة • '+s.questions.filter(x=>!x.ans).length)
+ for(let f of E.results)f(p,s)
+ for(const x of s.questions){let d=el('details',p),r=D[x.j],cfg=E.format[x.kind];el('summary',d,(x.ok?'✓ ':'✗ ')+r[2]);el('p',d,cfg.q(r));el('p',d,'إجابتك • '+(x.ans||'—'));el('p',d,'النموذج • '+cfg.solution(r));el('p',d,cfg.why(r));btn(d,'راجع الشرح',()=>jump(x.j))}},
+ history(p,cb){if(!E.log.length){el('p',p,'سلّم امتحانًا من مركز الاختبارات أولًا.');return}
+ let q=choose(p,'اختر المحاولة',E.log.map((s,n)=>(n+1)+' • '+new Date(s.end).toLocaleString('ar-EG')+' • '+E.percent(s)+'%')),box=el('div',p);q.onchange=()=>{box.replaceChildren();cb(box,E.log[q.value])};q.onchange()}
+}
+tool('ورقة الامتحان',p=>{
+ const s=E.session
+ if(!s){btn(p,'إنشاء امتحان',()=>open('امتحان فصول من اختياري'));return}
+ if(s.end){E.summary(p,s);return}
+ const n=s.at,qs=s.questions,x=qs[n],r=D[x.j],q=E.format[x.kind]
+ el('small',p,(n+1)+' / '+qs.length+' • '+arCh[group(x.j)])
+ el('h2',p,q.q(r)).dir='auto'
+ q.input(p,r,x,a=>{x.ans=a;E.update()})
+ for(let f of E.responses)f(p,s,x)
+ const nav=el('div',p)
+ btn(nav,'السابق',()=>{s.at--;E.update();paint()}).disabled=n===0
+ btn(nav,'التالي',()=>{s.at++;E.update();paint()}).disabled=n===qs.length-1
+ for(let f of E.buttons)f(p,s,x)
+ btn(p,'تسليم وتصحيح',()=>E.finish())
+ if(E.tick)return E.tick(p,s)
+},'مركز الاختبارات')
+
+tool('امتحان فصول من اختياري',p=>{
+
+const chapters=arCh.map((x,z)=>{let c=key(p,'checkbox',x);c.checked=z===k;return c})
+let size=key(p,'number','عدد الأسئلة بحد أقصى',8);size.min=1;size.max=110;size.required=true
+const options=E.setup.map(f=>f(p))
+btn(p,'ابدأ الامتحان',()=>{
+ if(!size.reportValidity())return
+ let bank=all.filter(j=>chapters[group(j)].checked)
+ if(!bank.length){hint.textContent='اختر فصلًا واحدًا على الأقل';return}
+ let config={};for(let f of options)if(f(config)===false)return
+ E.start(E.shuffle(E.questions(bank,config)).slice(0,+size.value),config)
+})
+const hint=el('small',p)
+
+},'مركز الاختبارات')
+})();
+
