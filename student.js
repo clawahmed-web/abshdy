@@ -87,3 +87,11 @@ let confidence=F.read('confidence',{})
 F.tool('مستوى ثقتي',p=>{F.el('h2',p,D[i][2]);['لسه بتعلم','محتاج أتدرب','أقدر أشرحها'].forEach((s,j)=>{let b=F.btn(p,s,()=>{confidence[i]=j;F.put('confidence',confidence);F.paint()});b.classList.toggle('on',confidence[i]===j)});F.el('p',p,'دروس تحتاج مراجعة مرتبة حسب الثقة');F.list(p,F.all.filter(j=>confidence[j]<2).sort((x,y)=>confidence[x]-confidence[y]))})
 })();
 
+
+// 010  بحث موحد في الشرح والأمثلة والملاحظات
+// 010  بحث موحد في الشرح والأمثلة والملاحظات
+;(()=>{
+F.norm=s=>s.toLowerCase().normalize('NFKD').replace(/[\u064b-\u065fـ]/g,'').replace(/ى/g,'ي')
+F.tool('بحث داخل المحتوى',p=>{let q=F.key(p,'search','كلمة أو أكثر'),box=F.el('div',p);q.oninput=()=>{box.replaceChildren();let terms=F.norm(q.value.trim()).split(/\s+/);if(!q.value.trim())return;let hits=F.all.map(j=>{let chunks=[...D[j].slice(1,7),D[j][10],D[j][11],F.notes[j]||''];return [j,chunks.find(s=>terms.every(t=>F.norm(s).includes(t)))]}).filter(a=>a[1]);F.el('small',box,hits.length+' نتيجة');for(let [j,s] of hits){let start=Math.max(0,F.norm(s).indexOf(terms[0])-36);F.btn(box,D[j][2]+' · '+s.slice(start,start+110),()=>F.jump(j))}}})
+})();
+
