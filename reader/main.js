@@ -626,3 +626,19 @@ const n=s.audit||14,windowDays=Array.from({length:n},(_,j)=>shift(now(),-j)),hit
 },(a,s,b,k,v)=>{s.audit=+value('n')});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 033  مجموعات الكتب
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(33,1,['مجموعات الكتب','Book collections'],(s,b,k)=>{
+return field('new',t('اسم مجموعة جديدة','New collection name'),'','text','required maxlength="80"')+choose(t('أنشئ وضُمّ الكتاب','Create with current book'))+items((s.collections||[]).map(c=>block(c.title+' • '+c.ids.length)+btn(c.ids.includes(k)?t('انزع الكتاب','Remove book'):t('ضم الكتاب','Add book'),'toggle',c.id)+(!c.ids.length?btn(t('حذف المجموعة الفارغة','Delete empty collection'),'del',c.id):'')+links(c.ids)))
+},(a,s,b,k,v)=>{
+if(a==='save'){let title=req('new');check(!s.collections?.some(x=>x.title===title),'الاسم موجود','Name in use');(s.collections??=[]).push({id:id(),title,ids:[k]})}
+if(a==='toggle'){let c=collection(s,v);c.ids=c.ids.includes(k)?c.ids.filter(i=>i!==k):[...c.ids,k]}
+if(a==='del')s.collections=s.collections.filter(x=>x.id!==v||x.ids.length)
+});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
