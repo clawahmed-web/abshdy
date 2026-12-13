@@ -264,3 +264,15 @@ if(core.shelf&&core.commit){const shelf=core.shelf();if(p>0)shelf[k]=p===m?3:2;e
 });
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 004  علامات الصفحة
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(4,0,['علامات الصفحة','Page bookmarks'],(s,b,k)=>{
+return num('mark',t('رقم الصفحة','Page'),b.page||1,1,b.total||100000)+field('label',t('سبب الرجوع','Why return here?'),'','text','maxlength="240" required')+choose()+items([...(b.bookmarks||[])].sort((x,y)=>x.page-y.page).map(x=>block(x.page+' • '+x.text)+btn(t('إزالة','Remove'),'del',x.id)))
+},(a,s,b,k,v)=>{if(a==='del')b.bookmarks=b.bookmarks.filter(x=>x.id!==v);else(b.bookmarks??=[]).push({id:id(),page:+value('mark'),text:req('label')})});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
