@@ -407,3 +407,15 @@ return num('focus',t('قراءة بالدقائق','Reading minutes'),b.focus?.r
 },(a,s,b,k,v)=>{if(a==='stop')delete b.focus;else b.focus={from:Date.now(),read:+value('focus'),pause:+value('pause')}});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 014  نشاط آخر أسبوع
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(14,2,['نشاط آخر أسبوع','Seven-day activity'],(s,b,k)=>{
+const metric=s.weekUnit||'pages',vals=Array.from({length:7},(_,j)=>shift(now(),j-6)).map(d=>[d,dayTotal(d,metric)]);return select('unit',t('المقياس','Metric'),[['pages',t('صفحات','Pages')],['minutes',t('دقائق','Minutes')]],metric)+choose(t('تطبيق','Apply'))+block(t('الإجمالي • ','Total • ')+sum(vals.map(x=>x[1])))+items(vals.map(([d,n])=>block(d+' • '+n)+bar(n,Math.max(1,...vals.map(x=>x[1])))))+block(t('النسب مقارنة بأعلى يوم.','Bars compare each day to your most active day.'))
+},(a,s,b,k,v)=>{s.weekUnit=value('unit')});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
