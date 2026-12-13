@@ -578,3 +578,15 @@ let n=b.chunkCount||5;return num('n',t('عدد الجلسات','Sessions'),n,1,1
 },(a,s,b,k,v)=>{b.chunkCount=+value('n')});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 029  توزيع القراءة حتى موعد التسليم
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(29,2,['توزيع القراءة حتى موعد التسليم','Deadline itinerary'],(s,b,k)=>{
+if(!b.due)return btn(t('حدّد موعدًا أولًا','Set a deadline'),'goto',24);if(!b.total)return plan(b);if(!rem(b))return block(t('مكتمل','Done'));let n=days(now(),b.due)+1;if(n<1||n>366)return block(t('حدّد موعدًا من اليوم وحتى سنة.','Choose a deadline within one year.'));const pattern=s.pattern||Array(7).fill(1),weights=Array.from({length:n},(_,j)=>pattern[(new Date().getDay()+j)%7]);if(!sum(weights))return block(t('أضف يوم قراءة قبل الموعد.','Add a reading day before the deadline.'));let current=0,prev=b.page||0;return items(weights.flatMap((w,j)=>{current+=w;let end=(b.page||0)+Math.floor(current*rem(b)/sum(weights));if(prev===end)return [];let text=shift(now(),j)+' • '+(prev+1)+' – '+end;prev=end;return [block(text)]}))
+},(a,s,b,k,v)=>{});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
