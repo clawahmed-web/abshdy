@@ -887,3 +887,19 @@ const x=key(p,'number','توقع عند x',0),out=el('output',p);x.oninput=()=>o
 },'كراسة المعمل')
 })();
 
+
+// 057  دقة تكرار القياس
+// 057  دقة تكرار القياس
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const L=F.labbook;
+tool('دقة تكرار القياس',p=>{
+
+const a=area(p,'قيم القياس مفصولة بمسافة','2.0 2.1 1.9 2.0'),out=el('div',p)
+a.oninput=()=>{out.replaceChildren();const series=a.value.trim().split(/\s+/).map(F.exam.value),n=series.length;if(n<2||n>1000||!series.every(Number.isFinite)){el('p',out,'أدخل بين 2 و1000 قراءة.');return}
+const mean=series.reduce((s,x)=>s+x,0)/n,sd=Math.sqrt(series.reduce((s,x)=>s+(x-mean)**2,0)/(n-1))
+table(out,['عدد القراءات','المتوسط','الانحراف المعياري للعينة','الخطأ المعياري للمتوسط'],[[n,...[mean,sd,sd/Math.sqrt(n)].map(v=>Number(v.toPrecision(5)))]])};a.oninput()
+
+},'كراسة المعمل')
+})();
+
