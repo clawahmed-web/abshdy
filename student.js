@@ -11,8 +11,9 @@ el('style',document.head,`#studybox {border-color:#2b6764}#studybox select{width
 let tools={},effects=[],clean=()=>{}
 function paint(){clean();panel.replaceChildren();let n=tools[finder.value];clean=n?.fn(panel)||(()=>{})}
 function tool(name,fn,group='خطتي'){let g=[...finder.children].find(t=>t.label==group);if(!g){g=el('optgroup',finder);g.label=group}g.append(new Option(name,name));tools[name]={fn,group}}
-function open(name){finder.value=name;ui.open=true;paint();ui.scrollIntoView({block:'start'})}
-finder.onchange=paint;ui.ontoggle=()=>{if(ui.open)paint();else clean()}
+let paintedOnOpen=false
+function open(name){finder.value=name;if(!ui.open)paintedOnOpen=true;ui.open=true;paint();ui.scrollIntoView({block:'start'})}
+finder.onchange=paint;ui.ontoggle=()=>{if(!ui.open)clean();else if(!paintedOnOpen)paint();paintedOnOpen=false}
 let original=show;show=j=>{let prev=i;original(j);effects.forEach(f=>f(j,prev));if(ui.open)paint()}
 const all=D.map((_,j)=>j),jump=j=>{show(j);ui.open=false;$('lecture').scrollIntoView()},key=(p,t,l,v='')=>{let wrap=el('label',p,l);let a=el('input',wrap);a.type=t;a.value=v;return a}
 const list=(p,arr,fmt=j=>D[j][2])=>{let l=el('div',p,'','list');if(!arr.length)el('p',l,'القائمة فارغة حاليًا.');for(let j of arr)btn(l,fmt(j),()=>jump(j));return l}
@@ -28,7 +29,7 @@ return {el,btn,read,put,tool,open,ui,tools,effects,paint,all,jump,key,list,area,
 // 003  النجوم وقائمة دروس الرجوع السريع
 ;(()=>{
 const fav=F.read('fav',{}),b=F.btn($('lecture').querySelector('.flex'),'☆',()=>{fav[i]=!fav[i];F.put('fav',fav);update();if(F.ui.open)F.paint()})
-function update(){b.textContent=fav[i]?'★ محفوظ':'☆ احفظ';b.ariaPressed=String(!!fav[i])}update();F.effects.push(update)
+function update(){b.textContent=fav[i]?'★ محفوظ':'☆ احفظ';b.ariaPressed=String(!!fav[i])}update();F.effects.push(update);F.ui.addEventListener('studymerged',update)
 F.tool('دروسي المحفوظة',p=>{F.el('p',p,'استخدم النجمة عند اسم الدرس لإضافته أو إزالته.');F.list(p,F.all.filter(j=>fav[j]))})
 })();
 

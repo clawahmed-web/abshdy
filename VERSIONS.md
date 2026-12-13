@@ -1,9 +1,11 @@
 # سجل تنزيل السورس
-كل صف يفتح المشروع كاملًا عند هذا التعديل. رابط الإصدار الحالي يتبع الفرع، والنسخ السابقة مثبتة بمعرّف التعديل.
 
-| الباتش | التغيير | الكود |
+[المنفّذ والمتبقي](PATCHES.md)
+
+| الباتش | التغيير المنفّذ | السورس الكامل |
 |---|---|---|
-| 102 | فتح تجارب الاستقصاء من الفصل وحفظ القراءات واستعادة القيم والمؤشر | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/fasl-physics.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/fasl-physics) |
+| 103 | نقل تقدّم المذاكرة والنجوم والملاحظات والبطاقات بملف محلي مع معاينة ودمج بدون تكرار | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/fasl-physics.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/fasl-physics) |
+| 102 | فتح تجارب الاستقصاء من الفصل وحفظ القراءات واستعادة القيم والمؤشر | [ZIP](https://github.com/clawahmed-web/abshdy/archive/50b343551a6a320bdb87d30f00c8f5a79c2a9bbf.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/50b343551a6a320bdb87d30f00c8f5a79c2a9bbf) |
 | 101 | بحث عربي في أدوات حقيبة الطالب وتثبيت أدواتك المفضلة محليًا | [ZIP](https://github.com/clawahmed-web/abshdy/archive/b2b58618988a480009d24ff11b3c9c43d2ab312d.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/b2b58618988a480009d24ff11b3c9c43d2ab312d) |
 | 100 | تتبّع توقيت جامع ثنائي | [ZIP](https://github.com/clawahmed-web/abshdy/archive/aa0225ee9559fdca40bdbbcda8f6c0fb19c0a2f9.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/aa0225ee9559fdca40bdbbcda8f6c0fb19c0a2f9) |
 | 099 | خط حمل ترانزستور كمفتاح | [ZIP](https://github.com/clawahmed-web/abshdy/archive/f26940de7d8ecf0d9220f7e548e9a24e1769b1ca.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/f26940de7d8ecf0d9220f7e548e9a24e1769b1ca) |
