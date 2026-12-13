@@ -161,3 +161,10 @@ save=()=>{orig();let cur=F.all.map(score),delta=cur.reduce((s,x,j)=>s+Math.max(x
 F.tool('هدفي اليومي',p=>{let goal=F.key(p,'number','أسئلة جديدة يوميًا',F.read('goal',4));goal.min=1;goal.max=110;goal.onchange=()=>{if(goal.value&&goal.reportValidity()){F.put('goal',+goal.value);F.paint()}};let v=tally[F.day(Date.now())]||0;F.el('p',p,v+' من '+goal.value+' سؤال جديد');F.el('progress',p).value=Math.min(1,v/+goal.value);F.table(p,['اليوم','أسئلة أنهيتها'],Object.entries(tally).slice(-7))})
 })();
 
+
+// 019  تصفية الدروس حسب نوع التدريب المتبقي
+// 019  تصفية الدروس حسب نوع التدريب المتبقي
+;(()=>{
+F.tool('تصفية مسار التدريب',p=>{let c=F.choose(p,'الفصل',['الكل',...arCh]),t=F.choose(p,'المطلوب',['لم أبدأ','ناقص الفهم','ناقص الحساب','مكتمل']),out=F.el('div',p);function run(){out.replaceChildren();F.list(out,F.all.filter(j=>(!+c.value||group(j)==+c.value-1)&&[!score(j),!(done[id(j)]&1),!(done[id(j)]&2),score(j)==2][t.value]))}c.onchange=t.onchange=run;run()})
+})();
+
