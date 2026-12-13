@@ -4,7 +4,8 @@
 
 | الباتش | التغيير المنفّذ | السورس الكامل |
 |---|---|---|
-| 104 | نقل مجموعات المكتبة ومعاينة طابور القراءة بالترتيب النهائي | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/alaraf-reader.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/alaraf-reader) |
+| 105 | اختيار الطبعة وتحديد صفحة الاستكمال مع أرشفة علامات الطبعة السابقة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/alaraf-reader.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/alaraf-reader) |
+| 104 | نقل مجموعات المكتبة ومعاينة طابور القراءة بالترتيب النهائي | [ZIP](https://github.com/clawahmed-web/abshdy/archive/3687d1b0c201fce608bf9c0d60ce7a13f278ad68.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/3687d1b0c201fce608bf9c0d60ce7a13f278ad68) |
 | 103 | نقل الكتب الشخصية والرف والصفحات والجلسات والعلامات والملاحظات من نسخة المفكرة مع معاينة قبل الدمج | [ZIP](https://github.com/clawahmed-web/abshdy/archive/4903f5d5208acd5d0568aa5ee47f0e5e366603ee.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/4903f5d5208acd5d0568aa5ee47f0e5e366603ee) |
 | 102 | متابعة القراءة من آخر صفحة وتقدير الوقت والأولوية حسب موعد الانتهاء | [ZIP](https://github.com/clawahmed-web/abshdy/archive/78580b4587f857a88a9b77180a5b6dda3b30f3e8.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/78580b4587f857a88a9b77180a5b6dda3b30f3e8) |
 | 101 | ربط الكتب الشخصية بالبحث والرف والترشيحات وإتاحة تعديلها من بطاقة الكتاب | [ZIP](https://github.com/clawahmed-web/abshdy/archive/1146f33bcb3130f528a9d4fddca0a9b410f15e72.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/1146f33bcb3130f528a9d4fddca0a9b410f15e72) |

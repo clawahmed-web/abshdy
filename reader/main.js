@@ -257,6 +257,7 @@ if(state.custom?.length)publishPersonal();
 const all=()=>[...(core.books?.()||fallback()),...(state.custom||[])],find=k=>all().find(x=>x.id===k),book=()=>find(selected),name=(x,p='title')=>{if(typeof x==='string')x=find(x);return (Array.isArray(x?.[p])?x[p][+(app.lang==='en')]||x[p][0]:x?.[p])||''},entry=k=>state.books[k]||{},notes=()=>Object.entries(state.books),rows=()=>all().map(x=>[x,entry(x.id)]),lines=x=>String(x||'').split(/[,،\n]/).map(x=>x.trim()).filter(Boolean);
 const opt=(v,l,sel)=>'<option value="'+e(v)+'"'+(String(v)===String(sel)?' selected':'')+'>'+e(l)+'</option>',select=(key,label,vs,val)=>'<label>'+e(label)+'<select name="'+key+'">'+vs.map(a=>opt(...(Array.isArray(a)?a:[a,a]),val)).join('')+'</select></label>',field=(key,label,val='',type='text',extra='')=>'<label>'+e(label)+'<input name="'+key+'" type="'+type+'" value="'+e(val)+'" '+extra+'></label>',area=(key,label,val='',max=6000)=>'<label>'+e(label)+'<textarea name="'+key+'" rows="4" maxlength="'+max+'">'+e(val)+'</textarea></label>',num=(key,l,v,min=0,max=100000)=>field(key,l,v,'number','min="'+min+'" max="'+max+'" step="1" required'),date=(key,l,v=now(),extra='')=>field(key,l,v,'date',extra+' required'),btn=(l,a='save',v='')=>'<button type="button" data-do="'+e(a)+'" data-val="'+e(v)+'">'+e(l)+'</button>',items=(xs,empty=t('لا توجد بيانات بعد.','Nothing here yet.'))=>xs.length?'<ul>'+xs.map(x=>'<li>'+x+'</li>').join('')+'</ul>':block(empty),block=x=>'<p dir="auto">'+e(x)+'</p>',bar=(v,m)=>'<progress value="'+pct(v,m)+'" max="100"></progress> '+pct(v,m)+'%',links=arr=>items(arr.map(k=>btn(name(k)||k,'pick',k))),download=(n,data,mime='text/plain;charset=utf-8')=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
 const css=document.createElement('style');css.textContent=`
+#desk [hidden]{display:none!important}
 #desk{width:min(720px,95vw);max-height:90dvh;margin:auto;padding:0;border:1px solid #7d988d;border-radius:20px;background:#faf9f3;color:#163731;line-height:1.65;font-family:system-ui,sans-serif;overflow:auto;overscroll-behavior:contain}#desk.night{background:#162d2b;color:#e8f0dc;color-scheme:dark}#desk::backdrop{background:#061e20ac}#desk .dock{position:sticky;top:0;z-index:1;background:inherit;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #9cad9b66;gap:8px}#desk .content{padding:14px 18px 25px;overflow-wrap:anywhere}#desk .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}#desk label{display:block;font-size:15px;font-weight:600;margin:6px 0 10px;min-width:0}#desk :is(input,select,textarea){display:block;border-radius:10px;border:1px solid #90a59c;color:inherit;background:transparent;padding:9px 11px;width:100%;max-width:100%;font:inherit;font-size:16px;font-weight:400;min-width:0}#desk option{background:Canvas;color:CanvasText}#desk button{background:#166450;color:#fff;border-color:transparent;font-size:14px;padding:7px 12px;margin:3px;max-width:98%;white-space:normal;overflow-wrap:anywhere}#desk button:hover{background:#104637}#desk button[data-do=pick]{background:#e1ede5;color:#194137}#desk button[data-do=close]{margin:0}#desk h2{margin:10px 0}#desk p,#desk small{color:inherit;white-space:pre-line}#desk ul{list-style:none;margin:10px 0;padding:0}#desk li{padding:10px 0;border-top:1px solid #8ba39566}#desk progress{width:75%}#desk .notice{font-weight:bold;color:inherit}#desk [data-pane]{display:block;background:transparent;border:0;padding:0}#desk main{padding:0}#desk a{text-decoration:underline;color:inherit}#desk select{appearance:auto}#desk .pin{background:#e3efe4;color:#133e39}#app .reader-open{border-color:#558e78}
 @media(max-width:520px){#desk .pair{grid-template-columns:1fr}#desk .content{padding:10px 13px}#desk label{margin:4px 0}}
 `;root.append(css);
@@ -333,7 +334,8 @@ const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,ent
 const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
 
 R.add(4,0,['علامات الصفحة','Page bookmarks'],(s,b,k)=>{
-return num('mark',t('رقم الصفحة','Page'),b.page||1,1,b.total||100000)+field('label',t('سبب الرجوع','Why return here?'),'','text','maxlength="240" required')+choose()+items([...(b.bookmarks||[])].sort((x,y)=>x.page-y.page).map(x=>block(x.page+' • '+x.text)+btn(t('إزالة','Remove'),'del',x.id)))
+const old=Object.entries(b.editions||{}).map(([total,x])=>'<details><summary>'+t('طبعة سابقة','Previous edition')+' • '+x.page+' / '+total+'</summary>'+x.bookmarks.map(m=>block(m.page+' • '+m.text)).join('')+'</details>').join('')
+return old+num('mark',t('رقم الصفحة','Page'),b.page||1,1,b.total||100000)+field('label',t('سبب الرجوع','Why return here?'),'','text','maxlength="240" required')+choose()+items([...(b.bookmarks||[])].sort((x,y)=>x.page-y.page).map(x=>block(x.page+' • '+x.text)+btn(t('إزالة','Remove'),'del',x.id)))
 },(a,s,b,k,v)=>{if(a==='del')b.bookmarks=b.bookmarks.filter(x=>x.id!==v);else(b.bookmarks??=[]).push({id:id(),page:+value('mark'),text:req('label')})});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
@@ -1328,7 +1330,12 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
  const safeId=x=>{check(typeof x==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(x)&&!Object.hasOwn(Object.prototype,x));return x}
  const pair=(xs,n)=>{check(Array.isArray(xs)&&xs.length===2);return xs.map(x=>string(x,n))}
  const signature=x=>JSON.stringify([x.title[0],x.author[0]].map(s=>s.trim().toLowerCase()))
- function merge(raw,s){
+ function merge(raw,s,choices=new Map()){
+  const options=[]
+  const choice=(key,label,entries)=>{
+   options.push({key,label,entries})
+   return choices.get(key)||'local'
+  }
   check(raw?.version===1&&isRecord(raw.desk?.books)&&isRecord(raw.shelf))
   const desk=structuredClone(s),shelf={...core.shelf()},ids=new Map(),titles=new Map()
   for(const x of all()){ids.set(x.id,x.id);if(x.id.startsWith('user-'))titles.set(signature(x),x.id)}
@@ -1349,6 +1356,7 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
    if(same){ids.set(id,same);continue}
    ids.set(id,id);titles.set(signature(x),id);(desk.custom??=[]).push(x);count.books++
   }
+  const catalog=new Map([...all(),...desk.custom||[]].map(x=>[x.id,R.name(x)]))
   const keys=new Set([...Object.keys(raw.desk.books),...Object.keys(raw.shelf)])
   for(const src of keys){
    const id=ids.get(src)
@@ -1362,10 +1370,31 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
     if(!dest.memo?.trim()){dest.memo=text;count.notes++}
     else if(dest.memo!==text)skipped++
    }
+   let switched=false
    const mismatch=!!(from.total&&dest.total&&dest.total!==from.total)
    if(from.total!=null){
     const total=integer(from.total,1,100000),page=integer(from.page??0,0,total)
-    if(mismatch)skipped++
+    if(mismatch){
+     const converted=Math.round((dest.page||0)*total/dest.total)
+     const mode=choice('edition-'+src,t('الطبعة • ','Edition • ')+catalog.get(id),[
+      ['local',t('الجهاز','Device')+' • '+(dest.page||0)+' / '+dest.total],
+      ['file',t('الملف','File')+' • '+page+' / '+total],
+      ['scale',t('نفس النسبة تقريبًا','Approx. same %')+' • '+converted+' / '+total]
+     ])
+     if(mode==='local')skipped++
+     else{
+      const saved=dest.editions??={}
+      saved[dest.total]={page:dest.page||0,bookmarks:dest.bookmarks||[]}
+      dest.bookmarks=saved[total]?.bookmarks||[]
+      delete saved[total]
+      dest.total=total;dest.page=mode==='scale'?converted:page;dest.lastProgress=stamp()
+      if(dest.page===total)dest.finished=from.finished?dated(from.finished):now()
+      else delete dest.finished
+      if(dest.page>0&&!dest.started)dest.started=from.started?dated(from.started):now()
+      shelf[id]=dest.page===total?3:dest.page?2:1
+      count.progress++;switched=true
+     }
+    }
     else if(!dest.total||page>(dest.page||0)){
      dest.total=total;dest.page=page;dest.lastProgress=stamp()
      if(page===total&&from.finished)dest.finished=dated(from.finished)
@@ -1377,12 +1406,18 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
    for(const type of ['sessions','bookmarks']){
     const entries=from[type]??[]
     check(Array.isArray(entries))
-    if(type==='bookmarks'&&mismatch){skipped+=entries.length;continue}
+    if(type==='bookmarks'&&mismatch&&!switched){
+     for(const row of entries){check(isRecord(row));safeId(row.id);integer(row.page,1,100000);string(row.text,240)}
+     if(from.finished)dated(from.finished)
+     if(from.started)dated(from.started)
+     skipped+=entries.length;continue
+    }
     const known=new Set((dest[type]||[]).map(x=>x.id))
     for(const row of entries){
      check(isRecord(row))
      const rid=safeId(row.id)
      if(known.has(rid))continue
+     if(type==='bookmarks'&&dest.total&&row.page>dest.total){skipped++;continue}
      const entry=type==='sessions'
       ?{id:rid,date:dated(row.date),minutes:integer(row.minutes,1,1440),pages:integer(row.pages,0,100000)}
       :{id:rid,page:integer(row.page,1,100000),text:string(row.text,240)}
@@ -1392,7 +1427,6 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
   }
   const collections=raw.desk.collections??[],queue=raw.desk.queue??[]
   check(Array.isArray(collections)&&Array.isArray(queue))
-  const catalog=new Map([...all(),...desk.custom||[]].map(x=>[x.id,R.name(x)]))
   const mapped=(target,incoming)=>{
    const prior=new Set(target)
    let added=0
@@ -1417,7 +1451,7 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
   }
   count.queued=mapped(desk.queue??=[],queue)
   const order=queue.length?desk.queue.map(k=>catalog.get(k)||k):[]
-  return {desk,shelf,count,skipped,order,changed:Object.values(count).some(Boolean)}
+  return {desk,shelf,count,skipped,order,options,changed:Object.values(count).some(Boolean)}
  }
  function summary({count:c,skipped}){
   return t('كتب شخصية '+c.books+' · الرف '+c.shelf+' · تقدّم '+c.progress+' · ملاحظات '+c.notes+' · جلسات '+c.sessions+' · علامات '+c.bookmarks+' · مجموعات '+c.groups+' · كتب بالمجموعات '+c.links+' · بالطابور '+c.queued+' · تخطّي '+skipped,
@@ -1436,7 +1470,7 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
  let pending=null
  R.add(103,4,['نقل مكتبتي','Transfer my library'],()=>{
   pending=null
-  return block(t('انقل نسخة المفكرة بين جهازين. الدمج يحتفظ بالملاحظات المحلية والتقدم الأعلى. لو اختلف عدد صفحات الكتاب، نتخطى تقدمه وعلاماته. نجمع المجموعات بنفس الاسم ونضيف الكتب في آخر الطابور. لا يشمل النقل الأهداف أو البطاقات.','Move your desk backup between devices. Local notes and higher progress win. Different page counts skip progress and bookmarks. Collections with matching names are merged. New queue entries are appended. Goals and flashcards are excluded.'))+
+  return block(t('انقل نسخة المفكرة بين جهازين. الدمج يحتفظ بالملاحظات المحلية والتقدم الأعلى. عند اختلاف الطبعات اختَر الطبعة وصفحة الاستكمال. نجمع المجموعات بنفس الاسم ونضيف الكتب في آخر الطابور. لا يشمل النقل الأهداف أو البطاقات.','Move your desk backup between devices. Local notes and higher progress win. Choose the edition and resume point when lengths differ. Collections with matching names are merged. New queue entries are appended. Goals and flashcards are excluded.'))+
     block(t('الملف يتضمن بيانات خاصة وغير مشفر.','The file contains private, unencrypted data.'))+
     btn(t('تنزيل نسخة المفكرة','Download desk backup'),'exportDesk')+
     '<input aria-label="'+t('ملف المفكرة','Desk backup')+'" name="transferFile" type="file" accept=".json,application/json" required>'+
@@ -1449,7 +1483,7 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
   const picker=query('[name=transferFile]')
   if(a==='applyMerge'){
    check(pending&&pending.file===picker.files[0])
-   const plan=merge(pending.raw,s);persist(plan,s);pending=null
+   const plan=merge(pending.raw,s,pending.choices);persist(plan,s);pending=null
    announce(t('تم الدمج • ','Merged • ')+summary(plan));return
   }
   const file=picker.files[0],review=query('#mergeReview')
@@ -1458,8 +1492,11 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
   check(file&&file.size<=5000000)
   const raw=await file.text().then(x=>JSON.parse(x)).catch(()=>check(false))
   if(!picker.isConnected||picker.files[0]!==file)return false
-  const plan=merge(raw,s)
-  review.textContent=(plan.changed?t('المعاينة • ','Preview • '):t('لا توجد إضافات جديدة • ','No new data • '))+summary(plan)
+  const choices=new Map(),plan=merge(raw,s,choices)
+  const details=document.createElement('p')
+  review.append(details)
+  const describe=plan=>details.textContent=(plan.changed?t('المعاينة • ','Preview • '):t('لا توجد إضافات جديدة • ','No new data • '))+summary(plan)
+  describe(plan)
   if(plan.order.length){
    const label=document.createElement('b'),list=document.createElement('ol')
    label.textContent=t('ترتيب الطابور بعد الدمج','Queue after merge')
@@ -1468,9 +1505,22 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
    }
    review.append(document.createElement('br'),label,list)
   }
-  if(plan.changed){
-   pending={file,raw}
+  if(plan.options.length){
+   review.insertAdjacentHTML('beforeend',block(t('عند تغيير الطبعة نحتفظ بالعلامات السابقة في أرشيف علامات الصفحة. تحويل النسبة تقديري.','Switching editions archives earlier bookmarks in Page bookmarks. Percentage conversions are estimates.')))
+   for(const opt of plan.options){
+    review.insertAdjacentHTML('beforeend',R.select(opt.key,opt.label,opt.entries,'local'))
+    review.lastElementChild.querySelector('select').onchange=ev=>{
+     choices.set(opt.key,ev.target.value)
+     const updated=merge(raw,s,choices)
+     describe(updated)
+     query('[data-do=applyMerge]').hidden=!updated.changed
+    }
+   }
+  }
+  if(plan.changed||plan.options.length){
+   pending={file,raw,choices}
    review.insertAdjacentHTML('beforeend',btn(t('تأكيد الدمج','Confirm merge'),'applyMerge')+btn(t('إلغاء','Cancel'),'cancelMerge'))
+   query('[data-do=applyMerge]').hidden=!plan.changed
   }
   return false
  })

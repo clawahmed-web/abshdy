@@ -37,7 +37,7 @@ with sync_playwright() as pw:
     with a.expect_download() as dl:click(a,'exportDesk')
     raw=dl.value.path().read_bytes()
     t=page()
-    t.evaluate("""()=>{localStorage['raf-desk-v1']=JSON.stringify({queue:['g84'],collections:[{id:'abc',title:'abc',ids:['g46']}],books:{g46:{total:80,page:30,memo:'keep'},g84:{page:1,total:40}}})}""")
+    t.evaluate("""()=>{localStorage['raf-desk-v1']=JSON.stringify({queue:['g84'],collections:[{id:'abc',title:'abc',ids:['g46']}],books:{g46:{total:80,page:30,memo:'keep'},g84:{page:1,total:40,bookmarks:[{id:'old',page:1,text:'start'}]}}})}""")
     t.reload();open_tool(t)
     upload(b'{"version":2}')
     t.wait_for_function("document.querySelector('raf-discovery').shadowRoot.querySelector('#desk .notice').textContent.includes('ملف غير صالح')")
@@ -57,11 +57,23 @@ with sync_playwright() as pw:
         return s.collections.length===2 && s.collections[0].ids.join()==='g46,user-test' &&
          s.queue.join()==='g84,g46,user-test' && s.custom.length===1 && x.page===33 && x.memo==='first' && x.bookmarks.length===1 &&
          x.sessions.length===1 && s.books.g46.page===30 && s.books.g46.memo==='keep' &&
-         s.books.g84.page===1 && !s.books.g84.bookmarks && document.querySelector('raf-discovery').rafCore.shelf()['user-test']===2
+         s.books.g84.page===1 && s.books.g84.bookmarks[0].id==='old' && document.querySelector('raf-discovery').rafCore.shelf()['user-test']===2
     }""")
     open_tool(t);upload(raw)
     t.wait_for_function("document.querySelector('raf-discovery').shadowRoot.querySelector('#mergeReview').textContent.includes('لا توجد إضافات')")
-    assert not t.locator('[data-do=applyMerge]').count() and not errors,errors
+    assert not t.locator('[data-do=applyMerge]').is_visible()
+    edition=t.locator('[name=edition-g84]')
+    edition.select_option('scale')
+    assert t.locator('[data-do=applyMerge]').is_visible()
+    edition.select_option('local')
+    assert not t.locator('[data-do=applyMerge]').is_visible()
+    edition.select_option('file');click(t,'applyMerge')
+    t.reload()
+    assert t.evaluate("""()=>{
+      const x=JSON.parse(localStorage['raf-desk-v1']).books.g84
+      return x.total===90 && x.page===20 && x.bookmarks[0].id==='m' && x.editions[40].bookmarks[0].id==='old'
+    }""")
+    assert not errors,errors
     b.close()
 server.shutdown()
 print('Library transfer passed')
