@@ -740,3 +740,15 @@ const shelf=notes().filter(([,x])=>x.place&&(!b.place||x.place===b.place));retur
 },(a,s,b,k,v)=>{let x=entry(v);if(x.checked===now())delete x.checked;else x.checked=now()});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 042  تفضيلات نوع النسخة
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+
+const {sessions,rem,shift,dayTotal,pace,check,req,choose,collection,booksBy,plan,meter}=R.lib;
+
+R.add(42,1,['تفضيلات نوع النسخة','Reading formats'],(s,b,k)=>{
+const kinds=[['',t('غير محدد','Unassigned')],['paper',t('ورقي','Print')],['audio',t('صوتي','Audio')],['digital',t('إلكتروني','E-book')]];return select('kind',t('نوع نسختي','My format'),kinds,b.format||'')+choose()+items(kinds.slice(1).map(([kind,label])=>{const books=notes().filter(([,x])=>x.format===kind);return block(label+' • '+books.length+t(' كتاب • دقائق مسجلة ',' books • minutes logged ')+sum(books.flatMap(([i])=>sessions(i).map(r=>r.minutes))))+links(books.map(([i])=>i))}))
+},(a,s,b,k,v)=>{b.format=value('kind')});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
