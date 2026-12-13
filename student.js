@@ -920,3 +920,18 @@ m.oninput=r.oninput=lim.oninput=run;run()
 },'كراسة المعمل')
 })();
 
+
+// 059  التقاط لقطة المعمل مع إعداداتها
+// 059  التقاط لقطة المعمل مع إعداداتها
+;(()=>{
+const {el,btn,read,put,tool,open,all,jump,key,list,area,choose,table,paint,day,download}=F
+const L=F.labbook;
+tool('التقاط لقطة المعمل مع إعداداتها',p=>{
+
+el('p',p,'يُضاف اسم التجربة والإعدادات والنتيجة لصورة المعمل الحالية.')
+btn(p,'تنزيل PNG',()=>{const x=L.snapshot(),src=$('cv'),c=el('canvas');c.width=src.width;c.height=src.height+150;let g=c.getContext('2d');g.fillStyle='#091723';g.fillRect(0,0,c.width,c.height);g.drawImage(src,0,0);g.textAlign='center';g.font='21px sans-serif';g.fillStyle='white';g.fillText(L.label(x),c.width/2,c.height+45,c.width-40);g.fillStyle='#ffd093';g.direction='ltr';g.fillText(x.result,c.width/2,c.height+100,c.width-40)
+const a=el('a');a.download='lab-'+labId+'.png';a.href=c.toDataURL();a.click()})
+
+},'كراسة المعمل')
+})();
+
