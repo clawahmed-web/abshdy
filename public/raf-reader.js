@@ -1208,3 +1208,11 @@ const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الح�
 R.add(93,4,['استيراد بطاقات نصية','Import study cards'],(s,b,k)=>{return area('data',t('كل سطر سؤال | إجابة أو حقلان بفاصل تبويب','One question | answer per line, or tab-separated'),'',30000)+btn(t('استيراد لكتابك الحالي','Import into this book'))},(a,s,b,k,v)=>{const lst=b.cards??=[];let count=0;for(const line of need('data').split(/\r?\n/).slice(0,300)){let [q,ans]=line.split(/[|\t]/).map(x=>x.trim());if(q&&ans&&!lst.some(x=>x.q===q&&x.ans===ans)){lst.push({q,ans,id:id(),level:0,due:now()});count++}}announce(t('بطاقات جديدة ','New cards ')+count)});
 })(document.querySelector('raf-discovery')?.rafDesk);
 
+
+// 094  تصدير سجل الجلسات
+;((R)=>{if(!R)return;
+const {t,e,field,area,num,date,opt,select,btn,items,block,book,name,find,all,entry,notes,lines,now,day,days,pct,bar,fmt,links,download,announce,go,value,unique,id,stamp,sum,words,rows,save,render,core,close,query,form,root,ui,read}=R;
+const need=(key)=>{let v=value(key).trim();if(!v)throw Error(t('أكمل الحقول المطلوبة','Complete the required fields'));return v},pickList=()=>all().map(x=>[x.id,name(x)]),drop=(arr,k)=>arr.filter(x=>x.id!==k),D=(v)=>btn(t('إزالة','Remove'),'remove',v),tag=x=>core.vocab?.[x]?t(...core.vocab[x]):x,tags=()=>Object.keys(core.vocab||{}).map(x=>[x,tag(x)]),done=x=>entry(x.id).finished||core.shelf?.()[x.id]===3,choose=arr=>arr[Math.floor(Math.random()*arr.length)],plus=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10),uniq=xs=>unique(xs.filter(Boolean)),norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u064b-\u065f\u0300-\u036fـ]/g,'').replace(/[أإآ]/g,'ا').trim();
+R.add(94,4,['تصدير سجل الجلسات','Session spreadsheet'],(s,b,k)=>{return block(t('صفحات ودقائق كل جلسة في ملف CSV.','Download session pages and minutes as CSV.'))+btn(t('تنزيل الجدول','Download spreadsheet'))},(a,s,b,k,v)=>{const cell=x=>'"'+String(x??'').replace(/^(\s*[+=@-])/,"'$1").replaceAll('"','""')+'"';const data=rows().flatMap(([x,y])=>(y.sessions||[]).map(z=>[name(x),z.date,z.minutes,z.pages].map(cell).join(',')));if(!data.length)throw Error(t('لا توجد جلسات','No sessions'));download('sessions.csv','\uFEFFtitle,date,minutes,pages\r\n'+data.join('\r\n'),'text/csv')});
+})(document.querySelector('raf-discovery')?.rafDesk);
+
