@@ -4,7 +4,8 @@
 
 | الباتش | التغيير المنفّذ | السورس الكامل |
 |---|---|---|
-| 118 | تحصين بدء التشغيل من بيانات تقدم ناقصة أو تالفة واستعادة النسخ القديمة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/fasl-physics.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/fasl-physics) |
+| 119 | تخفيف عبء رسم المعمل وإتاحة الحسابات عند تعذّر Canvas | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/fasl-physics.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/fasl-physics) |
+| 118 | تحصين بدء التشغيل من بيانات تقدم ناقصة أو تالفة واستعادة النسخ القديمة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/e24e336a7260a6d2d826ef9daada07657f974703.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/e24e336a7260a6d2d826ef9daada07657f974703) |
 | 117 | منع تعارضات البطاقات المكررة داخل ملف النقل وتثبيت اختيار الإجابة وسجل المراجعة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/30a4fc39fabcd91a6e9c01db5c8eeefe7e950edc.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/30a4fc39fabcd91a6e9c01db5c8eeefe7e950edc) |
 | 116 | نقل موعد الامتحان وهدف الأسئلة اليومي مع اختيار مستقل للإعدادات | [ZIP](https://github.com/clawahmed-web/abshdy/archive/1f49f456ea00694e131ceeab153a5b6e161032cb.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/1f49f456ea00694e131ceeab153a5b6e161032cb) |
 | 115 | نقل مواضع قراءة الدروس واختيار العلامة عند التعارض | [ZIP](https://github.com/clawahmed-web/abshdy/archive/193262ca2fa56b4c11fc67ea3a6b18bbd0c42392.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/193262ca2fa56b4c11fc67ea3a6b18bbd0c42392) |

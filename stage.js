@@ -19,14 +19,14 @@ labs.push(
 ['مقوم نصف الموجة','دايود مثالي وحمل مقاوم. المنحنى العلوي لجهد المصدر والسفلي لجهد الحمل. في النصف السالب ينقطع التيار. النافذة 40 مللي ثانية.',['frequency Hz',10,100,50],['peak V',1,20,12]])
 const secondary=['Series & parallel','Mixed circuits','Meters','Ammeter','Voltmeter','Ohmmeter','Transformer & motor','DC motor','RMS','Hot-wire meter','Reactance','Capacitance','Photon energy','Compton effect','Radiation pressure','Matter waves','X-rays','Laser properties','Holography','PN junction','Diode applications','Switching & signals']
 let time=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches
-function setup(){let [name,t,...args]=labs[labId];$('clear').click();$('pause').hidden=[1,6,7,8,9,13].includes(labId);$('pause').textContent=paused?'تشغيل':'إيقاف';time=0;$('lab').textContent=name;$('tips').textContent=t;$('sliders').innerHTML=args.map(([u,m,x,v],j)=>'<label><span><bdi id=v'+j+'></bdi> '+u+'</span><input type=range min='+m+' max='+x+' value='+v+' id=r'+j+'></label>').join('');draw()}
+function setup(){let [name,t,...args]=labs[labId];$('clear').click();$('pause').hidden=!ctx||[1,6,7,8,9,13].includes(labId);$('pause').textContent=paused?'تشغيل':'إيقاف';time=0;$('lab').textContent=name;$('tips').textContent=t;$('sliders').innerHTML=args.map(([u,m,x,v],j)=>'<label><span><bdi id=v'+j+'></bdi> '+u+'</span><input type=range min='+m+' max='+x+' value='+v+' id=r'+j+'></label>').join('');draw()}
 $('reset').onclick=setup;$('sliders').oninput=draw
-const ctx=$('cv').getContext('2d'),mint='#64ebce',gold='#ffcb71',white='#c6def4'
-function line(points,c=mint,w=4){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();for(let p of points)ctx.lineTo(...p);ctx.stroke()}
-function circle(x,y,r,c,fill=false){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.lineWidth=3;ctx.fillStyle=ctx.strokeStyle=c;fill?ctx.fill():ctx.stroke()}
-function txt(s,x,y,c=white){ctx.fillStyle=c;ctx.font='25px monospace';ctx.textAlign='center';ctx.fillText(s,x,y)}
+const ctx=(()=>{try{return $('cv').getContext('2d')}catch{return null}})(),mint='#64ebce',gold='#ffcb71',white='#c6def4'
+function line(points,c=mint,w=4){if(!ctx)return;ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();for(let p of points)ctx.lineTo(...p);ctx.stroke()}
+function circle(x,y,r,c,fill=false){if(!ctx)return;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.lineWidth=3;ctx.fillStyle=ctx.strokeStyle=c;fill?ctx.fill():ctx.stroke()}
+function txt(s,x,y,c=white){if(!ctx)return;ctx.fillStyle=c;ctx.font='25px monospace';ctx.textAlign='center';ctx.fillText(s,x,y)}
 function draw(){let k=labId;let [a,b]=[0,1].map(j=>+($('v'+j).textContent=$('r'+j).value)),s,pi=Math.PI,f=x=>+x.toFixed(3)
-ctx.fillStyle='#081421';ctx.fillRect(0,0,760,400);for(let x=20;x<760;x+=30)for(let y=20;y<400;y+=30)circle(x,y,1,'#324c66',true)
+if(ctx){ctx.fillStyle='#081421';ctx.fillRect(0,0,760,400);ctx.fillStyle='#324c66';ctx.beginPath();for(let x=20;x<760;x+=30)for(let y=20;y<400;y+=30){ctx.moveTo(x+1,y);ctx.arc(x,y,1,0,Math.PI*2)}ctx.fill()}
 if(!k){line([[370,310],[135,310],[135,100],[295,100],...Array.from({length:9},(_,j)=>[310+j*18,j%2?78:122]),[470,100],[625,100],[625,310],[390,310]]);line([[370,273],[370,347]],gold);line([[390,290],[390,330]],gold);txt(b+' Ω',380,55);txt(a+' V',380,380);txt('←  I',250,280);txt('+',340,300);txt('−',420,300);circle(380,200,10+40*Math.min(1,a/b/5),gold,true);for(let j=0;j<5;j++){let v=(time*(30+55*Math.sqrt(a/b))+j*100)%500;circle(625-v*0.47,310,6,white,true);circle(370-v*0.47,310,6,white,true)}s='I = '+f(a/b)+' A   •   P = '+f(a*a/b)+' W'}
 if(k==1){for(let r=35;r<=175;r+=35){circle(380,200,r,mint);txt('‹',380,207-r)}circle(380,200,10,gold,true);line([[380,200],[380+b*9,200]],gold);circle(380+b*9,200,6,white,true);txt('P',380+b*9,185);s='B = '+f(20*a/b)+' µT'}
 if(k==2||k==3){line([[80,40],[80,330],[700,330]],white);let amp=h=>b/Math.hypot(10,2*pi*h*.1-1e4/(2*pi*h));if(k==2){line([[80,330],[80+b*1.2,70],[680,70]]);txt('20 mWb',155,50);txt(b+' ms',100+b*1.1,368);let progress=time*1000%(b*5)/(b*5);circle(80+b*1.2*progress,330-260*progress,9,gold,true);s='ε = '+f(-20*a/b)+' V'}else{line(Array.from({length:600},(_,j)=>[80+j,330-130*amp((j+1)/4)]));circle(80+a*4,330-130*amp(a),9,gold,true);txt('I (A)',120,40);txt('150 Hz',640,370);circle(80+(time*105%600),330-130*amp((time*105%600+.1)/4),6,mint,true);s='I = '+f(amp(a))+' A'}}
@@ -44,4 +44,6 @@ if(k==13){let m=1.24/a;line([[60,36],[60,325],[700,325]],white);line(Array.from(
 if(k==14){let fn=(x,t)=>b*5*Math.sin(x*20-time*3+t);wave(77,x=>fn(x,0),mint);wave(179,x=>fn(x,a*pi/180),gold);wave(299,x=>fn(x,a*pi/180)+fn(x,0),white);s='A = '+f(Math.abs(2*b*Math.cos(a*pi/360)))}
 if($('result').textContent!=s)$('result').textContent=s}
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'تشغيل':'إيقاف'}
-setInterval(()=>{if(!paused&&!$('pause').hidden&&!document.hidden){let r=$('cv').getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0){time+=.05;draw()}}},50)
+setInterval(()=>{if(ctx&&!paused&&!$('pause').hidden&&!document.hidden){let r=$('cv').getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0){time+=.05;draw()}}},50)
+
+if(!ctx){const notice=document.createElement('p');notice.setAttribute('role','status');notice.textContent='الرسم غير متاح في هذا المتصفح؛ يمكنك استخدام المؤشرات والنتائج الحسابية.';$('cv').hidden=true;$('cv').after(notice)}
