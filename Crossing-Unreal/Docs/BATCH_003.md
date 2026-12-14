@@ -1,0 +1,4 @@
+# Batch 003: narrative foundation
+09,11,12,18: introduced editable story data asset with FText labels, graph validation, gated choices, clamped relationship values, flags, history and versioned save/load tied to story asset path. Authored Unreal automation test for route selection and validation. This is an additional generic subsystem, not yet connected to the existing MarketStory HUD/controller. Do not count it as integrated or replace the existing market story until a tested migration exists.
+13: reusable timed challenge component with success/timeout events, cancellation and cleanup; no physical combat system or linked sequence yet.
+Tests: code authored and reviewed only; Unreal automation has not run. No binary generated. Next connect narrative to market scenario without breaking existing routes; add actual editor data assets and map, cinematics, audio, dimension and Android UI.
