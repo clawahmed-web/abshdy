@@ -1,0 +1,73 @@
+#include "CrossingCharacter.h"
+#include "MarketStory.h"
+#include "MarketEncounter.h"
+#include "Camera/CameraComponent.h"
+#include "GameFramework/SpringArmComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Components/InputComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Animation/AnimInstance.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+ACrossingCharacter::ACrossingCharacter() {
+ bUseControllerRotationYaw=false;
+ GetCharacterMovement()->bOrientRotationToMovement=true;
+ GetCharacterMovement()->RotationRate=FRotator(0,540,0);
+ GetCharacterMovement()->MaxWalkSpeed=WalkSpeed;
+ CameraBoom=CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
+ CameraBoom->SetupAttachment(RootComponent);
+ CameraBoom->TargetArmLength=310.f;
+ CameraBoom->SocketOffset=FVector(0,55,65);
+ CameraBoom->bUsePawnControlRotation=true;
+ CameraBoom->bEnableCameraLag=true;
+ CameraBoom->CameraLagSpeed=12.f;
+ FollowCamera=CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
+ FollowCamera->SetupAttachment(CameraBoom,USpringArmComponent::SocketName);
+ FollowCamera->bUsePawnControlRotation=false;
+ FollowCamera->SetFieldOfView(75.f);
+}
+void ACrossingCharacter::SetupPlayerInputComponent(UInputComponent* Input) {
+ Super::SetupPlayerInputComponent(Input);
+ Input->BindAxis("MoveForward",this,&ACrossingCharacter::MoveForward);
+ Input->BindAxis("MoveRight",this,&ACrossingCharacter::MoveRight);
+ Input->BindAxis("Turn",this,&APawn::AddControllerYawInput);
+ Input->BindAxis("LookUp",this,&APawn::AddControllerPitchInput);
+ Input->BindAction("Sprint",IE_Pressed,this,&ACrossingCharacter::StartSprint);
+ Input->BindAction("Sprint",IE_Released,this,&ACrossingCharacter::StopSprint);
+ Input->BindAction("Interact",IE_Pressed,this,&ACrossingCharacter::Interact);
+ Input->BindAction("Intervene",IE_Pressed,this,&ACrossingCharacter::ChooseIntervene);
+ Input->BindAction("Leave",IE_Pressed,this,&ACrossingCharacter::ChooseLeave);
+}
+bool ACrossingCharacter::CanMove() const {
+ const UGameInstance* GI=GetGameInstance();
+ const UMarketStory* S=GI?GI->GetSubsystem<UMarketStory>():nullptr;
+ return !S || S->GetStage()!=EMarketStage::Decision;
+}
+void ACrossingCharacter::MoveForward(float Value) {
+ if(Controller && CanMove()) AddMovementInput(FRotationMatrix(FRotator(0,Controller->GetControlRotation().Yaw,0)).GetUnitAxis(EAxis::X),Value);
+}
+void ACrossingCharacter::MoveRight(float Value) {
+ if(Controller && CanMove()) AddMovementInput(FRotationMatrix(FRotator(0,Controller->GetControlRotation().Yaw,0)).GetUnitAxis(EAxis::Y),Value);
+}
+void ACrossingCharacter::StartSprint(){GetCharacterMovement()->MaxWalkSpeed=SprintSpeed;}
+void ACrossingCharacter::StopSprint(){GetCharacterMovement()->MaxWalkSpeed=WalkSpeed;}
+float ACrossingCharacter::GetGroundSpeed() const{return GetVelocity().Size2D();}
+bool ACrossingCharacter::ApplyAppearance(USkeletalMesh* Body,TSubclassOf<UAnimInstance> Animation){
+ if(!Body)return false;
+ GetMesh()->SetSkeletalMesh(Body);
+ GetMesh()->SetAnimInstanceClass(Animation);
+ return true;
+}
+void ACrossingCharacter::Interact(){
+ if(!CanMove()||!GetWorld())return;
+ AMarketEncounter* Best=nullptr;
+ float Distance=FMath::Square(InteractionRange);
+ for(TActorIterator<AMarketEncounter> It(GetWorld());It;++It){
+ const float D=FVector::DistSquared(GetActorLocation(),It->GetActorLocation());
+ if(D<=Distance){Best=*It;Distance=D;}
+ }
+ if(Best)Best->TryObserve(this);
+}
+void ACrossingCharacter::ChooseIntervene(){if(auto* GI=GetGameInstance())if(auto* S=GI->GetSubsystem<UMarketStory>())S->ChooseIntervention(true);}
+void ACrossingCharacter::ChooseLeave(){if(auto* GI=GetGameInstance())if(auto* S=GI->GetSubsystem<UMarketStory>())S->ChooseIntervention(false);}
