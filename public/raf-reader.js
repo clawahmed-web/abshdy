@@ -1615,11 +1615,12 @@ R.add(100,4,['البحث في وظائف المفكرة','Search desk tools'],(s
     for(const row of entries){
      check(isRecord(row))
      const rid=safeId(row.id)
-     if(known.has(rid))continue
-     if(type==='bookmarks'&&dest.total&&row.page>dest.total){skipped++;continue}
+     // Validate even a duplicate before deciding whether it should be skipped.
      const entry=type==='sessions'
       ?{id:rid,date:dated(row.date),minutes:integer(row.minutes,1,1440),pages:integer(row.pages,0,100000)}
-      :{id:rid,page:integer(row.page,1,100000),text:string(row.text,240)}
+      :{id:rid,page:integer(row.page,1,from.total??100000),text:string(row.text,240)}
+     if(known.has(rid))continue
+     if(type==='bookmarks'&&dest.total&&entry.page>dest.total){skipped++;continue}
      ;(dest[type]??=[]).push(entry);known.add(rid);count[type]++
     }
    }
