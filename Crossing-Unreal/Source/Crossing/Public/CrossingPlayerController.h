@@ -13,7 +13,11 @@ public:
  UFUNCTION(BlueprintCallable,Category="Crossing|UI") void ToggleLargeText();
  UFUNCTION(BlueprintCallable,Category="Crossing|Settings") void CyclePerformancePreset();
  UFUNCTION(BlueprintPure,Category="Crossing|Settings") int32 GetPerformancePreset() const {return PerformancePreset;}
+ UFUNCTION(BlueprintCallable,Category="Crossing|Presentation") void SkipCinematic();
+ UFUNCTION(BlueprintCallable,Category="Crossing|Settings") void ToggleAudio();
+ UFUNCTION(BlueprintPure,Category="Crossing|Settings") bool IsAudioMuted()const{return bAudioMuted;}
 private:
+ bool bAudioMuted=false;
  bool bLargeText=false;
  bool bChoiceCursor=false;
  int32 PerformancePreset=-1;

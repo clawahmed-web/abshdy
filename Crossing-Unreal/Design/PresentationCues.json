@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "note": "Asset paths are proposed naming targets; not imported or built assets.",
+  "entries": [
+    {
+      "node": "arrival",
+      "scene": "CityGate",
+      "sequence": "/Game/Cinematics/LS_arrival",
+      "dialogue": "/Game/Audio/Dialogue/VO_arrival",
+      "music": "/Game/Audio/Music/M_arrival",
+      "ambience": "/Game/Audio/Ambience/A_City",
+      "status": "asset_required"
+    },
+    {
+      "node": "market",
+      "scene": "Market",
+      "sequence": "/Game/Cinematics/LS_market",
+      "dialogue": "/Game/Audio/Dialogue/VO_market",
+      "music": "/Game/Audio/Music/M_market",
+      "ambience": "/Game/Audio/Ambience/A_City",
+      "status": "asset_required"
+    },
+    {
+      "node": "yemen",
+      "scene": "Square",
+      "sequence": "/Game/Cinematics/LS_yemen",
+      "dialogue": "/Game/Audio/Dialogue/VO_yemen",
+      "music": "/Game/Audio/Music/M_ally",
+      "ambience": "/Game/Audio/Ambience/A_City",
+      "status": "asset_required"
+    },
+    {
+      "node": "aseel",
+      "scene": "OldHouse",
+      "sequence": "/Game/Cinematics/LS_aseel",
+      "dialogue": "/Game/Audio/Dialogue/VO_aseel",
+      "music": "/Game/Audio/Music/M_ally",
+      "ambience": "/Game/Audio/Ambience/A_City",
+      "status": "asset_required"
+    },
+    {
+      "node": "council",
+      "scene": "Council",
+      "sequence": "/Game/Cinematics/LS_council",
+      "dialogue": "/Game/Audio/Dialogue/VO_council",
+      "music": "/Game/Audio/Music/M_revelation",
+      "ambience": "/Game/Audio/Ambience/A_Palace",
+      "status": "asset_required"
+    },
+    {
+      "node": "oldhouse",
+      "scene": "OldHouse",
+      "sequence": "/Game/Cinematics/LS_oldhouse",
+      "dialogue": "/Game/Audio/Dialogue/VO_oldhouse",
+      "music": "/Game/Audio/Music/M_revelation",
+      "ambience": "/Game/Audio/Ambience/A_City",
+      "status": "asset_required"
+    },
+    {
+      "node": "gate",
+      "scene": "CityGate",
+      "sequence": "/Game/Cinematics/LS_gate",
+      "dialogue": "/Game/Audio/Dialogue/VO_gate",
+      "music": "/Game/Audio/Music/M_decision",
+      "ambience": "/Game/Audio/Ambience/A_City",
+      "status": "asset_required"
+    },
+    {
+      "node": "cave",
+      "scene": "Cave",
+      "sequence": "/Game/Cinematics/LS_cave",
+      "dialogue": "/Game/Audio/Dialogue/VO_cave",
+      "music": "/Game/Audio/Music/M_decision",
+      "ambience": "/Game/Audio/Ambience/A_Cave",
+      "status": "asset_required"
+    },
+    {
+      "node": "unity",
+      "scene": null,
+      "sequence": "/Game/Cinematics/LS_unity",
+      "dialogue": "/Game/Audio/Dialogue/VO_unity",
+      "music": "/Game/Audio/Music/M_ending_unity",
+      "ambience": null,
+      "status": "asset_required"
+    },
+    {
+      "node": "guardian",
+      "scene": null,
+      "sequence": "/Game/Cinematics/LS_guardian",
+      "dialogue": "/Game/Audio/Dialogue/VO_guardian",
+      "music": "/Game/Audio/Music/M_ending_guardian",
+      "ambience": null,
+      "status": "asset_required"
+    },
+    {
+      "node": "exile",
+      "scene": null,
+      "sequence": "/Game/Cinematics/LS_exile",
+      "dialogue": "/Game/Audio/Dialogue/VO_exile",
+      "music": "/Game/Audio/Music/M_ending_exile",
+      "ambience": null,
+      "status": "asset_required"
+    },
+    {
+      "node": "seal",
+      "scene": null,
+      "sequence": "/Game/Cinematics/LS_seal",
+      "dialogue": "/Game/Audio/Dialogue/VO_seal",
+      "music": "/Game/Audio/Music/M_ending_seal",
+      "ambience": null,
+      "status": "asset_required"
+    },
+    {
+      "node": "crossing",
+      "scene": null,
+      "sequence": "/Game/Cinematics/LS_crossing",
+      "dialogue": "/Game/Audio/Dialogue/VO_crossing",
+      "music": "/Game/Audio/Music/M_ending_crossing",
+      "ambience": null,
+      "status": "asset_required"
+    }
+  ]
+}

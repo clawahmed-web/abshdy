@@ -27,7 +27,8 @@ void ACrossingMarketHUD::DrawHUD(){
  auto* Font=GEngine?GEngine->GetMediumFont():nullptr;
  auto* Small=GEngine?GEngine->GetSmallFont():nullptr;
  DrawText(TEXT("WASD Move | Shift Sprint | Space Jump | C Camera | F5 Save | F9 Load"),FLinearColor::White,X,Canvas->ClipY*.04f,Small);
- DrawText(TEXT("F6 Large text | F7 Graphics preset"),FLinearColor::White,X,Canvas->ClipY*.07f,Small);
+ DrawText(TEXT("F6 Large text | F7 Graphics | F8 Audio | K Skip cinematic"),FLinearColor::White,X,Canvas->ClipY*.07f,Small);
+ if(PC&&PC->IsAudioMuted())DrawText(TEXT("Audio muted"),FLinearColor(1,.8f,.2f),Canvas->ClipX*.76f,Canvas->ClipY*.04f,Small);
  if(PC&&PC->GetPerformancePreset()>=0)DrawText(FString::Printf(TEXT("Graphics: %s"),PC->GetPerformancePreset()==0?TEXT("Low"):PC->GetPerformancePreset()==1?TEXT("Medium"):TEXT("High")),FLinearColor::White,X,Canvas->ClipY*.10f,Small);
  if(Controlled&&!Controlled->GetStatusMessage().IsEmpty())DrawText(Controlled->GetStatusMessage().ToString(),FLinearColor(1,.8f,.2f),X,Canvas->ClipY*.14f,Font);
  DrawRect(FLinearColor(.015f,.02f,.03f,.93f),X-8,Y-8,Width,Canvas->ClipY*.40f);

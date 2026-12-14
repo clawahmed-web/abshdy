@@ -34,3 +34,6 @@ Source/data advances 031–040, 086, 092, 095: 69 distinct greybox recipes (50 e
 
 ## Batch 015 — choice UI and graphics controls
 Source changes for 024 (default joystick configuration only), 052 (mouse hitboxes), 068 (choice cursor), 069 (restart button), 081 (graphics preset hotkey), 083 (larger dialogue and wrapping), 087 (scalability budgets). Source wiring check passed; UE and Android acceptance pending. No 50-patch completion claim.
+
+## Batch 016 — presentation controls
+Source work 071/072/076/077/079/081: ambience and gain controls, mute/skip bindings, scene teleport fade, 13-node presentation cue manifest. Cue paths are proposals only, not actual assets. Static manifest coverage and input binding checks passed. UE acceptance and media assets pending; 50-patch batch incomplete.

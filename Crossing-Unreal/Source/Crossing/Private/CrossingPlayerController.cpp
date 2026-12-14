@@ -1,5 +1,8 @@
 #include "CrossingPlayerController.h"
 #include "CrossingNarrative.h"
+#include "CrossingScenePresentation.h"
+#include "EngineUtils.h"
+#include "Engine/World.h"
 #include "Engine/GameInstance.h"
 #include "Engine/Engine.h"
 #include "GameFramework/GameUserSettings.h"
@@ -13,6 +16,8 @@ void ACrossingPlayerController::SetupInputComponent(){
  Super::SetupInputComponent();
  if(InputComponent){
   InputComponent->BindAction("LargeText",IE_Pressed,this,&ACrossingPlayerController::ToggleLargeText);
+  InputComponent->BindAction("SkipCinematic",IE_Pressed,this,&ACrossingPlayerController::SkipCinematic);
+  InputComponent->BindAction("ToggleAudio",IE_Pressed,this,&ACrossingPlayerController::ToggleAudio);
   InputComponent->BindAction("PerformancePreset",IE_Pressed,this,&ACrossingPlayerController::CyclePerformancePreset);
  }
 }
@@ -43,4 +48,12 @@ void ACrossingPlayerController::CyclePerformancePreset(){
  Settings->SetFrameRateLimit(PerformancePreset==0?30.f:60.f);
  Settings->ApplyNonResolutionSettings();
  Settings->SaveSettings();
+}
+
+void ACrossingPlayerController::SkipCinematic(){
+ if(GetWorld())for(TActorIterator<ACrossingScenePresentation> It(GetWorld());It;++It)if(It->IsSequencePlaying())It->SkipSequence();
+}
+void ACrossingPlayerController::ToggleAudio(){
+ bAudioMuted=!bAudioMuted;
+ if(GetWorld())for(TActorIterator<ACrossingScenePresentation> It(GetWorld());It;++It)It->SetMasterVolume(bAudioMuted?0.f:1.f);
 }

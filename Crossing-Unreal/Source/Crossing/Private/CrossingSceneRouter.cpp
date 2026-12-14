@@ -8,6 +8,8 @@
 #include "GameFramework/Controller.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/PlayerController.h"
+#include "Camera/PlayerCameraManager.h"
 void ACrossingSceneRouter::BeginPlay(){
  Super::BeginPlay();
  if(auto* GI=GetGameInstance())if(auto* N=GI->GetSubsystem<UCrossingNarrative>()){
@@ -35,7 +37,13 @@ bool ACrossingSceneRouter::RouteCurrentScene(){
  auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0);
  if(!Pawn||!Pawn->TeleportTo(Found->GetActorLocation(),Found->GetActorRotation()))return false;
  if(auto* Character=Cast<ACharacter>(Pawn)) Character->GetCharacterMovement()->StopMovementImmediately();
- if(auto* Controller=Pawn->GetController()) Controller->SetControlRotation(Found->GetActorRotation());
+ if(auto* Controller=Pawn->GetController()){
+  Controller->SetControlRotation(Found->GetActorRotation());
+  if(auto* PC=Cast<APlayerController>(Controller))if(PC->PlayerCameraManager){
+   PC->PlayerCameraManager->SetGameCameraCutThisFrame();
+   PC->PlayerCameraManager->StartCameraFade(1.f,0.f,.30f,FLinearColor::Black,false,false);
+  }
+ }
  }
  Found->OnSceneEntered(Node.Id);return true;
 }
