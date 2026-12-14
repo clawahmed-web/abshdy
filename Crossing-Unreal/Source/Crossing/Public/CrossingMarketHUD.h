@@ -9,5 +9,7 @@ public:
  virtual void DrawHUD() override;
  virtual void NotifyHitBoxClick(FName BoxName) override;
 private:
+ int32 MapPage=0;
+ void DrawWorldMap();
  void Button(FName Id,const FString& Label,float X,float Y,float W,float H,float Scale);
 };

@@ -37,3 +37,6 @@ Source changes for 024 (default joystick configuration only), 052 (mouse hitboxe
 
 ## Batch 016 — presentation controls
 Source work 071/072/076/077/079/081: ambience and gain controls, mute/skip bindings, scene teleport fade, 13-node presentation cue manifest. Cue paths are proposals only, not actual assets. Static manifest coverage and input binding checks passed. UE acceptance and media assets pending; 50-patch batch incomplete.
+
+## Batch 017 — world atlas and on-demand preview geometry
+Source work 031/084/085/086: M atlas for all 69 approved locations, post-ending preview travel in fallback world, alternating temporary preview cells. Static catalog/pagination checks passed; UE compile and runtime acceptance pending. Not actual map streaming or finished environments. Deferred locations unchanged; 50-patch batch incomplete.

@@ -1,4 +1,6 @@
 #include "CrossingMarketHUD.h"
+#include "CrossingPreviewCatalog.h"
+#include "CrossingMarketBlockout.h"
 #include "CrossingNarrative.h"
 #include "CrossingChapterDirector.h"
 #include "CrossingPlayerController.h"
@@ -21,13 +23,14 @@ void ACrossingMarketHUD::DrawHUD(){
  const auto Choices=S->GetChoices();
  const auto* Controlled=PlayerOwner?Cast<ACrossingCharacter>(PlayerOwner->GetPawn()):nullptr;
  const auto* PC=Cast<ACrossingPlayerController>(PlayerOwner);
+ if(PC&&PC->IsWorldMapOpen()){DrawWorldMap();return;}
  const float Scale=PC&&PC->IsLargeText()?1.15f:1.f;
  const float X=Canvas->ClipX*.04f, Y=Canvas->ClipY*.58f;
  const float Width=Canvas->ClipX*.92f;
  auto* Font=GEngine?GEngine->GetMediumFont():nullptr;
  auto* Small=GEngine?GEngine->GetSmallFont():nullptr;
  DrawText(TEXT("WASD Move | Shift Sprint | Space Jump | C Camera | F5 Save | F9 Load"),FLinearColor::White,X,Canvas->ClipY*.04f,Small);
- DrawText(TEXT("F6 Large text | F7 Graphics | F8 Audio | K Skip cinematic"),FLinearColor::White,X,Canvas->ClipY*.07f,Small);
+ DrawText(TEXT("F6 Large text | F7 Graphics | F8 Audio | K Skip cinematic | M Map"),FLinearColor::White,X,Canvas->ClipY*.07f,Small);
  if(PC&&PC->IsAudioMuted())DrawText(TEXT("Audio muted"),FLinearColor(1,.8f,.2f),Canvas->ClipX*.76f,Canvas->ClipY*.04f,Small);
  if(PC&&PC->GetPerformancePreset()>=0)DrawText(FString::Printf(TEXT("Graphics: %s"),PC->GetPerformancePreset()==0?TEXT("Low"):PC->GetPerformancePreset()==1?TEXT("Medium"):TEXT("High")),FLinearColor::White,X,Canvas->ClipY*.10f,Small);
  if(Controlled&&!Controlled->GetStatusMessage().IsEmpty())DrawText(Controlled->GetStatusMessage().ToString(),FLinearColor(1,.8f,.2f),X,Canvas->ClipY*.14f,Font);
@@ -87,10 +90,63 @@ void ACrossingMarketHUD::Button(FName Id,const FString& Label,float X,float Y,fl
 void ACrossingMarketHUD::NotifyHitBoxClick(FName BoxName){
  Super::NotifyHitBoxClick(BoxName);
  if(!GetGameInstance())return;
+ if(auto* PC=Cast<ACrossingPlayerController>(PlayerOwner))if(PC->IsWorldMapOpen()){
+  const FString Id=BoxName.ToString();
+  if(BoxName==TEXT("MapClose"))PC->ToggleWorldMap();
+  else if(BoxName==TEXT("MapPrev"))MapPage=FMath::Max(0,MapPage-1);
+  else if(BoxName==TEXT("MapNext"))MapPage=FMath::Min((UE_ARRAY_COUNT(CrossingPreviewCatalog::Locations)-1)/12,MapPage+1);
+  else if(Id.StartsWith(TEXT("MapVisit"))){
+   const FString Number=Id.Mid(8);
+   if(Number.IsNumeric()){
+    const int32 Index=FCString::Atoi(*Number);
+    if(Index>=0&&Index<UE_ARRAY_COUNT(CrossingPreviewCatalog::Locations))for(TActorIterator<ACrossingMarketBlockout> It(GetWorld());It;++It){
+     if(It->VisitPreviewLocation(FName(CrossingPreviewCatalog::Locations[Index].Id)))PC->ToggleWorldMap();
+     break;
+    }
+   }
+  }
+  return;
+ }
  auto* Director=GetGameInstance()->GetSubsystem<UCrossingChapterDirector>();
  if(!Director)return;
  if(BoxName==TEXT("Restart"))Director->RestartChapters();
  else if(BoxName==TEXT("Choice0"))Director->ChooseIndex(0);
  else if(BoxName==TEXT("Choice1"))Director->ChooseIndex(1);
  else if(BoxName==TEXT("Choice2"))Director->ChooseIndex(2);
+}
+
+void ACrossingMarketHUD::DrawWorldMap(){
+ const float X=Canvas->ClipX*.05f,Y=Canvas->ClipY*.06f,W=Canvas->ClipX*.90f,H=Canvas->ClipY*.88f;
+ DrawRect(FLinearColor(.02f,.035f,.05f,.97f),X,Y,W,H);
+ auto* Font=GEngine?GEngine->GetMediumFont():nullptr;
+ auto* Story=GetGameInstance()->GetSubsystem<UCrossingNarrative>();
+ bool bCanVisit=false;
+ FName Current;
+ if(Story){const auto Node=Story->GetCurrentNode();Current=Node.Scene;bCanVisit=Node.bEnding;}
+ bool bHasPreview=false;
+ for(TActorIterator<ACrossingMarketBlockout> It(GetWorld());It;++It){
+  bHasPreview=true;
+  if(bCanVisit&&!It->GetPreviewLocation().IsNone())Current=It->GetPreviewLocation();
+  break;
+ }
+ bCanVisit=bCanVisit&&bHasPreview;
+ DrawText(TEXT("WORLD ATLAS | 69 approved locations"),FLinearColor(.95f,.76f,.38f),X+12,Y+12,Font);
+ DrawText(bCanVisit?TEXT("Post-story preview: select a location"):TEXT("Complete the story to unlock preview travel."),FLinearColor::White,X+12,Y+42,Font);
+ const int32 Pages=(UE_ARRAY_COUNT(CrossingPreviewCatalog::Locations)+11)/12;
+ MapPage=FMath::Clamp(MapPage,0,Pages-1);
+ const float Gap=8.f,Col=(W-36.f)/2.f,Row=(H-145.f)/6.f;
+ if(Row<24.f)return;
+ for(int32 I=0;I<12;++I){
+  const int32 Index=MapPage*12+I;if(Index>=UE_ARRAY_COUNT(CrossingPreviewCatalog::Locations))break;
+  const auto& L=CrossingPreviewCatalog::Locations[Index];
+  const float BX=X+12+(I%2)*(Col+Gap),BY=Y+76+(I/2)*Row;
+  const FString Label=FString::Printf(TEXT("%s | %s%s"),L.Region,L.Id,FName(L.Id)==Current?TEXT(" *"):TEXT(""));
+  if(bCanVisit)Button(FName(*FString::Printf(TEXT("MapVisit%d"),Index)),Label,BX,BY,Col,Row-5.f,.85f);
+  else DrawText(Label,FName(L.Id)==Current?FLinearColor::Yellow:FLinearColor::White,BX,BY+6,Font,.85f);
+ }
+ const float Bottom=Y+H-48;
+ Button(TEXT("MapPrev"),TEXT("Previous"),X+12,Bottom,W*.20f,34.f,.9f);
+ Button(TEXT("MapNext"),TEXT("Next"),X+W*.25f,Bottom,W*.20f,34.f,.9f);
+ Button(TEXT("MapClose"),TEXT("Close [M]"),X+W*.70f,Bottom,W*.27f,34.f,.9f);
+ DrawText(FString::Printf(TEXT("%d / %d"),MapPage+1,Pages),FLinearColor::White,X+W*.50f,Bottom+7,Font);
 }

@@ -1,4 +1,10 @@
 #include "CrossingMarketBlockout.h"
+#include "CrossingPreviewCatalog.h"
+#include "CrossingNarrative.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/Controller.h"
+#include "Engine/GameInstance.h"
 #include "MarketEncounter.h"
 #include "CrossingNPC.h"
 #include "Kismet/GameplayStatics.h"
@@ -39,6 +45,9 @@ UMaterialInstanceDynamic* ACrossingMarketBlockout::GetSurface(FName Surface){
  else if(Surface==TEXT("Gold"))Color=FLinearColor(.90f,.61f,.15f);
  else if(Surface==TEXT("Rock"))Color=FLinearColor(.17f,.20f,.23f);
  else if(Surface==TEXT("Leaf"))Color=FLinearColor(.12f,.33f,.10f);
+ else if(Surface==TEXT("Cloud"))Color=FLinearColor(.85f,.88f,.94f);
+ else if(Surface==TEXT("Ice"))Color=FLinearColor(.45f,.8f,.95f);
+ else if(Surface==TEXT("Ember"))Color=FLinearColor(.85f,.15f,.035f);
  auto* Material=UMaterialInstanceDynamic::Create(BaseMaterial,this);
  if(Material){Material->SetVectorParameterValue(TEXT("Color"),Color);Palette.Add(Surface,Material);}
  return Material;
@@ -55,6 +64,7 @@ void ACrossingMarketBlockout::Piece(const FVector& Position,const FVector& Size,
  if(auto* Material=GetSurface(Surface))Part->SetMaterial(0,Material);
  Part->SetCollisionProfileName(bSolid?TEXT("BlockAll"):TEXT("NoCollision"));
  Part->RegisterComponent();
+ if(bBuildingPreview)PreviewComponents.Add(Part);
 }
 void ACrossingMarketBlockout::Sign(const FVector& Position,const FString& Label,float Size){
  auto* Text=NewObject<UTextRenderComponent>(this);
@@ -67,6 +77,7 @@ void ACrossingMarketBlockout::Sign(const FVector& Position,const FString& Label,
  Text->SetTextRenderColor(FColor(255,220,90));
  Text->SetText(FText::FromString(Label));
  Text->RegisterComponent();
+ if(bBuildingPreview)PreviewComponents.Add(Text);
 }
 ACrossingNPC* ACrossingMarketBlockout::Person(const FVector& Position,const FString& Label){
  const FTransform Transform(GetActorRotation()+FRotator(0,180,0),GetActorTransform().TransformPosition(Position-FVector(0,0,40)));
@@ -203,4 +214,51 @@ void ACrossingMarketBlockout::FurnishSet(FName Id,const FVector& O){
   }
   Piece(O+FVector(200,0,-85),FVector(150,150,40),Cube,true,TEXT("Rock"));
  }
+}
+
+void ACrossingMarketBlockout::ClearPreviewLocation(){
+ for(const auto& Component:PreviewComponents)if(IsValid(Component.Get()))Component->DestroyComponent();
+ PreviewComponents.Reset();PreviewLocation=NAME_None;bPreviewSecondCell=false;
+}
+bool ACrossingMarketBlockout::VisitPreviewLocation(FName SceneId){
+ // Preview travel never changes story choices, save state or authored maps.
+ auto* GI=GetGameInstance();
+ auto* Story=GI?GI->GetSubsystem<UCrossingNarrative>():nullptr;
+ if(!Story||!Story->GetCurrentNode().bEnding||!GetWorld())return false;
+ auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0);
+ if(!Pawn)return false;
+ const CrossingPreviewCatalog::FLocation* Location=nullptr;
+ for(const auto& Entry:CrossingPreviewCatalog::Locations)if(FName(Entry.Id)==SceneId){Location=&Entry;break;}
+ if(!Location)return false;
+ // Existing story sets take precedence; other approved locations reuse one temporary preview cell.
+ for(TActorIterator<ACrossingSceneAnchor> It(GetWorld());It;++It)if(It->SceneId==SceneId){
+  if(!Pawn->TeleportTo(It->GetActorLocation(),It->GetActorRotation()))return false;
+  ClearPreviewLocation();
+  PreviewLocation=SceneId;
+  if(auto* C=Cast<ACharacter>(Pawn))C->GetCharacterMovement()->StopMovementImmediately();
+  if(auto* Controller=Pawn->GetController())Controller->SetControlRotation(It->GetActorRotation());
+  return true;
+ }
+ const FVector Origin(8000,0,600);
+ // Build a new cell at a second position if already visiting, to keep the current floor until teleport succeeds.
+ const bool bNextSecond=!PreviewComponents.IsEmpty()&&!bPreviewSecondCell;
+ const FVector Cell=Origin+(bNextSecond?FVector(1600,0,0):FVector::ZeroVector);
+ TArray<TObjectPtr<USceneComponent>> Previous=MoveTemp(PreviewComponents);
+ PreviewComponents.Reset();
+ bBuildingPreview=true;
+ for(int32 I=0;I<Location->Count;++I){
+  const auto& P=Location->Parts[I];
+  Piece(Cell+P.Position,P.Size,P.bSphere?Sphere.Get():Cube.Get(),P.bSolid,FName(P.Surface));
+ }
+ Sign(Cell+FVector(480,0,260),SceneId.ToString(),35.f);
+ bBuildingPreview=false;
+ if(!Pawn->TeleportTo(GetActorTransform().TransformPosition(Cell+Location->Start),GetActorRotation())){
+  for(const auto& C:PreviewComponents)if(IsValid(C.Get()))C->DestroyComponent();
+  PreviewComponents=MoveTemp(Previous);return false;
+ }
+ for(const auto& C:Previous)if(IsValid(C.Get()))C->DestroyComponent();
+ PreviewLocation=SceneId;bPreviewSecondCell=bNextSecond;
+ if(auto* C=Cast<ACharacter>(Pawn))C->GetCharacterMovement()->StopMovementImmediately();
+ if(auto* Controller=Pawn->GetController())Controller->SetControlRotation(GetActorRotation());
+ return true;
 }

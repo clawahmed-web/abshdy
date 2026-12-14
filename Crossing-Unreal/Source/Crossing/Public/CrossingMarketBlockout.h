@@ -3,6 +3,7 @@
 #include "GameFramework/Actor.h"
 #include "CrossingMarketBlockout.generated.h"
 class UStaticMesh;
+class USceneComponent;
 class UMaterialInterface;
 class UMaterialInstanceDynamic;
 class AMarketEncounter;
@@ -16,7 +17,14 @@ class CROSSING_API ACrossingMarketBlockout : public AActor {
 public:
  ACrossingMarketBlockout();
  virtual void BeginPlay() override;
+ UFUNCTION(BlueprintCallable,Category="Crossing|Preview") bool VisitPreviewLocation(FName SceneId);
+ UFUNCTION(BlueprintPure,Category="Crossing|Preview") FName GetPreviewLocation()const{return PreviewLocation;}
 private:
+ UPROPERTY() TArray<TObjectPtr<USceneComponent>> PreviewComponents;
+ FName PreviewLocation;
+ bool bBuildingPreview=false;
+ bool bPreviewSecondCell=false;
+ void ClearPreviewLocation();
  UPROPERTY() TObjectPtr<UStaticMesh> Cube;
  UPROPERTY() TObjectPtr<UStaticMesh> Sphere;
  UPROPERTY() TObjectPtr<UMaterialInterface> BaseMaterial;
