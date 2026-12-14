@@ -11,13 +11,28 @@ const D=[...base,...split([more,more2,more3].join('\n'))].map(r=>{
  return r.concat(m.slice(1))
 }).sort((a,b)=>a[0]-b[0])
 const group=i=>[31,60,97,118,136,150,172,220].findIndex(n=>+D[i][0]<n),arCh=['التيار وقانون أوم','المغناطيسية وأجهزة القياس','الحث الكهرومغناطيسي','التيار المتردد','ازدواجية الموجة والجسيم','الأطياف الذرية','الليزر','الإلكترونيات الحديثة']
+// Course storage may contain an incomplete or older snapshot. Keep valid fields independently.
+function restoreCourseState(storage,lessons,original){
+ const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
+ const read=key=>{try{return JSON.parse(storage[key]||'null')}catch{return null}}
+ const index=v=>{const n=typeof v==='string'&&/^\d+$/.test(v)?Number(v):v;return Number.isSafeInteger(n)&&n>=0?n:0}
+ const state={done:{},wrong:{},i:0},data=read('faslCourse')
+ if(record(data)){
+  if(record(data.done))state.done=data.done
+  if(record(data.wrong))state.wrong=data.wrong
+  state.i=index(data.i)
+ }else{
+  const old=read('faslDone')
+  if(record(old))for(const key of Object.keys(old)){const n=Number(key);if(/^\d+$/.test(key)&&Number.isSafeInteger(n)&&original[n])state.done[original[n][1]]=1}
+  let saved=0;try{saved=index(storage.faslIndex||0)}catch{}
+  const match=lessons.findIndex(r=>r[1]===original[saved]?.[1])
+  if(match>=0)state.i=match
+ }
+ if(!lessons[state.i])state.i=0
+ return state
+}
 let done={},i=0,k=0,wrong={},labId=0,online=false
-try{
- const data=JSON.parse(localStorage.faslCourse||'null')
- if(data){done=data.done;wrong=data.wrong;i=data.i}
- else {const old=JSON.parse(localStorage.faslDone||'{}');for(let id in old)if(base[id])done[base[id][1]]=1;i=D.findIndex(r=>r[1]==base[localStorage.faslIndex||0]?.[1])}
-}catch{}
-if(!D[i])i=0
+try{({done,wrong,i}=restoreCourseState(localStorage,D,base))}catch{}
 const id=j=>D[j][1],score=j=>(done[id(j)]&1)+((done[id(j)]&2)>>1)
 function save(){let n=D.reduce((s,r,j)=>s+score(j),0);$('count').textContent='التقدم في المنهج  ·  '+n+' / '+(D.length*2)+' سؤال';$('bar').value=n/(D.length*2);$('mark').textContent='الفصل '+(k+1)+' / 8   •   درس '+(i+1)+' / '+D.length
  try{localStorage.faslCourse=JSON.stringify({i,done,wrong})}catch{}
