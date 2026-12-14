@@ -1,0 +1,8043 @@
+{
+  "version": 1,
+  "units": "cm",
+  "kind": "editor-greybox",
+  "surfaces": {
+    "Stone": [
+      0.58,
+      0.48,
+      0.34
+    ],
+    "Sand": [
+      0.64,
+      0.51,
+      0.32
+    ],
+    "Wood": [
+      0.25,
+      0.12,
+      0.06
+    ],
+    "ClothRed": [
+      0.48,
+      0.08,
+      0.04
+    ],
+    "ClothBlue": [
+      0.045,
+      0.19,
+      0.28
+    ],
+    "ClothGreen": [
+      0.1,
+      0.3,
+      0.13
+    ],
+    "Gold": [
+      0.9,
+      0.61,
+      0.15
+    ],
+    "Rock": [
+      0.17,
+      0.2,
+      0.23
+    ],
+    "Leaf": [
+      0.12,
+      0.33,
+      0.1
+    ],
+    "Cloud": [
+      0.85,
+      0.88,
+      0.94
+    ],
+    "Ice": [
+      0.45,
+      0.8,
+      0.95
+    ],
+    "Ember": [
+      0.85,
+      0.15,
+      0.035
+    ]
+  },
+  "scenes": [
+    {
+      "id": "Market",
+      "region": "City",
+      "title": "السوق",
+      "extra": false,
+      "style": "market",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "stall",
+          "pos": [
+            150,
+            -300,
+            105
+          ],
+          "size": [
+            180,
+            120,
+            210
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Canopy",
+          "pos": [
+            150,
+            -300,
+            235
+          ],
+          "size": [
+            200,
+            150,
+            18
+          ],
+          "surface": "ClothRed",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "stall",
+          "pos": [
+            150,
+            300,
+            105
+          ],
+          "size": [
+            180,
+            120,
+            210
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Canopy",
+          "pos": [
+            150,
+            300,
+            235
+          ],
+          "size": [
+            200,
+            150,
+            18
+          ],
+          "surface": "ClothBlue",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "stall",
+          "pos": [
+            360,
+            -300,
+            105
+          ],
+          "size": [
+            180,
+            120,
+            210
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Canopy",
+          "pos": [
+            360,
+            -300,
+            235
+          ],
+          "size": [
+            200,
+            150,
+            18
+          ],
+          "surface": "ClothRed",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "crate",
+          "pos": [
+            150,
+            -300,
+            40
+          ],
+          "size": [
+            80,
+            80,
+            80
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "CityGate",
+      "region": "City",
+      "title": "بوابات المدينة",
+      "extra": false,
+      "style": "gate",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Gate pier",
+          "pos": [
+            120,
+            -260,
+            165
+          ],
+          "size": [
+            100,
+            100,
+            330
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Gate pier",
+          "pos": [
+            120,
+            260,
+            165
+          ],
+          "size": [
+            100,
+            100,
+            330
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Lintel",
+          "pos": [
+            120,
+            0,
+            325
+          ],
+          "size": [
+            100,
+            620,
+            50
+          ],
+          "surface": "Gold",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "column",
+          "pos": [
+            150,
+            -300,
+            155
+          ],
+          "size": [
+            65,
+            65,
+            310
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "column",
+          "pos": [
+            150,
+            300,
+            155
+          ],
+          "size": [
+            65,
+            65,
+            310
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "wall",
+          "pos": [
+            360,
+            -300,
+            120
+          ],
+          "size": [
+            60,
+            220,
+            240
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "OldHouse",
+      "region": "City",
+      "title": "البيت القديم",
+      "extra": false,
+      "style": "home",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "bed",
+          "pos": [
+            150,
+            -300,
+            27.5
+          ],
+          "size": [
+            200,
+            110,
+            55
+          ],
+          "surface": "ClothBlue",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "table",
+          "pos": [
+            150,
+            300,
+            42.5
+          ],
+          "size": [
+            150,
+            90,
+            85
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "shelf",
+          "pos": [
+            360,
+            -300,
+            105
+          ],
+          "size": [
+            55,
+            180,
+            210
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "MerchantHome",
+      "region": "City",
+      "title": "داخل بيت التاجر",
+      "extra": false,
+      "style": "home",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "crate",
+          "pos": [
+            150,
+            -300,
+            40
+          ],
+          "size": [
+            80,
+            80,
+            80
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "table",
+          "pos": [
+            150,
+            300,
+            42.5
+          ],
+          "size": [
+            150,
+            90,
+            85
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "shelf",
+          "pos": [
+            360,
+            -300,
+            105
+          ],
+          "size": [
+            55,
+            180,
+            210
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "GuardHome",
+      "region": "City",
+      "title": "داخل بيت الحارس",
+      "extra": false,
+      "style": "home",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "bed",
+          "pos": [
+            150,
+            -300,
+            27.5
+          ],
+          "size": [
+            200,
+            110,
+            55
+          ],
+          "surface": "ClothBlue",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "bench",
+          "pos": [
+            150,
+            300,
+            25
+          ],
+          "size": [
+            130,
+            45,
+            50
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "locker",
+          "pos": [
+            360,
+            -300,
+            95
+          ],
+          "size": [
+            65,
+            100,
+            190
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "ScholarHome",
+      "region": "City",
+      "title": "داخل بيت الباحث",
+      "extra": false,
+      "style": "home",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "shelf",
+          "pos": [
+            150,
+            -300,
+            105
+          ],
+          "size": [
+            55,
+            180,
+            210
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "shelf",
+          "pos": [
+            150,
+            300,
+            105
+          ],
+          "size": [
+            55,
+            180,
+            210
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "desk",
+          "pos": [
+            360,
+            -300,
+            42.5
+          ],
+          "size": [
+            140,
+            70,
+            85
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "ArtisanHome",
+      "region": "City",
+      "title": "داخل بيت الحرفي",
+      "extra": false,
+      "style": "home",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "workbench",
+          "pos": [
+            150,
+            -300,
+            50
+          ],
+          "size": [
+            160,
+            85,
+            100
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "stool",
+          "pos": [
+            150,
+            300,
+            25
+          ],
+          "size": [
+            45,
+            45,
+            50
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "crate",
+          "pos": [
+            360,
+            -300,
+            40
+          ],
+          "size": [
+            80,
+            80,
+            80
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "MediaPlatform",
+      "region": "City",
+      "title": "منصة الإعلام",
+      "extra": false,
+      "style": "plaza",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "stage",
+          "pos": [
+            150,
+            -300,
+            20
+          ],
+          "size": [
+            240,
+            200,
+            40
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "lectern",
+          "pos": [
+            150,
+            300,
+            57.5
+          ],
+          "size": [
+            50,
+            65,
+            115
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "bench",
+          "pos": [
+            360,
+            -300,
+            25
+          ],
+          "size": [
+            130,
+            45,
+            50
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "Square",
+      "region": "City",
+      "title": "الميدان",
+      "extra": true,
+      "style": "plaza",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "fountain",
+          "pos": [
+            150,
+            -300,
+            47.5
+          ],
+          "size": [
+            160,
+            160,
+            95
+          ],
+          "surface": "Stone",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "tree",
+          "pos": [
+            150,
+            300,
+            130
+          ],
+          "size": [
+            120,
+            120,
+            260
+          ],
+          "surface": "Leaf",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "bench",
+          "pos": [
+            360,
+            -300,
+            25
+          ],
+          "size": [
+            130,
+            45,
+            50
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "SpiceAlley",
+      "region": "City",
+      "title": "زقاق العطارين",
+      "extra": true,
+      "style": "market",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "stall",
+          "pos": [
+            150,
+            -300,
+            105
+          ],
+          "size": [
+            180,
+            120,
+            210
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Canopy",
+          "pos": [
+            150,
+            -300,
+            235
+          ],
+          "size": [
+            200,
+            150,
+            18
+          ],
+          "surface": "ClothRed",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "jar",
+          "pos": [
+            150,
+            300,
+            35
+          ],
+          "size": [
+            55,
+            55,
+            70
+          ],
+          "surface": "Gold",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "crate",
+          "pos": [
+            360,
+            -300,
+            40
+          ],
+          "size": [
+            80,
+            80,
+            80
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "TextileMarket",
+      "region": "City",
+      "title": "سوق الأقمشة",
+      "extra": true,
+      "style": "market",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "stall",
+          "pos": [
+            150,
+            -300,
+            105
+          ],
+          "size": [
+            180,
+            120,
+            210
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Canopy",
+          "pos": [
+            150,
+            -300,
+            235
+          ],
+          "size": [
+            200,
+            150,
+            18
+          ],
+          "surface": "ClothRed",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "clothrack",
+          "pos": [
+            150,
+            300,
+            82.5
+          ],
+          "size": [
+            55,
+            160,
+            165
+          ],
+          "surface": "ClothRed",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "clothrack",
+          "pos": [
+            360,
+            -300,
+            82.5
+          ],
+          "size": [
+            55,
+            160,
+            165
+          ],
+          "surface": "ClothRed",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "Smithy",
+      "region": "City",
+      "title": "ورشة الحداد",
+      "extra": true,
+      "style": "workshop",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "anvil",
+          "pos": [
+            150,
+            -300,
+            47.5
+          ],
+          "size": [
+            100,
+            65,
+            95
+          ],
+          "surface": "Rock",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "workbench",
+          "pos": [
+            150,
+            300,
+            50
+          ],
+          "size": [
+            160,
+            85,
+            100
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "crate",
+          "pos": [
+            360,
+            -300,
+            40
+          ],
+          "size": [
+            80,
+            80,
+            80
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "Inn",
+      "region": "City",
+      "title": "النزل",
+      "extra": true,
+      "style": "home",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "bed",
+          "pos": [
+            150,
+            -300,
+            27.5
+          ],
+          "size": [
+            200,
+            110,
+            55
+          ],
+          "surface": "ClothBlue",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "table",
+          "pos": [
+            150,
+            300,
+            42.5
+          ],
+          "size": [
+            150,
+            90,
+            85
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "bench",
+          "pos": [
+            360,
+            -300,
+            25
+          ],
+          "size": [
+            130,
+            45,
+            50
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "CityLibrary",
+      "region": "City",
+      "title": "المكتبة",
+      "extra": true,
+      "style": "hall",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "shelf",
+          "pos": [
+            150,
+            -300,
+            105
+          ],
+          "size": [
+            55,
+            180,
+            210
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "shelf",
+          "pos": [
+            150,
+            300,
+            105
+          ],
+          "size": [
+            55,
+            180,
+            210
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "desk",
+          "pos": [
+            360,
+            -300,
+            42.5
+          ],
+          "size": [
+            140,
+            70,
+            85
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "GuardHall",
+      "region": "City",
+      "title": "مقر الحرس",
+      "extra": true,
+      "style": "hall",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "locker",
+          "pos": [
+            150,
+            -300,
+            95
+          ],
+          "size": [
+            65,
+            100,
+            190
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "bench",
+          "pos": [
+            150,
+            300,
+            25
+          ],
+          "size": [
+            130,
+            45,
+            50
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "column",
+          "pos": [
+            360,
+            -300,
+            155
+          ],
+          "size": [
+            65,
+            65,
+            310
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "ClockTower",
+      "region": "City",
+      "title": "برج الساعة",
+      "extra": true,
+      "style": "tower",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Tower step",
+          "pos": [
+            270,
+            0,
+            15
+          ],
+          "size": [
+            55,
+            150,
+            30
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Tower step",
+          "pos": [
+            325,
+            0,
+            30
+          ],
+          "size": [
+            55,
+            150,
+            60
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Tower step",
+          "pos": [
+            380,
+            0,
+            45
+          ],
+          "size": [
+            55,
+            150,
+            90
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Tower step",
+          "pos": [
+            435,
+            0,
+            60
+          ],
+          "size": [
+            55,
+            150,
+            120
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "column",
+          "pos": [
+            150,
+            -300,
+            155
+          ],
+          "size": [
+            65,
+            65,
+            310
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "clock",
+          "pos": [
+            150,
+            300,
+            50
+          ],
+          "size": [
+            45,
+            100,
+            100
+          ],
+          "surface": "Gold",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "stair",
+          "pos": [
+            360,
+            -300,
+            32.5
+          ],
+          "size": [
+            150,
+            160,
+            65
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "CanalBridge",
+      "region": "City",
+      "title": "جسر القناة",
+      "extra": true,
+      "style": "bridge",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            -470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "rail",
+          "pos": [
+            150,
+            -300,
+            55
+          ],
+          "size": [
+            220,
+            20,
+            110
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "water",
+          "pos": [
+            150,
+            300,
+            4
+          ],
+          "size": [
+            220,
+            200,
+            8
+          ],
+          "surface": "ClothBlue",
+          "shape": "cube",
+          "solid": false
+        },
+        {
+          "label": "rail",
+          "pos": [
+            360,
+            -300,
+            55
+          ],
+          "size": [
+            220,
+            20,
+            110
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "Docks",
+      "region": "City",
+      "title": "المرفأ",
+      "extra": true,
+      "style": "shore",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            -470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "pier",
+          "pos": [
+            150,
+            -300,
+            15
+          ],
+          "size": [
+            210,
+            110,
+            30
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "crate",
+          "pos": [
+            150,
+            300,
+            40
+          ],
+          "size": [
+            80,
+            80,
+            80
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "boat",
+          "pos": [
+            360,
+            -300,
+            27.5
+          ],
+          "size": [
+            190,
+            85,
+            55
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "Palace",
+      "region": "Palace",
+      "title": "القصر",
+      "extra": false,
+      "style": "palace",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Gate pier",
+          "pos": [
+            120,
+            -260,
+            165
+          ],
+          "size": [
+            100,
+            100,
+            330
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Gate pier",
+          "pos": [
+            120,
+            260,
+            165
+          ],
+          "size": [
+            100,
+            100,
+            330
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Lintel",
+          "pos": [
+            120,
+            0,
+            325
+          ],
+          "size": [
+            100,
+            620,
+            50
+          ],
+          "surface": "Gold",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "column",
+          "pos": [
+            150,
+            -300,
+            155
+          ],
+          "size": [
+            65,
+            65,
+            310
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "stair",
+          "pos": [
+            150,
+            300,
+            32.5
+          ],
+          "size": [
+            150,
+            160,
+            65
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "statue",
+          "pos": [
+            360,
+            -300,
+            90
+          ],
+          "size": [
+            65,
+            65,
+            180
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "Garden",
+      "region": "Palace",
+      "title": "جنينة القصر",
+      "extra": false,
+      "style": "garden",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Leaf",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "tree",
+          "pos": [
+            150,
+            -300,
+            130
+          ],
+          "size": [
+            120,
+            120,
+            260
+          ],
+          "surface": "Leaf",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "fountain",
+          "pos": [
+            150,
+            300,
+            47.5
+          ],
+          "size": [
+            160,
+            160,
+            95
+          ],
+          "surface": "Stone",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "flowerbed",
+          "pos": [
+            360,
+            -300,
+            20
+          ],
+          "size": [
+            160,
+            100,
+            40
+          ],
+          "surface": "Leaf",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "EastBalcony",
+      "region": "Palace",
+      "title": "الشرفة الشرقية",
+      "extra": false,
+      "style": "balcony",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            -470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "rail",
+          "pos": [
+            150,
+            -300,
+            55
+          ],
+          "size": [
+            220,
+            20,
+            110
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "planter",
+          "pos": [
+            150,
+            300,
+            40
+          ],
+          "size": [
+            70,
+            70,
+            80
+          ],
+          "surface": "Leaf",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "bench",
+          "pos": [
+            360,
+            -300,
+            25
+          ],
+          "size": [
+            130,
+            45,
+            50
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "WestBalcony",
+      "region": "Palace",
+      "title": "الشرفة الغربية",
+      "extra": false,
+      "style": "balcony",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            -470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "rail",
+          "pos": [
+            150,
+            -300,
+            55
+          ],
+          "size": [
+            220,
+            20,
+            110
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "statue",
+          "pos": [
+            150,
+            300,
+            90
+          ],
+          "size": [
+            65,
+            65,
+            180
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "bench",
+          "pos": [
+            360,
+            -300,
+            25
+          ],
+          "size": [
+            130,
+            45,
+            50
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "RoyalBalcony",
+      "region": "Palace",
+      "title": "الشرفة الملكية",
+      "extra": false,
+      "style": "balcony",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            -470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "rail",
+          "pos": [
+            150,
+            -300,
+            55
+          ],
+          "size": [
+            220,
+            20,
+            110
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "planter",
+          "pos": [
+            150,
+            300,
+            40
+          ],
+          "size": [
+            70,
+            70,
+            80
+          ],
+          "surface": "Leaf",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "throne",
+          "pos": [
+            360,
+            -300,
+            90
+          ],
+          "size": [
+            100,
+            100,
+            180
+          ],
+          "surface": "Gold",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "Throne",
+      "region": "Palace",
+      "title": "قاعة العرش",
+      "extra": true,
+      "style": "hall",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "throne",
+          "pos": [
+            150,
+            -300,
+            90
+          ],
+          "size": [
+            100,
+            100,
+            180
+          ],
+          "surface": "Gold",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "column",
+          "pos": [
+            150,
+            300,
+            155
+          ],
+          "size": [
+            65,
+            65,
+            310
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "carpet",
+          "pos": [
+            360,
+            -300,
+            2
+          ],
+          "size": [
+            210,
+            140,
+            4
+          ],
+          "surface": "ClothRed",
+          "shape": "cube",
+          "solid": false
+        }
+      ]
+    },
+    {
+      "id": "RoyalSuite",
+      "region": "Palace",
+      "title": "الجناح الملكي",
+      "extra": true,
+      "style": "home",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "bed",
+          "pos": [
+            150,
+            -300,
+            27.5
+          ],
+          "size": [
+            200,
+            110,
+            55
+          ],
+          "surface": "ClothBlue",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "desk",
+          "pos": [
+            150,
+            300,
+            42.5
+          ],
+          "size": [
+            140,
+            70,
+            85
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "planter",
+          "pos": [
+            360,
+            -300,
+            40
+          ],
+          "size": [
+            70,
+            70,
+            80
+          ],
+          "surface": "Leaf",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "Banquet",
+      "region": "Palace",
+      "title": "قاعة الولائم",
+      "extra": true,
+      "style": "hall",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "banquettable",
+          "pos": [
+            150,
+            -300,
+            42.5
+          ],
+          "size": [
+            240,
+            100,
+            85
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "bench",
+          "pos": [
+            150,
+            300,
+            25
+          ],
+          "size": [
+            130,
+            45,
+            50
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "bench",
+          "pos": [
+            360,
+            -300,
+            25
+          ],
+          "size": [
+            130,
+            45,
+            50
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "Council",
+      "region": "Palace",
+      "title": "قاعة المجلس",
+      "extra": true,
+      "style": "hall",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "banquettable",
+          "pos": [
+            150,
+            -300,
+            42.5
+          ],
+          "size": [
+            240,
+            100,
+            85
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "lectern",
+          "pos": [
+            150,
+            300,
+            57.5
+          ],
+          "size": [
+            50,
+            65,
+            115
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "column",
+          "pos": [
+            360,
+            -300,
+            155
+          ],
+          "size": [
+            65,
+            65,
+            310
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "PalaceLibrary",
+      "region": "Palace",
+      "title": "المكتبة الملكية",
+      "extra": true,
+      "style": "hall",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "shelf",
+          "pos": [
+            150,
+            -300,
+            105
+          ],
+          "size": [
+            55,
+            180,
+            210
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "shelf",
+          "pos": [
+            150,
+            300,
+            105
+          ],
+          "size": [
+            55,
+            180,
+            210
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "desk",
+          "pos": [
+            360,
+            -300,
+            42.5
+          ],
+          "size": [
+            140,
+            70,
+            85
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "Kitchen",
+      "region": "Palace",
+      "title": "مطبخ القصر",
+      "extra": true,
+      "style": "workshop",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "table",
+          "pos": [
+            150,
+            -300,
+            42.5
+          ],
+          "size": [
+            150,
+            90,
+            85
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "jar",
+          "pos": [
+            150,
+            300,
+            35
+          ],
+          "size": [
+            55,
+            55,
+            70
+          ],
+          "surface": "Gold",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "oven",
+          "pos": [
+            360,
+            -300,
+            60
+          ],
+          "size": [
+            100,
+            100,
+            120
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "MirrorHall",
+      "region": "Palace",
+      "title": "قاعة المرايا",
+      "extra": true,
+      "style": "hall",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "mirror",
+          "pos": [
+            150,
+            -300,
+            90
+          ],
+          "size": [
+            25,
+            140,
+            180
+          ],
+          "surface": "ClothBlue",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "mirror",
+          "pos": [
+            150,
+            300,
+            90
+          ],
+          "size": [
+            25,
+            140,
+            180
+          ],
+          "surface": "ClothBlue",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "column",
+          "pos": [
+            360,
+            -300,
+            155
+          ],
+          "size": [
+            65,
+            65,
+            310
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "Servants",
+      "region": "Palace",
+      "title": "جناح العاملين",
+      "extra": true,
+      "style": "home",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "bed",
+          "pos": [
+            150,
+            -300,
+            27.5
+          ],
+          "size": [
+            200,
+            110,
+            55
+          ],
+          "surface": "ClothBlue",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "locker",
+          "pos": [
+            150,
+            300,
+            95
+          ],
+          "size": [
+            65,
+            100,
+            190
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "bench",
+          "pos": [
+            360,
+            -300,
+            25
+          ],
+          "size": [
+            130,
+            45,
+            50
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "Treasury",
+      "region": "Palace",
+      "title": "الخزانة",
+      "extra": true,
+      "style": "hall",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "chest",
+          "pos": [
+            150,
+            -300,
+            32.5
+          ],
+          "size": [
+            100,
+            60,
+            65
+          ],
+          "surface": "Gold",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "chest",
+          "pos": [
+            150,
+            300,
+            32.5
+          ],
+          "size": [
+            100,
+            60,
+            65
+          ],
+          "surface": "Gold",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "column",
+          "pos": [
+            360,
+            -300,
+            155
+          ],
+          "size": [
+            65,
+            65,
+            310
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "Observatory",
+      "region": "Palace",
+      "title": "المرصد",
+      "extra": true,
+      "style": "tower",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Tower step",
+          "pos": [
+            270,
+            0,
+            15
+          ],
+          "size": [
+            55,
+            150,
+            30
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Tower step",
+          "pos": [
+            325,
+            0,
+            30
+          ],
+          "size": [
+            55,
+            150,
+            60
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Tower step",
+          "pos": [
+            380,
+            0,
+            45
+          ],
+          "size": [
+            55,
+            150,
+            90
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Tower step",
+          "pos": [
+            435,
+            0,
+            60
+          ],
+          "size": [
+            55,
+            150,
+            120
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "telescope",
+          "pos": [
+            150,
+            -300,
+            65
+          ],
+          "size": [
+            110,
+            45,
+            130
+          ],
+          "surface": "Gold",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "desk",
+          "pos": [
+            150,
+            300,
+            42.5
+          ],
+          "size": [
+            140,
+            70,
+            85
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "star",
+          "pos": [
+            360,
+            -300,
+            35
+          ],
+          "size": [
+            70,
+            70,
+            70
+          ],
+          "surface": "Gold",
+          "shape": "sphere",
+          "solid": false
+        }
+      ]
+    },
+    {
+      "id": "Desert",
+      "region": "Desert",
+      "title": "الصحراء",
+      "extra": false,
+      "style": "desert",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Sand",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "dune",
+          "pos": [
+            150,
+            -300,
+            47.5
+          ],
+          "size": [
+            210,
+            180,
+            95
+          ],
+          "surface": "Sand",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "rock",
+          "pos": [
+            150,
+            300,
+            70
+          ],
+          "size": [
+            140,
+            120,
+            140
+          ],
+          "surface": "Rock",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "dune",
+          "pos": [
+            360,
+            -300,
+            47.5
+          ],
+          "size": [
+            210,
+            180,
+            95
+          ],
+          "surface": "Sand",
+          "shape": "sphere",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "Lake",
+      "region": "Desert",
+      "title": "البحيرة",
+      "extra": false,
+      "style": "shore",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            -470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "water",
+          "pos": [
+            150,
+            -300,
+            4
+          ],
+          "size": [
+            220,
+            200,
+            8
+          ],
+          "surface": "ClothBlue",
+          "shape": "cube",
+          "solid": false
+        },
+        {
+          "label": "pier",
+          "pos": [
+            150,
+            300,
+            15
+          ],
+          "size": [
+            210,
+            110,
+            30
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "reeds",
+          "pos": [
+            360,
+            -300,
+            65
+          ],
+          "size": [
+            70,
+            70,
+            130
+          ],
+          "surface": "Leaf",
+          "shape": "cube",
+          "solid": false
+        }
+      ]
+    },
+    {
+      "id": "FishOasis",
+      "region": "Desert",
+      "title": "واحة السمك",
+      "extra": false,
+      "style": "garden",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Leaf",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "water",
+          "pos": [
+            150,
+            -300,
+            4
+          ],
+          "size": [
+            220,
+            200,
+            8
+          ],
+          "surface": "ClothBlue",
+          "shape": "cube",
+          "solid": false
+        },
+        {
+          "label": "tree",
+          "pos": [
+            150,
+            300,
+            130
+          ],
+          "size": [
+            120,
+            120,
+            260
+          ],
+          "surface": "Leaf",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "reeds",
+          "pos": [
+            360,
+            -300,
+            65
+          ],
+          "size": [
+            70,
+            70,
+            130
+          ],
+          "surface": "Leaf",
+          "shape": "cube",
+          "solid": false
+        }
+      ]
+    },
+    {
+      "id": "Cave",
+      "region": "Desert",
+      "title": "الكهف",
+      "extra": false,
+      "style": "cave",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Rock",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Rock",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "rock",
+          "pos": [
+            150,
+            -300,
+            70
+          ],
+          "size": [
+            140,
+            120,
+            140
+          ],
+          "surface": "Rock",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "crystal",
+          "pos": [
+            150,
+            300,
+            82.5
+          ],
+          "size": [
+            55,
+            55,
+            165
+          ],
+          "surface": "ClothBlue",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "rock",
+          "pos": [
+            360,
+            -300,
+            70
+          ],
+          "size": [
+            140,
+            120,
+            140
+          ],
+          "surface": "Rock",
+          "shape": "sphere",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "Dunes",
+      "region": "Desert",
+      "title": "الكثبان",
+      "extra": true,
+      "style": "desert",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Sand",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "dune",
+          "pos": [
+            150,
+            -300,
+            47.5
+          ],
+          "size": [
+            210,
+            180,
+            95
+          ],
+          "surface": "Sand",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "dune",
+          "pos": [
+            150,
+            300,
+            47.5
+          ],
+          "size": [
+            210,
+            180,
+            95
+          ],
+          "surface": "Sand",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "rock",
+          "pos": [
+            360,
+            -300,
+            70
+          ],
+          "size": [
+            140,
+            120,
+            140
+          ],
+          "surface": "Rock",
+          "shape": "sphere",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "Caravan",
+      "region": "Desert",
+      "title": "مخيم القافلة",
+      "extra": true,
+      "style": "desert",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Sand",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "tent",
+          "pos": [
+            150,
+            -300,
+            85
+          ],
+          "size": [
+            200,
+            170,
+            170
+          ],
+          "surface": "ClothRed",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "crate",
+          "pos": [
+            150,
+            300,
+            40
+          ],
+          "size": [
+            80,
+            80,
+            80
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "jar",
+          "pos": [
+            360,
+            -300,
+            35
+          ],
+          "size": [
+            55,
+            55,
+            70
+          ],
+          "surface": "Gold",
+          "shape": "sphere",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "Temple",
+      "region": "Desert",
+      "title": "المعبد المهجور",
+      "extra": true,
+      "style": "palace",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Gate pier",
+          "pos": [
+            120,
+            -260,
+            165
+          ],
+          "size": [
+            100,
+            100,
+            330
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Gate pier",
+          "pos": [
+            120,
+            260,
+            165
+          ],
+          "size": [
+            100,
+            100,
+            330
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Lintel",
+          "pos": [
+            120,
+            0,
+            325
+          ],
+          "size": [
+            100,
+            620,
+            50
+          ],
+          "surface": "Gold",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "column",
+          "pos": [
+            150,
+            -300,
+            155
+          ],
+          "size": [
+            65,
+            65,
+            310
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "statue",
+          "pos": [
+            150,
+            300,
+            90
+          ],
+          "size": [
+            65,
+            65,
+            180
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "altar",
+          "pos": [
+            360,
+            -300,
+            50
+          ],
+          "size": [
+            100,
+            100,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "SaltFlats",
+      "region": "Desert",
+      "title": "السهول الملحية",
+      "extra": true,
+      "style": "desert",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Sand",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "salt",
+          "pos": [
+            150,
+            -300,
+            6
+          ],
+          "size": [
+            150,
+            120,
+            12
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": false
+        },
+        {
+          "label": "rock",
+          "pos": [
+            150,
+            300,
+            70
+          ],
+          "size": [
+            140,
+            120,
+            140
+          ],
+          "surface": "Rock",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "salt",
+          "pos": [
+            360,
+            -300,
+            6
+          ],
+          "size": [
+            150,
+            120,
+            12
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": false
+        }
+      ]
+    },
+    {
+      "id": "Canyon",
+      "region": "Desert",
+      "title": "الوادي",
+      "extra": true,
+      "style": "cave",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Rock",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Rock",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "rock",
+          "pos": [
+            150,
+            -300,
+            70
+          ],
+          "size": [
+            140,
+            120,
+            140
+          ],
+          "surface": "Rock",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "rock",
+          "pos": [
+            150,
+            300,
+            70
+          ],
+          "size": [
+            140,
+            120,
+            140
+          ],
+          "surface": "Rock",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "rock",
+          "pos": [
+            360,
+            -300,
+            70
+          ],
+          "size": [
+            140,
+            120,
+            140
+          ],
+          "surface": "Rock",
+          "shape": "sphere",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "OasisVillage",
+      "region": "Desert",
+      "title": "قرية الواحة",
+      "extra": true,
+      "style": "market",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "tree",
+          "pos": [
+            150,
+            -300,
+            130
+          ],
+          "size": [
+            120,
+            120,
+            260
+          ],
+          "surface": "Leaf",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "stall",
+          "pos": [
+            150,
+            300,
+            105
+          ],
+          "size": [
+            180,
+            120,
+            210
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Canopy",
+          "pos": [
+            150,
+            300,
+            235
+          ],
+          "size": [
+            200,
+            150,
+            18
+          ],
+          "surface": "ClothBlue",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "jar",
+          "pos": [
+            360,
+            -300,
+            35
+          ],
+          "size": [
+            55,
+            55,
+            70
+          ],
+          "surface": "Gold",
+          "shape": "sphere",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "Waterfall",
+      "region": "Desert",
+      "title": "الشلال",
+      "extra": true,
+      "style": "shore",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            -470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "cascade",
+          "pos": [
+            150,
+            -300,
+            115
+          ],
+          "size": [
+            40,
+            130,
+            230
+          ],
+          "surface": "ClothBlue",
+          "shape": "cube",
+          "solid": false
+        },
+        {
+          "label": "rock",
+          "pos": [
+            150,
+            300,
+            70
+          ],
+          "size": [
+            140,
+            120,
+            140
+          ],
+          "surface": "Rock",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "water",
+          "pos": [
+            360,
+            -300,
+            4
+          ],
+          "size": [
+            220,
+            200,
+            8
+          ],
+          "surface": "ClothBlue",
+          "shape": "cube",
+          "solid": false
+        }
+      ]
+    },
+    {
+      "id": "Reeds",
+      "region": "Desert",
+      "title": "شاطئ القصب",
+      "extra": true,
+      "style": "shore",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            -470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "reeds",
+          "pos": [
+            150,
+            -300,
+            65
+          ],
+          "size": [
+            70,
+            70,
+            130
+          ],
+          "surface": "Leaf",
+          "shape": "cube",
+          "solid": false
+        },
+        {
+          "label": "reeds",
+          "pos": [
+            150,
+            300,
+            65
+          ],
+          "size": [
+            70,
+            70,
+            130
+          ],
+          "surface": "Leaf",
+          "shape": "cube",
+          "solid": false
+        },
+        {
+          "label": "water",
+          "pos": [
+            360,
+            -300,
+            4
+          ],
+          "size": [
+            220,
+            200,
+            8
+          ],
+          "surface": "ClothBlue",
+          "shape": "cube",
+          "solid": false
+        }
+      ]
+    },
+    {
+      "id": "CrystalCave",
+      "region": "Desert",
+      "title": "كهف البلورات",
+      "extra": true,
+      "style": "cave",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Rock",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Rock",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "crystal",
+          "pos": [
+            150,
+            -300,
+            82.5
+          ],
+          "size": [
+            55,
+            55,
+            165
+          ],
+          "surface": "ClothBlue",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "rock",
+          "pos": [
+            150,
+            300,
+            70
+          ],
+          "size": [
+            140,
+            120,
+            140
+          ],
+          "surface": "Rock",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "crystal",
+          "pos": [
+            360,
+            -300,
+            82.5
+          ],
+          "size": [
+            55,
+            55,
+            165
+          ],
+          "surface": "ClothBlue",
+          "shape": "sphere",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "UndergroundRiver",
+      "region": "Desert",
+      "title": "النهر الجوفي",
+      "extra": true,
+      "style": "cave",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Rock",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Rock",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "water",
+          "pos": [
+            150,
+            -300,
+            4
+          ],
+          "size": [
+            220,
+            200,
+            8
+          ],
+          "surface": "ClothBlue",
+          "shape": "cube",
+          "solid": false
+        },
+        {
+          "label": "rock",
+          "pos": [
+            150,
+            300,
+            70
+          ],
+          "size": [
+            140,
+            120,
+            140
+          ],
+          "surface": "Rock",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "bridge",
+          "pos": [
+            360,
+            -300,
+            17.5
+          ],
+          "size": [
+            200,
+            120,
+            35
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "CloudPalace",
+      "region": "Sky",
+      "title": "قصر السحاب",
+      "extra": false,
+      "style": "sky",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Cloud",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            -470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "column",
+          "pos": [
+            150,
+            -300,
+            155
+          ],
+          "size": [
+            65,
+            65,
+            310
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "statue",
+          "pos": [
+            150,
+            300,
+            90
+          ],
+          "size": [
+            65,
+            65,
+            180
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "cloud",
+          "pos": [
+            360,
+            -300,
+            45
+          ],
+          "size": [
+            200,
+            180,
+            90
+          ],
+          "surface": "Cloud",
+          "shape": "sphere",
+          "solid": false
+        }
+      ]
+    },
+    {
+      "id": "CloudBridge",
+      "region": "Sky",
+      "title": "جسر السحاب",
+      "extra": true,
+      "style": "bridge",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            -470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "rail",
+          "pos": [
+            150,
+            -300,
+            55
+          ],
+          "size": [
+            220,
+            20,
+            110
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "cloud",
+          "pos": [
+            150,
+            300,
+            45
+          ],
+          "size": [
+            200,
+            180,
+            90
+          ],
+          "surface": "Cloud",
+          "shape": "sphere",
+          "solid": false
+        },
+        {
+          "label": "rail",
+          "pos": [
+            360,
+            -300,
+            55
+          ],
+          "size": [
+            220,
+            20,
+            110
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "FloatingIsland",
+      "region": "Sky",
+      "title": "الجزيرة الطافية",
+      "extra": true,
+      "style": "sky",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Cloud",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            -470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "tree",
+          "pos": [
+            150,
+            -300,
+            130
+          ],
+          "size": [
+            120,
+            120,
+            260
+          ],
+          "surface": "Leaf",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "cloud",
+          "pos": [
+            150,
+            300,
+            45
+          ],
+          "size": [
+            200,
+            180,
+            90
+          ],
+          "surface": "Cloud",
+          "shape": "sphere",
+          "solid": false
+        },
+        {
+          "label": "rock",
+          "pos": [
+            360,
+            -300,
+            70
+          ],
+          "size": [
+            140,
+            120,
+            140
+          ],
+          "surface": "Rock",
+          "shape": "sphere",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "SkyHarbor",
+      "region": "Sky",
+      "title": "ميناء السماء",
+      "extra": true,
+      "style": "sky",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Cloud",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            -470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "pier",
+          "pos": [
+            150,
+            -300,
+            15
+          ],
+          "size": [
+            210,
+            110,
+            30
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "boat",
+          "pos": [
+            150,
+            300,
+            27.5
+          ],
+          "size": [
+            190,
+            85,
+            55
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "crate",
+          "pos": [
+            360,
+            -300,
+            40
+          ],
+          "size": [
+            80,
+            80,
+            80
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "WindShrine",
+      "region": "Sky",
+      "title": "معبد الرياح",
+      "extra": true,
+      "style": "sky",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Cloud",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            -470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "column",
+          "pos": [
+            150,
+            -300,
+            155
+          ],
+          "size": [
+            65,
+            65,
+            310
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "altar",
+          "pos": [
+            150,
+            300,
+            50
+          ],
+          "size": [
+            100,
+            100,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "windmill",
+          "pos": [
+            360,
+            -300,
+            120
+          ],
+          "size": [
+            85,
+            85,
+            240
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "CloudGarden",
+      "region": "Sky",
+      "title": "حديقة الغيوم",
+      "extra": true,
+      "style": "garden",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Leaf",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "cloud",
+          "pos": [
+            150,
+            -300,
+            45
+          ],
+          "size": [
+            200,
+            180,
+            90
+          ],
+          "surface": "Cloud",
+          "shape": "sphere",
+          "solid": false
+        },
+        {
+          "label": "tree",
+          "pos": [
+            150,
+            300,
+            130
+          ],
+          "size": [
+            120,
+            120,
+            260
+          ],
+          "surface": "Leaf",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "flowerbed",
+          "pos": [
+            360,
+            -300,
+            20
+          ],
+          "size": [
+            160,
+            100,
+            40
+          ],
+          "surface": "Leaf",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "SkyArchive",
+      "region": "Sky",
+      "title": "أرشيف السماء",
+      "extra": true,
+      "style": "hall",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "shelf",
+          "pos": [
+            150,
+            -300,
+            105
+          ],
+          "size": [
+            55,
+            180,
+            210
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "desk",
+          "pos": [
+            150,
+            300,
+            42.5
+          ],
+          "size": [
+            140,
+            70,
+            85
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "star",
+          "pos": [
+            360,
+            -300,
+            35
+          ],
+          "size": [
+            70,
+            70,
+            70
+          ],
+          "surface": "Gold",
+          "shape": "sphere",
+          "solid": false
+        }
+      ]
+    },
+    {
+      "id": "StormTower",
+      "region": "Sky",
+      "title": "برج العواصف",
+      "extra": true,
+      "style": "tower",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Tower step",
+          "pos": [
+            270,
+            0,
+            15
+          ],
+          "size": [
+            55,
+            150,
+            30
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Tower step",
+          "pos": [
+            325,
+            0,
+            30
+          ],
+          "size": [
+            55,
+            150,
+            60
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Tower step",
+          "pos": [
+            380,
+            0,
+            45
+          ],
+          "size": [
+            55,
+            150,
+            90
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Tower step",
+          "pos": [
+            435,
+            0,
+            60
+          ],
+          "size": [
+            55,
+            150,
+            120
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "column",
+          "pos": [
+            150,
+            -300,
+            155
+          ],
+          "size": [
+            65,
+            65,
+            310
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "crystal",
+          "pos": [
+            150,
+            300,
+            82.5
+          ],
+          "size": [
+            55,
+            55,
+            165
+          ],
+          "surface": "ClothBlue",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "cloud",
+          "pos": [
+            360,
+            -300,
+            45
+          ],
+          "size": [
+            200,
+            180,
+            90
+          ],
+          "surface": "Cloud",
+          "shape": "sphere",
+          "solid": false
+        }
+      ]
+    },
+    {
+      "id": "SunTerrace",
+      "region": "Sky",
+      "title": "شرفة الشمس",
+      "extra": true,
+      "style": "balcony",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            -470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "rail",
+          "pos": [
+            150,
+            -300,
+            55
+          ],
+          "size": [
+            220,
+            20,
+            110
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "sun",
+          "pos": [
+            150,
+            300,
+            55
+          ],
+          "size": [
+            110,
+            110,
+            110
+          ],
+          "surface": "Gold",
+          "shape": "sphere",
+          "solid": false
+        },
+        {
+          "label": "bench",
+          "pos": [
+            360,
+            -300,
+            25
+          ],
+          "size": [
+            130,
+            45,
+            50
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "MoonGallery",
+      "region": "Sky",
+      "title": "رواق القمر",
+      "extra": true,
+      "style": "hall",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "moon",
+          "pos": [
+            150,
+            -300,
+            55
+          ],
+          "size": [
+            110,
+            110,
+            110
+          ],
+          "surface": "Cloud",
+          "shape": "sphere",
+          "solid": false
+        },
+        {
+          "label": "column",
+          "pos": [
+            150,
+            300,
+            155
+          ],
+          "size": [
+            65,
+            65,
+            310
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "mirror",
+          "pos": [
+            360,
+            -300,
+            90
+          ],
+          "size": [
+            25,
+            140,
+            180
+          ],
+          "surface": "ClothBlue",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "StarChamber",
+      "region": "Sky",
+      "title": "غرفة النجوم",
+      "extra": true,
+      "style": "hall",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "star",
+          "pos": [
+            150,
+            -300,
+            35
+          ],
+          "size": [
+            70,
+            70,
+            70
+          ],
+          "surface": "Gold",
+          "shape": "sphere",
+          "solid": false
+        },
+        {
+          "label": "star",
+          "pos": [
+            150,
+            300,
+            35
+          ],
+          "size": [
+            70,
+            70,
+            70
+          ],
+          "surface": "Gold",
+          "shape": "sphere",
+          "solid": false
+        },
+        {
+          "label": "altar",
+          "pos": [
+            360,
+            -300,
+            50
+          ],
+          "size": [
+            100,
+            100,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "PortalNexus",
+      "region": "Other",
+      "title": "ملتقى البوابات",
+      "extra": false,
+      "style": "plaza",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "column",
+          "pos": [
+            150,
+            -300,
+            155
+          ],
+          "size": [
+            65,
+            65,
+            310
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "altar",
+          "pos": [
+            150,
+            300,
+            50
+          ],
+          "size": [
+            100,
+            100,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "column",
+          "pos": [
+            360,
+            -300,
+            155
+          ],
+          "size": [
+            65,
+            65,
+            310
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "FrozenForest",
+      "region": "Other",
+      "title": "الغابة المتجمدة",
+      "extra": true,
+      "style": "garden",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Leaf",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "iceTree",
+          "pos": [
+            150,
+            -300,
+            120
+          ],
+          "size": [
+            115,
+            115,
+            240
+          ],
+          "surface": "Ice",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "iceTree",
+          "pos": [
+            150,
+            300,
+            120
+          ],
+          "size": [
+            115,
+            115,
+            240
+          ],
+          "surface": "Ice",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "rock",
+          "pos": [
+            360,
+            -300,
+            70
+          ],
+          "size": [
+            140,
+            120,
+            140
+          ],
+          "surface": "Rock",
+          "shape": "sphere",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "IcePalace",
+      "region": "Other",
+      "title": "قصر الجليد",
+      "extra": true,
+      "style": "palace",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Gate pier",
+          "pos": [
+            120,
+            -260,
+            165
+          ],
+          "size": [
+            100,
+            100,
+            330
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Gate pier",
+          "pos": [
+            120,
+            260,
+            165
+          ],
+          "size": [
+            100,
+            100,
+            330
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Lintel",
+          "pos": [
+            120,
+            0,
+            325
+          ],
+          "size": [
+            100,
+            620,
+            50
+          ],
+          "surface": "Gold",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "iceColumn",
+          "pos": [
+            150,
+            -300,
+            155
+          ],
+          "size": [
+            65,
+            65,
+            310
+          ],
+          "surface": "Ice",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "iceColumn",
+          "pos": [
+            150,
+            300,
+            155
+          ],
+          "size": [
+            65,
+            65,
+            310
+          ],
+          "surface": "Ice",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "throne",
+          "pos": [
+            360,
+            -300,
+            90
+          ],
+          "size": [
+            100,
+            100,
+            180
+          ],
+          "surface": "Gold",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "EmberValley",
+      "region": "Other",
+      "title": "وادي الجمر",
+      "extra": true,
+      "style": "desert",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Sand",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "ember",
+          "pos": [
+            150,
+            -300,
+            32.5
+          ],
+          "size": [
+            65,
+            65,
+            65
+          ],
+          "surface": "Ember",
+          "shape": "sphere",
+          "solid": false
+        },
+        {
+          "label": "rock",
+          "pos": [
+            150,
+            300,
+            70
+          ],
+          "size": [
+            140,
+            120,
+            140
+          ],
+          "surface": "Rock",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "ember",
+          "pos": [
+            360,
+            -300,
+            32.5
+          ],
+          "size": [
+            65,
+            65,
+            65
+          ],
+          "surface": "Ember",
+          "shape": "sphere",
+          "solid": false
+        }
+      ]
+    },
+    {
+      "id": "ObsidianHall",
+      "region": "Other",
+      "title": "قاعة السبج",
+      "extra": true,
+      "style": "hall",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "rock",
+          "pos": [
+            150,
+            -300,
+            70
+          ],
+          "size": [
+            140,
+            120,
+            140
+          ],
+          "surface": "Rock",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "column",
+          "pos": [
+            150,
+            300,
+            155
+          ],
+          "size": [
+            65,
+            65,
+            310
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "altar",
+          "pos": [
+            360,
+            -300,
+            50
+          ],
+          "size": [
+            100,
+            100,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "MirrorCity",
+      "region": "Other",
+      "title": "مدينة المرايا",
+      "extra": true,
+      "style": "plaza",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "mirror",
+          "pos": [
+            150,
+            -300,
+            90
+          ],
+          "size": [
+            25,
+            140,
+            180
+          ],
+          "surface": "ClothBlue",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "mirror",
+          "pos": [
+            150,
+            300,
+            90
+          ],
+          "size": [
+            25,
+            140,
+            180
+          ],
+          "surface": "ClothBlue",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "column",
+          "pos": [
+            360,
+            -300,
+            155
+          ],
+          "size": [
+            65,
+            65,
+            310
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "TimeLibrary",
+      "region": "Other",
+      "title": "مكتبة الزمن",
+      "extra": true,
+      "style": "hall",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Back wall",
+          "pos": [
+            570,
+            0,
+            150
+          ],
+          "size": [
+            40,
+            1000,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            -480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Side wall",
+          "pos": [
+            130,
+            480,
+            150
+          ],
+          "size": [
+            850,
+            40,
+            300
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "shelf",
+          "pos": [
+            150,
+            -300,
+            105
+          ],
+          "size": [
+            55,
+            180,
+            210
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "clock",
+          "pos": [
+            150,
+            300,
+            50
+          ],
+          "size": [
+            45,
+            100,
+            100
+          ],
+          "surface": "Gold",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "desk",
+          "pos": [
+            360,
+            -300,
+            42.5
+          ],
+          "size": [
+            140,
+            70,
+            85
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "AncientForest",
+      "region": "Other",
+      "title": "الغابة القديمة",
+      "extra": true,
+      "style": "garden",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Leaf",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "tree",
+          "pos": [
+            150,
+            -300,
+            130
+          ],
+          "size": [
+            120,
+            120,
+            260
+          ],
+          "surface": "Leaf",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "tree",
+          "pos": [
+            150,
+            300,
+            130
+          ],
+          "size": [
+            120,
+            120,
+            260
+          ],
+          "surface": "Leaf",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "rock",
+          "pos": [
+            360,
+            -300,
+            70
+          ],
+          "size": [
+            140,
+            120,
+            140
+          ],
+          "surface": "Rock",
+          "shape": "sphere",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "GiantTree",
+      "region": "Other",
+      "title": "الشجرة العملاقة",
+      "extra": true,
+      "style": "garden",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Leaf",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "giantTree",
+          "pos": [
+            150,
+            -300,
+            200
+          ],
+          "size": [
+            190,
+            190,
+            400
+          ],
+          "surface": "Leaf",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "tree",
+          "pos": [
+            150,
+            300,
+            130
+          ],
+          "size": [
+            120,
+            120,
+            260
+          ],
+          "surface": "Leaf",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "root",
+          "pos": [
+            360,
+            -300,
+            27.5
+          ],
+          "size": [
+            150,
+            75,
+            55
+          ],
+          "surface": "Wood",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "SunkenRuins",
+      "region": "Other",
+      "title": "الأطلال الغارقة",
+      "extra": true,
+      "style": "shore",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            -470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "ruin",
+          "pos": [
+            150,
+            -300,
+            90
+          ],
+          "size": [
+            85,
+            150,
+            180
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "water",
+          "pos": [
+            150,
+            300,
+            4
+          ],
+          "size": [
+            220,
+            200,
+            8
+          ],
+          "surface": "ClothBlue",
+          "shape": "cube",
+          "solid": false
+        },
+        {
+          "label": "column",
+          "pos": [
+            360,
+            -300,
+            155
+          ],
+          "size": [
+            65,
+            65,
+            310
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        }
+      ]
+    },
+    {
+      "id": "TwilightCliff",
+      "region": "Other",
+      "title": "جرف الشفق",
+      "extra": true,
+      "style": "balcony",
+      "playerStart": [
+        -400,
+        0,
+        110
+      ],
+      "parts": [
+        {
+          "label": "Floor",
+          "pos": [
+            0,
+            0,
+            -10
+          ],
+          "size": [
+            1200,
+            1000,
+            20
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            -470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "Edge rail",
+          "pos": [
+            0,
+            470,
+            50
+          ],
+          "size": [
+            1100,
+            25,
+            100
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "rock",
+          "pos": [
+            150,
+            -300,
+            70
+          ],
+          "size": [
+            140,
+            120,
+            140
+          ],
+          "surface": "Rock",
+          "shape": "sphere",
+          "solid": true
+        },
+        {
+          "label": "rail",
+          "pos": [
+            150,
+            300,
+            55
+          ],
+          "size": [
+            220,
+            20,
+            110
+          ],
+          "surface": "Stone",
+          "shape": "cube",
+          "solid": true
+        },
+        {
+          "label": "star",
+          "pos": [
+            360,
+            -300,
+            35
+          ],
+          "size": [
+            70,
+            70,
+            70
+          ],
+          "surface": "Gold",
+          "shape": "sphere",
+          "solid": false
+        }
+      ]
+    }
+  ]
+}

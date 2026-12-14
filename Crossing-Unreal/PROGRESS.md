@@ -28,3 +28,6 @@ Source work on 013/014/015/016/019/041/044/049: native profile-driven NPC actors
 
 ## Batch 013 — visual differentiation and lighting
 Source work for 032–034, 035 (OldHouse only), 073, 074, 086: market canopy colors, stalls with goods, gate trim, differentiated square/house/council/cave props, reusable material palette and fallback directional/skylight only if absent. This remains temporary geometry; material parameter and lighting behavior need UE verification. No authored assets or UE compile. 50-patch batch incomplete.
+
+## Batch 014 — 69 layout records and generation tooling
+Source/data advances 031–040, 086, 092, 095: 69 distinct greybox recipes (50 extra), validation and editor generation scripts, Windows build wrapper. JavaScript catalog validation passed; no Python/PowerShell or UE execution. No map packages or final assets produced. Deferred dimensions unchanged. 50-patch acceptance incomplete.
