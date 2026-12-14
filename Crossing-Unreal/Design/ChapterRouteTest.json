@@ -1,0 +1,445 @@
+{
+  "nodeCount": 13,
+  "pathCount": 24,
+  "endingCounts": {
+    "unity": 4,
+    "guardian": 8,
+    "exile": 4,
+    "seal": 4,
+    "crossing": 4
+  },
+  "routes": [
+    {
+      "end": "unity",
+      "path": [
+        "arrival",
+        "market",
+        "yemen",
+        "council",
+        "gate",
+        "unity"
+      ],
+      "choices": [
+        "enter",
+        "intervene",
+        "trust_yemen",
+        "seek_treaty",
+        "unite"
+      ]
+    },
+    {
+      "end": "guardian",
+      "path": [
+        "arrival",
+        "market",
+        "yemen",
+        "council",
+        "gate",
+        "guardian"
+      ],
+      "choices": [
+        "enter",
+        "intervene",
+        "trust_yemen",
+        "seek_treaty",
+        "protect_city"
+      ]
+    },
+    {
+      "end": "exile",
+      "path": [
+        "arrival",
+        "market",
+        "yemen",
+        "council",
+        "gate",
+        "exile"
+      ],
+      "choices": [
+        "enter",
+        "intervene",
+        "trust_yemen",
+        "seek_treaty",
+        "depart"
+      ]
+    },
+    {
+      "end": "seal",
+      "path": [
+        "arrival",
+        "market",
+        "yemen",
+        "council",
+        "cave",
+        "seal"
+      ],
+      "choices": [
+        "enter",
+        "intervene",
+        "trust_yemen",
+        "seek_key",
+        "seal"
+      ]
+    },
+    {
+      "end": "crossing",
+      "path": [
+        "arrival",
+        "market",
+        "yemen",
+        "council",
+        "cave",
+        "crossing"
+      ],
+      "choices": [
+        "enter",
+        "intervene",
+        "trust_yemen",
+        "seek_key",
+        "open"
+      ]
+    },
+    {
+      "end": "guardian",
+      "path": [
+        "arrival",
+        "market",
+        "yemen",
+        "council",
+        "cave",
+        "guardian"
+      ],
+      "choices": [
+        "enter",
+        "intervene",
+        "trust_yemen",
+        "seek_key",
+        "return"
+      ]
+    },
+    {
+      "end": "seal",
+      "path": [
+        "arrival",
+        "market",
+        "yemen",
+        "oldhouse",
+        "cave",
+        "seal"
+      ],
+      "choices": [
+        "enter",
+        "intervene",
+        "investigate",
+        "follow_clue",
+        "seal"
+      ]
+    },
+    {
+      "end": "crossing",
+      "path": [
+        "arrival",
+        "market",
+        "yemen",
+        "oldhouse",
+        "cave",
+        "crossing"
+      ],
+      "choices": [
+        "enter",
+        "intervene",
+        "investigate",
+        "follow_clue",
+        "open"
+      ]
+    },
+    {
+      "end": "guardian",
+      "path": [
+        "arrival",
+        "market",
+        "yemen",
+        "oldhouse",
+        "cave",
+        "guardian"
+      ],
+      "choices": [
+        "enter",
+        "intervene",
+        "investigate",
+        "follow_clue",
+        "return"
+      ]
+    },
+    {
+      "end": "unity",
+      "path": [
+        "arrival",
+        "market",
+        "yemen",
+        "oldhouse",
+        "gate",
+        "unity"
+      ],
+      "choices": [
+        "enter",
+        "intervene",
+        "investigate",
+        "warn_city",
+        "unite"
+      ]
+    },
+    {
+      "end": "guardian",
+      "path": [
+        "arrival",
+        "market",
+        "yemen",
+        "oldhouse",
+        "gate",
+        "guardian"
+      ],
+      "choices": [
+        "enter",
+        "intervene",
+        "investigate",
+        "warn_city",
+        "protect_city"
+      ]
+    },
+    {
+      "end": "exile",
+      "path": [
+        "arrival",
+        "market",
+        "yemen",
+        "oldhouse",
+        "gate",
+        "exile"
+      ],
+      "choices": [
+        "enter",
+        "intervene",
+        "investigate",
+        "warn_city",
+        "depart"
+      ]
+    },
+    {
+      "end": "seal",
+      "path": [
+        "arrival",
+        "market",
+        "aseel",
+        "oldhouse",
+        "cave",
+        "seal"
+      ],
+      "choices": [
+        "enter",
+        "leave",
+        "trust_aseel",
+        "follow_clue",
+        "seal"
+      ]
+    },
+    {
+      "end": "crossing",
+      "path": [
+        "arrival",
+        "market",
+        "aseel",
+        "oldhouse",
+        "cave",
+        "crossing"
+      ],
+      "choices": [
+        "enter",
+        "leave",
+        "trust_aseel",
+        "follow_clue",
+        "open"
+      ]
+    },
+    {
+      "end": "guardian",
+      "path": [
+        "arrival",
+        "market",
+        "aseel",
+        "oldhouse",
+        "cave",
+        "guardian"
+      ],
+      "choices": [
+        "enter",
+        "leave",
+        "trust_aseel",
+        "follow_clue",
+        "return"
+      ]
+    },
+    {
+      "end": "unity",
+      "path": [
+        "arrival",
+        "market",
+        "aseel",
+        "oldhouse",
+        "gate",
+        "unity"
+      ],
+      "choices": [
+        "enter",
+        "leave",
+        "trust_aseel",
+        "warn_city",
+        "unite"
+      ]
+    },
+    {
+      "end": "guardian",
+      "path": [
+        "arrival",
+        "market",
+        "aseel",
+        "oldhouse",
+        "gate",
+        "guardian"
+      ],
+      "choices": [
+        "enter",
+        "leave",
+        "trust_aseel",
+        "warn_city",
+        "protect_city"
+      ]
+    },
+    {
+      "end": "exile",
+      "path": [
+        "arrival",
+        "market",
+        "aseel",
+        "oldhouse",
+        "gate",
+        "exile"
+      ],
+      "choices": [
+        "enter",
+        "leave",
+        "trust_aseel",
+        "warn_city",
+        "depart"
+      ]
+    },
+    {
+      "end": "unity",
+      "path": [
+        "arrival",
+        "market",
+        "aseel",
+        "council",
+        "gate",
+        "unity"
+      ],
+      "choices": [
+        "enter",
+        "leave",
+        "ask_council",
+        "seek_treaty",
+        "unite"
+      ]
+    },
+    {
+      "end": "guardian",
+      "path": [
+        "arrival",
+        "market",
+        "aseel",
+        "council",
+        "gate",
+        "guardian"
+      ],
+      "choices": [
+        "enter",
+        "leave",
+        "ask_council",
+        "seek_treaty",
+        "protect_city"
+      ]
+    },
+    {
+      "end": "exile",
+      "path": [
+        "arrival",
+        "market",
+        "aseel",
+        "council",
+        "gate",
+        "exile"
+      ],
+      "choices": [
+        "enter",
+        "leave",
+        "ask_council",
+        "seek_treaty",
+        "depart"
+      ]
+    },
+    {
+      "end": "seal",
+      "path": [
+        "arrival",
+        "market",
+        "aseel",
+        "council",
+        "cave",
+        "seal"
+      ],
+      "choices": [
+        "enter",
+        "leave",
+        "ask_council",
+        "seek_key",
+        "seal"
+      ]
+    },
+    {
+      "end": "crossing",
+      "path": [
+        "arrival",
+        "market",
+        "aseel",
+        "council",
+        "cave",
+        "crossing"
+      ],
+      "choices": [
+        "enter",
+        "leave",
+        "ask_council",
+        "seek_key",
+        "open"
+      ]
+    },
+    {
+      "end": "guardian",
+      "path": [
+        "arrival",
+        "market",
+        "aseel",
+        "council",
+        "cave",
+        "guardian"
+      ],
+      "choices": [
+        "enter",
+        "leave",
+        "ask_council",
+        "seek_key",
+        "return"
+      ]
+    }
+  ]
+}

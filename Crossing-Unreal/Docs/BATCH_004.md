@@ -1,0 +1,4 @@
+# Batch 004 — Four-chapter runtime bridge
+Source changes: native ChapterDirector subsystem, built-in graph derived from Design/ChapterGraph.json, existing MarketStory event bridge, 3rd choice input, chapter/scene/ending metadata, diagnostic chapter HUD. No physical scene travel yet: scene IDs are metadata. Existing market interaction is still required to enter the graph. English draft dialogue is provisional; NSLOCTEXT enables future localization, but no Arabic locres is supplied. Direct narrative API can bypass market gating; use the director in gameplay. Save/load synchronization across the two subsystems remains pending.
+
+Data validation executed in JS during this batch: 13 unique nodes; 24 complete paths; 5 reachable endings; all paths visit four chapters; no cycles, missing destinations or unreachable nodes. This tests the design data, NOT native UE runtime. Compilation and PIE still pending.

@@ -21,6 +21,7 @@ public:
  UFUNCTION(BlueprintCallable, Category="Crossing|Interaction") void Interact();
  UFUNCTION(BlueprintCallable, Category="Crossing|Story") void ChooseIntervene();
  UFUNCTION(BlueprintCallable, Category="Crossing|Story") void ChooseLeave();
+ UFUNCTION(BlueprintCallable, Category="Crossing|Story") void ChooseThird();
  UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Crossing|Camera") TObjectPtr<USpringArmComponent> CameraBoom;
  UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Crossing|Camera") TObjectPtr<UCameraComponent> FollowCamera;
  UPROPERTY(EditDefaultsOnly, Category="Crossing|Control") float WalkSpeed = 240.f;

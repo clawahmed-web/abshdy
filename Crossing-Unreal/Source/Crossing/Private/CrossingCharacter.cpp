@@ -1,5 +1,6 @@
 #include "CrossingCharacter.h"
 #include "MarketStory.h"
+#include "CrossingChapterDirector.h"
 #include "MarketEncounter.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -38,6 +39,7 @@ void ACrossingCharacter::SetupPlayerInputComponent(UInputComponent* Input) {
  Input->BindAction("Interact",IE_Pressed,this,&ACrossingCharacter::Interact);
  Input->BindAction("Intervene",IE_Pressed,this,&ACrossingCharacter::ChooseIntervene);
  Input->BindAction("Leave",IE_Pressed,this,&ACrossingCharacter::ChooseLeave);
+ Input->BindAction("ThirdChoice",IE_Pressed,this,&ACrossingCharacter::ChooseThird);
 }
 bool ACrossingCharacter::CanMove() const {
  const UGameInstance* GI=GetGameInstance();
@@ -69,5 +71,6 @@ void ACrossingCharacter::Interact(){
  }
  if(Best)Best->TryObserve(this);
 }
-void ACrossingCharacter::ChooseIntervene(){if(auto* GI=GetGameInstance())if(auto* S=GI->GetSubsystem<UMarketStory>())S->ChooseIntervention(true);}
-void ACrossingCharacter::ChooseLeave(){if(auto* GI=GetGameInstance())if(auto* S=GI->GetSubsystem<UMarketStory>())S->ChooseIntervention(false);}
+void ACrossingCharacter::ChooseIntervene(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(0);}
+void ACrossingCharacter::ChooseLeave(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(1);}
+void ACrossingCharacter::ChooseThird(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(2);}

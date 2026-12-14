@@ -20,6 +20,9 @@ struct FCrossingNode {
  GENERATED_BODY()
  UPROPERTY(EditAnywhere,BlueprintReadOnly) FName Id;
  UPROPERTY(EditAnywhere,BlueprintReadOnly) FName Speaker;
+ UPROPERTY(EditAnywhere,BlueprintReadOnly) int32 Chapter=0;
+ UPROPERTY(EditAnywhere,BlueprintReadOnly) FName Scene;
+ UPROPERTY(EditAnywhere,BlueprintReadOnly) bool bEnding=false;
  UPROPERTY(EditAnywhere,BlueprintReadOnly) FText Line;
  UPROPERTY(EditAnywhere,BlueprintReadOnly) TArray<FCrossingChoice> Choices;
 };
