@@ -3,6 +3,7 @@
 #include "GameFramework/Character.h"
 #include "CrossingCharacter.generated.h"
 class USpringArmComponent;
+class ACrossingInspectable;
 class UCameraComponent;
 class UAnimInstance;
 class USkeletalMesh;
@@ -28,6 +29,7 @@ public:
  UFUNCTION(BlueprintCallable, Category="Crossing|Control") void StartSprint();
  UFUNCTION(BlueprintCallable, Category="Crossing|Control") void StopSprint();
  UFUNCTION(BlueprintCallable, Category="Crossing|Interaction") void Interact();
+ UFUNCTION(BlueprintPure, Category="Crossing|Interaction") ACrossingInspectable* FindInspectable()const;
  UFUNCTION(BlueprintCallable, Category="Crossing|Story") void ChooseIntervene();
  UFUNCTION(BlueprintCallable, Category="Crossing|Story") void ChooseLeave();
  UFUNCTION(BlueprintCallable, Category="Crossing|Story") void ChooseThird();

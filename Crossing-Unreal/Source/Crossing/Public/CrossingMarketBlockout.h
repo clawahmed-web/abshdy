@@ -37,5 +37,6 @@ private:
  void Sign(const FVector& Position,const FString& Label,float Size);
  void Anchor(FName Id,const FVector& Position);
  void BuildStoryLocations();
+ void Inspectable(const FVector& Position,FName Scene,const FText& Label,const FText& Description);
  ACrossingNPC* Person(const FVector& Position,const FString& Label);
 };

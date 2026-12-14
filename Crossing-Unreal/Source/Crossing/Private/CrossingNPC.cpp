@@ -34,6 +34,8 @@ ACrossingNPC::ACrossingNPC(){
 }
 void ACrossingNPC::BeginPlay(){
  Super::BeginPlay();
+ Home=GetActorLocation();
+ SetActorTickEnabled(bEnablePatrol&&PatrolOffsets.Num()>0);
  Nameplate->SetText(FText::FromName(CharacterId));
  if(Profile)ApplyProfile(Profile);
  else if(Body->GetSkeletalMeshAsset())for(const auto& Part:ProxyParts)Part->SetVisibility(false);
@@ -56,11 +58,13 @@ void ACrossingNPC::ReactToMarket(EMarketStage Stage){
  const bool bSelected=(Stage==EMarketStage::MeetYemen&&CharacterId==TEXT("Yemen"))||(Stage==EMarketStage::MeetAseel&&CharacterId==TEXT("Aseel"));
  Nameplate->SetTextRenderColor(bSelected?FColor::Green:FColor(255,220,90));
  for(const auto& Part:ProxyParts)Part->SetRelativeRotation(FRotator::ZeroRotator);
- SetActorTickEnabled(Stage==EMarketStage::Decision||bSelected);
+ SetActorTickEnabled(Stage==EMarketStage::Decision||bSelected||(Stage==EMarketStage::Arrival&&bEnablePatrol&&PatrolOffsets.Num()>0));
  OnMarketReaction(Stage);
 }
 void ACrossingNPC::Tick(float DeltaSeconds){
  Super::Tick(DeltaSeconds);
+ if(MarketStage==EMarketStage::Arrival&&bEnablePatrol&&PatrolOffsets.Num()>0){UpdatePatrol(DeltaSeconds);return;}
+ ActualSpeed=0.f;
  if(auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0)){
   const FVector Delta=Pawn->GetActorLocation()-GetActorLocation();
   if(Delta.SizeSquared2D()<FMath::Square(1000.f)&&Delta.SizeSquared2D()>1.f){
@@ -76,5 +80,38 @@ void ACrossingNPC::Tick(float DeltaSeconds){
  if(MarketStage!=EMarketStage::Decision&&GestureTime>2.f){
   for(const auto& Part:ProxyParts)Part->SetRelativeRotation(FRotator::ZeroRotator);
   SetActorTickEnabled(false);
+ }
+}
+
+void ACrossingNPC::ConfigurePatrol(const TArray<FVector>& Offsets){
+ PatrolOffsets=Offsets;PatrolIndex=0;WaitRemaining=0.f;
+ Home=GetActorLocation();bEnablePatrol=Offsets.Num()>0;
+ SetActorTickEnabled(bEnablePatrol&&MarketStage==EMarketStage::Arrival);
+}
+void ACrossingNPC::UpdatePatrol(float DeltaSeconds){
+ ActualSpeed=0.f;
+ if(WaitRemaining>0.f){WaitRemaining=FMath::Max(0.f,WaitRemaining-DeltaSeconds);}
+ else{
+  const FVector Offset=PatrolOffsets[PatrolIndex];
+  const FVector Target=Home+FVector(Offset.X,Offset.Y,0.f);
+  const FVector Delta=Target-GetActorLocation();
+  if(Delta.SizeSquared2D()<FMath::Square(8.f)){PatrolIndex=(PatrolIndex+1)%PatrolOffsets.Num();WaitRemaining=DwellSeconds;}
+  else{
+   const FVector Direction=Delta.GetSafeNormal2D();
+   const float Step=FMath::Min(static_cast<float>(Delta.Size2D()),PatrolSpeed*DeltaSeconds);
+   // Only for authored clear, flat prototype waypoints. Not a navigation mesh.
+   FHitResult Hit;
+   const FVector Before=GetActorLocation();
+   SetActorLocation(Before+Direction*Step,true,&Hit);
+   ActualSpeed=DeltaSeconds>0.f?FVector::Dist2D(Before,GetActorLocation())/DeltaSeconds:0.f;
+   SetActorRotation(FMath::RInterpTo(GetActorRotation(),Direction.Rotation(),DeltaSeconds,5.f));
+   if(Hit.bBlockingHit){PatrolIndex=(PatrolIndex+1)%PatrolOffsets.Num();WaitRemaining=DwellSeconds;}
+  }
+ }
+ if(!Body->GetSkeletalMeshAsset()&&ProxyParts.Num()==6){
+  WalkPhase+=DeltaSeconds*6.f;
+  const float Swing=FMath::Sin(WalkPhase)*22.f*FMath::Clamp(ActualSpeed/FMath::Max(PatrolSpeed,1.f),0.f,1.f);
+  ProxyParts[2]->SetRelativeRotation(FRotator(Swing,0,0));ProxyParts[3]->SetRelativeRotation(FRotator(-Swing,0,0));
+  ProxyParts[4]->SetRelativeRotation(FRotator(-Swing,0,0));ProxyParts[5]->SetRelativeRotation(FRotator(Swing,0,0));
  }
 }

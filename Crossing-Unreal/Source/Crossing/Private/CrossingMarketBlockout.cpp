@@ -7,6 +7,7 @@
 #include "Engine/GameInstance.h"
 #include "MarketEncounter.h"
 #include "CrossingNPC.h"
+#include "CrossingInspectable.h"
 #include "Kismet/GameplayStatics.h"
 #include "CrossingSceneAnchor.h"
 #include "CrossingSceneRouter.h"
@@ -118,6 +119,8 @@ void ACrossingMarketBlockout::BeginPlay(){
  auto* Yemen=Person(FVector(950,-110,-65),TEXT("Yemen"));
  auto* Aseel=Person(FVector(1040,110,-65),TEXT("Aseel"));
  auto* Merchant=Person(FVector(1080,-35,-65),TEXT("Merchant"));
+ if(auto* Walker=Person(FVector(500,175,-65),TEXT("Visitor")))Walker->ConfigurePatrol({FVector(0,0,0),GetActorRotation().RotateVector(FVector(190,0,0))});
+ if(auto* Walker=Person(FVector(1130,-175,-65),TEXT("Shopper")))Walker->ConfigurePatrol({FVector(0,0,0),GetActorRotation().RotateVector(FVector(130,0,0))});
  Piece(FVector(850,0,120),FVector(35,35,35),Sphere,false,TEXT("Gold"));
  Sign(FVector(850,0,195),TEXT("MARKET DISPUTE"),36.f);
  Sign(FVector(850,0,150),TEXT("Approach and press E / X"),24.f);
@@ -127,6 +130,17 @@ void ACrossingMarketBlockout::BeginPlay(){
  Encounter=GetWorld()->SpawnActor<AMarketEncounter>(GetActorTransform().TransformPosition(FVector(850,0,0)),GetActorRotation(),Params);
  if(Encounter)Encounter->SetParticipants(Yemen,Aseel,Merchant);
  BuildStoryLocations();
+ Inspectable(FVector(570,-230,0),TEXT("CityGate"),NSLOCTEXT("CrossingInspect","Stall","Market stall"),NSLOCTEXT("CrossingInspect","StallDesc","The market is busy. Merchants have gathered around the dispute."));
+ Inspectable(FVector(3900,-180,0),TEXT("OldHouse"),NSLOCTEXT("CrossingInspect","OldHouse","Old chest"),NSLOCTEXT("CrossingInspect","OldHouseDesc","An old chest holds records of the city's past."));
+ Inspectable(FVector(5320,0,30),TEXT("Council"),NSLOCTEXT("CrossingInspect","Council","Council table"),NSLOCTEXT("CrossingInspect","CouncilDesc","The council has gathered to discuss the city's future."));
+ Inspectable(FVector(6600,0,5),TEXT("Cave"),NSLOCTEXT("CrossingInspect","Key","Gate key"),NSLOCTEXT("CrossingInspect","KeyDesc","The key responds to the gate. The next decision is yours."));
+}
+void ACrossingMarketBlockout::Inspectable(const FVector& Position,FName Scene,const FText& Label,const FText& Description){
+ const FTransform Transform(GetActorRotation()+FRotator(0,180,0),GetActorTransform().TransformPosition(Position));
+ auto* A=GetWorld()->SpawnActorDeferred<ACrossingInspectable>(ACrossingInspectable::StaticClass(),Transform,this,nullptr,ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+ if(!A)return;
+ A->SceneId=Scene;A->Label=Label;A->Description=Description;
+ UGameplayStatics::FinishSpawningActor(A,Transform);
 }
 void ACrossingMarketBlockout::Anchor(FName Id,const FVector& Position){
  for(TActorIterator<ACrossingSceneAnchor> It(GetWorld());It;++It) if(It->SceneId==Id)return;

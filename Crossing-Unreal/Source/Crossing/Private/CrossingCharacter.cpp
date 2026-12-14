@@ -5,6 +5,9 @@
 #include "MarketStory.h"
 #include "CrossingChapterDirector.h"
 #include "MarketEncounter.h"
+#include "CrossingInspectable.h"
+#include "CrossingNarrative.h"
+#include "CrossingPlayerController.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -104,6 +107,7 @@ bool ACrossingCharacter::ApplyAppearance(USkeletalMesh* Body,TSubclassOf<UAnimIn
 }
 void ACrossingCharacter::Interact(){
  if(!CanMove()||!GetWorld())return;
+ if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsWorldMapOpen())return;
  AMarketEncounter* Best=nullptr;
  float Distance=MAX_flt;
  for(TActorIterator<AMarketEncounter> It(GetWorld());It;++It){
@@ -111,7 +115,17 @@ void ACrossingCharacter::Interact(){
  const float Range=FMath::Min(InteractionRange,It->EncounterZone->GetScaledSphereRadius());
  if(D<=FMath::Square(Range)&&D<=Distance){Best=*It;Distance=D;}
  }
- if(Best&&Best->TryObserve(this))GetCharacterMovement()->StopMovementImmediately();
+ if(Best&&Best->TryObserve(this)){GetCharacterMovement()->StopMovementImmediately();return;}
+ if(auto* Object=FindInspectable()){const FText Result=Object->Inspect(this);if(!Result.IsEmpty())SetStatus(Result);}
+}
+ACrossingInspectable* ACrossingCharacter::FindInspectable()const{
+ if(!GetWorld())return nullptr;
+ ACrossingInspectable* Best=nullptr;float Distance=FMath::Square(InteractionRange);
+ for(TActorIterator<ACrossingInspectable> It(GetWorld());It;++It){
+  const float D=FVector::DistSquared(GetActorLocation(),It->GetActorLocation());
+  if(D<=Distance&&It->CanInspect(this)){Best=*It;Distance=D;}
+ }
+ return Best;
 }
 void ACrossingCharacter::ChooseIntervene(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(0);}
 void ACrossingCharacter::ChooseLeave(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(1);}

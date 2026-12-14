@@ -40,3 +40,6 @@ Source work 071/072/076/077/079/081: ambience and gain controls, mute/skip bindi
 
 ## Batch 017 — world atlas and on-demand preview geometry
 Source work 031/084/085/086: M atlas for all 69 approved locations, post-ending preview travel in fallback world, alternating temporary preview cells. Static catalog/pagination checks passed; UE compile and runtime acceptance pending. Not actual map streaming or finished environments. Deferred locations unchanged; 50-patch batch incomplete.
+
+## Batch 018 — inspectable objects and ambient NPC routines
+Source work for 042 (flat waypoint prototype only), 043 (two ambient walkers), 045 (patrol/dwell), 046/047/048 (nearby inspectable objects and prompts). Four inspectable story props with descriptions; no inventory or narrative mutation. No navmesh, realistic animation, engine compilation or acceptance. Deferred dimensions untouched.

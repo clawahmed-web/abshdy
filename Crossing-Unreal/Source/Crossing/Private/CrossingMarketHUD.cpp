@@ -11,6 +11,7 @@
 #include "EngineUtils.h"
 #include "MarketEncounter.h"
 #include "CrossingCharacter.h"
+#include "CrossingInspectable.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/Pawn.h"
 #include "Components/SphereComponent.h"
@@ -49,6 +50,7 @@ void ACrossingMarketHUD::DrawHUD(){
  }
  if(!Line.IsEmpty())DrawText(Line,FLinearColor::White,X,TextY,Font,Scale);
  const float ChoiceY=TextY+29.f*Scale;
+ if(Controlled)if(const auto* Object=Controlled->FindInspectable())DrawText(FString::Printf(TEXT("E Inspect: %s"),*Object->Label.ToString()),FLinearColor(.5f,.85f,1.f),X,Canvas->ClipY*.51f,Small);
  if(N.Id==TEXT("arrival")){
   const auto* Pawn=PlayerOwner?PlayerOwner->GetPawn():nullptr;
   AMarketEncounter* Nearest=nullptr;
