@@ -10,3 +10,6 @@ Source changes for 009, 031, 056, 085, 091: save replay/market synchronization a
 
 ## Batch 006
 011,016,019,021,082 source changes: appearance profile, skeleton guard, LOD, initial walk speed, quick save/load. No UE acceptance tests executed; 0/100 fully accepted. See Docs/BATCH_006.md.
+
+## Batch 007
+031,071,072,077,079: scene anchor root and optional node-driven cinematic/audio presentation source. Source/data parity check passed (13 nodes, 17 edges). No actual sequence/audio assets or UE tests; 0/100 fully accepted. See Docs/BATCH_007.md.
