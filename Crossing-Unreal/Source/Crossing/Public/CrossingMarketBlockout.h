@@ -3,6 +3,8 @@
 #include "GameFramework/Actor.h"
 #include "CrossingMarketBlockout.generated.h"
 class UStaticMesh;
+class UMaterialInterface;
+class UMaterialInstanceDynamic;
 class AMarketEncounter;
 class ACrossingNPC;
 class ACrossingSceneAnchor;
@@ -17,8 +19,13 @@ public:
 private:
  UPROPERTY() TObjectPtr<UStaticMesh> Cube;
  UPROPERTY() TObjectPtr<UStaticMesh> Sphere;
+ UPROPERTY() TObjectPtr<UMaterialInterface> BaseMaterial;
+ UPROPERTY() TMap<FName,TObjectPtr<UMaterialInstanceDynamic>> Palette;
+ UMaterialInstanceDynamic* GetSurface(FName Surface);
+ void EnsureLighting();
+ void FurnishSet(FName Id,const FVector& Origin);
  UPROPERTY() TObjectPtr<AMarketEncounter> Encounter;
- void Piece(const FVector& Position,const FVector& Size,UStaticMesh* Mesh,bool bSolid);
+ void Piece(const FVector& Position,const FVector& Size,UStaticMesh* Mesh,bool bSolid,FName Surface=NAME_None,FRotator Rotation=FRotator::ZeroRotator);
  void Sign(const FVector& Position,const FString& Label,float Size);
  void Anchor(FName Id,const FVector& Position);
  void BuildStoryLocations();

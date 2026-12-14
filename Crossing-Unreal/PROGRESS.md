@@ -25,3 +25,6 @@ Source changes: 012 temporary articulated player proxy (not final human), 021/02
 
 ## Batch 012 — NPC integration and reactions
 Source work on 013/014/015/016/019/041/044/049: native profile-driven NPC actors, skeleton compatibility checks, LOD and transform application, runtime proxy reactions on market decisions, role-specific selection highlight, and participant wiring. No real meshes or animation clips supplied, no navigation AI or UE tests. Updated editor documentation for UE5.9. The 50-patch batch remains incomplete.
+
+## Batch 013 — visual differentiation and lighting
+Source work for 032–034, 035 (OldHouse only), 073, 074, 086: market canopy colors, stalls with goods, gate trim, differentiated square/house/council/cave props, reusable material palette and fallback directional/skylight only if absent. This remains temporary geometry; material parameter and lighting behavior need UE verification. No authored assets or UE compile. 50-patch batch incomplete.
