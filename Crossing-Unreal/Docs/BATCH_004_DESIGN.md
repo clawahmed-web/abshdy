@@ -1,0 +1,2 @@
+# Batch 004 — revised scope and data design
+Validated in JavaScript before commit: 69 unique world nodes, 50 additional locations, all connected from Market; 24 narrative paths, exactly five reachable ending IDs, all paths traverse chapters 1–4. This checks design data only. No Unreal importer, playable map, character models, compilation or runtime tests yet. Existing UE source unchanged. The story graph is proposed, subject to user revision.

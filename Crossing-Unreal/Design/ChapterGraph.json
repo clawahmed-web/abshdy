@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "start": "arrival",
+  "chapters": [
+    "دخول المدينة",
+    "الحليف",
+    "سر المدينة",
+    "مصير البوابة"
+  ],
+  "endingLabels": {
+    "unity": "اتحاد العالمين",
+    "guardian": "حارس المدينة",
+    "exile": "الرحيل",
+    "seal": "إغلاق البوابة",
+    "crossing": "عبور المجهول"
+  },
+  "nodes": [
+    {
+      "id": "arrival",
+      "chapter": 1,
+      "scene": "CityGate",
+      "choices": [
+        [
+          "enter",
+          "market"
+        ]
+      ]
+    },
+    {
+      "id": "market",
+      "chapter": 1,
+      "scene": "Market",
+      "choices": [
+        [
+          "intervene",
+          "yemen"
+        ],
+        [
+          "leave",
+          "aseel"
+        ]
+      ]
+    },
+    {
+      "id": "yemen",
+      "chapter": 2,
+      "scene": "Square",
+      "choices": [
+        [
+          "trust_yemen",
+          "council"
+        ],
+        [
+          "investigate",
+          "oldhouse"
+        ]
+      ]
+    },
+    {
+      "id": "aseel",
+      "chapter": 2,
+      "scene": "OldHouse",
+      "choices": [
+        [
+          "trust_aseel",
+          "oldhouse"
+        ],
+        [
+          "ask_council",
+          "council"
+        ]
+      ]
+    },
+    {
+      "id": "council",
+      "chapter": 3,
+      "scene": "Council",
+      "choices": [
+        [
+          "seek_treaty",
+          "gate"
+        ],
+        [
+          "seek_key",
+          "cave"
+        ]
+      ]
+    },
+    {
+      "id": "oldhouse",
+      "chapter": 3,
+      "scene": "OldHouse",
+      "choices": [
+        [
+          "follow_clue",
+          "cave"
+        ],
+        [
+          "warn_city",
+          "gate"
+        ]
+      ]
+    },
+    {
+      "id": "gate",
+      "chapter": 4,
+      "scene": "CityGate",
+      "choices": [
+        [
+          "unite",
+          "unity"
+        ],
+        [
+          "protect_city",
+          "guardian"
+        ],
+        [
+          "depart",
+          "exile"
+        ]
+      ]
+    },
+    {
+      "id": "cave",
+      "chapter": 4,
+      "scene": "Cave",
+      "choices": [
+        [
+          "seal",
+          "seal"
+        ],
+        [
+          "open",
+          "crossing"
+        ],
+        [
+          "return",
+          "guardian"
+        ]
+      ]
+    },
+    {
+      "id": "unity",
+      "chapter": 4,
+      "ending": true,
+      "choices": []
+    },
+    {
+      "id": "guardian",
+      "chapter": 4,
+      "ending": true,
+      "choices": []
+    },
+    {
+      "id": "exile",
+      "chapter": 4,
+      "ending": true,
+      "choices": []
+    },
+    {
+      "id": "seal",
+      "chapter": 4,
+      "ending": true,
+      "choices": []
+    },
+    {
+      "id": "crossing",
+      "chapter": 4,
+      "ending": true,
+      "choices": []
+    }
+  ]
+}

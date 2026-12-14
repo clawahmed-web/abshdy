@@ -1,0 +1,851 @@
+{
+  "version": 1,
+  "start": "Market",
+  "scenes": [
+    {
+      "id": "Market",
+      "title": "السوق",
+      "region": "City",
+      "status": "planned",
+      "extra": false
+    },
+    {
+      "id": "CityGate",
+      "title": "بوابات المدينة",
+      "region": "City",
+      "status": "planned",
+      "extra": false
+    },
+    {
+      "id": "OldHouse",
+      "title": "البيت القديم",
+      "region": "City",
+      "status": "planned",
+      "extra": false
+    },
+    {
+      "id": "MerchantHome",
+      "title": "داخل بيت التاجر",
+      "region": "City",
+      "status": "planned",
+      "extra": false
+    },
+    {
+      "id": "GuardHome",
+      "title": "داخل بيت الحارس",
+      "region": "City",
+      "status": "planned",
+      "extra": false
+    },
+    {
+      "id": "ScholarHome",
+      "title": "داخل بيت الباحث",
+      "region": "City",
+      "status": "planned",
+      "extra": false
+    },
+    {
+      "id": "ArtisanHome",
+      "title": "داخل بيت الحرفي",
+      "region": "City",
+      "status": "planned",
+      "extra": false
+    },
+    {
+      "id": "MediaPlatform",
+      "title": "منصة الإعلام",
+      "region": "City",
+      "status": "planned",
+      "extra": false
+    },
+    {
+      "id": "Square",
+      "title": "الميدان",
+      "region": "City",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "SpiceAlley",
+      "title": "زقاق العطارين",
+      "region": "City",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "TextileMarket",
+      "title": "سوق الأقمشة",
+      "region": "City",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "Smithy",
+      "title": "ورشة الحداد",
+      "region": "City",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "Inn",
+      "title": "النزل",
+      "region": "City",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "CityLibrary",
+      "title": "المكتبة",
+      "region": "City",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "GuardHall",
+      "title": "مقر الحرس",
+      "region": "City",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "ClockTower",
+      "title": "برج الساعة",
+      "region": "City",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "CanalBridge",
+      "title": "جسر القناة",
+      "region": "City",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "Docks",
+      "title": "المرفأ",
+      "region": "City",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "Palace",
+      "title": "القصر",
+      "region": "Palace",
+      "status": "planned",
+      "extra": false
+    },
+    {
+      "id": "Garden",
+      "title": "جنينة القصر",
+      "region": "Palace",
+      "status": "planned",
+      "extra": false
+    },
+    {
+      "id": "EastBalcony",
+      "title": "الشرفة الشرقية",
+      "region": "Palace",
+      "status": "planned",
+      "extra": false
+    },
+    {
+      "id": "WestBalcony",
+      "title": "الشرفة الغربية",
+      "region": "Palace",
+      "status": "planned",
+      "extra": false
+    },
+    {
+      "id": "RoyalBalcony",
+      "title": "الشرفة الملكية",
+      "region": "Palace",
+      "status": "planned",
+      "extra": false
+    },
+    {
+      "id": "Throne",
+      "title": "قاعة العرش",
+      "region": "Palace",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "RoyalSuite",
+      "title": "الجناح الملكي",
+      "region": "Palace",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "Banquet",
+      "title": "قاعة الولائم",
+      "region": "Palace",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "Council",
+      "title": "قاعة المجلس",
+      "region": "Palace",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "PalaceLibrary",
+      "title": "المكتبة الملكية",
+      "region": "Palace",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "Kitchen",
+      "title": "مطبخ القصر",
+      "region": "Palace",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "MirrorHall",
+      "title": "قاعة المرايا",
+      "region": "Palace",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "Servants",
+      "title": "جناح العاملين",
+      "region": "Palace",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "Treasury",
+      "title": "الخزانة",
+      "region": "Palace",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "Observatory",
+      "title": "المرصد",
+      "region": "Palace",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "Desert",
+      "title": "الصحراء",
+      "region": "Desert",
+      "status": "planned",
+      "extra": false
+    },
+    {
+      "id": "Lake",
+      "title": "البحيرة",
+      "region": "Desert",
+      "status": "planned",
+      "extra": false
+    },
+    {
+      "id": "FishOasis",
+      "title": "واحة السمك",
+      "region": "Desert",
+      "status": "planned",
+      "extra": false
+    },
+    {
+      "id": "Cave",
+      "title": "الكهف",
+      "region": "Desert",
+      "status": "planned",
+      "extra": false
+    },
+    {
+      "id": "Dunes",
+      "title": "الكثبان",
+      "region": "Desert",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "Caravan",
+      "title": "مخيم القافلة",
+      "region": "Desert",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "Temple",
+      "title": "المعبد المهجور",
+      "region": "Desert",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "SaltFlats",
+      "title": "السهول الملحية",
+      "region": "Desert",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "Canyon",
+      "title": "الوادي",
+      "region": "Desert",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "OasisVillage",
+      "title": "قرية الواحة",
+      "region": "Desert",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "Waterfall",
+      "title": "الشلال",
+      "region": "Desert",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "Reeds",
+      "title": "شاطئ القصب",
+      "region": "Desert",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "CrystalCave",
+      "title": "كهف البلورات",
+      "region": "Desert",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "UndergroundRiver",
+      "title": "النهر الجوفي",
+      "region": "Desert",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "CloudPalace",
+      "title": "قصر السحاب",
+      "region": "Sky",
+      "status": "planned",
+      "extra": false
+    },
+    {
+      "id": "CloudBridge",
+      "title": "جسر السحاب",
+      "region": "Sky",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "FloatingIsland",
+      "title": "الجزيرة الطافية",
+      "region": "Sky",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "SkyHarbor",
+      "title": "ميناء السماء",
+      "region": "Sky",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "WindShrine",
+      "title": "معبد الرياح",
+      "region": "Sky",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "CloudGarden",
+      "title": "حديقة الغيوم",
+      "region": "Sky",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "SkyArchive",
+      "title": "أرشيف السماء",
+      "region": "Sky",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "StormTower",
+      "title": "برج العواصف",
+      "region": "Sky",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "SunTerrace",
+      "title": "شرفة الشمس",
+      "region": "Sky",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "MoonGallery",
+      "title": "رواق القمر",
+      "region": "Sky",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "StarChamber",
+      "title": "غرفة النجوم",
+      "region": "Sky",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "PortalNexus",
+      "title": "ملتقى البوابات",
+      "region": "Other",
+      "status": "planned",
+      "extra": false
+    },
+    {
+      "id": "FrozenForest",
+      "title": "الغابة المتجمدة",
+      "region": "Other",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "IcePalace",
+      "title": "قصر الجليد",
+      "region": "Other",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "EmberValley",
+      "title": "وادي الجمر",
+      "region": "Other",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "ObsidianHall",
+      "title": "قاعة السبج",
+      "region": "Other",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "MirrorCity",
+      "title": "مدينة المرايا",
+      "region": "Other",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "TimeLibrary",
+      "title": "مكتبة الزمن",
+      "region": "Other",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "AncientForest",
+      "title": "الغابة القديمة",
+      "region": "Other",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "GiantTree",
+      "title": "الشجرة العملاقة",
+      "region": "Other",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "SunkenRuins",
+      "title": "الأطلال الغارقة",
+      "region": "Other",
+      "status": "planned",
+      "extra": true
+    },
+    {
+      "id": "TwilightCliff",
+      "title": "جرف الشفق",
+      "region": "Other",
+      "status": "planned",
+      "extra": true
+    }
+  ],
+  "links": [
+    {
+      "a": "Market",
+      "b": "CityGate",
+      "type": "walk"
+    },
+    {
+      "a": "Market",
+      "b": "OldHouse",
+      "type": "walk"
+    },
+    {
+      "a": "Market",
+      "b": "MerchantHome",
+      "type": "walk"
+    },
+    {
+      "a": "Market",
+      "b": "GuardHome",
+      "type": "walk"
+    },
+    {
+      "a": "Market",
+      "b": "ScholarHome",
+      "type": "walk"
+    },
+    {
+      "a": "Market",
+      "b": "ArtisanHome",
+      "type": "walk"
+    },
+    {
+      "a": "Market",
+      "b": "MediaPlatform",
+      "type": "walk"
+    },
+    {
+      "a": "Market",
+      "b": "Square",
+      "type": "walk"
+    },
+    {
+      "a": "Market",
+      "b": "SpiceAlley",
+      "type": "walk"
+    },
+    {
+      "a": "Market",
+      "b": "TextileMarket",
+      "type": "walk"
+    },
+    {
+      "a": "Market",
+      "b": "Smithy",
+      "type": "walk"
+    },
+    {
+      "a": "Market",
+      "b": "Inn",
+      "type": "walk"
+    },
+    {
+      "a": "Market",
+      "b": "CityLibrary",
+      "type": "walk"
+    },
+    {
+      "a": "Market",
+      "b": "GuardHall",
+      "type": "walk"
+    },
+    {
+      "a": "Market",
+      "b": "ClockTower",
+      "type": "walk"
+    },
+    {
+      "a": "Market",
+      "b": "CanalBridge",
+      "type": "walk"
+    },
+    {
+      "a": "Market",
+      "b": "Docks",
+      "type": "walk"
+    },
+    {
+      "a": "Palace",
+      "b": "Garden",
+      "type": "walk"
+    },
+    {
+      "a": "Palace",
+      "b": "EastBalcony",
+      "type": "walk"
+    },
+    {
+      "a": "Palace",
+      "b": "WestBalcony",
+      "type": "walk"
+    },
+    {
+      "a": "Palace",
+      "b": "RoyalBalcony",
+      "type": "walk"
+    },
+    {
+      "a": "Palace",
+      "b": "Throne",
+      "type": "walk"
+    },
+    {
+      "a": "Palace",
+      "b": "RoyalSuite",
+      "type": "walk"
+    },
+    {
+      "a": "Palace",
+      "b": "Banquet",
+      "type": "walk"
+    },
+    {
+      "a": "Palace",
+      "b": "Council",
+      "type": "walk"
+    },
+    {
+      "a": "Palace",
+      "b": "PalaceLibrary",
+      "type": "walk"
+    },
+    {
+      "a": "Palace",
+      "b": "Kitchen",
+      "type": "walk"
+    },
+    {
+      "a": "Palace",
+      "b": "MirrorHall",
+      "type": "walk"
+    },
+    {
+      "a": "Palace",
+      "b": "Servants",
+      "type": "walk"
+    },
+    {
+      "a": "Palace",
+      "b": "Treasury",
+      "type": "walk"
+    },
+    {
+      "a": "Palace",
+      "b": "Observatory",
+      "type": "walk"
+    },
+    {
+      "a": "Desert",
+      "b": "Lake",
+      "type": "walk"
+    },
+    {
+      "a": "Desert",
+      "b": "FishOasis",
+      "type": "walk"
+    },
+    {
+      "a": "Desert",
+      "b": "Cave",
+      "type": "walk"
+    },
+    {
+      "a": "Desert",
+      "b": "Dunes",
+      "type": "walk"
+    },
+    {
+      "a": "Desert",
+      "b": "Caravan",
+      "type": "walk"
+    },
+    {
+      "a": "Desert",
+      "b": "Temple",
+      "type": "walk"
+    },
+    {
+      "a": "Desert",
+      "b": "SaltFlats",
+      "type": "walk"
+    },
+    {
+      "a": "Desert",
+      "b": "Canyon",
+      "type": "walk"
+    },
+    {
+      "a": "Desert",
+      "b": "OasisVillage",
+      "type": "walk"
+    },
+    {
+      "a": "Desert",
+      "b": "Waterfall",
+      "type": "walk"
+    },
+    {
+      "a": "Desert",
+      "b": "Reeds",
+      "type": "walk"
+    },
+    {
+      "a": "Desert",
+      "b": "CrystalCave",
+      "type": "walk"
+    },
+    {
+      "a": "Desert",
+      "b": "UndergroundRiver",
+      "type": "walk"
+    },
+    {
+      "a": "CloudPalace",
+      "b": "CloudBridge",
+      "type": "walk"
+    },
+    {
+      "a": "CloudPalace",
+      "b": "FloatingIsland",
+      "type": "walk"
+    },
+    {
+      "a": "CloudPalace",
+      "b": "SkyHarbor",
+      "type": "walk"
+    },
+    {
+      "a": "CloudPalace",
+      "b": "WindShrine",
+      "type": "walk"
+    },
+    {
+      "a": "CloudPalace",
+      "b": "CloudGarden",
+      "type": "walk"
+    },
+    {
+      "a": "CloudPalace",
+      "b": "SkyArchive",
+      "type": "walk"
+    },
+    {
+      "a": "CloudPalace",
+      "b": "StormTower",
+      "type": "walk"
+    },
+    {
+      "a": "CloudPalace",
+      "b": "SunTerrace",
+      "type": "walk"
+    },
+    {
+      "a": "CloudPalace",
+      "b": "MoonGallery",
+      "type": "walk"
+    },
+    {
+      "a": "CloudPalace",
+      "b": "StarChamber",
+      "type": "walk"
+    },
+    {
+      "a": "PortalNexus",
+      "b": "FrozenForest",
+      "type": "walk"
+    },
+    {
+      "a": "PortalNexus",
+      "b": "IcePalace",
+      "type": "walk"
+    },
+    {
+      "a": "PortalNexus",
+      "b": "EmberValley",
+      "type": "walk"
+    },
+    {
+      "a": "PortalNexus",
+      "b": "ObsidianHall",
+      "type": "walk"
+    },
+    {
+      "a": "PortalNexus",
+      "b": "MirrorCity",
+      "type": "walk"
+    },
+    {
+      "a": "PortalNexus",
+      "b": "TimeLibrary",
+      "type": "walk"
+    },
+    {
+      "a": "PortalNexus",
+      "b": "AncientForest",
+      "type": "walk"
+    },
+    {
+      "a": "PortalNexus",
+      "b": "GiantTree",
+      "type": "walk"
+    },
+    {
+      "a": "PortalNexus",
+      "b": "SunkenRuins",
+      "type": "walk"
+    },
+    {
+      "a": "PortalNexus",
+      "b": "TwilightCliff",
+      "type": "walk"
+    },
+    {
+      "a": "CityGate",
+      "b": "Palace",
+      "type": "walk"
+    },
+    {
+      "a": "CityGate",
+      "b": "Desert",
+      "type": "walk"
+    },
+    {
+      "a": "Palace",
+      "b": "CloudPalace",
+      "type": "portal"
+    },
+    {
+      "a": "CloudPalace",
+      "b": "PortalNexus",
+      "type": "portal"
+    },
+    {
+      "a": "FishOasis",
+      "b": "Lake",
+      "type": "walk"
+    },
+    {
+      "a": "Lake",
+      "b": "Cave",
+      "type": "walk"
+    }
+  ],
+  "deferred": [
+    "زاكولا",
+    "ديكور",
+    "الحواجز",
+    "صاحبة الصوت / الاسم",
+    "مشايات الفضاء",
+    "خلفية الفضاء",
+    "بُعد أو كوكب إضافي",
+    "بوابات إضافية"
+  ]
+}
