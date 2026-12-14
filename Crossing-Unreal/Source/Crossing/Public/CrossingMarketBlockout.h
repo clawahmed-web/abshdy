@@ -4,6 +4,7 @@
 #include "CrossingMarketBlockout.generated.h"
 class UStaticMesh;
 class AMarketEncounter;
+class ACrossingNPC;
 class ACrossingSceneAnchor;
 class ACrossingSceneRouter;
 // Runtime-only greybox used when a map has no authored encounter.
@@ -21,5 +22,5 @@ private:
  void Sign(const FVector& Position,const FString& Label,float Size);
  void Anchor(FName Id,const FVector& Position);
  void BuildStoryLocations();
- void Person(const FVector& Position,const FString& Label);
+ ACrossingNPC* Person(const FVector& Position,const FString& Label);
 };

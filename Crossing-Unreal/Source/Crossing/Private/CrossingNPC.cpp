@@ -1,0 +1,80 @@
+#include "CrossingNPC.h"
+#include "CrossingAppearanceProfile.h"
+#include "Animation/AnimBlueprintGeneratedClass.h"
+#include "Animation/AnimInstance.h"
+#include "Components/SceneComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/TextRenderComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
+#include "GameFramework/Pawn.h"
+#include "Kismet/GameplayStatics.h"
+#include "UObject/ConstructorHelpers.h"
+ACrossingNPC::ACrossingNPC(){
+ PrimaryActorTick.bCanEverTick=true;
+ PrimaryActorTick.bStartWithTickEnabled=false;
+ RootComponent=CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+ Body=CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Body"));
+ Body->SetupAttachment(RootComponent);Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+ Nameplate=CreateDefaultSubobject<UTextRenderComponent>(TEXT("Name"));
+ Nameplate->SetupAttachment(RootComponent);Nameplate->SetRelativeLocation(FVector(0,0,195));
+ Nameplate->SetHorizontalAlignment(EHTA_Center);Nameplate->SetWorldSize(24.f);
+ Nameplate->SetTextRenderColor(FColor(255,220,90));
+ static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
+ static ConstructorHelpers::FObjectFinder<UStaticMesh> Sphere(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+ const FVector Positions[]={FVector(0,0,155),FVector(0,0,110),FVector(0,-25,105),FVector(0,25,105),FVector(0,-11,40),FVector(0,11,40)};
+ const FVector Scales[]={FVector(.30,.27,.30),FVector(.25,.40,.55),FVector(.15,.15,.58),FVector(.15,.15,.58),FVector(.18,.18,.76),FVector(.18,.18,.76)};
+ for(int32 I=0;I<6;++I){
+  auto* Part=CreateDefaultSubobject<UStaticMeshComponent>(FName(*FString::Printf(TEXT("Proxy%d"),I)));
+  Part->SetupAttachment(RootComponent);Part->SetStaticMesh(I==0?Sphere.Object:Cube.Object);
+  Part->SetRelativeLocation(Positions[I]);Part->SetRelativeScale3D(Scales[I]);
+  Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);ProxyParts.Add(Part);
+ }
+}
+void ACrossingNPC::BeginPlay(){
+ Super::BeginPlay();
+ Nameplate->SetText(FText::FromName(CharacterId));
+ if(Profile)ApplyProfile(Profile);
+ else if(Body->GetSkeletalMeshAsset())for(const auto& Part:ProxyParts)Part->SetVisibility(false);
+}
+bool ACrossingNPC::ApplyProfile(UCrossingAppearanceProfile* NewProfile){
+ if(!NewProfile)return false;
+ if(!NewProfile->CharacterId.IsNone()&&NewProfile->CharacterId!=CharacterId)return false;
+ auto* Mesh=NewProfile->Body.LoadSynchronous();
+ if(!Mesh||!Mesh->GetSkeleton())return false;
+ auto* Animation=NewProfile->Animation.LoadSynchronous();
+ if(!NewProfile->Animation.IsNull()&&!Animation)return false;
+ if(const auto* BP=Cast<UAnimBlueprintGeneratedClass>(Animation))if(BP->GetTargetSkeleton()!=Mesh->GetSkeleton())return false;
+ Body->SetSkeletalMesh(Mesh);Body->SetAnimInstanceClass(Animation);
+ Body->SetRelativeTransform(NewProfile->MeshTransform);Body->SetForcedLOD(NewProfile->ForcedLOD);
+ for(const auto& Part:ProxyParts)Part->SetVisibility(false);
+ Profile=NewProfile;return true;
+}
+void ACrossingNPC::ReactToMarket(EMarketStage Stage){
+ MarketStage=Stage;GestureTime=0.f;
+ const bool bSelected=(Stage==EMarketStage::MeetYemen&&CharacterId==TEXT("Yemen"))||(Stage==EMarketStage::MeetAseel&&CharacterId==TEXT("Aseel"));
+ Nameplate->SetTextRenderColor(bSelected?FColor::Green:FColor(255,220,90));
+ for(const auto& Part:ProxyParts)Part->SetRelativeRotation(FRotator::ZeroRotator);
+ SetActorTickEnabled(Stage==EMarketStage::Decision||bSelected);
+ OnMarketReaction(Stage);
+}
+void ACrossingNPC::Tick(float DeltaSeconds){
+ Super::Tick(DeltaSeconds);
+ if(auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0)){
+  const FVector Delta=Pawn->GetActorLocation()-GetActorLocation();
+  if(Delta.SizeSquared2D()<FMath::Square(1000.f)&&Delta.SizeSquared2D()>1.f){
+   SetActorRotation(FMath::RInterpTo(GetActorRotation(),FRotator(0,Delta.Rotation().Yaw,0),DeltaSeconds,5.f));
+  }
+ }
+ GestureTime+=DeltaSeconds;
+ if(!Body->GetSkeletalMeshAsset()&&ProxyParts.Num()==6){
+  const float Angle=FMath::Sin(GestureTime*4.f)*18.f;
+  ProxyParts[2]->SetRelativeRotation(FRotator(Angle,0,0));
+  ProxyParts[3]->SetRelativeRotation(FRotator(-Angle,0,0));
+ }
+ if(MarketStage!=EMarketStage::Decision&&GestureTime>2.f){
+  for(const auto& Part:ProxyParts)Part->SetRelativeRotation(FRotator::ZeroRotator);
+  SetActorTickEnabled(false);
+ }
+}

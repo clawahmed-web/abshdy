@@ -16,6 +16,8 @@ public:
  UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Crossing|Market") TObjectPtr<USphereComponent> EncounterZone;
  UPROPERTY(EditInstanceOnly,BlueprintReadOnly,Category="Crossing|Market") TObjectPtr<AActor> Yemen;
  UPROPERTY(EditInstanceOnly,BlueprintReadOnly,Category="Crossing|Market") TObjectPtr<AActor> Aseel;
+ UPROPERTY(EditInstanceOnly,BlueprintReadOnly,Category="Crossing|Market") TObjectPtr<AActor> Merchant;
+ UFUNCTION(BlueprintCallable,Category="Crossing|Market") void SetParticipants(AActor* InYemen,AActor* InAseel,AActor* InMerchant);
  UFUNCTION(BlueprintImplementableEvent,Category="Crossing|Market") void OnEncounterStage(EMarketStage Stage);
 private:
  UFUNCTION() void HandleStage(EMarketStage Stage);

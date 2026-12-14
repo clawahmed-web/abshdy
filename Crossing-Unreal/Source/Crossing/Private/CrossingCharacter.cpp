@@ -158,7 +158,11 @@ void ACrossingCharacter::Tick(float DeltaSeconds){
 }
 
 bool ACrossingCharacter::ApplyProfile(UCrossingAppearanceProfile* Profile){
- if(!Profile||!ApplyAppearance(Profile->Body.LoadSynchronous(),Profile->Animation.LoadSynchronous()))return false;
+ if(!Profile||(!Profile->CharacterId.IsNone()&&Profile->CharacterId!=TEXT("Khaled")))return false;
+ auto* Body=Profile->Body.LoadSynchronous();
+ auto* Animation=Profile->Animation.LoadSynchronous();
+ if(!Profile->Animation.IsNull()&&!Animation)return false;
+ if(!ApplyAppearance(Body,Animation))return false;
  GetMesh()->SetRelativeTransform(Profile->MeshTransform);
  GetMesh()->SetForcedLOD(Profile->ForcedLOD);
  AppearanceProfile=Profile;return true;

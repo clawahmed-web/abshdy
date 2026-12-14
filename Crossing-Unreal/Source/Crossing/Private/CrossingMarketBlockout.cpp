@@ -1,5 +1,7 @@
 #include "CrossingMarketBlockout.h"
 #include "MarketEncounter.h"
+#include "CrossingNPC.h"
+#include "Kismet/GameplayStatics.h"
 #include "CrossingSceneAnchor.h"
 #include "CrossingSceneRouter.h"
 #include "EngineUtils.h"
@@ -39,13 +41,13 @@ void ACrossingMarketBlockout::Sign(const FVector& Position,const FString& Label,
  Text->SetText(FText::FromString(Label));
  Text->RegisterComponent();
 }
-void ACrossingMarketBlockout::Person(const FVector& Position,const FString& Label){
- // Temporary silhouettes only; replace with rigged human assets.
- Piece(Position+FVector(0,0,50),FVector(35,40,75),Cube,false);
- Piece(Position+FVector(0,0,105),FVector(30,30,30),Sphere,false);
- Piece(Position+FVector(0,-12,-2),FVector(20,18,45),Cube,false);
- Piece(Position+FVector(0,12,-2),FVector(20,18,45),Cube,false);
- Sign(Position+FVector(0,0,145),Label,24.f);
+ACrossingNPC* ACrossingMarketBlockout::Person(const FVector& Position,const FString& Label){
+ const FTransform Transform(GetActorRotation()+FRotator(0,180,0),GetActorTransform().TransformPosition(Position-FVector(0,0,40)));
+ auto* NPC=GetWorld()->SpawnActorDeferred<ACrossingNPC>(ACrossingNPC::StaticClass(),Transform,this,nullptr,ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+ if(!NPC)return nullptr;
+ NPC->CharacterId=FName(*Label);
+ UGameplayStatics::FinishSpawningActor(NPC,Transform);
+ return NPC;
 }
 void ACrossingMarketBlockout::BeginPlay(){
  Super::BeginPlay();
@@ -66,9 +68,9 @@ void ACrossingMarketBlockout::BeginPlay(){
   }
  }
  Sign(FVector(470,0,170),TEXT("MARKET"),40.f);
- Person(FVector(950,-110,-65),TEXT("Yemen"));
- Person(FVector(1040,110,-65),TEXT("Aseel"));
- Person(FVector(1080,-35,-65),TEXT("Merchant"));
+ auto* Yemen=Person(FVector(950,-110,-65),TEXT("Yemen"));
+ auto* Aseel=Person(FVector(1040,110,-65),TEXT("Aseel"));
+ auto* Merchant=Person(FVector(1080,-35,-65),TEXT("Merchant"));
  Piece(FVector(850,0,120),FVector(35,35,35),Sphere,false);
  Sign(FVector(850,0,195),TEXT("MARKET DISPUTE"),36.f);
  Sign(FVector(850,0,150),TEXT("Approach and press E / X"),24.f);
@@ -76,6 +78,7 @@ void ACrossingMarketBlockout::BeginPlay(){
  Params.Owner=this;
  Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
  Encounter=GetWorld()->SpawnActor<AMarketEncounter>(GetActorTransform().TransformPosition(FVector(850,0,0)),GetActorRotation(),Params);
+ if(Encounter)Encounter->SetParticipants(Yemen,Aseel,Merchant);
  BuildStoryLocations();
 }
 void ACrossingMarketBlockout::Anchor(FName Id,const FVector& Position){

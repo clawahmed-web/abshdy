@@ -22,3 +22,6 @@ Source changes: 026 camera collision settings, 031 scene anchor creation, 034 te
 
 ## Batch 011 — controllable proxy and camera feedback
 Source changes: 012 temporary articulated player proxy (not final human), 021/022 acceleration, jump and sprint gating, 023 gamepad jump and camera reset, 025/027 camera zoom/reset, 028 procedural proxy gait (not skeletal retarget), 069 restart, 082 save/load HUD messages. Project descriptor aligned to UE5.9. No engine acceptance or final art. Batch of 50 remains incomplete.
+
+## Batch 012 — NPC integration and reactions
+Source work on 013/014/015/016/019/041/044/049: native profile-driven NPC actors, skeleton compatibility checks, LOD and transform application, runtime proxy reactions on market decisions, role-specific selection highlight, and participant wiring. No real meshes or animation clips supplied, no navigation AI or UE tests. Updated editor documentation for UE5.9. The 50-patch batch remains incomplete.
