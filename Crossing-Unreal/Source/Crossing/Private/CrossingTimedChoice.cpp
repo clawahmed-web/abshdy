@@ -2,7 +2,7 @@
 #include "Engine/World.h"
 #include "TimerManager.h"
 bool UCrossingTimedChoice::BeginChallenge(float Seconds){
- if(bActive||!GetWorld()||!FMath::IsFinite(Seconds)||Seconds<=0)return false;
+ if(bActive||!GetWorld()||!FMath::IsFinite(Seconds)||Seconds<=0||Seconds>300.f)return false;
  bActive=true;GetWorld()->GetTimerManager().SetTimer(Handle,this,&UCrossingTimedChoice::Expire,Seconds,false);return true;
 }
 bool UCrossingTimedChoice::Submit(){

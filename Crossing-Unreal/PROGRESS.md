@@ -43,3 +43,6 @@ Source work 031/084/085/086: M atlas for all 69 approved locations, post-ending 
 
 ## Batch 018 — inspectable objects and ambient NPC routines
 Source work for 042 (flat waypoint prototype only), 043 (two ambient walkers), 045 (patrol/dwell), 046/047/048 (nearby inspectable objects and prompts). Four inspectable story props with descriptions; no inventory or narrative mutation. No navmesh, realistic animation, engine compilation or acceptance. Deferred dimensions untouched.
+
+## Batch 019 — optional challenges and clue sense
+Source work 066/067/068/090: 20-second optional inspection practice, clue reveal and cooldown UI, reset on node changes. Standalone JavaScript route enumeration passed (24 paths, 5 endings); regression cases committed. No plot or save schema changes. UE acceptance pending, 50-patch target incomplete.

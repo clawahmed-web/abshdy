@@ -6,6 +6,7 @@
 #include "CrossingChapterDirector.h"
 #include "MarketEncounter.h"
 #include "CrossingInspectable.h"
+#include "CrossingTimedChoice.h"
 #include "CrossingNarrative.h"
 #include "CrossingPlayerController.h"
 #include "Camera/CameraComponent.h"
@@ -25,6 +26,7 @@
 #include "Components/CapsuleComponent.h"
 ACrossingCharacter::ACrossingCharacter() {
  PrimaryActorTick.bCanEverTick=true;
+ Challenge=CreateDefaultSubobject<UCrossingTimedChoice>(TEXT("PracticeChallenge"));
  static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeAsset(TEXT("/Engine/BasicShapes/Cube.Cube"));
  static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereAsset(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
  PreviewCube=CubeAsset.Object; PreviewSphere=SphereAsset.Object;
@@ -58,6 +60,8 @@ void ACrossingCharacter::SetupPlayerInputComponent(UInputComponent* Input) {
  Input->BindAction("RestartAdventure",IE_Pressed,this,&ACrossingCharacter::RestartAdventure);
  Input->BindAxis("CameraZoom",this,&ACrossingCharacter::ZoomCamera);
  Input->BindAction("QuickSave",IE_Pressed,this,&ACrossingCharacter::QuickSave);
+ Input->BindAction("PracticeChallenge",IE_Pressed,this,&ACrossingCharacter::TogglePracticeChallenge);
+ Input->BindAction("RevealClue",IE_Pressed,this,&ACrossingCharacter::RevealClue);
  Input->BindAction("QuickLoad",IE_Pressed,this,&ACrossingCharacter::QuickLoad);
  Input->BindAxis("MoveForward",this,&ACrossingCharacter::MoveForward);
  Input->BindAxis("MoveRight",this,&ACrossingCharacter::MoveRight);
@@ -116,7 +120,13 @@ void ACrossingCharacter::Interact(){
  if(D<=FMath::Square(Range)&&D<=Distance){Best=*It;Distance=D;}
  }
  if(Best&&Best->TryObserve(this)){GetCharacterMovement()->StopMovementImmediately();return;}
- if(auto* Object=FindInspectable()){const FText Result=Object->Inspect(this);if(!Result.IsEmpty())SetStatus(Result);}
+ if(auto* Object=FindInspectable()){
+  const FText Result=Object->Inspect(this);
+  if(!Result.IsEmpty()){
+   SetStatus(Result);
+   if(IsChallengeActive())Challenge->Submit();
+  }
+ }
 }
 ACrossingInspectable* ACrossingCharacter::FindInspectable()const{
  if(!GetWorld())return nullptr;
@@ -133,6 +143,8 @@ void ACrossingCharacter::ChooseThird(){if(auto* GI=GetGameInstance())if(auto* D=
 
 void ACrossingCharacter::BeginPlay(){
  Super::BeginPlay();
+ Challenge->OnResolved.AddDynamic(this,&ACrossingCharacter::ChallengeResolved);
+ if(auto* GI=GetGameInstance())if(auto* Story=GI->GetSubsystem<UCrossingNarrative>())Story->OnNodeChanged.AddDynamic(this,&ACrossingCharacter::ResetOptionalActivities);
  GetCharacterMovement()->MaxWalkSpeed=WalkSpeed;
  if(AppearanceProfile&&!ApplyProfile(AppearanceProfile))UE_LOG(LogTemp,Warning,TEXT("Crossing appearance rejected: %s"),*GetName());
  if(!GetMesh()->GetSkeletalMeshAsset())BuildPreviewBody();
@@ -159,6 +171,8 @@ void ACrossingCharacter::BuildPreviewBody(){
 void ACrossingCharacter::Tick(float DeltaSeconds){
  Super::Tick(DeltaSeconds);
  StatusSeconds=FMath::Max(0.f,StatusSeconds-DeltaSeconds);
+ RevealRemaining=FMath::Max(0.f,RevealRemaining-DeltaSeconds);
+ RevealCooldown=FMath::Max(0.f,RevealCooldown-DeltaSeconds);
  GetCharacterMovement()->MaxWalkSpeed=bSprintHeld&&CanMove()?SprintSpeed:WalkSpeed;
  CameraBoom->TargetArmLength=FMath::FInterpTo(CameraBoom->TargetArmLength,DesiredCameraDistance,DeltaSeconds,10.f);
  if(PreviewLimbs.Num()==4){
@@ -187,3 +201,36 @@ void ACrossingCharacter::QuickSave(){if(auto* GI=GetGameInstance())if(auto* D=GI
 void ACrossingCharacter::QuickLoad(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>()){
  const bool bOK=D->LoadChapters(TEXT("QuickSave"));SetStatus(bOK?NSLOCTEXT("CrossingUI","Loaded","Progress loaded"):NSLOCTEXT("CrossingUI","LoadFailed","No compatible save found"));
 }}
+
+bool ACrossingCharacter::IsChallengeActive()const{return Challenge&&Challenge->IsActive();}
+float ACrossingCharacter::GetChallengeRemaining()const{return Challenge?Challenge->Remaining():0.f;}
+void ACrossingCharacter::ResetOptionalActivities(FName Node){
+ if(Challenge)Challenge->Cancel();
+ ChallengeNode=NAME_None;RevealRemaining=0.f;RevealCooldown=0.f;
+}
+void ACrossingCharacter::TogglePracticeChallenge(){
+ if(!Challenge||!CanMove())return;
+ if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsWorldMapOpen())return;
+ if(IsChallengeActive()){Challenge->Cancel();ChallengeNode=NAME_None;SetStatus(NSLOCTEXT("CrossingUI","PracticeCancelled","Practice cancelled"));return;}
+ auto* GI=GetGameInstance();auto* Story=GI?GI->GetSubsystem<UCrossingNarrative>():nullptr;
+ if(!Story)return;
+ const auto N=Story->GetCurrentNode();
+ // Optional challenge, restricted to locations with known inspectable props.
+ if(N.Scene!=TEXT("OldHouse")&&N.Scene!=TEXT("Council")&&N.Scene!=TEXT("Cave")){
+  SetStatus(NSLOCTEXT("CrossingUI","PracticeUnavailable","Practice is available in the old house, council and cave"));return;
+ }
+ if(Challenge->BeginChallenge(20.f)){
+  ChallengeNode=N.Id;
+  SetStatus(NSLOCTEXT("CrossingUI","PracticeStart","Inspect a nearby clue within 20 seconds"));
+ }
+}
+void ACrossingCharacter::ChallengeResolved(bool bSuccess){
+ ChallengeNode=NAME_None;
+ SetStatus(bSuccess?NSLOCTEXT("CrossingUI","PracticeSuccess","Practice complete"):NSLOCTEXT("CrossingUI","PracticeExpired","Practice expired - retry anytime"));
+}
+void ACrossingCharacter::RevealClue(){
+ if(!CanMove()||RevealCooldown>0.f)return;
+ if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsWorldMapOpen())return;
+ RevealRemaining=5.f;RevealCooldown=15.f;
+ SetStatus(NSLOCTEXT("CrossingUI","Reveal","Clue sense active"));
+}

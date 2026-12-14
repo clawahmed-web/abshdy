@@ -4,6 +4,7 @@
 #include "CrossingCharacter.generated.h"
 class USpringArmComponent;
 class ACrossingInspectable;
+class UCrossingTimedChoice;
 class UCameraComponent;
 class UAnimInstance;
 class USkeletalMesh;
@@ -44,7 +45,19 @@ public:
  UFUNCTION(BlueprintCallable, Category="Crossing|Story") void RestartAdventure();
  UFUNCTION(BlueprintPure, Category="Crossing|Animation") bool IsInAir() const;
  UFUNCTION(BlueprintPure, Category="Crossing|Save") FText GetStatusMessage() const;
+ UFUNCTION(BlueprintCallable,Category="Crossing|Challenge") void TogglePracticeChallenge();
+ UFUNCTION(BlueprintCallable,Category="Crossing|Challenge") void RevealClue();
+ UFUNCTION(BlueprintPure,Category="Crossing|Challenge") float GetChallengeRemaining()const;
+ UFUNCTION(BlueprintPure,Category="Crossing|Challenge") bool IsChallengeActive()const;
+ UFUNCTION(BlueprintPure,Category="Crossing|Challenge") float GetRevealRemaining()const{return RevealRemaining;}
+ UFUNCTION(BlueprintPure,Category="Crossing|Challenge") float GetRevealCooldown()const{return RevealCooldown;}
 private:
+ UPROPERTY() TObjectPtr<UCrossingTimedChoice> Challenge;
+ FName ChallengeNode;
+ float RevealRemaining=0.f;
+ float RevealCooldown=0.f;
+ UFUNCTION() void ChallengeResolved(bool bSuccess);
+ UFUNCTION() void ResetOptionalActivities(FName Node);
  UPROPERTY() TObjectPtr<UStaticMesh> PreviewCube;
  UPROPERTY() TObjectPtr<UStaticMesh> PreviewSphere;
  UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> PreviewLimbs;

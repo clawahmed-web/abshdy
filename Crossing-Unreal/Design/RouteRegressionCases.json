@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "source": "ChapterGraph.json",
+  "cases": [
+    {
+      "ending": "unity",
+      "choices": [
+        "enter",
+        "intervene",
+        "trust_yemen",
+        "seek_treaty",
+        "unite"
+      ]
+    },
+    {
+      "ending": "guardian",
+      "choices": [
+        "enter",
+        "intervene",
+        "trust_yemen",
+        "seek_treaty",
+        "protect_city"
+      ]
+    },
+    {
+      "ending": "exile",
+      "choices": [
+        "enter",
+        "intervene",
+        "trust_yemen",
+        "seek_treaty",
+        "depart"
+      ]
+    },
+    {
+      "ending": "seal",
+      "choices": [
+        "enter",
+        "intervene",
+        "trust_yemen",
+        "seek_key",
+        "seal"
+      ]
+    },
+    {
+      "ending": "crossing",
+      "choices": [
+        "enter",
+        "intervene",
+        "trust_yemen",
+        "seek_key",
+        "open"
+      ]
+    },
+    {
+      "ending": "guardian",
+      "choices": [
+        "enter",
+        "intervene",
+        "trust_yemen",
+        "seek_key",
+        "return"
+      ]
+    },
+    {
+      "ending": "seal",
+      "choices": [
+        "enter",
+        "intervene",
+        "investigate",
+        "follow_clue",
+        "seal"
+      ]
+    },
+    {
+      "ending": "crossing",
+      "choices": [
+        "enter",
+        "intervene",
+        "investigate",
+        "follow_clue",
+        "open"
+      ]
+    },
+    {
+      "ending": "guardian",
+      "choices": [
+        "enter",
+        "intervene",
+        "investigate",
+        "follow_clue",
+        "return"
+      ]
+    },
+    {
+      "ending": "unity",
+      "choices": [
+        "enter",
+        "intervene",
+        "investigate",
+        "warn_city",
+        "unite"
+      ]
+    },
+    {
+      "ending": "guardian",
+      "choices": [
+        "enter",
+        "intervene",
+        "investigate",
+        "warn_city",
+        "protect_city"
+      ]
+    },
+    {
+      "ending": "exile",
+      "choices": [
+        "enter",
+        "intervene",
+        "investigate",
+        "warn_city",
+        "depart"
+      ]
+    },
+    {
+      "ending": "seal",
+      "choices": [
+        "enter",
+        "leave",
+        "trust_aseel",
+        "follow_clue",
+        "seal"
+      ]
+    },
+    {
+      "ending": "crossing",
+      "choices": [
+        "enter",
+        "leave",
+        "trust_aseel",
+        "follow_clue",
+        "open"
+      ]
+    },
+    {
+      "ending": "guardian",
+      "choices": [
+        "enter",
+        "leave",
+        "trust_aseel",
+        "follow_clue",
+        "return"
+      ]
+    },
+    {
+      "ending": "unity",
+      "choices": [
+        "enter",
+        "leave",
+        "trust_aseel",
+        "warn_city",
+        "unite"
+      ]
+    },
+    {
+      "ending": "guardian",
+      "choices": [
+        "enter",
+        "leave",
+        "trust_aseel",
+        "warn_city",
+        "protect_city"
+      ]
+    },
+    {
+      "ending": "exile",
+      "choices": [
+        "enter",
+        "leave",
+        "trust_aseel",
+        "warn_city",
+        "depart"
+      ]
+    },
+    {
+      "ending": "unity",
+      "choices": [
+        "enter",
+        "leave",
+        "ask_council",
+        "seek_treaty",
+        "unite"
+      ]
+    },
+    {
+      "ending": "guardian",
+      "choices": [
+        "enter",
+        "leave",
+        "ask_council",
+        "seek_treaty",
+        "protect_city"
+      ]
+    },
+    {
+      "ending": "exile",
+      "choices": [
+        "enter",
+        "leave",
+        "ask_council",
+        "seek_treaty",
+        "depart"
+      ]
+    },
+    {
+      "ending": "seal",
+      "choices": [
+        "enter",
+        "leave",
+        "ask_council",
+        "seek_key",
+        "seal"
+      ]
+    },
+    {
+      "ending": "crossing",
+      "choices": [
+        "enter",
+        "leave",
+        "ask_council",
+        "seek_key",
+        "open"
+      ]
+    },
+    {
+      "ending": "guardian",
+      "choices": [
+        "enter",
+        "leave",
+        "ask_council",
+        "seek_key",
+        "return"
+      ]
+    }
+  ]
+}

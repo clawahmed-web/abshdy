@@ -12,7 +12,10 @@ ACrossingInspectable::ACrossingInspectable(){
 }
 void ACrossingInspectable::BeginPlay(){Super::BeginPlay();Marker->SetText(Label);}
 bool ACrossingInspectable::CanInspect(const AActor* Viewer)const{
- if(!IsValid(Viewer)||Viewer->GetWorld()!=GetWorld()||FVector::DistSquared(Viewer->GetActorLocation(),GetActorLocation())>FMath::Square(Range))return false;
+ return IsRelevant(Viewer)&&FVector::DistSquared(Viewer->GetActorLocation(),GetActorLocation())<=FMath::Square(Range);
+}
+bool ACrossingInspectable::IsRelevant(const AActor* Viewer)const{
+ if(!IsValid(Viewer)||Viewer->GetWorld()!=GetWorld())return false;
  if(SceneId.IsNone())return true;
  auto* GI=GetGameInstance();auto* Story=GI?GI->GetSubsystem<UCrossingNarrative>():nullptr;
  return Story&&(Story->GetCurrentNode().Scene==SceneId||Story->GetCurrentNode().bEnding);

@@ -50,6 +50,23 @@ void ACrossingMarketHUD::DrawHUD(){
  }
  if(!Line.IsEmpty())DrawText(Line,FLinearColor::White,X,TextY,Font,Scale);
  const float ChoiceY=TextY+29.f*Scale;
+ if(Controlled){
+  if(Controlled->IsChallengeActive()){
+   const float Left=Controlled->GetChallengeRemaining();
+   DrawText(FString::Printf(TEXT("Practice: %.1fs | inspect a clue"),Left),FLinearColor::Yellow,X,Canvas->ClipY*.43f,Small);
+   DrawRect(FLinearColor(.12f,.16f,.2f),X,Canvas->ClipY*.46f,220,8);
+   DrawRect(FLinearColor(.8f,.65f,.2f),X,Canvas->ClipY*.46f,220*FMath::Clamp(Left/20.f,0.f,1.f),8);
+  }
+  DrawText(Controlled->GetRevealCooldown()>0.f?FString::Printf(TEXT("Q Clue sense: %.0fs cooldown"),Controlled->GetRevealCooldown()):FString(TEXT("Q Clue sense | T Practice")),FLinearColor(.65f,.85f,1.f),X,Canvas->ClipY*.18f,Small);
+  if(Controlled->GetRevealRemaining()>0.f){
+   for(TActorIterator<ACrossingInspectable> It(GetWorld());It;++It){
+    if(!It->IsRelevant(Controlled)||FVector::DistSquared(It->GetActorLocation(),Controlled->GetActorLocation())>FMath::Square(1200.f))continue;
+    FVector2D P;
+    if(PlayerOwner->ProjectWorldLocationToScreen(It->GetActorLocation()+FVector(0,0,100),P)&&P.X>=0&&P.X<Canvas->ClipX-100&&P.Y>=0&&P.Y<Canvas->ClipY*.40f)
+     DrawText(It->Label.ToString(),FLinearColor(.45f,.9f,1.f),P.X,P.Y,Small);
+   }
+  }
+ }
  if(Controlled)if(const auto* Object=Controlled->FindInspectable())DrawText(FString::Printf(TEXT("E Inspect: %s"),*Object->Label.ToString()),FLinearColor(.5f,.85f,1.f),X,Canvas->ClipY*.51f,Small);
  if(N.Id==TEXT("arrival")){
   const auto* Pawn=PlayerOwner?PlayerOwner->GetPawn():nullptr;
