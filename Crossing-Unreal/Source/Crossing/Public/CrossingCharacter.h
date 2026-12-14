@@ -6,6 +6,8 @@ class USpringArmComponent;
 class UCameraComponent;
 class UAnimInstance;
 class USkeletalMesh;
+class UStaticMesh;
+class UStaticMeshComponent;
 class UCrossingAppearanceProfile;
 UCLASS(Blueprintable)
 class CROSSING_API ACrossingCharacter : public ACharacter {
@@ -13,6 +15,7 @@ class CROSSING_API ACrossingCharacter : public ACharacter {
 public:
  ACrossingCharacter();
  virtual void BeginPlay() override;
+ virtual void Tick(float DeltaSeconds) override;
  UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Crossing|Character") TObjectPtr<UCrossingAppearanceProfile> AppearanceProfile;
  UFUNCTION(BlueprintCallable, Category="Crossing|Character") bool ApplyProfile(UCrossingAppearanceProfile* Profile);
  UFUNCTION(BlueprintCallable, Category="Crossing|Save") void QuickSave();
@@ -33,6 +36,23 @@ public:
  UPROPERTY(EditDefaultsOnly, Category="Crossing|Control") float WalkSpeed = 240.f;
  UPROPERTY(EditDefaultsOnly, Category="Crossing|Control") float SprintSpeed = 520.f;
  UPROPERTY(EditDefaultsOnly, Category="Crossing|Interaction") float InteractionRange = 260.f;
+ UFUNCTION(BlueprintCallable, Category="Crossing|Camera") void ZoomCamera(float Value);
+ UFUNCTION(BlueprintCallable, Category="Crossing|Camera") void ResetCamera();
+ UFUNCTION(BlueprintCallable, Category="Crossing|Control") void StartJump();
+ UFUNCTION(BlueprintCallable, Category="Crossing|Story") void RestartAdventure();
+ UFUNCTION(BlueprintPure, Category="Crossing|Animation") bool IsInAir() const;
+ UFUNCTION(BlueprintPure, Category="Crossing|Save") FText GetStatusMessage() const;
 private:
+ UPROPERTY() TObjectPtr<UStaticMesh> PreviewCube;
+ UPROPERTY() TObjectPtr<UStaticMesh> PreviewSphere;
+ UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> PreviewLimbs;
+ UPROPERTY() FText StatusMessage;
+ float StatusSeconds=0.f;
+ float PreviewPhase=0.f;
+ float DesiredCameraDistance=310.f;
+ bool bSprintHeld=false;
  bool CanMove() const;
+ void BuildPreviewBody();
+ void SetStatus(const FText& Text);
+ UStaticMeshComponent* AddPreviewPart(UStaticMesh* Shape,const FVector& Position,const FVector& Scale);
 };

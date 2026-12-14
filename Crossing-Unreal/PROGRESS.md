@@ -19,3 +19,6 @@ Source changes for 009, 031, 056, 085, 091: save replay/market synchronization a
 
 ## Batch 010 — connected runtime story sets
 Source changes: 026 camera collision settings, 031 scene anchor creation, 034 temporary passage into market, 035 old-house placeholder only, 046/047 interaction range consistency and compass hints, 056 scene transition, 057–060 prototype chapter routing. Adds four temporary sets (Square, OldHouse, Council, Cave), plus CityGate and Market anchors; existing story choices trigger travel. No new realistic assets or authored maps. No engine build or runtime test. Batch of 50 is still incomplete.
+
+## Batch 011 — controllable proxy and camera feedback
+Source changes: 012 temporary articulated player proxy (not final human), 021/022 acceleration, jump and sprint gating, 023 gamepad jump and camera reset, 025/027 camera zoom/reset, 028 procedural proxy gait (not skeletal retarget), 069 restart, 082 save/load HUD messages. Project descriptor aligned to UE5.9. No engine acceptance or final art. Batch of 50 remains incomplete.

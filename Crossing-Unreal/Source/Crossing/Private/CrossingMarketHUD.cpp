@@ -16,8 +16,12 @@ void ACrossingMarketHUD::DrawHUD(){
  if(!S)return;
  const auto N=S->GetCurrentNode();
  const auto Choices=S->GetChoices();
+ const auto* Controlled=PlayerOwner?Cast<ACrossingCharacter>(PlayerOwner->GetPawn()):nullptr;
  const float X=Canvas->ClipX*.04f, Y=Canvas->ClipY*.64f;
  auto* Font=GEngine?GEngine->GetMediumFont():nullptr;
+ auto* Small=GEngine?GEngine->GetSmallFont():nullptr;
+ DrawText(TEXT("WASD Move | Shift Sprint | Space Jump | C Camera | F5 Save | F9 Load"),FLinearColor::White,X,Canvas->ClipY*.04f,Small);
+ if(Controlled&&!Controlled->GetStatusMessage().IsEmpty())DrawText(Controlled->GetStatusMessage().ToString(),FLinearColor(1,.8f,.2f),X,Canvas->ClipY*.09f,Font);
  DrawRect(FLinearColor(.015f,.02f,.03f,.88f),X-8,Y-8,Canvas->ClipX*.92f,Canvas->ClipY*.34f);
  DrawText(FString::Printf(TEXT("Chapter %d | %s"),N.Chapter,*N.Speaker.ToString()),FLinearColor(.9f,.75f,.45f),X,Y,Font);
  DrawText(N.Line.ToString(),FLinearColor::White,X,Y+26,Font);
@@ -45,6 +49,6 @@ void ACrossingMarketHUD::DrawHUD(){
    }
   }else DrawText(TEXT("No market encounter is available in this level."),FLinearColor::Yellow,X,Y+55,Font);
  }
- else if(N.bEnding)DrawText(TEXT("END OF STORY"),FLinearColor(.9f,.75f,.45f),X,Y+55,Font);
+ else if(N.bEnding)DrawText(TEXT("END OF STORY | F10 Restart adventure"),FLinearColor(.9f,.75f,.45f),X,Y+55,Font);
  else for(int32 I=0;I<Choices.Num();++I)DrawText(FString::Printf(TEXT("%d. %s"),I+1,*Choices[I].Label.ToString()),FLinearColor::White,X,Y+55+I*22,Font);
 }

@@ -18,10 +18,20 @@
 #include "Components/SphereComponent.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Engine/StaticMesh.h"
+#include "GameFramework/Controller.h"
+#include "Components/CapsuleComponent.h"
 ACrossingCharacter::ACrossingCharacter() {
+ PrimaryActorTick.bCanEverTick=true;
+ static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeAsset(TEXT("/Engine/BasicShapes/Cube.Cube"));
+ static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereAsset(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+ PreviewCube=CubeAsset.Object; PreviewSphere=SphereAsset.Object;
  bUseControllerRotationYaw=false;
  GetCharacterMovement()->bOrientRotationToMovement=true;
  GetCharacterMovement()->RotationRate=FRotator(0,540,0);
+ GetCharacterMovement()->MaxAcceleration=1400.f;
+ GetCharacterMovement()->BrakingDecelerationWalking=1400.f;
+ GetCharacterMovement()->JumpZVelocity=420.f;
+ GetCharacterMovement()->AirControl=.25f;
  GetCharacterMovement()->MaxWalkSpeed=WalkSpeed;
  CameraBoom=CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
  CameraBoom->SetupAttachment(RootComponent);
@@ -39,6 +49,11 @@ ACrossingCharacter::ACrossingCharacter() {
 }
 void ACrossingCharacter::SetupPlayerInputComponent(UInputComponent* Input) {
  Super::SetupPlayerInputComponent(Input);
+ Input->BindAction("Jump",IE_Pressed,this,&ACrossingCharacter::StartJump);
+ Input->BindAction("Jump",IE_Released,this,&ACharacter::StopJumping);
+ Input->BindAction("ResetCamera",IE_Pressed,this,&ACrossingCharacter::ResetCamera);
+ Input->BindAction("RestartAdventure",IE_Pressed,this,&ACrossingCharacter::RestartAdventure);
+ Input->BindAxis("CameraZoom",this,&ACrossingCharacter::ZoomCamera);
  Input->BindAction("QuickSave",IE_Pressed,this,&ACrossingCharacter::QuickSave);
  Input->BindAction("QuickLoad",IE_Pressed,this,&ACrossingCharacter::QuickLoad);
  Input->BindAxis("MoveForward",this,&ACrossingCharacter::MoveForward);
@@ -63,14 +78,26 @@ void ACrossingCharacter::MoveForward(float Value) {
 void ACrossingCharacter::MoveRight(float Value) {
  if(Controller && CanMove()) AddMovementInput(FRotationMatrix(FRotator(0,Controller->GetControlRotation().Yaw,0)).GetUnitAxis(EAxis::Y),Value);
 }
-void ACrossingCharacter::StartSprint(){GetCharacterMovement()->MaxWalkSpeed=SprintSpeed;}
-void ACrossingCharacter::StopSprint(){GetCharacterMovement()->MaxWalkSpeed=WalkSpeed;}
+void ACrossingCharacter::StartSprint(){bSprintHeld=true;}
+void ACrossingCharacter::StopSprint(){bSprintHeld=false;GetCharacterMovement()->MaxWalkSpeed=WalkSpeed;}
+void ACrossingCharacter::StartJump(){if(CanMove())Jump();}
+bool ACrossingCharacter::IsInAir()const{return GetCharacterMovement()->IsFalling();}
+void ACrossingCharacter::ZoomCamera(float Value){if(!FMath::IsNearlyZero(Value))DesiredCameraDistance=FMath::Clamp(DesiredCameraDistance-Value*35.f,220.f,540.f);}
+void ACrossingCharacter::ResetCamera(){DesiredCameraDistance=310.f;if(Controller)Controller->SetControlRotation(FRotator(-8.f,GetActorRotation().Yaw,0.f));}
+void ACrossingCharacter::SetStatus(const FText& Text){StatusMessage=Text;StatusSeconds=3.f;}
+FText ACrossingCharacter::GetStatusMessage()const{return StatusSeconds>0.f?StatusMessage:FText::GetEmpty();}
+void ACrossingCharacter::RestartAdventure(){
+ if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>()){
+  if(D->RestartChapters())SetStatus(NSLOCTEXT("CrossingUI","Restarted","Adventure restarted"));
+ }
+}
 float ACrossingCharacter::GetGroundSpeed() const{return GetVelocity().Size2D();}
 bool ACrossingCharacter::ApplyAppearance(USkeletalMesh* Body,TSubclassOf<UAnimInstance> Animation){
  if(!Body||!Body->GetSkeleton())return false;
  if(Animation){if(const auto* BP=Cast<UAnimBlueprintGeneratedClass>(Animation.Get()))if(BP->GetTargetSkeleton()!=Body->GetSkeleton())return false;}
  GetMesh()->SetSkeletalMesh(Body);
  TArray<UStaticMeshComponent*> Parts; GetComponents<UStaticMeshComponent>(Parts);
+ PreviewLimbs.Reset();
  for(auto* Part:Parts) if(Part->ComponentHasTag(TEXT("CrossingPreviewBody"))) Part->DestroyComponent();
  GetMesh()->SetAnimInstanceClass(Animation);
  return true;
@@ -94,24 +121,51 @@ void ACrossingCharacter::BeginPlay(){
  Super::BeginPlay();
  GetCharacterMovement()->MaxWalkSpeed=WalkSpeed;
  if(AppearanceProfile&&!ApplyProfile(AppearanceProfile))UE_LOG(LogTemp,Warning,TEXT("Crossing appearance rejected: %s"),*GetName());
- if(!GetMesh()->GetSkeletalMeshAsset()){
-  // A visible temporary player locator, never presented as final Khaled art.
-  auto* Shape=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-  if(Shape){
-   auto* Preview=NewObject<UStaticMeshComponent>(this);
-   AddInstanceComponent(Preview); Preview->ComponentTags.Add(TEXT("CrossingPreviewBody"));
-   Preview->SetupAttachment(RootComponent); Preview->SetStaticMesh(Shape);
-   Preview->SetRelativeScale3D(FVector(.40f,.40f,1.50f));
-   Preview->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-   Preview->RegisterComponent();
-  }
+ if(!GetMesh()->GetSkeletalMeshAsset())BuildPreviewBody();
+}
+UStaticMeshComponent* ACrossingCharacter::AddPreviewPart(UStaticMesh* Shape,const FVector& Position,const FVector& Scale){
+ if(!Shape)return nullptr;
+ auto* Part=NewObject<UStaticMeshComponent>(this);
+ AddInstanceComponent(Part);Part->ComponentTags.Add(TEXT("CrossingPreviewBody"));
+ Part->SetupAttachment(RootComponent);Part->SetStaticMesh(Shape);
+ Part->SetRelativeLocation(Position);Part->SetRelativeScale3D(Scale);
+ Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+ Part->RegisterComponent();return Part;
+}
+void ACrossingCharacter::BuildPreviewBody(){
+ // Temporary articulated proxy for testing movement, not realistic character art.
+ const float Feet=-GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
+ AddPreviewPart(PreviewSphere,FVector(0,0,Feet+155),FVector(.30,.27,.30));
+ AddPreviewPart(PreviewCube,FVector(0,0,Feet+112),FVector(.25,.40,.55));
+ for(float Side:{-1.f,1.f}){
+  PreviewLimbs.Add(AddPreviewPart(PreviewCube,FVector(0,Side*25,Feet+100),FVector(.15,.15,.58)));
+  PreviewLimbs.Add(AddPreviewPart(PreviewCube,FVector(0,Side*11,Feet+40),FVector(.18,.18,.76)));
  }
 }
+void ACrossingCharacter::Tick(float DeltaSeconds){
+ Super::Tick(DeltaSeconds);
+ StatusSeconds=FMath::Max(0.f,StatusSeconds-DeltaSeconds);
+ GetCharacterMovement()->MaxWalkSpeed=bSprintHeld&&CanMove()?SprintSpeed:WalkSpeed;
+ CameraBoom->TargetArmLength=FMath::FInterpTo(CameraBoom->TargetArmLength,DesiredCameraDistance,DeltaSeconds,10.f);
+ if(PreviewLimbs.Num()==4){
+  const float Speed=GetGroundSpeed();
+  const float Weight=FMath::Clamp(Speed/FMath::Max(WalkSpeed,1.f),0.f,1.f);
+  if(Speed>5.f&&!IsInAir())PreviewPhase+=DeltaSeconds*(bSprintHeld?12.f:8.f);
+  const float Swing=IsInAir()?0.f:FMath::Sin(PreviewPhase)*28.f*Weight;
+  const float Angles[]={Swing,-Swing,-Swing,Swing};
+  for(int32 I=0;I<4;++I)if(IsValid(PreviewLimbs[I].Get()))PreviewLimbs[I]->SetRelativeRotation(FRotator(Angles[I],0,0));
+ }
+}
+
 bool ACrossingCharacter::ApplyProfile(UCrossingAppearanceProfile* Profile){
  if(!Profile||!ApplyAppearance(Profile->Body.LoadSynchronous(),Profile->Animation.LoadSynchronous()))return false;
  GetMesh()->SetRelativeTransform(Profile->MeshTransform);
  GetMesh()->SetForcedLOD(Profile->ForcedLOD);
  AppearanceProfile=Profile;return true;
 }
-void ACrossingCharacter::QuickSave(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())UE_LOG(LogTemp,Display,TEXT("Crossing quick save: %d"),D->SaveChapters(TEXT("QuickSave")));}
-void ACrossingCharacter::QuickLoad(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())UE_LOG(LogTemp,Display,TEXT("Crossing quick load: %d"),D->LoadChapters(TEXT("QuickSave")));}
+void ACrossingCharacter::QuickSave(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>()){
+ const bool bOK=D->SaveChapters(TEXT("QuickSave"));SetStatus(bOK?NSLOCTEXT("CrossingUI","Saved","Progress saved"):NSLOCTEXT("CrossingUI","SaveFailed","Save failed"));
+}}
+void ACrossingCharacter::QuickLoad(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>()){
+ const bool bOK=D->LoadChapters(TEXT("QuickSave"));SetStatus(bOK?NSLOCTEXT("CrossingUI","Loaded","Progress loaded"):NSLOCTEXT("CrossingUI","LoadFailed","No compatible save found"));
+}}
