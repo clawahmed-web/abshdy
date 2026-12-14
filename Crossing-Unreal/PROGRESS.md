@@ -13,3 +13,6 @@ Source changes for 009, 031, 056, 085, 091: save replay/market synchronization a
 
 ## Batch 007
 031,071,072,077,079: scene anchor root and optional node-driven cinematic/audio presentation source. Source/data parity check passed (13 nodes, 17 edges). No actual sequence/audio assets or UE tests; 0/100 fully accepted. See Docs/BATCH_007.md.
+
+## Runtime greybox batch
+003: UE5.9 target fixes pushed; user previously compiled locally. Source changes for 004, 012 (temporary locator only), 032, 033, 041 (placeholder silhouettes), 047, 049: automatically construct a gate, market stalls, visible marker and encounter in a world without an authored encounter, following initial player facing. HUD reports range and available interaction. Existing authored encounter takes precedence. No realistic character assets, map package or UE compile/PIE acceptance for these changes. 50-patch batch remains incomplete.

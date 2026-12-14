@@ -14,6 +14,8 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 ACrossingCharacter::ACrossingCharacter() {
  bUseControllerRotationYaw=false;
  GetCharacterMovement()->bOrientRotationToMovement=true;
@@ -64,6 +66,8 @@ bool ACrossingCharacter::ApplyAppearance(USkeletalMesh* Body,TSubclassOf<UAnimIn
  if(!Body||!Body->GetSkeleton())return false;
  if(Animation){if(const auto* BP=Cast<UAnimBlueprintGeneratedClass>(Animation.Get()))if(BP->GetTargetSkeleton()!=Body->GetSkeleton())return false;}
  GetMesh()->SetSkeletalMesh(Body);
+ TArray<UStaticMeshComponent*> Parts; GetComponents<UStaticMeshComponent>(Parts);
+ for(auto* Part:Parts) if(Part->ComponentHasTag(TEXT("CrossingPreviewBody"))) Part->DestroyComponent();
  GetMesh()->SetAnimInstanceClass(Animation);
  return true;
 }
@@ -81,7 +85,23 @@ void ACrossingCharacter::ChooseIntervene(){if(auto* GI=GetGameInstance())if(auto
 void ACrossingCharacter::ChooseLeave(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(1);}
 void ACrossingCharacter::ChooseThird(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(2);}
 
-void ACrossingCharacter::BeginPlay(){Super::BeginPlay();GetCharacterMovement()->MaxWalkSpeed=WalkSpeed;if(AppearanceProfile&&!ApplyProfile(AppearanceProfile))UE_LOG(LogTemp,Warning,TEXT("Crossing appearance rejected: %s"),*GetName());}
+void ACrossingCharacter::BeginPlay(){
+ Super::BeginPlay();
+ GetCharacterMovement()->MaxWalkSpeed=WalkSpeed;
+ if(AppearanceProfile&&!ApplyProfile(AppearanceProfile))UE_LOG(LogTemp,Warning,TEXT("Crossing appearance rejected: %s"),*GetName());
+ if(!GetMesh()->GetSkeletalMeshAsset()){
+  // A visible temporary player locator, never presented as final Khaled art.
+  auto* Shape=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+  if(Shape){
+   auto* Preview=NewObject<UStaticMeshComponent>(this);
+   AddInstanceComponent(Preview); Preview->ComponentTags.Add(TEXT("CrossingPreviewBody"));
+   Preview->SetupAttachment(RootComponent); Preview->SetStaticMesh(Shape);
+   Preview->SetRelativeScale3D(FVector(.40f,.40f,1.50f));
+   Preview->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+   Preview->RegisterComponent();
+  }
+ }
+}
 bool ACrossingCharacter::ApplyProfile(UCrossingAppearanceProfile* Profile){
  if(!Profile||!ApplyAppearance(Profile->Body.LoadSynchronous(),Profile->Animation.LoadSynchronous()))return false;
  GetMesh()->SetRelativeTransform(Profile->MeshTransform);

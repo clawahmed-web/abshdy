@@ -1,5 +1,5 @@
 # 100 patch plan
-Existing source batches remain; new numbering does not imply completion. 20 patches per cycle is a target, not a guarantee. Each requires implementation and acceptance evidence. Deferred dimension expansion is excluded until explicitly approved.
+Existing source batches remain; new numbering does not imply completion. 50 patches per batch is a target, not a guarantee. Each requires implementation and acceptance evidence. Deferred dimension expansion is excluded until explicitly approved.
 
 ## Cycle 1
 001 — Project configuration
