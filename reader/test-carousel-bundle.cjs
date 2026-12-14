@@ -1,0 +1,10 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const read=p=>fs.readFileSync(path.join(__dirname,'..','public',p),'utf8');
+const bundle=read('raf-js-bundle-p140.js'),source=read('raf-auto-carousels.js'),home=read('index.html');
+const marker='/* ==== raf-auto-carousels.js ==== */',start=bundle.indexOf(marker),end=bundle.indexOf('/* ====',start+marker.length);
+assert.ok(start>=0&&end>start&&bundle.indexOf(marker,start+1)<0);
+const extract=s=>s.slice(s.indexOf(' function step(el)'),s.indexOf(' function tick()'));
+assert.equal(extract(bundle.slice(start,end)),extract(source));
+assert.ok(home.includes('raf-js-bundle-p140.js?v=carousel119')&&!home.includes('raf-js-bundle-p140.js?v=mix62'));
+assert.doesNotThrow(()=>new Function(bundle));
+console.log('4 checks passed');
