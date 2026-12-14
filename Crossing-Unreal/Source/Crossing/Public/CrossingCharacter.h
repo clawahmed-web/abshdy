@@ -67,6 +67,7 @@ private:
  float DesiredCameraDistance=310.f;
  bool bSprintHeld=false;
  bool CanMove() const;
+ void ReleaseJump();
  void BuildPreviewBody();
  void SetStatus(const FText& Text);
  UStaticMeshComponent* AddPreviewPart(UStaticMesh* Shape,const FVector& Position,const FVector& Scale);

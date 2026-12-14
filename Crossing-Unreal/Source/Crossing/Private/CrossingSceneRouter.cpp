@@ -26,13 +26,14 @@ bool ACrossingSceneRouter::RouteCurrentScene(){
  auto* N=GetGameInstance()->GetSubsystem<UCrossingNarrative>();
  if(!N)return false;
  const auto Node=N->GetCurrentNode();
- if(Node.Scene.IsNone())return Node.bEnding;
+ const FName Scene=Node.bEnding&&Node.Scene.IsNone()?N->GetLastScene():Node.Scene;
+ if(Scene.IsNone())return false;
  ACrossingSceneAnchor* Found=nullptr;
  for(TActorIterator<ACrossingSceneAnchor> It(GetWorld());It;++It){
- if(It->SceneId!=Node.Scene)continue;
- if(Found){OnSceneUnavailable(Node.Scene);return false;}Found=*It;
+ if(It->SceneId!=Scene)continue;
+ if(Found){OnSceneUnavailable(Scene);return false;}Found=*It;
  }
- if(!Found){OnSceneUnavailable(Node.Scene);return false;}
+ if(!Found){OnSceneUnavailable(Scene);return false;}
  if(bTeleportPlayer){
  auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0);
  if(!Pawn||!Pawn->TeleportTo(Found->GetActorLocation(),Found->GetActorRotation()))return false;

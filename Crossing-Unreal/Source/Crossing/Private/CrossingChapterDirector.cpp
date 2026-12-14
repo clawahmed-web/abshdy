@@ -4,6 +4,7 @@
 static UCrossingStoryAsset* MakeChapterAsset(UObject* Outer){
  auto* A=NewObject<UCrossingStoryAsset>(Outer,TEXT("BuiltInChapterGraph"));
  A->StartNode=TEXT("arrival");
+ A->StableStoryId=TEXT("CrossingMainStoryV1");
  { FCrossingNode N; N.Id=TEXT("arrival"); N.Speaker=TEXT("Khaled"); N.Line=NSLOCTEXT("CrossingStory","arrival","The city stands beyond the gate. I have come too far to turn back."); N.Chapter=1; N.Scene=TEXT("CityGate"); N.bEnding=false;
   { FCrossingChoice C; C.Id=TEXT("enter"); C.Label=NSLOCTEXT("CrossingChoice","enter","Enter the city"); C.NextNode=TEXT("market");  C.GrantedFlag=TEXT("enter"); N.Choices.Add(C); }
  A->Nodes.Add(N); }

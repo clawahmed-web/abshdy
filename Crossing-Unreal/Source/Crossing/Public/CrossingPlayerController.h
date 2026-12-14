@@ -18,7 +18,11 @@ public:
  UFUNCTION(BlueprintPure,Category="Crossing|Settings") bool IsAudioMuted()const{return bAudioMuted;}
  UFUNCTION(BlueprintCallable,Category="Crossing|UI") void ToggleWorldMap();
  UFUNCTION(BlueprintPure,Category="Crossing|UI") bool IsWorldMapOpen()const{return bWorldMapOpen;}
+ UFUNCTION(BlueprintCallable,Category="Crossing|UI") void ToggleJournal();
+ UFUNCTION(BlueprintPure,Category="Crossing|UI") bool IsJournalOpen()const{return bJournalOpen;}
+ UFUNCTION(BlueprintPure,Category="Crossing|UI") bool IsOverlayOpen()const{return bWorldMapOpen||bJournalOpen;}
 private:
+ bool bJournalOpen=false;
  bool bWorldMapOpen=false;
  bool bAudioMuted=false;
  bool bLargeText=false;

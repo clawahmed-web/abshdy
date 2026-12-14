@@ -3,7 +3,6 @@
 #include "Engine/DataAsset.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "CrossingNarrative.generated.h"
-
 USTRUCT(BlueprintType)
 struct FCrossingChoice {
  GENERATED_BODY()
@@ -31,6 +30,7 @@ class CROSSING_API UCrossingStoryAsset:public UDataAsset{
  GENERATED_BODY()
 public:
  UPROPERTY(EditAnywhere,BlueprintReadOnly) FName StartNode;
+ UPROPERTY(EditAnywhere,BlueprintReadOnly) FName StableStoryId;
  UPROPERTY(EditAnywhere,BlueprintReadOnly) TArray<FCrossingNode> Nodes;
  bool Validate(FString& Error)const;
  const FCrossingNode* FindNode(FName Id)const;
@@ -53,6 +53,8 @@ public:
  UFUNCTION(BlueprintPure) TArray<FCrossingChoice> GetChoices()const;
  UFUNCTION(BlueprintPure) FCrossingNode GetCurrentNode()const;
  UFUNCTION(BlueprintPure) FCrossingNarrativeState GetState()const{return State;}
+ UFUNCTION(BlueprintPure) TArray<FCrossingNode> GetVisitedNodes()const;
+ UFUNCTION(BlueprintPure) FName GetLastScene()const;
  UFUNCTION(BlueprintCallable) bool SaveProgress(const FString& Slot);
  UFUNCTION(BlueprintCallable) bool LoadProgress(UCrossingStoryAsset* InStory,const FString& Slot);
  UPROPERTY(BlueprintAssignable) FCrossingNodeChanged OnNodeChanged;

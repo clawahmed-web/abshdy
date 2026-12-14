@@ -46,3 +46,6 @@ Source work for 042 (flat waypoint prototype only), 043 (two ambient walkers), 0
 
 ## Batch 019 — optional challenges and clue sense
 Source work 066/067/068/090: 20-second optional inspection practice, clue reveal and cooldown UI, reset on node changes. Standalone JavaScript route enumeration passed (24 paths, 5 endings); regression cases committed. No plot or save schema changes. UE acceptance pending, 50-patch target incomplete.
+
+## Final 50-patch workstream (051–100) — consolidated partial checkpoint
+See Docs/BATCH_051_100.md for all 50 items. Journal/history/relationships, stable save ID migration, ending scene restore, modal guards, observe button, Android settings, release check and build/test wrappers. Standalone JS tests passed native graph parity (13 nodes), 24 route fixtures, five endings and action binding parity. Python/PowerShell and UE scripts not executed here. No 50 accepted patches, no actual build or media assets. Previous BATCH labels are not patch counts.

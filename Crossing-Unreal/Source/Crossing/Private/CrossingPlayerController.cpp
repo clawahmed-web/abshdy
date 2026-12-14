@@ -17,6 +17,7 @@ void ACrossingPlayerController::SetupInputComponent(){
  if(InputComponent){
   InputComponent->BindAction("LargeText",IE_Pressed,this,&ACrossingPlayerController::ToggleLargeText);
   InputComponent->BindAction("WorldMap",IE_Pressed,this,&ACrossingPlayerController::ToggleWorldMap);
+  InputComponent->BindAction("Journal",IE_Pressed,this,&ACrossingPlayerController::ToggleJournal);
   InputComponent->BindAction("SkipCinematic",IE_Pressed,this,&ACrossingPlayerController::SkipCinematic);
   InputComponent->BindAction("ToggleAudio",IE_Pressed,this,&ACrossingPlayerController::ToggleAudio);
   InputComponent->BindAction("PerformancePreset",IE_Pressed,this,&ACrossingPlayerController::CyclePerformancePreset);
@@ -28,7 +29,7 @@ void ACrossingPlayerController::PlayerTick(float DeltaTime){
  auto* Story=GetGameInstance()->GetSubsystem<UCrossingNarrative>();
  if(!Story)return;
  const auto Node=Story->GetCurrentNode();
- const bool bWanted=bWorldMapOpen||(Node.Id!=TEXT("arrival")&&!Node.Id.IsNone());
+ const bool bWanted=IsOverlayOpen()||(Node.Id!=TEXT("arrival")&&!Node.Id.IsNone());
  if(bWanted!=bChoiceCursor){
   bChoiceCursor=bWanted;
   bShowMouseCursor=bWanted;
@@ -59,4 +60,11 @@ void ACrossingPlayerController::ToggleAudio(){
  if(GetWorld())for(TActorIterator<ACrossingScenePresentation> It(GetWorld());It;++It)It->SetMasterVolume(bAudioMuted?0.f:1.f);
 }
 
-void ACrossingPlayerController::ToggleWorldMap(){bWorldMapOpen=!bWorldMapOpen;SetIgnoreMoveInput(bWorldMapOpen);SetIgnoreLookInput(bWorldMapOpen);}
+void ACrossingPlayerController::ToggleWorldMap(){
+ const bool bBefore=IsOverlayOpen();bWorldMapOpen=!bWorldMapOpen;if(bWorldMapOpen)bJournalOpen=false;
+ if(bBefore!=IsOverlayOpen()){SetIgnoreMoveInput(IsOverlayOpen());SetIgnoreLookInput(IsOverlayOpen());}
+}
+void ACrossingPlayerController::ToggleJournal(){
+ const bool bBefore=IsOverlayOpen();bJournalOpen=!bJournalOpen;if(bJournalOpen)bWorldMapOpen=false;
+ if(bBefore!=IsOverlayOpen()){SetIgnoreMoveInput(IsOverlayOpen());SetIgnoreLookInput(IsOverlayOpen());}
+}

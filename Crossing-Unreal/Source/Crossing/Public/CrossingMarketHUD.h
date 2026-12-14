@@ -11,5 +11,6 @@ public:
 private:
  int32 MapPage=0;
  void DrawWorldMap();
+ void DrawJournal();
  void Button(FName Id,const FString& Label,float X,float Y,float W,float H,float Scale);
 };

@@ -48,13 +48,17 @@ bool UCrossingNarrative::Choose(FName Choice){
 bool UCrossingNarrative::SaveProgress(const FString& Slot){
  if(!Story||Slot.IsEmpty())return false;
  auto* Save=Cast<UCrossingSaveGame>(UGameplayStatics::CreateSaveGameObject(UCrossingSaveGame::StaticClass()));
- if(!Save)return false;Save->StoryPath=Story->GetPathName();Save->State=State;
+ if(!Save)return false;Save->StoryPath=Story->GetPathName();Save->StableStoryId=Story->StableStoryId;Save->State=State;
  return UGameplayStatics::SaveGameToSlot(Save,Slot,0);
 }
 bool UCrossingNarrative::LoadProgress(UCrossingStoryAsset* InStory,const FString& Slot){
  FString Error;if(!InStory||Slot.IsEmpty()||!InStory->Validate(Error))return false;
  auto* Save=Cast<UCrossingSaveGame>(UGameplayStatics::LoadGameFromSlot(Slot,0));
- if(!Save||Save->Version!=1||Save->StoryPath!=InStory->GetPathName()||!InStory->FindNode(Save->State.Node))return false;
+ if(!Save||(Save->Version!=1&&Save->Version!=2)||!InStory->FindNode(Save->State.Node)||Save->State.History.Num()>4096)return false;
+ const bool bLegacy=Save->Version==1&&InStory->StableStoryId==TEXT("CrossingMainStoryV1")&&Save->StoryPath.EndsWith(TEXT(".BuiltInChapterGraph"));
+ const bool bStable=Save->Version==2&&!InStory->StableStoryId.IsNone()&&Save->StableStoryId==InStory->StableStoryId;
+ const bool bPath=Save->StoryPath==InStory->GetPathName()&&(Save->Version==1||InStory->StableStoryId.IsNone());
+ if(!bLegacy&&!bStable&&!bPath)return false;
  // Replay history into a temporary state before accepting a save.
  FCrossingNarrativeState Replayed;Replayed.Node=InStory->StartNode;
  for(const FName Id:Save->State.History){
@@ -71,4 +75,24 @@ bool UCrossingNarrative::LoadProgress(UCrossingStoryAsset* InStory,const FString
  }
  if(Replayed.Node!=Save->State.Node)return false;
  Story=InStory;State=MoveTemp(Replayed);OnNodeChanged.Broadcast(State.Node);return true;
+}
+
+TArray<FCrossingNode> UCrossingNarrative::GetVisitedNodes()const{
+ TArray<FCrossingNode> Result;
+ if(!Story)return Result;
+ const FCrossingNode* Node=Story->FindNode(Story->StartNode);
+ if(!Node)return Result;
+ Result.Add(*Node);
+ for(const FName Id:State.History){
+  const auto* Choice=Node->Choices.FindByPredicate([Id](const FCrossingChoice& C){return C.Id==Id;});
+  if(!Choice)break;
+  Node=Story->FindNode(Choice->NextNode);if(!Node)break;
+  Result.Add(*Node);
+ }
+ return Result;
+}
+FName UCrossingNarrative::GetLastScene()const{
+ const auto Nodes=GetVisitedNodes();
+ for(int32 I=Nodes.Num()-1;I>=0;--I)if(!Nodes[I].Scene.IsNone())return Nodes[I].Scene;
+ return NAME_None;
 }

@@ -55,7 +55,7 @@ ACrossingCharacter::ACrossingCharacter() {
 void ACrossingCharacter::SetupPlayerInputComponent(UInputComponent* Input) {
  Super::SetupPlayerInputComponent(Input);
  Input->BindAction("Jump",IE_Pressed,this,&ACrossingCharacter::StartJump);
- Input->BindAction("Jump",IE_Released,this,&ACharacter::StopJumping);
+ Input->BindAction("Jump",IE_Released,this,&ACrossingCharacter::ReleaseJump);
  Input->BindAction("ResetCamera",IE_Pressed,this,&ACrossingCharacter::ResetCamera);
  Input->BindAction("RestartAdventure",IE_Pressed,this,&ACrossingCharacter::RestartAdventure);
  Input->BindAxis("CameraZoom",this,&ACrossingCharacter::ZoomCamera);
@@ -75,6 +75,7 @@ void ACrossingCharacter::SetupPlayerInputComponent(UInputComponent* Input) {
  Input->BindAction("ThirdChoice",IE_Pressed,this,&ACrossingCharacter::ChooseThird);
 }
 bool ACrossingCharacter::CanMove() const {
+ if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsOverlayOpen())return false;
  const UGameInstance* GI=GetGameInstance();
  const UMarketStory* S=GI?GI->GetSubsystem<UMarketStory>():nullptr;
  return !S || S->GetStage()!=EMarketStage::Decision;
@@ -88,6 +89,7 @@ void ACrossingCharacter::MoveRight(float Value) {
 void ACrossingCharacter::StartSprint(){bSprintHeld=true;}
 void ACrossingCharacter::StopSprint(){bSprintHeld=false;GetCharacterMovement()->MaxWalkSpeed=WalkSpeed;}
 void ACrossingCharacter::StartJump(){if(CanMove())Jump();}
+void ACrossingCharacter::ReleaseJump(){StopJumping();}
 bool ACrossingCharacter::IsInAir()const{return GetCharacterMovement()->IsFalling();}
 void ACrossingCharacter::ZoomCamera(float Value){if(!FMath::IsNearlyZero(Value))DesiredCameraDistance=FMath::Clamp(DesiredCameraDistance-Value*35.f,220.f,540.f);}
 void ACrossingCharacter::ResetCamera(){DesiredCameraDistance=310.f;if(Controller)Controller->SetControlRotation(FRotator(-8.f,GetActorRotation().Yaw,0.f));}
@@ -111,7 +113,7 @@ bool ACrossingCharacter::ApplyAppearance(USkeletalMesh* Body,TSubclassOf<UAnimIn
 }
 void ACrossingCharacter::Interact(){
  if(!CanMove()||!GetWorld())return;
- if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsWorldMapOpen())return;
+ if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsOverlayOpen())return;
  AMarketEncounter* Best=nullptr;
  float Distance=MAX_flt;
  for(TActorIterator<AMarketEncounter> It(GetWorld());It;++It){
@@ -137,9 +139,9 @@ ACrossingInspectable* ACrossingCharacter::FindInspectable()const{
  }
  return Best;
 }
-void ACrossingCharacter::ChooseIntervene(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(0);}
-void ACrossingCharacter::ChooseLeave(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(1);}
-void ACrossingCharacter::ChooseThird(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(2);}
+void ACrossingCharacter::ChooseIntervene(){if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsOverlayOpen())return;if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(0);}
+void ACrossingCharacter::ChooseLeave(){if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsOverlayOpen())return;if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(1);}
+void ACrossingCharacter::ChooseThird(){if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsOverlayOpen())return;if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(2);}
 
 void ACrossingCharacter::BeginPlay(){
  Super::BeginPlay();
@@ -210,7 +212,7 @@ void ACrossingCharacter::ResetOptionalActivities(FName Node){
 }
 void ACrossingCharacter::TogglePracticeChallenge(){
  if(!Challenge||!CanMove())return;
- if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsWorldMapOpen())return;
+ if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsOverlayOpen())return;
  if(IsChallengeActive()){Challenge->Cancel();ChallengeNode=NAME_None;SetStatus(NSLOCTEXT("CrossingUI","PracticeCancelled","Practice cancelled"));return;}
  auto* GI=GetGameInstance();auto* Story=GI?GI->GetSubsystem<UCrossingNarrative>():nullptr;
  if(!Story)return;
@@ -230,7 +232,7 @@ void ACrossingCharacter::ChallengeResolved(bool bSuccess){
 }
 void ACrossingCharacter::RevealClue(){
  if(!CanMove()||RevealCooldown>0.f)return;
- if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsWorldMapOpen())return;
+ if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsOverlayOpen())return;
  RevealRemaining=5.f;RevealCooldown=15.f;
  SetStatus(NSLOCTEXT("CrossingUI","Reveal","Clue sense active"));
 }

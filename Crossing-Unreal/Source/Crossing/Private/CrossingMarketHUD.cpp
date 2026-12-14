@@ -25,13 +25,14 @@ void ACrossingMarketHUD::DrawHUD(){
  const auto* Controlled=PlayerOwner?Cast<ACrossingCharacter>(PlayerOwner->GetPawn()):nullptr;
  const auto* PC=Cast<ACrossingPlayerController>(PlayerOwner);
  if(PC&&PC->IsWorldMapOpen()){DrawWorldMap();return;}
+ if(PC&&PC->IsJournalOpen()){DrawJournal();return;}
  const float Scale=PC&&PC->IsLargeText()?1.15f:1.f;
  const float X=Canvas->ClipX*.04f, Y=Canvas->ClipY*.58f;
  const float Width=Canvas->ClipX*.92f;
  auto* Font=GEngine?GEngine->GetMediumFont():nullptr;
  auto* Small=GEngine?GEngine->GetSmallFont():nullptr;
  DrawText(TEXT("WASD Move | Shift Sprint | Space Jump | C Camera | F5 Save | F9 Load"),FLinearColor::White,X,Canvas->ClipY*.04f,Small);
- DrawText(TEXT("F6 Large text | F7 Graphics | F8 Audio | K Skip cinematic | M Map"),FLinearColor::White,X,Canvas->ClipY*.07f,Small);
+ DrawText(TEXT("F6 Large text | F7 Graphics | F8 Audio | K Skip | M Map | J Journal"),FLinearColor::White,X,Canvas->ClipY*.07f,Small);
  if(PC&&PC->IsAudioMuted())DrawText(TEXT("Audio muted"),FLinearColor(1,.8f,.2f),Canvas->ClipX*.76f,Canvas->ClipY*.04f,Small);
  if(PC&&PC->GetPerformancePreset()>=0)DrawText(FString::Printf(TEXT("Graphics: %s"),PC->GetPerformancePreset()==0?TEXT("Low"):PC->GetPerformancePreset()==1?TEXT("Medium"):TEXT("High")),FLinearColor::White,X,Canvas->ClipY*.10f,Small);
  if(Controlled&&!Controlled->GetStatusMessage().IsEmpty())DrawText(Controlled->GetStatusMessage().ToString(),FLinearColor(1,.8f,.2f),X,Canvas->ClipY*.14f,Font);
@@ -90,6 +91,7 @@ void ACrossingMarketHUD::DrawHUD(){
     if(Screen.X>65&&Screen.X<Canvas->ClipX-65&&Screen.Y>0&&Screen.Y<Canvas->ClipY*.55f)
      DrawText(TEXT("MARKET DISPUTE"),FLinearColor(1,.8f,.2f),Screen.X-65,Screen.Y,Font);
    }
+   if(bNear)Button(TEXT("Observe"),TEXT("Observe dispute [E]"),X,ChoiceY+35.f,Width-20.f,36.f,Scale);
   }else DrawText(TEXT("No market encounter is available in this level."),FLinearColor::Yellow,X,Y+55,Font);
  }
  else if(N.bEnding)Button(TEXT("Restart"),TEXT("Restart adventure [F10]"),X,ChoiceY,Width-20.f,36.f,Scale);
@@ -126,6 +128,15 @@ void ACrossingMarketHUD::NotifyHitBoxClick(FName BoxName){
   }
   return;
  }
+ if(auto* PC=Cast<ACrossingPlayerController>(PlayerOwner))if(PC->IsJournalOpen()){
+  if(BoxName==TEXT("JournalClose"))PC->ToggleJournal();
+  else if(auto* Pawn=Cast<ACrossingCharacter>(PlayerOwner->GetPawn())){
+   if(BoxName==TEXT("JournalSave"))Pawn->QuickSave();
+   else if(BoxName==TEXT("JournalLoad")){Pawn->QuickLoad();PC->ToggleJournal();}
+  }
+  return;
+ }
+ if(BoxName==TEXT("Observe")){if(auto* Pawn=Cast<ACrossingCharacter>(PlayerOwner?PlayerOwner->GetPawn():nullptr))Pawn->Interact();return;}
  auto* Director=GetGameInstance()->GetSubsystem<UCrossingChapterDirector>();
  if(!Director)return;
  if(BoxName==TEXT("Restart"))Director->RestartChapters();
@@ -168,4 +179,26 @@ void ACrossingMarketHUD::DrawWorldMap(){
  Button(TEXT("MapNext"),TEXT("Next"),X+W*.25f,Bottom,W*.20f,34.f,.9f);
  Button(TEXT("MapClose"),TEXT("Close [M]"),X+W*.70f,Bottom,W*.27f,34.f,.9f);
  DrawText(FString::Printf(TEXT("%d / %d"),MapPage+1,Pages),FLinearColor::White,X+W*.50f,Bottom+7,Font);
+}
+
+void ACrossingMarketHUD::DrawJournal(){
+ const float X=Canvas->ClipX*.05f,Y=Canvas->ClipY*.06f,W=Canvas->ClipX*.90f,H=Canvas->ClipY*.88f;
+ DrawRect(FLinearColor(.02f,.035f,.05f,.98f),X,Y,W,H);
+ auto* Font=GEngine?GEngine->GetMediumFont():nullptr;
+ auto* Small=GEngine?GEngine->GetSmallFont():nullptr;
+ auto* Story=GetGameInstance()->GetSubsystem<UCrossingNarrative>();if(!Story)return;
+ const auto State=Story->GetState();const auto Visited=Story->GetVisitedNodes();
+ DrawText(TEXT("ADVENTURE JOURNAL"),FLinearColor(.95f,.76f,.38f),X+12,Y+12,Font);
+ DrawText(FString::Printf(TEXT("Yemen: %d | Aseel: %d"),State.Relationships.FindRef(TEXT("Yemen")),State.Relationships.FindRef(TEXT("Aseel"))),FLinearColor::White,X+12,Y+43,Font);
+ const float Step=FMath::Clamp((H-145.f)/FMath::Max(1,Visited.Num()),18.f,32.f);
+ for(int32 I=0;I<Visited.Num();++I){
+  const auto& N=Visited[I];
+  const FString Choice=State.History.IsValidIndex(I)?FString::Printf(TEXT(" -> %s"),*State.History[I].ToString()):TEXT(" [current]");
+  DrawText(FString::Printf(TEXT("Chapter %d | %s%s"),N.Chapter,*N.Id.ToString(),*Choice),I==Visited.Num()-1?FLinearColor::Yellow:FLinearColor::White,X+12,Y+78+Step*I,Small);
+ }
+ if(auto* C=Cast<ACrossingCharacter>(PlayerOwner->GetPawn()))DrawText(C->GetStatusMessage().ToString(),FLinearColor::Yellow,X+12,Y+H-75,Small);
+ const float Bottom=Y+H-48;
+ Button(TEXT("JournalSave"),TEXT("Save [F5]"),X+12,Bottom,W*.28f,34.f,.9f);
+ Button(TEXT("JournalLoad"),TEXT("Load [F9]"),X+W*.34f,Bottom,W*.28f,34.f,.9f);
+ Button(TEXT("JournalClose"),TEXT("Close [J]"),X+W*.70f,Bottom,W*.27f,34.f,.9f);
 }
