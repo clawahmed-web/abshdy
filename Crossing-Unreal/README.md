@@ -1,0 +1,2 @@
+# Crossing / مدينة العبور
+Unreal Engine C++ source scaffold for a cinematic fantasy adventure. Open Crossing.uproject with installed UE5 and Visual Studio C++ game development tools; regenerate project files if needed. Engine association 5.6 is provisional. Compile the Development Editor target. In Session Frontend > Automation, run Crossing.Story.MarketBranches after successful compilation. No playable map or art assets are included yet. See AGENTS.md and PROGRESS.md.
