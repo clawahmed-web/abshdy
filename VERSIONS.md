@@ -4,7 +4,8 @@
 
 | الباتش | التغيير المنفّذ | السورس الكامل |
 |---|---|---|
-| 116 | التحقق من صحة جلسات القراءة والعلامات المكررة قبل الدمج وحماية حدود الطبعة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/alaraf-reader.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/alaraf-reader) |
+| 117 | ربط مفكرة القراءة بالموقع الأصلي دون استبدال الصفحة الرئيسية | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/alaraf-reader.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/alaraf-reader) |
+| 116 | التحقق من صحة جلسات القراءة والعلامات المكررة قبل الدمج وحماية حدود الطبعة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/bf884c16adc0cc0898ce5de516c5b24c7e17f55b.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/bf884c16adc0cc0898ce5de516c5b24c7e17f55b) |
 | 115 | حفظ تقدم وعلامات الطبعة المستوردة في الأرشيف عند الاحتفاظ بالطبعة المحلية | [ZIP](https://github.com/clawahmed-web/abshdy/archive/006633407a510e7b9cd6602e9f71c70440a094ea.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/006633407a510e7b9cd6602e9f71c70440a094ea) |
 | 114 | نقل تقييمات الكتب والمراجعات النصية مع اختيار مستقل عند التعارض | [ZIP](https://github.com/clawahmed-web/abshdy/archive/b3ea2ab3bebf8e6adbed8de383a93a48dee79378.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/b3ea2ab3bebf8e6adbed8de383a93a48dee79378) |
 | 113 | نقل اقتباسات الكتب ومراجعها مع منع تكرار المحتوى والحفاظ على المصادر المختلفة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/a8806e40e94f8d9dd800e8b305778d024b15a6cc.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/a8806e40e94f8d9dd800e8b305778d024b15a6cc) |

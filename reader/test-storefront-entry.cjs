@@ -1,0 +1,14 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
+const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const home=read('public/index.html'),disc=read('public/discover.html'),build=read('reader/build.py');
+let n=0;const check=(label,condition)=>{assert.ok(condition,label);n++};
+check('full storefront intro remains',home.includes('id="intro"'));
+check('storefront tracking remains',home.includes('id="trackOrder"'));
+check('reader compact on storefront',home.includes('<raf-discovery data-compact="1">'));
+check('full reader link appears once',(home.match(/data-raf-reader-entry/g)||[]).length===1&&home.includes('href="/discover.html" data-raf-reader-entry'));
+check('reader back to storefront',disc.includes('href="/"')&&disc.includes('العودة للموقع الكامل'));
+check('standalone reader remains',disc.includes('<raf-discovery></raf-discovery>'));
+check('matching cache versions',home.includes('raf-reader.js?v=reader117')&&disc.includes('raf-reader.js?v=reader117')&&build.includes('raf-reader.js?v=reader117'));
+check('builder preserves storefront navigation',build.includes('head+store_nav+frag+tail')&&build.includes('storefront_entry(integrate(index.read_text()))'));
+check('builder standalone output does not depend on root link',build.includes("standalone=head+'<raf-discovery data-standalone="));
+console.log(n+' checks passed');
