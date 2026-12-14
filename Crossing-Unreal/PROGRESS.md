@@ -31,3 +31,6 @@ Source work for 032–034, 035 (OldHouse only), 073, 074, 086: market canopy col
 
 ## Batch 014 — 69 layout records and generation tooling
 Source/data advances 031–040, 086, 092, 095: 69 distinct greybox recipes (50 extra), validation and editor generation scripts, Windows build wrapper. JavaScript catalog validation passed; no Python/PowerShell or UE execution. No map packages or final assets produced. Deferred dimensions unchanged. 50-patch acceptance incomplete.
+
+## Batch 015 — choice UI and graphics controls
+Source changes for 024 (default joystick configuration only), 052 (mouse hitboxes), 068 (choice cursor), 069 (restart button), 081 (graphics preset hotkey), 083 (larger dialogue and wrapping), 087 (scalability budgets). Source wiring check passed; UE and Android acceptance pending. No 50-patch completion claim.
