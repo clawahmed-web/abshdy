@@ -4,3 +4,6 @@ New source work touches 005–008, 023, 051–056, 057–065: native built-in ch
 Existing source includes project scaffold, controls, camera, skeletal appearance API, relationship/save subsystem and timed challenge. Actual map/assets, runtime travel, save synchronization, Unreal compile, performance, Windows/Android builds still pending.
 Verified fully accepted patches: 0/100; no playable level or executable. See Docs/BATCH_004.md. Deferred dimensions remain deferred.
 Next: native compile checks, map assembly, character asset integration and scene transitions; do not count graph validation as a UE playtest.
+
+## Batch 005
+Source changes for 009, 031, 056, 085, 091: save replay/market synchronization and scene anchor routing. No UE runtime test. 0/100 fully accepted. See Docs/BATCH_005.md.

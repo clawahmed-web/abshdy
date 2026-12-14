@@ -22,6 +22,7 @@ public:
     void RestartStory();
     UPROPERTY(BlueprintAssignable, Category="Crossing|Story")
     FMarketStageChanged OnStageChanged;
+ void RestoreStage(EMarketStage Next){SetStage(Next);}
 private:
     EMarketStage Stage = EMarketStage::Arrival;
     void SetStage(EMarketStage Next);

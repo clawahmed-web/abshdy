@@ -55,5 +55,20 @@ bool UCrossingNarrative::LoadProgress(UCrossingStoryAsset* InStory,const FString
  FString Error;if(!InStory||Slot.IsEmpty()||!InStory->Validate(Error))return false;
  auto* Save=Cast<UCrossingSaveGame>(UGameplayStatics::LoadGameFromSlot(Slot,0));
  if(!Save||Save->Version!=1||Save->StoryPath!=InStory->GetPathName()||!InStory->FindNode(Save->State.Node))return false;
- Story=InStory;State=Save->State;OnNodeChanged.Broadcast(State.Node);return true;
+ // Replay history into a temporary state before accepting a save.
+ FCrossingNarrativeState Replayed;Replayed.Node=InStory->StartNode;
+ for(const FName Id:Save->State.History){
+ const auto* Node=InStory->FindNode(Replayed.Node);
+ if(!Node)return false;
+ const auto* Choice=Node->Choices.FindByPredicate([&](const FCrossingChoice& C){return C.Id==Id&&(C.RequiredFlag.IsNone()||Replayed.Flags.Contains(C.RequiredFlag));});
+ if(!Choice)return false;
+ if(!Choice->Relationship.IsNone()){
+ int32& V=Replayed.Relationships.FindOrAdd(Choice->Relationship);
+ V=static_cast<int32>(FMath::Clamp<int64>(static_cast<int64>(V)+Choice->RelationshipDelta,-100,100));
+ }
+ if(!Choice->GrantedFlag.IsNone())Replayed.Flags.Add(Choice->GrantedFlag);
+ Replayed.History.Add(Id);Replayed.Node=Choice->NextNode;
+ }
+ if(Replayed.Node!=Save->State.Node)return false;
+ Story=InStory;State=MoveTemp(Replayed);OnNodeChanged.Broadcast(State.Node);return true;
 }

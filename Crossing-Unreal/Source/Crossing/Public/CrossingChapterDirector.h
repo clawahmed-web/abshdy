@@ -13,7 +13,10 @@ public:
  virtual void Deinitialize() override;
  UFUNCTION(BlueprintCallable) bool ChooseIndex(int32 Index);
  UFUNCTION(BlueprintCallable) bool RestartChapters();
+ UFUNCTION(BlueprintCallable) bool SaveChapters(const FString& Slot);
+ UFUNCTION(BlueprintCallable) bool LoadChapters(const FString& Slot);
 private:
+ bool bSynchronizing=false;
  UPROPERTY() TObjectPtr<UCrossingNarrative> Narrative;
  UPROPERTY() TObjectPtr<UMarketStory> Market;
  UPROPERTY() TObjectPtr<UCrossingStoryAsset> ChapterAsset;

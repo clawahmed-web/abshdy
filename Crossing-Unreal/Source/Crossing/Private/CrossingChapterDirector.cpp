@@ -68,11 +68,12 @@ void UCrossingChapterDirector::Deinitialize(){
 }
 bool UCrossingChapterDirector::RestartChapters(){
  if(!Narrative||!Market||!ChapterAsset)return false;
+ TGuardValue<bool> Guard(bSynchronizing,true);
  Market->RestartStory();
  return Narrative->Start(ChapterAsset);
 }
 void UCrossingChapterDirector::MarketChanged(EMarketStage Stage){
- if(!Narrative)return;
+ if(!Narrative||bSynchronizing)return;
  const FName Node=Narrative->GetState().Node;
  if(Stage==EMarketStage::Arrival){Narrative->Start(ChapterAsset);return;}
  if(Stage==EMarketStage::Decision&&Node==TEXT("arrival"))Narrative->Choose(TEXT("enter"));
@@ -89,4 +90,20 @@ bool UCrossingChapterDirector::ChooseIndex(int32 Index){
  }
  const auto Choices=Narrative->GetChoices();
  return Choices.IsValidIndex(Index)&&Narrative->Choose(Choices[Index].Id);
+}
+
+bool UCrossingChapterDirector::SaveChapters(const FString& Slot){
+ return Narrative&&Narrative->SaveProgress(Slot);
+}
+bool UCrossingChapterDirector::LoadChapters(const FString& Slot){
+ if(!Narrative||!Market||!ChapterAsset)return false;
+ TGuardValue<bool> Guard(bSynchronizing,true);
+ if(!Narrative->LoadProgress(ChapterAsset,Slot))return false;
+ const auto State=Narrative->GetState();
+ EMarketStage Stage=EMarketStage::Arrival;
+ if(State.Flags.Contains(TEXT("intervene")))Stage=EMarketStage::MeetYemen;
+ else if(State.Flags.Contains(TEXT("leave")))Stage=EMarketStage::MeetAseel;
+ else if(State.Node==TEXT("market"))Stage=EMarketStage::Decision;
+ Market->RestoreStage(Stage);
+ return true;
 }
