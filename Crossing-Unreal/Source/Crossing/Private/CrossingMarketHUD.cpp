@@ -5,6 +5,7 @@
 #include "Engine/GameInstance.h"
 #include "EngineUtils.h"
 #include "MarketEncounter.h"
+#include "CrossingCharacter.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/Pawn.h"
 #include "Components/SphereComponent.h"
@@ -29,11 +30,17 @@ void ACrossingMarketHUD::DrawHUD(){
    if(D<Best){Best=D;Nearest=*It;}
   }
   if(Nearest){
-   const bool bNear=Best<=Nearest->EncounterZone->GetScaledSphereRadius();
+   const auto* Character=Cast<ACrossingCharacter>(Pawn);
+   const float Range=Character?FMath::Min(Character->InteractionRange,Nearest->EncounterZone->GetScaledSphereRadius()):Nearest->EncounterZone->GetScaledSphereRadius();
+   const bool bNear=Best<=Range;
    DrawText(bNear?TEXT("Press E / controller X to observe the dispute."):FString::Printf(TEXT("Market dispute: %.1f m. Follow the marker."),Best/100.f),FLinearColor::White,X,Y+55,Font);
+   const FVector Delta=Nearest->GetActorLocation()-Pawn->GetActorLocation();
+   const float Relative=FMath::FindDeltaAngleDegrees(PlayerOwner->GetControlRotation().Yaw,Delta.Rotation().Yaw);
+   const TCHAR* Direction=FMath::Abs(Relative)<20.f?TEXT("AHEAD"):(Relative>0.f?TEXT("TURN RIGHT"):TEXT("TURN LEFT"));
+   if(!bNear)DrawText(Direction,FLinearColor(1,.8f,.2f),X,Y+80,Font);
    FVector2D Screen;
    if(PlayerOwner->ProjectWorldLocationToScreen(Nearest->GetActorLocation()+FVector(0,0,150),Screen)){
-    if(Screen.X>0&&Screen.X<Canvas->ClipX&&Screen.Y>0&&Screen.Y<Canvas->ClipY*.62f)
+    if(Screen.X>65&&Screen.X<Canvas->ClipX-65&&Screen.Y>0&&Screen.Y<Canvas->ClipY*.62f)
      DrawText(TEXT("MARKET DISPUTE"),FLinearColor(1,.8f,.2f),Screen.X-65,Screen.Y,Font);
    }
   }else DrawText(TEXT("No market encounter is available in this level."),FLinearColor::Yellow,X,Y+55,Font);

@@ -1,5 +1,8 @@
 #include "CrossingMarketBlockout.h"
 #include "MarketEncounter.h"
+#include "CrossingSceneAnchor.h"
+#include "CrossingSceneRouter.h"
+#include "EngineUtils.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -73,4 +76,46 @@ void ACrossingMarketBlockout::BeginPlay(){
  Params.Owner=this;
  Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
  Encounter=GetWorld()->SpawnActor<AMarketEncounter>(GetActorTransform().TransformPosition(FVector(850,0,0)),GetActorRotation(),Params);
+ BuildStoryLocations();
+}
+void ACrossingMarketBlockout::Anchor(FName Id,const FVector& Position){
+ for(TActorIterator<ACrossingSceneAnchor> It(GetWorld());It;++It) if(It->SceneId==Id)return;
+ FActorSpawnParameters Params;
+ Params.Owner=this;
+ Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+ if(auto* A=GetWorld()->SpawnActor<ACrossingSceneAnchor>(GetActorTransform().TransformPosition(Position),GetActorRotation(),Params)) A->SceneId=Id;
+}
+void ACrossingMarketBlockout::BuildStoryLocations(){
+ // Co-located temporary sets, not streamed or authored map packages.
+ Anchor(TEXT("CityGate"),FVector(0,0,0));
+ Anchor(TEXT("Market"),FVector(680,0,0));
+ struct FSet {const TCHAR* Id; const TCHAR* Label; float X;};
+ const FSet Sets[]={{TEXT("Square"),TEXT("CITY SQUARE"),2200.f},
+ {TEXT("OldHouse"),TEXT("OLD HOUSE"),3600.f},
+ {TEXT("Council"),TEXT("COUNCIL HALL"),5000.f},
+ {TEXT("Cave"),TEXT("CAVE"),6400.f}};
+ for(const FSet& Set:Sets){
+  const FVector O(Set.X,0,0);
+  Piece(O+FVector(0,0,-115),FVector(1000,900,20),Cube,true);
+  Piece(O+FVector(430,0,55),FVector(40,900,320),Cube,true);
+  for(float Side:{-1.f,1.f}) Piece(O+FVector(100,Side*430,55),FVector(700,40,320),Cube,true);
+  Sign(O+FVector(365,0,235),Set.Label,45.f);
+  Anchor(FName(Set.Id),O);
+ }
+ Person(FVector(2400,-120,-65),TEXT("Yemen"));
+ Person(FVector(3800,120,-65),TEXT("Aseel"));
+ Piece(FVector(3900,-180,-65),FVector(100,80,80),Cube,true);
+ Person(FVector(5200,-120,-65),TEXT("Council"));
+ Piece(FVector(5320,0,-50),FVector(100,260,110),Cube,true);
+ Piece(FVector(6600,0,5),FVector(65,65,65),Sphere,false);
+ Sign(FVector(6600,0,120),TEXT("THE GATE KEY"),30.f);
+ // Respect an existing authored router.
+ for(TActorIterator<ACrossingSceneRouter> It(GetWorld());It;++It)return;
+ FActorSpawnParameters Params;
+ Params.Owner=this;
+ Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+ if(auto* Router=GetWorld()->SpawnActor<ACrossingSceneRouter>(GetActorLocation(),GetActorRotation(),Params)){
+  Router->bTeleportPlayer=true;
+  Router->RouteCurrentScene();
+ }
 }

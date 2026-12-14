@@ -4,6 +4,10 @@
 #include "Engine/GameInstance.h"
 #include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/Controller.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/Character.h"
 void ACrossingSceneRouter::BeginPlay(){
  Super::BeginPlay();
  if(auto* GI=GetGameInstance())if(auto* N=GI->GetSubsystem<UCrossingNarrative>()){
@@ -30,6 +34,8 @@ bool ACrossingSceneRouter::RouteCurrentScene(){
  if(bTeleportPlayer){
  auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0);
  if(!Pawn||!Pawn->TeleportTo(Found->GetActorLocation(),Found->GetActorRotation()))return false;
+ if(auto* Character=Cast<ACharacter>(Pawn)) Character->GetCharacterMovement()->StopMovementImmediately();
+ if(auto* Controller=Pawn->GetController()) Controller->SetControlRotation(Found->GetActorRotation());
  }
  Found->OnSceneEntered(Node.Id);return true;
 }

@@ -15,6 +15,8 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/SphereComponent.h"
+#include "UObject/ConstructorHelpers.h"
 #include "Engine/StaticMesh.h"
 ACrossingCharacter::ACrossingCharacter() {
  bUseControllerRotationYaw=false;
@@ -26,6 +28,8 @@ ACrossingCharacter::ACrossingCharacter() {
  CameraBoom->TargetArmLength=310.f;
  CameraBoom->SocketOffset=FVector(0,55,65);
  CameraBoom->bUsePawnControlRotation=true;
+ CameraBoom->bDoCollisionTest=true;
+ CameraBoom->ProbeSize=12.f;
  CameraBoom->bEnableCameraLag=true;
  CameraBoom->CameraLagSpeed=12.f;
  FollowCamera=CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
@@ -74,12 +78,13 @@ bool ACrossingCharacter::ApplyAppearance(USkeletalMesh* Body,TSubclassOf<UAnimIn
 void ACrossingCharacter::Interact(){
  if(!CanMove()||!GetWorld())return;
  AMarketEncounter* Best=nullptr;
- float Distance=FMath::Square(InteractionRange);
+ float Distance=MAX_flt;
  for(TActorIterator<AMarketEncounter> It(GetWorld());It;++It){
  const float D=FVector::DistSquared(GetActorLocation(),It->GetActorLocation());
- if(D<=Distance){Best=*It;Distance=D;}
+ const float Range=FMath::Min(InteractionRange,It->EncounterZone->GetScaledSphereRadius());
+ if(D<=FMath::Square(Range)&&D<=Distance){Best=*It;Distance=D;}
  }
- if(Best)Best->TryObserve(this);
+ if(Best&&Best->TryObserve(this))GetCharacterMovement()->StopMovementImmediately();
 }
 void ACrossingCharacter::ChooseIntervene(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(0);}
 void ACrossingCharacter::ChooseLeave(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(1);}

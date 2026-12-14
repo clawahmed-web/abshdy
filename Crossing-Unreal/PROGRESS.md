@@ -16,3 +16,6 @@ Source changes for 009, 031, 056, 085, 091: save replay/market synchronization a
 
 ## Runtime greybox batch
 003: UE5.9 target fixes pushed; user previously compiled locally. Source changes for 004, 012 (temporary locator only), 032, 033, 041 (placeholder silhouettes), 047, 049: automatically construct a gate, market stalls, visible marker and encounter in a world without an authored encounter, following initial player facing. HUD reports range and available interaction. Existing authored encounter takes precedence. No realistic character assets, map package or UE compile/PIE acceptance for these changes. 50-patch batch remains incomplete.
+
+## Batch 010 — connected runtime story sets
+Source changes: 026 camera collision settings, 031 scene anchor creation, 034 temporary passage into market, 035 old-house placeholder only, 046/047 interaction range consistency and compass hints, 056 scene transition, 057–060 prototype chapter routing. Adds four temporary sets (Square, OldHouse, Council, Cave), plus CityGate and Market anchors; existing story choices trigger travel. No new realistic assets or authored maps. No engine build or runtime test. Batch of 50 is still incomplete.

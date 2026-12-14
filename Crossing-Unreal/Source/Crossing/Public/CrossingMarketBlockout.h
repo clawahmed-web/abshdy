@@ -4,6 +4,8 @@
 #include "CrossingMarketBlockout.generated.h"
 class UStaticMesh;
 class AMarketEncounter;
+class ACrossingSceneAnchor;
+class ACrossingSceneRouter;
 // Runtime-only greybox used when a map has no authored encounter.
 UCLASS(NotBlueprintable)
 class CROSSING_API ACrossingMarketBlockout : public AActor {
@@ -17,5 +19,7 @@ private:
  UPROPERTY() TObjectPtr<AMarketEncounter> Encounter;
  void Piece(const FVector& Position,const FVector& Size,UStaticMesh* Mesh,bool bSolid);
  void Sign(const FVector& Position,const FString& Label,float Size);
+ void Anchor(FName Id,const FVector& Position);
+ void BuildStoryLocations();
  void Person(const FVector& Position,const FString& Label);
 };
