@@ -1,5 +1,10 @@
 # سجل الباتشات وخطة العمل
 
+## تم في 120
+تنقية سجلات التقدم والأخطاء حسب معرفات الدروس والقيم المسموح بها، والحفاظ على السجلات الصحيحة وتحويل القيم الرقمية القديمة دون قبول كائنات أو مفاتيح مجهولة قد تؤدي لتعطل حساب التقدم.
+
+**الاختبارات** 6 تحققات جديدة و11 تحققًا رجعيًا ناجحًا (17 إجمالًا) في JavaScript V8 مع تخزين محاكى. نجح تحليل app.js. لم يُشغّل متصفح حقيقي ولم يثبت زوال التجمد لدى المستخدم.
+
 ## تم في 119
 تجميع نقاط الخلفية في مسار رسم واحد، وإبقاء المؤشرات والنتائج الحسابية للتجارب الست عشرة عند تعذّر Canvas مع تنبيه واضح وتعطيل الرسم الدوري في هذه الحالة.
 
@@ -85,7 +90,7 @@
 
 **الاختبارات**  نقل بين جلستين منفصلتين، رفض ملف غير صالح، الإلغاء قبل الحفظ، الاحتفاظ بالملاحظة المحلية، ومنع تكرار البطاقات بعد إعادة التحميل.
 
-## المتبقي بعد 119
+## المتبقي بعد 120
 
 مراجعة مسارات النسخ والاستعادة واختبارات المتصفح، وتحسين إدارة النسخ المحلية. هذه متابعة بعد الخطة السابقة؛ لا تُعد البنود مكتملة قبل الاختبار.
 
@@ -94,7 +99,8 @@
 
 | الباتش | التغيير المنفّذ | السورس الكامل |
 |---|---|---|
-| 119 | تخفيف عبء رسم المعمل وإتاحة الحسابات عند تعذّر Canvas | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/fasl-physics.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/fasl-physics) |
+| 120 | حماية بدء التشغيل من قيم التقدم التالفة داخل النسخ المحفوظة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/refs/heads/fasl-physics.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/fasl-physics) |
+| 119 | تخفيف عبء رسم المعمل وإتاحة الحسابات عند تعذّر Canvas | [ZIP](https://github.com/clawahmed-web/abshdy/archive/3ea059be451640c4c6b3498d4ae3a65a781e4b58.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/3ea059be451640c4c6b3498d4ae3a65a781e4b58) |
 | 118 | تحصين بدء التشغيل من بيانات تقدم ناقصة أو تالفة واستعادة النسخ القديمة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/e24e336a7260a6d2d826ef9daada07657f974703.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/e24e336a7260a6d2d826ef9daada07657f974703) |
 | 117 | منع تعارضات البطاقات المكررة داخل ملف النقل وتثبيت اختيار الإجابة وسجل المراجعة | [ZIP](https://github.com/clawahmed-web/abshdy/archive/30a4fc39fabcd91a6e9c01db5c8eeefe7e950edc.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/30a4fc39fabcd91a6e9c01db5c8eeefe7e950edc) |
 | 116 | نقل موعد الامتحان وهدف الأسئلة اليومي مع اختيار مستقل للإعدادات | [ZIP](https://github.com/clawahmed-web/abshdy/archive/1f49f456ea00694e131ceeab153a5b6e161032cb.zip) · [تصفح](https://github.com/clawahmed-web/abshdy/tree/1f49f456ea00694e131ceeab153a5b6e161032cb) |

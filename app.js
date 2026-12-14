@@ -18,8 +18,19 @@ function restoreCourseState(storage,lessons,original){
  const index=v=>{const n=typeof v==='string'&&/^\d+$/.test(v)?Number(v):v;return Number.isSafeInteger(n)&&n>=0?n:0}
  const state={done:{},wrong:{},i:0},data=read('faslCourse')
  if(record(data)){
-  if(record(data.done))state.done=data.done
-  if(record(data.wrong))state.wrong=data.wrong
+  // A valid container can still hold corrupt values. Only restore known lesson IDs
+  // and valid progress bits, so rendering cannot invoke malformed value coercions.
+  for(const lesson of lessons){
+   const key=lesson[1]
+   if(record(data.done)&&Object.hasOwn(data.done,key)){
+    const v=data.done[key],bits=typeof v==='string'&&/^[0-3]$/.test(v)?Number(v):v
+    if(Number.isInteger(bits)&&bits>=0&&bits<=3)state.done[key]=bits
+   }
+   if(record(data.wrong)&&Object.hasOwn(data.wrong,key)){
+    const v=data.wrong[key]
+    if(v===1||v===true||v==='1')state.wrong[key]=1
+   }
+  }
   state.i=index(data.i)
  }else{
   const old=read('faslDone')

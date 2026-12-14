@@ -6,7 +6,8 @@ const restore=new Function(source.slice(start,end)+';return restoreCourseState')
 const D=[[2,'B'],[1,'A']],base=[[1,'A'],[2,'B']];
 const run=storage=>restore(storage,D,base);
 let n=0;
-const eq=(name,actual,expected)=>{if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error(name+': '+JSON.stringify(actual));n++};
+const canonical=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b))):v);
+const eq=(name,actual,expected)=>{if(canonical(actual)!==canonical(expected))throw Error(name+': '+JSON.stringify(actual));n++};
 const clean={done:{},wrong:{},i:0};
 eq('empty',run({}),{done:{},wrong:{},i:1});
 eq('current',run({faslCourse:JSON.stringify({done:{A:3},wrong:{B:1},i:1})}),{done:{A:3},wrong:{B:1},i:1});
@@ -19,4 +20,10 @@ eq('legacy migration',run({faslDone:'{"0":1,"1":1,"constructor":1}',faslIndex:'1
 eq('malformed modern uses legacy',run({faslCourse:'broken',faslDone:'{"0":1}',faslIndex:'0'}),{done:{A:1},wrong:{},i:1});
 eq('blocked storage',run(new Proxy({},{get(){throw Error('denied')}})),{done:{},wrong:{},i:1});
 eq('malformed legacy',run({faslDone:'null',faslIndex:'not a number'}),{done:{},wrong:{},i:1});
+eq('invalid progress values discarded',run({faslCourse:'{"done":{"A":{"valueOf":null,"toString":null},"B":3},"wrong":{"A":[],"B":1}}'}),{done:{B:3},wrong:{B:1},i:0});
+eq('legacy numeric strings',run({faslCourse:'{"done":{"A":"2","B":"3"},"wrong":{"A":true,"B":"1"}}'}),{done:{B:3,A:2},wrong:{B:1,A:1},i:0});
+eq('unknown lessons excluded',run({faslCourse:'{"done":{"unknown":3,"A":1},"wrong":{"unknown":1}}'}),{done:{A:1},wrong:{},i:0});
+eq('unsafe keys excluded',run({faslCourse:'{"done":{"__proto__":{"polluted":true},"constructor":3},"wrong":{"__proto__":1}}'}),clean);
+eq('range and decimal rejected',run({faslCourse:'{"done":{"A":4,"B":1.5},"wrong":{"A":0,"B":2}}'}),clean);
+eq('zero completion kept',run({faslCourse:'{"done":{"A":0},"wrong":{"A":false}}'}),{done:{A:0},wrong:{},i:0});
 console.log(n+' checks passed');
