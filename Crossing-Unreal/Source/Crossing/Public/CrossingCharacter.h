@@ -6,11 +6,17 @@ class USpringArmComponent;
 class UCameraComponent;
 class UAnimInstance;
 class USkeletalMesh;
+class UCrossingAppearanceProfile;
 UCLASS(Blueprintable)
 class CROSSING_API ACrossingCharacter : public ACharacter {
  GENERATED_BODY()
 public:
  ACrossingCharacter();
+ virtual void BeginPlay() override;
+ UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Crossing|Character") TObjectPtr<UCrossingAppearanceProfile> AppearanceProfile;
+ UFUNCTION(BlueprintCallable, Category="Crossing|Character") bool ApplyProfile(UCrossingAppearanceProfile* Profile);
+ UFUNCTION(BlueprintCallable, Category="Crossing|Save") void QuickSave();
+ UFUNCTION(BlueprintCallable, Category="Crossing|Save") void QuickLoad();
  virtual void SetupPlayerInputComponent(UInputComponent* Input) override;
  UFUNCTION(BlueprintCallable, Category="Crossing|Character") bool ApplyAppearance(USkeletalMesh* Body, TSubclassOf<UAnimInstance> Animation);
  UFUNCTION(BlueprintPure, Category="Crossing|Animation") float GetGroundSpeed() const;

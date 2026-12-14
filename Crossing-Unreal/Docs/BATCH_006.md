@@ -1,0 +1,3 @@
+# Batch 006
+011,016,019: reusable appearance data asset, strict matching skeleton for animation blueprint, transform and forced LOD settings. No human mesh or animation asset supplied. 021: initialize movement speed from instance defaults. 082: F5/F9 quick save/load bindings with log feedback; no save menu yet.
+Acceptance pending UE compilation and editor tests. No runtime tests executed. Strict skeleton equality intentionally rejects potentially compatible alternate skeletons until retargeting is configured. Soft references load synchronously at application time; not suitable for large crowd streaming without further work.

@@ -7,3 +7,6 @@ Next: native compile checks, map assembly, character asset integration and scene
 
 ## Batch 005
 Source changes for 009, 031, 056, 085, 091: save replay/market synchronization and scene anchor routing. No UE runtime test. 0/100 fully accepted. See Docs/BATCH_005.md.
+
+## Batch 006
+011,016,019,021,082 source changes: appearance profile, skeleton guard, LOD, initial walk speed, quick save/load. No UE acceptance tests executed; 0/100 fully accepted. See Docs/BATCH_006.md.

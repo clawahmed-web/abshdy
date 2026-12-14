@@ -1,4 +1,7 @@
 #include "CrossingCharacter.h"
+#include "CrossingAppearanceProfile.h"
+#include "Engine/SkeletalMesh.h"
+#include "Animation/AnimBlueprintGeneratedClass.h"
 #include "MarketStory.h"
 #include "CrossingChapterDirector.h"
 #include "MarketEncounter.h"
@@ -30,6 +33,8 @@ ACrossingCharacter::ACrossingCharacter() {
 }
 void ACrossingCharacter::SetupPlayerInputComponent(UInputComponent* Input) {
  Super::SetupPlayerInputComponent(Input);
+ Input->BindAction("QuickSave",IE_Pressed,this,&ACrossingCharacter::QuickSave);
+ Input->BindAction("QuickLoad",IE_Pressed,this,&ACrossingCharacter::QuickLoad);
  Input->BindAxis("MoveForward",this,&ACrossingCharacter::MoveForward);
  Input->BindAxis("MoveRight",this,&ACrossingCharacter::MoveRight);
  Input->BindAxis("Turn",this,&APawn::AddControllerYawInput);
@@ -56,7 +61,8 @@ void ACrossingCharacter::StartSprint(){GetCharacterMovement()->MaxWalkSpeed=Spri
 void ACrossingCharacter::StopSprint(){GetCharacterMovement()->MaxWalkSpeed=WalkSpeed;}
 float ACrossingCharacter::GetGroundSpeed() const{return GetVelocity().Size2D();}
 bool ACrossingCharacter::ApplyAppearance(USkeletalMesh* Body,TSubclassOf<UAnimInstance> Animation){
- if(!Body)return false;
+ if(!Body||!Body->GetSkeleton())return false;
+ if(Animation){if(const auto* BP=Cast<UAnimBlueprintGeneratedClass>(Animation.Get()))if(BP->GetTargetSkeleton()!=Body->GetSkeleton())return false;}
  GetMesh()->SetSkeletalMesh(Body);
  GetMesh()->SetAnimInstanceClass(Animation);
  return true;
@@ -74,3 +80,13 @@ void ACrossingCharacter::Interact(){
 void ACrossingCharacter::ChooseIntervene(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(0);}
 void ACrossingCharacter::ChooseLeave(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(1);}
 void ACrossingCharacter::ChooseThird(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(2);}
+
+void ACrossingCharacter::BeginPlay(){Super::BeginPlay();GetCharacterMovement()->MaxWalkSpeed=WalkSpeed;if(AppearanceProfile&&!ApplyProfile(AppearanceProfile))UE_LOG(LogTemp,Warning,TEXT("Crossing appearance rejected: %s"),*GetName());}
+bool ACrossingCharacter::ApplyProfile(UCrossingAppearanceProfile* Profile){
+ if(!Profile||!ApplyAppearance(Profile->Body.LoadSynchronous(),Profile->Animation.LoadSynchronous()))return false;
+ GetMesh()->SetRelativeTransform(Profile->MeshTransform);
+ GetMesh()->SetForcedLOD(Profile->ForcedLOD);
+ AppearanceProfile=Profile;return true;
+}
+void ACrossingCharacter::QuickSave(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())UE_LOG(LogTemp,Display,TEXT("Crossing quick save: %d"),D->SaveChapters(TEXT("QuickSave")));}
+void ACrossingCharacter::QuickLoad(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())UE_LOG(LogTemp,Display,TEXT("Crossing quick load: %d"),D->LoadChapters(TEXT("QuickSave")));}
