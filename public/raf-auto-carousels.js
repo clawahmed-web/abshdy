@@ -21,11 +21,12 @@
   requestAnimationFrame(frame);
  }
  function step(el){const first=el.firstElementChild;if(!first)return;const style=getComputedStyle(el),gap=parseFloat(style.columnGap)||parseFloat(style.gap)||12,width=first.getBoundingClientRect().width+gap;if(!width)return;
-  const end=Math.max(0,el.scrollWidth-el.clientWidth);if(end<16)return;const next=el.scrollLeft+(document.documentElement.dir==='rtl'?-width:width);
-  if(el.matches('#services .service-grid')&&((document.documentElement.dir==='rtl'&&Math.abs(el.scrollLeft)>=end-8)||(document.documentElement.dir!=='rtl'&&el.scrollLeft>=end-8))){el.scrollTo({left:0,behavior:'smooth'});return}
-  if(matchMedia('(min-width:641px)').matches){glide(el,document.documentElement.dir==='rtl'?-width:width);return}
-  if((document.documentElement.dir==='rtl'&&Math.abs(el.scrollLeft)>=end-8)||(document.documentElement.dir!=='rtl'&&el.scrollLeft>=end-8))el.scrollTo({left:0,behavior:'smooth'});
-  else el.scrollBy({left:document.documentElement.dir==='rtl'?-width:width,behavior:'smooth'});
+  const end=Math.max(0,el.scrollWidth-el.clientWidth);if(end<16)return;
+  const rtl=style.direction==='rtl',delta=rtl?-width:width;
+  // Desktop and mobile must both wrap, including independently directed tracks.
+  if(Math.abs(el.scrollLeft)>=end-8){el.scrollTo({left:0,behavior:'smooth'});return}
+  if(matchMedia('(min-width:641px)').matches){glide(el,delta);return}
+  el.scrollBy({left:delta,behavior:'smooth'});
  }
  function tick(){if(document.hidden||reduceMotion.matches||document.documentElement.classList.contains('raf-phone-scrolling'))return;for(const [el,entry] of tracks){if(!el.isConnected){tracks.delete(el);continue}if(!qualifies(el)||entry.hover||entry.focus||entry.animating||performance.now()<entry.pauseUntil||el.classList.contains("raf-marquee")||el.scrollWidth<=el.clientWidth)continue;
   const bounds=el.getBoundingClientRect();if(bounds.bottom<=0||bounds.top>=innerHeight)continue;step(el);
