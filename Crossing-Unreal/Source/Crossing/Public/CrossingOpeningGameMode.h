@@ -3,6 +3,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "CrossingOpeningSettings.h"
 #include "CrossingOpeningNeeds.h"
+#include "CrossingOpeningInventory.h"
 #include "CrossingOpeningGameMode.generated.h"
 class UStaticMesh;
 class UMaterialInterface;
@@ -61,6 +62,13 @@ public:
  UFUNCTION(BlueprintCallable) void ToggleOpeningMap();
  UFUNCTION(BlueprintCallable) void ToggleOpeningHistory();
  UFUNCTION(BlueprintCallable) void ToggleOpeningNeeds();
+ UFUNCTION(BlueprintCallable) void ToggleOpeningInventory();
+ UFUNCTION(BlueprintPure) bool IsOpeningInventoryOpen()const{return bOpeningMapOpen&&bOpeningInventoryView;}
+ UFUNCTION(BlueprintCallable) bool UseOpeningItem(int32 Index);
+ UFUNCTION(BlueprintCallable) void OpeningBattleAction(bool bGuard);
+ UFUNCTION(BlueprintPure) FString GetOpeningItemText(int32 Index)const;
+ UFUNCTION(BlueprintPure) FString GetOpeningExplorationText()const;
+ UFUNCTION(BlueprintPure) FString GetOpeningBattleText()const;
  UFUNCTION(BlueprintPure) bool IsOpeningNeedsOpen()const{return bOpeningMapOpen&&bOpeningNeedsView;}
  UFUNCTION(BlueprintCallable) bool DrinkOpeningWater();
  UFUNCTION(BlueprintCallable) bool RestOpening();
@@ -118,6 +126,13 @@ private:
  bool bOpeningHistoryView=false;
  bool bOpeningNeedsView=false;
  CrossingOpeningNeeds::State Needs;
+ CrossingOpeningInventory::State Inventory;
+ CrossingOpeningInventory::Battle TrainingBattle;
+ CrossingOpeningInventory::Parkour ParkourProgress;
+ bool bTrainingBattle=false;
+ bool bOpeningInventoryView=false;
+ void UpdateOpeningExploration();
+ void ResetOpeningExplorationSession();
  void ApplyOpeningNeedsTransition(ECrossingOpeningStage Next);
  int32 HistorySelection=0;
  int32 PinnedRegion=-1;
