@@ -43,6 +43,13 @@ class ReportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify(r)
 
+    def test_summary_incomplete(self):
+        for key in ('failed', 'notRun', 'inProcess'):
+            r = good()
+            r[key] = 1
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                verify(r)
+
     def test_duplicate(self):
         r = good()
         r['tests'].append(copy.deepcopy(r['tests'][0]))
