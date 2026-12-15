@@ -34,6 +34,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "HAL/FileManager.h"
+#include "HAL/PlatformMemory.h"
 
 namespace {
  FString OpeningCheckpointPath(){return FPaths::Combine(FPaths::ProjectSavedDir(),TEXT("CrossingOpeningCheckpoint.txt"));}
@@ -149,7 +150,7 @@ bool ACrossingOpeningGameMode::BuildCell(int32 CellId){
  const FLinearColor Earth(.22f,.11f,.04f),Crop(.15f,.36f,.08f),Water(.03f,.25f,.48f),Sand(.65f,.43f,.22f),Stone(.44f,.37f,.29f);
  auto Fill=[this](const FVector& Pos,const FLinearColor& Tint,float Intensity,float Radius){
   if(auto* Light=GetWorld()->SpawnActor<APointLight>(Origin+Pos,FRotator::ZeroRotator)){
-   auto* C=Cast<UPointLightComponent>(Light->GetLightComponent());if(!C)return;
+   auto* C=Cast<UPointLightComponent>(Light->GetLightComponent());if(!C){Light->Destroy();return;}
    C->SetMobility(EComponentMobility::Movable);C->SetLightColor(Tint);C->SetIntensity(Intensity);C->SetAttenuationRadius(Radius);C->SetCastShadows(false);
    Geometry.Add(Light);
   }
@@ -732,7 +733,7 @@ void ACrossingOpeningGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
  Super::EndPlay(EndPlayReason);
 }
 FString ACrossingOpeningGameMode::GetOpeningStreamingText()const{
- return FString::Printf(TEXT("Cell: %d | Actors: %d"),LoadedCell+1,Geometry.Num());
+ return FString::Printf(TEXT("Cell: %d | Actors: %d | RAM: %llu MB"),LoadedCell+1,Geometry.Num(),static_cast<unsigned long long>(OpeningProcessRamMB));
 }
 void ACrossingOpeningGameMode::ToggleOpeningMap(){
  if(bOpeningMapOpen){CloseOpeningMap();return;}
@@ -764,6 +765,13 @@ bool ACrossingOpeningGameMode::GetOpeningWaypoint(FVector& WorldPosition)const{
 }
 void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
  Super::Tick(DeltaSeconds);
+ if(bBuilt){
+  PerfSampleElapsed+=FMath::Max(0.f,DeltaSeconds);
+  if(PerfSampleElapsed>=1.f){
+   PerfSampleElapsed=0.f;
+   OpeningProcessRamMB=FPlatformMemory::GetStats().UsedPhysical/(1024ull*1024ull);
+  }
+ }
  if(bBuilt&&!bOpeningMenu){
   if(!IsOpeningCinematic()&&!bOpeningMapOpen)WorldMinute=CrossingOpeningClock::Advance(WorldMinute,DeltaSeconds);
   UpdateOpeningLighting();
