@@ -9,6 +9,8 @@ class ACrossingNPC;
 class ADirectionalLight;
 class ASkyLight;
 class AExponentialHeightFog;
+class UAudioComponent;
+class USoundBase;
 UENUM(BlueprintType)
 enum class ECrossingOpeningStage:uint8{Farm,Canal,Desert,HomeEnd,CityEntry,Arrest,Prison,King,RoyalStatus,Coronation,EscapePending,StayPending};
 UCLASS(Blueprintable)
@@ -18,6 +20,7 @@ public:
  ACrossingOpeningGameMode();
  virtual void RestartPlayer(AController* NewPlayer)override;
  virtual void Tick(float DeltaSeconds)override;
+ virtual void EndPlay(const EEndPlayReason::Type EndPlayReason)override;
  UFUNCTION(BlueprintPure) ECrossingOpeningStage GetStage()const{return Stage;}
  UFUNCTION(BlueprintCallable) bool ChooseOpening(int32 Index);
  UFUNCTION(BlueprintPure) bool CanChooseOpening()const;
@@ -39,7 +42,17 @@ public:
  UFUNCTION(BlueprintPure) FString GetOpeningWeatherText()const;
  UFUNCTION(BlueprintPure) int32 GetOpeningRainStreakCount()const;
  UFUNCTION(BlueprintCallable) void ToggleOpeningWeatherEffects();
+ UFUNCTION(BlueprintCallable) void ToggleOpeningAudio();
+ UFUNCTION(BlueprintPure) FString GetOpeningAudioText()const;
+ UPROPERTY(EditDefaultsOnly,Category="Crossing|Opening Audio") TMap<FName,TSoftObjectPtr<USoundBase>> OpeningAudioOverrides;
 private:
+ bool bOpeningAudioEnabled=true;
+ UPROPERTY() TArray<TObjectPtr<UAudioComponent>> OpeningAudioCurrent;
+ UPROPERTY() TArray<TObjectPtr<UAudioComponent>> OpeningAudioOutgoing;
+ TArray<FName> OpeningAudioKeys;
+ TSet<FName> MissingOpeningAudio;
+ void UpdateOpeningAudio();
+ void SetOpeningAudioChannel(int32 Channel,FName Key,float Gain);
  double WorldMinute=480.0;
  int32 LastLightingMinute=-1;
  int32 LastWeatherStage=-1;
