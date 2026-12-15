@@ -8,6 +8,7 @@ class AStaticMeshActor;
 class ACrossingNPC;
 class ADirectionalLight;
 class ASkyLight;
+class AExponentialHeightFog;
 UENUM(BlueprintType)
 enum class ECrossingOpeningStage:uint8{Farm,Canal,Desert,HomeEnd,CityEntry,Arrest,Prison,King,RoyalStatus,Coronation,EscapePending,StayPending};
 UCLASS(Blueprintable)
@@ -35,9 +36,15 @@ public:
  UFUNCTION(BlueprintCallable) bool ChooseOptionalDialogue();
  UFUNCTION(BlueprintPure) int32 GetOpeningMinute()const{return static_cast<int32>(WorldMinute);}
  UFUNCTION(BlueprintPure) FString GetOpeningClockText()const;
+ UFUNCTION(BlueprintPure) FString GetOpeningWeatherText()const;
+ UFUNCTION(BlueprintPure) int32 GetOpeningRainStreakCount()const;
+ UFUNCTION(BlueprintCallable) void ToggleOpeningWeatherEffects();
 private:
  double WorldMinute=480.0;
  int32 LastLightingMinute=-1;
+ int32 LastWeatherStage=-1;
+ bool bOpeningWeatherEffects=true;
+ UPROPERTY() TObjectPtr<AExponentialHeightFog> OpeningFog;
  UPROPERTY() TObjectPtr<ADirectionalLight> OpeningSun;
  UPROPERTY() TObjectPtr<ASkyLight> OpeningSky;
  void UpdateOpeningLighting();
