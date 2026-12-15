@@ -1,6 +1,9 @@
 #include "CrossingOpeningGameMode.h"
 #include "CrossingOpeningClock.h"
 #include "CrossingOpeningWeather.h"
+#include "CrossingOpeningAudio.h"
+#include "Components/AudioComponent.h"
+#include "Sound/SoundBase.h"
 #include "Engine/ExponentialHeightFog.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "CrossingOpeningRelationships.h"
@@ -462,11 +465,86 @@ void ACrossingOpeningGameMode::UpdateOpeningLighting(){
  }
  if(IsValid(OpeningSky))OpeningSky->GetLightComponent()->SetIntensity((.12f+.48f*Daylight)*WeatherLight);
 }
+namespace {
+ FName OpeningBedKey(CrossingOpeningAudio::Bed B){
+  using CrossingOpeningAudio::Bed;
+  switch(B){
+  case Bed::FarmDay:return TEXT("FarmDay");case Bed::FarmNight:return TEXT("FarmNight");
+  case Bed::Canal:return TEXT("Canal");case Bed::DesertWind:return TEXT("DesertWind");
+  case Bed::CityDay:return TEXT("CityDay");case Bed::CityNight:return TEXT("CityNight");
+  case Bed::Interior:return TEXT("Interior");default:return NAME_None;
+  }
+ }
+ FName OpeningWeatherKey(CrossingOpeningAudio::Weather W){
+  using CrossingOpeningAudio::Weather;
+  return W==Weather::Rain?FName(TEXT("Rain")):W==Weather::Wind?FName(TEXT("Wind")):NAME_None;
+ }
+ FName OpeningScoreKey(CrossingOpeningAudio::Score S){
+  using CrossingOpeningAudio::Score;
+  switch(S){
+  case Score::Exploration:return TEXT("Exploration");case Score::Mystery:return TEXT("Mystery");
+  case Score::Tension:return TEXT("Tension");case Score::Trust:return TEXT("Trust");
+  case Score::Royal:return TEXT("Royal");default:return NAME_None;
+  }
+ }
+}
+void ACrossingOpeningGameMode::SetOpeningAudioChannel(int32 Channel,FName Key,float Gain){
+ if(OpeningAudioKeys[Channel]==Key)return;
+ OpeningAudioKeys[Channel]=Key;
+ if(IsValid(OpeningAudioOutgoing[Channel]))OpeningAudioOutgoing[Channel]->Stop();
+ OpeningAudioOutgoing[Channel]=OpeningAudioCurrent[Channel];
+ if(IsValid(OpeningAudioOutgoing[Channel]))OpeningAudioOutgoing[Channel]->FadeOut(.65f,0.f);
+ OpeningAudioCurrent[Channel]=nullptr;
+ if(Key.IsNone())return;
+ USoundBase* Sound=nullptr;
+ if(const auto* Override=OpeningAudioOverrides.Find(Key))Sound=Override->LoadSynchronous();
+ else {
+  const FString Path=FString::Printf(TEXT("/Game/Generated/Audio/Opening/%s.%s"),*Key.ToString(),*Key.ToString());
+  Sound=LoadObject<USoundBase>(nullptr,*Path, nullptr, LOAD_NoWarn);
+ }
+ if(!Sound){
+  if(!MissingOpeningAudio.Contains(Key)){MissingOpeningAudio.Add(Key);UE_LOG(LogTemp,Warning,TEXT("Opening audio asset missing: %s"),*Key.ToString());}
+  return;
+ }
+ auto* Audio=UGameplayStatics::CreateSound2D(this,Sound,1.f,1.f,0.f,nullptr,false,true);
+ if(!IsValid(Audio))return;
+ OpeningAudioCurrent[Channel]=Audio;
+ Audio->FadeIn(.65f,Gain);
+}
+void ACrossingOpeningGameMode::UpdateOpeningAudio(){
+ if(OpeningAudioKeys.Num()!=3){
+  OpeningAudioKeys.SetNum(3);OpeningAudioCurrent.SetNum(3);OpeningAudioOutgoing.SetNum(3);
+ }
+ const auto Mix=CrossingOpeningAudio::Select(static_cast<int>(Stage),GetOpeningMinute(),DialogueMemory,bOpeningMenu||!bOpeningAudioEnabled);
+ SetOpeningAudioChannel(0,OpeningBedKey(Mix.bed),CrossingOpeningAudio::Gain(Mix.bed));
+ SetOpeningAudioChannel(1,OpeningWeatherKey(Mix.weather),CrossingOpeningAudio::Gain(Mix.weather));
+ SetOpeningAudioChannel(2,OpeningScoreKey(Mix.score),CrossingOpeningAudio::Gain(Mix.score));
+}
+void ACrossingOpeningGameMode::ToggleOpeningAudio(){
+ bOpeningAudioEnabled=!bOpeningAudioEnabled;
+ if(bBuilt)UpdateOpeningAudio();
+}
+FString ACrossingOpeningGameMode::GetOpeningAudioText()const{
+ if(!bOpeningAudioEnabled)return TEXT("Audio: muted");
+ if(OpeningAudioKeys.Num()!=3)return TEXT("Audio: starting");
+ int32 Active=0,Requested=0;
+ for(int32 I=0;I<3;++I){
+  if(!OpeningAudioKeys[I].IsNone())++Requested;
+  if(IsValid(OpeningAudioCurrent[I])&&OpeningAudioCurrent[I]->IsPlaying())++Active;
+ }
+ return FString::Printf(TEXT("Audio: %d/%d layers playing"),Active,Requested);
+}
+void ACrossingOpeningGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason){
+ for(auto& Audio:OpeningAudioCurrent)if(IsValid(Audio))Audio->Stop();
+ for(auto& Audio:OpeningAudioOutgoing)if(IsValid(Audio))Audio->Stop();
+ Super::EndPlay(EndPlayReason);
+}
 void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
  Super::Tick(DeltaSeconds);
  if(bBuilt&&!bOpeningMenu){
   WorldMinute=CrossingOpeningClock::Advance(WorldMinute,DeltaSeconds);
   UpdateOpeningLighting();
+  UpdateOpeningAudio();
  }
  if(auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr){
   if(auto* Pawn=PC->GetPawn())if(bBuilt&&Pawn->GetActorLocation().Z<Origin.Z-280.f){
@@ -487,6 +565,7 @@ void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
   }
   else if(bBuilt&&!bOpeningMenu&&PC->WasInputKeyJustPressed(EKeys::F5))SaveOpening();
   else if(bBuilt&&!bOpeningMenu&&PC->WasInputKeyJustPressed(EKeys::F6))ToggleOpeningWeatherEffects();
+  else if(bBuilt&&!bOpeningMenu&&PC->WasInputKeyJustPressed(EKeys::F7))ToggleOpeningAudio();
   else if(PC->WasInputKeyJustPressed(EKeys::Three))ChooseOptionalDialogue();
   else if(PC->WasInputKeyJustPressed(EKeys::One)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left))ChooseOpening(0);
   else if(PC->WasInputKeyJustPressed(EKeys::Two)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right))ChooseOpening(1);
