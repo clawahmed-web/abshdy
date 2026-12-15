@@ -134,6 +134,7 @@ bool FCrossingOpeningPlayable::RunTest(const FString& Parameters){
  (void)Parameters;
  if(!FParse::Param(FCommandLine::Get(),TEXT("CrossingOpeningAutomation"))){AddError(TEXT("Launch a fresh editor with -CrossingOpeningAutomation to protect normal saves"));return false;}
  if(!GEditor||GEditor->PlayWorld){AddError(TEXT("Requires fresh editor without an existing PIE session"));return false;}
+ if(!ACrossingOpeningGameMode::ResetOpeningAutomationStorage()){AddError(TEXT("Unable to reset isolated automation saves"));return false;}
  const FString Map=FPaths::Combine(FPaths::ProjectContentDir(),TEXT("Generated/Maps/OpeningDemo.umap"));
  if(!IFileManager::Get().FileExists(*Map)){AddError(TEXT("OpeningDemo.umap missing; create and save the map first"));return false;}
  if(!FEditorFileUtils::LoadMap(Map,false,true)){AddError(TEXT("OpeningDemo failed to load"));return false;}
