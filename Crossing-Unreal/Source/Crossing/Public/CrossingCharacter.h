@@ -67,6 +67,8 @@ private:
  float DesiredCameraDistance=310.f;
  bool bSprintHeld=false;
  bool CanMove() const;
+ void TurnOpeningAware(float Value);
+ void LookOpeningAware(float Value);
  void ReleaseJump();
  void BuildPreviewBody();
  void SetStatus(const FText& Text);
