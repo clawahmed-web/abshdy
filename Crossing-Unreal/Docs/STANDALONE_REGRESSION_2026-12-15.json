@@ -1,0 +1,119 @@
+{
+  "scope": "all standalone C++ policies",
+  "compiler": "g++",
+  "passed": 22,
+  "total": 22,
+  "ue_acceptance": "not tested",
+  "tests": [
+    {
+      "test": "CivilianPolicy",
+      "status": "passed",
+      "output": "PASS: 64 civilian states, 84 path acceptance cases, boundary checks\n"
+    },
+    {
+      "test": "OpeningAbilities",
+      "status": "passed",
+      "output": "PASS: 23072 stage/mask/energy combinations and targeted ability checks\n"
+    },
+    {
+      "test": "OpeningAction",
+      "status": "passed",
+      "output": "PASS: 168 arena states, 2002 traversal samples and targeted checks\n"
+    },
+    {
+      "test": "OpeningAudio",
+      "status": "passed",
+      "output": "PASS: 552960 audio mixes and mute checks; 8 targeted assertions\n"
+    },
+    {
+      "test": "OpeningCinematics",
+      "status": "passed",
+      "output": "PASS: 2892 camera samples, 8 input gate combinations, 12 shot profiles\n"
+    },
+    {
+      "test": "OpeningClock",
+      "status": "passed",
+      "output": "PASS: 43200 minute cases and 11 targeted assertions\n"
+    },
+    {
+      "test": "OpeningDialogue",
+      "status": "passed",
+      "output": "PASS: 224 selections, 9632 jaw frames, 16 bilingual records\n"
+    },
+    {
+      "test": "OpeningEnvironment",
+      "status": "passed",
+      "output": "PASS: 448 save states, 882 valid-state interactions, sequence and malformed-data checks\n"
+    },
+    {
+      "test": "OpeningHistory",
+      "status": "passed",
+      "output": "PASS: 196 node states, 3072 consequence combinations, 11 graph edges, 12 legacy routes\n"
+    },
+    {
+      "test": "OpeningIntegration",
+      "status": "passed",
+      "output": "PASS: 80 complete route variants, 416 combined policy checkpoint roundtrips\n"
+    },
+    {
+      "test": "OpeningInventory",
+      "status": "passed",
+      "output": "PASS: 131072 codec cases (768 valid), 384 route states, battle/parkour/discovery checks\n"
+    },
+    {
+      "test": "OpeningMap",
+      "status": "passed",
+      "output": "PASS: 112 route/region pairs; 18361 projection points; branch and waypoint assertions passed\n"
+    },
+    {
+      "test": "OpeningMotion",
+      "status": "passed",
+      "output": "PASS: 18100 orb phases, 3072 motion selections, 2002 traversal samples\n"
+    },
+    {
+      "test": "OpeningNeeds",
+      "status": "passed",
+      "output": "PASS: 8000 crossing sequences; 15972 opening save roundtrips; targeted checks passed\n"
+    },
+    {
+      "test": "OpeningQuests",
+      "status": "passed",
+      "output": "PASS: 192 combinations, 768 quest status checks\n"
+    },
+    {
+      "test": "OpeningReactions",
+      "status": "passed",
+      "output": "PASS: 1920 reaction combinations and 8 targeted assertions\n"
+    },
+    {
+      "test": "OpeningRelationships",
+      "status": "passed",
+      "output": "PASS: 37 valid, 155 invalid, 6 unlock states\n"
+    },
+    {
+      "test": "OpeningSchedule",
+      "status": "passed",
+      "output": "PASS: 86400 schedule combinations and 8 targeted checks\n"
+    },
+    {
+      "test": "OpeningSecrets",
+      "status": "passed",
+      "output": "PASS: 1536 discovery route/codec cases and targeted checks\n"
+    },
+    {
+      "test": "OpeningSettings",
+      "status": "passed",
+      "output": "PASS: 1440 preference roundtrips and cycle checks; malformed input rejected\n"
+    },
+    {
+      "test": "OpeningStreaming",
+      "status": "passed",
+      "output": "PASS: 196 stage transition pairs; 9 targeted assertions\n"
+    },
+    {
+      "test": "OpeningWeather",
+      "status": "passed",
+      "output": "PASS: 518400 stage-minute cases; all four weather kinds observed\n"
+    }
+  ]
+}
