@@ -20,6 +20,7 @@ class UFont;
 class ACameraActor;
 class APlayerController;
 class UTouchInterface;
+class UBehaviorTree;
 UENUM(BlueprintType)
 enum class ECrossingOpeningStage:uint8{Farm,Canal,Desert,HomeEnd,CityEntry,Arrest,Prison,King,RoyalStatus,Coronation,EscapePending,StayPending};
 UCLASS(Blueprintable)
@@ -27,6 +28,7 @@ class CROSSING_API ACrossingOpeningGameMode:public AGameModeBase{
  GENERATED_BODY()
 public:
  ACrossingOpeningGameMode();
+ UPROPERTY(EditDefaultsOnly,Category="Crossing|Civilian AI") TObjectPtr<UBehaviorTree> OpeningCivilianBehavior;
  virtual void RestartPlayer(AController* NewPlayer)override;
  virtual void Tick(float DeltaSeconds)override;
  virtual void EndPlay(const EEndPlayReason::Type EndPlayReason)override;
