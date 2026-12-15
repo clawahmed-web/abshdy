@@ -24,11 +24,13 @@ if($LASTEXITCODE -ne 0){throw 'Standalone design/source parity failed'}
 if($LASTEXITCODE -ne 0){throw 'Opening isolation test failed'}
 & python (Join-Path $PSScriptRoot 'test_verify_opening_report.py')
 if($LASTEXITCODE -ne 0){throw 'Automation report gate regression failed'}
+& python (Join-Path $PSScriptRoot 'test_verify_ue_report.py')
+if($LASTEXITCODE -ne 0){throw 'Extended opening acceptance gate regression failed'}
 & $Editor @TestArgs
 if($LASTEXITCODE -ne 0){throw "Unreal automation failed: $LASTEXITCODE"}
 $Index=Join-Path $Report 'index.json'
 if(!(Test-Path $Index -PathType Leaf)){throw 'Unreal report missing'}
-& python (Join-Path $PSScriptRoot 'verify_opening_report.py') $Index
+& python (Join-Path $PSScriptRoot 'verify_ue_report.py') $Index
 if($LASTEXITCODE -ne 0){throw 'Unreal automation report rejected'}
 Write-Output "Report: $Report"
-Write-Output 'Opening PIE smoke and checkpoint IO reported success. Rendered gameplay, physical input and packaged performance acceptance are still required.'
+Write-Output 'Opening PIE smoke, route acceptance and checkpoint IO reported success. Rendered gameplay, physical input and packaged performance acceptance are still required.'
