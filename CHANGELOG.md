@@ -1,8 +1,12 @@
 # Changelog
 
-## Inserted PATCH-068-B — local Android commands (pending verification)
+## Inserted PATCH-068-C — camera and static screenshot (pending verification)
 
-- Adds explicit bilingual local commands for clock/date, battery, app-volume storage, Android settings (general/Wi-Fi/Bluetooth/display/sound) and media volume (0–100%, confirmation plus readback). Commands need no AI model; recognized speech remains an editable draft. Unsupported input, arbitrary intents/URLs, compound commands, and model-generated actions are rejected. Four JUnit test groups added. Android build and physical-device verification pending.
+- Adds six explicit source/task routes for file, system-camera thumbnail, and user-selected saved screenshot with OCR or description. Confirmation is required before local inference; camera preview is low resolution, screenshots are static, not live. The existing 8 MiB/dimension gates and compatible LiteRT-LM vision-model requirement remain. Unexpected/cancelled activity results are rejected. No images/results added to chat history. No new permission or Mark source copied. Four JVM test groups added; CI and device verification pending.
+
+## Inserted PATCH-068-B — local Android commands (CI verified)
+
+- Adds explicit bilingual local commands for clock/date, battery, app-volume storage, Android settings (general/Wi-Fi/Bluetooth/display/sound) and media volume (0–100%, confirmation plus readback). Commands need no AI model; recognized speech remains an editable draft. Unsupported input, arbitrary intents/URLs, compound commands, and model-generated actions are rejected. Four JUnit test groups added. CI [49565337948](https://github.com/clawahmed-web/abshdy/actions/runs/49565337948) verified 250/252 Node tests (2 skipped, 0 failed), backup, Android JVM tests, APK build and absence of INTERNET permission. [OCR 49565337934](https://github.com/clawahmed-web/abshdy/actions/runs/49565337934) passed. [Preview](https://github.com/clawahmed-web/abshdy/releases/tag/preview-8669636afb19) published the 49,887,957-byte APK. Physical command tests remain pending.
 
 ## Inserted PATCH-068-A — Android local voice (CI verified)
 
