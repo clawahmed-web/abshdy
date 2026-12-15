@@ -87,6 +87,32 @@ void ACrossingOpeningHUD::DrawHUD(){
    DrawLine(V.X,V.Y,V.X+FMath::Cos(Yaw)*12,V.Y-FMath::Sin(Yaw)*12,PlayerColor,2.f);
   }
  };
+ if(GM->IsOpeningNeedsOpen()){
+  DrawRect(FLinearColor(.02f,.035f,.055f,.99f),0,0,Canvas->ClipX,Canvas->ClipY);
+  DrawText(TEXT("KHALED | NEEDS [N]"),FLinearColor::White,X,12.f,MapFont);
+  const float Top=45.f,RowH=FMath::Min(55.f,(Canvas->ClipY-Top-35.f)/7.f);
+  const TCHAR* Names[]={TEXT("Hunger"),TEXT("Fatigue"),TEXT("Stress"),TEXT("Restroom need")};
+  for(int I=0;I<4;++I){
+   const float RY=Top+I*RowH,R=GM->GetOpeningNeedRatio(I);
+   DrawText(FString::Printf(TEXT("%s: %d/100"),Names[I],FMath::RoundToInt(R*100.f)),FLinearColor::White,X,RY,MapFont);
+   const FLinearColor Tint=R>=.75f?FLinearColor(.90f,.45f,.20f):FLinearColor(.38f,.72f,.88f);
+   DrawRect(FLinearColor(.16f,.20f,.25f),X,RY+18.f,W,8.f);
+   DrawRect(Tint,X,RY+18.f,W*R,8.f);
+  }
+  const float BY=Top+4*RowH,BW=(W-12.f)/3.f;
+  DrawText(GM->GetOpeningNeedsText(),FLinearColor::Yellow,X,BY,MapFont,FMath::Clamp(W/580.f,.6f,1.f));
+  DrawText(TEXT("Water: once in farm/canal. Rest reduces fatigue and stress."),FLinearColor(.70f,.76f,.83f),X,BY+18.f,MapFont,FMath::Clamp(W/580.f,.6f,1.f));
+  const float ButtonsY=BY+RowH+8.f;
+  const TCHAR* Labels[]={TEXT("Water [D/A]"),TEXT("Rest [R/Y]"),TEXT("Close [Esc/B]")};
+  const FName Keys[]={TEXT("OpeningDrink"),TEXT("OpeningRest"),TEXT("OpeningNeedsToggle")};
+  for(int I=0;I<3;++I){
+   const float BX=X+I*(BW+6.f);
+   DrawRect(FLinearColor(.14f,.22f,.28f),BX,ButtonsY,BW,RowH-3.f);
+   DrawText(Labels[I],FLinearColor::White,BX+4.f,ButtonsY+5.f,MapFont,FMath::Clamp(BW/100.f,.65f,1.f));
+   AddHitBox(FVector2D(BX,ButtonsY),FVector2D(BW,RowH-3.f),Keys[I],true);
+  }
+  return;
+ }
  if(GM->IsOpeningHistoryOpen()){
   using namespace CrossingOpeningHistory;
   const float GW=W/6.f,GH=(Canvas->ClipY*.50f)/5.f,Top=50.f,NW=GW*.88f,NH=FMath::Min(34.f,GH*.76f);
@@ -171,6 +197,10 @@ void ACrossingOpeningHUD::DrawHUD(){
  DrawRect(FLinearColor(.12f,.17f,.21f,.95f),SettingsX,6.f,SettingsW,28.f);
  DrawText(TEXT("Settings [F4]"),FLinearColor::White,SettingsX+5.f,12.f,Small);
  AddHitBox(FVector2D(SettingsX,6.f),FVector2D(SettingsW,28.f),TEXT("OpeningPrefsToggle"),true);
+ const float NeedsX=Canvas->ClipX*.665f,NeedsW=Canvas->ClipX*.09f;
+ DrawRect(FLinearColor(.12f,.17f,.21f,.95f),NeedsX,6.f,NeedsW,28.f);
+ DrawText(TEXT("Needs"),FLinearColor::White,NeedsX+2.f,12.f,Small,FMath::Clamp(NeedsW/52.f,.55f,1.f));
+ AddHitBox(FVector2D(NeedsX,6.f),FVector2D(NeedsW,28.f),TEXT("OpeningNeedsToggle"),true);
  if(GM->IsOpeningMenu()){
   const bool bCanContinue=GM->HasOpeningCheckpoint();
   DrawText(bCanContinue?TEXT("Saved journey available. New Game replaces it."):TEXT("No valid saved journey."),FLinearColor::White,X,Y+30,Small);
@@ -301,6 +331,11 @@ void ACrossingOpeningHUD::NotifyHitBoxClick(FName BoxName){
   else if(GM->IsOpeningSettingsOpen()){
    const FString Name=BoxName.ToString();const bool bPlus=Name.StartsWith(TEXT("PrefPlus"));const bool bMinus=Name.StartsWith(TEXT("PrefMinus"));
    if(bPlus||bMinus){const FString Index=Name.RightChop(bPlus?8:9);if(Index.IsNumeric())GM->ChangeOpeningPreference(FCString::Atoi(*Index),bPlus?1:-1);}
+  }
+  else if(BoxName==TEXT("OpeningNeedsToggle"))GM->ToggleOpeningNeeds();
+  else if(GM->IsOpeningNeedsOpen()){
+   if(BoxName==TEXT("OpeningDrink"))GM->DrinkOpeningWater();
+   else if(BoxName==TEXT("OpeningRest"))GM->RestOpening();
   }
   else if(BoxName==TEXT("OpeningHistoryToggle"))GM->ToggleOpeningHistory();
   else if(GM->IsOpeningHistoryOpen()){
