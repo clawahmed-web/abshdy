@@ -47,7 +47,7 @@ bool HasNPC(UWorld* World,FName Id){
 }
 class FOpeningSmokeCommand final:public IAutomationLatentCommand{
  FAutomationTestBase* Test;
- double Deadline=FPlatformTime::Seconds()+45.;
+ double Deadline=FPlatformTime::Seconds()+120.;
  double ResumeAt=0.;
  int32 Step=0;
 public:
@@ -122,6 +122,16 @@ public:
    if(!Start()||!Go(1,Stage::HomeEnd,false)||!Ground()||!Save())return true;
    Test->TestFalse(TEXT("Prison NPC unloaded"),HasNPC(World,TEXT("Yamen")));
    Test->TestTrue(TEXT("Restore home endpoint"),GM->ContinueOpening());ExpectStage(Stage::HomeEnd);
+   if(!Start()||!Go(0,Stage::Canal,false)||!Go(0,Stage::Desert,false))return true;
+   break;
+  case 4:
+   if(!Go(0,Stage::CityEntry,true)||!Go(0,Stage::King,true)||!Go(1,Stage::Coronation,true)||!Save())return true;
+   Test->TestTrue(TEXT("Restore coronation endpoint"),GM->ContinueOpening());ExpectStage(Stage::Coronation);
+   if(!Start()||!Go(0,Stage::Canal,false)||!Go(0,Stage::Desert,false))return true;
+   break;
+  case 5:
+   if(!Go(1,Stage::Arrest,true)||!Go(0,Stage::Prison,true)||!Go(1,Stage::StayPending,true)||!Save())return true;
+   Test->TestTrue(TEXT("Restore stay endpoint"),GM->ContinueOpening());ExpectStage(Stage::StayPending);
    return true;
   default:return true;
   }
@@ -135,7 +145,7 @@ bool FCrossingOpeningPlayable::RunTest(const FString& Parameters){
  if(!FParse::Param(FCommandLine::Get(),TEXT("CrossingOpeningAutomation"))){AddError(TEXT("Launch a fresh editor with -CrossingOpeningAutomation to protect normal saves"));return false;}
  if(!GEditor||GEditor->PlayWorld){AddError(TEXT("Requires fresh editor without an existing PIE session"));return false;}
  if(!ACrossingOpeningGameMode::ResetOpeningAutomationStorage()){AddError(TEXT("Unable to reset isolated automation saves"));return false;}
- const FString Map=FPaths::Combine(FPaths::ProjectContentDir(),TEXT("Generated/Maps/OpeningDemo.umap"));
+ const FString Map=FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectContentDir(),TEXT("Generated/Maps/OpeningDemo.umap")));
  if(!IFileManager::Get().FileExists(*Map)){AddError(TEXT("OpeningDemo.umap missing; create and save the map first"));return false;}
  if(!FEditorFileUtils::LoadMap(Map,false,true)){AddError(TEXT("OpeningDemo failed to load"));return false;}
  ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
