@@ -222,7 +222,8 @@ bool ACrossingOpeningGameMode::BuildCell(int32 CellId){
   Piece(FVector(465,355,-5),FVector(65,25,180),Stone);
   Piece(FVector(655,355,-5),FVector(65,25,180),Stone);
   AddEnvironmentObject(3,FVector(560,355,-5),FVector(125,25,180),FLinearColor(.45f,.28f,.13f),true);
-  AddEnvironmentObject(4,FVector(560,535,-60),FVector(85,65,70),FLinearColor(.72f,.5f,.15f),true);
+  AddEnvironmentObject(4,FVector(560,535,-60),FVector(85,65,50),FLinearColor(.72f,.5f,.15f),true);
+  AddEnvironmentObject(6,FVector(560,535,-30),FVector(85,65,10),FLinearColor(.9f,.65f,.22f),false);
   Sign(FVector(560,355,130),NSLOCTEXT("Opening","RuneNook","Rune garden"));
   Fill(FVector(1035,0,120),FLinearColor(.15f,.65f,1.f),1800.f,500.f);
  }else if(Cell==CrossingOpeningStreaming::Cell::DesertGate){
@@ -981,7 +982,7 @@ void ACrossingOpeningGameMode::RefreshOpeningEnvironment(){
  for(const auto& Item:Geometry){
   auto* Actor=Cast<AStaticMeshActor>(Item.Get());if(!IsValid(Actor))continue;
   auto* Mesh=Actor->GetStaticMeshComponent();if(!Mesh)continue;
-  for(int32 I=0;I<6;++I){
+  for(int32 I=0;I<7;++I){
    if(!Actor->ActorHasTag(EnvironmentTag(I)))continue;
    if(I<3){Actor->SetActorScale3D(FVector(.65,.65,static_cast<unsigned>(I)<Environment.progress?.65:1.));}
    else if(I==3){
@@ -991,8 +992,12 @@ void ACrossingOpeningGameMode::RefreshOpeningEnvironment(){
     if(Mesh->GetCollisionEnabled()!=Collision)Mesh->SetCollisionEnabled(Collision);
     Mesh->SetCanEverAffectNavigation(!Environment.door);
    }else if(I==4){
-    Actor->SetActorScale3D(FVector(.85,.65,Environment.chest?.25:.70));
+    // The solid chest body remains in place.
    }else if(I==5){Actor->SetActorHiddenInGame(Environment.relic);}
+   else if(I==6){
+    Actor->SetActorLocation(Origin+(Environment.chest?FVector(560,562,-5):FVector(560,535,-30)));
+    Actor->SetActorRotation(Environment.chest?FRotator(0,0,65):FRotator::ZeroRotator);
+   }
    break;
   }
  }
@@ -1024,7 +1029,7 @@ FString ACrossingOpeningGameMode::GetOpeningInteractionPrompt()const{
 }
 FString ACrossingOpeningGameMode::GetOpeningEnvironmentText()const{
  if(EnvironmentFeedbackRemaining>0.f)return EnvironmentFeedback;
- return FString::Printf(TEXT("Runes %u/3 | Keepsakes %d/2"),Environment.progress,static_cast<int>(Environment.chest)+static_cast<int>(Environment.relic));
+ return FString::Printf(TEXT("Runes %u/3 | Supply keepsake: %s | Desert relic: %s"),Environment.progress,Environment.chest?TEXT("Owned"):TEXT("--"),Environment.relic?TEXT("Owned"):TEXT("--"));
 }
 bool ACrossingOpeningGameMode::InteractOpeningEnvironment(){
  using namespace CrossingOpeningEnvironment;
