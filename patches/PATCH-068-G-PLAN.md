@@ -24,3 +24,5 @@ G1A: selected Wikipedia article intro and explicit local draft insertion; peer p
 G2: authenticated temporary text-only peer protocol and laptop loopback compatible assistant adapter. No automatic external task execution or third-party credentials; actual device/adapter QA remains required.
 
 G3: explicit confirmed SMS/email drafts, calendar editor and map search through official Android intents, individual grants default off and metadata-only audit; peer revocation in central settings. No arbitrary app UI automation.
+
+G4 supersedes the earlier dual-public-APK distribution at owner request. One user APK, offline-by-default session gate, separate permissions and explicit consent; strict no-INTERNET build is retained only for CI. G5/G6 remain pending.

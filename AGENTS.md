@@ -29,3 +29,7 @@
 - Prefer built-in Node.js modules; keep the default path free and local.
 - Keep Arabic and English UI text accessible, responsive, and safe from HTML injection.
 - Read patches/README.md for the current scope and actual completion state.
+
+## G4 owner clarification — one user APK
+
+Publish one unified Android preview with package com.abshdy.app, on-device inference unchanged, and in-app direct network master switch default off for each new activity. Direct network providers require separate opt-in and per-request review. Keep the no-INTERNET debug variant as CI regression only. Do not add paid/hosted inference or expose Ollama. Previous separate Connected installation is not automatically migrated; do not advise deleting existing data. See PATCH-068-G4.

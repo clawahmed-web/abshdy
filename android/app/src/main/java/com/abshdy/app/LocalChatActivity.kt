@@ -44,6 +44,7 @@ import org.json.JSONObject
 /** Local chat; optional, explicitly confirmed public lookup in the Connected build only. */
 class LocalChatActivity : Activity() {
     private val worker = Executors.newSingleThreadExecutor()
+    private val networkMode=NetworkModePolicy(BuildConfig.DIRECT_WEB_AVAILABLE)
     private var directWikiClient:DirectWikiClient?=null
     private var peerSession:PeerSession?=null
     private var peerClient:PeerBridgeClient?=null
@@ -188,6 +189,7 @@ class LocalChatActivity : Activity() {
         root.addView(status)
         settingsPanel.addView(sectionLabel("مركز الإعدادات / Settings center",true))
         settingsPanel.addView(button("حالة النموذج والتخزين / Model status & storage") { showModelStatus() })
+        if(BuildConfig.DIRECT_WEB_AVAILABLE)settingsPanel.addView(button("وضع الاتصال / Online or offline") { showNetworkMode() })
         settingsPanel.addView(button("الخصوصية والربط / Privacy & integrations") { showIntegrationSettings() })
         settingsPanel.addView(button("صلاحيات التطبيق / Android permissions") { openOwnAppSettings() })
         settingsPanel.addView(button("صلاحيات أدوات التطبيقات / App action permissions") { showAppActionPermissions() })
@@ -385,13 +387,14 @@ class LocalChatActivity : Activity() {
         panel.addView(summary,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(10) })
         panel.addView(sectionLabel("ابدأ / Quick actions",true))
         panel.addView(button("فتح المحادثة / Open chat") { navigate(AssistantPage.CHAT) })
+        if(BuildConfig.DIRECT_WEB_AVAILABLE)panel.addView(button("وضع الاتصال / Online or offline") { showNetworkMode() })
         homeVision=button("الرؤية المحلية / Analyze image") { navigate(AssistantPage.CHAT); chooseImageTask() }
         panel.addView(homeVision)
         panel.addView(button("أدوات الجهاز / Device tools") { navigate(AssistantPage.TOOLS) })
         panel.addView(button("AI Hub / المساعدون الخارجيون") { showAiHub() })
         panel.addView(button("فتح ChatGPT / Open ChatGPT") { openChatGpt() })
         panel.addView(button("النموذج والتخصيص / Settings") { navigate(AssistantPage.SETTINGS) })
-        panel.addView(sectionLabel(if(BuildConfig.DIRECT_WEB_AVAILABLE) "Connected: المحادثة محلية؛ البحث المباشر اختياري ومغلق افتراضيًا. / Local chat; opt-in public lookup." else "خصوصية: لا يحتاج هذا الإصدار إلى اتصال بسيرفر ولا يملك إذن الإنترنت. / This build has no Internet permission."))
+        panel.addView(sectionLabel(if(BuildConfig.DIRECT_WEB_AVAILABLE) "تطبيق واحد؛ المحادثة محلية دائمًا. تفعيل أدوات الإنترنت اختياري لكل جلسة. / One app; local chat, optional online tools." else "خصوصية: لا يحتاج هذا الإصدار إلى اتصال بسيرفر ولا يملك إذن الإنترنت. / This build has no Internet permission."))
         return ScrollView(this).apply { addView(panel); isFillViewport=true }
     }
     override fun onNewIntent(intent: Intent) {
@@ -514,10 +517,25 @@ class LocalChatActivity : Activity() {
         prefs.getBoolean("integration_sharing",true),
         prefs.getBoolean("integration_browser",true),
         prefs.getBoolean("integration_app_launch",true))
-    private fun directWebEnabled()=BuildConfig.DIRECT_WEB_AVAILABLE && prefs.getBoolean("direct_web_enabled",false)
+    private fun showNetworkMode() {
+        if(!BuildConfig.DIRECT_WEB_AVAILABLE)return
+        AlertDialog.Builder(this).setTitle("وضع الاتصال / Connection mode")
+            .setMessage((if(networkMode.online)"Online tools enabled" else "Offline — local chat")+
+                "\n\nالمحادثة والنموذج يعملان محليًا في الوضعين. أدوات ويكيبيديا وربط المساعدين تحتاج تفعيلًا إضافيًا وتأكيد كل طلب. فتح المتصفح والتطبيقات الأخرى يدويًا منفصل عن هذا المفتاح. / Local chat in both modes; direct tools require separate consent. External app/browser handoff is separate.")
+            .setNegativeButton("إلغاء / Cancel",null)
+            .setNeutralButton("Offline"){_,_->
+                networkMode.select(false);directWikiClient?.cancel();disconnectPeer()
+                status.text="Offline — تم إلغاء الاتصال المباشر / Direct network disabled";refreshDashboard()
+            }
+            .setPositiveButton("Online tools"){_,_->
+                networkMode.select(true)
+                status.text="Online tools enabled — المحادثة لا تزال محلية";refreshDashboard()
+            }.show()
+    }
+    private fun directWebEnabled()=networkMode.allows(prefs.getBoolean("direct_web_enabled",false))
     private fun showIntegrationSettings() {
         val current=integrationSettings()
-        val values=if(BuildConfig.DIRECT_WEB_AVAILABLE)booleanArrayOf(current.sharing,current.browser,current.appLaunch,directWebEnabled(),peerEnabled()) else booleanArrayOf(current.sharing,current.browser,current.appLaunch)
+        val values=if(BuildConfig.DIRECT_WEB_AVAILABLE)booleanArrayOf(current.sharing,current.browser,current.appLaunch,prefs.getBoolean("direct_web_enabled",false),prefs.getBoolean("peer_bridge_enabled",false)) else booleanArrayOf(current.sharing,current.browser,current.appLaunch)
         val labels=mutableListOf("مشاركة نصوص / Text sharing","فتح مواقع في المتصفح / External browser","فتح تطبيقات / App launch")
         if(BuildConfig.DIRECT_WEB_AVAILABLE){labels.add("بحث مباشر في ويكيبيديا (اختياري) / Direct Wikipedia lookup");labels.add("ربط مساعد خارجي / Peer bridge")}
         AlertDialog.Builder(this).setTitle("الخصوصية والربط / Privacy & integrations")
@@ -529,7 +547,7 @@ class LocalChatActivity : Activity() {
                     .putBoolean("peer_bridge_enabled",values.getOrElse(4){false}).apply()
                 if(!peerEnabled())disconnectPeer()
                 if(!directWebEnabled())directWikiClient?.cancel()
-                status.text=if(directWebEnabled()) "البحث المباشر مفعّل؛ يلزم تأكيد كل طلب. / Direct lookup enabled; each query requires confirmation." else "البحث المباشر متوقف / Direct lookup off."
+                status.text="تم حفظ الصلاحيات / Preferences saved — "+networkMode.label
             }.show()
     }
     private fun showModelStatus() {
@@ -539,7 +557,7 @@ class LocalChatActivity : Activity() {
         val info=DashboardPolicy.readiness(model.isFile,isRecommendedTextOnlyModel()).label
         AlertDialog.Builder(this).setTitle("حالة الجهاز / Device status")
             .setMessage(info+"\nModel: "+bytes+" MiB\nFree storage: "+free+" MiB\nBundled model: "+(if(bundledAvailable)"Available" else "Absent")+
-                "\nMicrophone: "+(if(micGranted)"Granted" else "Not granted")+"\nNetwork: "+(if(BuildConfig.DIRECT_WEB_AVAILABLE) if(directWebEnabled())"Direct lookup enabled (per-query consent)" else "Direct lookup disabled" else "External handoff only; no Internet permission"))
+                "\nMicrophone: "+(if(micGranted)"Granted" else "Not granted")+"\nNetwork: "+networkMode.label+"; Wiki: "+(if(directWebEnabled())"enabled" else "off")+"; Peer: "+(if(peerEnabled())"enabled" else "off"))
             .setPositiveButton("إغلاق / Close",null).show()
     }
     private fun openOwnAppSettings() {
@@ -563,6 +581,7 @@ class LocalChatActivity : Activity() {
     }
     private fun showDirectWeb() {
         if(busy || disposed)return
+        if(!networkMode.online){showNetworkMode();return}
         if(!directWebEnabled()) {
             AlertDialog.Builder(this).setTitle("الاتصال الاختياري / Optional connection")
                 .setMessage("فعّل البحث المباشر من الخصوصية والربط. لن يتصل أبشدي قبل موافقتك على عبارة البحث. / Enable direct lookup in privacy settings first.")
@@ -807,12 +826,13 @@ class LocalChatActivity : Activity() {
             }.show()
     }
 
-    private fun peerEnabled()=BuildConfig.DIRECT_WEB_AVAILABLE && prefs.getBoolean("peer_bridge_enabled",false)
+    private fun peerEnabled()=networkMode.allows(prefs.getBoolean("peer_bridge_enabled",false))
     private fun disconnectPeer() {
         peerClient?.cancel(); peerSession=null; peerName=null
     }
     private fun showPeerBridge() {
         if(!BuildConfig.DIRECT_WEB_AVAILABLE || busy || disposed)return
+        if(!networkMode.online){showNetworkMode();return}
         if(!peerEnabled()) {
             AlertDialog.Builder(this).setTitle("ربط اختياري / Optional peer bridge")
                 .setMessage("اسمح بالربط النصي المشفر بمساعد تختاره. لا ترسل محادثاتك أو ملفاتك تلقائيًا. / Enable explicit HTTPS text tasks only.")
@@ -907,7 +927,7 @@ class LocalChatActivity : Activity() {
         val entries=readAiHub()
         val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(16),dp(8),dp(16),dp(8)) }
         panel.addView(TextView(this).apply {
-            text="سجل مساعدًا خارجيًا مثل Jarvis. التسجيل ليس اتصالًا؛ افتح Peer bridge من الأدوات للربط المؤقت في Connected. / Registration is not pairing. Use Peer bridge in Tools on Connected."
+            text="سجل مساعدًا خارجيًا مثل Jarvis. التسجيل ليس اتصالًا؛ افتح Peer bridge من الأدوات للربط المؤقت في Connected. / Registration is not pairing. Use Peer bridge in Tools after enabling Online mode."
             setPadding(0,0,0,dp(12))
         })
         if(entries.isEmpty()) panel.addView(TextView(this).apply { text="لا يوجد مساعد مسجل / No assistants registered" })
@@ -969,7 +989,7 @@ class LocalChatActivity : Activity() {
     private fun refreshDashboard() {
         if(!::dashboardState.isInitialized)return
         val current=AvatarPolicy.state(busy,inference,voicePhase)
-        dashboardState.text="الحالة / State: "+current.label
+        dashboardState.text="الحالة / State: "+current.label+"\n"+networkMode.label
         dashboardModel.text=DashboardPolicy.readiness(model.isFile,isRecommendedTextOnlyModel()).label
         dashboardMessages.text="رسائل الجلسة المحلية / Local messages: "+history.size.coerceAtMost(40)
         val allowed=DashboardPolicy.canOfferVision(model.isFile,isRecommendedTextOnlyModel(),busy)

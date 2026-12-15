@@ -1,6 +1,6 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
-    <application android:label="Abshdy AI Connected" tools:replace="android:label">
+    <application>
         <activity android:name=".MainActivity" android:enabled="false" />
     </application>
 </manifest>

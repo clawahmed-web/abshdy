@@ -1,0 +1,7 @@
+# Inserted PATCH-068-G4 — one Android APK with local and online modes
+
+G4 consolidates public Android distribution into one unified APK using original package com.abshdy.app and versionCode 121. Same local model, history and tools in both runtime modes. In-memory master direct-network switch defaults off on new activity creation; separate Wikipedia/peer opt-ins and confirmations remain required. Selecting Offline cancels active clients and drops peer credentials. External browser/app handoff remains separately controlled. Unified manifest declares INTERNET; offline mode is application-level, not an OS permission guarantee. CI still builds/tests strict no-INTERNET debug variant but publishes only unified APK, source ZIP, checksums. No automatic migration from old com.abshdy.app.connected; do not uninstall until data preservation is considered. Existing debug preview update depends on matching signing certificate. Three JVM policy test groups added. CI and device migration/runtime QA pending.
+
+G2 develop release [49648711162](https://github.com/clawahmed-web/abshdy/actions/runs/49648711162) succeeded and dual APKs published. G3 candidate [49649125055](https://github.com/clawahmed-web/abshdy/actions/runs/49649125055) passed Node and both Android build/test/model/permission checks; promoted 081e33f to develop. Actual app handler/phone QA pending.
+
+Next G5 routing and local fallback; preserve explicit user authorization. ChatGPT remains manual handoff. No new paid provider.

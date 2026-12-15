@@ -11,8 +11,8 @@ android {
         applicationId = "com.abshdy.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 120
-        versionName = "120.0"
+        versionCode = 121
+        versionName = "120.1"
         buildConfigField("boolean", "DIRECT_WEB_AVAILABLE", "false")
     }
 
@@ -27,8 +27,6 @@ android {
     buildTypes {
         create("connected") {
             initWith(getByName("debug"))
-            applicationIdSuffix = ".connected"
-            versionNameSuffix = "-connected"
             matchingFallbacks += listOf("debug")
             buildConfigField("boolean", "DIRECT_WEB_AVAILABLE", "true")
         }
