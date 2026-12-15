@@ -10,12 +10,13 @@ constexpr unsigned Available(const State& s){return s.owned&~s.spent;}
 constexpr bool Has(const State& s,unsigned item){return (Available(s)&item)==item;}
 constexpr unsigned DiscoveryReward(int i){return i==1?Ration:i==2?Token:i==4?Note:0u;}
 constexpr unsigned Rewards(unsigned found){unsigned r=0;for(int i=0;i<5;++i)if(found&(1u<<i))r|=DiscoveryReward(i);return r;}
-constexpr bool Valid(const State& s){return (s.owned&~All)==0&&(s.owned&Initial)==Initial&&(s.spent&~(Water|Bread|Ration))==0&&(s.spent&~s.owned)==0&&(s.found&~31u)==0&&(s.owned&(Ration|Token|Note))==Rewards(s.found);}
+constexpr bool Valid(const State& s){return (s.owned&~All)==0&&(s.owned&Initial)==Initial&&(s.spent&~(Water|Bread|Ration))==0&&(s.spent&~s.owned)==0&&(s.found&~127u)==0&&(s.owned&(Ration|Token|Note))==Rewards(s.found);}
 constexpr bool Consume(State& s,unsigned item){if((item!=Water&&item!=Bread&&item!=Ration)||!Has(s,item))return false;s.spent|=item;return true;}
-constexpr bool Discover(State& s,int i){if(i<0||i>=5||(s.found&(1u<<i)))return false;s.found|=1u<<i;s.owned|=DiscoveryReward(i);return true;}
+constexpr bool Discover(State& s,int i){if(i<0||i>=7||(s.found&(1u<<i)))return false;s.found|=1u<<i;s.owned|=DiscoveryReward(i);return true;}
 constexpr int Landmark(int stage){return stage==0||stage==1?0:stage==2?1:stage==4||stage==5?2:stage==7?3:stage==6?4:-1;}
 constexpr bool DiscoverNear(State& s,int stage,double distance){return distance>=0&&distance<=180&&Discover(s,Landmark(stage));}
-constexpr unsigned AllowedFound(int stage){return stage==0||stage==1||stage==3?1u:stage==2?3u:stage==4||stage==5?7u:stage==6||stage==10||stage==11?23u:stage==7||stage==8||stage==9?15u:0u;}
+constexpr unsigned AllowedFound(int stage){return stage==0||stage==1||stage==3?33u:stage==2?99u:stage==4||stage==5?103u:stage==6||stage==10||stage==11?119u:stage==7||stage==8||stage==9?111u:0u;}
+constexpr bool DiscoverSecret(State& s,int stage,int id){return ((id==5&&(stage==0||stage==1))||(id==6&&stage==2))&&Discover(s,id);}
 constexpr bool ValidOpening(const State& s,int stage,bool drank){return stage>=0&&stage<=11&&Valid(s)&&((s.spent&Water)!=0)==drank&&(s.found&~AllowedFound(stage))==0;}
 constexpr State Legacy(bool drank){State s;if(drank)s.spent|=Water;return s;}
 inline std::string Encode(const State& s){return std::to_string(s.owned)+","+std::to_string(s.spent)+","+std::to_string(s.found);}
