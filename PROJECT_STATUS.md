@@ -1,5 +1,11 @@
 # Abshdy AI V120 project status
 
+## Inserted PATCH-068-A — Android local voice (verification pending)
+
+Inserted PATCH-068-A adds opt-in Android on-device dictation (Android 12+, installed recognition service/language), review-before-send, and explicit playback of the last reply using installed non-network TTS voices. No Internet permission or hosted provider is added. Four JVM test cases are added; Android build, full npm tests and physical speech tests are pending verification.
+
+See [PATCH-068-A](patches/PATCH-068-A.md). Original PATCH-069 remains pending.
+
 Last reviewed: 2026-12-06
 
 ## Current checkpoint — original PATCH-068 TripoSR download space

@@ -4,6 +4,10 @@
 
 Keep original V120 patch numbering, scope and order unchanged. New owner requests are separate inserted patches, identified by a suffix on the most recent original patch (for example 013-A, 013-B). Implement and verify these additions before resuming the next original patch (014 in this example). Do not renumber or replace the original 120, and track inserted patches separately from original progress.
 
+## Inserted PATCH-068-A — Android local voice foundation (pending verification)
+
+- Inserted PATCH-068-A adds opt-in Android on-device dictation (Android 12+, installed recognition service/language), review-before-send, and explicit playback of the last reply using installed non-network TTS voices. No Internet permission or hosted provider is added. Four JVM test cases are added; Android build, full npm tests and physical speech tests are pending verification.
+
 ## Inserted PATCH-065-R — real Windows CPU reconstruction verified
 
 - Fixed two Windows reconstruction blockers: skip initialization for unused background removal, and create TripoSR's per-image output directory before each reconstruction attempt.

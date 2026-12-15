@@ -1,5 +1,9 @@
 # Changelog
 
+## Inserted PATCH-068-A — Android local voice (verification pending)
+
+- Inserted PATCH-068-A adds opt-in Android on-device dictation (Android 12+, installed recognition service/language), review-before-send, and explicit playback of the last reply using installed non-network TTS voices. No Internet permission or hosted provider is added. Four JVM test cases are added; Android build, full npm tests and physical speech tests are pending verification.
+
 ## PATCH-068 — TripoSR model download space check
 
 - Windows TripoSR setup reports the official checkpoint size and checks free space before downloading model files. It pins the tested model revision, reuses matching SHA-256 files, and checks space again immediately before the transfer.

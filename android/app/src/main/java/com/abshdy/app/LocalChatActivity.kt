@@ -1,6 +1,8 @@
 package com.abshdy.app
 
 import android.app.Activity
+import android.Manifest
+import android.content.pm.PackageManager
 import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
@@ -42,6 +44,10 @@ class LocalChatActivity : Activity() {
     private var engine: Engine? = null
     private var engineUsesVision = false
     private lateinit var imageButton: Button
+    private lateinit var voice: LocalVoice
+    private lateinit var mic: Button
+    private lateinit var readReply: Button
+    private var pendingLanguage: String? = null
     private var busy = false
     @Volatile private var disposed = false
     private lateinit var status: TextView
@@ -105,7 +111,7 @@ class LocalChatActivity : Activity() {
         clear = button("محادثة جديدة") {
             AlertDialog.Builder(this).setMessage("حذف سجل المحادثة المحلية؟")
                 .setNegativeButton("إلغاء",null).setPositiveButton("حذف") { _,_ ->
-                    history.clear(); persist(); render()
+                    history.clear(); persist(); render(); voice.stop(); readReply.isEnabled = false
                 }.show()
         }
         deleteModel = button("حذف النموذج") {
@@ -141,7 +147,37 @@ class LocalChatActivity : Activity() {
         root.addView(question,LinearLayout.LayoutParams(-1,-2))
         send = button("إرسال / Send locally") { generate() }
         root.addView(send)
+        voice = LocalVoice(this, { status.text = it }, { spoken ->
+            if (!busy && !disposed) {
+                question.setText(spoken)
+                question.setSelection(question.length())
+            }
+        })
+        val voiceRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        mic = button("تحدث / Speak") {
+            AlertDialog.Builder(this).setTitle("لغة الصوت المحلي / Offline language")
+                .setItems(arrayOf("العربية (مصر)", "English")) { _, index ->
+                    val language = if (index == 0) "ar-EG" else "en-US"
+                    if (Build.VERSION.SDK_INT < 31) {
+                        status.text = "يتطلب التعرف المحلي Android 12 أو أحدث."
+                    } else if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        voice.listen(language)
+                    } else {
+                        pendingLanguage = language
+                        requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 904)
+                    }
+                }.show()
+        }
+        readReply = button("اقرأ الرد / Read") {
+            history.lastOrNull { it.first == "assistant" }?.let { voice.speak(it.second) }
+        }
+        val stopVoice = button("إيقاف الصوت / Stop") { voice.stop(); status.text = "تم إيقاف الصوت / Voice stopped" }
+        voiceRow.addView(mic, LinearLayout.LayoutParams(0, dp(48), 1f))
+        voiceRow.addView(readReply, LinearLayout.LayoutParams(0, dp(48), 1f))
+        root.addView(voiceRow)
+        root.addView(stopVoice)
         setContentView(root)
+        voice.initialize()
         root.requestApplyInsets()
         restore()
         render()
@@ -169,6 +205,9 @@ class LocalChatActivity : Activity() {
     private fun dp(v:Int) = (resources.displayMetrics.density*v).toInt()
     private fun setBusy(value:Boolean, message:String) {
         busy=value; status.text=message
+        if (value) voice.stop()
+        mic.isEnabled = !value
+        readReply.isEnabled = !value && history.any { it.first == "assistant" }
         install.isEnabled=!value
         modelGuide.isEnabled=!value
         clear.isEnabled=!value
@@ -367,8 +406,24 @@ class LocalChatActivity : Activity() {
             }
         }
     }
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != 904) return
+        val language = pendingLanguage
+        pendingLanguage = null
+        if (!disposed && !busy && language != null && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            voice.listen(language)
+        } else if (!disposed) status.text = "لم يتم منح صلاحية الميكروفون / Microphone not granted."
+    }
+
+    override fun onStop() {
+        if (::voice.isInitialized) voice.stop()
+        super.onStop()
+    }
+
     override fun onDestroy() {
         disposed=true
+        if (::voice.isInitialized) voice.close()
         worker.execute { runCatching { engine?.close() }; engine=null }
         worker.shutdown()
         super.onDestroy()
