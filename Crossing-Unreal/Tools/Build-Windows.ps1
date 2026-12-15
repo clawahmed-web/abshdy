@@ -40,7 +40,7 @@ $Section='[/Script/EngineSettings.GameMapsSettings]'
 if(!$Text.Contains($Section)){throw 'GameMapsSettings section missing; refusing to edit startup map.'}
 $Updated=[regex]::Replace($Text,'(?m)^\s*GameDefaultMap\s*=.*(?:\r?\n|$)','')
 $Updated=[regex]::Replace($Updated,'(?m)^\s*GlobalDefaultGameMode\s*=.*(?:\r?\n|$)','')
-$Updated=$Updated.Replace($Section,($Section+"`r`nGameDefaultMap=$Map`r`nGlobalDefaultGameMode=/Script/Crossing.CrossingOpeningGameMode"))
+$Updated=$Updated.Replace($Section,($Section+"`r`nGameDefaultMap=$Map.OpeningDemo`r`nGlobalDefaultGameMode=/Script/Crossing.CrossingOpeningGameMode"))
 $Backup="$Config.crossing-package-backup"
 if(Test-Path $Backup){throw "Existing config recovery backup: $Backup. Restore it before retrying."}
 [System.IO.File]::WriteAllBytes($Backup,$Original)
