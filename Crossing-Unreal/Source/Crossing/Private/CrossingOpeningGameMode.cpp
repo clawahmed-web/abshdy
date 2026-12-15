@@ -897,7 +897,7 @@ bool ACrossingOpeningGameMode::StartOpeningChallenge(){
  if(!Power::CanStart(static_cast<int>(Stage),CompletedChallenges,GetObjectiveDistance())){
   ChallengeStatus=TEXT("Start between 2.6 and 14 m from an unfinished objective.");return false;
  }
- ChallengeRemaining=12.f;ChallengeStatus=TEXT("Reach the objective before time expires");return true;
+ ChallengeRemaining=IsOpeningAbilityActive()?16.f:12.f;ChallengeStatus=TEXT("Reach the objective before time expires");return true;
 }
 void ACrossingOpeningGameMode::UpdateOpeningActivities(float DeltaSeconds){
  namespace Power=CrossingOpeningAbilities;
