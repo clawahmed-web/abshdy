@@ -66,8 +66,8 @@ void ACrossingCharacter::SetupPlayerInputComponent(UInputComponent* Input) {
  Input->BindAction("QuickLoad",IE_Pressed,this,&ACrossingCharacter::QuickLoad);
  Input->BindAxis("MoveForward",this,&ACrossingCharacter::MoveForward);
  Input->BindAxis("MoveRight",this,&ACrossingCharacter::MoveRight);
- Input->BindAxis("Turn",this,&APawn::AddControllerYawInput);
- Input->BindAxis("LookUp",this,&APawn::AddControllerPitchInput);
+ Input->BindAxis("Turn",this,&ACrossingCharacter::TurnOpeningAware);
+ Input->BindAxis("LookUp",this,&ACrossingCharacter::LookOpeningAware);
  Input->BindAction("Sprint",IE_Pressed,this,&ACrossingCharacter::StartSprint);
  Input->BindAction("Sprint",IE_Released,this,&ACrossingCharacter::StopSprint);
  Input->BindAction("Interact",IE_Pressed,this,&ACrossingCharacter::Interact);
@@ -76,11 +76,19 @@ void ACrossingCharacter::SetupPlayerInputComponent(UInputComponent* Input) {
  Input->BindAction("ThirdChoice",IE_Pressed,this,&ACrossingCharacter::ChooseThird);
 }
 bool ACrossingCharacter::CanMove() const {
- if(const auto* Opening=GetWorld()?GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>():nullptr)return !Opening->IsOpeningMenu()&&!Opening->IsOpeningCinematic()&&!Opening->IsOpeningMapOpen();
+ if(const auto* Opening=GetWorld()?GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>():nullptr)return !Opening->IsOpeningMenu()&&!Opening->IsOpeningCinematic()&&!Opening->IsOpeningMapOpen()&&!Opening->IsOpeningSettingsOpen();
  if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsOverlayOpen())return false;
  const UGameInstance* GI=GetGameInstance();
  const UMarketStory* S=GI?GI->GetSubsystem<UMarketStory>():nullptr;
  return !S || S->GetStage()!=EMarketStage::Decision;
+}
+void ACrossingCharacter::TurnOpeningAware(float Value){
+ if(const auto* GM=GetWorld()?GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>():nullptr){if(CanMove())AddControllerYawInput(Value*GM->GetOpeningLookScale());}
+ else AddControllerYawInput(Value);
+}
+void ACrossingCharacter::LookOpeningAware(float Value){
+ if(const auto* GM=GetWorld()?GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>():nullptr){if(CanMove())AddControllerPitchInput(Value*GM->GetOpeningLookScale());}
+ else AddControllerPitchInput(Value);
 }
 void ACrossingCharacter::MoveForward(float Value) {
  if(Controller && CanMove()) AddMovementInput(FRotationMatrix(FRotator(0,Controller->GetControlRotation().Yaw,0)).GetUnitAxis(EAxis::X),Value);
