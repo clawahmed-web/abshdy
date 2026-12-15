@@ -11,6 +11,7 @@ class ASkyLight;
 class AExponentialHeightFog;
 class UAudioComponent;
 class USoundBase;
+class UFont;
 UENUM(BlueprintType)
 enum class ECrossingOpeningStage:uint8{Farm,Canal,Desert,HomeEnd,CityEntry,Arrest,Prison,King,RoyalStatus,Coronation,EscapePending,StayPending};
 UCLASS(Blueprintable)
@@ -44,9 +45,22 @@ public:
  UFUNCTION(BlueprintCallable) void ToggleOpeningWeatherEffects();
  UFUNCTION(BlueprintCallable) void ToggleOpeningAudio();
  UFUNCTION(BlueprintPure) FString GetOpeningAudioText()const;
+ UFUNCTION(BlueprintPure) FString GetOpeningSubtitle()const;
+ UFUNCTION(BlueprintPure) bool IsOpeningArabic()const{return bOpeningArabic;}
+ UFUNCTION(BlueprintCallable) void ToggleOpeningLanguage();
+ UFUNCTION(BlueprintCallable) void ReplayOpeningVoice();
+ UPROPERTY(EditDefaultsOnly,Category="Crossing|Dialogue") TObjectPtr<UFont> ArabicSubtitleFont;
  UPROPERTY(EditDefaultsOnly,Category="Crossing|Opening Audio") TMap<FName,TSoftObjectPtr<USoundBase>> OpeningAudioOverrides;
 private:
  bool bOpeningAudioEnabled=true;
+ bool bOpeningArabic=false;
+ int32 LastVoiceLine=-1;
+ float VoiceElapsed=0.f;
+ float VoiceDuration=0.f;
+ UPROPERTY() TObjectPtr<UAudioComponent> OpeningVoice;
+ UPROPERTY() TObjectPtr<ACrossingNPC> OpeningVoiceSpeaker;
+ void StopOpeningVoice();
+ void UpdateOpeningVoice(float DeltaSeconds);
  UPROPERTY() TArray<TObjectPtr<UAudioComponent>> OpeningAudioCurrent;
  UPROPERTY() TArray<TObjectPtr<UAudioComponent>> OpeningAudioOutgoing;
  TArray<FName> OpeningAudioKeys;
