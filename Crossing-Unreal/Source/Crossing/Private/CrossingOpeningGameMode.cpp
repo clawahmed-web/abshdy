@@ -1,6 +1,14 @@
 #include "CrossingOpeningGameMode.h"
 #include "CrossingOpeningHUD.h"
 #include "CrossingCharacter.h"
+#include "CrossingNPC.h"
+#include "Engine/DirectionalLight.h"
+#include "Engine/SkyLight.h"
+#include "Components/LightComponent.h"
+#include "Components/SkyLightComponent.h"
+#include "Components/TextRenderComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "EngineUtils.h"
 #include "Engine/StaticMeshActor.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -24,6 +32,7 @@ void ACrossingOpeningGameMode::RestartPlayer(AController* NewPlayer){
  Super::RestartPlayer(NewPlayer);
  if(!IsValid(NewPlayer)||!IsValid(NewPlayer->GetPawn())||bBuilt)return;
  Origin=NewPlayer->GetPawn()->GetActorLocation();Build();bBuilt=true;
+ if(auto* PC=Cast<APlayerController>(NewPlayer)){PC->bShowMouseCursor=true;PC->bEnableClickEvents=true;PC->bEnableTouchEvents=true;FInputModeGameAndUI InputMode;InputMode.SetHideCursorDuringCapture(false);PC->SetInputMode(InputMode);}
  NewPlayer->SetControlRotation(FRotator(-8,0,0));
 }
 void ACrossingOpeningGameMode::Piece(const FVector& Pos,const FVector& Size,const FLinearColor& Color,bool bSolid,bool bRound){
@@ -55,6 +64,95 @@ void ACrossingOpeningGameMode::Build(){
   Piece(FVector(6400,Side*900,150),FVector(240,240,490),Stone);
  }
  Piece(FVector(6400,0,260),FVector(160,300,60),Stone);
+ // Additional visible geometry, all still greybox placeholders.
+ for(int32 I=0;I<8;++I){
+  const float X=3900.f+I*290.f;
+  Piece(FVector(X,-780,-85),FVector(230,340,55),Sand,false,true);
+  Piece(FVector(X+120,790,-80),FVector(270,380,70),Sand,false,true);
+ }
+ for(float Side:{-1.f,1.f})for(int32 I=0;I<6;++I){
+  const float Y=Side*(270.f+I*145.f);
+  Piece(FVector(6400,Y,317),FVector(165,75,74),Stone);
+ }
+ for(float Side:{-1.f,1.f}){
+  Piece(FVector(6350,Side*150,295),FVector(250,215,40),Stone);
+  Person(FVector(6170,Side*140,-95),Side<0?FName(TEXT("GuardWest")):FName(TEXT("GuardEast")));
+ }
+ Person(FVector(4700,-100,-95),TEXT("Traveller"));
+ Sign(FVector(1035,0,170),NSLOCTEXT("Opening","CanalMarker","Strange light"));
+ Sign(FVector(4700,-100,140),NSLOCTEXT("Opening","HelpMarker","Traveller"));
+ Sign(FVector(6170,0,370),NSLOCTEXT("Opening","GateMarker","City gate"));
+ BuildCityInteriors();
+ bool bSun=false,bSky=false;
+ for(TActorIterator<ADirectionalLight> It(GetWorld());It;++It){bSun=true;break;}
+ for(TActorIterator<ASkyLight> It(GetWorld());It;++It){bSky=true;break;}
+ if(!bSun)if(auto* Sun=GetWorld()->SpawnActor<ADirectionalLight>(Origin+FVector(0,0,500),FRotator(-45,-30,0))){
+  Sun->GetLightComponent()->SetMobility(EComponentMobility::Movable);Sun->GetLightComponent()->SetIntensity(3.f);
+ }
+ if(!bSky)if(auto* Sky=GetWorld()->SpawnActor<ASkyLight>(Origin+FVector(0,0,600),FRotator::ZeroRotator)){
+  Sky->GetLightComponent()->SetMobility(EComponentMobility::Movable);Sky->GetLightComponent()->SetIntensity(.6f);Sky->GetLightComponent()->RecaptureSky();
+ }
+}
+void ACrossingOpeningGameMode::Person(const FVector& Pos,FName Role){
+ const FTransform T(FRotator(0,180,0),Origin+Pos);
+ auto* NPC=GetWorld()->SpawnActorDeferred<ACrossingNPC>(ACrossingNPC::StaticClass(),T,this,nullptr,ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+ if(!NPC)return;NPC->CharacterId=Role;UGameplayStatics::FinishSpawningActor(NPC,T);Geometry.Add(NPC);
+}
+void ACrossingOpeningGameMode::Sign(const FVector& Pos,const FText& Label){
+ auto* A=GetWorld()->SpawnActor<AActor>(Origin+Pos,FRotator(0,180,0));if(!A)return;
+ auto* Text=NewObject<UTextRenderComponent>(A);A->AddInstanceComponent(Text);A->SetRootComponent(Text);
+ Text->SetText(Label);Text->SetHorizontalAlignment(EHTA_Center);Text->SetTextRenderColor(FColor(255,220,100));Text->SetWorldSize(32.f);Text->RegisterComponent();A->SetActorLocation(Origin+Pos);Geometry.Add(A);
+}
+void ACrossingOpeningGameMode::BuildCityInteriors(){
+ const FLinearColor Stone(.42f,.37f,.30f),Dark(.16f,.16f,.18f),Gold(.73f,.50f,.12f),Red(.42f,.045f,.06f),Wood(.24f,.12f,.055f);
+ // Palace at x=8500; prison at x=10800. Separate rooms avoid accidental cross-scene entry.
+ for(float X:{8500.f,10800.f}){
+  Piece(FVector(X,0,-110),FVector(1600,1200,30),Stone);
+  Piece(FVector(X+760,0,115),FVector(60,1200,420),Stone);
+  for(float Side:{-1.f,1.f})Piece(FVector(X,Side*570,115),FVector(1600,60,420),Stone);
+ }
+ for(float Side:{-1.f,1.f})for(float X:{8050.f,8400.f,8750.f}) {
+  Piece(FVector(X,Side*410,85),FVector(95,95,360),Stone);
+  Piece(FVector(X,Side*410,270),FVector(125,125,25),Gold);
+ }
+ Piece(FVector(8550,0,-92),FVector(1100,190,5),Red,false);
+ Piece(FVector(9020,0,-68),FVector(200,360,55),Gold);
+ Piece(FVector(9050,0,10),FVector(80,105,125),Wood);
+ Piece(FVector(9100,0,90),FVector(35,105,170),Gold);
+ Person(FVector(8890,0,-95),TEXT("King"));
+ Person(FVector(8250,160,-95),TEXT("Traveller"));
+ Sign(FVector(8890,0,170),NSLOCTEXT("Opening","RoyalMarker","Royal court"));
+ for(int32 I=0;I<13;++I)Piece(FVector(11100,-470+I*78,50),FVector(16,16,290),Dark);
+ Piece(FVector(11100,0,200),FVector(24,980,18),Dark);
+ Piece(FVector(10630,-390,-65),FVector(180,75,60),Wood);
+ Person(FVector(10820,120,-95),TEXT("Yamen"));
+ Sign(FVector(10820,120,165),NSLOCTEXT("Opening","PrisonMarker","Yamen"));
+}
+FVector ACrossingOpeningGameMode::Objective()const{
+ switch(Stage){
+ case ECrossingOpeningStage::Farm:return FVector(0,0,0);
+ case ECrossingOpeningStage::Canal:return FVector(760,0,0);
+ case ECrossingOpeningStage::Desert:return FVector(4700,-100,0);
+ case ECrossingOpeningStage::CityEntry:case ECrossingOpeningStage::Arrest:return FVector(6170,0,0);
+ case ECrossingOpeningStage::Prison:return FVector(10820,120,0);
+ case ECrossingOpeningStage::King:return FVector(8890,0,0);
+ default:return FVector::ZeroVector;
+ }
+}
+float ACrossingOpeningGameMode::GetObjectiveDistance()const{
+ const auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0);
+ return Pawn?static_cast<float>(FVector::Dist2D(Pawn->GetActorLocation(),Origin+Objective())):MAX_flt;
+}
+bool ACrossingOpeningGameMode::CanChooseOpening()const{
+ if(!bBuilt)return false;
+ switch(Stage){
+ case ECrossingOpeningStage::Desert:case ECrossingOpeningStage::CityEntry:case ECrossingOpeningStage::Arrest:case ECrossingOpeningStage::Prison:case ECrossingOpeningStage::King:return GetObjectiveDistance()<=260.f;
+ default:return true;
+ }
+}
+bool ACrossingOpeningGameMode::Advance(ECrossingOpeningStage Next,const FVector& Destination){
+ if(!MoveTo(Destination))return false;
+ Stage=Next;return true;
 }
 bool ACrossingOpeningGameMode::MoveTo(const FVector& Pos){
  auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr;
@@ -66,19 +164,31 @@ bool ACrossingOpeningGameMode::MoveTo(const FVector& Pos){
  return true;
 }
 bool ACrossingOpeningGameMode::ChooseOpening(int32 Index){
- if(!bBuilt)return false;
- if(Stage==ECrossingOpeningStage::Farm){
-  if(Index==0){if(!MoveTo(FVector(760,0,0)))return false;Stage=ECrossingOpeningStage::Canal;return true;}
-  if(Index==1){Stage=ECrossingOpeningStage::HomeEnd;return true;}
+ if(!CanChooseOpening()||Index<0||Index>1)return false;
+ switch(Stage){
+ case ECrossingOpeningStage::Farm:
+  if(Index==0)return Advance(ECrossingOpeningStage::Canal,FVector(760,0,0));
+  Stage=ECrossingOpeningStage::HomeEnd;return true;
+ case ECrossingOpeningStage::Canal:
+  return Index==0&&Advance(ECrossingOpeningStage::Desert,FVector(3900,0,0));
+ case ECrossingOpeningStage::Desert:
+  return Advance(Index==0?ECrossingOpeningStage::CityEntry:ECrossingOpeningStage::Arrest,FVector(5900,0,0));
+ case ECrossingOpeningStage::CityEntry:
+  return Index==0&&Advance(ECrossingOpeningStage::King,FVector(7920,0,0));
+ case ECrossingOpeningStage::Arrest:
+  return Index==0&&Advance(ECrossingOpeningStage::Prison,FVector(10200,0,0));
+ case ECrossingOpeningStage::Prison:
+  Stage=Index==0?ECrossingOpeningStage::EscapePending:ECrossingOpeningStage::StayPending;return true;
+ case ECrossingOpeningStage::King:
+  Stage=Index==0?ECrossingOpeningStage::RoyalStatus:ECrossingOpeningStage::Coronation;return true;
+ default:
+  return Index==0&&Advance(ECrossingOpeningStage::Farm,FVector::ZeroVector);
  }
- if(Stage==ECrossingOpeningStage::Canal&&Index==0){if(!MoveTo(FVector(3900,0,0)))return false;Stage=ECrossingOpeningStage::Desert;return true;}
- if(Stage==ECrossingOpeningStage::HomeEnd&&Index==0){if(!MoveTo(FVector::ZeroVector))return false;Stage=ECrossingOpeningStage::Farm;return true;}
- return false;
 }
 void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
  Super::Tick(DeltaSeconds);
  if(auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr){
-  if(PC->WasInputKeyJustPressed(EKeys::One))ChooseOpening(0);
-  else if(PC->WasInputKeyJustPressed(EKeys::Two))ChooseOpening(1);
+  if(PC->WasInputKeyJustPressed(EKeys::One)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left))ChooseOpening(0);
+  else if(PC->WasInputKeyJustPressed(EKeys::Two)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right))ChooseOpening(1);
  }
 }

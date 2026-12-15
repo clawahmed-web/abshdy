@@ -5,8 +5,9 @@
 class UStaticMesh;
 class UMaterialInterface;
 class AStaticMeshActor;
+class ACrossingNPC;
 UENUM(BlueprintType)
-enum class ECrossingOpeningStage:uint8{Farm,Canal,Desert,HomeEnd};
+enum class ECrossingOpeningStage:uint8{Farm,Canal,Desert,HomeEnd,CityEntry,Arrest,Prison,King,RoyalStatus,Coronation,EscapePending,StayPending};
 UCLASS(Blueprintable)
 class CROSSING_API ACrossingOpeningGameMode:public AGameModeBase{
  GENERATED_BODY()
@@ -16,6 +17,8 @@ public:
  virtual void Tick(float DeltaSeconds)override;
  UFUNCTION(BlueprintPure) ECrossingOpeningStage GetStage()const{return Stage;}
  UFUNCTION(BlueprintCallable) bool ChooseOpening(int32 Index);
+ UFUNCTION(BlueprintPure) bool CanChooseOpening()const;
+ UFUNCTION(BlueprintPure) float GetObjectiveDistance()const;
 private:
  UPROPERTY() TObjectPtr<UStaticMesh> Cube;
  UPROPERTY() TObjectPtr<UStaticMesh> Sphere;
@@ -25,6 +28,11 @@ private:
  FVector Origin=FVector::ZeroVector;
  bool bBuilt=false;
  void Build();
+ void BuildCityInteriors();
+ void Person(const FVector& Pos,FName Role);
+ void Sign(const FVector& Pos,const FText& Label);
+ FVector Objective()const;
+ bool Advance(ECrossingOpeningStage Next,const FVector& Destination);
  void Piece(const FVector& Pos,const FVector& Size,const FLinearColor& Color,bool bSolid=true,bool bRound=false);
  bool MoveTo(const FVector& Pos);
 };

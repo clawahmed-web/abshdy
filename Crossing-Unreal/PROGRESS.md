@@ -55,3 +55,6 @@ Approved design scope captured in Design/DimensionCampaign.json and opening in D
 
 ## Opening demo slice — first native scene prototype
 Added isolated CrossingOpeningGameMode and HUD; farm/canal and desert/city-wall primitive cells, two initial choices, home ending restart, and crossing teleport. No default map change, UE compile/run or real assets. Visual cinematic, realistic humans and remaining opening routes pending. See Docs/OPENING_DEMO.md. Integrated 50-patch workstream remains incomplete.
+
+## Opening demo — integrated continuation checkpoint
+Expanded isolated opening source to city entrance, arrest, palace and prison; role proxies, proximity choices, HUD click/touch hitboxes and controller D-pad, restart checkpoints, provisional geometry and lighting. Added editor Python saved-map creation wrapper (not executed). The crime consequence is off-screen; no explicit assault depiction. Full campaign graph integration and real assets pending. No UE acceptance or completed 50-patch batch.

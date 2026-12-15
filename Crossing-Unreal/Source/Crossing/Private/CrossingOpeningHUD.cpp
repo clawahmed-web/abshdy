@@ -7,17 +7,43 @@ void ACrossingOpeningHUD::DrawHUD(){
  Super::DrawHUD();
  if(!Canvas||!GetWorld())return;
  const auto* GM=GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>();if(!GM)return;
- const float X=Canvas->ClipX*.05f,Y=Canvas->ClipY*.72f;
- DrawRect(FLinearColor(.02f,.03f,.04f,.93f),X-10,Y-10,Canvas->ClipX*.90f,Canvas->ClipY*.25f);
+ const float X=Canvas->ClipX*.05f,Y=Canvas->ClipY*.65f,W=Canvas->ClipX*.90f;
+ DrawRect(FLinearColor(.02f,.03f,.04f,.93f),X-10,Y-10,W,Canvas->ClipY*.33f);
  auto* Font=GEngine?GEngine->GetMediumFont():nullptr;
- DrawText(TEXT("CROSSING | Opening greybox"),FLinearColor::Yellow,X,Y,Font);
- FString Line,Choice;
+ auto* Small=GEngine?GEngine->GetSmallFont():nullptr;
+ DrawText(TEXT("CROSSING | Opening prototype"),FLinearColor::Yellow,X,Y,Font);
+ FString Line,First,Second;
  switch(GM->GetStage()){
- case ECrossingOpeningStage::Farm:Line=TEXT("Khaled sees a strange light coming from the canal.");Choice=TEXT("1 Approach the canal  |  2 Go home");break;
- case ECrossingOpeningStage::Canal:Line=TEXT("His reflection appears in the water. A hand pulls him in.");Choice=TEXT("1 Continue through the crossing [cinematic pending]");break;
- case ECrossingOpeningStage::Desert:Line=TEXT("Khaled wakes in a desert. Vast city walls stand in the distance.");Choice=TEXT("Explore the desert | End of this prototype slice");break;
- case ECrossingOpeningStage::HomeEnd:Line=TEXT("Khaled returns home. This journey ends.");Choice=TEXT("1 Restart the opening");break;
+ case ECrossingOpeningStage::Farm:Line=TEXT("Khaled sees a strange light coming from the canal.");First=TEXT("Approach the canal");Second=TEXT("Go home");break;
+ case ECrossingOpeningStage::Canal:Line=TEXT("His reflection appears. A hand pulls him into the water.");First=TEXT("Continue the crossing");break;
+ case ECrossingOpeningStage::Desert:Line=TEXT("A lone traveller asks Khaled for help.");First=TEXT("Help the traveller");Second=TEXT("Choose the crime route [off-screen]");break;
+ case ECrossingOpeningStage::CityEntry:Line=TEXT("The traveller has influence in the city. The guards let them in.");First=TEXT("Go to the palace");break;
+ case ECrossingOpeningStage::Arrest:Line=TEXT("The guards recognise the stolen property and arrest Khaled.");First=TEXT("Continue to prison");break;
+ case ECrossingOpeningStage::Prison:Line=TEXT("Yamen wants to escape.");First=TEXT("Help Yamen");Second=TEXT("Stay in prison");break;
+ case ECrossingOpeningStage::King:Line=TEXT("The king is dying. Khaled knows a way to save him.");First=TEXT("Save the king");Second=TEXT("Let the king die");break;
+ case ECrossingOpeningStage::HomeEnd:Line=TEXT("Khaled goes home. This journey ends.");First=TEXT("Restart");break;
+ case ECrossingOpeningStage::RoyalStatus:Line=TEXT("Khaled earns standing at the royal court.");First=TEXT("Restart demo");break;
+ case ECrossingOpeningStage::Coronation:Line=TEXT("Khaled enters the coronation path.");First=TEXT("Restart demo");break;
+ case ECrossingOpeningStage::EscapePending:Line=TEXT("Escape route selected. Continuation pending.");First=TEXT("Restart demo");break;
+ case ECrossingOpeningStage::StayPending:Line=TEXT("Prison route selected. Continuation pending.");First=TEXT("Restart demo");break;
  }
- DrawText(Line,FLinearColor::White,X,Y+32,Font);
- DrawText(Choice,FLinearColor::White,X,Y+66,Font);
+ DrawText(Line,FLinearColor::White,X,Y+32,Small);
+ if(!GM->CanChooseOpening()){
+  DrawText(FString::Printf(TEXT("Approach objective: %.1f m"),GM->GetObjectiveDistance()/100.f),FLinearColor::Yellow,X,Y+58,Small);
+  return;
+ }
+ const float ButtonW=(W-24.f)/(Second.IsEmpty()?1.f:2.f);
+ for(int32 I=0;I<(Second.IsEmpty()?1:2);++I){
+  const float BX=X+I*(ButtonW+8.f),BY=Y+65.f;
+  DrawRect(FLinearColor(.12f,.17f,.21f),BX,BY,ButtonW,38.f);
+  DrawText(FString::Printf(TEXT("%d. %s"),I+1,I==0?*First:*Second),FLinearColor::White,BX+8,BY+10,Small);
+  AddHitBox(FVector2D(BX,BY),FVector2D(ButtonW,38.f),I==0?TEXT("Opening0"):TEXT("Opening1"),true);
+ }
+}
+void ACrossingOpeningHUD::NotifyHitBoxClick(FName BoxName){
+ Super::NotifyHitBoxClick(BoxName);
+ if(auto* GM=GetWorld()?GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>():nullptr){
+  if(BoxName==TEXT("Opening0"))GM->ChooseOpening(0);
+  else if(BoxName==TEXT("Opening1"))GM->ChooseOpening(1);
+ }
 }
