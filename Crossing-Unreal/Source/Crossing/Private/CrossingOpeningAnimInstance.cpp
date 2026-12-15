@@ -3,6 +3,10 @@
 #include "CrossingNPC.h"
 #include "CrossingCivilianPolicy.h"
 #include "CrossingOpeningMotion.h"
+#include "CrossingOpeningClipPolicy.h"
+#include "Animation/AnimSequence.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
 
 static_assert(static_cast<int>(ECrossingMotionState::React)==static_cast<int>(CrossingOpeningMotion::Pose::React),"Motion IDs must agree");
 void UCrossingOpeningAnimInstance::NativeUpdateAnimation(float DeltaSeconds){
@@ -15,11 +19,11 @@ void UCrossingOpeningAnimInstance::NativeUpdateAnimation(float DeltaSeconds){
   CivilianState=static_cast<ECrossingCivilianState>(NPC->GetCivilianState());
   GroundSpeed=NPC->GetPatrolSpeed();
   MotionState=GroundSpeed>5.f?ECrossingMotionState::Walk:ECrossingMotionState::Idle;
-  VerticalSpeed=0;TraversalProgress=0;bAirborne=false;bSprinting=false;return;
+  VerticalSpeed=0;TraversalProgress=0;bAirborne=false;bSprinting=false;RefreshMotionClip();return;
  }
  const auto* Character=Cast<ACrossingCharacter>(Owner);
  if(!IsValid(Character)){
-  MotionState=ECrossingMotionState::Idle;GroundSpeed=0;VerticalSpeed=0;TraversalProgress=0;bAirborne=false;bSprinting=false;return;
+  MotionState=ECrossingMotionState::Idle;GroundSpeed=0;VerticalSpeed=0;TraversalProgress=0;bAirborne=false;bSprinting=false;RefreshMotionClip();return;
  }
  MotionState=static_cast<ECrossingMotionState>(Character->GetCrossingMotionState());
  GroundSpeed=Character->GetGroundSpeed();
@@ -27,4 +31,33 @@ void UCrossingOpeningAnimInstance::NativeUpdateAnimation(float DeltaSeconds){
  TraversalProgress=Character->GetCrossingTraversalProgress();
  bAirborne=Character->IsInAir();
  bSprinting=Character->IsCrossingSprinting();
+ RefreshMotionClip();
+}
+
+void UCrossingOpeningAnimInstance::RefreshMotionClip(){
+ using namespace CrossingOpeningClipPolicy;
+ static_assert(Count==static_cast<int>(ECrossingMotionState::React)+1,"Clip policy state count mismatch");
+ ActiveMotionClip=nullptr;
+ bLoopActiveMotionClip=false;
+ bMotionClipFallback=false;
+ const auto* Component=GetSkelMeshComponent();
+ const auto* Mesh=Component?Component->GetSkeletalMeshAsset():nullptr;
+ const auto* Skeleton=Mesh?Mesh->GetSkeleton():nullptr;
+ if(!Skeleton)return;
+ unsigned Mask=0;
+ UAnimSequence* ValidClips[Count]={};
+ for(int Index=0;Index<Count;++Index){
+  const auto* Entry=MotionClips.Find(static_cast<ECrossingMotionState>(Index));
+  auto* Clip=Entry?Entry->Get():nullptr;
+  if(IsValid(Clip)&&Clip->GetSkeleton()==Skeleton){
+   ValidClips[Index]=Clip;
+   Mask|=1u<<Index;
+  }
+ }
+ const int Requested=static_cast<int>(MotionState);
+ const int Selected=Choose(Requested,Mask);
+ if(Selected==Missing)return;
+ ActiveMotionClip=ValidClips[Selected];
+ bLoopActiveMotionClip=Loop(Selected);
+ bMotionClipFallback=Selected!=Requested;
 }
