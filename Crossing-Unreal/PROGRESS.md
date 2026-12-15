@@ -52,3 +52,6 @@ See Docs/BATCH_051_100.md for all 50 items. Journal/history/relationships, stabl
 
 ## Campaign V2 — nonlinear dimensions and deferred consequences
 Approved design scope captured in Design/DimensionCampaign.json and opening in Design/CampaignOpening.json. Native choice/state extension adds cross-world history, powers, meter gates, delayed effects and shared replay path. Added UE automation test source for skipped/revisited dimensions and delayed mundane consequence. Legacy prototype remains intact. No UE execution, actual visual assets, demo build or 1000 authored decisions imported in this increment. Prioritize new visual demo next.
+
+## Opening demo slice — first native scene prototype
+Added isolated CrossingOpeningGameMode and HUD; farm/canal and desert/city-wall primitive cells, two initial choices, home ending restart, and crossing teleport. No default map change, UE compile/run or real assets. Visual cinematic, realistic humans and remaining opening routes pending. See Docs/OPENING_DEMO.md. Integrated 50-patch workstream remains incomplete.

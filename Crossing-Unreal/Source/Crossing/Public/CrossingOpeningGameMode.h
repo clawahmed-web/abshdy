@@ -1,0 +1,30 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "GameFramework/GameModeBase.h"
+#include "CrossingOpeningGameMode.generated.h"
+class UStaticMesh;
+class UMaterialInterface;
+class AStaticMeshActor;
+UENUM(BlueprintType)
+enum class ECrossingOpeningStage:uint8{Farm,Canal,Desert,HomeEnd};
+UCLASS(Blueprintable)
+class CROSSING_API ACrossingOpeningGameMode:public AGameModeBase{
+ GENERATED_BODY()
+public:
+ ACrossingOpeningGameMode();
+ virtual void RestartPlayer(AController* NewPlayer)override;
+ virtual void Tick(float DeltaSeconds)override;
+ UFUNCTION(BlueprintPure) ECrossingOpeningStage GetStage()const{return Stage;}
+ UFUNCTION(BlueprintCallable) bool ChooseOpening(int32 Index);
+private:
+ UPROPERTY() TObjectPtr<UStaticMesh> Cube;
+ UPROPERTY() TObjectPtr<UStaticMesh> Sphere;
+ UPROPERTY() TObjectPtr<UMaterialInterface> Material;
+ UPROPERTY() TArray<TObjectPtr<AActor>> Geometry;
+ ECrossingOpeningStage Stage=ECrossingOpeningStage::Farm;
+ FVector Origin=FVector::ZeroVector;
+ bool bBuilt=false;
+ void Build();
+ void Piece(const FVector& Pos,const FVector& Size,const FLinearColor& Color,bool bSolid=true,bool bRound=false);
+ bool MoveTo(const FVector& Pos);
+};
