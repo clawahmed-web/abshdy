@@ -279,6 +279,7 @@ void ACrossingOpeningGameMode::Person(const FVector& Pos,FName Role){
  const FTransform T(FRotator(0,180,0),Origin+Pos);
  auto* NPC=GetWorld()->SpawnActorDeferred<ACrossingNPC>(ACrossingNPC::StaticClass(),T,this,nullptr,ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
  if(!NPC){bCellBuildFailed=true;return;}NPC->CharacterId=Role;UGameplayStatics::FinishSpawningActor(NPC,T);Geometry.Add(NPC);
+ if(OpeningCivilianBehavior)NPC->ConfigureOpeningBehavior(OpeningCivilianBehavior);
 }
 void ACrossingOpeningGameMode::Sign(const FVector& Pos,const FText& Label){
  auto* A=GetWorld()->SpawnActor<AActor>(Origin+Pos,FRotator(0,180,0));if(!A){bCellBuildFailed=true;return;}
