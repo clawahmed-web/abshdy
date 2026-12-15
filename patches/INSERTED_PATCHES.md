@@ -4,9 +4,13 @@
 
 Keep original V120 patch numbering, scope and order unchanged. New owner requests are separate inserted patches, identified by a suffix on the most recent original patch (for example 013-A, 013-B). Implement and verify these additions before resuming the next original patch (014 in this example). Do not renumber or replace the original 120, and track inserted patches separately from original progress.
 
-## Inserted PATCH-068-C1 — capture (pending verification)
+## Inserted PATCH-068-D — Android interactive avatar (pending verification)
 
-- Adds full-size camera capture via EXTRA_OUTPUT and a non-exported temporary-file provider, with bounded JPEG decoding and 8 MiB model input limit; adds one-shot MediaProjection after fresh system consent, foreground notification/cancel, 4-second delay, 12-second timeout, one in-memory result, and explicit review before local inference. No internet permission, root, accessibility, or continuous recording. Three new JVM test groups and eight-route regression. CI and physical-device tests pending; OEM camera, orientation, selected-app capture and cancellation must be checked.
+- Adds a compact native Android header and collapsible tool panel; original vector robot, orb and fox characters, four accents, editable display name and optional motion persisted locally. Listening uses recognizer callbacks, speaking uses TTS utterance callbacks (stale utterances ignored), thinking tracks text/image inference and working tracks other busy operations. Animation pauses offscreen and respects disabled system animations. Four JVM policy test groups cover state priority, profile defaults/limits, and stale speech events. No extra permissions or third-party assets. CI and visual/device validation pending.
+
+## Inserted PATCH-068-C1 — capture (CI verified)
+
+- Adds full-size camera capture via EXTRA_OUTPUT and a non-exported temporary-file provider, with bounded JPEG decoding and 8 MiB model input limit; adds one-shot MediaProjection after fresh system consent, foreground notification/cancel, 4-second delay, 12-second timeout, one in-memory result, and explicit review before local inference. No internet permission, root, accessibility, or continuous recording. Three new JVM test groups and eight-route regression. CI [49572453965](https://github.com/clawahmed-web/abshdy/actions/runs/49572453965) passed Node 250/252 (0 failures, 2 skipped), backup, Android JVM tests, APK build, no-INTERNET permission and publication. [OCR 49572453982](https://github.com/clawahmed-web/abshdy/actions/runs/49572453982) passed. [C1 preview](https://github.com/clawahmed-web/abshdy/releases/tag/preview-662447b93d02) published 49,904,597-byte APK. Physical camera/screen/model validation remains pending. OEM camera, orientation, selected-app capture and cancellation must be checked.
 
 ## Inserted PATCH-068-C — camera and static screenshot (CI verified)
 

@@ -10,24 +10,44 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import java.util.Locale
 
 /** Only explicit, foreground, on-device speech. Never falls back to a remote recognizer. */
 internal class LocalVoice(
     private val activity: Activity,
     private val status: (String) -> Unit,
-    private val draft: (String) -> Unit
+    private val draft: (String) -> Unit,
+    private val phase: (AvatarState) -> Unit
 ) {
     private var recognizer: SpeechRecognizer? = null
     private var tts: TextToSpeech? = null
     private var ready = false
     private var closed = false
+    private val utterances=UtteranceSession()
+    private val main=Handler(Looper.getMainLooper())
 
     fun initialize() {
         if (closed || tts != null) return
         tts = TextToSpeech(activity.applicationContext) { result ->
             Handler(Looper.getMainLooper()).post {
-                if (!closed) ready = result == TextToSpeech.SUCCESS
+                if (!closed) {
+                    ready = result == TextToSpeech.SUCCESS
+                    if(ready) tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                        override fun onStart(utteranceId: String?) {
+                            main.post { if(!closed && utterances.accepts(utteranceId)) phase(AvatarState.SPEAKING) }
+                        }
+                        override fun onDone(utteranceId: String?) {
+                            main.post { if(!closed && utterances.isLast(utteranceId)) { utterances.clear(); phase(AvatarState.IDLE) } }
+                        }
+                        @Deprecated("Android legacy callback")
+                        override fun onError(utteranceId: String?) { speechError(utteranceId) }
+                        override fun onError(utteranceId: String?, errorCode: Int) { speechError(utteranceId) }
+                        override fun onStop(utteranceId: String?, interrupted: Boolean) {
+                            main.post { if(utterances.accepts(utteranceId)) { utterances.clear(); phase(AvatarState.IDLE) } }
+                        }
+                    })
+                }
             }
         }
     }
@@ -45,12 +65,12 @@ internal class LocalVoice(
             recognizer = current
             current.setRecognitionListener(object : RecognitionListener {
                 override fun onReadyForSpeech(params: Bundle?) {
-                    if (recognizer === current) status("اتكلم الآن / Speak now")
+                    if (recognizer === current) { phase(AvatarState.LISTENING); status("اتكلم الآن / Speak now") }
                 }
-                override fun onBeginningOfSpeech() {}
+                override fun onBeginningOfSpeech() { if(recognizer === current) phase(AvatarState.LISTENING) }
                 override fun onRmsChanged(rmsdB: Float) {}
                 override fun onBufferReceived(buffer: ByteArray?) {}
-                override fun onEndOfSpeech() {}
+                override fun onEndOfSpeech() { if(recognizer === current) phase(AvatarState.IDLE) }
                 override fun onPartialResults(partialResults: Bundle?) {}
                 override fun onEvent(eventType: Int, params: Bundle?) {}
                 override fun onError(error: Int) {
@@ -104,30 +124,44 @@ internal class LocalVoice(
             }
             val limit = TextToSpeech.getMaxSpeechInputLength()
             val parts = LocalSpeechPolicy.chunks(text, limit)
+            if(parts.isEmpty())return
+            val ids=utterances.begin(parts.size)
             for ((i, part) in parts.withIndex()) {
                 val result = engine.speak(part, if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD,
-                    null, "abshdy-local-$i")
+                    null, ids[i])
                 if (result != TextToSpeech.SUCCESS) {
-                    engine.stop()
+                    stop()
                     status("تعذر طلب النطق المحلي. / Local speech request failed.")
                     return
                 }
             }
             status("تم طلب قراءة الرد بالصوت المحلي. / Offline speech requested.")
         } catch (_: Exception) {
+            stop()
             status("تعذر النطق المحلي. / Local speech unavailable.")
         }
     }
 
+    private fun speechError(id: String?) {
+        main.post {
+            if(!closed && utterances.accepts(id)) {
+                stop()
+                status("تعذر النطق المحلي / Offline speech failed")
+            }
+        }
+    }
     private fun releaseRecognizer() {
         val current = recognizer
         recognizer = null
+        if(current!=null) phase(AvatarState.IDLE)
         runCatching { current?.cancel() }
         runCatching { current?.destroy() }
     }
 
     fun stop() {
+        utterances.clear()
         releaseRecognizer()
+        phase(AvatarState.IDLE)
         runCatching { tts?.stop() }
     }
 

@@ -83,6 +83,12 @@ class LocalChatActivity : Activity() {
             }
         }
     }
+    private lateinit var avatar: AssistantAvatarView
+    private lateinit var avatarTitle: TextView
+    private lateinit var avatarStatus: TextView
+    private lateinit var avatarProfile: AvatarProfile
+    private var voicePhase=AvatarState.IDLE
+    private var inference=false
     private var busy = false
     @Volatile private var disposed = false
     private lateinit var status: TextView
@@ -118,18 +124,41 @@ class LocalChatActivity : Activity() {
                 insets
             }
         } else root.setPadding(dp(12),dp(12),dp(12),dp(8))
-        root.addView(TextView(this).apply {
-            text = "Abshdy • محلي"
-            setTextColor(light)
-            textSize = 24f
-        })
+        avatarProfile=AvatarPolicy.profile(prefs.getString("avatar_name",null),prefs.getString("avatar_style",null),
+            prefs.getString("avatar_accent",null),prefs.getBoolean("avatar_motion",true))
+        val header=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=android.view.Gravity.CENTER_VERTICAL }
+        avatar=AssistantAvatarView(this).apply { importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+        header.addView(avatar,LinearLayout.LayoutParams(dp(68),dp(68)))
+        val identity=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(8),0,0,0) }
+        avatarTitle=TextView(this).apply { textSize=21f; setTextColor(light); maxLines=1; ellipsize=android.text.TextUtils.TruncateAt.END }
+        avatarStatus=TextView(this).apply { textSize=13f; accessibilityLiveRegion=View.ACCESSIBILITY_LIVE_REGION_POLITE }
+        identity.addView(avatarTitle); identity.addView(avatarStatus)
+        header.addView(identity,LinearLayout.LayoutParams(0,-2,1f))
+        header.addView(button("تخصيص / Style") { customizeAvatar() })
+        root.addView(header)
+        refreshAvatar()
+        val toolsToggle=button("الأدوات والنموذج / Tools") {}
+        root.addView(toolsToggle)
+        val toolPanel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+        val toolScroll=ScrollView(this).apply {
+            addView(toolPanel)
+            visibility=View.GONE
+            isFillViewport=false
+        }
+        toolsToggle.setOnClickListener {
+            val open=toolScroll.visibility!=View.VISIBLE
+            toolScroll.visibility=if(open) View.VISIBLE else View.GONE
+            toolsToggle.text=if(open) "إخفاء الأدوات / Hide tools" else "الأدوات والنموذج / Tools"
+        }
         status = TextView(this).apply {
             setTextColor(light)
             textSize = 14f
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             setPadding(0,dp(8),0,dp(8))
         }
+        status.maxLines=3
         root.addView(status)
+        root.addView(toolScroll,LinearLayout.LayoutParams(-1,dp(160)))
         install = button("استيراد نموذج / Import model") {
             @Suppress("DEPRECATION")
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
@@ -138,11 +167,11 @@ class LocalChatActivity : Activity() {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }, 901)
         }
-        root.addView(install)
+        toolPanel.addView(install)
         modelGuide = button("موديل نصي محلي مقترح") { showRecommendedModel() }
-        root.addView(modelGuide)
+        toolPanel.addView(modelGuide)
         imageButton = button("رؤية / كاميرا / شاشة") { chooseImageTask() }
-        root.addView(imageButton)
+        toolPanel.addView(imageButton)
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         clear = button("محادثة جديدة") {
             AlertDialog.Builder(this).setMessage("حذف سجل المحادثة المحلية؟")
@@ -167,7 +196,7 @@ class LocalChatActivity : Activity() {
         }
         actions.addView(clear,LinearLayout.LayoutParams(0,dp(48),1f))
         actions.addView(deleteModel,LinearLayout.LayoutParams(0,dp(48),1f))
-        root.addView(actions)
+        toolPanel.addView(actions)
         transcript = TextView(this).apply {
             setTextColor(light); textSize = 16f; setTextIsSelectable(true)
             setPadding(dp(8),dp(8),dp(8),dp(8))
@@ -188,6 +217,9 @@ class LocalChatActivity : Activity() {
                 question.setText(spoken)
                 question.setSelection(question.length())
             }
+        }, { state ->
+            voicePhase=state
+            refreshAvatar()
         })
         val voiceRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         mic = button("تحدث / Speak") {
@@ -210,8 +242,8 @@ class LocalChatActivity : Activity() {
         val stopVoice = button("إيقاف الصوت / Stop") { voice.stop(); status.text = "تم إيقاف الصوت / Voice stopped" }
         voiceRow.addView(mic, LinearLayout.LayoutParams(0, dp(48), 1f))
         voiceRow.addView(readReply, LinearLayout.LayoutParams(0, dp(48), 1f))
+        voiceRow.addView(stopVoice,LinearLayout.LayoutParams(0,dp(48),1f))
         root.addView(voiceRow)
-        root.addView(stopVoice)
         val commands = LocalCommandRunner(this) { status.text = it }
         val commandRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         commandButton = button("تنفيذ أمر / Run command") {
@@ -224,13 +256,49 @@ class LocalChatActivity : Activity() {
         }
         commandRow.addView(commandButton, LinearLayout.LayoutParams(0, dp(48), 1f))
         commandRow.addView(commandHelp, LinearLayout.LayoutParams(0, dp(48), 1f))
-        root.addView(commandRow)
+        toolPanel.addView(commandRow)
         setContentView(root)
         voice.initialize()
         root.requestApplyInsets()
         restore()
         render()
         setBusy(false, initialModelStatus())
+    }
+
+    private fun refreshAvatar() {
+        if(!::avatar.isInitialized || !::avatarProfile.isInitialized)return
+        val state=AvatarPolicy.state(busy,inference,voicePhase)
+        avatarTitle.text=avatarProfile.name
+        avatarStatus.text=state.label+" • Local"
+        avatarStatus.setTextColor(avatarProfile.accent.rgb or (0xFF shl 24))
+        avatar.update(avatarProfile,state)
+    }
+    private fun customizeAvatar() {
+        val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(20),dp(8),dp(20),dp(8)) }
+        val name=EditText(this).apply {
+            setSingleLine(true); hint="اسم الشخصية / Name"; setText(avatarProfile.name)
+            filters=arrayOf(android.text.InputFilter.LengthFilter(32))
+        }
+        panel.addView(name)
+        fun selector(label:String, items:Array<String>, index:Int): android.widget.Spinner {
+            panel.addView(TextView(this).apply { text=label })
+            val spinner=android.widget.Spinner(this)
+            spinner.adapter=android.widget.ArrayAdapter(this,android.R.layout.simple_spinner_dropdown_item,items)
+            spinner.setSelection(index); panel.addView(spinner); return spinner
+        }
+        val style=selector("شكل الشخصية / Character",arrayOf("روبوت / Robot","كرة / Orb","ثعلب / Fox"),avatarProfile.style.ordinal)
+        val accent=selector("اللون / Color",arrayOf("فيروزي / Teal","أزرق / Blue","بنفسجي / Violet","ذهبي / Amber"),avatarProfile.accent.ordinal)
+        val motion=android.widget.CheckBox(this).apply { text="حركة الشخصية / Animate"; isChecked=avatarProfile.motion }
+        panel.addView(motion)
+        AlertDialog.Builder(this).setTitle("تخصيص أبشدي / Customize").setView(panel)
+            .setNegativeButton("إلغاء / Cancel",null)
+            .setPositiveButton("حفظ / Save") { _,_ ->
+                avatarProfile=AvatarPolicy.profile(name.text.toString(),AvatarStyle.values()[style.selectedItemPosition.coerceAtLeast(0)].name,
+                    AvatarAccent.values()[accent.selectedItemPosition.coerceAtLeast(0)].name,motion.isChecked)
+                prefs.edit().putString("avatar_name",avatarProfile.name).putString("avatar_style",avatarProfile.style.name)
+                    .putString("avatar_accent",avatarProfile.accent.name).putBoolean("avatar_motion",avatarProfile.motion).apply()
+                refreshAvatar(); render()
+            }.show()
     }
 
     private fun initialModelStatus():String = when {
@@ -252,9 +320,10 @@ class LocalChatActivity : Activity() {
         text=label; minHeight=dp(48); setAllCaps(false); setOnClickListener { action() }
     }
     private fun dp(v:Int) = (resources.displayMetrics.density*v).toInt()
-    private fun setBusy(value:Boolean, message:String) {
-        busy=value; status.text=message
+    private fun setBusy(value:Boolean, message:String, thinking:Boolean=false) {
+        busy=value; inference=value && thinking; status.text=message
         if (value) voice.stop()
+        refreshAvatar()
         mic.isEnabled = !value
         commandButton.isEnabled = !value
         readReply.isEnabled = !value && history.any { it.first == "assistant" }
@@ -288,7 +357,7 @@ class LocalChatActivity : Activity() {
     }
     private fun render() {
         transcript.text=if(history.isEmpty()) "محادثة نصية تجريبية على الجهاز. لا توجد محادثات بعد." else
-            history.joinToString("\n\n") { (r,t) -> (if(r=="user") "أنت" else "أبشدي") + ":\n" + t }
+            history.joinToString("\n\n") { (r,t) -> (if(r=="user") "أنت" else avatarProfile.name) + ":\n" + t }
         scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
     }
     @Suppress("DEPRECATION")
@@ -481,6 +550,7 @@ class LocalChatActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        if(::avatar.isInitialized) avatar.setForegroundVisible(true)
         screenHandler.removeCallbacks(pollScreen)
         if(screenToken!=null) screenHandler.post(pollScreen)
     }
@@ -509,7 +579,7 @@ class LocalChatActivity : Activity() {
         if (busy || disposed || !model.isFile || isRecommendedTextOnlyModel()) return
         val extra=question.text.toString().trim()
         val ocr = request.task == VisionTask.OCR
-        setBusy(true,"جارٍ تحليل الصورة على الجهاز…")
+        setBusy(true,"جارٍ تحليل الصورة على الجهاز…",thinking=true)
         worker.execute {
             try {
                 val bytes=load()
@@ -545,7 +615,7 @@ class LocalChatActivity : Activity() {
         val context = LocalContext.recent(history)
         history.add("user" to text); persist(); render()
         question.text.clear()
-        setBusy(true,"جارٍ تشغيل النموذج على الجهاز…")
+        setBusy(true,"جارٍ تشغيل النموذج على الجهاز…",thinking=true)
         worker.execute {
             try {
                 val active=ensureEngine(false)
@@ -583,6 +653,7 @@ class LocalChatActivity : Activity() {
     }
 
     override fun onStop() {
+        if(::avatar.isInitialized) avatar.setForegroundVisible(false)
         screenHandler.removeCallbacks(pollScreen)
         if (::voice.isInitialized) voice.stop()
         super.onStop()
