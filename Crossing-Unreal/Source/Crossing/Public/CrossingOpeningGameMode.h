@@ -6,6 +6,7 @@
 #include "CrossingOpeningInventory.h"
 #include "CrossingOpeningAction.h"
 #include "CrossingOpeningMotion.h"
+#include "CrossingOpeningEnvironment.h"
 #include "CrossingOpeningGameMode.generated.h"
 class UStaticMesh;
 class UMaterialInterface;
@@ -81,6 +82,9 @@ public:
  UFUNCTION(BlueprintPure) float GetOpeningTraversalProgress()const{return IsOpeningTraversing()?FMath::Clamp(TraversalElapsed/TraversalSeconds,0.f,1.f):0.f;}
  UFUNCTION(BlueprintPure) FString GetOpeningItemText(int32 Index)const;
  UFUNCTION(BlueprintPure) FString GetOpeningExplorationText()const;
+ UFUNCTION(BlueprintCallable) bool InteractOpeningEnvironment();
+ UFUNCTION(BlueprintPure) FString GetOpeningInteractionPrompt()const;
+ UFUNCTION(BlueprintPure) FString GetOpeningEnvironmentText()const;
  UFUNCTION(BlueprintPure) FString GetOpeningBattleText()const;
  UFUNCTION(BlueprintPure) bool IsOpeningNeedsOpen()const{return bOpeningMapOpen&&bOpeningNeedsView;}
  UFUNCTION(BlueprintCallable) bool DrinkOpeningWater();
@@ -140,6 +144,12 @@ private:
  bool bOpeningNeedsView=false;
  CrossingOpeningNeeds::State Needs;
  CrossingOpeningInventory::State Inventory;
+ CrossingOpeningEnvironment::State Environment;
+ FString EnvironmentFeedback;
+ float EnvironmentFeedbackRemaining=0.f;
+ void AddEnvironmentObject(int32 Id,const FVector& Position,const FVector& Size,const FLinearColor& Tint,bool bSolid);
+ void RefreshOpeningEnvironment();
+ int32 FindOpeningEnvironmentObject()const;
  CrossingOpeningInventory::Battle TrainingBattle;
  CrossingOpeningAction::Arena Arena;
  float OrbDriftTime=0.f;
