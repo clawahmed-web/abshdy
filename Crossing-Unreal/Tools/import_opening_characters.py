@@ -29,6 +29,68 @@ def import_task(source, destination, options=None):
     return [LIB.load_asset(p) for p in task.get_editor_property('imported_object_paths')]
 
 
+
+def apply_opaque_materials(mesh, materials, bindings, folder):
+    """Apply only unambiguous head/body maps; preserve hair and unknown slots."""
+    edit = unreal.MaterialEditingLibrary
+    applied = []
+    cache = {}
+    for index, binding in enumerate(bindings):
+        if binding['review_required'] or binding['region'] not in ('head', 'body'):
+            continue
+        region = binding['region']
+        if region not in cache:
+            name = 'M_' + region
+            destination = folder + '/Materials'
+            path = destination + '/' + name
+            if LIB.does_asset_exist(path):
+                raise RuntimeError('Refusing to overwrite material: ' + path)
+            maps = {}
+            for channel, asset_path in binding['asset_paths'].items():
+                tex = LIB.load_asset(asset_path)
+                if not isinstance(tex, unreal.Texture2D):
+                    raise RuntimeError('Missing texture: ' + asset_path)
+                maps[channel] = tex
+            if set(maps) != {'color', 'normal', 'specular'}:
+                raise RuntimeError('Incomplete material maps: ' + region)
+            mat = TOOLS.create_asset(name, destination, unreal.Material, unreal.MaterialFactoryNew())
+            if not mat:
+                raise RuntimeError('Material creation failed: ' + path)
+            for i, (channel, prop) in enumerate((
+                ('color', unreal.MaterialProperty.MP_BASE_COLOR),
+                ('normal', unreal.MaterialProperty.MP_NORMAL),
+                ('specular', unreal.MaterialProperty.MP_SPECULAR),
+            )):
+                tex = maps[channel]
+                if channel == 'normal':
+                    tex.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_NORMALMAP)
+                elif channel == 'specular':
+                    tex.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_MASKS)
+                tex.set_editor_property('srgb', channel == 'color')
+                tex.set_editor_property('max_texture_size', 2048)
+                if not LIB.save_loaded_asset(tex, False):
+                    raise RuntimeError('Texture save failed: ' + tex.get_path_name())
+                sample = edit.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -300, i*240)
+                sample.set_editor_property('texture', tex)
+                sampler = {'color': unreal.MaterialSamplerType.SAMPLERTYPE_COLOR,
+                           'normal': unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL,
+                           'specular': unreal.MaterialSamplerType.SAMPLERTYPE_MASKS}
+                sample.set_editor_property('sampler_type', sampler[channel])
+                if not edit.connect_material_property(sample, 'R' if channel == 'specular' else 'RGB', prop):
+                    raise RuntimeError('Material connection failed: ' + channel)
+            edit.recompile_material(mat)
+            if not LIB.save_loaded_asset(mat, False):
+                raise RuntimeError('Material save failed: ' + path)
+            cache[region] = mat
+        materials[index].set_editor_property('material_interface', cache[region])
+        applied.append(index)
+    if applied:
+        mesh.set_editor_property('materials', materials)
+        if not LIB.save_loaded_asset(mesh, False):
+            raise RuntimeError('Mesh material save failed: ' + mesh.get_path_name())
+    return applied
+
+
 def main():
     manifest = json.loads((ROOT/'Design/OpeningCharacterSources.json').read_text(encoding='utf-8'))
     jobs = plan(manifest, ROLES)
@@ -80,9 +142,11 @@ def main():
             bindings = binding_plan(slots, texture_paths)
             for binding in bindings:
                 binding['asset_paths'] = {channel: texture_paths[name] for channel, name in binding['textures'].items()}
+            applied = apply_opaque_materials(mesh, materials, bindings, folder+'/Meshes/'+mesh.get_name())
             report.append({'role':role,'mesh':mesh.get_path_name(),'skeleton':skeleton.get_path_name(),
                            'lods':lods,'material_slots':len(mesh.get_editor_property('materials')),
                            'texture_assets':texture_paths, 'material_binding_plan':bindings,
+                           'applied_opaque_slots':applied,
                            'review_required':True})
     output = ROOT/'Saved/OpeningCharacterImport.json'
     output.write_text(json.dumps(report, indent=2), encoding='utf-8')
