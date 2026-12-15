@@ -233,10 +233,11 @@ void ACrossingCharacter::Tick(float DeltaSeconds){
 }
 
 bool ACrossingCharacter::ApplyProfile(UCrossingAppearanceProfile* Profile){
- if(!Profile||(!Profile->CharacterId.IsNone()&&Profile->CharacterId!=TEXT("Khaled")))return false;
- auto* Body=Profile->Body.LoadSynchronous();
- auto* Animation=Profile->Animation.LoadSynchronous();
- if(!Profile->Animation.IsNull()&&!Animation)return false;
+ if(!Profile)return false;
+ USkeletalMesh* Body=nullptr;TSubclassOf<UAnimInstance> Animation;FString Error;
+ if(!Profile->ResolveForRole(TEXT("Khaled"),Body,Animation,Error)){
+  UE_LOG(LogTemp,Warning,TEXT("Khaled profile rejected: %s"),*Error);return false;
+ }
  if(!ApplyAppearance(Body,Animation))return false;
  GetMesh()->SetRelativeTransform(Profile->MeshTransform);
  GetMesh()->SetForcedLOD(Profile->ForcedLOD);
