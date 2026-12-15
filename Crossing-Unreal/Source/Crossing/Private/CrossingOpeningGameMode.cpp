@@ -6,6 +6,9 @@
 #include "CrossingOpeningCinematics.h"
 #include "CrossingOpeningMap.h"
 #include "CrossingOpeningStreaming.h"
+#include "GameFramework/GameUserSettings.h"
+#include "GameFramework/TouchInterface.h"
+#include "Engine/Engine.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "CollisionQueryParams.h"
@@ -133,6 +136,7 @@ void ACrossingOpeningGameMode::RestartPlayer(AController* NewPlayer){
  UpdateOpeningLighting();
  if(auto* PC=Cast<APlayerController>(NewPlayer)){PC->bShowMouseCursor=true;PC->bEnableClickEvents=true;PC->bEnableTouchEvents=true;FInputModeGameAndUI InputMode;InputMode.SetHideCursorDuringCapture(false);PC->SetInputMode(InputMode);PC->SetIgnoreMoveInput(true);PC->SetIgnoreLookInput(true);}
  NewPlayer->SetControlRotation(FRotator(-8,0,0));
+ LoadOpeningPreferences();
 }
 void ACrossingOpeningGameMode::Piece(const FVector& Pos,const FVector& Size,const FLinearColor& Color,bool bSolid,bool bRound){
  auto* Mesh=bRound?Sphere.Get():Cube.Get();if(!Mesh||!GetWorld()){bCellBuildFailed=true;return;}
@@ -300,7 +304,7 @@ float ACrossingOpeningGameMode::GetObjectiveDistance()const{
  return Pawn?static_cast<float>(FVector::Dist2D(Pawn->GetActorLocation(),Origin+Objective())):MAX_flt;
 }
 bool ACrossingOpeningGameMode::CanChooseOpening()const{
- if(!bBuilt||bOpeningMapOpen||!CrossingOpeningCinematics::CanAdvance(bOpeningMenu,IsOpeningCinematic(),true))return false;
+ if(!bBuilt||bOpeningMapOpen||bOpeningSettingsOpen||!CrossingOpeningCinematics::CanAdvance(bOpeningMenu,IsOpeningCinematic(),true))return false;
  switch(Stage){
  case ECrossingOpeningStage::Desert:case ECrossingOpeningStage::CityEntry:case ECrossingOpeningStage::Arrest:case ECrossingOpeningStage::Prison:case ECrossingOpeningStage::King:return GetObjectiveDistance()<=260.f;
  default:return true;
@@ -392,7 +396,7 @@ bool ACrossingOpeningGameMode::ContinueOpening(){
  if(!bBuilt||!ReadOpeningCheckpoint(Saved,SavedMemory,SavedMinute)||!MoveTo(OpeningCheckpointPosition(Saved),Saved)){
   SaveStatus=TEXT("No valid checkpoint or restore failed");return false;
  }
- CloseOpeningMap();PinnedRegion=-1;FinishOpeningCinematic(false);StopOpeningVoice();LastVoiceLine=-1;
+ CloseOpeningSettings();CloseOpeningMap();PinnedRegion=-1;FinishOpeningCinematic(false);StopOpeningVoice();LastVoiceLine=-1;
  Stage=Saved;DialogueMemory=SavedMemory;WorldMinute=SavedMinute;LastLightingMinute=-1;UpdateOpeningLighting();
  if(bOpeningMenu){
   bOpeningMenu=false;
@@ -403,7 +407,7 @@ bool ACrossingOpeningGameMode::ContinueOpening(){
 }
 bool ACrossingOpeningGameMode::NewOpening(){
  if(!bBuilt||!MoveTo(FVector::ZeroVector,ECrossingOpeningStage::Farm)){SaveStatus=TEXT("New game failed");return false;}
- CloseOpeningMap();PinnedRegion=-1;FinishOpeningCinematic(false);StopOpeningVoice();LastVoiceLine=-1;
+ CloseOpeningSettings();CloseOpeningMap();PinnedRegion=-1;FinishOpeningCinematic(false);StopOpeningVoice();LastVoiceLine=-1;
  Stage=ECrossingOpeningStage::Farm;DialogueMemory=0;WorldMinute=CrossingOpeningClock::StartMinute;LastLightingMinute=-1;UpdateOpeningLighting();
  if(bOpeningMenu){
   bOpeningMenu=false;
@@ -510,7 +514,7 @@ int32 ACrossingOpeningGameMode::GetOpeningRainStreakCount()const{
 #endif
 }
 void ACrossingOpeningGameMode::ToggleOpeningWeatherEffects(){
- bOpeningWeatherEffects=!bOpeningWeatherEffects;
+ ChangeOpeningPreference(5,1);
 }
 void ACrossingOpeningGameMode::UpdateOpeningLighting(){
  const int32 Minute=GetOpeningMinute();
@@ -575,7 +579,7 @@ void ACrossingOpeningGameMode::SetOpeningAudioChannel(int32 Channel,FName Key,fl
   if(!MissingOpeningAudio.Contains(Key)){MissingOpeningAudio.Add(Key);UE_LOG(LogTemp,Warning,TEXT("Opening audio asset missing: %s"),*Key.ToString());}
   return;
  }
- auto* Audio=UGameplayStatics::CreateSound2D(this,Sound,1.f,1.f,0.f,nullptr,false,true);
+ auto* Audio=UGameplayStatics::CreateSound2D(this,Sound,CrossingOpeningSettings::Volume(Preferences),1.f,0.f,nullptr,false,true);
  if(!IsValid(Audio))return;
  OpeningAudioCurrent[Channel]=Audio;
  Audio->FadeIn(.65f,Gain);
@@ -590,9 +594,7 @@ void ACrossingOpeningGameMode::UpdateOpeningAudio(){
  SetOpeningAudioChannel(2,OpeningScoreKey(Mix.score),CrossingOpeningAudio::Gain(Mix.score));
 }
 void ACrossingOpeningGameMode::ToggleOpeningAudio(){
- bOpeningAudioEnabled=!bOpeningAudioEnabled;
- StopOpeningVoice();LastVoiceLine=-1;
- if(bBuilt)UpdateOpeningAudio();
+ ChangeOpeningPreference(6,1);
 }
 FString ACrossingOpeningGameMode::GetOpeningAudioText()const{
  if(!bOpeningAudioEnabled)return TEXT("Audio: muted");
@@ -620,7 +622,7 @@ void ACrossingOpeningGameMode::StopOpeningVoice(){
  OpeningVoiceSpeaker=nullptr;VoiceElapsed=0.f;VoiceDuration=0.f;
 }
 void ACrossingOpeningGameMode::ToggleOpeningLanguage(){
- bOpeningArabic=!bOpeningArabic;ReplayOpeningVoice();
+ ChangeOpeningPreference(2,1);
 }
 void ACrossingOpeningGameMode::ReplayOpeningVoice(){
  StopOpeningVoice();LastVoiceLine=-1;
@@ -646,7 +648,7 @@ void ACrossingOpeningGameMode::UpdateOpeningVoice(float DeltaSeconds){
    if(!MissingOpeningAudio.Contains(Key)){MissingOpeningAudio.Add(Key);UE_LOG(LogTemp,Warning,TEXT("Opening voice asset missing: %s"),*Name);}
    return;
   }
-  OpeningVoice=UGameplayStatics::CreateSound2D(this,Sound,.8f,1.f,0.f,nullptr,false,true);
+  OpeningVoice=UGameplayStatics::CreateSound2D(this,Sound,.8f*CrossingOpeningSettings::Volume(Preferences),1.f,0.f,nullptr,false,true);
   if(!IsValid(OpeningVoice))return;
   const float Duration=Sound->GetDuration();
   VoiceDuration=FMath::IsFinite(Duration)&&Duration>0.f&&Duration<=300.f?Duration:Line.seconds;
@@ -725,7 +727,7 @@ void ACrossingOpeningGameMode::FinishOpeningCinematic(bool bBlend){
 }
 void ACrossingOpeningGameMode::SkipOpeningCinematic(){FinishOpeningCinematic(true);}
 void ACrossingOpeningGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason){
- CloseOpeningMap();FinishOpeningCinematic(false);
+ CloseOpeningSettings();CloseOpeningMap();FinishOpeningCinematic(false);
  if(IsValid(OpeningCinematicCamera))OpeningCinematicCamera->Destroy();
  StopOpeningVoice();
  for(auto& Audio:OpeningAudioCurrent)if(IsValid(Audio))Audio->Stop();
@@ -737,7 +739,7 @@ FString ACrossingOpeningGameMode::GetOpeningStreamingText()const{
 }
 void ACrossingOpeningGameMode::ToggleOpeningMap(){
  if(bOpeningMapOpen){CloseOpeningMap();return;}
- if(!bBuilt||bOpeningMenu||IsOpeningCinematic())return;
+ if(!bBuilt||bOpeningMenu||IsOpeningCinematic()||bOpeningSettingsOpen)return;
  auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr;
  if(!PC||!PC->GetPawn())return;
  bOpeningMapOpen=true;
@@ -763,6 +765,99 @@ bool ACrossingOpeningGameMode::GetOpeningWaypoint(FVector& WorldPosition)const{
  const auto& Anchor=CrossingOpeningMap::Regions[PinnedRegion].anchor;
  WorldPosition=Origin+FVector(Anchor.x,Anchor.y,100.f);return true;
 }
+namespace {
+ FString OpeningPreferencesPath(){return FPaths::Combine(FPaths::ProjectSavedDir(),TEXT("CrossingOpeningPreferences.txt"));}
+ constexpr bool OpeningMobile=PLATFORM_ANDROID!=0;
+}
+void ACrossingOpeningGameMode::LoadOpeningPreferences(){
+ using namespace CrossingOpeningSettings;
+ Preferences=Defaults(OpeningMobile);
+ FString Data;
+ if(FFileHelper::LoadFileToString(Data,*OpeningPreferencesPath())){
+  FTCHARToUTF8 Bytes(*Data);
+  PreferencesStatus=Decode(std::string_view(Bytes.Get(),Bytes.Length()),Preferences,OpeningMobile)?TEXT("Preferences loaded"):TEXT("Invalid preferences; defaults used");
+ }else PreferencesStatus=TEXT("Default preferences");
+ ApplyOpeningPreferences(true,true);
+}
+void ACrossingOpeningGameMode::SaveOpeningPreferences(){
+ const auto Encoded=CrossingOpeningSettings::Encode(Preferences);
+ const FString Path=OpeningPreferencesPath(),Temp=Path+TEXT(".tmp");
+ IFileManager::Get().MakeDirectory(*FPaths::ProjectSavedDir(),true);
+ const bool bSaved=FFileHelper::SaveStringToFile(FString(UTF8_TO_TCHAR(Encoded.data())),*Temp,FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)&&IFileManager::Get().Move(*Path,*Temp,true,true);
+ PreferencesStatus=bSaved?TEXT("Preferences saved"):TEXT("Preferences write failed");
+}
+void ACrossingOpeningGameMode::ApplyOpeningPreferences(bool bGraphics,bool bTouch){
+ using namespace CrossingOpeningSettings;
+ const bool bNewAudio=Volume(Preferences)>0.f;
+ const bool bNewArabic=Preferences.arabic!=0;
+ if(bOpeningAudioEnabled!=bNewAudio||bOpeningArabic!=bNewArabic)ReplayOpeningVoice();
+ bOpeningAudioEnabled=bNewAudio;bOpeningArabic=bNewArabic;bOpeningWeatherEffects=Preferences.rain!=0;
+ for(auto& Audio:OpeningAudioCurrent)if(IsValid(Audio))Audio->SetVolumeMultiplier(Volume(Preferences));
+ for(auto& Audio:OpeningAudioOutgoing)if(IsValid(Audio))Audio->SetVolumeMultiplier(Volume(Preferences));
+ if(IsValid(OpeningVoice))OpeningVoice->SetVolumeMultiplier(.8f*Volume(Preferences));
+ if(bBuilt)UpdateOpeningAudio();
+ if(bGraphics&&GEngine)if(auto* Settings=GEngine->GetGameUserSettings()){
+  Settings->SetOverallScalabilityLevel(Preferences.quality);
+  Settings->SetFrameRateLimit(OpeningMobile?30.f:Preferences.quality==0?30.f:60.f);
+  Settings->ApplyNonResolutionSettings();Settings->SaveSettings();
+ }
+ if(bTouch){
+  auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr;
+  if(PC&&PC->IsLocalController()){
+   if(Preferences.touch&&!IsValid(OpeningTouchInterface))OpeningTouchInterface=LoadObject<UTouchInterface>(nullptr,TEXT("/Engine/MobileResources/HUD/DefaultVirtualJoysticks.DefaultVirtualJoysticks"));
+   bTouchApplied=Preferences.touch&&IsValid(OpeningTouchInterface);
+   PC->ActivateTouchInterface(bTouchApplied?OpeningTouchInterface.Get():nullptr);
+   bTouchVisible=bTouchApplied&&!bOpeningMenu&&!bOpeningMapOpen&&!bOpeningSettingsOpen&&!IsOpeningCinematic();
+   PC->SetVirtualJoystickVisibility(bTouchVisible);
+   if(Preferences.touch&&!bTouchApplied)UE_LOG(LogTemp,Warning,TEXT("Opening touch interface unavailable"));
+  }
+ }
+}
+void ACrossingOpeningGameMode::UpdateOpeningTouchVisibility(){
+ if(!bTouchApplied)return;
+ const bool bWanted=!bOpeningMenu&&!bOpeningMapOpen&&!bOpeningSettingsOpen&&!IsOpeningCinematic();
+ if(bWanted==bTouchVisible)return;
+ if(auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr){PC->SetVirtualJoystickVisibility(bWanted);bTouchVisible=bWanted;}
+}
+void ACrossingOpeningGameMode::ChangeOpeningPreference(int32 Field,int32 Direction){
+ if(Field<0||Field>=CrossingOpeningSettings::Count||!Direction)return;
+ Preferences=CrossingOpeningSettings::Cycle(Preferences,Field,Direction,OpeningMobile);
+ ApplyOpeningPreferences(Field==0,Field==3);SaveOpeningPreferences();
+}
+void ACrossingOpeningGameMode::ResetOpeningPreferences(){
+ Preferences=CrossingOpeningSettings::Defaults(OpeningMobile);ApplyOpeningPreferences(true,true);SaveOpeningPreferences();
+}
+FString ACrossingOpeningGameMode::GetOpeningPreferenceText(int32 Field)const{
+ const int Value=CrossingOpeningSettings::Value(Preferences,Field);
+ switch(Field){
+ case 0:return FString::Printf(TEXT("Graphics: %s"),Value==0?TEXT("Low"):Value==1?TEXT("Medium"):TEXT("High"));
+ case 1:return FString::Printf(TEXT("Volume: %d%%"),Value*25);
+ case 2:return Value?TEXT("Language: Arabic"):TEXT("Language: English");
+ case 3:return Value?TEXT("Touch controls: On"):TEXT("Touch controls: Off");
+ case 4:return FString::Printf(TEXT("Look sensitivity: %s"),Value==0?TEXT("Low"):Value==1?TEXT("Normal"):TEXT("High"));
+ case 5:return Value?TEXT("Rain detail: Standard"):TEXT("Rain detail: Reduced");
+ case 6:return Value?TEXT("Mute: On"):TEXT("Mute: Off");
+ default:return FString();
+ }
+}
+void ACrossingOpeningGameMode::ToggleOpeningSettings(){
+ if(bOpeningSettingsOpen){CloseOpeningSettings();return;}
+ if(!bBuilt||bOpeningMapOpen||IsOpeningCinematic())return;
+ auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr;
+ if(!PC)return;
+ bOpeningSettingsOpen=true;SettingsSelection=0;
+ if(!bOpeningMenu){
+  if(auto* Character=Cast<ACharacter>(PC->GetPawn())){Character->StopJumping();Character->GetCharacterMovement()->StopMovementImmediately();}
+  PC->SetIgnoreMoveInput(true);PC->SetIgnoreLookInput(true);
+ }
+ UpdateOpeningTouchVisibility();
+}
+void ACrossingOpeningGameMode::CloseOpeningSettings(){
+ if(!bOpeningSettingsOpen)return;
+ bOpeningSettingsOpen=false;
+ if(!bOpeningMenu)if(auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr){PC->SetIgnoreMoveInput(false);PC->SetIgnoreLookInput(false);}
+ UpdateOpeningTouchVisibility();
+}
 void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
  Super::Tick(DeltaSeconds);
  if(bBuilt){
@@ -773,7 +868,7 @@ void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
   }
  }
  if(bBuilt&&!bOpeningMenu){
-  if(!IsOpeningCinematic()&&!bOpeningMapOpen)WorldMinute=CrossingOpeningClock::Advance(WorldMinute,DeltaSeconds);
+  if(!IsOpeningCinematic()&&!bOpeningMapOpen&&!bOpeningSettingsOpen)WorldMinute=CrossingOpeningClock::Advance(WorldMinute,DeltaSeconds);
   UpdateOpeningLighting();
   UpdateOpeningAudio();
   UpdateOpeningVoice(DeltaSeconds);
@@ -791,7 +886,18 @@ void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
    case ECrossingOpeningStage::Prison:case ECrossingOpeningStage::EscapePending:case ECrossingOpeningStage::StayPending:Safe=FVector(10200,0,0);break;
    default:break;
    }
-   CloseOpeningMap();FinishOpeningCinematic(false);MoveTo(Safe,Stage);
+   CloseOpeningSettings();CloseOpeningMap();FinishOpeningCinematic(false);MoveTo(Safe,Stage);
+  }
+  UpdateOpeningTouchVisibility();
+  if(PC->WasInputKeyJustPressed(EKeys::F4)||PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Right)){ToggleOpeningSettings();return;}
+  if(bOpeningSettingsOpen){
+   if(PC->WasInputKeyJustPressed(EKeys::Escape)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right))CloseOpeningSettings();
+   else if(PC->WasInputKeyJustPressed(EKeys::Up)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Up))SettingsSelection=(SettingsSelection+6)%7;
+   else if(PC->WasInputKeyJustPressed(EKeys::Down)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Down))SettingsSelection=(SettingsSelection+1)%7;
+   else if(PC->WasInputKeyJustPressed(EKeys::Left)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left))ChangeOpeningPreference(SettingsSelection,-1);
+   else if(PC->WasInputKeyJustPressed(EKeys::Right)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom))ChangeOpeningPreference(SettingsSelection,1);
+   else if(PC->WasInputKeyJustPressed(EKeys::R)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top))ResetOpeningPreferences();
+   return;
   }
   if(bBuilt&&PC->WasInputKeyJustPressed(EKeys::F9)){
    ContinueOpening();
@@ -803,7 +909,7 @@ void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
   else if(bBuilt&&!bOpeningMenu&&PC->WasInputKeyJustPressed(EKeys::F7))ToggleOpeningAudio();
   else if(bBuilt&&PC->WasInputKeyJustPressed(EKeys::F8))ToggleOpeningLanguage();
   else if(bBuilt&&!bOpeningMenu&&PC->WasInputKeyJustPressed(EKeys::F10))ReplayOpeningVoice();
-  else if(PC->WasInputKeyJustPressed(EKeys::Three))ChooseOptionalDialogue();
+  else if(PC->WasInputKeyJustPressed(EKeys::Three)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Up))ChooseOptionalDialogue();
   else if(PC->WasInputKeyJustPressed(EKeys::One)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left))ChooseOpening(0);
   else if(PC->WasInputKeyJustPressed(EKeys::Two)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right))ChooseOpening(1);
  }
