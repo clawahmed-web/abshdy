@@ -102,8 +102,8 @@ void ACrossingCharacter::StopSprint(){bSprintHeld=false;GetCharacterMovement()->
 void ACrossingCharacter::StartJump(){if(CanMove())Jump();}
 void ACrossingCharacter::ReleaseJump(){StopJumping();}
 bool ACrossingCharacter::IsInAir()const{return GetCharacterMovement()->IsFalling();}
-void ACrossingCharacter::ZoomCamera(float Value){if(!FMath::IsNearlyZero(Value))DesiredCameraDistance=FMath::Clamp(DesiredCameraDistance-Value*35.f,220.f,540.f);}
-void ACrossingCharacter::ResetCamera(){DesiredCameraDistance=310.f;if(Controller)Controller->SetControlRotation(FRotator(-8.f,GetActorRotation().Yaw,0.f));}
+void ACrossingCharacter::ZoomCamera(float Value){if(GetWorld()&&GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>()&&!CanMove())return;if(!FMath::IsNearlyZero(Value))DesiredCameraDistance=FMath::Clamp(DesiredCameraDistance-Value*35.f,220.f,540.f);}
+void ACrossingCharacter::ResetCamera(){if(GetWorld()&&GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>()&&!CanMove())return;DesiredCameraDistance=310.f;if(Controller)Controller->SetControlRotation(FRotator(-8.f,GetActorRotation().Yaw,0.f));}
 void ACrossingCharacter::SetStatus(const FText& Text){StatusMessage=Text;StatusSeconds=3.f;}
 FText ACrossingCharacter::GetStatusMessage()const{return StatusSeconds>0.f?StatusMessage:FText::GetEmpty();}
 void ACrossingCharacter::RestartAdventure(){
