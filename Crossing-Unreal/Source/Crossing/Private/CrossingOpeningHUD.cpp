@@ -90,7 +90,7 @@ void ACrossingOpeningHUD::DrawHUD(){
  if(GM->IsOpeningInventoryOpen()){
   DrawRect(FLinearColor(.02f,.035f,.055f,.99f),0,0,Canvas->ClipX,Canvas->ClipY);
   DrawText(TEXT("INVENTORY | I / Esc to close"),FLinearColor::White,X,10.f,MapFont);
-  const float Top=42.f,RowH=FMath::Min(47.f,(Canvas->ClipY-Top-40.f)/8.f),CW=(W-8.f)*.5f;
+  const float Top=42.f,RowH=FMath::Min(47.f,(Canvas->ClipY-Top-40.f)/9.f),CW=(W-8.f)*.5f;
   for(int I=0;I<8;++I){
    const float BX=X+(I%2)*(CW+8.f),BY=Top+(I/2)*RowH;
    DrawRect(FLinearColor(.09f,.15f,.19f),BX,BY,CW,RowH-3.f);
@@ -100,8 +100,9 @@ void ACrossingOpeningHUD::DrawHUD(){
   }
   const float BY=Top+4*RowH;
   DrawText(GM->GetOpeningExplorationText(),FLinearColor::Yellow,X,BY+3.f,MapFont);
-  DrawText(GM->GetOpeningBattleText(),FLinearColor::White,X,BY+RowH,MapFont,FMath::Clamp(W/440.f,.65f,1.f));
-  const float BW=(W-12.f)/3.f,ButtonY=BY+2*RowH;
+  DrawText(GM->GetOpeningEnvironmentText(),FLinearColor(.8f,.9f,.75f),X,BY+RowH,MapFont,FMath::Clamp(W/550.f,.55f,1.f));
+  DrawText(GM->GetOpeningBattleText(),FLinearColor::White,X,BY+2*RowH,MapFont,FMath::Clamp(W/440.f,.65f,1.f));
+  const float BW=(W-12.f)/3.f,ButtonY=BY+3*RowH;
   const TCHAR* Labels[]={TEXT("Attack [A]"),TEXT("Guard [G]"),TEXT("Close")};
   const FName Keys[]={TEXT("OpeningBattleAttack"),TEXT("OpeningBattleGuard"),TEXT("OpeningInventoryToggle")};
   for(int I=0;I<3;++I){
@@ -253,8 +254,16 @@ void ACrossingOpeningHUD::DrawHUD(){
  DrawRect(FLinearColor(.02f,.03f,.04f,.88f),X-8,48.f,W,92.f);
  DrawText(GM->GetOpeningAudioText()+TEXT(" | F7 Mute / F10 Replay voice"),FLinearColor(.7f,.85f,1.f),X,118.f,Small);
  DrawText(GM->GetOpeningStreamingText()+TEXT(" | ")+GM->GetOpeningExplorationText()+TEXT(" | Bag [I]"),FLinearColor(.7f,.85f,1.f),X,163.f,Small,FMath::Clamp(W/650.f,.6f,1.f));
+ const FString Interaction=GM->GetOpeningInteractionPrompt();
  const FString ActionStatus=GM->GetOpeningActionText();
- if(!ActionStatus.IsEmpty()){
+ if(!Interaction.IsEmpty()){
+  const float AY=Canvas->ClipY-29.f,BW=W*.30f;
+  DrawRect(FLinearColor(.035f,.06f,.08f,.96f),X,AY,W,29.f);
+  DrawText(GM->GetOpeningEnvironmentText(),FLinearColor(.85f,.9f,.72f),X+3.f,AY+5.f,Small,FMath::Clamp((W-BW)/440.f,.5f,1.f));
+  DrawRect(FLinearColor(.19f,.30f,.23f),X+W-BW,AY+2.f,BW-3.f,25.f);
+  DrawText(Interaction,FLinearColor::White,X+W-BW+3.f,AY+6.f,Small,FMath::Clamp(BW/200.f,.55f,1.f));
+  AddHitBox(FVector2D(X+W-BW,AY+2.f),FVector2D(BW-3.f,25.f),TEXT("OpeningEnvironmentInteract"),true);
+ }else if(!ActionStatus.IsEmpty()){
   const bool bArena=GM->GetStage()==ECrossingOpeningStage::Desert;
   const float AY=Canvas->ClipY-27.f,SW=W*.46f,AW=(W-SW-5.f)/(bArena?4.f:1.f);
   DrawRect(FLinearColor(.035f,.06f,.08f,.96f),X,AY,W,27.f);
@@ -388,6 +397,7 @@ void ACrossingOpeningHUD::NotifyHitBoxClick(FName BoxName){
   else if(GM->IsOpeningHistoryOpen()){
    const FString Name=BoxName.ToString();if(Name.StartsWith(TEXT("OpeningHistoryNode"))){const FString Index=Name.RightChop(18);if(Index.IsNumeric())GM->InspectOpeningHistory(FCString::Atoi(*Index));}
   }
+  else if(BoxName==TEXT("OpeningEnvironmentInteract"))GM->InteractOpeningEnvironment();
   else if(BoxName==TEXT("OpeningArenaStart"))GM->StartOpeningArena();
   else if(BoxName==TEXT("OpeningArenaAttack"))GM->OpeningArenaAttack();
   else if(BoxName==TEXT("OpeningArenaGuard"))GM->OpeningArenaGuard();
