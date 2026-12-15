@@ -1,6 +1,7 @@
 #include "CrossingOpeningHUD.h"
 #include "CrossingOpeningGameMode.h"
 #include "CrossingOpeningMap.h"
+#include "CrossingOpeningSettings.h"
 #include "GameFramework/Pawn.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -12,6 +13,31 @@ void ACrossingOpeningHUD::DrawHUD(){
  if(!Canvas||!GetWorld())return;
  const auto* GM=GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>();if(!GM)return;
  const float X=Canvas->ClipX*.05f,Y=Canvas->ClipY*.65f,W=Canvas->ClipX*.90f;
+ if(GM->IsOpeningSettingsOpen()){
+  auto* Small=GEngine?GEngine->GetSmallFont():nullptr;
+  const float Top=42.f,RowH=FMath::Min(46.f,(Canvas->ClipY-Top-45.f)/9.f);
+  DrawRect(FLinearColor(.02f,.035f,.055f,.99f),0,0,Canvas->ClipX,Canvas->ClipY);
+  DrawText(TEXT("SETTINGS | F4 / Start"),FLinearColor::White,X,10.f,Small);
+  for(int I=0;I<CrossingOpeningSettings::Count;++I){
+   const float RY=Top+I*RowH,Side=FMath::Min(52.f,W*.13f);
+   const bool Selected=I==GM->GetOpeningSettingsSelection();
+   DrawRect(Selected?FLinearColor(.17f,.31f,.40f):FLinearColor(.09f,.14f,.19f),X,RY,W,RowH-3.f);
+   DrawText(GM->GetOpeningPreferenceText(I),FLinearColor::White,X+Side+8.f,RY+5.f,Small);
+   DrawText(TEXT("-"),FLinearColor::White,X+Side*.4f,RY+5.f,Small);
+   DrawText(TEXT("+"),FLinearColor::White,X+W-Side*.6f,RY+5.f,Small);
+   AddHitBox(FVector2D(X,RY),FVector2D(Side,RowH-3.f),FName(*FString::Printf(TEXT("PrefMinus%d"),I)),true);
+   AddHitBox(FVector2D(X+W-Side,RY),FVector2D(Side,RowH-3.f),FName(*FString::Printf(TEXT("PrefPlus%d"),I)),true);
+  }
+  const float BY=Top+CrossingOpeningSettings::Count*RowH,BW=(W-8.f)*.5f;
+  DrawRect(FLinearColor(.18f,.24f,.30f),X,BY,BW,RowH-3.f);
+  DrawRect(FLinearColor(.12f,.30f,.24f),X+BW+8.f,BY,BW,RowH-3.f);
+  DrawText(TEXT("Reset [R / Y]"),FLinearColor::White,X+6.f,BY+5.f,Small);
+  DrawText(TEXT("Close [Esc / B]"),FLinearColor::White,X+BW+14.f,BY+5.f,Small);
+  AddHitBox(FVector2D(X,BY),FVector2D(BW,RowH-3.f),TEXT("OpeningPrefsReset"),true);
+  AddHitBox(FVector2D(X+BW+8.f,BY),FVector2D(BW,RowH-3.f),TEXT("OpeningPrefsToggle"),true);
+  DrawText(GM->GetOpeningPreferencesStatus(),FLinearColor::Yellow,X,BY+RowH+5.f,Small);
+  return;
+ }
  if(GM->IsOpeningCinematic()){
   const float Bar=Canvas->ClipY*.12f;
   auto* Small=GEngine?GEngine->GetSmallFont():nullptr;
@@ -100,6 +126,10 @@ void ACrossingOpeningHUD::DrawHUD(){
  DrawRect(FLinearColor(.12f,.17f,.21f,.95f),LangX,6.f,LangW,28.f);
  DrawText(GM->IsOpeningArabic()?TEXT("AR | F8"):TEXT("EN | F8"),FLinearColor::White,LangX+5.f,12.f,Small);
  AddHitBox(FVector2D(LangX,6.f),FVector2D(LangW,28.f),TEXT("OpeningLanguage"),true);
+ const float SettingsX=Canvas->ClipX*.39f,SettingsW=Canvas->ClipX*.27f;
+ DrawRect(FLinearColor(.12f,.17f,.21f,.95f),SettingsX,6.f,SettingsW,28.f);
+ DrawText(TEXT("Settings [F4]"),FLinearColor::White,SettingsX+5.f,12.f,Small);
+ AddHitBox(FVector2D(SettingsX,6.f),FVector2D(SettingsW,28.f),TEXT("OpeningPrefsToggle"),true);
  if(GM->IsOpeningMenu()){
   const bool bCanContinue=GM->HasOpeningCheckpoint();
   DrawText(bCanContinue?TEXT("Saved journey available. New Game replaces it."):TEXT("No valid saved journey."),FLinearColor::White,X,Y+30,Small);
@@ -208,7 +238,13 @@ void ACrossingOpeningHUD::DrawHUD(){
 void ACrossingOpeningHUD::NotifyHitBoxClick(FName BoxName){
  Super::NotifyHitBoxClick(BoxName);
  if(auto* GM=GetWorld()?GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>():nullptr){
-  if(BoxName==TEXT("OpeningMapToggle"))GM->ToggleOpeningMap();
+  if(BoxName==TEXT("OpeningPrefsToggle"))GM->ToggleOpeningSettings();
+  else if(BoxName==TEXT("OpeningPrefsReset")&&GM->IsOpeningSettingsOpen())GM->ResetOpeningPreferences();
+  else if(GM->IsOpeningSettingsOpen()){
+   const FString Name=BoxName.ToString();const bool bPlus=Name.StartsWith(TEXT("PrefPlus"));const bool bMinus=Name.StartsWith(TEXT("PrefMinus"));
+   if(bPlus||bMinus){const FString Index=Name.RightChop(bPlus?8:9);if(Index.IsNumeric())GM->ChangeOpeningPreference(FCString::Atoi(*Index),bPlus?1:-1);}
+  }
+  else if(BoxName==TEXT("OpeningMapToggle"))GM->ToggleOpeningMap();
   else if(BoxName.ToString().StartsWith(TEXT("OpeningMapRegion"))){const FString Index=BoxName.ToString().RightChop(16);if(Index.IsNumeric())GM->PinOpeningRegion(FCString::Atoi(*Index));}
   else if(BoxName==TEXT("OpeningSkipCinematic"))GM->SkipOpeningCinematic();
   else if(BoxName==TEXT("OpeningLanguage"))GM->ToggleOpeningLanguage();
