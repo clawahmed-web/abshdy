@@ -1,8 +1,12 @@
 # Changelog
 
-## Inserted PATCH-068-D2 — home dashboard and navigation (pending verification)
+## Inserted PATCH-068-D3 — character movement and placement (pending verification)
 
-- Adds a native four-page shell (Home/Dashboard, Chat, Tools, Settings) with bottom navigation and Home back behavior. Dashboard shows actual operation state, local history count and model-file readiness without claiming inference was verified. Tools reuse existing camera/screenshot, dictation and explicit command flow; settings retain model import/delete, chat clearing and appearance. Chat draft survives page switches; voice stops when leaving chat. Keyboard and short-height layouts compact Chat; themes apply to all pages. Four JVM policy test groups cover navigation, readiness, vision gating and compact layout. No new permissions or memory features. CI and physical-device UI tests pending.
+- Adds locally persisted small/medium/large avatar size, left/right/center header placement, gentle/normal/lively motion speed, and optional touch reactions. The five vector characters now use state-dependent eye/brow/mouth poses, periodic blinking, bounded gaze tracking during touch, brief reaction highlights, and subtle movement; no actual emotion detection, audio phoneme lip-sync, 3D rig or system overlay. Layout caps size and falls back from center on short screens; system/user motion disablement is honored. Customization previews size, placement, speed and state before save. Four JVM policy test groups cover defaults, bounds, reduced motion and state poses. CI and physical visual/touch validation pending. No additional permissions or memory work.
+
+## Inserted PATCH-068-D2 — home dashboard and navigation (CI verified)
+
+- Adds a native four-page shell (Home/Dashboard, Chat, Tools, Settings) with bottom navigation and Home back behavior. Dashboard shows actual operation state, local history count and model-file readiness without claiming inference was verified. Tools reuse existing camera/screenshot, dictation and explicit command flow; settings retain model import/delete, chat clearing and appearance. Chat draft survives page switches; voice stops when leaving chat. Keyboard and short-height layouts compact Chat; themes apply to all pages. Four JVM policy test groups cover navigation, readiness, vision gating and compact layout. No new permissions or memory features. D2 CI [49578539158](https://github.com/clawahmed-web/abshdy/actions/runs/49578539158) passed Node tests, backup, Android JVM tests, APK build, no-INTERNET permission check and publication. [OCR 49578539021](https://github.com/clawahmed-web/abshdy/actions/runs/49578539021) passed. [D2 preview](https://github.com/clawahmed-web/abshdy/releases/tag/preview-84c5c78ea4db) published 49,937,365-byte APK. Physical navigation/layout remains unverified.
 
 ## Inserted PATCH-068-D1 — chat interface and customization studio (CI verified)
 

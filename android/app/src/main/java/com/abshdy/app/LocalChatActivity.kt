@@ -87,6 +87,10 @@ class LocalChatActivity : Activity() {
     private lateinit var avatarTitle: TextView
     private lateinit var avatarStatus: TextView
     private lateinit var avatarProfile: AvatarProfile
+    private lateinit var avatarLayout: AvatarLayout
+    private lateinit var avatarHeader: LinearLayout
+    private lateinit var avatarIdentity: LinearLayout
+    private lateinit var avatarStyleButton: Button
     private var voicePhase=AvatarState.IDLE
     private var inference=false
     private var busy = false
@@ -146,19 +150,22 @@ class LocalChatActivity : Activity() {
         } else root.setPadding(dp(12),dp(12),dp(12),dp(8))
         avatarProfile=AvatarPolicy.profile(prefs.getString("avatar_name",null),prefs.getString("avatar_style",null),
             prefs.getString("avatar_accent",null),prefs.getBoolean("avatar_motion",true))
+        avatarLayout=AvatarMotionPolicy.layout(prefs.getString("avatar_size",null),prefs.getString("avatar_placement",null),
+            prefs.getString("avatar_tempo",null),prefs.getBoolean("avatar_touch",true))
         val header=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=android.view.Gravity.CENTER_VERTICAL }
+        avatarHeader=header
         avatar=AssistantAvatarView(this).apply { importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO }
-        header.addView(avatar,LinearLayout.LayoutParams(dp(68),dp(68)))
-        val identity=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(8),0,0,0) }
+        val identity=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(8),0,dp(8),0) }
+        avatarIdentity=identity
         avatarTitle=TextView(this).apply { textSize=21f; setTextColor(light); maxLines=1; ellipsize=android.text.TextUtils.TruncateAt.END }
         avatarStatus=TextView(this).apply { textSize=13f; accessibilityLiveRegion=View.ACCESSIBILITY_LIVE_REGION_POLITE }
         identity.addView(avatarTitle); identity.addView(avatarStatus)
-        header.addView(identity,LinearLayout.LayoutParams(0,-2,1f))
-        header.addView(button("تخصيص / Style") { customizeAvatar() })
+        avatarStyleButton=button("تخصيص / Style") { customizeAvatar() }
         root.addView(header)
-        avatar.setOnClickListener { customizeAvatar() }
+        avatar.isClickable=true
         avatar.importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_YES
-        avatar.contentDescription="تخصيص الشخصية / Customize character"
+        avatar.contentDescription="المس الشخصية للتفاعل / Tap character to react"
+        applyAvatarLayout()
         refreshAvatar()
         val settingsPanel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
         val settingsPage=ScrollView(this).apply { addView(settingsPanel); isFillViewport=true }
@@ -395,10 +402,37 @@ class LocalChatActivity : Activity() {
             item.setTextColor(ChatUiPolicy.color(if(selected)0x14202C else theme.foreground))
         }
     }
+    private fun applyAvatarLayout() {
+        val width=resources.configuration.screenWidthDp
+        val height=resources.configuration.screenHeightDp
+        val size=dp(AvatarMotionPolicy.sizeDp(avatarLayout,width,height))
+        val placement=AvatarMotionPolicy.placement(avatarLayout,height)
+        avatarHeader.removeAllViews()
+        avatarHeader.orientation=if(placement==AvatarPlacement.CENTER)LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        avatarHeader.gravity=android.view.Gravity.CENTER
+        avatarHeader.layoutDirection=View.LAYOUT_DIRECTION_LTR
+        val square=LinearLayout.LayoutParams(size,size)
+        val label=if(placement==AvatarPlacement.CENTER)LinearLayout.LayoutParams(-1,-2) else LinearLayout.LayoutParams(0,-2,1f)
+        val center=placement==AvatarPlacement.CENTER
+        avatarTitle.gravity=if(center)android.view.Gravity.CENTER else android.view.Gravity.START
+        avatarStatus.gravity=if(center)android.view.Gravity.CENTER else android.view.Gravity.START
+        if(placement!=AvatarPlacement.RIGHT)avatarHeader.addView(avatar,square)
+        avatarHeader.addView(avatarIdentity,label)
+        avatarHeader.addView(avatarStyleButton)
+        if(placement==AvatarPlacement.RIGHT)avatarHeader.addView(avatar,square)
+        avatar.configure(avatarLayout)
+        avatar.isClickable=avatarLayout.touch
+        avatar.contentDescription=if(avatarLayout.touch)"المس الشخصية للتفاعل / Tap character to react" else "الشخصية / Character"
+        if(::navBar.isInitialized)updateCompactLayout()
+    }
+
     private fun updateCompactLayout() {
         if(!::navBar.isInitialized)return
         val compact=DashboardPolicy.compact(page,imeVisible,resources.configuration.screenHeightDp)
         avatar.visibility=if(compact)View.GONE else View.VISIBLE
+        if(AvatarMotionPolicy.placement(avatarLayout,resources.configuration.screenHeightDp)==AvatarPlacement.CENTER) {
+            avatarStyleButton.visibility=if(compact)View.GONE else View.VISIBLE
+        } else avatarStyleButton.visibility=View.VISIBLE
         chatQuick.visibility=if(compact)View.GONE else View.VISIBLE
         chatVoice.visibility=if(compact)View.GONE else View.VISIBLE
         navBar.visibility=if(page==AssistantPage.CHAT && imeVisible)View.GONE else View.VISIBLE
@@ -479,23 +513,40 @@ class LocalChatActivity : Activity() {
         val fonts=listOf(14,16,19)
         val font=selector("حجم الخط / Font",arrayOf("صغير / Small","عادي / Normal","كبير / Large"),fonts.indexOf(chatUi.fontSp).coerceAtLeast(0))
         val demo=selector("معاينة الحالة / Preview state",arrayOf("جاهز / Ready","استماع / Listening","تفكير / Thinking","تحدث / Speaking","عمل / Working"),0)
+        val size=selector("حجم الشخصية / Character size",arrayOf("صغير / Small","متوسط / Medium","كبير / Large"),avatarLayout.size.ordinal)
+        val placement=selector("الموضع / Position",arrayOf("يسار / Left","يمين / Right","وسط / Center"),avatarLayout.placement.ordinal)
+        val tempo=selector("سرعة الحركة / Motion speed",arrayOf("هادئة / Gentle","عادية / Normal","نشيطة / Lively"),avatarLayout.tempo.ordinal)
         val motion=android.widget.CheckBox(this).apply { text="حركة الشخصية / Animate"; isChecked=avatarProfile.motion }
-        panel.addView(motion)
+        val touch=android.widget.CheckBox(this).apply { text="التفاعل باللمس / Touch reactions"; isChecked=avatarLayout.touch }
+        panel.addView(motion); panel.addView(touch)
+        fun selectedLayout()=AvatarMotionPolicy.layout(AvatarSize.values()[size.selectedItemPosition.coerceAtLeast(0)].name,
+            AvatarPlacement.values()[placement.selectedItemPosition.coerceAtLeast(0)].name,
+            AvatarTempo.values()[tempo.selectedItemPosition.coerceAtLeast(0)].name,touch.isChecked)
         fun selectedProfile()=AvatarPolicy.profile(name.text.toString(),AvatarStyle.values()[style.selectedItemPosition.coerceAtLeast(0)].name,
             AvatarAccent.values()[accent.selectedItemPosition.coerceAtLeast(0)].name,motion.isChecked)
         fun redraw() {
             preview.update(selectedProfile(),AvatarState.values()[demo.selectedItemPosition.coerceAtLeast(0)])
+            val config=selectedLayout()
+            preview.configure(config)
+            preview.layoutParams=LinearLayout.LayoutParams(dp(config.size.dp+20),dp(config.size.dp+20)).apply {
+                gravity=when(config.placement) {
+                    AvatarPlacement.LEFT -> android.view.Gravity.LEFT
+                    AvatarPlacement.RIGHT -> android.view.Gravity.RIGHT
+                    AvatarPlacement.CENTER -> android.view.Gravity.CENTER_HORIZONTAL
+                }
+            }
             preview.setBackgroundColor(ChatUiPolicy.color(ChatTheme.values()[theme.selectedItemPosition.coerceAtLeast(0)].background))
         }
         val listener=object: android.widget.AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: android.widget.AdapterView<*>?,view: View?,position:Int,id:Long) { redraw() }
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
         }
-        for(spinner in listOf(style,accent,theme,font,demo))spinner.onItemSelectedListener=listener
+        for(spinner in listOf(style,accent,theme,font,demo,size,placement,tempo))spinner.onItemSelectedListener=listener
         motion.setOnCheckedChangeListener { _,_ -> redraw() }
+        touch.setOnCheckedChangeListener { _,_ -> redraw() }
         panel.addView(Button(this).apply {
             text="استعادة الافتراضي / Reset preview"; setAllCaps(false)
-            setOnClickListener { name.setText("Abshdy"); style.setSelection(0); accent.setSelection(0); theme.setSelection(0); font.setSelection(1); demo.setSelection(0); motion.isChecked=true; redraw() }
+            setOnClickListener { name.setText("Abshdy"); style.setSelection(0); accent.setSelection(0); theme.setSelection(0); font.setSelection(1); demo.setSelection(0); size.setSelection(1); placement.setSelection(0); tempo.setSelection(1); motion.isChecked=true; touch.isChecked=true; redraw() }
         })
         redraw()
         val holder=ScrollView(this).apply { addView(panel) }
@@ -503,12 +554,15 @@ class LocalChatActivity : Activity() {
             .setNegativeButton("إلغاء / Cancel",null)
             .setPositiveButton("حفظ / Save") { _,_ ->
                 avatarProfile=selectedProfile()
+                avatarLayout=selectedLayout()
                 chatUi=ChatUiPolicy.profile(ChatTheme.values()[theme.selectedItemPosition.coerceAtLeast(0)].name,
                     fonts[font.selectedItemPosition.coerceAtLeast(0)])
                 prefs.edit().putString("avatar_name",avatarProfile.name).putString("avatar_style",avatarProfile.style.name)
                     .putString("avatar_accent",avatarProfile.accent.name).putBoolean("avatar_motion",avatarProfile.motion)
-                    .putString("chat_theme",chatUi.theme.name).putInt("chat_font",chatUi.fontSp).apply()
-                applyTheme(); render()
+                    .putString("chat_theme",chatUi.theme.name).putInt("chat_font",chatUi.fontSp)
+                    .putString("avatar_size",avatarLayout.size.name).putString("avatar_placement",avatarLayout.placement.name)
+                    .putString("avatar_tempo",avatarLayout.tempo.name).putBoolean("avatar_touch",avatarLayout.touch).apply()
+                applyAvatarLayout(); applyTheme(); render()
             }.create()
         dialog.setOnDismissListener { preview.setForegroundVisible(false) }
         dialog.show()
@@ -611,6 +665,7 @@ class LocalChatActivity : Activity() {
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
         if(::transcript.isInitialized) render()
+        if(::avatarHeader.isInitialized)applyAvatarLayout()
         updateCompactLayout()
     }
     @Suppress("DEPRECATION")

@@ -9,6 +9,7 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.os.SystemClock
 import android.view.View
+import android.view.MotionEvent
 import kotlin.math.sin
 
 /** Native lightweight vector character; no external media or continuously running animator. */
@@ -17,12 +18,58 @@ internal class AssistantAvatarView(context: Context) : View(context) {
     private var profile=AvatarPolicy.profile(null,null,null,true)
     private var state=AvatarState.IDLE
     private var running=false
+    private var layout=AvatarMotionPolicy.layout(null,null,null,true)
+    private var reactionUntil=0L
+    private var gazeX=0f
+    private var gazeY=0f
+    private val clearReaction=Runnable { reactionUntil=0L; gazeX=0f; gazeY=0f; invalidate() }
+    fun configure(value: AvatarLayout) {
+        layout=value
+        if(!value.touch)clearInteraction()
+        invalidate()
+    }
+    private fun clearInteraction() {
+        removeCallbacks(clearReaction)
+        reactionUntil=0L; gazeX=0f; gazeY=0f
+    }
+    private fun react() {
+        if(!layout.touch)return
+        reactionUntil=SystemClock.uptimeMillis()+900
+        removeCallbacks(clearReaction)
+        postDelayed(clearReaction,900)
+        invalidate()
+    }
+    override fun performClick(): Boolean {
+        super.performClick()
+        react()
+        return true
+    }
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if(!layout.touch)return super.onTouchEvent(event)
+        when(event.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                if(width>0 && height>0) {
+                    gazeX=AvatarMotionPolicy.gaze(event.x/width*2f-1f)
+                    gazeY=AvatarMotionPolicy.gaze(event.y/height*2f-1f)
+                }
+                react()
+            }
+            MotionEvent.ACTION_UP -> { performClick(); return true }
+            MotionEvent.ACTION_CANCEL -> { clearInteraction(); invalidate(); return true }
+            else -> return false
+        }
+        return true
+    }
+    override fun onDetachedFromWindow() {
+        clearInteraction()
+        super.onDetachedFromWindow()
+    }
 
     fun update(profile: AvatarProfile, state: AvatarState) {
         this.profile=profile; this.state=state
         invalidate()
     }
-    fun setForegroundVisible(value: Boolean) { running=value; invalidate() }
+    fun setForegroundVisible(value: Boolean) { running=value; if(!value)clearInteraction(); invalidate() }
     private fun fill(color: Int) { paint.style=Paint.Style.FILL; paint.color=color }
     private fun stroke(color: Int, width: Float) { paint.style=Paint.Style.STROKE; paint.color=color; paint.strokeWidth=width; paint.strokeCap=Paint.Cap.ROUND }
 
@@ -34,7 +81,9 @@ internal class AssistantAvatarView(context: Context) : View(context) {
         canvas.translate(width/2f,height/2f)
         canvas.scale(scale,scale)
         val motion=running && profile.motion && (android.os.Build.VERSION.SDK_INT<26 || ValueAnimator.areAnimatorsEnabled())
-        val phase=if(motion) (SystemClock.uptimeMillis()%2400)/2400.0*2*Math.PI else 0.0
+        val now=SystemClock.uptimeMillis()
+        val pose=AvatarMotionPolicy.pose(state,now,layout.tempo,motion,now<reactionUntil)
+        val phase=pose.phase.toDouble()
         val wave=sin(phase).toFloat()
         val accent=profile.accent.rgb or (0xFF shl 24)
         fill(Color.rgb(24,34,49)); canvas.drawCircle(0f,0f,47f,paint)
@@ -43,7 +92,13 @@ internal class AssistantAvatarView(context: Context) : View(context) {
         if(state==AvatarState.THINKING || state==AvatarState.WORKING) {
             canvas.drawArc(RectF(-46f,-46f,46f,46f),(phase*180/Math.PI).toFloat(),80f,false,paint)
         }
-        canvas.translate(0f,if(state==AvatarState.IDLE) wave*1.3f else 0f)
+        if(pose.reaction) {
+            stroke(accent,2.3f)
+            canvas.drawArc(RectF(-48f,-48f,48f,48f),195f,50f,false,paint)
+            canvas.drawArc(RectF(-48f,-48f,48f,48f),295f,50f,false,paint)
+        }
+        canvas.translate(0f,pose.lift)
+        canvas.rotate(pose.tilt)
         fill(accent)
         when(profile.style) {
             AvatarStyle.ROBOT -> canvas.drawRoundRect(RectF(-30f,-25f,30f,25f),12f,12f,paint)
@@ -72,9 +127,17 @@ internal class AssistantAvatarView(context: Context) : View(context) {
             }
         }
         fill(Color.rgb(14,23,35))
-        val eyeHeight=if(motion && state==AvatarState.IDLE && phase>5.95) 1f else 5f
-        canvas.drawOval(RectF(-17f,-9f-eyeHeight,-7f,-9f+eyeHeight),paint)
-        canvas.drawOval(RectF(7f,-9f-eyeHeight,17f,-9f+eyeHeight),paint)
+        val eyeHeight=pose.eyeHeight
+        val dx=gazeX*2f
+        val dy=gazeY*2f
+        canvas.drawOval(RectF(-17f+dx,-9f-eyeHeight+dy,-7f+dx,-9f+eyeHeight+dy),paint)
+        canvas.drawOval(RectF(7f+dx,-9f-eyeHeight+dy,17f+dx,-9f+eyeHeight+dy),paint)
+        if(state==AvatarState.THINKING) {
+            stroke(Color.rgb(14,23,35),1.8f)
+            canvas.drawLine(-18f,-19f,-7f,-16f,paint)
+            canvas.drawLine(7f,-16f,18f,-19f,paint)
+            fill(Color.rgb(14,23,35))
+        }
         if(profile.style==AvatarStyle.CAT) {
             stroke(Color.rgb(14,23,35),1.6f)
             for(i in -1..1) {
@@ -84,14 +147,14 @@ internal class AssistantAvatarView(context: Context) : View(context) {
             fill(Color.rgb(14,23,35))
         }
         when(state) {
-            AvatarState.SPEAKING -> canvas.drawOval(RectF(-9f,7f,9f,12f+6f*(wave+1)),paint)
+            AvatarState.SPEAKING -> canvas.drawOval(RectF(-9f,13f-pose.mouth,9f,13f+pose.mouth),paint)
             AvatarState.LISTENING -> canvas.drawCircle(0f,10f,3f,paint)
             AvatarState.THINKING, AvatarState.WORKING -> {
                 for(i in -1..1)canvas.drawCircle(i*8f,11f+(if(motion) sin(phase+i*1.2).toFloat()*2f else 0f),2.4f,paint)
             }
             AvatarState.IDLE -> {
                 stroke(Color.rgb(14,23,35),2.6f)
-                canvas.drawArc(RectF(-10f,1f,10f,17f),15f,150f,false,paint)
+                canvas.drawArc(RectF(-10f,if(pose.reaction)-1f else 1f,10f,17f),15f,150f,false,paint)
             }
         }
         canvas.restore()
