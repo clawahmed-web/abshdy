@@ -29,6 +29,8 @@ class CROSSING_API ACrossingOpeningGameMode:public AGameModeBase{
  GENERATED_BODY()
 public:
  ACrossingOpeningGameMode();
+ // Clears only the unique, explicitly opted-in automation save directory.
+ static bool ResetOpeningAutomationStorage();
  UPROPERTY(EditDefaultsOnly,Category="Crossing|Civilian AI") TObjectPtr<UBehaviorTree> OpeningCivilianBehavior;
  virtual void RestartPlayer(AController* NewPlayer)override;
  virtual void Tick(float DeltaSeconds)override;
