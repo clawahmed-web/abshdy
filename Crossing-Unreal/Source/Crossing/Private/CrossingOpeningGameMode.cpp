@@ -164,6 +164,7 @@ void ACrossingOpeningGameMode::Piece(const FVector& Pos,const FVector& Size,cons
  auto* A=GetWorld()->SpawnActor<AStaticMeshActor>(Origin+Pos,FRotator::ZeroRotator,Params);if(!A){bCellBuildFailed=true;return;}
  auto* Component=A->GetStaticMeshComponent();Component->SetMobility(EComponentMobility::Movable);Component->SetStaticMesh(Mesh);
  A->SetActorScale3D(Size/100.f);Component->SetCollisionEnabled(bSolid?ECollisionEnabled::QueryAndPhysics:ECollisionEnabled::NoCollision);
+ Component->SetCanEverAffectNavigation(bSolid);
  if(Material){auto* MID=UMaterialInstanceDynamic::Create(Material,A);if(MID){MID->SetVectorParameterValue(TEXT("Color"),Color);MID->SetScalarParameterValue(TEXT("Roughness"),bSolid?.85f:.55f);Component->SetMaterial(0,MID);}}
  Geometry.Add(A);
 }
