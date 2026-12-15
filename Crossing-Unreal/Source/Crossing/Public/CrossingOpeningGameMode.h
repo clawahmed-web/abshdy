@@ -58,6 +58,12 @@ public:
  UFUNCTION(BlueprintCallable) void SkipOpeningCinematic();
  UFUNCTION(BlueprintPure) bool IsOpeningMapOpen()const{return bOpeningMapOpen;}
  UFUNCTION(BlueprintCallable) void ToggleOpeningMap();
+ UFUNCTION(BlueprintCallable) void ToggleOpeningHistory();
+ UFUNCTION(BlueprintPure) bool IsOpeningHistoryOpen()const{return bOpeningMapOpen&&bOpeningHistoryView;}
+ UFUNCTION(BlueprintPure) int32 GetOpeningHistorySelection()const{return HistorySelection;}
+ UFUNCTION(BlueprintCallable) bool InspectOpeningHistory(int32 Node);
+ UFUNCTION(BlueprintPure) FString GetOpeningHistoryDetail()const;
+ UFUNCTION(BlueprintPure) FString GetOpeningHistoryEvidence()const;
  UFUNCTION(BlueprintCallable) bool PinOpeningRegion(int32 Region);
  UFUNCTION(BlueprintPure) int32 GetOpeningPinnedRegion()const{return PinnedRegion;}
  UFUNCTION(BlueprintPure) FString GetOpeningStreamingText()const;
@@ -102,6 +108,8 @@ private:
  void UpdateOpeningActivities(float DeltaSeconds);
  bool CanUseOpeningActivities()const;
  bool bOpeningMapOpen=false;
+ bool bOpeningHistoryView=false;
+ int32 HistorySelection=0;
  int32 PinnedRegion=-1;
  void CloseOpeningMap();
  UPROPERTY() TObjectPtr<ACameraActor> OpeningCinematicCamera;
