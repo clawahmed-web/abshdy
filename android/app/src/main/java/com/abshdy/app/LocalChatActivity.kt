@@ -600,10 +600,53 @@ class LocalChatActivity : Activity() {
                 else AlertDialog.Builder(this).setTitle("نتائج ويكيبيديا / "+approved.language.host)
                     .setItems(hits.map { it.title }.toTypedArray()){_,index->
                         val url=DirectWebPolicy.articleUrl(approved.language,hits[index].pageId) ?: return@setItems
-                        AlertDialog.Builder(this).setTitle("فتح المصدر / Open source")
-                            .setMessage(url).setNegativeButton("إلغاء / Cancel",null)
-                            .setPositiveButton("فتح / Open"){_,_->openHttps(url)}.show()
+                        AlertDialog.Builder(this).setTitle("المصدر / Source")
+                            .setMessage(hits[index].title+"\n"+url).setNegativeButton("إلغاء / Cancel",null)
+                            .setNeutralButton("فتح المتصفح / Browser"){_,_->openHttps(url)}
+                            .setPositiveButton("قراءة المقدمة / Read intro"){_,_->confirmWikiArticle(approved,hits[index])}.show()
                     }.setNegativeButton("إغلاق / Close",null).show()
+            }
+        }
+    }
+    private fun confirmWikiArticle(request:WikiRequest,hit:WikiHit) {
+        if(busy || disposed || !directWebEnabled())return
+        AlertDialog.Builder(this).setTitle("قراءة المصدر / Read source")
+            .setMessage("سيتم طلب مقدمة المقال المحدد فقط من "+request.language.host+" / Fetch only this selected article's introduction.\n\n"+hit.title)
+            .setNegativeButton("إلغاء / Cancel",null)
+            .setPositiveButton("تأكيد / Confirm"){_,_->startWikiArticle(request,hit.pageId)}.show()
+    }
+    private fun startWikiArticle(request:WikiRequest,pageId:Long) {
+        if(busy || disposed || !directWebEnabled())return
+        if(DirectWebPolicy.extractEndpoint(BuildConfig.DIRECT_WEB_AVAILABLE,directWebEnabled(),request.language,pageId)==null)return
+        val client=DirectWikiClient(request)
+        directWikiClient=client
+        setBusy(true,"جارٍ قراءة المصدر / Reading source")
+        worker.execute {
+            val result=runCatching { client.article(pageId) }
+            runOnUiThread {
+                if(disposed || directWikiClient!==client)return@runOnUiThread
+                directWikiClient=null
+                if(client.isCancelled() || !directWebEnabled()) { setBusy(false,"تم إلغاء القراءة / Reading cancelled");return@runOnUiThread }
+                val article=result.getOrNull()
+                if(article==null) { setBusy(false,"تعذر قراءة المصدر؛ المحادثة المحلية متاحة. / Source unavailable; local chat remains available.");return@runOnUiThread }
+                setBusy(false,"المصدر جاهز / Source ready")
+                val draft=DirectWebPolicy.articleDraft(request.language,article.pageId,article.title,article.extract) ?: return@runOnUiThread
+                val url=DirectWebPolicy.articleUrl(request.language,article.pageId) ?: return@runOnUiThread
+                AlertDialog.Builder(this).setTitle("Wikipedia — "+article.title)
+                    .setMessage(article.extract+"\n\n"+url+"\n\nمقتطف من مصدر خارجي، وليس إجابة موثقة من النموذج. / External excerpt, not a verified model answer.")
+                    .setNegativeButton("إغلاق / Close",null)
+                    .setNeutralButton("فتح المصدر / Browser"){_,_->openHttps(url)}
+                    .setPositiveButton("نسخ للمحادثة / Draft"){_,_->
+                        if(!directWebEnabled() || busy || disposed)return@setPositiveButton
+                        AlertDialog.Builder(this).setTitle("استبدال مسودة المحادثة؟ / Replace chat draft?")
+                            .setMessage("سيضاف المقتطف ورابط المصدر فقط دون إرسال تلقائي. / Insert source text only; never auto-send.")
+                            .setNegativeButton("إلغاء / Cancel",null)
+                            .setPositiveButton("إدراج / Insert"){_,_->
+                                if(!busy && !disposed && directWebEnabled()){
+                                    navigate(AssistantPage.CHAT); question.setText(draft); question.setSelection(question.length())
+                                }
+                            }.show()
+                    }.show()
             }
         }
     }

@@ -36,6 +36,21 @@ internal object DirectWebPolicy {
         check(active())
         return out.toByteArray()
     }
+    fun extractEndpoint(available:Boolean,enabled:Boolean,language:WikiLanguage,pageId:Long):URL? {
+        if(!available || !enabled || articleUrl(language,pageId)==null)return null
+        return URL("https://"+language.host+"/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exchars=1000&format=json&formatversion=2&pageids="+pageId)
+    }
+    fun cleanExtract(raw:String):String {
+        val text=raw.filterNot { (it.isISOControl() && it!='\n' && it!='\t') || Character.getType(it)==Character.FORMAT.toInt() }.trim()
+        return text.take(1000).let { if(it.lastOrNull()?.isHighSurrogate()==true)it.dropLast(1) else it }
+    }
+    fun articleDraft(language:WikiLanguage,pageId:Long,title:String,extract:String):String? {
+        val url=articleUrl(language,pageId) ?: return null
+        val safeTitle=cleanExtract(title).take(200)
+        val safeExtract=cleanExtract(extract)
+        if(safeTitle.isBlank() || safeExtract.isBlank())return null
+        return "Wikipedia — "+safeTitle+"\n"+url+"\n\n"+safeExtract+"\n\nExternal source excerpt; verify before relying on it."
+    }
     fun articleUrl(language:WikiLanguage,pageId:Long):String? =
         if(pageId in 1..Int.MAX_VALUE.toLong()) "https://"+language.host+"/?curid="+pageId else null
 }

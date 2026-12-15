@@ -27,6 +27,20 @@ class DirectWebPolicyTest {
         assertTrue(runCatching { DirectWebPolicy.boundedRead(ByteArrayInputStream(ByteArray(limit+1)),{true}) }.isFailure)
         assertTrue(runCatching { DirectWebPolicy.boundedRead(ByteArrayInputStream(ByteArray(5)),{false}) }.isFailure)
     }
+    @Test fun extractRequestsAreExplicitAndBounded() {
+        assertNull(DirectWebPolicy.extractEndpoint(false,true,WikiLanguage.ARABIC,1))
+        assertNull(DirectWebPolicy.extractEndpoint(true,false,WikiLanguage.ARABIC,1))
+        assertNull(DirectWebPolicy.extractEndpoint(true,true,WikiLanguage.ARABIC,0))
+        val url=DirectWebPolicy.extractEndpoint(true,true,WikiLanguage.ARABIC,42)!!
+        assertTrue(DirectWebPolicy.validEndpoint(url,WikiLanguage.ARABIC))
+        assertTrue(url.toString().contains("explaintext=1"))
+        assertTrue(url.toString().endsWith("pageids=42"))
+        val draft=DirectWebPolicy.articleDraft(WikiLanguage.ARABIC,42,"عنوان","نص".repeat(800))!!
+        assertTrue(draft.contains("https://ar.wikipedia.org/?curid=42"))
+        assertTrue(draft.length<=1500)
+        assertNull(DirectWebPolicy.articleDraft(WikiLanguage.ARABIC,0,"title","text"))
+        assertEquals("ab",DirectWebPolicy.cleanExtract("a\u0000\u202eb"))
+    }
     @Test fun articleLinksAreFixedHostAndNumeric() {
         assertEquals("https://en.wikipedia.org/?curid=42",DirectWebPolicy.articleUrl(WikiLanguage.ENGLISH,42))
         assertNull(DirectWebPolicy.articleUrl(WikiLanguage.ENGLISH,0))

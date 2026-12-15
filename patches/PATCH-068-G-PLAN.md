@@ -18,3 +18,5 @@ D3C implements manual sharing and external app/browser launch without network pe
 D4 adds user-controlled sharing/browser/app launch preferences and explicit handoffs only; the optional connected build and documented app adapters remain pending.
 
 G1 now starts with isolated Connected variant and fixed public lookup; peer pairing remains pending G1 follow-up. Offline APK default has no Internet permission. No paid inference or API-key provider added.
+
+G1A: selected Wikipedia article intro and explicit local draft insertion; peer pairing and automated ChatGPT remain pending.
