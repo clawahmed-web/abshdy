@@ -25,6 +25,9 @@ public:
  virtual void SetupPlayerInputComponent(UInputComponent* Input) override;
  UFUNCTION(BlueprintCallable, Category="Crossing|Character") bool ApplyAppearance(USkeletalMesh* Body, TSubclassOf<UAnimInstance> Animation);
  UFUNCTION(BlueprintPure, Category="Crossing|Animation") float GetGroundSpeed() const;
+ UFUNCTION(BlueprintPure, Category="Crossing|Animation") int32 GetCrossingMotionState()const{return CurrentMotionState;}
+ UFUNCTION(BlueprintPure, Category="Crossing|Animation") float GetCrossingTraversalProgress()const;
+ UFUNCTION(BlueprintPure, Category="Crossing|Animation") bool IsCrossingSprinting()const{return bSprintHeld&&CanMove();}
  UFUNCTION(BlueprintCallable, Category="Crossing|Control") void MoveForward(float Value);
  UFUNCTION(BlueprintCallable, Category="Crossing|Control") void MoveRight(float Value);
  UFUNCTION(BlueprintCallable, Category="Crossing|Control") void StartSprint();
@@ -64,6 +67,9 @@ private:
  UPROPERTY() FText StatusMessage;
  float StatusSeconds=0.f;
  float PreviewPhase=0.f;
+ int32 CurrentMotionState=0;
+ bool bWasMotionAirborne=false;
+ float LandingRemaining=0.f;
  float DesiredCameraDistance=310.f;
  bool bSprintHeld=false;
  bool CanMove() const;
