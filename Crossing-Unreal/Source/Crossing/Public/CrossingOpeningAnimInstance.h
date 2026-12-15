@@ -8,6 +8,9 @@ enum class ECrossingMotionState:uint8 {
  Idle=0,Walk,Run,Jump,Fall,Land,Climb,Vault,Cast,Guard,Dodge,React
 };
 
+UENUM(BlueprintType)
+enum class ECrossingCivilianState:uint8 { Rest=0,Routine,Greet,Wait };
+
 // Native data parent for an artist-authored, skeleton-specific AnimBlueprint.
 // It deliberately does not replace an existing Animation Blueprint or animation graph.
 UCLASS(Blueprintable,Transient)
@@ -21,4 +24,7 @@ public:
  UPROPERTY(BlueprintReadOnly,Category="Crossing|Motion") float TraversalProgress=0.f;
  UPROPERTY(BlueprintReadOnly,Category="Crossing|Motion") bool bAirborne=false;
  UPROPERTY(BlueprintReadOnly,Category="Crossing|Motion") bool bSprinting=false;
+ UPROPERTY(BlueprintReadOnly,Category="Crossing|Civilian") bool bCivilian=false;
+ UPROPERTY(BlueprintReadOnly,Category="Crossing|Civilian") ECrossingCivilianState CivilianState=ECrossingCivilianState::Rest;
+ UPROPERTY(BlueprintReadOnly,Category="Crossing|Civilian") bool bUsingNavPath=false;
 };
