@@ -20,6 +20,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    androidResources { noCompress += "litertlm" }
+
     buildTypes {
         release {
             isMinifyEnabled = false

@@ -119,6 +119,8 @@ class LocalChatActivity : Activity() {
     private lateinit var send: Button
     private lateinit var install: Button
     private lateinit var modelGuide: Button
+    private lateinit var bundledSetup: Button
+    private var bundledAvailable=false
     private lateinit var clear: Button
     private lateinit var deleteModel: Button
     private lateinit var scroll: ScrollView
@@ -193,6 +195,9 @@ class LocalChatActivity : Activity() {
         settingsPanel.addView(install)
         modelGuide = button("موديل نصي محلي مقترح") { showRecommendedModel() }
         settingsPanel.addView(modelGuide)
+        bundledAvailable=runCatching { assets.open(LocalModelCatalog.BUNDLED_ASSET).use { true } }.getOrDefault(false)
+        bundledSetup=button("تجهيز النموذج المرفق / Set up included model") { setupBundledModel() }
+        settingsPanel.addView(bundledSetup)
         imageButton = button("رؤية / كاميرا / شاشة") { chooseImageTask() }
         val quickActions=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL }
         quickActions.addView(imageButton,LinearLayout.LayoutParams(0,-2,1f))
@@ -214,7 +219,7 @@ class LocalChatActivity : Activity() {
                         try {
                             engine?.close(); engine = null
                             ok = !model.exists() || model.delete()
-                            if(ok) prefs.edit().remove("model_filename").apply()
+                            if(ok) prefs.edit().remove("model_filename").putBoolean("bundle_auto_disabled",true).apply()
                         } catch (_: Exception) {}
                         finishWork(if(ok) "تم حذف النموذج" else "تعذر حذف النموذج")
                     }
@@ -337,6 +342,7 @@ class LocalChatActivity : Activity() {
         render()
         setBusy(false, initialModelStatus())
         navigate(AssistantPage.HOME)
+        if(bundledAvailable && !model.isFile && !prefs.getBoolean("bundle_auto_disabled",false)) setupBundledModel()
     }
 
     private fun sectionLabel(label:String, title:Boolean=false): TextView=TextView(this).apply {
@@ -569,11 +575,38 @@ class LocalChatActivity : Activity() {
     }
 
     private fun initialModelStatus():String = when {
-        !model.isFile -> "استورد نموذج .litertlm متوافقًا أولًا. لا يحتاج إلى سيرفر."
+        !model.isFile -> if(bundledAvailable) "اضغط إرسال لتجهيز النموذج المرفق أو استورد نموذجًا من الإعدادات." else "هذه نسخة خفيفة؛ استورد نموذجًا متوافقًا من الإعدادات."
         isRecommendedTextOnlyModel() -> "نموذج نصي محلي موجود؛ الصور وOCR غير متاحة بهذا النموذج."
         else -> "النموذج موجود. المحادثة تعمل محليًا."
     }
     private fun isRecommendedTextOnlyModel() = LocalModelCatalog.isTextOnly(prefs.getString("model_filename",null))
+    private fun setupBundledModel() {
+        if(busy || disposed)return
+        if(model.isFile) { status.text="النموذج موجود بالفعل / Model already installed"; return }
+        if(!bundledAvailable) {
+            status.text="النموذج غير مرفق بهذه النسخة / No bundled model in this build"
+            showRecommendedModel(); return
+        }
+        if(filesDir.usableSpace<LocalModelCatalog.APPROXIMATE_BYTES+128L*1024*1024) {
+            status.text="يلزم نحو 480 MB مساحة إضافية لتجهيز النموذج. / Free more storage."
+            return
+        }
+        setBusy(true,"جارٍ تجهيز النموذج المحلي المرفق… / Preparing included model")
+        worker.execute {
+            try {
+                val ok=BundledModelInstaller.install(assets.open(LocalModelCatalog.BUNDLED_ASSET),model,
+                    LocalModelCatalog.APPROXIMATE_BYTES,LocalModelCatalog.BUNDLED_SHA256,{disposed}) { copied ->
+                    val percent=(copied*100/LocalModelCatalog.APPROXIMATE_BYTES).toInt()
+                    runOnUiThread { if(!disposed)status.text="تجهيز النموذج / Preparing model: $percent%" }
+                }
+                if(ok)prefs.edit().putString("model_filename",LocalModelCatalog.RECOMMENDED_TEXT_FILENAME)
+                    .putBoolean("bundle_auto_disabled",false).apply()
+                finishWork("النموذج النصي جاهز للتجربة المحلية؛ اكتب رسالتك واضغط إرسال. / Text model ready to try.")
+            } catch(_:Exception) {
+                finishWork("تعذر تجهيز النموذج المرفق؛ تحقق من المساحة أو أعد تثبيت الإصدار الصحيح.")
+            }
+        }
+    }
     private fun showRecommendedModel() {
         val message = "لهاتف HONOR 400 Pro: جرّب Qwen3 0.6B INT4 بصيغة LiteRT-LM، حجمه نحو 347 MB وترخيصه Apache 2.0. هذا ترشيح للتجربة فقط؛ لم يُختبر بعد على هاتفك. هو للمحادثة النصية فقط ولا يدعم الصور أو OCR.\n\nنزّله اختياريًا من صفحة الملفات، ثم ارجع واضغط استيراد نموذج. بعد الاستيراد تعمل المحادثة دون إنترنت أو كمبيوتر؛ لا تُرسل المحادثات إلى خادم. راجع الترخيص وبصمة الملف في المصدر قبل الاستخدام."
         AlertDialog.Builder(this).setTitle("نموذج محلي خفيف").setMessage(message)
@@ -599,7 +632,9 @@ class LocalChatActivity : Activity() {
         modelGuide.isEnabled=!value
         clear.isEnabled=!value
         deleteModel.isEnabled=!value && model.isFile
-        send.isEnabled=!value && model.isFile
+        send.isEnabled=!value
+        send.text=if(model.isFile) "إرسال / Send" else "تجهيز / Setup"
+        bundledSetup.isEnabled=!value && bundledAvailable && !model.isFile
         question.isEnabled=!value
         imageButton.isEnabled=DashboardPolicy.canOfferVision(model.isFile,isRecommendedTextOnlyModel(),value)
         refreshDashboard()
@@ -919,7 +954,12 @@ class LocalChatActivity : Activity() {
     }
     private fun generate() {
         val text=question.text.toString().trim()
-        if(busy || text.isBlank() || !model.isFile)return
+        if(busy)return
+        if(!model.isFile) {
+            if(bundledAvailable)setupBundledModel() else { navigate(AssistantPage.SETTINGS); status.text="استورد نموذجًا أولًا / Import a model first" }
+            return
+        }
+        if(text.isBlank()) { status.text="اكتب رسالة أولًا / Enter a message"; return }
         val context = LocalContext.recent(history)
         history.add("user" to text); persist(); render()
         question.text.clear()

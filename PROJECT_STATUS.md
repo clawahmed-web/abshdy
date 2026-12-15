@@ -1,5 +1,9 @@
 # Abshdy AI V120 project status
 
+## Inserted PATCH-068-D3A — bundled default text model (pending verification)
+
+Owner requests a usable bundled model instead of manually importing it. Android preview CI downloads pinned Apache-2.0 Qwen3-0.6B INT4 no-think LiteRT-LM (347,251,840 bytes), verifies size and SHA-256, includes attribution/license, and verifies the packaged bytes. No weights committed; no app INTERNET permission. On first launch the app streams the included model into private storage, checks hash and size, preserves existing models and explicit deletion, and reports progress. Setup remains actionable without a model; lean builds route to import. Two JVM test groups for verified copy and rejection of malformed/cancelled copies. Device inference and release pending.
+
 ## Inserted PATCH-068-D3 — character movement and placement (pending verification)
 
 Adds locally persisted small/medium/large avatar size, left/right/center header placement, gentle/normal/lively motion speed, and optional touch reactions. The five vector characters now use state-dependent eye/brow/mouth poses, periodic blinking, bounded gaze tracking during touch, brief reaction highlights, and subtle movement; no actual emotion detection, audio phoneme lip-sync, 3D rig or system overlay. Layout caps size and falls back from center on short screens; system/user motion disablement is honored. Customization previews size, placement, speed and state before save. Four JVM policy test groups cover defaults, bounds, reduced motion and state poses. CI and physical visual/touch validation pending. No additional permissions or memory work.

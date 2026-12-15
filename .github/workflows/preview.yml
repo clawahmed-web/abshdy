@@ -50,8 +50,31 @@ jobs:
           packages: 'platform-tools'
       - name: Install Android SDK platform
         run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - name: Fetch pinned offline text model (not committed)
+        run: |
+          set -euo pipefail
+          mkdir -p android/app/src/main/assets/models
+          target="android/app/src/main/assets/models/qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm"
+          curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 300 \
+            "https://huggingface.co/litert-community/Qwen3-0.6B-int4/resolve/6aa2daf8aba4aa456797fb8040b36a3948bcfda7/qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm" -o "$target"
+          test "$(wc -c < "$target")" -eq 347251840
+          echo "2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139  $target" | sha256sum -c -
+          cp /usr/share/common-licenses/Apache-2.0 android/app/src/main/assets/models/LICENSE-Apache-2.0.txt
+          cat > android/app/src/main/assets/models/NOTICE.txt <<'EOF'
+          Qwen3-0.6B INT4 LiteRT-LM conversion, litert-community.
+          Original model: Qwen team, https://huggingface.co/Qwen/Qwen3-0.6B
+          Conversion: https://huggingface.co/litert-community/Qwen3-0.6B-int4
+          Revision: 6aa2daf8aba4aa456797fb8040b36a3948bcfda7
+          Distributed under Apache License 2.0; weights are unchanged.
+          EOF
       - name: Build debug APK
         run: gradle --no-daemon -p android :app:testDebugUnitTest :app:assembleDebug
+      - name: Verify bundled model in APK
+        run: |
+          set -euo pipefail
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          unzip -p "$apk" assets/models/qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm | sha256sum | grep -F "2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139"
+          unzip -p "$apk" assets/models/LICENSE-Apache-2.0.txt | grep -F "Apache License"
       - name: Verify local APK has no Internet permission
         run: |
           set -euo pipefail
@@ -96,7 +119,7 @@ jobs:
           cat > release-notes.md <<'EOF'
           Test preview from the `develop` branch. This is the complete project source plus the current Android APK.
 
-          The Web app runs locally with Node.js 20 or later (`npm start`) at http://127.0.0.1:8787. It does not use a hosted inference service. The current Android APK is a separate local-chat app; the 3D Studio currently runs in the Web app.
+          The Web app runs locally with Node.js 20 or later (`npm start`) at http://127.0.0.1:8787. It does not use a hosted inference service. The Android APK includes the pinned Qwen3-0.6B INT4 text model, extracted locally on first launch (requires additional free storage). It is text-only; vision needs a separately imported compatible model. The 3D Studio currently runs in the Web app.
 
           Install the APK only if you want to test this preview. Verify downloaded files with `SHA256SUMS.txt`.
           EOF
