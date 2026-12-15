@@ -1,5 +1,6 @@
 #include "CrossingOpeningGameMode.h"
 #include "CrossingOpeningRelationships.h"
+#include "CrossingOpeningQuests.h"
 #include "CrossingOpeningHUD.h"
 #include "CrossingCharacter.h"
 #include "CrossingNPC.h"
@@ -329,6 +330,47 @@ bool ACrossingOpeningGameMode::ChooseOptionalDialogue(){
 FString ACrossingOpeningGameMode::GetOpeningRelationshipText()const{
  const int S=static_cast<int>(Stage);
  return FString::Printf(TEXT("Traveller trust: %d | Yamen trust: %d | Reputation: %d"),TravellerTrust(S,DialogueMemory),YamenTrust(S,DialogueMemory),Reputation(S,DialogueMemory));
+}
+FString ACrossingOpeningGameMode::GetOpeningQuestText()const{
+ using namespace CrossingOpeningQuests;
+ const int S=static_cast<int>(Stage);
+ if(bOpeningMenu)return FString();
+ if(Terminal(S))return TEXT("Main quest: demo route complete");
+ const TCHAR* Main=TEXT("Explore the farm");
+ switch(Stage){
+ case ECrossingOpeningStage::Canal:Main=TEXT("Investigate the crossing");break;
+ case ECrossingOpeningStage::Desert:Main=TEXT("Meet the traveller");break;
+ case ECrossingOpeningStage::CityEntry:Main=TEXT("Enter the city");break;
+ case ECrossingOpeningStage::Arrest:Main=TEXT("Respond to the guards");break;
+ case ECrossingOpeningStage::Prison:Main=TEXT("Speak with Yamen");break;
+ case ECrossingOpeningStage::King:Main=TEXT("Decide the king's fate");break;
+ default:break;
+ }
+ const unsigned Flags[]={TravellerQuestion,CityIntroduction,YamenQuestion,YamenPromise};
+ int Done=0,Active=0,Missed=0;
+ for(unsigned Flag:Flags){
+  switch(OptionalStatus(S,DialogueMemory,Flag)){
+  case Status::Done:++Done;break;
+  case Status::Active:++Active;break;
+  case Status::Missed:++Missed;break;
+  default:break;
+  }
+ }
+ return FString::Printf(TEXT("Quest: %s | Side: %d done / %d open / %d missed"),Main,Done,Active,Missed);
+}
+FString ACrossingOpeningGameMode::GetOpeningEventText()const{
+ using namespace CrossingOpeningQuests;
+ if(bOpeningMenu)return FString();
+ switch(CurrentEvent(static_cast<int>(Stage),DialogueMemory)){
+ case Event::CityWelcome:return TEXT("Event: the traveller vouches for you");
+ case Event::PersonalWelcome:return TEXT("Event: personal introduction earned");
+ case Event::Arrest:return TEXT("Event: guards detain Khaled");
+ case Event::YamenMeeting:return TEXT("Event: Yamen approaches");
+ case Event::YamenTrust:return TEXT("Event: Yamen confides in Khaled");
+ case Event::CourtAudience:return TEXT("Event: royal audience");
+ case Event::RoyalRecognition:return TEXT("Event: recognition at court");
+ default:return FString();
+ }
 }
 FString ACrossingOpeningGameMode::GetOpeningMemoryText()const{
  switch(Stage){
