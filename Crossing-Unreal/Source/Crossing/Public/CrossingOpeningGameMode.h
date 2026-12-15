@@ -6,6 +6,8 @@ class UStaticMesh;
 class UMaterialInterface;
 class AStaticMeshActor;
 class ACrossingNPC;
+class ADirectionalLight;
+class ASkyLight;
 UENUM(BlueprintType)
 enum class ECrossingOpeningStage:uint8{Farm,Canal,Desert,HomeEnd,CityEntry,Arrest,Prison,King,RoyalStatus,Coronation,EscapePending,StayPending};
 UCLASS(Blueprintable)
@@ -31,7 +33,14 @@ public:
  UFUNCTION(BlueprintPure) FString GetOpeningQuestText()const;
  UFUNCTION(BlueprintPure) FString GetOpeningEventText()const;
  UFUNCTION(BlueprintCallable) bool ChooseOptionalDialogue();
+ UFUNCTION(BlueprintPure) int32 GetOpeningMinute()const{return static_cast<int32>(WorldMinute);}
+ UFUNCTION(BlueprintPure) FString GetOpeningClockText()const;
 private:
+ double WorldMinute=480.0;
+ int32 LastLightingMinute=-1;
+ UPROPERTY() TObjectPtr<ADirectionalLight> OpeningSun;
+ UPROPERTY() TObjectPtr<ASkyLight> OpeningSky;
+ void UpdateOpeningLighting();
  uint8 DialogueMemory=0;
  bool bCheckpointAvailable=false;
  bool bOpeningMenu=true;
