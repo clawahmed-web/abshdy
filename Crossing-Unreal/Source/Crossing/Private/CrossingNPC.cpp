@@ -1,4 +1,9 @@
 #include "CrossingNPC.h"
+#include "CrossingCivilianPolicy.h"
+#include "AIController.h"
+#include "BehaviorTree/BehaviorTree.h"
+#include "NavigationSystem.h"
+#include "NavigationPath.h"
 #include "CrossingOpeningReactions.h"
 #include "CrossingOpeningSchedule.h"
 #include "CrossingOpeningGameMode.h"
@@ -20,9 +25,11 @@
 ACrossingNPC::ACrossingNPC(){
  PrimaryActorTick.bCanEverTick=true;
  PrimaryActorTick.bStartWithTickEnabled=false;
+ AutoPossessAI=EAutoPossessAI::Disabled;
+ AIControllerClass=AAIController::StaticClass();
  RootComponent=CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
  Body=CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Body"));
- Body->SetupAttachment(RootComponent);Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+ Body->SetupAttachment(RootComponent);Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);Body->SetCanEverAffectNavigation(false);
  Nameplate=CreateDefaultSubobject<UTextRenderComponent>(TEXT("Name"));
  Nameplate->SetupAttachment(RootComponent);Nameplate->SetRelativeLocation(FVector(0,0,195));
  Nameplate->SetHorizontalAlignment(EHTA_Center);Nameplate->SetWorldSize(24.f);
@@ -35,7 +42,7 @@ ACrossingNPC::ACrossingNPC(){
   auto* Part=CreateDefaultSubobject<UStaticMeshComponent>(FName(*FString::Printf(TEXT("Proxy%d"),I)));
   Part->SetupAttachment(RootComponent);Part->SetStaticMesh(I==0?Sphere.Object:Cube.Object);
   Part->SetRelativeLocation(Positions[I]);Part->SetRelativeScale3D(Scales[I]);
-  Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);ProxyParts.Add(Part);
+  Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);Part->SetCanEverAffectNavigation(false);ProxyParts.Add(Part);
  }
 }
 void ACrossingNPC::BeginPlay(){
@@ -45,6 +52,64 @@ void ACrossingNPC::BeginPlay(){
  Nameplate->SetText(FText::FromName(CharacterId));
  if(Profile)ApplyProfile(Profile);
  else if(Body->GetSkeletalMeshAsset())for(const auto& Part:ProxyParts)Part->SetVisibility(false);
+}
+void ACrossingNPC::ConfigureOpeningBehavior(UBehaviorTree* Tree){
+ if(!Tree||GetController()||!HasAuthority())return;
+ SpawnDefaultController();
+ if(auto* AI=Cast<AAIController>(GetController())){
+  bOwnOpeningController=true;
+  if(!AI->RunBehaviorTree(Tree)){
+   AI->UnPossess();AI->Destroy();bOwnOpeningController=false;
+   UE_LOG(LogTemp,Warning,TEXT("Opening civilian behavior tree failed; native routine retained"));
+  }
+ }
+}
+void ACrossingNPC::EndPlay(const EEndPlayReason::Type Reason){
+ if(bOwnOpeningController)if(auto* AI=Cast<AAIController>(GetController())){
+  AI->UnPossess();AI->Destroy();
+ }
+ Super::EndPlay(Reason);
+}
+bool ACrossingNPC::HoldOpeningRoutine(float Seconds){
+ if(!bOpeningReaction||OpeningMood==static_cast<uint8>(CrossingOpeningReactions::Mood::Dormant)||!FMath::IsFinite(Seconds))return false;
+ RoutineHold=CrossingCivilianPolicy::Hold(Seconds);return true;
+}
+void ACrossingNPC::ResetRoutinePath(){
+ RoutinePath.Reset();RoutinePathIndex=0;PathRetry=0.f;bUsingNavPath=false;bOpeningPathBlocked=false;
+}
+FVector ACrossingNPC::ResolveRoutineWaypoint(const FVector& Before,const FVector& Goal,float DeltaSeconds){
+ using namespace CrossingCivilianPolicy;
+ PathRetry=FMath::Max(0.f,PathRetry-FMath::Max(0.f,DeltaSeconds));
+ if(!LastRoutineGoal.Equals(Goal,5.f)){ResetRoutinePath();LastRoutineGoal=Goal;}
+ if(FVector::DistSquared2D(Before,Goal)<FMath::Square(5.f)){ResetRoutinePath();return Before;}
+ auto* Nav=FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+ if(!Nav){bUsingNavPath=false;bOpeningPathBlocked=false;return Goal;}
+ if(PathRetry<=0.f){
+  RoutinePath.Reset();RoutinePathIndex=0;bUsingNavPath=false;bOpeningPathBlocked=false;
+  FNavLocation Start,End;
+  const FVector Extent(45,45,100);
+  if(!Nav->ProjectPointToNavigation(Before,Start,Extent)){
+   // A blank prototype map may have no navigation data. Retain the existing swept local routine.
+   PathRetry=Retry(false);return Goal;
+  }
+  if(!Nav->ProjectPointToNavigation(Goal,End,Extent)){
+   bOpeningPathBlocked=true;PathRetry=Retry(true);return Before;
+  }
+  const auto* Path=UNavigationSystemV1::FindPathToLocationSynchronously(this,Start.Location,End.Location);
+  bool bLocal=true;
+  if(Path)for(const auto& P:Path->PathPoints)
+   if(!LocalPoint(FVector::DistSquared2D(P,Home))||FMath::Abs(P.Z-Home.Z)>45.f){bLocal=false;break;}
+  if(!Path||!UsePath(Path->IsValid()&&!Path->IsPartial(),Path->PathPoints.Num(),bLocal)){
+   bOpeningPathBlocked=true;PathRetry=Retry(true);return Before;
+  }
+  RoutinePath=Path->PathPoints;RoutinePathIndex=1;bUsingNavPath=true;PathRetry=Retry(false);
+ }
+ if(bOpeningPathBlocked)return Before;
+ if(!bUsingNavPath)return Goal;
+ while(RoutinePath.IsValidIndex(RoutinePathIndex)&&FVector::DistSquared2D(Before,RoutinePath[RoutinePathIndex])<FMath::Square(6.f))++RoutinePathIndex;
+ if(!RoutinePath.IsValidIndex(RoutinePathIndex))return Before;
+ const auto& Waypoint=RoutinePath[RoutinePathIndex];
+ return FVector(Waypoint.X,Waypoint.Y,Home.Z);
 }
 bool ACrossingNPC::ApplyProfile(UCrossingAppearanceProfile* NewProfile){
  if(!NewProfile)return false;
@@ -70,12 +135,12 @@ void ACrossingNPC::ReactToMarket(EMarketStage Stage){
 void ACrossingNPC::SetOpeningReaction(uint8 Mood,float LateralOffset){
  if(bOpeningReaction&&OpeningMood==Mood&&FMath::IsNearlyEqual(OpeningOffset,LateralOffset))return;
  bOpeningReaction=true;OpeningMood=Mood;OpeningOffset=FMath::Clamp(LateralOffset,-35.f,35.f);
- GestureTime=0.f;
+ GestureTime=0.f;RoutineHold=0.f;ResetRoutinePath();
  const auto Reaction=static_cast<CrossingOpeningReactions::Mood>(OpeningMood);
  const bool bDormant=Reaction==CrossingOpeningReactions::Mood::Dormant;
  Nameplate->SetTextRenderColor(Reaction==CrossingOpeningReactions::Mood::Wary?FColor(255,140,90):Reaction==CrossingOpeningReactions::Mood::Trusted?FColor::Green:Reaction==CrossingOpeningReactions::Mood::Welcoming?FColor(100,210,255):FColor(255,220,90));
  for(const auto& Part:ProxyParts)Part->SetRelativeRotation(FRotator::ZeroRotator);
- if(bDormant){SetActorLocation(Home);SetActorRotation(FRotator(0,180,0));ActualSpeed=0.f;}
+ if(bDormant){SetActorLocation(Home);SetActorRotation(FRotator(0,180,0));ActualSpeed=0.f;CivilianState=0;}
  SetActorTickEnabled(!bDormant);
 }
 void ACrossingNPC::UpdateOpeningReaction(float DeltaSeconds){
@@ -89,9 +154,14 @@ void ACrossingNPC::UpdateOpeningReaction(float DeltaSeconds){
  const auto Role=CharacterId==TEXT("Traveller")?Schedule::Role::Traveller:CharacterId==TEXT("GuardWest")||CharacterId==TEXT("GuardEast")?Schedule::Role::Guard:CharacterId==TEXT("Yamen")?Schedule::Role::Yamen:CharacterId==TEXT("King")?Schedule::Role::King:Schedule::Role::Other;
  const auto* OpeningGM=GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>();
  const int Minute=OpeningGM?OpeningGM->GetOpeningMinute():480;
+ const bool bPaused=OpeningGM&&(OpeningGM->IsOpeningMenu()||OpeningGM->IsOpeningCinematic()||OpeningGM->IsOpeningMapOpen()||OpeningGM->IsOpeningSettingsOpen());
+ if(bPaused){ActualSpeed=0.f;CivilianState=0;return;}
+ RoutineHold=FMath::Max(0.f,RoutineHold-FMath::Max(0.f,DeltaSeconds));
  const float Offset=static_cast<float>(Schedule::Target(Role,Minute,bNear,FMath::RoundToInt(OpeningOffset),CharacterId==TEXT("GuardWest")));
- const FVector Target=Home+FVector(0,Offset,0);
+ const FVector Goal=Home+FVector(0,Offset,0);
+ const FVector Target=RoutineHold>0.f?Before:ResolveRoutineWaypoint(Before,Goal,DeltaSeconds);
  const FVector Next=FMath::VInterpConstantTo(Before,Target,FMath::Clamp(DeltaSeconds,0.f,.1f),40.f);
+ CivilianState=static_cast<int32>(CrossingCivilianPolicy::Select(false,false,RoutineHold>0.f,bNear,!Before.Equals(Goal,5.f),bOpeningPathBlocked));
  if(!Before.Equals(Next,.1f)){
   const bool bPlayerBlocks=Pawn&&Schedule::AvoidPlayer(FVector::DistSquared2D(Pawn->GetActorLocation(),Before),FVector::DistSquared2D(Pawn->GetActorLocation(),Next));
   FCollisionQueryParams Query(SCENE_QUERY_STAT(OpeningNPCMovement),false,this);
@@ -101,6 +171,7 @@ void ACrossingNPC::UpdateOpeningReaction(float DeltaSeconds){
   const FVector Lift(0,0,75);
   const bool bObstacle=GetWorld()->SweepSingleByObjectType(Hit,Before+Lift,Next+Lift,FQuat::Identity,Objects,FCollisionShape::MakeSphere(22.f),Query);
   if(!bPlayerBlocks&&!bObstacle)SetActorLocation(Next);
+  else if(bObstacle){RoutinePath.Reset();bUsingNavPath=false;bOpeningPathBlocked=true;PathRetry=CrossingCivilianPolicy::Retry(true);CivilianState=static_cast<int32>(CrossingCivilianPolicy::State::Wait);}
  }
  ActualSpeed=DeltaSeconds>0.f?FVector::Dist2D(Before,GetActorLocation())/DeltaSeconds:0.f;
  if(ActualSpeed>1.f&&!bNear){
@@ -114,7 +185,7 @@ void ACrossingNPC::UpdateOpeningReaction(float DeltaSeconds){
   GestureTime+=DeltaSeconds;
   WalkPhase+=DeltaSeconds*6.f;
   const float Swing=FMath::Sin(WalkPhase)*22.f*FMath::Clamp(ActualSpeed/40.f,0.f,1.f);
-  const float Gesture=bNear&&Reaction!=Mood::Neutral?FMath::Sin(GestureTime*3.f)*(Reaction==Mood::Trusted?15.f:8.f):0.f;
+  const float Gesture=bNear&&RoutineHold<=0.f&&Reaction!=Mood::Neutral?FMath::Sin(GestureTime*3.f)*(Reaction==Mood::Trusted?15.f:8.f):0.f;
   const float Arm=ActualSpeed>1.f?Swing:Gesture;
   ProxyParts[2]->SetRelativeRotation(FRotator(Arm,0,0));
   ProxyParts[3]->SetRelativeRotation(FRotator(-Arm,0,0));
