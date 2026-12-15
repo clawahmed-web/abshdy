@@ -43,9 +43,24 @@
 #include "Misc/Paths.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformMemory.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "Misc/Guid.h"
 
 namespace {
- FString OpeningCheckpointPath(){return FPaths::Combine(FPaths::ProjectSavedDir(),TEXT("CrossingOpeningCheckpoint.txt"));}
+ bool OpeningAutomationMode(){
+#if WITH_DEV_AUTOMATION_TESTS
+  return FParse::Param(FCommandLine::Get(),TEXT("CrossingOpeningAutomation"));
+#else
+  return false;
+#endif
+ }
+ FString OpeningSavedDirectory(){
+  if(!OpeningAutomationMode())return FPaths::ProjectSavedDir();
+  static const FString Isolated=FPaths::Combine(FPaths::ProjectSavedDir(),TEXT("Automation"),TEXT("Opening-")+FGuid::NewGuid().ToString());
+  return Isolated;
+ }
+ FString OpeningCheckpointPath(){return FPaths::Combine(OpeningSavedDirectory(),TEXT("CrossingOpeningCheckpoint.txt"));}
  // Each current demo stage has exactly one route. Persist its complete ordered stage trail.
  FString OpeningRoute(ECrossingOpeningStage Stage){
   using namespace CrossingOpeningHistory;
@@ -58,7 +73,7 @@ namespace {
  }
  using namespace CrossingOpeningRelationships;
  static_assert(static_cast<int>(ECrossingOpeningStage::Farm)==0 && static_cast<int>(ECrossingOpeningStage::Canal)==1 && static_cast<int>(ECrossingOpeningStage::Desert)==2 && static_cast<int>(ECrossingOpeningStage::HomeEnd)==3 && static_cast<int>(ECrossingOpeningStage::CityEntry)==4 && static_cast<int>(ECrossingOpeningStage::Arrest)==5 && static_cast<int>(ECrossingOpeningStage::Prison)==6 && static_cast<int>(ECrossingOpeningStage::King)==7 && static_cast<int>(ECrossingOpeningStage::RoyalStatus)==8 && static_cast<int>(ECrossingOpeningStage::Coronation)==9 && static_cast<int>(ECrossingOpeningStage::EscapePending)==10 && static_cast<int>(ECrossingOpeningStage::StayPending)==11,"Opening stage IDs changed");
- bool WriteOpeningCheckpoint(ECrossingOpeningStage Stage,uint8 Memory,int32 Minute,uint8 Completed,int32 Energy,const CrossingOpeningNeeds::State& Needs,const CrossingOpeningInventory::State& Inventory,const CrossingOpeningEnvironment::State& Environment){
+ bool WriteOpeningCheckpoint(ECrossingOpeningStage Stage,uint8 Memory,int32 Minute,uint8 Completed,int32 Energy,const CrossingOpeningNeeds::State& Needs,const CrossingOpeningInventory::State& Inventory,const CrossingOpeningEnvironment::State& Environment,const FString& Path=OpeningCheckpointPath()){
   if(!CrossingOpeningEnvironment::Valid(Environment,static_cast<int>(Stage)))return false;
   const std::string EnvironmentData=CrossingOpeningEnvironment::Encode(Environment);
   if(!CrossingOpeningInventory::ValidOpening(Inventory,static_cast<int>(Stage),Needs.drinkStage!=0))return false;
@@ -67,15 +82,15 @@ namespace {
   const std::string NeedsData=CrossingOpeningNeeds::Encode(Needs);
   if(!CrossingOpeningAbilities::Valid(static_cast<int>(Stage),Completed,Energy))return false;
   if(!CrossingOpeningClock::Valid(Minute))return false;
-  const FString Path=OpeningCheckpointPath(),Temp=Path+TEXT(".tmp");
+  const FString Temp=Path+TEXT(".tmp");
   const FString Route=OpeningRoute(Stage);if(Route.IsEmpty()||!Valid(static_cast<int>(Stage),Memory))return false;
-  IFileManager::Get().MakeDirectory(*FPaths::ProjectSavedDir(),true);
+  IFileManager::Get().MakeDirectory(*FPaths::GetPath(Path),true);
   if(!FFileHelper::SaveStringToFile(FString::Printf(TEXT("9:%d:%s:%d:%d:%d:%d:%s:%s:%s"),static_cast<int32>(Stage),*Route,static_cast<int32>(Memory),Minute,static_cast<int32>(Completed),Energy,UTF8_TO_TCHAR(NeedsData.c_str()),UTF8_TO_TCHAR(InventoryData.c_str()),UTF8_TO_TCHAR(EnvironmentData.c_str())),*Temp))return false;
   return IFileManager::Get().Move(*Path,*Temp,true,true);
  }
- bool ReadOpeningCheckpoint(ECrossingOpeningStage& Stage,uint8& Memory,int32& Minute,uint8& Completed,int32& Energy,CrossingOpeningNeeds::State& Needs,CrossingOpeningInventory::State& Inventory,CrossingOpeningEnvironment::State& Environment){
+ bool ReadOpeningCheckpoint(ECrossingOpeningStage& Stage,uint8& Memory,int32& Minute,uint8& Completed,int32& Energy,CrossingOpeningNeeds::State& Needs,CrossingOpeningInventory::State& Inventory,CrossingOpeningEnvironment::State& Environment,const FString& Path=OpeningCheckpointPath()){
   FString Data,Version,Payload,Value,Route,MemoryValue,MinuteValue,CompletedValue,EnergyValue,NeedsValue,InventoryValue,EnvironmentValue;
-  if(!FFileHelper::LoadFileToString(Data,*OpeningCheckpointPath())||!Data.Split(TEXT(":"),&Version,&Payload))return false;
+  if(!FFileHelper::LoadFileToString(Data,*Path)||!Data.Split(TEXT(":"),&Version,&Payload))return false;
   if(Version==TEXT("1"))Value=Payload;
   else if(Version==TEXT("2")){if(!Payload.Split(TEXT(":"),&Value,&Route))return false;}
   else if(Version==TEXT("3")||Version==TEXT("4")){FString Rest;if(!Payload.Split(TEXT(":"),&Value,&Rest)||!Rest.Split(TEXT(":"),&Route,&MemoryValue))return false;}
@@ -1130,7 +1145,7 @@ bool ACrossingOpeningGameMode::GetOpeningWaypoint(FVector& WorldPosition)const{
  WorldPosition=Origin+FVector(Anchor.x,Anchor.y,100.f);return true;
 }
 namespace {
- FString OpeningPreferencesPath(){return FPaths::Combine(FPaths::ProjectSavedDir(),TEXT("CrossingOpeningPreferences.txt"));}
+ FString OpeningPreferencesPath(){return FPaths::Combine(OpeningSavedDirectory(),TEXT("CrossingOpeningPreferences.txt"));}
  constexpr bool OpeningMobile=PLATFORM_ANDROID!=0;
 }
 void ACrossingOpeningGameMode::LoadOpeningPreferences(){
@@ -1146,7 +1161,7 @@ void ACrossingOpeningGameMode::LoadOpeningPreferences(){
 void ACrossingOpeningGameMode::SaveOpeningPreferences(){
  const auto Encoded=CrossingOpeningSettings::Encode(Preferences);
  const FString Path=OpeningPreferencesPath(),Temp=Path+TEXT(".tmp");
- IFileManager::Get().MakeDirectory(*FPaths::ProjectSavedDir(),true);
+ IFileManager::Get().MakeDirectory(*FPaths::GetPath(Path),true);
  const bool bSaved=FFileHelper::SaveStringToFile(FString(UTF8_TO_TCHAR(Encoded.data())),*Temp,FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)&&IFileManager::Get().Move(*Path,*Temp,true,true);
  PreferencesStatus=bSaved?TEXT("Preferences saved"):TEXT("Preferences write failed");
 }
@@ -1160,7 +1175,7 @@ void ACrossingOpeningGameMode::ApplyOpeningPreferences(bool bGraphics,bool bTouc
  for(auto& Audio:OpeningAudioOutgoing)if(IsValid(Audio))Audio->SetVolumeMultiplier(Volume(Preferences));
  if(IsValid(OpeningVoice))OpeningVoice->SetVolumeMultiplier(.8f*Volume(Preferences));
  if(bBuilt)UpdateOpeningAudio();
- if(bGraphics&&GEngine)if(auto* Settings=GEngine->GetGameUserSettings()){
+ if(bGraphics&&!OpeningAutomationMode()&&GEngine)if(auto* Settings=GEngine->GetGameUserSettings()){
   Settings->SetOverallScalabilityLevel(Preferences.quality);
   Settings->SetFrameRateLimit(OpeningMobile?30.f:Preferences.quality==0?30.f:60.f);
   Settings->ApplyNonResolutionSettings();Settings->SaveSettings();
@@ -1391,3 +1406,50 @@ void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
   else if(PC->WasInputKeyJustPressed(EKeys::Two)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right))ChooseOpening(1);
  }
 }
+
+#if WITH_DEV_AUTOMATION_TESTS
+#include "Misc/AutomationTest.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCrossingOpeningCheckpointIO,"Crossing.Opening.CheckpointIO",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FCrossingOpeningCheckpointIO::RunTest(const FString& Parameters){
+ (void)Parameters;
+ const FString Directory=FPaths::Combine(FPaths::ProjectSavedDir(),TEXT("Automation"),TEXT("CheckpointIO-")+FGuid::NewGuid().ToString());
+ const FString Path=FPaths::Combine(Directory,TEXT("fixture.txt"));
+ if(!TestTrue(TEXT("Create isolated fixture directory"),IFileManager::Get().MakeDirectory(*Directory,true)))return false;
+ ECrossingOpeningStage Stage=ECrossingOpeningStage::Farm;
+ uint8 Memory=0,Completed=0;int32 Minute=0,Energy=0;
+ CrossingOpeningNeeds::State Needs;CrossingOpeningInventory::State Inventory;CrossingOpeningEnvironment::State Environment;
+ const auto Read=[&](){return ReadOpeningCheckpoint(Stage,Memory,Minute,Completed,Energy,Needs,Inventory,Environment,Path);};
+ const TCHAR* Fixtures[]={TEXT("1:2"),TEXT("2:2:0,1,2"),TEXT("3:2:0,1,2:1"),TEXT("4:2:0,1,2:1"),TEXT("5:2:0,1,2:1:600"),TEXT("6:2:0,1,2:1:600:1:75"),TEXT("7:2:0,1,2:1:600:1:75:10,10,17,0,1,1,2"),TEXT("8:2:0,1,2:1:600:1:75:10,10,17,0,1,1,2:7,1,0"),TEXT("9:2:0,1,2:1:600:1:75:10,10,17,0,1,1,2:7,1,0:3111")};
+ for(int32 I=0;I<UE_ARRAY_COUNT(Fixtures);++I){
+  if(!TestTrue(TEXT("Write legacy fixture"),FFileHelper::SaveStringToFile(Fixtures[I],*Path)))continue;
+  if(!TestTrue(FString::Printf(TEXT("Read V%d"),I+1),Read()))continue;
+  TestEqual(TEXT("Stage"),static_cast<int32>(Stage),2);
+  TestEqual(TEXT("Dialogue"),static_cast<int32>(Memory),I>=2?1:0);
+  TestEqual(TEXT("Minute"),Minute,I>=4?600:480);
+  TestEqual(TEXT("Completed"),static_cast<int32>(Completed),I>=5?1:0);
+  TestEqual(TEXT("Energy"),Energy,I>=5?75:100);
+  TestEqual(TEXT("Crossing count"),Needs.crossings,1);
+  TestEqual(TEXT("Water decision"),Needs.drinkStage,I>=6?1:0);
+  TestEqual(TEXT("Water consumed"),bool(Inventory.spent&CrossingOpeningInventory::Water),I>=6);
+  TestEqual(TEXT("Chest collected"),Environment.chest,I>=8);
+  TestEqual(TEXT("Relic collected"),Environment.relic,I>=8);
+ }
+ if(TestTrue(TEXT("Write latest through production writer"),WriteOpeningCheckpoint(ECrossingOpeningStage::Desert,1,600,1,75,Needs,Inventory,Environment,Path))){
+  TestFalse(TEXT("Temporary file removed by successful move"),IFileManager::Get().FileExists(*(Path+TEXT(".tmp"))));
+  TestTrue(TEXT("Read production V9"),Read());
+  FString Data;TestTrue(TEXT("Read raw persisted text"),FFileHelper::LoadFileToString(Data,*Path));
+  TestEqual(TEXT("Canonical V9 bytes as text"),Data,FString(Fixtures[8]));
+ }
+ const TCHAR* Invalid[]={TEXT("0:2"),TEXT("9:2:0,1,5:1:600:1:75:10,10,17,0,1,1,2:7,1,0:3111"),TEXT("9:2:0,1,2:4:600:1:75:10,10,17,0,1,1,2:7,1,0:3111"),TEXT("9:2:0,1,2:1:600:1:75:10,10,17,0,1,1,2:7,0,0:3111"),TEXT("9:2:0,1,2:1:600:1:75:10,10,17,0,1,1,2:7,1,0:0010"),TEXT("9:2:0,1,2:1:600:1:75:10,10,17,0,1,1,2:7,1,0:3111:extra")};
+ for(const TCHAR* Fixture:Invalid){
+  if(TestTrue(TEXT("Write corrupt fixture"),FFileHelper::SaveStringToFile(Fixture,*Path))){
+   TestFalse(TEXT("Reject corrupt checkpoint"),Read());
+   TestEqual(TEXT("Reject without mutating stage"),static_cast<int32>(Stage),2);
+   TestEqual(TEXT("Reject without mutating energy"),Energy,75);
+  }
+ }
+ TestFalse(TEXT("Reject invalid writer energy"),WriteOpeningCheckpoint(ECrossingOpeningStage::Desert,1,600,1,101,Needs,Inventory,Environment,Path));
+ IFileManager::Get().DeleteDirectory(*Directory,false,true);
+ return !HasAnyErrors();
+}
+#endif
