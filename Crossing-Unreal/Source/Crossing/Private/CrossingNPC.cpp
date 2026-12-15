@@ -1,6 +1,7 @@
 #include "CrossingNPC.h"
 #include "CrossingOpeningReactions.h"
 #include "CrossingOpeningSchedule.h"
+#include "CrossingOpeningGameMode.h"
 #include "Engine/World.h"
 #include "CollisionQueryParams.h"
 #include "CollisionShape.h"
@@ -86,7 +87,8 @@ void ACrossingNPC::UpdateOpeningReaction(float DeltaSeconds){
  // A demo day lasts 120 real seconds. Player proximity takes priority over the routine.
  namespace Schedule=CrossingOpeningSchedule;
  const auto Role=CharacterId==TEXT("Traveller")?Schedule::Role::Traveller:CharacterId==TEXT("GuardWest")||CharacterId==TEXT("GuardEast")?Schedule::Role::Guard:CharacterId==TEXT("Yamen")?Schedule::Role::Yamen:CharacterId==TEXT("King")?Schedule::Role::King:Schedule::Role::Other;
- const int Minute=480+FMath::FloorToInt(FMath::Fmod(GetWorld()->GetTimeSeconds(),120.f)*12.f);
+ const auto* OpeningGM=GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>();
+ const int Minute=OpeningGM?OpeningGM->GetOpeningMinute():480;
  const float Offset=static_cast<float>(Schedule::Target(Role,Minute,bNear,FMath::RoundToInt(OpeningOffset),CharacterId==TEXT("GuardWest")));
  const FVector Target=Home+FVector(0,Offset,0);
  const FVector Next=FMath::VInterpConstantTo(Before,Target,FMath::Clamp(DeltaSeconds,0.f,.1f),40.f);
