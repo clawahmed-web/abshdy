@@ -20,3 +20,5 @@ D4 adds user-controlled sharing/browser/app launch preferences and explicit hand
 G1 now starts with isolated Connected variant and fixed public lookup; peer pairing remains pending G1 follow-up. Offline APK default has no Internet permission. No paid inference or API-key provider added.
 
 G1A: selected Wikipedia article intro and explicit local draft insertion; peer pairing and automated ChatGPT remain pending.
+
+G2: authenticated temporary text-only peer protocol and laptop loopback compatible assistant adapter. No automatic external task execution or third-party credentials; actual device/adapter QA remains required.

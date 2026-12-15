@@ -45,6 +45,9 @@ import org.json.JSONObject
 class LocalChatActivity : Activity() {
     private val worker = Executors.newSingleThreadExecutor()
     private var directWikiClient:DirectWikiClient?=null
+    private var peerSession:PeerSession?=null
+    private var peerClient:PeerBridgeClient?=null
+    private var peerName:String?=null
     private val prefs by lazy { getSharedPreferences("local_chat", MODE_PRIVATE) }
     private val model by lazy { File(filesDir, "local-model.litertlm") }
     private var engine: Engine? = null
@@ -302,6 +305,7 @@ class LocalChatActivity : Activity() {
         quickActions.addView(commandButton,LinearLayout.LayoutParams(0,-2,1f))
         toolsPanel.addView(sectionLabel("AI Hub — المساعدون الخارجيون",true))
         toolsPanel.addView(button("إدارة المساعدين / AI Hub") { showAiHub() })
+        if(BuildConfig.DIRECT_WEB_AVAILABLE)toolsPanel.addView(button("ربط مساعد خارجي HTTPS / Peer bridge") { showPeerBridge() })
         toolsPanel.addView(sectionLabel("مشاركة التطبيقات والإنترنت / App handoff & web",true))
         toolsPanel.addView(button("مشاركة نص مع ChatGPT أو تطبيق آخر / Share text") { shareSelectedText() })
         toolsPanel.addView(button("فتح ChatGPT / Open ChatGPT") { openChatGpt() })
@@ -702,6 +706,85 @@ class LocalChatActivity : Activity() {
         }
     }
 
+    private fun peerEnabled()=BuildConfig.DIRECT_WEB_AVAILABLE && prefs.getBoolean("peer_bridge_enabled",false)
+    private fun disconnectPeer() {
+        peerClient?.cancel(); peerSession=null; peerName=null
+    }
+    private fun showPeerBridge() {
+        if(!BuildConfig.DIRECT_WEB_AVAILABLE || busy || disposed)return
+        if(!peerEnabled()) {
+            AlertDialog.Builder(this).setTitle("ربط اختياري / Optional peer bridge")
+                .setMessage("اسمح بالربط النصي المشفر بمساعد تختاره. لا ترسل محادثاتك أو ملفاتك تلقائيًا. / Enable explicit HTTPS text tasks only.")
+                .setNegativeButton("إلغاء / Cancel",null)
+                .setPositiveButton("تفعيل / Enable"){_,_->prefs.edit().putBoolean("peer_bridge_enabled",true).apply();showPeerBridge()}.show()
+            return
+        }
+        val session=peerSession
+        if(session!=null && android.os.SystemClock.elapsedRealtime()>=session.expiresAt)disconnectPeer()
+        val current=peerSession
+        if(current==null || peerName==null) {
+            val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(8),dp(16),dp(8)) }
+            val endpoint=EditText(this).apply { hint="https://assistant.example:8443";setSingleLine(true);filters=arrayOf(android.text.InputFilter.LengthFilter(300)) }
+            val token=EditText(this).apply { hint="رمز مؤقت / Session token";setSingleLine(true);inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD;filters=arrayOf(android.text.InputFilter.LengthFilter(43)) }
+            panel.addView(endpoint);panel.addView(token)
+            panel.addView(TextView(this).apply { text="شغّل محولًا متوافقًا على اللاب بشهادة TLS موثوقة. الرمز في الذاكرة فقط لمدة 15 دقيقة كحد أقصى. / Trusted TLS and compatible adapter required." })
+            val dialog=AlertDialog.Builder(this).setTitle("ربط مساعد / Pair assistant").setView(panel)
+                .setNegativeButton("إغلاق / Close",null).setNeutralButton("تعطيل / Disable"){_,_->prefs.edit().putBoolean("peer_bridge_enabled",false).apply();disconnectPeer()}
+                .setPositiveButton("مراجعة / Review",null).create()
+            dialog.show()
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val next=PeerBridgePolicy.session(BuildConfig.DIRECT_WEB_AVAILABLE,peerEnabled(),endpoint.text.toString(),token.text.toString(),android.os.SystemClock.elapsedRealtime())
+                if(next==null)endpoint.error="HTTPS origin and 43-character token required"
+                else {token.text.clear();dialog.dismiss()
+                    AlertDialog.Builder(this).setTitle("تأكيد الربط / Confirm pairing")
+                        .setMessage(next.origin+"\nسيتم إرسال رمز الجلسة إلى هذا العنوان فقط. / The session token will be sent only to this origin.")
+                        .setNegativeButton("إلغاء / Cancel",null).setPositiveButton("اتصال / Connect"){_,_->runPeer(next,null)}.show()
+                }
+            }
+        } else {
+            AlertDialog.Builder(this).setTitle(peerName)
+                .setMessage(current.origin+"\nجلسة نصية مؤقتة. لا تحكم تلقائي أو تنفيذ أدوات. / Temporary text-only session.")
+                .setNegativeButton("إغلاق / Close",null)
+                .setNeutralButton("قطع الاتصال / Disconnect"){_,_->disconnectPeer();prefs.edit().putBoolean("peer_bridge_enabled",false).apply()}
+                .setPositiveButton("مهمة نصية / Text task"){_,_->showPeerTask(current)}.show()
+        }
+    }
+    private fun showPeerTask(session:PeerSession) {
+        val input=EditText(this).apply { hint="مهمة نصية فقط / Text task";maxLines=5;filters=arrayOf(android.text.InputFilter.LengthFilter(PeerBridgePolicy.MAX_TASK)) }
+        val dialog=AlertDialog.Builder(this).setTitle("مهمة للمساعد الخارجي / External task")
+            .setMessage("سيُرسل النص المكتوب هنا فقط إلى "+session.origin).setView(input)
+            .setNegativeButton("إلغاء / Cancel",null).setPositiveButton("مراجعة / Review",null).create()
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val task=PeerBridgePolicy.task(input.text.toString())
+            if(task==null)input.error="Invalid text"
+            else {dialog.dismiss();AlertDialog.Builder(this).setTitle("تأكيد إرسال المهمة / Confirm task")
+                .setMessage(session.origin+"\n\n"+task)
+                .setNegativeButton("إلغاء / Cancel",null).setPositiveButton("إرسال / Send"){_,_->runPeer(session,task)}.show()}
+        }
+    }
+    private fun runPeer(session:PeerSession,task:String?) {
+        if(busy || disposed || !peerEnabled() || (task!=null && peerSession!==session))return
+        if(PeerBridgePolicy.endpoint(session,task!=null,android.os.SystemClock.elapsedRealtime())==null){disconnectPeer();status.text="انتهت الجلسة / Session expired";return}
+        val client=PeerBridgeClient(session);peerClient=client
+        setBusy(true,"ربط مساعد خارجي / External assistant")
+        worker.execute {
+            val result=runCatching { if(task==null)client.capabilities() else client.ask(task) }
+            runOnUiThread {
+                if(disposed || peerClient!==client)return@runOnUiThread
+                peerClient=null
+                if(client.isCancelled() || !peerEnabled()){disconnectPeer();setBusy(false,"تم إلغاء الربط / Cancelled");return@runOnUiThread}
+                val value=result.getOrNull()
+                if(value==null){disconnectPeer();setBusy(false,"تعذر الربط؛ المحادثة المحلية متاحة / Peer unavailable; local chat available");return@runOnUiThread}
+                setBusy(false,"اكتمل الاتصال / Peer response received")
+                if(task==null){peerSession=session;peerName=value;showPeerBridge()}
+                else AlertDialog.Builder(this).setTitle("رد خارجي / External reply")
+                    .setMessage((peerName ?: session.origin)+"\n"+session.origin+"\n\n"+value+"\n\nرد غير موثوق تلقائيًا؛ لا يتم تنفيذه. / Untrusted text; never executed.")
+                    .setPositiveButton("إغلاق / Close",null).show()
+            }
+        }
+    }
+
     private fun readAiHub(): MutableList<AssistantRegistration> {
         val entries=mutableListOf<AssistantRegistration>()
         runCatching {
@@ -723,7 +806,7 @@ class LocalChatActivity : Activity() {
         val entries=readAiHub()
         val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(16),dp(8),dp(16),dp(8)) }
         panel.addView(TextView(this).apply {
-            text="سجل مساعدًا خارجيًا مثل Jarvis. الربط المباشر غير متاح بعد؛ مشاركة النص وفتح ChatGPT يدويًا من الأدوات. / Register assistants locally; direct pairing is not active. Manual sharing is available in Tools."
+            text="سجل مساعدًا خارجيًا مثل Jarvis. التسجيل ليس اتصالًا؛ افتح Peer bridge من الأدوات للربط المؤقت في Connected. / Registration is not pairing. Use Peer bridge in Tools on Connected."
             setPadding(0,0,0,dp(12))
         })
         if(entries.isEmpty()) panel.addView(TextView(this).apply { text="لا يوجد مساعد مسجل / No assistants registered" })
@@ -1412,6 +1495,7 @@ class LocalChatActivity : Activity() {
 
     override fun onStop() {
         directWikiClient?.cancel()
+        disconnectPeer()
         if(::avatar.isInitialized) avatar.setForegroundVisible(false)
         screenHandler.removeCallbacks(pollScreen)
         if (::voice.isInitialized) voice.stop()
@@ -1421,6 +1505,7 @@ class LocalChatActivity : Activity() {
     override fun onDestroy() {
         disposed=true
         directWikiClient?.cancel()
+        disconnectPeer()
         discardCamera()
         screenHandler.removeCallbacks(pollScreen)
         screenToken?.let { LocalScreenService.slot.clear(it); stopService(Intent(this,LocalScreenService::class.java)) }

@@ -1,8 +1,12 @@
 # Changelog
 
-## Inserted PATCH-068-G1A — source reading (pending verification)
+## Inserted PATCH-068-G2 — authenticated text peer bridge (pending verification)
 
-- G1A adds a separate confirmed Wikipedia article introduction lookup after search selection using the MediaWiki TextExtracts plain-text API, bounded by page ID and 1000 characters. Results display source title/link and untrusted excerpt; optional explicit insertion replaces the local chat draft without sending or executing it. Offline variant unchanged; direct lookups remain opt-in. Tests cover endpoint/opt-in, sanitized excerpt and draft limit. No general web crawler, automatic ChatGPT integration, or peer pairing implemented yet. Candidate CI and live-device QA pending.
+- G2 introduces explicit text-only peer protocol with HTTPS capability and task endpoints; temporary in-memory pairing with random 256-bit session token, 15-minute maximum, cancellation on background, explicit confirmation per task, fixed paths, TLS trust, no redirects, bounded payloads and replies, no tools/files/history sharing. Laptop reference adapter calls a configured loopback-only OpenAI-compatible local assistant /v1/chat/completions API, no API key or remote inference service. It requires user-managed trusted TLS cert/key and compatible local assistant endpoint. Node protocol tests use loopback fixture (not production HTTP); JVM policy tests cover origin, consent/expiry and bounds. No actual Mark LVIII or ChatGPT app integration, no physical peer/device test yet. Candidate CI pending.
+
+## Inserted PATCH-068-G1A — source reading (candidate CI verified)
+
+- G1A adds a separate confirmed Wikipedia article introduction lookup after search selection using the MediaWiki TextExtracts plain-text API, bounded by page ID and 1000 characters. Results display source title/link and untrusted excerpt; optional explicit insertion replaces the local chat draft without sending or executing it. Offline variant unchanged; direct lookups remain opt-in. Tests cover endpoint/opt-in, sanitized excerpt and draft limit. No general web crawler, automatic ChatGPT integration, or peer pairing implemented yet. G1A candidate [49621817211](https://github.com/clawahmed-web/abshdy/actions/runs/49621817211) passed Node, both Android variants and isolation checks; promoted 8437d1c to develop. Real phone/provider QA pending.
 
 ## Inserted PATCH-068-G1 — optional direct lookup (candidate CI verified)
 
