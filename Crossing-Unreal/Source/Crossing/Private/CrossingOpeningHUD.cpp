@@ -9,6 +9,14 @@ void ACrossingOpeningHUD::DrawHUD(){
  if(!Canvas||!GetWorld())return;
  const auto* GM=GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>();if(!GM)return;
  const float X=Canvas->ClipX*.05f,Y=Canvas->ClipY*.65f,W=Canvas->ClipX*.90f;
+ // Asset-free screen-space rain preview, deliberately bounded for low-end devices.
+ const int32 RainCount=GM->GetOpeningRainStreakCount();
+ const float RainTime=FMath::Fmod(GetWorld()->GetTimeSeconds(),100.f);
+ for(int32 I=0;I<RainCount;++I){
+  const float RX=FMath::Fmod(I*137.37f+RainTime*55.f,Canvas->ClipX+30.f)-15.f;
+  const float RY=FMath::Fmod(I*83.13f+RainTime*(380.f+(I%5)*35.f),Canvas->ClipY+30.f)-15.f;
+  DrawLine(RX,RY,RX-6.f,RY+20.f,FLinearColor(.57f,.72f,.88f,.30f),1.f);
+ }
  DrawRect(FLinearColor(.02f,.03f,.04f,.93f),X-10,Y-10,W,Canvas->ClipY*.33f);
  auto* Font=GEngine?GEngine->GetMediumFont():nullptr;
  auto* Small=GEngine?GEngine->GetSmallFont():nullptr;
@@ -28,7 +36,7 @@ void ACrossingOpeningHUD::DrawHUD(){
  }
  DrawText(GM->GetOpeningSaveStatus(),FLinearColor::Yellow,X,Y-30.f,Small);
  DrawRect(FLinearColor(.02f,.03f,.04f,.88f),X-8,48.f,W,72.f);
- DrawText(GM->GetOpeningClockText()+TEXT(" | F5 Save / F9 Restore"),FLinearColor::Yellow,X,96.f,Small);
+ DrawText(GM->GetOpeningClockText()+TEXT(" | ")+GM->GetOpeningWeatherText()+TEXT(" | F5/F9 Save/Load | F6 Rain detail"),FLinearColor::Yellow,X,96.f,Small);
  DrawText(GM->GetOpeningQuestText(),FLinearColor::White,X,54.f,Small);
  DrawText(GM->GetOpeningEventText(),FLinearColor(.7f,.85f,1.f),X,75.f,Small);
  FVector Target;
