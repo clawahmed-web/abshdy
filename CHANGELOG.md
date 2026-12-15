@@ -1,8 +1,8 @@
 # Changelog
 
-## Inserted PATCH-068-D6 — browser QA and UI fixes (pending verification)
+## Inserted PATCH-068-D6 — browser QA and UI fixes (candidate CI verified)
 
-- D6 fixes initial session interaction gate, stale model selection and Send availability after server loss, tablet account access, narrow Home layout, and service-worker cache scope/fallback. Adds actual Chromium QA workflow with real loopback Abshdy server and deterministic mock Ollama, temporary account/data, desktop/tablet/phone screenshots, auth, Home preferences, navigation, fixture Send, model disconnect and logout checks. No actual inference, Android device or external integration tested by this workflow. Candidate checks pending; G follows verified UI.
+- D6 fixes initial session interaction gate, stale model selection and Send availability after server loss, tablet account access, narrow Home layout, and service-worker cache scope/fallback. Adds actual Chromium QA workflow with real loopback Abshdy server and deterministic mock Ollama, temporary account/data, desktop/tablet/phone screenshots, auth, Home preferences, navigation, fixture Send, model disconnect and logout checks. No actual inference, Android device or external integration tested by this workflow. D6 candidate browser [49595176690](https://github.com/clawahmed-web/abshdy/actions/runs/49595176690) passed real Chromium UI with loopback fixture, and [49595176750](https://github.com/clawahmed-web/abshdy/actions/runs/49595176750) passed Node, Android, bundled model integrity and no-INTERNET checks. Candidate release skipped by design. Physical Android inference and external integrations remain untested.
 
 ## Inserted PATCH-068-D5 — Web home workspace (candidate CI verified)
 
