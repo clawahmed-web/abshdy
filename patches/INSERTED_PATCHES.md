@@ -4,9 +4,13 @@
 
 Keep original V120 patch numbering, scope and order unchanged. New owner requests are separate inserted patches, identified by a suffix on the most recent original patch (for example 013-A, 013-B). Implement and verify these additions before resuming the next original patch (014 in this example). Do not renumber or replace the original 120, and track inserted patches separately from original progress.
 
-## Inserted PATCH-068-D1 — chat interface and customization studio (pending verification)
+## Inserted PATCH-068-D2 — home dashboard and navigation (pending verification)
 
-- Adds native chat bubbles with selectable bilingual text, a compact composer, direct vision/command shortcuts, keyboard-aware compact mode on Android 11+, three persisted themes and three font sizes. Adds cat and turtle vector avatars, live customization preview for all five runtime states, color/style/name/motion selection and reset-before-save. Preserves prior local-only inference, permissions and history. Four JVM policy test groups added; Android layout/accessibility and device checks remain pending.
+- Adds a native four-page shell (Home/Dashboard, Chat, Tools, Settings) with bottom navigation and Home back behavior. Dashboard shows actual operation state, local history count and model-file readiness without claiming inference was verified. Tools reuse existing camera/screenshot, dictation and explicit command flow; settings retain model import/delete, chat clearing and appearance. Chat draft survives page switches; voice stops when leaving chat. Keyboard and short-height layouts compact Chat; themes apply to all pages. Four JVM policy test groups cover navigation, readiness, vision gating and compact layout. No new permissions or memory features. CI and physical-device UI tests pending.
+
+## Inserted PATCH-068-D1 — chat interface and customization studio (CI verified)
+
+- Adds native chat bubbles with selectable bilingual text, a compact composer, direct vision/command shortcuts, keyboard-aware compact mode on Android 11+, three persisted themes and three font sizes. Adds cat and turtle vector avatars, live customization preview for all five runtime states, color/style/name/motion selection and reset-before-save. Preserves prior local-only inference, permissions and history. Four JVM policy test groups added; D1 CI [49577235654](https://github.com/clawahmed-web/abshdy/actions/runs/49577235654) passed Node 250/252 (2 skipped, 0 failures), backup, Android JVM tests, APK build, no-INTERNET permission check and publication. [OCR 49577235694](https://github.com/clawahmed-web/abshdy/actions/runs/49577235694) passed. [D1 preview](https://github.com/clawahmed-web/abshdy/releases/tag/preview-bd1915152fe6) published a 49,920,981-byte APK. Physical layout and customization behavior remain unverified.
 
 ## Inserted PATCH-068-D — Android interactive avatar (CI verified)
 

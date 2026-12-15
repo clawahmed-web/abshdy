@@ -96,6 +96,21 @@ class LocalChatActivity : Activity() {
     private lateinit var rootLayout: LinearLayout
     private lateinit var chatUi: ChatUiProfile
     private val themedButtons=mutableListOf<Button>()
+    private val dashboardLabels=mutableListOf<TextView>()
+    private val dashboardCards=mutableListOf<LinearLayout>()
+    private val pages=linkedMapOf<AssistantPage,View>()
+    private val navButtons=linkedMapOf<AssistantPage,Button>()
+    private var page=AssistantPage.HOME
+    private var imeVisible=false
+    private lateinit var navBar: LinearLayout
+    private lateinit var dashboardState: TextView
+    private lateinit var dashboardModel: TextView
+    private lateinit var dashboardMessages: TextView
+    private lateinit var chatQuick: LinearLayout
+    private lateinit var chatVoice: LinearLayout
+    private lateinit var homeVision: Button
+    private lateinit var toolsVision: Button
+    private lateinit var toolsVoice: Button
     private lateinit var question: EditText
     private lateinit var send: Button
     private lateinit var install: Button
@@ -145,19 +160,11 @@ class LocalChatActivity : Activity() {
         avatar.importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_YES
         avatar.contentDescription="تخصيص الشخصية / Customize character"
         refreshAvatar()
-        val toolsToggle=button("الأدوات والنموذج / Tools") {}
-        root.addView(toolsToggle)
-        val toolPanel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
-        val toolScroll=ScrollView(this).apply {
-            addView(toolPanel)
-            visibility=View.GONE
-            isFillViewport=false
-        }
-        toolsToggle.setOnClickListener {
-            val open=toolScroll.visibility!=View.VISIBLE
-            toolScroll.visibility=if(open) View.VISIBLE else View.GONE
-            toolsToggle.text=if(open) "إخفاء الأدوات / Hide tools" else "الأدوات والنموذج / Tools"
-        }
+        val settingsPanel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+        val settingsPage=ScrollView(this).apply { addView(settingsPanel); isFillViewport=true }
+        val chatPage=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+        val toolsPanel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+        val toolsPage=ScrollView(this).apply { addView(toolsPanel); isFillViewport=true }
         status = TextView(this).apply {
             setTextColor(light)
             textSize = 14f
@@ -166,7 +173,8 @@ class LocalChatActivity : Activity() {
         }
         status.maxLines=3
         root.addView(status)
-        root.addView(toolScroll,LinearLayout.LayoutParams(-1,dp(160)))
+        settingsPanel.addView(sectionLabel("النموذج والتخصيص / Model & appearance",true))
+        settingsPanel.addView(button("تخصيص الشخصية والواجهة / Appearance") { customizeAvatar() })
         install = button("استيراد نموذج / Import model") {
             @Suppress("DEPRECATION")
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
@@ -175,15 +183,14 @@ class LocalChatActivity : Activity() {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }, 901)
         }
-        toolPanel.addView(install)
+        settingsPanel.addView(install)
         modelGuide = button("موديل نصي محلي مقترح") { showRecommendedModel() }
-        toolPanel.addView(modelGuide)
+        settingsPanel.addView(modelGuide)
         imageButton = button("رؤية / كاميرا / شاشة") { chooseImageTask() }
         val quickActions=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL }
         quickActions.addView(imageButton,LinearLayout.LayoutParams(0,-2,1f))
-        val commandQuick=button("أمر / Command") { if(commandButton.isEnabled) commandButton.performClick() else status.text="جارٍ العمل / Busy" }
-        quickActions.addView(commandQuick,LinearLayout.LayoutParams(0,-2,1f))
-        root.addView(quickActions)
+        chatQuick=quickActions
+        chatPage.addView(quickActions)
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         clear = button("محادثة جديدة") {
             AlertDialog.Builder(this).setMessage("حذف سجل المحادثة المحلية؟")
@@ -208,14 +215,15 @@ class LocalChatActivity : Activity() {
         }
         actions.addView(clear,LinearLayout.LayoutParams(0,dp(48),1f))
         actions.addView(deleteModel,LinearLayout.LayoutParams(0,dp(48),1f))
-        toolPanel.addView(actions)
+        settingsPanel.addView(sectionLabel("إدارة البيانات المحلية / Local data",true))
+        settingsPanel.addView(actions)
         transcript = LinearLayout(this).apply {
             orientation=LinearLayout.VERTICAL
             layoutDirection=View.LAYOUT_DIRECTION_LTR
             setPadding(dp(3),dp(8),dp(3),dp(8))
         }
         scroll = ScrollView(this).apply { addView(transcript); isFillViewport=true }
-        root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
+        chatPage.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
         question = EditText(this).apply {
             hint = "اكتب سؤالًا بالعربي أو الإنجليزي"
             setHintTextColor(Color.LTGRAY); setTextColor(light)
@@ -228,7 +236,7 @@ class LocalChatActivity : Activity() {
         composer.addView(question,LinearLayout.LayoutParams(0,-2,1f))
         send = button("إرسال / Send") { generate() }
         composer.addView(send,LinearLayout.LayoutParams(-2,-2).apply { marginStart=dp(6) })
-        root.addView(composer)
+        chatPage.addView(composer)
         voice = LocalVoice(this, { status.text = it }, { spoken ->
             if (!busy && !disposed) {
                 question.setText(spoken)
@@ -260,26 +268,18 @@ class LocalChatActivity : Activity() {
         voiceRow.addView(mic, LinearLayout.LayoutParams(0, dp(48), 1f))
         voiceRow.addView(readReply, LinearLayout.LayoutParams(0, dp(48), 1f))
         voiceRow.addView(stopVoice,LinearLayout.LayoutParams(0,dp(48),1f))
-        root.addView(voiceRow)
+        chatVoice=voiceRow
+        chatPage.addView(voiceRow)
         if(Build.VERSION.SDK_INT>=30) root.setOnApplyWindowInsetsListener { view,insets ->
             val bars=insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
             val ime=insets.getInsets(WindowInsets.Type.ime())
-            val typing=insets.isVisible(WindowInsets.Type.ime())
+            imeVisible=insets.isVisible(WindowInsets.Type.ime())
             view.setPadding(dp(12)+bars.left,dp(8)+bars.top,dp(12)+bars.right,dp(6)+maxOf(bars.bottom,ime.bottom))
-            avatar.visibility=if(typing) View.GONE else View.VISIBLE
-            toolsToggle.visibility=if(typing) View.GONE else View.VISIBLE
-            quickActions.visibility=if(typing) View.GONE else View.VISIBLE
-            if(typing) {
-                toolScroll.visibility=View.GONE
-                toolsToggle.text="الأدوات والنموذج / Tools"
-            }
-            voiceRow.visibility=if(typing) View.GONE else View.VISIBLE
-            status.maxLines=if(typing)1 else 3
+            updateCompactLayout()
             insets
         }
         val commands = LocalCommandRunner(this) { status.text = it }
-        val commandRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        commandButton = button("تنفيذ أمر / Run command") {
+        commandButton = button("تنفيذ أمر / Command") {
             voice.stop()
             commands.run(question.text.toString())
         }
@@ -287,17 +287,129 @@ class LocalChatActivity : Activity() {
             AlertDialog.Builder(this).setTitle("أوامر الجهاز المحلية / Local commands")
                 .setMessage(LocalCommandRunner.HELP).setPositiveButton("OK", null).show()
         }
-        commandRow.addView(commandButton, LinearLayout.LayoutParams(0, dp(48), 1f))
-        commandRow.addView(commandHelp, LinearLayout.LayoutParams(0, dp(48), 1f))
-        toolPanel.addView(commandRow)
+        quickActions.addView(commandButton,LinearLayout.LayoutParams(0,-2,1f))
+        toolsPanel.addView(sectionLabel("الرؤية والصوت / Vision & voice",true))
+        toolsVision=button("تحليل صورة أو كاميرا أو شاشة / Vision") { navigate(AssistantPage.CHAT); chooseImageTask() }
+        toolsPanel.addView(toolsVision)
+        toolsVoice=button("إملاء صوتي / Dictation") { navigate(AssistantPage.CHAT); mic.performClick() }
+        toolsPanel.addView(toolsVoice)
+        toolsPanel.addView(sectionLabel("أوامر الجهاز / Device commands",true))
+        toolsPanel.addView(sectionLabel("اكتب أمرًا في المحادثة ثم اضغط تنفيذ أمر؛ لن يُنفذ شيء بمجرد فتح هذه الصفحة. / Enter an explicit command in chat, then tap Command."))
+        toolsPanel.addView(button("فتح المحادثة لكتابة أمر / Open command composer") { navigate(AssistantPage.CHAT); question.requestFocus() })
+        toolsPanel.addView(commandHelp)
+        toolsPanel.addView(sectionLabel("العمليات تعمل محليًا ضمن صلاحيات Android. / Local actions use Android permissions."))
+        pages[AssistantPage.HOME]=buildDashboard()
+        pages[AssistantPage.CHAT]=chatPage
+        pages[AssistantPage.TOOLS]=toolsPage
+        pages[AssistantPage.SETTINGS]=settingsPage
+        for(pane in pages.values) {
+            pane.visibility=View.GONE
+            root.addView(pane,LinearLayout.LayoutParams(-1,0,1f))
+        }
+        navBar=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; layoutDirection=View.LAYOUT_DIRECTION_LTR }
+        for(tab in AssistantPage.values()) {
+            val item=button(tab.label) { navigate(tab) }.apply {
+                minWidth=0; minimumWidth=0; textSize=12f; maxLines=2
+                setPadding(dp(2),dp(4),dp(2),dp(4))
+                contentDescription=tab.label.replace("\n"," / ")
+            }
+            navButtons[tab]=item
+            navBar.addView(item,LinearLayout.LayoutParams(0,dp(54),1f))
+        }
+        root.addView(navBar)
+        root.isFocusableInTouchMode=true
         setContentView(root)
+        root.requestFocus()
+        if(Build.VERSION.SDK_INT>=33) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { handlePageBack() }
+        }
         voice.initialize()
         root.requestApplyInsets()
         restore()
         applyTheme()
         render()
         setBusy(false, initialModelStatus())
+        navigate(AssistantPage.HOME)
     }
+
+    private fun sectionLabel(label:String, title:Boolean=false): TextView=TextView(this).apply {
+        text=label; textSize=if(title)19f else 14f
+        if(title)setTypeface(typeface,android.graphics.Typeface.BOLD)
+        setPadding(dp(8),dp(9),dp(8),dp(6))
+        dashboardLabels.add(this)
+    }
+    private fun buildDashboard(): ScrollView {
+        val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+        panel.addView(sectionLabel("لوحة التحكم / Dashboard",true))
+        val summary=LinearLayout(this).apply {
+            orientation=LinearLayout.VERTICAL; setPadding(dp(10),dp(8),dp(10),dp(8))
+        }
+        dashboardCards.add(summary)
+        dashboardState=sectionLabel("")
+        dashboardModel=sectionLabel("")
+        dashboardMessages=sectionLabel("")
+        summary.addView(dashboardState); summary.addView(dashboardModel); summary.addView(dashboardMessages)
+        panel.addView(summary,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(10) })
+        panel.addView(sectionLabel("ابدأ / Quick actions",true))
+        panel.addView(button("فتح المحادثة / Open chat") { navigate(AssistantPage.CHAT) })
+        homeVision=button("الرؤية المحلية / Analyze image") { navigate(AssistantPage.CHAT); chooseImageTask() }
+        panel.addView(homeVision)
+        panel.addView(button("أدوات الجهاز / Device tools") { navigate(AssistantPage.TOOLS) })
+        panel.addView(button("النموذج والتخصيص / Settings") { navigate(AssistantPage.SETTINGS) })
+        panel.addView(sectionLabel("خصوصية: لا يحتاج هذا الإصدار إلى اتصال بسيرفر ولا يملك إذن الإنترنت. / This build has no Internet permission."))
+        return ScrollView(this).apply { addView(panel); isFillViewport=true }
+    }
+    private fun refreshDashboard() {
+        if(!::dashboardState.isInitialized)return
+        val current=AvatarPolicy.state(busy,inference,voicePhase)
+        dashboardState.text="الحالة / State: "+current.label
+        dashboardModel.text=DashboardPolicy.readiness(model.isFile,isRecommendedTextOnlyModel()).label
+        dashboardMessages.text="رسائل الجلسة المحلية / Local messages: "+history.size.coerceAtMost(40)
+        val allowed=DashboardPolicy.canOfferVision(model.isFile,isRecommendedTextOnlyModel(),busy)
+        homeVision.isEnabled=allowed
+        toolsVision.isEnabled=allowed
+        toolsVoice.isEnabled=!busy
+    }
+    private fun navigate(next:AssistantPage) {
+        if(!pages.containsKey(next))return
+        if(next!=page && page==AssistantPage.CHAT) {
+            voice.stop()
+            question.clearFocus()
+            (getSystemService(INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager)
+                ?.hideSoftInputFromWindow(question.windowToken,0)
+        }
+        page=next
+        for((tab,view) in pages)view.visibility=if(tab==next)View.VISIBLE else View.GONE
+        refreshNavigation()
+        updateCompactLayout()
+        refreshDashboard()
+        if(next==AssistantPage.CHAT)scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+    }
+    private fun refreshNavigation() {
+        val theme=chatUi.theme
+        for((tab,item) in navButtons) {
+            val selected=tab==page
+            item.isSelected=selected
+            item.backgroundTintList=android.content.res.ColorStateList.valueOf(
+                ChatUiPolicy.color(if(selected)avatarProfile.accent.rgb else theme.surface))
+            item.setTextColor(ChatUiPolicy.color(if(selected)0x14202C else theme.foreground))
+        }
+    }
+    private fun updateCompactLayout() {
+        if(!::navBar.isInitialized)return
+        val compact=DashboardPolicy.compact(page,imeVisible,resources.configuration.screenHeightDp)
+        avatar.visibility=if(compact)View.GONE else View.VISIBLE
+        chatQuick.visibility=if(compact)View.GONE else View.VISIBLE
+        chatVoice.visibility=if(compact)View.GONE else View.VISIBLE
+        navBar.visibility=if(page==AssistantPage.CHAT && imeVisible)View.GONE else View.VISIBLE
+        status.maxLines=if(compact)1 else 3
+    }
+    private fun handlePageBack() {
+        val previous=DashboardPolicy.back(page)
+        if(previous==null)finish() else navigate(previous)
+    }
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() { handlePageBack() }
 
     private fun refreshAvatar() {
         if(!::avatar.isInitialized || !::avatarProfile.isInitialized)return
@@ -306,6 +418,7 @@ class LocalChatActivity : Activity() {
         avatarStatus.text=state.label+" • Local"
         avatarStatus.setTextColor(ChatUiPolicy.accentText(chatUi.theme,avatarProfile.accent))
         avatar.update(avatarProfile,state)
+        refreshDashboard()
     }
     private fun rounded(rgb:Int,radius:Int=16): android.graphics.drawable.GradientDrawable =
         android.graphics.drawable.GradientDrawable().apply {
@@ -340,6 +453,9 @@ class LocalChatActivity : Activity() {
             b.setTextColor(android.content.res.ColorStateList(arrayOf(intArrayOf(-android.R.attr.state_enabled),intArrayOf()),
                 intArrayOf(ChatUiPolicy.color(theme.muted),ChatUiPolicy.color(ink))))
         }
+        for(label in dashboardLabels)label.setTextColor(ChatUiPolicy.color(theme.foreground))
+        for(card in dashboardCards)card.background=rounded(theme.surface)
+        refreshNavigation()
         refreshAvatar()
     }
     private fun customizeAvatar() {
@@ -431,7 +547,8 @@ class LocalChatActivity : Activity() {
         deleteModel.isEnabled=!value && model.isFile
         send.isEnabled=!value && model.isFile
         question.isEnabled=!value
-        imageButton.isEnabled=!value && model.isFile && !isRecommendedTextOnlyModel()
+        imageButton.isEnabled=DashboardPolicy.canOfferVision(model.isFile,isRecommendedTextOnlyModel(),value)
+        refreshDashboard()
     }
     private fun finishWork(message:String, action:(()->Unit)?=null) = runOnUiThread {
         if(!disposed) { action?.invoke(); setBusy(false,message) }
@@ -488,11 +605,13 @@ class LocalChatActivity : Activity() {
             transcript.addView(row,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(10) })
         }
         scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+        refreshDashboard()
     }
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
         if(::transcript.isInitialized) render()
+        updateCompactLayout()
     }
     @Suppress("DEPRECATION")
     override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?) {
