@@ -3,6 +3,11 @@
 #include "CrossingOpeningWeather.h"
 #include "CrossingOpeningAudio.h"
 #include "CrossingOpeningDialogue.h"
+#include "CrossingOpeningCinematics.h"
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "CollisionQueryParams.h"
+#include "CollisionShape.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Components/AudioComponent.h"
@@ -264,7 +269,7 @@ float ACrossingOpeningGameMode::GetObjectiveDistance()const{
  return Pawn?static_cast<float>(FVector::Dist2D(Pawn->GetActorLocation(),Origin+Objective())):MAX_flt;
 }
 bool ACrossingOpeningGameMode::CanChooseOpening()const{
- if(!bBuilt||bOpeningMenu)return false;
+ if(!bBuilt||!CrossingOpeningCinematics::CanAdvance(bOpeningMenu,IsOpeningCinematic(),true))return false;
  switch(Stage){
  case ECrossingOpeningStage::Desert:case ECrossingOpeningStage::CityEntry:case ECrossingOpeningStage::Arrest:case ECrossingOpeningStage::Prison:case ECrossingOpeningStage::King:return GetObjectiveDistance()<=260.f;
  default:return true;
@@ -272,7 +277,7 @@ bool ACrossingOpeningGameMode::CanChooseOpening()const{
 }
 bool ACrossingOpeningGameMode::Advance(ECrossingOpeningStage Next,const FVector& Destination){
  if(!MoveTo(Destination))return false;
- Stage=Next;SaveOpening();return true;
+ Stage=Next;SaveOpening();BeginOpeningCinematic();return true;
 }
 bool ACrossingOpeningGameMode::MoveTo(const FVector& Pos){
  auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr;
@@ -298,9 +303,9 @@ bool ACrossingOpeningGameMode::ChooseOpening(int32 Index){
  case ECrossingOpeningStage::Arrest:
   return Index==0&&Advance(ECrossingOpeningStage::Prison,FVector(10200,0,0));
  case ECrossingOpeningStage::Prison:
-  Stage=Index==0?ECrossingOpeningStage::EscapePending:ECrossingOpeningStage::StayPending;SaveOpening();return true;
+  Stage=Index==0?ECrossingOpeningStage::EscapePending:ECrossingOpeningStage::StayPending;SaveOpening();BeginOpeningCinematic();return true;
  case ECrossingOpeningStage::King:
-  Stage=Index==0?ECrossingOpeningStage::RoyalStatus:ECrossingOpeningStage::Coronation;SaveOpening();return true;
+  Stage=Index==0?ECrossingOpeningStage::RoyalStatus:ECrossingOpeningStage::Coronation;SaveOpening();BeginOpeningCinematic();return true;
  default:
   return Index==0&&NewOpening();
  }
@@ -334,7 +339,7 @@ bool ACrossingOpeningGameMode::ContinueOpening(){
  if(!bBuilt||!ReadOpeningCheckpoint(Saved,SavedMemory,SavedMinute)||!MoveTo(OpeningCheckpointPosition(Saved))){
   SaveStatus=TEXT("No valid checkpoint or restore failed");return false;
  }
- StopOpeningVoice();LastVoiceLine=-1;
+ FinishOpeningCinematic(false);StopOpeningVoice();LastVoiceLine=-1;
  Stage=Saved;DialogueMemory=SavedMemory;WorldMinute=SavedMinute;LastLightingMinute=-1;UpdateOpeningLighting();
  if(bOpeningMenu){
   bOpeningMenu=false;
@@ -345,13 +350,13 @@ bool ACrossingOpeningGameMode::ContinueOpening(){
 }
 bool ACrossingOpeningGameMode::NewOpening(){
  if(!bBuilt||!MoveTo(FVector::ZeroVector)){SaveStatus=TEXT("New game failed");return false;}
- StopOpeningVoice();LastVoiceLine=-1;
+ FinishOpeningCinematic(false);StopOpeningVoice();LastVoiceLine=-1;
  Stage=ECrossingOpeningStage::Farm;DialogueMemory=0;WorldMinute=CrossingOpeningClock::StartMinute;LastLightingMinute=-1;UpdateOpeningLighting();
  if(bOpeningMenu){
   bOpeningMenu=false;
   if(auto* PC=GetWorld()->GetFirstPlayerController()){PC->SetIgnoreMoveInput(false);PC->SetIgnoreLookInput(false);}
  }
- SaveOpening();return true;
+ SaveOpening();BeginOpeningCinematic();return true;
 }
 FString ACrossingOpeningGameMode::GetOptionalDialogueLabel()const{
  if(bOpeningMenu)return FString();
@@ -567,7 +572,7 @@ void ACrossingOpeningGameMode::UpdateOpeningVoice(float DeltaSeconds){
  if(bOpeningMenu||!bOpeningAudioEnabled||Index<0){StopOpeningVoice();LastVoiceLine=-1;return;}
  if(Index!=LastVoiceLine){
   StopOpeningVoice();
-  if(!CanChooseOpening())return;
+  if(!CanChooseOpening()&&!IsOpeningCinematic())return;
   LastVoiceLine=Index;
   const auto& Line=Lines[Index];
   const FString Name=FString::Printf(TEXT("Voice_%s_%s"),bOpeningArabic?TEXT("AR"):TEXT("EN"),UTF8_TO_TCHAR(Line.key));
@@ -607,7 +612,61 @@ void ACrossingOpeningGameMode::UpdateOpeningVoice(float DeltaSeconds){
   if(Mesh&&Mesh->FindMorphTarget(TEXT("jawOpen")))Body->SetMorphTarget(TEXT("jawOpen"),Jaw(VoiceElapsed,VoiceDuration,true));
  }
 }
+float ACrossingOpeningGameMode::GetOpeningCinematicProgress()const{
+ return CrossingOpeningCinematics::Progress(CinematicElapsed,CinematicDuration);
+}
+void ACrossingOpeningGameMode::BeginOpeningCinematic(){
+ using namespace CrossingOpeningCinematics;
+ FinishOpeningCinematic(false);
+ const int Index=static_cast<int>(Stage);
+ auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr;
+ auto* Pawn=PC?PC->GetPawn():nullptr;
+ if(!Pawn||!ValidStage(Index)||bOpeningMenu)return;
+ if(!IsValid(OpeningCinematicCamera)){
+  FActorSpawnParameters Params;Params.Owner=this;Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+  OpeningCinematicCamera=GetWorld()->SpawnActor<ACameraActor>(Pawn->GetActorLocation(),FRotator::ZeroRotator,Params);
+ }
+ if(!IsValid(OpeningCinematicCamera))return;
+ if(auto* Camera=OpeningCinematicCamera->GetCameraComponent())Camera->SetFieldOfView(70.f);
+ CinematicController=PC;CinematicElapsed=0.f;CinematicDuration=Shots[Index].seconds;
+ if(auto* Character=Cast<ACharacter>(Pawn)){Character->StopJumping();Character->GetCharacterMovement()->StopMovementImmediately();}
+ PC->SetIgnoreMoveInput(true);PC->SetIgnoreLookInput(true);
+ UpdateOpeningCinematic(0.f);
+ if(IsOpeningCinematic())PC->SetViewTargetWithBlend(OpeningCinematicCamera.Get(),.20f);
+}
+void ACrossingOpeningGameMode::UpdateOpeningCinematic(float DeltaSeconds){
+ using namespace CrossingOpeningCinematics;
+ if(!IsOpeningCinematic())return;
+ auto* PC=CinematicController.Get();auto* Pawn=PC?PC->GetPawn():nullptr;
+ const int Index=static_cast<int>(Stage);
+ if(!Pawn||!IsValid(OpeningCinematicCamera)||!ValidStage(Index)){FinishOpeningCinematic(false);return;}
+ CinematicElapsed+=FMath::Max(0.f,DeltaSeconds);
+ if(Finished(CinematicElapsed,CinematicDuration)){FinishOpeningCinematic(true);return;}
+ const auto& Shot=Shots[Index];
+ const float P=GetOpeningCinematicProgress();
+ const FVector Focus=Pawn->GetActorLocation()+FVector(0,0,45);
+ const FVector Desired=Focus+FVector(-Blend(Shot.startBack,Shot.endBack,P),Blend(Shot.startSide,Shot.endSide,P),Shot.height);
+ FCollisionQueryParams Query(SCENE_QUERY_STAT(OpeningCinematicCamera),false,Pawn);
+ Query.AddIgnoredActor(OpeningCinematicCamera.Get());
+ FHitResult Hit;
+ const bool bBlocked=GetWorld()->SweepSingleByChannel(Hit,Focus,Desired,FQuat::Identity,ECC_Camera,FCollisionShape::MakeSphere(12.f),Query);
+ const FVector Position=bBlocked?Hit.Location:Desired;
+ if((bBlocked&&Hit.bStartPenetrating)||FVector::DistSquared(Position,Focus)<FMath::Square(60.0)){FinishOpeningCinematic(false);return;}
+ OpeningCinematicCamera->SetActorLocationAndRotation(Position,(Focus-Position).Rotation());
+}
+void ACrossingOpeningGameMode::FinishOpeningCinematic(bool bBlend){
+ if(!IsOpeningCinematic())return;
+ CinematicDuration=0.f;CinematicElapsed=0.f;
+ if(auto* PC=CinematicController.Get()){
+  PC->SetIgnoreMoveInput(false);PC->SetIgnoreLookInput(false);
+  if(auto* Pawn=PC->GetPawn())PC->SetViewTargetWithBlend(Pawn,bBlend?.25f:0.f);
+ }
+ CinematicController.Reset();
+}
+void ACrossingOpeningGameMode::SkipOpeningCinematic(){FinishOpeningCinematic(true);}
 void ACrossingOpeningGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason){
+ FinishOpeningCinematic(false);
+ if(IsValid(OpeningCinematicCamera))OpeningCinematicCamera->Destroy();
  StopOpeningVoice();
  for(auto& Audio:OpeningAudioCurrent)if(IsValid(Audio))Audio->Stop();
  for(auto& Audio:OpeningAudioOutgoing)if(IsValid(Audio))Audio->Stop();
@@ -616,10 +675,11 @@ void ACrossingOpeningGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
 void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
  Super::Tick(DeltaSeconds);
  if(bBuilt&&!bOpeningMenu){
-  WorldMinute=CrossingOpeningClock::Advance(WorldMinute,DeltaSeconds);
+  if(!IsOpeningCinematic())WorldMinute=CrossingOpeningClock::Advance(WorldMinute,DeltaSeconds);
   UpdateOpeningLighting();
   UpdateOpeningAudio();
   UpdateOpeningVoice(DeltaSeconds);
+  UpdateOpeningCinematic(DeltaSeconds);
  }
  if(auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr){
   if(auto* Pawn=PC->GetPawn())if(bBuilt&&Pawn->GetActorLocation().Z<Origin.Z-280.f){
@@ -633,11 +693,12 @@ void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
    case ECrossingOpeningStage::Prison:case ECrossingOpeningStage::EscapePending:case ECrossingOpeningStage::StayPending:Safe=FVector(10200,0,0);break;
    default:break;
    }
-   MoveTo(Safe);
+   FinishOpeningCinematic(false);MoveTo(Safe);
   }
   if(bBuilt&&PC->WasInputKeyJustPressed(EKeys::F9)){
    ContinueOpening();
   }
+  else if(IsOpeningCinematic()&&PC->WasInputKeyJustPressed(EKeys::F11))SkipOpeningCinematic();
   else if(bBuilt&&!bOpeningMenu&&PC->WasInputKeyJustPressed(EKeys::F5))SaveOpening();
   else if(bBuilt&&!bOpeningMenu&&PC->WasInputKeyJustPressed(EKeys::F6))ToggleOpeningWeatherEffects();
   else if(bBuilt&&!bOpeningMenu&&PC->WasInputKeyJustPressed(EKeys::F7))ToggleOpeningAudio();
