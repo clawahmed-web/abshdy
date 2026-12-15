@@ -1,0 +1,7 @@
+#include "../Source/Crossing/Public/CrossingOpeningNeeds.h"
+#include <cassert>
+#include <cstdio>
+using namespace CrossingOpeningNeeds;
+int main(){int cases=0;for(int from=0;from<20;++from)for(int mid=0;mid<20;++mid)for(int to=0;to<20;++to){State s;assert(Drink(s,0));assert(!Drink(s,0));const bool a=Cross(s,from,mid);assert(a==(from!=mid));assert(s.restroom==0);assert(!Cross(s,mid,mid));const bool b=Cross(s,mid,to);assert(b==(mid!=to));assert(s.crossings==int(a)+int(b));assert(s.restroom==(a&&b?65:0));State r;assert(Decode(Encode(s),r)&&Encode(r)==Encode(s));++cases;}
+int roundtrips=0;for(int stage=0;stage<12;++stage)for(int h=0;h<=100;h+=10)for(int f=0;f<=100;f+=10)for(int stress=0;stress<=100;stress+=10){State s=Legacy(stage);s.hunger=h;s.fatigue=f;s.stress=stress;assert(ValidOpening(s,stage));State r;assert(Decode(Encode(s),r)&&ValidOpening(r,stage));assert(Regen(r)==(h>=75||f>=75||stress>=75?2:5));++roundtrips;}
+State s;assert(Drink(s,1));assert(Cross(s,0,1));assert(ValidOpening(s,2));assert(!ValidOpening(s,3));assert(s.due==2);Enter(s,5,0);assert(s.stress==37);Elapse(s,480,540);assert(s.hunger==13&&s.fatigue==12);assert(Rest(s)&&s.stress==22&&s.fatigue==0&&s.hunger==16);State old=s;for(auto bad:{"1,2,3,4,5,6","1,2,3,4,5,6,7,8","01,2,3,0,0,0,0","101,2,3,0,0,0,0","1,2,3,0,0,0,2","1,2,3,0,0,0,-1"}){assert(!Decode(bad,s));assert(Encode(s)==Encode(old));}std::printf("PASS: %d crossing sequences; %d opening save roundtrips; targeted checks passed\n",cases,roundtrips);}
