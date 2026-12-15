@@ -2,6 +2,9 @@
 #include "CrossingOpeningClock.h"
 #include "CrossingOpeningWeather.h"
 #include "CrossingOpeningAudio.h"
+#include "CrossingOpeningDialogue.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "Components/AudioComponent.h"
 #include "Sound/SoundBase.h"
 #include "Engine/ExponentialHeightFog.h"
@@ -331,6 +334,7 @@ bool ACrossingOpeningGameMode::ContinueOpening(){
  if(!bBuilt||!ReadOpeningCheckpoint(Saved,SavedMemory,SavedMinute)||!MoveTo(OpeningCheckpointPosition(Saved))){
   SaveStatus=TEXT("No valid checkpoint or restore failed");return false;
  }
+ StopOpeningVoice();LastVoiceLine=-1;
  Stage=Saved;DialogueMemory=SavedMemory;WorldMinute=SavedMinute;LastLightingMinute=-1;UpdateOpeningLighting();
  if(bOpeningMenu){
   bOpeningMenu=false;
@@ -341,6 +345,7 @@ bool ACrossingOpeningGameMode::ContinueOpening(){
 }
 bool ACrossingOpeningGameMode::NewOpening(){
  if(!bBuilt||!MoveTo(FVector::ZeroVector)){SaveStatus=TEXT("New game failed");return false;}
+ StopOpeningVoice();LastVoiceLine=-1;
  Stage=ECrossingOpeningStage::Farm;DialogueMemory=0;WorldMinute=CrossingOpeningClock::StartMinute;LastLightingMinute=-1;UpdateOpeningLighting();
  if(bOpeningMenu){
   bOpeningMenu=false;
@@ -522,6 +527,7 @@ void ACrossingOpeningGameMode::UpdateOpeningAudio(){
 }
 void ACrossingOpeningGameMode::ToggleOpeningAudio(){
  bOpeningAudioEnabled=!bOpeningAudioEnabled;
+ StopOpeningVoice();LastVoiceLine=-1;
  if(bBuilt)UpdateOpeningAudio();
 }
 FString ACrossingOpeningGameMode::GetOpeningAudioText()const{
@@ -534,7 +540,75 @@ FString ACrossingOpeningGameMode::GetOpeningAudioText()const{
  }
  return FString::Printf(TEXT("Audio: %d/%d layers playing"),Active,Requested);
 }
+FString ACrossingOpeningGameMode::GetOpeningSubtitle()const{
+ const int Index=CrossingOpeningDialogue::Select(static_cast<int>(Stage),DialogueMemory);
+ if(bOpeningMenu||Index<0)return FString();
+ const auto& Line=CrossingOpeningDialogue::Lines[Index];
+ return UTF8_TO_TCHAR(bOpeningArabic?Line.ar:Line.en);
+}
+void ACrossingOpeningGameMode::StopOpeningVoice(){
+ if(IsValid(OpeningVoice))OpeningVoice->Stop();
+ OpeningVoice=nullptr;
+ if(IsValid(OpeningVoiceSpeaker)&&OpeningVoiceSpeaker->Body){
+  auto* Mesh=OpeningVoiceSpeaker->Body->GetSkeletalMeshAsset();
+  if(Mesh&&Mesh->FindMorphTarget(TEXT("jawOpen")))OpeningVoiceSpeaker->Body->SetMorphTarget(TEXT("jawOpen"),0.f);
+ }
+ OpeningVoiceSpeaker=nullptr;VoiceElapsed=0.f;VoiceDuration=0.f;
+}
+void ACrossingOpeningGameMode::ToggleOpeningLanguage(){
+ bOpeningArabic=!bOpeningArabic;ReplayOpeningVoice();
+}
+void ACrossingOpeningGameMode::ReplayOpeningVoice(){
+ StopOpeningVoice();LastVoiceLine=-1;
+}
+void ACrossingOpeningGameMode::UpdateOpeningVoice(float DeltaSeconds){
+ using namespace CrossingOpeningDialogue;
+ const int Index=Select(static_cast<int>(Stage),DialogueMemory);
+ if(bOpeningMenu||!bOpeningAudioEnabled||Index<0){StopOpeningVoice();LastVoiceLine=-1;return;}
+ if(Index!=LastVoiceLine){
+  StopOpeningVoice();
+  if(!CanChooseOpening())return;
+  LastVoiceLine=Index;
+  const auto& Line=Lines[Index];
+  const FString Name=FString::Printf(TEXT("Voice_%s_%s"),bOpeningArabic?TEXT("AR"):TEXT("EN"),UTF8_TO_TCHAR(Line.key));
+  const FName Key(*Name);
+  USoundBase* Sound=nullptr;
+  if(const auto* Override=OpeningAudioOverrides.Find(Key))Sound=Override->LoadSynchronous();
+  else {
+   const FString Path=FString::Printf(TEXT("/Game/Generated/Audio/Opening/Voice/%s.%s"),*Name,*Name);
+   Sound=LoadObject<USoundBase>(nullptr,*Path,nullptr,LOAD_NoWarn);
+  }
+  if(!Sound){
+   if(!MissingOpeningAudio.Contains(Key)){MissingOpeningAudio.Add(Key);UE_LOG(LogTemp,Warning,TEXT("Opening voice asset missing: %s"),*Name);}
+   return;
+  }
+  OpeningVoice=UGameplayStatics::CreateSound2D(this,Sound,.8f,1.f,0.f,nullptr,false,true);
+  if(!IsValid(OpeningVoice))return;
+  const float Duration=Sound->GetDuration();
+  VoiceDuration=FMath::IsFinite(Duration)&&Duration>0.f&&Duration<=300.f?Duration:Line.seconds;
+  const FName Speaker(UTF8_TO_TCHAR(Line.speaker));
+  const auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0);
+  double Best=FMath::Square(1000.0);
+  if(Pawn)for(const auto& Actor:Geometry){
+   auto* NPC=Cast<ACrossingNPC>(Actor.Get());
+   if(!IsValid(NPC)||NPC->CharacterId!=Speaker)continue;
+   const double Distance=FVector::DistSquared2D(NPC->GetActorLocation(),Pawn->GetActorLocation());
+   if(Distance<Best){Best=Distance;OpeningVoiceSpeaker=NPC;}
+  }
+  OpeningVoice->Play();
+  return;
+ }
+ if(!IsValid(OpeningVoice))return;
+ VoiceElapsed+=FMath::Max(0.f,DeltaSeconds);
+ if(!OpeningVoice->IsPlaying()||VoiceElapsed>=VoiceDuration){StopOpeningVoice();return;}
+ if(IsValid(OpeningVoiceSpeaker)&&OpeningVoiceSpeaker->Body){
+  auto* Body=OpeningVoiceSpeaker->Body.Get();
+  auto* Mesh=Body->GetSkeletalMeshAsset();
+  if(Mesh&&Mesh->FindMorphTarget(TEXT("jawOpen")))Body->SetMorphTarget(TEXT("jawOpen"),Jaw(VoiceElapsed,VoiceDuration,true));
+ }
+}
 void ACrossingOpeningGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason){
+ StopOpeningVoice();
  for(auto& Audio:OpeningAudioCurrent)if(IsValid(Audio))Audio->Stop();
  for(auto& Audio:OpeningAudioOutgoing)if(IsValid(Audio))Audio->Stop();
  Super::EndPlay(EndPlayReason);
@@ -545,6 +619,7 @@ void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
   WorldMinute=CrossingOpeningClock::Advance(WorldMinute,DeltaSeconds);
   UpdateOpeningLighting();
   UpdateOpeningAudio();
+  UpdateOpeningVoice(DeltaSeconds);
  }
  if(auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr){
   if(auto* Pawn=PC->GetPawn())if(bBuilt&&Pawn->GetActorLocation().Z<Origin.Z-280.f){
@@ -566,6 +641,8 @@ void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
   else if(bBuilt&&!bOpeningMenu&&PC->WasInputKeyJustPressed(EKeys::F5))SaveOpening();
   else if(bBuilt&&!bOpeningMenu&&PC->WasInputKeyJustPressed(EKeys::F6))ToggleOpeningWeatherEffects();
   else if(bBuilt&&!bOpeningMenu&&PC->WasInputKeyJustPressed(EKeys::F7))ToggleOpeningAudio();
+  else if(bBuilt&&PC->WasInputKeyJustPressed(EKeys::F8))ToggleOpeningLanguage();
+  else if(bBuilt&&!bOpeningMenu&&PC->WasInputKeyJustPressed(EKeys::F10))ReplayOpeningVoice();
   else if(PC->WasInputKeyJustPressed(EKeys::Three))ChooseOptionalDialogue();
   else if(PC->WasInputKeyJustPressed(EKeys::One)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left))ChooseOpening(0);
   else if(PC->WasInputKeyJustPressed(EKeys::Two)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right))ChooseOpening(1);
