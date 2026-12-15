@@ -27,7 +27,13 @@ public:
  UFUNCTION(BlueprintCallable,Category="Crossing|NPC") bool ApplyProfile(UCrossingAppearanceProfile* NewProfile);
  UFUNCTION(BlueprintCallable,Category="Crossing|NPC") void ReactToMarket(EMarketStage Stage);
  UFUNCTION(BlueprintImplementableEvent,Category="Crossing|NPC") void OnMarketReaction(EMarketStage Stage);
+ // Isolated opening mode; legacy market behavior is unchanged.
+ void SetOpeningReaction(uint8 Mood,float LateralOffset);
 private:
+ bool bOpeningReaction=false;
+ uint8 OpeningMood=255;
+ float OpeningOffset=0.f;
+ void UpdateOpeningReaction(float DeltaSeconds);
  UPROPERTY() TObjectPtr<UTextRenderComponent> Nameplate;
  UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> ProxyParts;
  float GestureTime=0.f;
