@@ -166,3 +166,6 @@ Added source/rig/output SHA-256 receipt, required before animation staging. Nine
 
 ## P012/P019 — first original Khaled wardrobe source (partial)
 Added provisional vest/sash OBJ and MTL, deterministic geometry verification (718 vertices, 716 quads, 1432 manifold edges) and Blender fitting/skin staging script. JS geometry checks executed; Blender and Unreal not executed. No final character or visual approval claimed.
+
+## P012/P019 — reversible Khaled face morph candidate (partial)
+Added bounded jaw/cheek policy, standalone regression tests and Blender staging script preserving existing facial keys. Five actual standalone Python tests passed, including 137,842 displacement bounds checks. No Blender/UE execution, final look or hair change claimed. See Docs/KHALED_WARDROBE.md.
