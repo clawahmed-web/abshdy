@@ -7,6 +7,7 @@
 #include "CrossingOpeningMap.h"
 #include "CrossingOpeningStreaming.h"
 #include "CrossingOpeningAbilities.h"
+#include "CrossingOpeningHistory.h"
 #include "GameFramework/GameUserSettings.h"
 #include "GameFramework/TouchInterface.h"
 #include "Engine/Engine.h"
@@ -44,21 +45,13 @@ namespace {
  FString OpeningCheckpointPath(){return FPaths::Combine(FPaths::ProjectSavedDir(),TEXT("CrossingOpeningCheckpoint.txt"));}
  // Each current demo stage has exactly one route. Persist its complete ordered stage trail.
  FString OpeningRoute(ECrossingOpeningStage Stage){
-  switch(Stage){
-  case ECrossingOpeningStage::Farm:return TEXT("0");
-  case ECrossingOpeningStage::Canal:return TEXT("0,1");
-  case ECrossingOpeningStage::Desert:return TEXT("0,1,2");
-  case ECrossingOpeningStage::HomeEnd:return TEXT("0,3");
-  case ECrossingOpeningStage::CityEntry:return TEXT("0,1,2,4");
-  case ECrossingOpeningStage::Arrest:return TEXT("0,1,2,5");
-  case ECrossingOpeningStage::Prison:return TEXT("0,1,2,5,6");
-  case ECrossingOpeningStage::King:return TEXT("0,1,2,4,7");
-  case ECrossingOpeningStage::RoyalStatus:return TEXT("0,1,2,4,7,8");
-  case ECrossingOpeningStage::Coronation:return TEXT("0,1,2,4,7,9");
-  case ECrossingOpeningStage::EscapePending:return TEXT("0,1,2,5,6,10");
-  case ECrossingOpeningStage::StayPending:return TEXT("0,1,2,5,6,11");
-  default:return FString();
-  }
+  using namespace CrossingOpeningHistory;
+  const int Current=static_cast<int>(Stage);
+  if(!ValidStage(Current))return FString();
+  FString Route;
+  for(int Node=Current;Node>=0;Node=Nodes[Node].parent)
+   Route=Route.IsEmpty()?FString::FromInt(Node):FString::FromInt(Node)+TEXT(",")+Route;
+  return Route;
  }
  using namespace CrossingOpeningRelationships;
  static_assert(static_cast<int>(ECrossingOpeningStage::Farm)==0 && static_cast<int>(ECrossingOpeningStage::Canal)==1 && static_cast<int>(ECrossingOpeningStage::Desert)==2 && static_cast<int>(ECrossingOpeningStage::HomeEnd)==3 && static_cast<int>(ECrossingOpeningStage::CityEntry)==4 && static_cast<int>(ECrossingOpeningStage::Arrest)==5 && static_cast<int>(ECrossingOpeningStage::Prison)==6 && static_cast<int>(ECrossingOpeningStage::King)==7 && static_cast<int>(ECrossingOpeningStage::RoyalStatus)==8 && static_cast<int>(ECrossingOpeningStage::Coronation)==9 && static_cast<int>(ECrossingOpeningStage::EscapePending)==10 && static_cast<int>(ECrossingOpeningStage::StayPending)==11,"Opening stage IDs changed");
@@ -356,25 +349,14 @@ bool ACrossingOpeningGameMode::MoveTo(const FVector& Pos,ECrossingOpeningStage T
 }
 bool ACrossingOpeningGameMode::ChooseOpening(int32 Index){
  if(!CanChooseOpening()||Index<0||Index>1)return false;
- switch(Stage){
- case ECrossingOpeningStage::Farm:
-  if(Index==0)return Advance(ECrossingOpeningStage::Canal,FVector(760,0,0));
-  return Advance(ECrossingOpeningStage::HomeEnd,FVector::ZeroVector);
- case ECrossingOpeningStage::Canal:
-  return Index==0&&Advance(ECrossingOpeningStage::Desert,FVector(3900,0,0));
- case ECrossingOpeningStage::Desert:
-  return Advance(Index==0?ECrossingOpeningStage::CityEntry:ECrossingOpeningStage::Arrest,FVector(5900,0,0));
- case ECrossingOpeningStage::CityEntry:
-  return Index==0&&Advance(ECrossingOpeningStage::King,FVector(7920,0,0));
- case ECrossingOpeningStage::Arrest:
-  return Index==0&&Advance(ECrossingOpeningStage::Prison,FVector(10200,0,0));
- case ECrossingOpeningStage::Prison:
-  ResetOpeningActivities();Stage=Index==0?ECrossingOpeningStage::EscapePending:ECrossingOpeningStage::StayPending;PinnedRegion=-1;SaveOpening();BeginOpeningCinematic();return true;
- case ECrossingOpeningStage::King:
-  ResetOpeningActivities();Stage=Index==0?ECrossingOpeningStage::RoyalStatus:ECrossingOpeningStage::Coronation;PinnedRegion=-1;SaveOpening();BeginOpeningCinematic();return true;
- default:
-  return Index==0&&NewOpening();
+ const int Current=static_cast<int>(Stage);
+ const int Node=CrossingOpeningHistory::Next(Current,Index);
+ if(Node<0)return CrossingOpeningQuests::Terminal(Current)&&Index==0&&NewOpening();
+ const auto Next=static_cast<ECrossingOpeningStage>(Node);
+ if(Current==6||Current==7){
+  ResetOpeningActivities();Stage=Next;PinnedRegion=-1;SaveOpening();BeginOpeningCinematic();return true;
  }
+ return Advance(Next,OpeningCheckpointPosition(Next));
 }
 namespace {
  void RefreshOpeningNPCs(const TArray<TObjectPtr<AActor>>& Actors,const FVector& Origin,ECrossingOpeningStage Stage,uint8 Memory,uint8 Completed,bool bAbilityActive){
@@ -384,7 +366,11 @@ namespace {
    const FName Id=NPC->CharacterId;
    const Role R=Id==TEXT("Traveller")?Role::Traveller:Id==TEXT("GuardWest")||Id==TEXT("GuardEast")?Role::Guard:Id==TEXT("King")?Role::King:Id==TEXT("Yamen")?Role::Yamen:Role::Other;
    const bool bPalace=NPC->GetActorLocation().X-Origin.X>7000.f;
-   const auto M=R==Role::Guard&&CrossingOpeningAbilities::GuardRecognition(static_cast<int>(Stage),Completed,bAbilityActive)?Mood::Trusted:Reaction(R,static_cast<int>(Stage),Memory,bPalace);
+   const int S=static_cast<int>(Stage);
+   const bool bRecognised=(R==Role::Guard&&CrossingOpeningAbilities::GuardRecognition(S,Completed,bAbilityActive))||
+    (R==Role::King&&CrossingOpeningHistory::CourtRecognition(S,Memory,Completed))||
+    (R==Role::Yamen&&CrossingOpeningHistory::YamenPrepared(S,Memory,Completed));
+   const auto M=bRecognised?Mood::Trusted:Reaction(R,S,Memory,bPalace);
    const float Shift=R==Role::King?0.f:static_cast<float>(Offset(M))*(Id==TEXT("GuardWest")?-1.f:1.f);
    NPC->SetOpeningReaction(static_cast<uint8>(M),Shift);
   }
@@ -484,9 +470,9 @@ FString ACrossingOpeningGameMode::GetOpeningEventText()const{
  case Event::Arrest:return TEXT("Event: guards detain Khaled");
  case Event::YamenMeeting:return TEXT("Event: Yamen approaches");
  case Event::YamenTrust:return TEXT("Event: Yamen confides in Khaled");
- case Event::CourtAudience:return TEXT("Event: royal audience");
- case Event::RoyalRecognition:return TEXT("Event: recognition at court");
- default:return FString();
+ case Event::CourtAudience:return CrossingOpeningHistory::CourtRecognition(static_cast<int>(Stage),DialogueMemory,CompletedChallenges)?TEXT("Event: earlier introduction and city trial earn a warm audience"):TEXT("Event: royal audience");
+ case Event::RoyalRecognition:return CrossingOpeningHistory::CourtRecognition(static_cast<int>(Stage),DialogueMemory,CompletedChallenges)?TEXT("Event: court remembers your earlier preparation"):TEXT("Event: recognition at court");
+ default:return CrossingOpeningHistory::YamenPrepared(static_cast<int>(Stage),DialogueMemory,CompletedChallenges)?TEXT("Event: Yamen remembers your promise and preparation"):FString();
  }
 }
 FString ACrossingOpeningGameMode::GetOpeningMemoryText()const{
@@ -748,6 +734,35 @@ void ACrossingOpeningGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
 FString ACrossingOpeningGameMode::GetOpeningStreamingText()const{
  return FString::Printf(TEXT("Cell: %d | Actors: %d | RAM: %llu MB"),LoadedCell+1,Geometry.Num(),static_cast<unsigned long long>(OpeningProcessRamMB));
 }
+void ACrossingOpeningGameMode::ToggleOpeningHistory(){
+ if(IsOpeningHistoryOpen()){CloseOpeningMap();return;}
+ if(!bOpeningMapOpen)ToggleOpeningMap();
+ if(bOpeningMapOpen){bOpeningHistoryView=true;HistorySelection=static_cast<int>(Stage);}
+}
+bool ACrossingOpeningGameMode::InspectOpeningHistory(int32 Node){
+ if(!IsOpeningHistoryOpen()||!CrossingOpeningHistory::Visited(static_cast<int>(Stage),Node))return false;
+ HistorySelection=Node;return true;
+}
+FString ACrossingOpeningGameMode::GetOpeningHistoryDetail()const{
+ using namespace CrossingOpeningHistory;
+ if(!Visited(static_cast<int>(Stage),HistorySelection))return FString();
+ const auto& Node=Nodes[HistorySelection];
+ if(Node.parent<0)return TEXT("Journey started at the farm.");
+ return FString::Printf(TEXT("%s -> %s | Choice %d"),UTF8_TO_TCHAR(Nodes[Node.parent].label),UTF8_TO_TCHAR(Node.label),Node.choice+1);
+}
+FString ACrossingOpeningGameMode::GetOpeningHistoryEvidence()const{
+ using namespace CrossingOpeningHistory;
+ if(!Visited(static_cast<int>(Stage),HistorySelection))return FString();
+ const unsigned M=DialogueAt(HistorySelection,DialogueMemory),T=TrialAt(HistorySelection,CompletedChallenges);
+ FString Evidence;
+ if(M&1u)Evidence+=TEXT("Asked traveller. ");
+ if(M&4u)Evidence+=TEXT("Personal introduction. ");
+ if(M&2u)Evidence+=TEXT("Asked Yamen. ");
+ if(M&8u)Evidence+=TEXT("Promise to listen. ");
+ if(T)Evidence+=TEXT("Trial completed. ");
+ if(Evidence.IsEmpty())Evidence=TEXT("No recorded optional actions here.");
+ return Evidence;
+}
 void ACrossingOpeningGameMode::ToggleOpeningMap(){
  if(bOpeningMapOpen){CloseOpeningMap();return;}
  if(!bBuilt||bOpeningMenu||IsOpeningCinematic()||bOpeningSettingsOpen)return;
@@ -761,13 +776,13 @@ void ACrossingOpeningGameMode::ToggleOpeningMap(){
 }
 void ACrossingOpeningGameMode::CloseOpeningMap(){
  if(!bOpeningMapOpen)return;
- bOpeningMapOpen=false;
+ bOpeningMapOpen=false;bOpeningHistoryView=false;
  if(auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr){
   PC->SetIgnoreMoveInput(false);PC->SetIgnoreLookInput(false);
  }
 }
 bool ACrossingOpeningGameMode::PinOpeningRegion(int32 Region){
- if(!bOpeningMapOpen||!CrossingOpeningMap::CanPin(static_cast<int>(Stage),Region))return false;
+ if(!bOpeningMapOpen||bOpeningHistoryView||!CrossingOpeningMap::CanPin(static_cast<int>(Stage),Region))return false;
  PinnedRegion=PinnedRegion==Region?-1:Region;
  CloseOpeningMap();return true;
 }
@@ -978,6 +993,13 @@ void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
    else if(PC->WasInputKeyJustPressed(EKeys::Left)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left))ChangeOpeningPreference(SettingsSelection,-1);
    else if(PC->WasInputKeyJustPressed(EKeys::Right)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom))ChangeOpeningPreference(SettingsSelection,1);
    else if(PC->WasInputKeyJustPressed(EKeys::R)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top))ResetOpeningPreferences();
+   return;
+  }
+  if(PC->WasInputKeyJustPressed(EKeys::J)||PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Left)){ToggleOpeningHistory();return;}
+  if(IsOpeningHistoryOpen()){
+   if(PC->WasInputKeyJustPressed(EKeys::Escape)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right)||PC->WasInputKeyJustPressed(EKeys::M))CloseOpeningMap();
+   else if(PC->WasInputKeyJustPressed(EKeys::Left)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left)){const int P=CrossingOpeningHistory::Nodes[HistorySelection].parent;if(P>=0)InspectOpeningHistory(P);}
+   else if(PC->WasInputKeyJustPressed(EKeys::Right)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right)){for(int N=1;N<CrossingOpeningHistory::Count;++N)if(CrossingOpeningHistory::Nodes[N].parent==HistorySelection&&InspectOpeningHistory(N))break;}
    return;
   }
   if(bBuilt&&PC->WasInputKeyJustPressed(EKeys::F9)){
