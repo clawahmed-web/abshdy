@@ -4,3 +4,5 @@ D6 fixes initial session interaction gate, stale model selection and Send availa
 
 ## Verification
 Prepared browser test and CI workflow; results and screenshot artifact pending. D5 is on develop with candidate CI evidence. D6 candidate should pass browser and regression checks before promotion. Next G1 secure pairing, transport and explicit consent. Offline Android remains unchanged.
+
+First candidate browser installation failed because Playwright 1.51.1 does not support ubuntu26.04-x64; pin runner to ubuntu-24.04. Node test 244 expected the pre-D6 Send guard; update the source assertion to require both online state and selected model. Re-run both workflows; no actual browser success claimed yet.

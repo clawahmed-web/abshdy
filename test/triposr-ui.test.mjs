@@ -123,7 +123,7 @@ test("chat distinguishes Ollama states and disables sending without an installed
   assert.match(app, /ollamaNoModels/);
   assert.match(app, /ollamaOffline/);
   assert.match(app, /ollama pull qwen2\.5:3b/);
-  assert.match(app, /button\.disabled = !state\.busy && !\$\("model"\)\.value/);
+  assert.match(app, /button\.disabled = !state\.busy && \(!state\.workspaceOnline \|\| !\$\("model"\)\.value\)/);
   assert.match(app, /if \(!\$\("model"\)\.value\)[\s\S]{0,160}chatNeedsModel/);
 });
 
