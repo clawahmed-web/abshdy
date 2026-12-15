@@ -1,4 +1,5 @@
 #include "CrossingNPC.h"
+#include "CrossingOpeningReactions.h"
 #include "CrossingAppearanceProfile.h"
 #include "Animation/AnimBlueprintGeneratedClass.h"
 #include "Animation/AnimInstance.h"
@@ -61,8 +62,41 @@ void ACrossingNPC::ReactToMarket(EMarketStage Stage){
  SetActorTickEnabled(Stage==EMarketStage::Decision||bSelected||(Stage==EMarketStage::Arrival&&bEnablePatrol&&PatrolOffsets.Num()>0));
  OnMarketReaction(Stage);
 }
+void ACrossingNPC::SetOpeningReaction(uint8 Mood,float LateralOffset){
+ if(bOpeningReaction&&OpeningMood==Mood&&FMath::IsNearlyEqual(OpeningOffset,LateralOffset))return;
+ bOpeningReaction=true;OpeningMood=Mood;OpeningOffset=FMath::Clamp(LateralOffset,-35.f,35.f);
+ GestureTime=0.f;
+ const auto Reaction=static_cast<CrossingOpeningReactions::Mood>(OpeningMood);
+ const bool bDormant=Reaction==CrossingOpeningReactions::Mood::Dormant;
+ Nameplate->SetTextRenderColor(Reaction==CrossingOpeningReactions::Mood::Wary?FColor(255,140,90):Reaction==CrossingOpeningReactions::Mood::Trusted?FColor::Green:Reaction==CrossingOpeningReactions::Mood::Welcoming?FColor(100,210,255):FColor(255,220,90));
+ for(const auto& Part:ProxyParts)Part->SetRelativeRotation(FRotator::ZeroRotator);
+ if(bDormant){SetActorLocation(Home);SetActorRotation(FRotator(0,180,0));ActualSpeed=0.f;}
+ SetActorTickEnabled(!bDormant);
+}
+void ACrossingNPC::UpdateOpeningReaction(float DeltaSeconds){
+ using CrossingOpeningReactions::Mood;
+ const auto Reaction=static_cast<Mood>(OpeningMood);
+ const auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0);
+ const bool bNear=Pawn&&FVector::DistSquared2D(Pawn->GetActorLocation(),Home)<FMath::Square(800.f);
+ const FVector Before=GetActorLocation();
+ FVector Target=Home+FVector(0,bNear?OpeningOffset:0.f,0);
+ const FVector Next=FMath::VInterpConstantTo(Before,Target,DeltaSeconds,40.f);
+ if(!Before.Equals(Next,.1f))SetActorLocation(Next);
+ ActualSpeed=DeltaSeconds>0.f?FVector::Dist2D(Before,GetActorLocation())/DeltaSeconds:0.f;
+ if(bNear){
+  const FVector Delta=Pawn->GetActorLocation()-GetActorLocation();
+  if(Delta.SizeSquared2D()>1.f)SetActorRotation(FMath::RInterpTo(GetActorRotation(),FRotator(0,Delta.Rotation().Yaw,0),DeltaSeconds,4.f));
+ }
+ if(!Body->GetSkeletalMeshAsset()&&ProxyParts.Num()==6){
+  GestureTime+=DeltaSeconds;
+  const float Angle=bNear&&Reaction!=Mood::Neutral?FMath::Sin(GestureTime*3.f)*(Reaction==Mood::Trusted?15.f:8.f):0.f;
+  ProxyParts[2]->SetRelativeRotation(FRotator(Angle,0,0));
+  ProxyParts[3]->SetRelativeRotation(FRotator(-Angle,0,0));
+ }
+}
 void ACrossingNPC::Tick(float DeltaSeconds){
  Super::Tick(DeltaSeconds);
+ if(bOpeningReaction){UpdateOpeningReaction(DeltaSeconds);return;}
  if(MarketStage==EMarketStage::Arrival&&bEnablePatrol&&PatrolOffsets.Num()>0){UpdatePatrol(DeltaSeconds);return;}
  ActualSpeed=0.f;
  if(auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0)){
