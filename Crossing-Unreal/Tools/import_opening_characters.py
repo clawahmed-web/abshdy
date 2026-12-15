@@ -141,6 +141,27 @@ def apply_masked_hair(mesh, bindings, folder):
     return indices
 
 
+
+def ensure_opening_lods(mesh):
+    """Preserve authored LODs; request reduction only when fewer than three exist."""
+    before = SK.get_lod_count(mesh)
+    if before < 1:
+        raise RuntimeError('Cannot reduce mesh without base LOD')
+    if before >= 3:
+        return before, before
+    # The editor subsystem owns reduction; a missing reducer must fail explicitly.
+    if not SK.regenerate_lod(mesh, new_lod_count=3,
+                             regenerate_even_if_imported=False,
+                             generate_base_lod=False):
+        raise RuntimeError('LOD generation failed: ' + mesh.get_path_name())
+    after = SK.get_lod_count(mesh)
+    if after < 3:
+        raise RuntimeError('LOD generation did not reach target: ' + mesh.get_path_name())
+    if not LIB.save_loaded_asset(mesh, False):
+        raise RuntimeError('LOD mesh save failed: ' + mesh.get_path_name())
+    return before, after
+
+
 def main():
     manifest = json.loads((ROOT/'Design/OpeningCharacterSources.json').read_text(encoding='utf-8'))
     jobs = plan(manifest, ROLES)
@@ -187,6 +208,7 @@ def main():
             lods = SK.get_lod_count(mesh)
             if not skeleton or lods < 1:
                 raise RuntimeError('Missing skeleton or LOD data: '+mesh.get_path_name())
+            source_lods, lods = ensure_opening_lods(mesh)
             materials = mesh.get_editor_property('materials')
             slots = [str(m.get_editor_property('material_slot_name')) for m in materials]
             bindings = binding_plan(slots, texture_paths)
@@ -195,7 +217,7 @@ def main():
             applied = apply_opaque_materials(mesh, materials, bindings, folder+'/Meshes/'+mesh.get_name())
             hair = apply_masked_hair(mesh, bindings, folder+'/Meshes/'+mesh.get_name())
             report.append({'role':role,'mesh':mesh.get_path_name(),'skeleton':skeleton.get_path_name(),
-                           'lods':lods,'material_slots':len(mesh.get_editor_property('materials')),
+                           'lods':lods,'source_lods':source_lods,'material_slots':len(mesh.get_editor_property('materials')),
                            'texture_assets':texture_paths, 'material_binding_plan':bindings,
                            'applied_opaque_slots':applied, 'provisional_hair_slots':hair,
                            'lod_target_met':lods >= 3, 'animation_review_required':True,
