@@ -169,3 +169,6 @@ Added provisional vest/sash OBJ and MTL, deterministic geometry verification (71
 
 ## P012/P019 — reversible Khaled face morph candidate (partial)
 Added bounded jaw/cheek policy, standalone regression tests and Blender staging script preserving existing facial keys. Five actual standalone Python tests passed, including 137,842 displacement bounds checks. No Blender/UE execution, final look or hair change claimed. See Docs/KHALED_WARDROBE.md.
+
+## P012/P019 — Khaled short hair candidate (partial)
+Original hair shell OBJ/MTL, deterministic geometry validator and separate hidden Blender staging candidate. 514 vertices, 544 faces, 1056 manifold edges verified in JS. No rig fitting, visual test or engine acceptance. Existing hair and face preserved.
