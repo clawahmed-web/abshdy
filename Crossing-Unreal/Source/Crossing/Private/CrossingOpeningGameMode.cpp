@@ -167,6 +167,12 @@ ACrossingOpeningGameMode::ACrossingOpeningGameMode(){
  static ConstructorHelpers::FObjectFinder<UMaterialInterface> M(TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
  Cube=C.Object;Sphere=S.Object;Material=M.Object;
 }
+bool ACrossingOpeningGameMode::ResetOpeningAutomationStorage(){
+ if(!OpeningAutomationMode())return false;
+ const FString Directory=OpeningSavedDirectory();
+ auto& Files=IFileManager::Get();
+ return !Files.DirectoryExists(*Directory)||Files.DeleteDirectory(*Directory,false,true);
+}
 void ACrossingOpeningGameMode::RestartPlayer(AController* NewPlayer){
  Super::RestartPlayer(NewPlayer);
  if(!IsValid(NewPlayer)||!IsValid(NewPlayer->GetPawn())||bBuilt)return;
