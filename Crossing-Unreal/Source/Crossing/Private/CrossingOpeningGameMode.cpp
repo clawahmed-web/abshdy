@@ -914,7 +914,7 @@ void ACrossingOpeningGameMode::UpdateOpeningAction(float DeltaSeconds){
  if(FVector::Dist2D(Pawn->GetActorLocation(),Origin+FVector(4250,500,0))>550.f){ResetOpeningAction();return;}
  const FVector Target=Origin+FVector(4250,500+FMath::Sin(GetWorld()->GetTimeSeconds()*1.1f)*90.f,20);
  ArenaTarget->SetActorLocation(Target);
- Tick(Arena,DeltaSeconds,FVector::Dist(Pawn->GetActorLocation(),Target)<=260.f);
+ CrossingOpeningAction::Tick(Arena,DeltaSeconds,FVector::Dist(Pawn->GetActorLocation(),Target)<=260.f);
  const float Size=Arena.pulse<.5f?1.08f:.85f;
  ArenaTarget->SetActorScale3D(FVector(Size));
  if(!Arena.active)ArenaTarget->SetActorScale3D(FVector(.85));
