@@ -1,6 +1,7 @@
 #include "CrossingOpeningHUD.h"
 #include "CrossingOpeningGameMode.h"
 #include "CrossingOpeningMap.h"
+#include "CrossingOpeningHistory.h"
 #include "CrossingOpeningSettings.h"
 #include "GameFramework/Pawn.h"
 #include "Engine/Canvas.h"
@@ -86,6 +87,46 @@ void ACrossingOpeningHUD::DrawHUD(){
    DrawLine(V.X,V.Y,V.X+FMath::Cos(Yaw)*12,V.Y-FMath::Sin(Yaw)*12,PlayerColor,2.f);
   }
  };
+ if(GM->IsOpeningHistoryOpen()){
+  using namespace CrossingOpeningHistory;
+  const float GW=W/6.f,GH=(Canvas->ClipY*.50f)/5.f,Top=50.f,NW=GW*.88f,NH=FMath::Min(34.f,GH*.76f);
+  const auto NodePos=[&](int N){return FVector2D(X+GW*(Nodes[N].column+.5f),Top+GH*(Nodes[N].row+.5f));};
+  const auto Tint=[&](Status S){
+   switch(S){
+   case Status::Current:return FLinearColor(1.f,.78f,.26f);
+   case Status::Visited:return FLinearColor(.32f,.82f,.66f);
+   case Status::Available:return FLinearColor(.38f,.68f,.92f);
+   case Status::Alternative:return FLinearColor(.45f,.47f,.52f);
+   default:return FLinearColor(.20f,.24f,.29f);
+   }
+  };
+  DrawRect(FLinearColor(.02f,.035f,.055f,.99f),0,0,Canvas->ClipX,Canvas->ClipY);
+  DrawText(TEXT("DECISION HISTORY | J / Back"),FLinearColor::White,X,12.f,MapFont);
+  const float CW=Canvas->ClipX*.18f,CX=Canvas->ClipX-CW-8.f;
+  DrawRect(FLinearColor(.18f,.25f,.32f),CX,5.f,CW,30.f);
+  DrawText(TEXT("Close"),FLinearColor::White,CX+5.f,12.f,MapFont);
+  AddHitBox(FVector2D(CX,5.f),FVector2D(CW,30.f),TEXT("OpeningHistoryToggle"),true);
+  for(int N=1;N<Count;++N){
+   const auto S=State(StageId,N);if(S==Status::Hidden)continue;
+   const auto A=NodePos(Nodes[N].parent),B=NodePos(N);
+   DrawLine(A.X+NW*.5f,A.Y,B.X-NW*.5f,B.Y,Tint(S),2.f);
+  }
+  for(int N=0;N<Count;++N){
+   const auto S=State(StageId,N);if(S==Status::Hidden)continue;
+   const auto P=NodePos(N);const auto Color=Tint(S);const bool Seen=Visited(StageId,N);
+   DrawRect(FLinearColor(.08f,.14f,.19f),P.X-NW*.5f,P.Y-NH*.5f,NW,NH);
+   if(GM->GetOpeningHistorySelection()==N)DrawRect(Color,P.X-NW*.5f,P.Y-NH*.5f,NW,3.f);
+   const FString Label=Seen?FString(UTF8_TO_TCHAR(Nodes[N].label)):S==Status::Available?FString(TEXT("Open choice")):FString(TEXT("Not taken"));
+   DrawText(Label,Color,P.X-NW*.5f+3.f,P.Y-NH*.5f+5.f,MapFont,FMath::Clamp(GW/105.f,.50f,1.f));
+   if(Seen)AddHitBox(FVector2D(P.X-NW*.5f,P.Y-NH*.5f),FVector2D(NW,NH),FName(*FString::Printf(TEXT("OpeningHistoryNode%d"),N)),true);
+  }
+  const float DY=Top+GH*5.f+12.f;
+  DrawText(TEXT("Gold: current | Green: visited | Blue: available | Gray: not taken"),FLinearColor::White,X,DY,MapFont);
+  DrawText(GM->GetOpeningHistoryDetail(),FLinearColor(.4f,.85f,.7f),X,DY+23.f,MapFont);
+  DrawText(GM->GetOpeningHistoryEvidence(),FLinearColor::White,X,DY+46.f,MapFont);
+  DrawText(TEXT("Review only: click visited nodes or use Left/Right. Progress unchanged."),FLinearColor(.70f,.75f,.82f),X,DY+69.f,MapFont);
+  return;
+ }
  if(GM->IsOpeningMapOpen()){
   using namespace CrossingOpeningMap;
   DrawRect(FLinearColor(.02f,.035f,.055f,.99f),0,0,Canvas->ClipX,Canvas->ClipY);
@@ -149,6 +190,10 @@ void ACrossingOpeningHUD::DrawHUD(){
  DrawRect(FLinearColor(.12f,.17f,.21f,.95f),X,6.f,Canvas->ClipX*.18f,28.f);
  DrawText(TEXT("Map [M]"),FLinearColor::White,X+5.f,12.f,Small);
  AddHitBox(FVector2D(X,6.f),FVector2D(Canvas->ClipX*.18f,28.f),TEXT("OpeningMapToggle"),true);
+ const float HistoryX=Canvas->ClipX*.235f,HistoryW=Canvas->ClipX*.145f;
+ DrawRect(FLinearColor(.12f,.17f,.21f,.95f),HistoryX,6.f,HistoryW,28.f);
+ DrawText(TEXT("Log [J]"),FLinearColor::White,HistoryX+4.f,12.f,Small);
+ AddHitBox(FVector2D(HistoryX,6.f),FVector2D(HistoryW,28.f),TEXT("OpeningHistoryToggle"),true);
  DrawRect(FLinearColor(.02f,.03f,.04f,.88f),X-8,48.f,W,92.f);
  DrawText(GM->GetOpeningAudioText()+TEXT(" | F7 Mute / F10 Replay voice"),FLinearColor(.7f,.85f,1.f),X,118.f,Small);
  DrawText(GM->GetOpeningStreamingText(),FLinearColor(.7f,.85f,1.f),X,163.f,Small);
@@ -256,6 +301,10 @@ void ACrossingOpeningHUD::NotifyHitBoxClick(FName BoxName){
   else if(GM->IsOpeningSettingsOpen()){
    const FString Name=BoxName.ToString();const bool bPlus=Name.StartsWith(TEXT("PrefPlus"));const bool bMinus=Name.StartsWith(TEXT("PrefMinus"));
    if(bPlus||bMinus){const FString Index=Name.RightChop(bPlus?8:9);if(Index.IsNumeric())GM->ChangeOpeningPreference(FCString::Atoi(*Index),bPlus?1:-1);}
+  }
+  else if(BoxName==TEXT("OpeningHistoryToggle"))GM->ToggleOpeningHistory();
+  else if(GM->IsOpeningHistoryOpen()){
+   const FString Name=BoxName.ToString();if(Name.StartsWith(TEXT("OpeningHistoryNode"))){const FString Index=Name.RightChop(18);if(Index.IsNumeric())GM->InspectOpeningHistory(FCString::Atoi(*Index));}
   }
   else if(BoxName==TEXT("OpeningAbility"))GM->ActivateOpeningAbility();
   else if(BoxName==TEXT("OpeningChallenge"))GM->StartOpeningChallenge();
