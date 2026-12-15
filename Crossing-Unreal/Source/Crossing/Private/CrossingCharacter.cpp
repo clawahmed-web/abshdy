@@ -235,6 +235,7 @@ void ACrossingCharacter::ResetOptionalActivities(FName Node){
  ChallengeNode=NAME_None;RevealRemaining=0.f;RevealCooldown=0.f;
 }
 void ACrossingCharacter::TogglePracticeChallenge(){
+ if(GetWorld()&&GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>())return;
  if(!Challenge||!CanMove())return;
  if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsOverlayOpen())return;
  if(IsChallengeActive()){Challenge->Cancel();ChallengeNode=NAME_None;SetStatus(NSLOCTEXT("CrossingUI","PracticeCancelled","Practice cancelled"));return;}
@@ -255,6 +256,7 @@ void ACrossingCharacter::ChallengeResolved(bool bSuccess){
  SetStatus(bSuccess?NSLOCTEXT("CrossingUI","PracticeSuccess","Practice complete"):NSLOCTEXT("CrossingUI","PracticeExpired","Practice expired - retry anytime"));
 }
 void ACrossingCharacter::RevealClue(){
+ if(GetWorld()&&GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>())return;
  if(!CanMove()||RevealCooldown>0.f)return;
  if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsOverlayOpen())return;
  RevealRemaining=5.f;RevealCooldown=15.f;
