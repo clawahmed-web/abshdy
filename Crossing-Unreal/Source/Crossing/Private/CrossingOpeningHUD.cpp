@@ -22,7 +22,7 @@ void ACrossingOpeningHUD::DrawHUD(){
    const float RY=Top+I*RowH,Side=FMath::Min(52.f,W*.13f);
    const bool Selected=I==GM->GetOpeningSettingsSelection();
    DrawRect(Selected?FLinearColor(.17f,.31f,.40f):FLinearColor(.09f,.14f,.19f),X,RY,W,RowH-3.f);
-   DrawText(GM->GetOpeningPreferenceText(I),FLinearColor::White,X+Side+8.f,RY+5.f,Small);
+   DrawText(GM->GetOpeningPreferenceText(I),FLinearColor::White,X+Side+8.f,RY+5.f,GM->IsOpeningArabic()&&GM->ArabicSubtitleFont?GM->ArabicSubtitleFont.Get():Small);
    DrawText(TEXT("-"),FLinearColor::White,X+Side*.4f,RY+5.f,Small);
    DrawText(TEXT("+"),FLinearColor::White,X+W-Side*.6f,RY+5.f,Small);
    AddHitBox(FVector2D(X,RY),FVector2D(Side,RowH-3.f),FName(*FString::Printf(TEXT("PrefMinus%d"),I)),true);
