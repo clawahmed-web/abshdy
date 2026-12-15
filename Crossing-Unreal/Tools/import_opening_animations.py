@@ -60,7 +60,7 @@ def main():
         clip=clips[0]
         if clip.get_play_length()<=0:
             raise RuntimeError('Empty animation: '+role+'/'+state)
-        report.append(dict(role=role,state=state,clip=clip.get_path_name(),skeleton=skeleton.get_path_name(),review_required=True))
+        report.append(dict(role=role,state=state,clip=clip.get_path_name(),skeleton=skeleton.get_path_name(),duration_seconds=clip.get_play_length(),review_required=True))
     report_path.write_text(json.dumps(report,indent=2),encoding='utf-8')
     unreal.log('72 animation staging candidates; inspect playback before promotion')
 

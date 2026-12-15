@@ -157,3 +157,6 @@ Added Blender batch exporter and Unreal exact-skeleton animation importer; parse
 
 ## P028/P029/P090 — editor graph generator source (partial)
 Added editor-only CrossingEditor module and commandlet for six skeleton-specific Animation Blueprints, twelve sequence players and integer blend graph, native selected index, candidate profile validation and guarded staging. No Unreal build/commandlet execution, animation assets or profiles produced here. See Docs/OPENING_RETARGETING.md.
+
+## P028/P090 — opening animation report QA (partial)
+Added standalone report validator and Windows graph wrapper; animation importer records actual duration. 18/18 fixture checks passed in JavaScript, covering all 72 valid role/state pairs and malformed/cross-role/missing assets. Wrapper and importer not run in Unreal; visual acceptance and final character wardrobe remain pending.
