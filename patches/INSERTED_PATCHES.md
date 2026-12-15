@@ -4,6 +4,10 @@
 
 Keep original V120 patch numbering, scope and order unchanged. New owner requests are separate inserted patches, identified by a suffix on the most recent original patch (for example 013-A, 013-B). Implement and verify these additions before resuming the next original patch (014 in this example). Do not renumber or replace the original 120, and track inserted patches separately from original progress.
 
+## Inserted PATCH-068-D5 — Web home workspace (pending verification)
+
+- D5 adds a bilingual desktop/mobile Home dashboard using existing same-origin status, actual authenticated project/current-list chat counts, selected model, ready/offline/no-model/thinking states; role-gated shortcuts preserve Chat, Library, Studio, Sandbox and Admin. Five procedural CSS avatars and three scoped Home palettes persist only UI preferences; reduced-motion respected. Mobile sidebar account controls remain reachable and chat viewport gets a minimum height. No new network routes or paid inference. Four Node test groups cover preference validation, actual status, navigation role gating and storage failures. Browser/device QA pending; D6 remains next.
+
 ## Inserted PATCH-068-D4 — settings and integrations (pending verification)
 
 - D4 adds settings center with actual model-file/free-space/microphone status, Android app permission settings, persisted dictation language and opt-out switches for text handoff, external browser and launching apps. Adds explicit Google browser search, manual copy-and-open ChatGPT from current draft, ordinary number dialer (never calls automatically), and app-info handoff for selected installed apps. Three JVM policy test groups validate search encoding, phone number validation and settings gating. No direct Internet permission, no OpenAI API, no accessibility automation, no background collection or auto-send. Real device and CI pending. G connected transport and in-app controls remain separate.

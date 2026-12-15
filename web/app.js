@@ -1,3 +1,4 @@
+import { workspacePreferences, workspaceStatus, workspaceView, safeReadPreferences, safeSavePreferences, WORKSPACE_VIEWS } from "./workspace-home.js";
 import { buildPhotoRelief, exportBinaryStl, validateClosedMesh } from "./photo-relief.js";
 import { parseObjMesh, parseObjScene } from "./obj-mesh.js";
 import { parseGlbScene } from "./glb-mesh.js";
@@ -30,7 +31,7 @@ const meshPointers = new Map();
 let meshPinchDistance = 0;
 const $ = id => document.getElementById(id);
 const state = {
-  lang: "ar", view: "chat", mode: "chat", user: null,
+  lang: "ar", view: "home", mode: "chat", user: null, workspaceOnline: false, workspaceModelCount: 0,
   conversations: [], projects: [], currentProjectId: "all", currentId: null, currentUpdatedAt: null, currentContinuation: null, currentArchivedAt: null, showArchived: false, image: null, imagePreviewUrl: "",
   hardware: null, busy: false, controller: null, syncingConversation: false, retryPending: false, lastRequest: null,
   mesh: {
@@ -49,6 +50,16 @@ const state = {
 
 const words = {
   ar: {
+    workspaceHome:"الرئيسية", workspaceTitle:"مساحة عملك الذكية", workspaceOpenChat:"فتح المحادثة",
+    workspaceEngine:"المحرك المحلي", workspaceSelectedModel:"النموذج المحدد", workspaceProjects:"المشروعات",
+    workspaceVisibleChats:"المحادثات في القائمة الحالية", workspaceShortcuts:"الوصول السريع",
+    workspaceChatInfo:"محادثة وبرمجة وتحليل صور", workspaceLibraryInfo:"ملفات وقواعد المشروعات",
+    workspaceStudioInfo:"إنشاء وتعديل وتصدير المجسمات", workspaceSandboxInfo:"التنفيذ يخضع للموافقة والإعدادات",
+    workspaceAdminInfo:"إدارة الجهاز والنماذج والصلاحيات", workspaceAppearance:"تخصيص الرئيسية",
+    workspaceCharacter:"الشخصية", workspacePalette:"الألوان", workspaceAnimate:"الحركة",
+    workspaceLocalPrefs:"تُحفظ خيارات المظهر فقط في هذا المتصفح. لا اتصال بمساعد خارجي من هذه الصفحة.",
+    workspaceLocked:"سجّل الدخول", workspaceThinking:"معالجة طلب محلي", workspaceOffline:"المحرك غير متصل",
+    workspaceNoModel:"المحرك متصل؛ لا يوجد نموذج", workspaceReady:"المحرك متصل؛ النموذج متاح",
     cancel: "إيقاف", retry: "إعادة المحاولة",
     stopped: "تم إيقاف الرد. اضغط إعادة المحاولة لإرساله مرة أخرى.",
     projectScope: "المشروع", allProjects: "كل المشاريع", noProject: "بدون مشروع",
@@ -327,6 +338,16 @@ const words = {
     footer: "نسخة محلية تجريبية · V120 foundation"
   },
   en: {
+    workspaceHome:"Home", workspaceTitle:"Your AI workspace", workspaceOpenChat:"Open chat",
+    workspaceEngine:"Local engine", workspaceSelectedModel:"Selected model", workspaceProjects:"Projects",
+    workspaceVisibleChats:"Conversations in current list", workspaceShortcuts:"Quick access",
+    workspaceChatInfo:"Chat, coding and image analysis", workspaceLibraryInfo:"Project files and rules",
+    workspaceStudioInfo:"Create, edit and export 3D models", workspaceSandboxInfo:"Execution depends on approval and settings",
+    workspaceAdminInfo:"Devices, models and permissions", workspaceAppearance:"Customize Home",
+    workspaceCharacter:"Character", workspacePalette:"Palette", workspaceAnimate:"Motion",
+    workspaceLocalPrefs:"Only appearance preferences are stored in this browser. No external assistant is connected here.",
+    workspaceLocked:"Sign in", workspaceThinking:"Processing a local request", workspaceOffline:"Engine offline",
+    workspaceNoModel:"Engine online; no model", workspaceReady:"Engine online; model available",
     cancel: "Stop", retry: "Retry",
     stopped: "Response stopped. Press Retry to send it again.",
     projectScope: "Project", allProjects: "All projects", noProject: "No project",
@@ -607,6 +628,37 @@ const words = {
 };
 
 function t(key) { return words[state.lang][key] || key; }
+const workspaceLabels={locked:"workspaceLocked",thinking:"workspaceThinking",offline:"workspaceOffline",noModel:"workspaceNoModel",ready:"workspaceReady"};
+function refreshWorkspace() {
+  const status=workspaceStatus({authenticated:!!state.user,online:state.workspaceOnline,modelCount:state.workspaceModelCount,busy:state.busy});
+  $("workspace-avatar").dataset.state=status;
+  $("workspace-state").textContent=t(workspaceLabels[status]);
+  $("workspace-engine").textContent=t(workspaceLabels[status]);
+  $("workspace-model").textContent=state.user && state.workspaceOnline ? ($("model").value || "—") : "—";
+  $("workspace-projects").textContent=state.user ? String(state.projects.length) : "—";
+  $("workspace-chats").textContent=state.user ? String(state.conversations.length) : "—";
+  $("workspace-admin").hidden=state.user?.role!=="owner";
+}
+function applyWorkspacePreferences(preferences) {
+  const settings=workspacePreferences(preferences);
+  $("view-home").dataset.palette=settings.palette;
+  $("workspace-avatar").dataset.character=settings.avatar;
+  $("workspace-avatar").dataset.motion=String(settings.motion);
+  $("workspace-character").value=settings.avatar;
+  $("workspace-palette").value=settings.palette;
+  $("workspace-motion").checked=settings.motion;
+}
+function initializeWorkspace() {
+  let saved;
+  try { saved=safeReadPreferences(window.localStorage); } catch { saved=workspacePreferences({}); }
+  applyWorkspacePreferences(saved);
+  for(const id of ["workspace-character","workspace-palette","workspace-motion"]) $(id).addEventListener("change",()=>{
+    const settings=workspacePreferences({avatar:$("workspace-character").value,palette:$("workspace-palette").value,motion:$("workspace-motion").checked});
+    applyWorkspacePreferences(settings);
+    try { safeSavePreferences(window.localStorage,settings); } catch {}
+  });
+  document.querySelectorAll("[data-workspace-target]").forEach(button=>button.addEventListener("click",()=>selectView(button.dataset.workspaceTarget)));
+}
 function applyLanguage() {
   document.documentElement.lang = state.lang;
   document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
@@ -636,6 +688,7 @@ function updateSendButton() {
   if (label) label.textContent = state.busy ? t("cancel") : state.retryPending ? t("retry") : t("send");
   button.disabled = !state.busy && !$("model").value;
   button.setAttribute("aria-label", state.busy ? t("cancel") : state.retryPending ? t("retry") : t("send"));
+  refreshWorkspace();
 }
 
 function setImageProgress(label, value = null) {
@@ -708,6 +761,8 @@ function showSecretCode(title, description, code) {
 function showAuth(setup) {
   $("auth-screen").hidden = false;
   $("app-shell").setAttribute("aria-hidden", "true");
+  $("app-shell").inert=true;
+  refreshWorkspace();
   $("auth-title").textContent = setup ? (state.lang === "ar" ? "أنشئ حساب المالك" : "Create the owner account") :
     (state.lang === "ar" ? "أهلاً بيك" : "Welcome back");
   $("auth-description").textContent = setup ?
@@ -745,8 +800,11 @@ async function initializeAuth() {
   }
   $("auth-screen").hidden = true;
   $("app-shell").removeAttribute("aria-hidden");
+  $("app-shell").inert=false;
   state.user = me.user;
   $("admin-tab").hidden = me.user.role !== "owner";
+  selectView("home");
+  refreshWorkspace();
   return true;
 }
 
@@ -843,6 +901,8 @@ async function refreshStatus() {
       (hardware.vramGb ? " · " + hardware.vramGb + (state.lang === "ar" ? " جيجابايت VRAM" : " GB VRAM") : "") + graphicsText;
     const dot = $("status").parentElement;
     const hasModels = data.models.length > 0;
+    state.workspaceOnline=data.online===true;
+    state.workspaceModelCount=data.models.length;
     dot.classList.toggle("online", data.online && hasModels);
     dot.classList.toggle("error", !data.online || !hasModels);
     $("status").textContent = !data.online ? t("ollamaOffline") :
@@ -868,6 +928,8 @@ async function refreshStatus() {
     $("refresh-status").setAttribute("aria-label", t("refreshStatus"));
     updateSendButton();
   } catch (error) {
+    state.workspaceOnline=false;
+    state.workspaceModelCount=0;
     $("status").textContent = state.lang === "ar" ? "الخادم غير متصل" : "Server offline";
     $("status").parentElement.classList.add("error");
     $("model-note").textContent = t("ollamaOfflineHint");
@@ -882,6 +944,7 @@ async function loadConversations() {
   const projectFilter = encodeURIComponent(state.currentProjectId || "all");
   const data = await api("/api/conversations?projectId=" + projectFilter + "&archived=" + String(state.showArchived));
   state.conversations = data.conversations;
+  refreshWorkspace();
   const list = $("conversation-list");
   $("conversation-list-label").textContent = t(state.showArchived ? "archivedChats" : "recent");
   updateArchiveControls();
@@ -926,6 +989,7 @@ async function loadProjects() {
   if (!state.user) return;
   const data = await api("/api/projects");
   state.projects = data.projects;
+  refreshWorkspace();
   renderProjectOptions();
 }
 
@@ -1738,11 +1802,17 @@ $("send-form").addEventListener("submit", async event => {
 });
 
 function selectView(view) {
+  view=workspaceView(view,state.user?.role==="owner");
   state.view = view;
-  document.querySelectorAll(".module").forEach(button => button.classList.toggle("active", button.dataset.view === view));
-  ["chat", "library", "studio", "sandbox", "admin"].forEach(name => {
+  document.querySelectorAll(".module").forEach(button => {
+    const active=button.dataset.view===view;
+    button.classList.toggle("active",active);
+    if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
+  });
+  WORKSPACE_VIEWS.forEach(name => {
     $("view-" + name).hidden = name !== view;
   });
+  if (view === "home") refreshWorkspace();
   if (view === "library") loadLibrary().catch(error => alert(error.message));
   if (view === "studio") {
     ensureInitialMeshObject();
@@ -4265,6 +4335,8 @@ $("export-audit").addEventListener("click", async () => {
 $("sign-out").addEventListener("click", async () => {
   await api("/api/auth/logout", { method: "POST", body: "{}" }).catch(() => {});
   state.user = null; state.currentId = null; state.currentArchivedAt = null;
+  state.projects=[]; state.conversations=[];
+  selectView("home");
   showAuth(false);
 });
 $("refresh-status").addEventListener("click", refreshStatus);
@@ -4277,6 +4349,8 @@ $("language-toggle").addEventListener("click", () => {
 });
 
 async function boot() {
+  initializeWorkspace();
+  selectView("home");
   applyLanguage();
   try {
     await refreshStatus();

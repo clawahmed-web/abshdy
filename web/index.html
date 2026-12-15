@@ -95,12 +95,50 @@
       </header>
 
       <nav class="module-nav" aria-label="Modules">
+        <button class="module" data-view="home" type="button"><span aria-hidden="true">⌂</span><span data-i18n="workspaceHome">الرئيسية</span></button>
         <button class="module active" data-view="chat"><span>◉</span><span data-i18n="chat">الشات</span></button>
         <button class="module" data-view="library"><span>▤</span><span data-i18n="library">المكتبة</span></button>
         <button class="module" data-view="studio"><span>⬡</span><span data-i18n="studio">استوديو 3D</span></button>
         <button class="module" data-view="sandbox"><span>⌘</span><span data-i18n="sandbox">تنفيذ معزول</span></button>
         <button class="module admin-module" data-view="admin" id="admin-tab" hidden><span>⚙</span><span data-i18n="admin">الإدارة</span></button>
       </nav>
+
+      <section class="view workspace-home" id="view-home" hidden>
+        <div class="workspace-hero">
+          <div class="workspace-avatar" id="workspace-avatar" data-character="robot" data-state="offline" aria-hidden="true">
+            <div class="avatar-ring"></div><div class="avatar-face"><i class="avatar-eye left"></i><i class="avatar-eye right"></i><i class="avatar-mouth"></i></div>
+          </div>
+          <div class="workspace-intro">
+            <p class="eyebrow">ABSHDY · LOCAL FIRST</p>
+            <h1 data-i18n="workspaceTitle">مساحة عملك الذكية</h1>
+            <p id="workspace-state" role="status"></p>
+            <button class="primary" type="button" data-workspace-target="chat" data-i18n="workspaceOpenChat">فتح المحادثة</button>
+          </div>
+        </div>
+        <div class="workspace-metrics">
+          <article><span data-i18n="workspaceEngine">المحرك المحلي</span><strong id="workspace-engine">—</strong></article>
+          <article><span data-i18n="workspaceSelectedModel">النموذج المحدد</span><strong id="workspace-model">—</strong></article>
+          <article><span data-i18n="workspaceProjects">المشروعات</span><strong id="workspace-projects">—</strong></article>
+          <article><span data-i18n="workspaceVisibleChats">المحادثات في القائمة الحالية</span><strong id="workspace-chats">—</strong></article>
+        </div>
+        <h2 data-i18n="workspaceShortcuts">الوصول السريع</h2>
+        <div class="workspace-shortcuts">
+          <button class="workspace-tile" type="button" data-workspace-target="chat"><b data-i18n="chat">الشات</b><span data-i18n="workspaceChatInfo">محادثة وبرمجة وتحليل صور</span></button>
+          <button class="workspace-tile" type="button" data-workspace-target="library"><b data-i18n="library">المكتبة</b><span data-i18n="workspaceLibraryInfo">ملفات وقواعد المشروعات</span></button>
+          <button class="workspace-tile" type="button" data-workspace-target="studio"><b data-i18n="studio">استوديو 3D</b><span data-i18n="workspaceStudioInfo">إنشاء وتعديل وتصدير المجسمات</span></button>
+          <button class="workspace-tile" type="button" data-workspace-target="sandbox"><b data-i18n="sandbox">تنفيذ معزول</b><span data-i18n="workspaceSandboxInfo">التنفيذ يخضع للموافقة والإعدادات</span></button>
+          <button class="workspace-tile" id="workspace-admin" type="button" data-workspace-target="admin" hidden><b data-i18n="admin">الإدارة</b><span data-i18n="workspaceAdminInfo">إدارة الجهاز والنماذج والصلاحيات</span></button>
+        </div>
+        <section class="workspace-preferences">
+          <h2 data-i18n="workspaceAppearance">تخصيص الرئيسية</h2>
+          <div class="workspace-fields">
+            <label><span data-i18n="workspaceCharacter">الشخصية</span><select id="workspace-character"><option value="robot">Robot</option><option value="orb">Orb</option><option value="fox">Fox</option><option value="cat">Cat</option><option value="turtle">Turtle</option></select></label>
+            <label><span data-i18n="workspacePalette">الألوان</span><select id="workspace-palette"><option value="midnight">Midnight</option><option value="graphite">Graphite</option><option value="violet">Violet</option></select></label>
+            <label class="workspace-check"><input type="checkbox" id="workspace-motion" checked><span data-i18n="workspaceAnimate">الحركة</span></label>
+          </div>
+          <p class="small-note" data-i18n="workspaceLocalPrefs">تُحفظ خيارات المظهر فقط في هذا المتصفح. لا اتصال بمساعد خارجي من هذه الصفحة.</p>
+        </section>
+      </section>
 
       <section class="view chat-view" id="view-chat">
         <div class="chat-heading">
