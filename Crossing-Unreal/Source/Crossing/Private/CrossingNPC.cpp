@@ -155,7 +155,7 @@ void ACrossingNPC::UpdateOpeningReaction(float DeltaSeconds){
  const auto* OpeningGM=GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>();
  const int Minute=OpeningGM?OpeningGM->GetOpeningMinute():480;
  const bool bPaused=OpeningGM&&(OpeningGM->IsOpeningMenu()||OpeningGM->IsOpeningCinematic()||OpeningGM->IsOpeningMapOpen()||OpeningGM->IsOpeningSettingsOpen());
- if(bPaused){ActualSpeed=0.f;CivilianState=0;return;}
+ if(bPaused){ActualSpeed=0.f;CivilianState=0;for(const auto& Part:ProxyParts)if(IsValid(Part))Part->SetRelativeRotation(FMath::RInterpTo(Part->GetRelativeRotation(),FRotator::ZeroRotator,DeltaSeconds,6.f));return;}
  RoutineHold=FMath::Max(0.f,RoutineHold-FMath::Max(0.f,DeltaSeconds));
  const float Offset=static_cast<float>(Schedule::Target(Role,Minute,bNear,FMath::RoundToInt(OpeningOffset),CharacterId==TEXT("GuardWest")));
  const FVector Goal=Home+FVector(0,Offset,0);
