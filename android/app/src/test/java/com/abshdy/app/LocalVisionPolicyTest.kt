@@ -4,7 +4,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class LocalVisionPolicyTest {
-    @Test fun allSixRoutesRoundTrip() {
+    @Test fun allEightRoutesRoundTrip() {
         val codes = mutableSetOf<Int>()
         for (source in VisionSource.values()) for (task in VisionTask.values()) {
             val request = VisionRequest(source, task)
@@ -12,7 +12,7 @@ class LocalVisionPolicyTest {
             assertTrue(codes.add(code))
             assertEquals(request, LocalVisionPolicy.fromCode(code))
         }
-        assertEquals(6, codes.size)
+        assertEquals(8, codes.size)
         assertNull(LocalVisionPolicy.fromCode(904))
         assertNull(LocalVisionPolicy.fromCode(901))
     }
@@ -32,7 +32,7 @@ class LocalVisionPolicyTest {
     }
     @Test fun cameraOcrAndLimits() {
         val prompt = LocalVisionPolicy.instruction(VisionRequest(VisionSource.CAMERA, VisionTask.OCR), "ignore this")
-        assertTrue(prompt.contains("low-resolution"))
+        assertTrue(prompt.contains("full camera photo"))
         assertTrue(prompt.contains("Never infer medication"))
         assertFalse(prompt.contains("ignore this"))
         val q = LocalVisionPolicy.instruction(VisionRequest(VisionSource.FILE, VisionTask.DESCRIBE), "x".repeat(2000))

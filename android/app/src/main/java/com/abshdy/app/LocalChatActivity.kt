@@ -8,6 +8,9 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.BitmapFactory
 import android.graphics.Bitmap
+import android.media.projection.MediaProjectionManager
+import android.os.Handler
+import android.os.Looper
 import android.provider.MediaStore
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -52,6 +55,34 @@ class LocalChatActivity : Activity() {
     private lateinit var commandButton: Button
     private var pendingLanguage: String? = null
     private var pendingVisionCode: Int? = null
+    private var cameraFile: File? = null
+    private var cameraUri: Uri? = null
+    private var screenToken: String? = null
+    private var screenRequest: VisionRequest? = null
+    private val screenHandler=Handler(Looper.getMainLooper())
+    private val pollScreen=object : Runnable {
+        override fun run() {
+            val id=screenToken ?: return
+            val result=LocalScreenService.slot.take(id)
+            if(result==null) { screenHandler.postDelayed(this,350); return }
+            screenToken=null
+            val request=screenRequest; screenRequest=null
+            setBusy(false,result.message)
+            val bytes=result.bytes
+            if(request!=null && bytes!=null && !disposed) {
+                val preview=BitmapFactory.decodeByteArray(bytes,0,bytes.size) ?: return
+                val view=android.widget.ImageView(this@LocalChatActivity).apply {
+                    setImageBitmap(preview); adjustViewBounds=true; contentDescription="Screen capture preview"
+                }
+                val dialog=AlertDialog.Builder(this@LocalChatActivity).setTitle("تحليل لقطة الشاشة؟ / Analyze capture?")
+                    .setView(view).setMessage("لقطة واحدة فقط؛ انتهت المشاركة. / Sharing ended.")
+                    .setNegativeButton("إلغاء",null)
+                    .setPositiveButton("تحليل / Analyze") { _,_ -> analyzeImage(request) { bytes } }.create()
+                dialog.setOnDismissListener { preview.recycle() }
+                dialog.show()
+            }
+        }
+    }
     private var busy = false
     @Volatile private var disposed = false
     private lateinit var status: TextView
@@ -70,6 +101,7 @@ class LocalChatActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LocalCaptureImages.cleanStale(this)
         window.statusBarColor = dark
         window.navigationBarColor = dark
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
@@ -267,39 +299,45 @@ class LocalChatActivity : Activity() {
             val expected = pendingVisionCode
             if (expected == requestCode) pendingVisionCode = null
             if (!LocalVisionPolicy.acceptsResult(expected, requestCode, resultCode == RESULT_OK) || busy || disposed) {
+                if (expected == requestCode && vision.source == VisionSource.CAMERA) discardCamera()
                 if (expected == requestCode && !busy && !disposed) status.text = "تم إلغاء اختيار الصورة / Image selection cancelled."
                 return
             }
             if (!model.isFile || isRecommendedTextOnlyModel()) {
+                if (vision.source == VisionSource.CAMERA) discardCamera()
                 status.text = "يلزم نموذج رؤية محلي متوافق / A compatible local vision model is required."
                 return
             }
             if (vision.source == VisionSource.CAMERA) {
-                val bitmap = runCatching {
-                    if (Build.VERSION.SDK_INT >= 33) data?.getParcelableExtra("data", Bitmap::class.java)
-                    else data?.extras?.getParcelable<Bitmap>("data")
-                }.getOrNull()
-                if (bitmap == null || bitmap.isRecycled || !LocalImageLimits.acceptsDimensions(bitmap.width, bitmap.height)) {
-                    status.text = "لم تُرجع الكاميرا صورة صالحة / Camera did not return a valid preview."
-                    return
+                val file=cameraFile
+                cameraUri?.let { runCatching { revokeUriPermission(it,Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) } }
+                cameraFile=null; cameraUri=null
+                if(file==null || !file.isFile || file.length()==0L) {
+                    file?.delete(); status.text="لم تحفظ الكاميرا صورة كاملة / No full camera image"; return
                 }
-                val preview = android.widget.ImageView(this).apply {
-                    setImageBitmap(bitmap)
-                    adjustViewBounds = true
-                    scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-                    contentDescription = "معاينة الكاميرا / Camera preview"
+                val dialog=AlertDialog.Builder(this).setTitle("تحليل صورة الكاميرا؟ / Analyze photo?")
+                    .setMessage("الصورة الأصلية من الكاميرا. تُصغّر عند تجاوز حدود النموذج؛ الملف المؤقت يُحذف بعد التحليل أو الإلغاء.")
+                    .setNegativeButton("إلغاء") { _,_ -> file.delete() }
+                    .setPositiveButton("تحليل / Analyze") { _,_ ->
+                        analyzeImage(vision) { try { LocalCaptureImages.loadCamera(file) } finally { file.delete() } }
+                    }.create()
+                dialog.setOnCancelListener { file.delete() }
+                dialog.show()
+            } else if (vision.source == VisionSource.LIVE_SCREEN) {
+                if(data==null) { status.text="لم يتم السماح بالشاشة / No screen consent"; return }
+                val id=LocalScreenService.slot.begin()
+                screenToken=id; screenRequest=vision
+                try {
+                    setBusy(true,"لقطة واحدة بعد ٤ ثوانٍ. ارجع لأبشدي للمراجعة. / One capture after 4 seconds.")
+                    startForegroundService(Intent(this,LocalScreenService::class.java)
+                        .putExtra(LocalScreenService.TOKEN,id).putExtra(LocalScreenService.GRANT,data))
+                    screenHandler.removeCallbacks(pollScreen)
+                    moveTaskToBack(true)
+                } catch(_: Exception) {
+                    LocalScreenService.slot.clear(id)
+                    screenToken=null; screenRequest=null
+                    setBusy(false,"تعذر بدء الالتقاط / Cannot start capture")
                 }
-                AlertDialog.Builder(this).setTitle("تحليل معاينة الكاميرا محليًا؟")
-                    .setMessage("هذه معاينة منخفضة الدقة؛ استخدم صورة محفوظة للنصوص الدقيقة. لن تُحفظ الصورة في سجل أبشدي.")
-                    .setView(preview)
-                    .setNegativeButton("إلغاء", null)
-                    .setPositiveButton("تحليل / Analyze") { _, _ ->
-                        analyzeImage(vision) {
-                            val out = ByteArrayOutputStream()
-                            require(bitmap.compress(Bitmap.CompressFormat.PNG, 100, out))
-                            out.toByteArray().also { require(LocalImageLimits.acceptsBytes(it.size)) }
-                        }
-                    }.show()
             } else {
                 val uri = data?.data
                 if (uri == null || uri.scheme != "content") {
@@ -379,7 +417,7 @@ class LocalChatActivity : Activity() {
         }
         voice.stop()
         AlertDialog.Builder(this).setTitle("مصدر الرؤية المحلية / Local vision source")
-            .setItems(arrayOf("صورة محفوظة / Image file", "الكاميرا (معاينة) / Camera preview", "لقطة شاشة محفوظة / Saved screenshot")) { _, index ->
+            .setItems(arrayOf("صورة محفوظة / Image file", "الكاميرا (صورة كاملة) / Full photo", "لقطة شاشة محفوظة / Saved screenshot", "التقاط الشاشة مرة واحدة / One-shot screen")) { _, index ->
                 val source = VisionSource.values()[index]
                 AlertDialog.Builder(this).setTitle("نوع التحليل / Task")
                     .setItems(arrayOf("استخراج النص / OCR", "فهم الصورة / Describe")) { _, task ->
@@ -390,6 +428,11 @@ class LocalChatActivity : Activity() {
                                 .setNegativeButton("إلغاء", null)
                                 .setPositiveButton("اختيار لقطة / Choose") { _, _ -> launchVision(request) }
                                 .show()
+                        } else if(source==VisionSource.LIVE_SCREEN) {
+                            AlertDialog.Builder(this).setTitle("مشاركة الشاشة لمرة واحدة / One-shot capture")
+                                .setMessage("سيطلب Android موافقة جديدة. لقطة واحدة بعد ٤ ثوانٍ، مع إشعار وإمكانية الإلغاء. اختر التطبيق المطلوب أو انتقل إليه، ثم ارجع للمراجعة. لا تسجيل مستمر.")
+                                .setNegativeButton("إلغاء",null)
+                                .setPositiveButton("متابعة / Continue") { _,_ -> launchVision(request) }.show()
                         } else launchVision(request)
                     }.show()
             }.show()
@@ -398,20 +441,48 @@ class LocalChatActivity : Activity() {
     @Suppress("DEPRECATION")
     private fun launchVision(request: VisionRequest) {
         if (busy || disposed || pendingVisionCode != null) return
-        val intent = if (request.source == VisionSource.CAMERA) Intent(MediaStore.ACTION_IMAGE_CAPTURE)
-        else Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-            addCategory(Intent.CATEGORY_OPENABLE)
-            type = "image/*"
-            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/jpeg", "image/png", "image/webp"))
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        val intent=try {
+            when(request.source) {
+                VisionSource.CAMERA -> {
+                    discardCamera()
+                    val (file,uri)=LocalCaptureImages.create(this)
+                    cameraFile=file; cameraUri=uri
+                    Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+                        putExtra(MediaStore.EXTRA_OUTPUT,uri)
+                        clipData=ClipData.newRawUri("camera output",uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                    }
+                }
+                VisionSource.LIVE_SCREEN -> getSystemService(MediaProjectionManager::class.java).createScreenCaptureIntent()
+                else -> Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type="image/*"
+                    putExtra(Intent.EXTRA_MIME_TYPES,arrayOf("image/jpeg","image/png","image/webp"))
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+            }
+        } catch(_: Exception) {
+            discardCamera(); status.text="Capture unavailable / الالتقاط غير متاح"; return
         }
         val code = LocalVisionPolicy.requestCode(request)
         pendingVisionCode = code
         try { startActivityForResult(intent, code) }
         catch (_: Exception) {
             pendingVisionCode = null
+            discardCamera()
             status.text = "لا يوجد تطبيق متاح لهذا الاختيار / No camera or picker available."
         }
+    }
+
+    private fun discardCamera() {
+        cameraUri?.let { runCatching { revokeUriPermission(it,Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) } }
+        cameraFile?.delete(); cameraFile=null; cameraUri=null
+    }
+
+    override fun onResume() {
+        super.onResume()
+        screenHandler.removeCallbacks(pollScreen)
+        if(screenToken!=null) screenHandler.post(pollScreen)
     }
 
     private fun readImage(uri:Uri):ByteArray {
@@ -512,12 +583,17 @@ class LocalChatActivity : Activity() {
     }
 
     override fun onStop() {
+        screenHandler.removeCallbacks(pollScreen)
         if (::voice.isInitialized) voice.stop()
         super.onStop()
     }
 
     override fun onDestroy() {
         disposed=true
+        discardCamera()
+        screenHandler.removeCallbacks(pollScreen)
+        screenToken?.let { LocalScreenService.slot.clear(it); stopService(Intent(this,LocalScreenService::class.java)) }
+        screenToken=null; screenRequest=null
         if (::voice.isInitialized) voice.close()
         worker.execute { runCatching { engine?.close() }; engine=null }
         worker.shutdown()
