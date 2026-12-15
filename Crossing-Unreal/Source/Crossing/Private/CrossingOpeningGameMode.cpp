@@ -145,7 +145,7 @@ namespace {
 #include "InputCoreTypes.h"
 #include "UObject/ConstructorHelpers.h"
 ACrossingOpeningGameMode::ACrossingOpeningGameMode(){
- DefaultPawnClass=ACrossingCharacter::StaticClass();HUDClass=ACrossingOpeningHUD::StaticClass();
+ DefaultPawnClass=ACrossingCharacter::StaticClass();HUDClass=ACrossingOpeningHUD::StaticClass();PlayerControllerClass=APlayerController::StaticClass();
  PrimaryActorTick.bCanEverTick=true;
  static ConstructorHelpers::FObjectFinder<UStaticMesh> C(TEXT("/Engine/BasicShapes/Cube.Cube"));
  static ConstructorHelpers::FObjectFinder<UStaticMesh> S(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
@@ -364,7 +364,7 @@ float ACrossingOpeningGameMode::GetObjectiveDistance()const{
  return Pawn?static_cast<float>(FVector::Dist2D(Pawn->GetActorLocation(),Origin+Objective())):MAX_flt;
 }
 bool ACrossingOpeningGameMode::CanChooseOpening()const{
- if(!bBuilt||bOpeningMapOpen||bOpeningSettingsOpen||IsOpeningTraversing()||!CrossingOpeningCinematics::CanAdvance(bOpeningMenu,IsOpeningCinematic(),true))return false;
+ if(!bBuilt||bOpeningMapOpen||bOpeningSettingsOpen||IsOpeningTraversing()||Arena.active||!CrossingOpeningCinematics::CanAdvance(bOpeningMenu,IsOpeningCinematic(),true))return false;
  switch(Stage){
  case ECrossingOpeningStage::Desert:case ECrossingOpeningStage::CityEntry:case ECrossingOpeningStage::Arrest:case ECrossingOpeningStage::Prison:case ECrossingOpeningStage::King:return GetObjectiveDistance()<=260.f;
  default:return true;
@@ -944,7 +944,7 @@ void ACrossingOpeningGameMode::UpdateOpeningAction(float DeltaSeconds){
  if(!Arena.active||!Pawn||!ArenaTarget.IsValid())return;
  if(FVector::Dist2D(Pawn->GetActorLocation(),Origin+FVector(4250,500,0))>550.f){ResetOpeningAction();return;}
  const auto Before=CrossingOpeningMotion::Phase(Arena,OrbRecoil);
- OrbDriftTime=FMath::Fmod(OrbDriftTime+FMath::Clamp(DeltaSeconds,0.f,.1f)*1.1f*CrossingOpeningMotion::DriftScale(Before),2.f*PI);
+ OrbDriftTime=FMath::Fmod(OrbDriftTime+FMath::Clamp(DeltaSeconds,0.f,.1f)*1.1f*CrossingOpeningMotion::DriftScale(Before),static_cast<float>(2.f*PI));
  const FVector Target=Origin+FVector(4250,500+FMath::Sin(OrbDriftTime)*90.f,20);
  ArenaTarget->SetActorLocation(Target);
  const int OldHP=Arena.hp;
@@ -1330,6 +1330,7 @@ void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
    RefreshOpeningNPCs(Geometry,Origin,Stage,DialogueMemory,CompletedChallenges,false);
   }
   UpdateOpeningTouchVisibility();
+  if(bBuilt&&PC->WasInputKeyJustPressed(EKeys::F9)){ContinueOpening();return;}
   if(PC->WasInputKeyJustPressed(EKeys::F4)||PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Right)){ToggleOpeningSettings();return;}
   if(bOpeningSettingsOpen){
    if(PC->WasInputKeyJustPressed(EKeys::Escape)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right))CloseOpeningSettings();
@@ -1350,7 +1351,7 @@ void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
    else if(PC->WasInputKeyJustPressed(EKeys::G)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top))OpeningBattleAction(true);
    return;
   }
-  if(PC->WasInputKeyJustPressed(EKeys::N)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Down)){ToggleOpeningNeeds();return;}
+  if(PC->WasInputKeyJustPressed(EKeys::N)||((!bOpeningMapOpen||IsOpeningNeedsOpen())&&PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Down))){ToggleOpeningNeeds();return;}
   if(PC->WasInputKeyJustPressed(EKeys::J)||PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Left)){ToggleOpeningHistory();return;}
   if(IsOpeningNeedsOpen()){
    if(PC->WasInputKeyJustPressed(EKeys::Escape)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right)||PC->WasInputKeyJustPressed(EKeys::M))CloseOpeningMap();
@@ -1364,10 +1365,11 @@ void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
    else if(PC->WasInputKeyJustPressed(EKeys::Right)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right)){for(int N=1;N<CrossingOpeningHistory::Count;++N)if(CrossingOpeningHistory::Nodes[N].parent==HistorySelection&&InspectOpeningHistory(N))break;}
    return;
   }
-  if(bBuilt&&PC->WasInputKeyJustPressed(EKeys::F9)){
-   ContinueOpening();
+  if(bOpeningMapOpen){
+   if(PC->WasInputKeyJustPressed(EKeys::M)||PC->WasInputKeyJustPressed(EKeys::Escape)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right))CloseOpeningMap();
+   return;
   }
-  else if(PC->WasInputKeyJustPressed(EKeys::M))ToggleOpeningMap();
+  if(PC->WasInputKeyJustPressed(EKeys::M))ToggleOpeningMap();
   else if(IsOpeningCinematic()&&PC->WasInputKeyJustPressed(EKeys::F11))SkipOpeningCinematic();
   else if(bBuilt&&!bOpeningMenu&&PC->WasInputKeyJustPressed(EKeys::F5))SaveOpening();
   else if(bBuilt&&!bOpeningMenu&&PC->WasInputKeyJustPressed(EKeys::F6))ToggleOpeningWeatherEffects();
