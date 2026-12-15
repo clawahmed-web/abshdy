@@ -356,10 +356,10 @@ bool ACrossingOpeningGameMode::NewOpening(){
 FString ACrossingOpeningGameMode::GetOptionalDialogueLabel()const{
  if(bOpeningMenu)return FString();
  switch(NextOptional(static_cast<int>(Stage),DialogueMemory)){
- case TravellerQuestion:return TEXT("Ask the traveller about the city");
- case YamenQuestion:return TEXT("Ask Yamen why he wants to leave");
- case CityIntroduction:return TEXT("Ask for a personal introduction");
- case YamenPromise:return TEXT("Promise to hear Yamen out");
+ case TravellerQuestion:return bOpeningArabic?FString(UTF8_TO_TCHAR("اسأل المسافر عن المدينة")):FString(TEXT("Ask the traveller about the city"));
+ case YamenQuestion:return bOpeningArabic?FString(UTF8_TO_TCHAR("اسأل يمن لماذا يريد الرحيل")):FString(TEXT("Ask Yamen why he wants to leave"));
+ case CityIntroduction:return bOpeningArabic?FString(UTF8_TO_TCHAR("اطلب تقديمك شخصيًا")):FString(TEXT("Ask for a personal introduction"));
+ case YamenPromise:return bOpeningArabic?FString(UTF8_TO_TCHAR("عِد يمن بأن تستمع إليه")):FString(TEXT("Promise to hear Yamen out"));
  default:break;
  }
  return FString();
