@@ -1,4 +1,5 @@
 #include "CrossingOpeningGameMode.h"
+#include "CrossingOpeningClock.h"
 #include "CrossingOpeningRelationships.h"
 #include "CrossingOpeningQuests.h"
 #include "CrossingOpeningReactions.h"
@@ -40,19 +41,21 @@ namespace {
  }
  using namespace CrossingOpeningRelationships;
  static_assert(static_cast<int>(ECrossingOpeningStage::Farm)==0 && static_cast<int>(ECrossingOpeningStage::Canal)==1 && static_cast<int>(ECrossingOpeningStage::Desert)==2 && static_cast<int>(ECrossingOpeningStage::HomeEnd)==3 && static_cast<int>(ECrossingOpeningStage::CityEntry)==4 && static_cast<int>(ECrossingOpeningStage::Arrest)==5 && static_cast<int>(ECrossingOpeningStage::Prison)==6 && static_cast<int>(ECrossingOpeningStage::King)==7 && static_cast<int>(ECrossingOpeningStage::RoyalStatus)==8 && static_cast<int>(ECrossingOpeningStage::Coronation)==9 && static_cast<int>(ECrossingOpeningStage::EscapePending)==10 && static_cast<int>(ECrossingOpeningStage::StayPending)==11,"Opening stage IDs changed");
- bool WriteOpeningCheckpoint(ECrossingOpeningStage Stage,uint8 Memory){
+ bool WriteOpeningCheckpoint(ECrossingOpeningStage Stage,uint8 Memory,int32 Minute){
+  if(!CrossingOpeningClock::Valid(Minute))return false;
   const FString Path=OpeningCheckpointPath(),Temp=Path+TEXT(".tmp");
   const FString Route=OpeningRoute(Stage);if(Route.IsEmpty()||!Valid(static_cast<int>(Stage),Memory))return false;
   IFileManager::Get().MakeDirectory(*FPaths::ProjectSavedDir(),true);
-  if(!FFileHelper::SaveStringToFile(FString::Printf(TEXT("4:%d:%s:%d"),static_cast<int32>(Stage),*Route,static_cast<int32>(Memory)),*Temp))return false;
+  if(!FFileHelper::SaveStringToFile(FString::Printf(TEXT("5:%d:%s:%d:%d"),static_cast<int32>(Stage),*Route,static_cast<int32>(Memory),Minute),*Temp))return false;
   return IFileManager::Get().Move(*Path,*Temp,true,true);
  }
- bool ReadOpeningCheckpoint(ECrossingOpeningStage& Stage,uint8& Memory){
-  FString Data,Version,Payload,Value,Route,MemoryValue;
+ bool ReadOpeningCheckpoint(ECrossingOpeningStage& Stage,uint8& Memory,int32& Minute){
+  FString Data,Version,Payload,Value,Route,MemoryValue,MinuteValue;
   if(!FFileHelper::LoadFileToString(Data,*OpeningCheckpointPath())||!Data.Split(TEXT(":"),&Version,&Payload))return false;
   if(Version==TEXT("1"))Value=Payload;
   else if(Version==TEXT("2")){if(!Payload.Split(TEXT(":"),&Value,&Route))return false;}
   else if(Version==TEXT("3")||Version==TEXT("4")){FString Rest;if(!Payload.Split(TEXT(":"),&Value,&Rest)||!Rest.Split(TEXT(":"),&Route,&MemoryValue))return false;}
+  else if(Version==TEXT("5")){FString Rest,Tail;if(!Payload.Split(TEXT(":"),&Value,&Rest)||!Rest.Split(TEXT(":"),&Route,&Tail)||!Tail.Split(TEXT(":"),&MemoryValue,&MinuteValue))return false;}
   else return false;
   if(Value.Len()>2||!Value.IsNumeric())return false;
   const int32 N=FCString::Atoi(*Value);
@@ -60,13 +63,19 @@ namespace {
   const auto Candidate=static_cast<ECrossingOpeningStage>(N);
   if(Version!=TEXT("1")&&Route!=OpeningRoute(Candidate))return false;
   uint8 LoadedMemory=0;
-  if(Version==TEXT("3")||Version==TEXT("4")){
+  if(Version==TEXT("3")||Version==TEXT("4")||Version==TEXT("5")){
    if(MemoryValue.IsEmpty()||MemoryValue.Len()>2||!MemoryValue.IsNumeric())return false;
    const int32 M=FCString::Atoi(*MemoryValue);
    if(M<0||M>(Version==TEXT("3")?3:15)||MemoryValue!=FString::FromInt(M)||!Valid(N,static_cast<unsigned>(M)))return false;
    LoadedMemory=static_cast<uint8>(M);
   }
-  Stage=Candidate;Memory=LoadedMemory;return true;
+  int32 LoadedMinute=CrossingOpeningClock::StartMinute;
+  if(Version==TEXT("5")){
+   if(MinuteValue.IsEmpty()||MinuteValue.Len()>9||!MinuteValue.IsNumeric())return false;
+   LoadedMinute=FCString::Atoi(*MinuteValue);
+   if(MinuteValue!=FString::FromInt(LoadedMinute)||!CrossingOpeningClock::Valid(LoadedMinute))return false;
+  }
+  Stage=Candidate;Memory=LoadedMemory;Minute=LoadedMinute;return true;
  }
  FVector OpeningCheckpointPosition(ECrossingOpeningStage Stage){
   switch(Stage){
@@ -103,7 +112,8 @@ void ACrossingOpeningGameMode::RestartPlayer(AController* NewPlayer){
  Super::RestartPlayer(NewPlayer);
  if(!IsValid(NewPlayer)||!IsValid(NewPlayer->GetPawn())||bBuilt)return;
  Origin=NewPlayer->GetPawn()->GetActorLocation();Build();bBuilt=true;
- ECrossingOpeningStage Saved;uint8 SavedMemory=0;bCheckpointAvailable=ReadOpeningCheckpoint(Saved,SavedMemory);
+ ECrossingOpeningStage Saved;uint8 SavedMemory=0;int32 SavedMinute=480;bCheckpointAvailable=ReadOpeningCheckpoint(Saved,SavedMemory,SavedMinute);
+ UpdateOpeningLighting();
  if(auto* PC=Cast<APlayerController>(NewPlayer)){PC->bShowMouseCursor=true;PC->bEnableClickEvents=true;PC->bEnableTouchEvents=true;FInputModeGameAndUI InputMode;InputMode.SetHideCursorDuringCapture(false);PC->SetInputMode(InputMode);PC->SetIgnoreMoveInput(true);PC->SetIgnoreLookInput(true);}
  NewPlayer->SetControlRotation(FRotator(-8,0,0));
 }
@@ -172,9 +182,11 @@ void ACrossingOpeningGameMode::Build(){
  for(TActorIterator<ADirectionalLight> It(GetWorld());It;++It){bSun=true;break;}
  for(TActorIterator<ASkyLight> It(GetWorld());It;++It){bSky=true;break;}
  if(!bSun)if(auto* Sun=GetWorld()->SpawnActor<ADirectionalLight>(Origin+FVector(0,0,500),FRotator(-45,-30,0))){
+  OpeningSun=Sun;
   Sun->GetLightComponent()->SetMobility(EComponentMobility::Movable);Sun->GetLightComponent()->SetIntensity(3.f);Sun->GetLightComponent()->SetLightColor(FLinearColor(1.f,.89f,.74f));
  }
  if(!bSky)if(auto* Sky=GetWorld()->SpawnActor<ASkyLight>(Origin+FVector(0,0,600),FRotator::ZeroRotator)){
+  OpeningSky=Sky;
   Sky->GetLightComponent()->SetMobility(EComponentMobility::Movable);Sky->GetLightComponent()->SetIntensity(.6f);Sky->GetLightComponent()->RecaptureSky();
  }
 }
@@ -296,7 +308,7 @@ namespace {
 }
 void ACrossingOpeningGameMode::SaveOpening(){
  RefreshOpeningNPCs(Geometry,Origin,Stage,DialogueMemory);
- const bool bSaved=WriteOpeningCheckpoint(Stage,DialogueMemory);
+ const bool bSaved=WriteOpeningCheckpoint(Stage,DialogueMemory,GetOpeningMinute());
  if(bSaved)bCheckpointAvailable=true;
  SaveStatus=bSaved?TEXT("Checkpoint saved"):TEXT("Checkpoint write failed");
  if(!bSaved)UE_LOG(LogTemp,Warning,TEXT("Opening checkpoint write failed"));
@@ -305,11 +317,11 @@ bool ACrossingOpeningGameMode::HasOpeningCheckpoint()const{
  return bCheckpointAvailable;
 }
 bool ACrossingOpeningGameMode::ContinueOpening(){
- ECrossingOpeningStage Saved;uint8 SavedMemory=0;
- if(!bBuilt||!ReadOpeningCheckpoint(Saved,SavedMemory)||!MoveTo(OpeningCheckpointPosition(Saved))){
+ ECrossingOpeningStage Saved;uint8 SavedMemory=0;int32 SavedMinute=480;
+ if(!bBuilt||!ReadOpeningCheckpoint(Saved,SavedMemory,SavedMinute)||!MoveTo(OpeningCheckpointPosition(Saved))){
   SaveStatus=TEXT("No valid checkpoint or restore failed");return false;
  }
- Stage=Saved;DialogueMemory=SavedMemory;
+ Stage=Saved;DialogueMemory=SavedMemory;WorldMinute=SavedMinute;LastLightingMinute=-1;UpdateOpeningLighting();
  if(bOpeningMenu){
   bOpeningMenu=false;
   if(auto* PC=GetWorld()->GetFirstPlayerController()){PC->SetIgnoreMoveInput(false);PC->SetIgnoreLookInput(false);}
@@ -319,7 +331,7 @@ bool ACrossingOpeningGameMode::ContinueOpening(){
 }
 bool ACrossingOpeningGameMode::NewOpening(){
  if(!bBuilt||!MoveTo(FVector::ZeroVector)){SaveStatus=TEXT("New game failed");return false;}
- Stage=ECrossingOpeningStage::Farm;DialogueMemory=0;
+ Stage=ECrossingOpeningStage::Farm;DialogueMemory=0;WorldMinute=CrossingOpeningClock::StartMinute;LastLightingMinute=-1;UpdateOpeningLighting();
  if(bOpeningMenu){
   bOpeningMenu=false;
   if(auto* PC=GetWorld()->GetFirstPlayerController()){PC->SetIgnoreMoveInput(false);PC->SetIgnoreLookInput(false);}
@@ -379,8 +391,8 @@ FString ACrossingOpeningGameMode::GetOpeningEventText()const{
  using namespace CrossingOpeningQuests;
  if(bOpeningMenu)return FString();
  switch(CurrentEvent(static_cast<int>(Stage),DialogueMemory)){
- case Event::CityWelcome:return TEXT("Event: the traveller vouches for you");
- case Event::PersonalWelcome:return TEXT("Event: personal introduction earned");
+ case Event::CityWelcome:return CrossingOpeningClock::Night(GetOpeningMinute())?TEXT("Event: night watch receives the traveller"):TEXT("Event: the traveller vouches for you");
+ case Event::PersonalWelcome:return CrossingOpeningClock::Night(GetOpeningMinute())?TEXT("Event: personal introduction to the night watch"):TEXT("Event: personal introduction earned");
  case Event::Arrest:return TEXT("Event: guards detain Khaled");
  case Event::YamenMeeting:return TEXT("Event: Yamen approaches");
  case Event::YamenTrust:return TEXT("Event: Yamen confides in Khaled");
@@ -401,8 +413,28 @@ FString ACrossingOpeningGameMode::GetOpeningMemoryText()const{
  }
  return FString();
 }
+FString ACrossingOpeningGameMode::GetOpeningClockText()const{
+ const int32 Minute=GetOpeningMinute(),Local=CrossingOpeningClock::MinuteOfDay(Minute);
+ return FString::Printf(TEXT("Day %d | %02d:%02d | %s"),CrossingOpeningClock::Day(Minute),Local/60,Local%60,CrossingOpeningClock::Night(Minute)?TEXT("Night"):TEXT("Day"));
+}
+void ACrossingOpeningGameMode::UpdateOpeningLighting(){
+ const int32 Minute=GetOpeningMinute();
+ if(Minute==LastLightingMinute)return;
+ LastLightingMinute=Minute;
+ const float Daylight=static_cast<float>(CrossingOpeningClock::Daylight(Minute));
+ if(IsValid(OpeningSun)){
+  OpeningSun->SetActorRotation(FRotator(-20.f-45.f*Daylight,-30.f,0.f));
+  OpeningSun->GetLightComponent()->SetIntensity(.08f+2.92f*Daylight);
+  OpeningSun->GetLightComponent()->SetLightColor(FLinearColor(.35f+.65f*Daylight,.48f+.41f*Daylight,.85f-.11f*Daylight));
+ }
+ if(IsValid(OpeningSky))OpeningSky->GetLightComponent()->SetIntensity(.12f+.48f*Daylight);
+}
 void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
  Super::Tick(DeltaSeconds);
+ if(bBuilt&&!bOpeningMenu){
+  WorldMinute=CrossingOpeningClock::Advance(WorldMinute,DeltaSeconds);
+  UpdateOpeningLighting();
+ }
  if(auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr){
   if(auto* Pawn=PC->GetPawn())if(bBuilt&&Pawn->GetActorLocation().Z<Origin.Z-280.f){
    // Recover at scene entrances, not at occupied NPC objectives.
@@ -420,6 +452,7 @@ void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
   if(bBuilt&&PC->WasInputKeyJustPressed(EKeys::F9)){
    ContinueOpening();
   }
+  else if(bBuilt&&!bOpeningMenu&&PC->WasInputKeyJustPressed(EKeys::F5))SaveOpening();
   else if(PC->WasInputKeyJustPressed(EKeys::Three))ChooseOptionalDialogue();
   else if(PC->WasInputKeyJustPressed(EKeys::One)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left))ChooseOpening(0);
   else if(PC->WasInputKeyJustPressed(EKeys::Two)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right))ChooseOpening(1);
