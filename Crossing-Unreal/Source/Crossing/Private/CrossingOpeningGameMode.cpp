@@ -829,6 +829,16 @@ void ACrossingOpeningGameMode::ResetOpeningPreferences(){
 }
 FString ACrossingOpeningGameMode::GetOpeningPreferenceText(int32 Field)const{
  const int Value=CrossingOpeningSettings::Value(Preferences,Field);
+ if(bOpeningArabic)switch(Field){
+ case 0:return FString::Printf(TEXT("%s: %s"),UTF8_TO_TCHAR("الرسومات"),UTF8_TO_TCHAR(Value==0?"منخفضة":Value==1?"متوسطة":"مرتفعة"));
+ case 1:return FString::Printf(TEXT("%s: %d%%"),UTF8_TO_TCHAR("الصوت"),Value*25);
+ case 2:return UTF8_TO_TCHAR("اللغة: العربية");
+ case 3:return UTF8_TO_TCHAR(Value?"التحكم باللمس: تشغيل":"التحكم باللمس: إيقاف");
+ case 4:return FString::Printf(TEXT("%s: %s"),UTF8_TO_TCHAR("حساسية الكاميرا"),UTF8_TO_TCHAR(Value==0?"منخفضة":Value==1?"عادية":"مرتفعة"));
+ case 5:return UTF8_TO_TCHAR(Value?"تفاصيل المطر: عادية":"تفاصيل المطر: مخفضة");
+ case 6:return UTF8_TO_TCHAR(Value?"كتم الصوت: تشغيل":"كتم الصوت: إيقاف");
+ default:break;
+ }
  switch(Field){
  case 0:return FString::Printf(TEXT("Graphics: %s"),Value==0?TEXT("Low"):Value==1?TEXT("Medium"):TEXT("High"));
  case 1:return FString::Printf(TEXT("Volume: %d%%"),Value*25);
