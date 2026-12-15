@@ -61,6 +61,12 @@ public:
  UFUNCTION(BlueprintCallable) bool PinOpeningRegion(int32 Region);
  UFUNCTION(BlueprintPure) int32 GetOpeningPinnedRegion()const{return PinnedRegion;}
  UFUNCTION(BlueprintPure) FString GetOpeningStreamingText()const;
+ UFUNCTION(BlueprintCallable) bool ActivateOpeningAbility();
+ UFUNCTION(BlueprintCallable) bool StartOpeningChallenge();
+ UFUNCTION(BlueprintPure) FString GetOpeningAbilityText()const;
+ UFUNCTION(BlueprintPure) FString GetOpeningChallengeText()const;
+ UFUNCTION(BlueprintPure) float GetOpeningEnergyRatio()const{return Energy/100.f;}
+ UFUNCTION(BlueprintPure) bool IsOpeningAbilityActive()const{return AbilityRemaining>0.f;}
  UFUNCTION(BlueprintPure) bool IsOpeningSettingsOpen()const{return bOpeningSettingsOpen;}
  UFUNCTION(BlueprintCallable) void ToggleOpeningSettings();
  UFUNCTION(BlueprintCallable) void ChangeOpeningPreference(int32 Field,int32 Direction);
@@ -86,6 +92,15 @@ private:
  void ApplyOpeningPreferences(bool bGraphics,bool bTouch);
  void UpdateOpeningTouchVisibility();
  void CloseOpeningSettings();
+ int32 Energy=100;
+ uint8 CompletedChallenges=0;
+ float AbilityRemaining=0.f;
+ float EnergyRegenElapsed=0.f;
+ float ChallengeRemaining=0.f;
+ FString ChallengeStatus;
+ void ResetOpeningActivities();
+ void UpdateOpeningActivities(float DeltaSeconds);
+ bool CanUseOpeningActivities()const;
  bool bOpeningMapOpen=false;
  int32 PinnedRegion=-1;
  void CloseOpeningMap();
