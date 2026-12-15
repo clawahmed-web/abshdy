@@ -35,7 +35,8 @@ void ACrossingOpeningHUD::DrawHUD(){
   return;
  }
  DrawText(GM->GetOpeningSaveStatus(),FLinearColor::Yellow,X,Y-30.f,Small);
- DrawRect(FLinearColor(.02f,.03f,.04f,.88f),X-8,48.f,W,72.f);
+ DrawRect(FLinearColor(.02f,.03f,.04f,.88f),X-8,48.f,W,92.f);
+ DrawText(GM->GetOpeningAudioText()+TEXT(" | F7 Mute"),FLinearColor(.7f,.85f,1.f),X,118.f,Small);
  DrawText(GM->GetOpeningClockText()+TEXT(" | ")+GM->GetOpeningWeatherText()+TEXT(" | F5/F9 Save/Load | F6 Rain detail"),FLinearColor::Yellow,X,96.f,Small);
  DrawText(GM->GetOpeningQuestText(),FLinearColor::White,X,54.f,Small);
  DrawText(GM->GetOpeningEventText(),FLinearColor(.7f,.85f,1.f),X,75.f,Small);
