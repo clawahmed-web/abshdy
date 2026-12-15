@@ -1,0 +1,89 @@
+{
+  "version": 2,
+  "status": "user-approved opening outline; new runtime scenes not integrated yet",
+  "start": "farm",
+  "nodes": [
+    {
+      "id": "farm",
+      "dimension": "Home",
+      "event": "خالد يرى نورًا من الترعة في الأرض الزراعية",
+      "choices": {
+        "approach": "canal",
+        "ignore": "home_end"
+      }
+    },
+    {
+      "id": "home_end",
+      "ending": true,
+      "event": "يعود إلى البيت"
+    },
+    {
+      "id": "canal",
+      "dimension": "Home",
+      "event": "يرى انعكاس وجهه وتسحبه يد إلى الترعة",
+      "next": "desert"
+    },
+    {
+      "id": "desert",
+      "dimension": "D01",
+      "event": "يرى أسوار المدينة من بعيد، ويقابل امرأة تطلب مساعدته",
+      "choices": {
+        "help": "woman_entry",
+        "crime": "arrest"
+      }
+    },
+    {
+      "id": "woman_entry",
+      "dimension": "D01",
+      "event": "تساعده المرأة ذات المكانة في دخول المدينة وتوصله إلى الملك",
+      "next": "king"
+    },
+    {
+      "id": "arrest",
+      "dimension": "D01",
+      "event": "يتعرف الحراس على الممتلكات المسروقة ويقبضون عليه",
+      "next": "prison"
+    },
+    {
+      "id": "prison",
+      "dimension": "D01",
+      "event": "يقابل يامن السجين",
+      "choices": {
+        "help_escape": "escape_pending",
+        "stay": "stay_pending"
+      }
+    },
+    {
+      "id": "king",
+      "dimension": "D01",
+      "event": "يتعرض الملك للتسمم وخالد يعرف وسيلة إنقاذه",
+      "choices": {
+        "save": "royal_status",
+        "leave": "coronation"
+      }
+    },
+    {
+      "id": "escape_pending",
+      "status": "continuation pending"
+    },
+    {
+      "id": "stay_pending",
+      "status": "continuation pending"
+    },
+    {
+      "id": "royal_status",
+      "status": "continuation pending",
+      "event": "مكانة مهمة في المدينة"
+    },
+    {
+      "id": "coronation",
+      "status": "continuation pending",
+      "event": "مسار تتويج خالد"
+    }
+  ],
+  "unresolved": [
+    "حوار الحراس: الكذب أو الحقيقة، النتائج غير محددة",
+    "الشخصيات التائهة الأخرى وأدوارها",
+    "تحديد البوابات المتاحة من كل مسار"
+  ]
+}

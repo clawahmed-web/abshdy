@@ -49,3 +49,6 @@ Source work 066/067/068/090: 20-second optional inspection practice, clue reveal
 
 ## Final 50-patch workstream (051–100) — consolidated partial checkpoint
 See Docs/BATCH_051_100.md for all 50 items. Journal/history/relationships, stable save ID migration, ending scene restore, modal guards, observe button, Android settings, release check and build/test wrappers. Standalone JS tests passed native graph parity (13 nodes), 24 route fixtures, five endings and action binding parity. Python/PowerShell and UE scripts not executed here. No 50 accepted patches, no actual build or media assets. Previous BATCH labels are not patch counts.
+
+## Campaign V2 — nonlinear dimensions and deferred consequences
+Approved design scope captured in Design/DimensionCampaign.json and opening in Design/CampaignOpening.json. Native choice/state extension adds cross-world history, powers, meter gates, delayed effects and shared replay path. Added UE automation test source for skipped/revisited dimensions and delayed mundane consequence. Legacy prototype remains intact. No UE execution, actual visual assets, demo build or 1000 authored decisions imported in this increment. Prioritize new visual demo next.

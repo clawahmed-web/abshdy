@@ -1,0 +1,215 @@
+{
+  "version": 2,
+  "status": "approved overall scope; individual abilities and routes are provisional design",
+  "hero": "Khaled",
+  "goal": "Return home",
+  "dimensionCount": 20,
+  "timelineTarget": 150,
+  "decisionTarget": 1000,
+  "order": "choice-driven directed graph; no numerical progression; revisits allowed",
+  "dimensions": [
+    {
+      "id": "D01",
+      "name": "مدينة العبور",
+      "proposedPower": "CityInfluence",
+      "timelineQuota": 8,
+      "decisionQuota": 50,
+      "travellerEncounter": "pending character and dialogue writing",
+      "implementation": "design only"
+    },
+    {
+      "id": "D02",
+      "name": "مدينة الدقيقة المسروقة",
+      "proposedPower": "MemoryAnchor",
+      "timelineQuota": 8,
+      "decisionQuota": 50,
+      "travellerEncounter": "pending character and dialogue writing",
+      "implementation": "design only"
+    },
+    {
+      "id": "D03",
+      "name": "أرخبيل السماء",
+      "proposedPower": "GravityShift",
+      "timelineQuota": 8,
+      "decisionQuota": 50,
+      "travellerEncounter": "pending character and dialogue writing",
+      "implementation": "design only"
+    },
+    {
+      "id": "D04",
+      "name": "بحر المرايا",
+      "proposedPower": "ReflectionSight",
+      "timelineQuota": 8,
+      "decisionQuota": 50,
+      "travellerEncounter": "pending character and dialogue writing",
+      "implementation": "design only"
+    },
+    {
+      "id": "D05",
+      "name": "مملكة الورق",
+      "proposedPower": "ScriptWeaving",
+      "timelineQuota": 8,
+      "decisionQuota": 50,
+      "travellerEncounter": "pending character and dialogue writing",
+      "implementation": "design only"
+    },
+    {
+      "id": "D06",
+      "name": "قطار الأبد",
+      "proposedPower": "EraSense",
+      "timelineQuota": 8,
+      "decisionQuota": 50,
+      "travellerEncounter": "pending character and dialogue writing",
+      "implementation": "design only"
+    },
+    {
+      "id": "D07",
+      "name": "غابة الأسماء",
+      "proposedPower": "TrueNameSense",
+      "timelineQuota": 8,
+      "decisionQuota": 50,
+      "travellerEncounter": "pending character and dialogue writing",
+      "implementation": "design only"
+    },
+    {
+      "id": "D08",
+      "name": "مدينة الآلات النائمة",
+      "proposedPower": "MachineLink",
+      "timelineQuota": 8,
+      "decisionQuota": 50,
+      "travellerEncounter": "pending character and dialogue writing",
+      "implementation": "design only"
+    },
+    {
+      "id": "D09",
+      "name": "وادي الصمت",
+      "proposedPower": "SilentStep",
+      "timelineQuota": 8,
+      "decisionQuota": 50,
+      "travellerEncounter": "pending character and dialogue writing",
+      "implementation": "design only"
+    },
+    {
+      "id": "D10",
+      "name": "مملكة المطر الصاعد",
+      "proposedPower": "ReverseFlow",
+      "timelineQuota": 8,
+      "decisionQuota": 50,
+      "travellerEncounter": "pending character and dialogue writing",
+      "implementation": "design only"
+    },
+    {
+      "id": "D11",
+      "name": "أرض الأحلام المستعارة",
+      "proposedPower": "DreamWalk",
+      "timelineQuota": 7,
+      "decisionQuota": 50,
+      "travellerEncounter": "pending character and dialogue writing",
+      "implementation": "design only"
+    },
+    {
+      "id": "D12",
+      "name": "جزيرة الغد",
+      "proposedPower": "Foresight",
+      "timelineQuota": 7,
+      "decisionQuota": 50,
+      "travellerEncounter": "pending character and dialogue writing",
+      "implementation": "design only"
+    },
+    {
+      "id": "D13",
+      "name": "مدينة الأقنعة",
+      "proposedPower": "MaskAffinity",
+      "timelineQuota": 7,
+      "decisionQuota": 50,
+      "travellerEncounter": "pending character and dialogue writing",
+      "implementation": "design only"
+    },
+    {
+      "id": "D14",
+      "name": "وادي العمالقة",
+      "proposedPower": "ScaleShift",
+      "timelineQuota": 7,
+      "decisionQuota": 50,
+      "travellerEncounter": "pending character and dialogue writing",
+      "implementation": "design only"
+    },
+    {
+      "id": "D15",
+      "name": "أرض الشتاء الأزرق",
+      "proposedPower": "WarmthLight",
+      "timelineQuota": 7,
+      "decisionQuota": 50,
+      "travellerEncounter": "pending character and dialogue writing",
+      "implementation": "design only"
+    },
+    {
+      "id": "D16",
+      "name": "قصر الساعات الرملية",
+      "proposedPower": "TimeLoan",
+      "timelineQuota": 7,
+      "decisionQuota": 50,
+      "travellerEncounter": "pending character and dialogue writing",
+      "implementation": "design only"
+    },
+    {
+      "id": "D17",
+      "name": "مدينة الظلال الهاربة",
+      "proposedPower": "ShadowEcho",
+      "timelineQuota": 7,
+      "decisionQuota": 50,
+      "travellerEncounter": "pending character and dialogue writing",
+      "implementation": "design only"
+    },
+    {
+      "id": "D18",
+      "name": "أرض الحدائق المتحركة",
+      "proposedPower": "RootLink",
+      "timelineQuota": 7,
+      "decisionQuota": 50,
+      "travellerEncounter": "pending character and dialogue writing",
+      "implementation": "design only"
+    },
+    {
+      "id": "D19",
+      "name": "مملكة النجوم المنطفئة",
+      "proposedPower": "StarLight",
+      "timelineQuota": 7,
+      "decisionQuota": 50,
+      "travellerEncounter": "pending character and dialogue writing",
+      "implementation": "design only"
+    },
+    {
+      "id": "D20",
+      "name": "الأفق الأخير",
+      "proposedPower": "HomewardSense",
+      "timelineQuota": 7,
+      "decisionQuota": 50,
+      "travellerEncounter": "pending character and dialogue writing",
+      "implementation": "design only"
+    }
+  ],
+  "sampleRoutes": {
+    "status": "mechanical test routes, not approved story events",
+    "paths": [
+      [
+        "D01",
+        "D03",
+        "D06"
+      ],
+      [
+        "D01",
+        "D04",
+        "D06",
+        "D04"
+      ]
+    ]
+  },
+  "consequenceExample": {
+    "choice": "drink_water",
+    "meter": "RestroomNeed",
+    "delta": 1,
+    "afterWorldChanges": 2,
+    "description": "Applies on third visited world irrespective of its identity; does not apply when skipping water."
+  }
+}
