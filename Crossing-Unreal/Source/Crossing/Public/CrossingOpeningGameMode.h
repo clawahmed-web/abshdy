@@ -28,6 +28,8 @@ public:
  UFUNCTION(BlueprintPure) FString GetOptionalDialogueLabel()const;
  UFUNCTION(BlueprintPure) FString GetOpeningMemoryText()const;
  UFUNCTION(BlueprintPure) FString GetOpeningRelationshipText()const;
+ UFUNCTION(BlueprintPure) FString GetOpeningQuestText()const;
+ UFUNCTION(BlueprintPure) FString GetOpeningEventText()const;
  UFUNCTION(BlueprintCallable) bool ChooseOptionalDialogue();
 private:
  uint8 DialogueMemory=0;
