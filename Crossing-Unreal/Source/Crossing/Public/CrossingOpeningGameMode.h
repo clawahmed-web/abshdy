@@ -58,6 +58,7 @@ public:
  UFUNCTION(BlueprintCallable) void ToggleOpeningMap();
  UFUNCTION(BlueprintCallable) bool PinOpeningRegion(int32 Region);
  UFUNCTION(BlueprintPure) int32 GetOpeningPinnedRegion()const{return PinnedRegion;}
+ UFUNCTION(BlueprintPure) FString GetOpeningStreamingText()const;
  FVector GetOpeningMapOrigin()const{return Origin;}
  bool GetOpeningWaypoint(FVector& WorldPosition)const;
  UPROPERTY(EditDefaultsOnly,Category="Crossing|Dialogue") TObjectPtr<UFont> ArabicSubtitleFont;
@@ -108,12 +109,16 @@ private:
  ECrossingOpeningStage Stage=ECrossingOpeningStage::Farm;
  FVector Origin=FVector::ZeroVector;
  bool bBuilt=false;
- void Build();
- void BuildCityInteriors();
+ int32 LoadedCell=4;
+ bool bCellBuildFailed=false;
+ bool Build();
+ bool BuildCell(int32 Cell);
+ void BuildCityInteriors(int32 Cell);
+ void DestroyGeometryFrom(int32 Start);
  void Person(const FVector& Pos,FName Role);
  void Sign(const FVector& Pos,const FText& Label);
  FVector Objective()const;
  bool Advance(ECrossingOpeningStage Next,const FVector& Destination);
  void Piece(const FVector& Pos,const FVector& Size,const FLinearColor& Color,bool bSolid=true,bool bRound=false);
- bool MoveTo(const FVector& Pos);
+ bool MoveTo(const FVector& Pos,ECrossingOpeningStage TargetStage);
 };
