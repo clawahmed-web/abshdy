@@ -41,9 +41,10 @@ import java.util.concurrent.Executors
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Offline text preview. No WebView, HTTP client or remote inference in this activity. */
+/** Local chat; optional, explicitly confirmed public lookup in the Connected build only. */
 class LocalChatActivity : Activity() {
     private val worker = Executors.newSingleThreadExecutor()
+    private var directWikiClient:DirectWikiClient?=null
     private val prefs by lazy { getSharedPreferences("local_chat", MODE_PRIVATE) }
     private val model by lazy { File(filesDir, "local-model.litertlm") }
     private var engine: Engine? = null
@@ -307,6 +308,7 @@ class LocalChatActivity : Activity() {
         toolsPanel.addView(button("فتح تطبيق مثبت / Open installed app") { chooseInstalledApp() })
         toolsPanel.addView(button("فتح موقع HTTPS / Open website") { showWebHandoff() })
         toolsPanel.addView(button("بحث على الإنترنت / Web search") { showWebSearch() })
+        if(BuildConfig.DIRECT_WEB_AVAILABLE) toolsPanel.addView(button("بحث مباشر في ويكيبيديا / Direct Wikipedia lookup") { showDirectWeb() })
         toolsPanel.addView(button("نسخ سؤال وفتح ChatGPT / Copy & open ChatGPT") { copyToChatGpt() })
         toolsPanel.addView(button("فتح لوحة الاتصال / Open dialer") { showDialer() })
         toolsPanel.addView(sectionLabel("الربط الحالي يدوي وبموافقتك. المتصفح والتطبيق الآخر يتوليان الاتصال؛ أبشدي لا يقرأ بياناتهما. / Manual, user-approved handoff only."))
@@ -382,7 +384,7 @@ class LocalChatActivity : Activity() {
         panel.addView(button("AI Hub / المساعدون الخارجيون") { showAiHub() })
         panel.addView(button("فتح ChatGPT / Open ChatGPT") { openChatGpt() })
         panel.addView(button("النموذج والتخصيص / Settings") { navigate(AssistantPage.SETTINGS) })
-        panel.addView(sectionLabel("خصوصية: لا يحتاج هذا الإصدار إلى اتصال بسيرفر ولا يملك إذن الإنترنت. / This build has no Internet permission."))
+        panel.addView(sectionLabel(if(BuildConfig.DIRECT_WEB_AVAILABLE) "Connected: المحادثة محلية؛ البحث المباشر اختياري ومغلق افتراضيًا. / Local chat; opt-in public lookup." else "خصوصية: لا يحتاج هذا الإصدار إلى اتصال بسيرفر ولا يملك إذن الإنترنت. / This build has no Internet permission."))
         return ScrollView(this).apply { addView(panel); isFillViewport=true }
     }
     override fun onNewIntent(intent: Intent) {
@@ -505,16 +507,20 @@ class LocalChatActivity : Activity() {
         prefs.getBoolean("integration_sharing",true),
         prefs.getBoolean("integration_browser",true),
         prefs.getBoolean("integration_app_launch",true))
+    private fun directWebEnabled()=BuildConfig.DIRECT_WEB_AVAILABLE && prefs.getBoolean("direct_web_enabled",false)
     private fun showIntegrationSettings() {
         val current=integrationSettings()
-        val values=booleanArrayOf(current.sharing,current.browser,current.appLaunch)
+        val values=if(BuildConfig.DIRECT_WEB_AVAILABLE)booleanArrayOf(current.sharing,current.browser,current.appLaunch,directWebEnabled()) else booleanArrayOf(current.sharing,current.browser,current.appLaunch)
+        val labels=mutableListOf("مشاركة نصوص / Text sharing","فتح مواقع في المتصفح / External browser","فتح تطبيقات / App launch")
+        if(BuildConfig.DIRECT_WEB_AVAILABLE)labels.add("بحث مباشر في ويكيبيديا (اختياري) / Direct Wikipedia lookup")
         AlertDialog.Builder(this).setTitle("الخصوصية والربط / Privacy & integrations")
-            .setMultiChoiceItems(arrayOf("مشاركة نصوص / Text sharing","فتح مواقع في المتصفح / External browser","فتح تطبيقات / App launch"),values) { _,index,checked -> values[index]=checked }
+            .setMultiChoiceItems(labels.toTypedArray(),values) { _,index,checked -> values[index]=checked }
             .setNegativeButton("إلغاء / Cancel",null)
             .setPositiveButton("حفظ / Save") { _,_ ->
                 prefs.edit().putBoolean("integration_sharing",values[0]).putBoolean("integration_browser",values[1])
-                    .putBoolean("integration_app_launch",values[2]).apply()
-                status.text="تم حفظ خيارات الربط؛ لا يوجد اتصال مباشر في هذه النسخة. / Preferences saved; direct network access not enabled."
+                    .putBoolean("integration_app_launch",values[2]).putBoolean("direct_web_enabled",values.getOrElse(3){false}).apply()
+                if(!directWebEnabled())directWikiClient?.cancel()
+                status.text=if(directWebEnabled()) "البحث المباشر مفعّل؛ يلزم تأكيد كل طلب. / Direct lookup enabled; each query requires confirmation." else "البحث المباشر متوقف / Direct lookup off."
             }.show()
     }
     private fun showModelStatus() {
@@ -524,7 +530,7 @@ class LocalChatActivity : Activity() {
         val info=DashboardPolicy.readiness(model.isFile,isRecommendedTextOnlyModel()).label
         AlertDialog.Builder(this).setTitle("حالة الجهاز / Device status")
             .setMessage(info+"\nModel: "+bytes+" MiB\nFree storage: "+free+" MiB\nBundled model: "+(if(bundledAvailable)"Available" else "Absent")+
-                "\nMicrophone: "+(if(micGranted)"Granted" else "Not granted")+"\nNetwork: external app/browser handoff only\nNo direct Internet permission.")
+                "\nMicrophone: "+(if(micGranted)"Granted" else "Not granted")+"\nNetwork: "+(if(BuildConfig.DIRECT_WEB_AVAILABLE) if(directWebEnabled())"Direct lookup enabled (per-query consent)" else "Direct lookup disabled" else "External handoff only; no Internet permission"))
             .setPositiveButton("إغلاق / Close",null).show()
     }
     private fun openOwnAppSettings() {
@@ -545,6 +551,61 @@ class LocalChatActivity : Activity() {
         if(Build.VERSION.SDK_INT<31) { status.text="يتطلب التعرف المحلي Android 12 أو أحدث."; return }
         if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) voice.listen(language)
         else { pendingLanguage=language; requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO),904) }
+    }
+    private fun showDirectWeb() {
+        if(busy || disposed)return
+        if(!directWebEnabled()) {
+            AlertDialog.Builder(this).setTitle("الاتصال الاختياري / Optional connection")
+                .setMessage("فعّل البحث المباشر من الخصوصية والربط. لن يتصل أبشدي قبل موافقتك على عبارة البحث. / Enable direct lookup in privacy settings first.")
+                .setNegativeButton("إلغاء / Cancel",null).setPositiveButton("الإعدادات / Settings"){_,_->showIntegrationSettings()}.show()
+            return
+        }
+        val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(18),dp(8),dp(18),dp(8)) }
+        val input=EditText(this).apply { hint="عبارة البحث / Search query"; setSingleLine(true); filters=arrayOf(android.text.InputFilter.LengthFilter(300)) }
+        val language=android.widget.Spinner(this)
+        language.adapter=android.widget.ArrayAdapter(this,android.R.layout.simple_spinner_dropdown_item,arrayOf("العربية — ar.wikipedia.org","English — en.wikipedia.org"))
+        panel.addView(input); panel.addView(language)
+        panel.addView(TextView(this).apply { text="بحث مجاني في ويكيبيديا فقط. لا ترسل بيانات خاصة. سيُرسل النص المكتوب هنا فقط؛ لن تُرسل محادثاتك أو ملفاتك. / Only this query is sent to Wikipedia, not chat history or files." })
+        val dialog=AlertDialog.Builder(this).setTitle("بحث مباشر / Direct lookup").setView(panel)
+            .setNegativeButton("إلغاء / Cancel",null).setPositiveButton("مراجعة / Review",null).create()
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val lang=if(language.selectedItemPosition==0) WikiLanguage.ARABIC else WikiLanguage.ENGLISH
+            val request=DirectWebPolicy.request(BuildConfig.DIRECT_WEB_AVAILABLE,directWebEnabled(),input.text.toString(),lang)
+            if(request==null)input.error="عبارة غير صالحة أو الاتصال متوقف / Invalid query or disabled"
+            else {
+                dialog.dismiss()
+                AlertDialog.Builder(this).setTitle("تأكيد إرسال عبارة البحث / Confirm public lookup")
+                    .setMessage(request.language.host+"\n\n"+request.query)
+                    .setNegativeButton("إلغاء / Cancel",null).setPositiveButton("بحث / Search"){_,_->startDirectWeb(request)}.show()
+            }
+        }
+    }
+    private fun startDirectWeb(request:WikiRequest) {
+        if(busy || disposed || !directWebEnabled())return
+        val approved=DirectWebPolicy.request(BuildConfig.DIRECT_WEB_AVAILABLE,directWebEnabled(),request.query,request.language) ?: return
+        val client=DirectWikiClient(approved)
+        directWikiClient=client
+        setBusy(true,"جارٍ البحث في ويكيبيديا / Looking up Wikipedia")
+        worker.execute {
+            val result=runCatching { client.search() }
+            runOnUiThread {
+                if(disposed || directWikiClient!==client)return@runOnUiThread
+                directWikiClient=null
+                if(client.isCancelled() || !directWebEnabled()) { setBusy(false,"تم إلغاء البحث / Lookup cancelled");return@runOnUiThread }
+                val hits=result.getOrNull()
+                if(hits==null) { setBusy(false,"تعذر الاتصال؛ المحادثة المحلية ما زالت متاحة. / Lookup failed; local chat remains available.");return@runOnUiThread }
+                setBusy(false,"اكتمل البحث / Lookup finished")
+                if(hits.isEmpty())AlertDialog.Builder(this).setTitle(approved.language.host).setMessage("لا نتائج / No results").setPositiveButton("OK",null).show()
+                else AlertDialog.Builder(this).setTitle("نتائج ويكيبيديا / "+approved.language.host)
+                    .setItems(hits.map { it.title }.toTypedArray()){_,index->
+                        val url=DirectWebPolicy.articleUrl(approved.language,hits[index].pageId) ?: return@setItems
+                        AlertDialog.Builder(this).setTitle("فتح المصدر / Open source")
+                            .setMessage(url).setNegativeButton("إلغاء / Cancel",null)
+                            .setPositiveButton("فتح / Open"){_,_->openHttps(url)}.show()
+                    }.setNegativeButton("إغلاق / Close",null).show()
+            }
+        }
     }
     private fun showWebSearch() {
         if(!integrationSettings().browser) { status.text="فتح المواقع معطل / Web access disabled"; return }
@@ -1307,6 +1368,7 @@ class LocalChatActivity : Activity() {
     }
 
     override fun onStop() {
+        directWikiClient?.cancel()
         if(::avatar.isInitialized) avatar.setForegroundVisible(false)
         screenHandler.removeCallbacks(pollScreen)
         if (::voice.isInitialized) voice.stop()
@@ -1315,6 +1377,7 @@ class LocalChatActivity : Activity() {
 
     override fun onDestroy() {
         disposed=true
+        directWikiClient?.cancel()
         discardCamera()
         screenHandler.removeCallbacks(pollScreen)
         screenToken?.let { LocalScreenService.slot.clear(it); stopService(Intent(this,LocalScreenService::class.java)) }

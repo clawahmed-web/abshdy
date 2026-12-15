@@ -13,6 +13,7 @@ android {
         targetSdk = 36
         versionCode = 120
         versionName = "120.0"
+        buildConfigField("boolean", "DIRECT_WEB_AVAILABLE", "false")
     }
 
     compileOptions {
@@ -21,8 +22,16 @@ android {
     }
 
     androidResources { noCompress += "litertlm" }
+    buildFeatures { buildConfig = true }
 
     buildTypes {
+        create("connected") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".connected"
+            versionNameSuffix = "-connected"
+            matchingFallbacks += listOf("debug")
+            buildConfigField("boolean", "DIRECT_WEB_AVAILABLE", "true")
+        }
         release {
             isMinifyEnabled = false
         }

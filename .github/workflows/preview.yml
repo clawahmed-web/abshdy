@@ -84,6 +84,23 @@ jobs:
             echo "Local APK unexpectedly has Internet permission"
             exit 1
           fi
+      - name: Build separate Connected APK and tests
+        run: gradle --no-daemon -p android :app:testConnectedUnitTest :app:assembleConnected
+      - name: Verify Connected APK isolation and bundled model
+        run: |
+          set -euo pipefail
+          apk=android/app/build/outputs/apk/connected/app-connected.apk
+          aapt="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          "$aapt" dump permissions "$apk" | grep -F android.permission.INTERNET
+          "$aapt" dump badging "$apk" | grep -F "package: name='com.abshdy.app.connected'"
+          unzip -p "$apk" assets/models/qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm | sha256sum | grep -F "2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139"
+      - name: Upload Connected test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Abshdy-Android-connected-preview
+          path: android/app/build/outputs/apk/connected/app-connected.apk
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload test APK
         uses: actions/upload-artifact@v4
         with:
@@ -110,20 +127,28 @@ jobs:
           name: Abshdy-V120-source
           path: release-assets
           merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: Abshdy-Android-connected-preview
+          path: release-assets
+          merge-multiple: true
       - name: Create checksums and publish a permanent preview release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mv release-assets/app-debug.apk release-assets/Abshdy-Android-preview.apk
-          sha256sum release-assets/Abshdy-Android-preview.apk release-assets/Abshdy-V120-source.zip > release-assets/SHA256SUMS.txt
+          mv release-assets/app-connected.apk release-assets/Abshdy-Android-connected-preview.apk
+          sha256sum release-assets/Abshdy-Android-preview.apk release-assets/Abshdy-Android-connected-preview.apk release-assets/Abshdy-V120-source.zip > release-assets/SHA256SUMS.txt
           cat > release-notes.md <<'EOF'
           Test preview from the `develop` branch. This is the complete project source plus the current Android APK.
 
           The Web app runs locally with Node.js 20 or later (`npm start`) at http://127.0.0.1:8787. It does not use a hosted inference service. The Android APK includes the pinned Qwen3-0.6B INT4 text model, extracted locally on first launch (requires additional free storage). It is text-only; vision needs a separately imported compatible model. The 3D Studio currently runs in the Web app.
 
+          The separate Connected APK has Internet permission and optional, explicitly confirmed Wikipedia lookup; direct lookup defaults off. Both APKs include the local model. Neither uses paid inference. The two installations have separate app IDs and private data.
+
           Install the APK only if you want to test this preview. Verify downloaded files with `SHA256SUMS.txt`.
           EOF
           tag="preview-${GITHUB_SHA:0:12}"
-          gh release create "$tag" release-assets/Abshdy-Android-preview.apk release-assets/Abshdy-V120-source.zip release-assets/SHA256SUMS.txt \
+          gh release create "$tag" release-assets/Abshdy-Android-preview.apk release-assets/Abshdy-Android-connected-preview.apk release-assets/Abshdy-V120-source.zip release-assets/SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Abshdy V120 preview (${GITHUB_SHA:0:7})" \
             --notes-file release-notes.md --latest
