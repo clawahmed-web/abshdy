@@ -10,6 +10,20 @@ void ACrossingOpeningHUD::DrawHUD(){
  if(!Canvas||!GetWorld())return;
  const auto* GM=GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>();if(!GM)return;
  const float X=Canvas->ClipX*.05f,Y=Canvas->ClipY*.65f,W=Canvas->ClipX*.90f;
+ if(GM->IsOpeningCinematic()){
+  const float Bar=Canvas->ClipY*.12f;
+  auto* Small=GEngine?GEngine->GetSmallFont():nullptr;
+  auto* SubtitleFont=GM->IsOpeningArabic()&&GM->ArabicSubtitleFont?GM->ArabicSubtitleFont.Get():Small;
+  DrawRect(FLinearColor::Black,0,0,Canvas->ClipX,Bar);
+  DrawRect(FLinearColor::Black,0,Canvas->ClipY-Bar,Canvas->ClipX,Bar);
+  DrawText(GM->GetOpeningSubtitle(),FLinearColor::White,X,Canvas->ClipY-Bar+5.f,SubtitleFont);
+  DrawRect(FLinearColor(.35f,.65f,.85f),0,Canvas->ClipY-3.f,Canvas->ClipX*GM->GetOpeningCinematicProgress(),3.f);
+  const float BW=Canvas->ClipX*.23f,BX=Canvas->ClipX-BW-8.f,BY=8.f,BH=FMath::Max(22.f,Bar-16.f);
+  DrawRect(FLinearColor(.12f,.17f,.21f,.95f),BX,BY,BW,BH);
+  DrawText(GM->IsOpeningArabic()?FString(UTF8_TO_TCHAR("تخطي [F11]")):FString(TEXT("Skip [F11]")),FLinearColor::White,BX+5.f,BY+4.f,SubtitleFont);
+  AddHitBox(FVector2D(BX,BY),FVector2D(BW,BH),TEXT("OpeningSkipCinematic"),true);
+  return;
+ }
  // Asset-free screen-space rain preview, deliberately bounded for low-end devices.
  const int32 RainCount=GM->GetOpeningRainStreakCount();
  const float RainTime=FMath::Fmod(GetWorld()->GetTimeSeconds(),100.f);
@@ -120,7 +134,8 @@ void ACrossingOpeningHUD::DrawHUD(){
 void ACrossingOpeningHUD::NotifyHitBoxClick(FName BoxName){
  Super::NotifyHitBoxClick(BoxName);
  if(auto* GM=GetWorld()?GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>():nullptr){
-  if(BoxName==TEXT("OpeningLanguage"))GM->ToggleOpeningLanguage();
+  if(BoxName==TEXT("OpeningSkipCinematic"))GM->SkipOpeningCinematic();
+  else if(BoxName==TEXT("OpeningLanguage"))GM->ToggleOpeningLanguage();
   else if(BoxName==TEXT("OpeningContinue"))GM->ContinueOpening();
   else if(BoxName==TEXT("OpeningNew"))GM->NewOpening();
   else if(BoxName==TEXT("OpeningOptional"))GM->ChooseOptionalDialogue();
