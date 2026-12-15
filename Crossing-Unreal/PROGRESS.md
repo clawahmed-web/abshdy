@@ -154,3 +154,6 @@ Added 12 procedural in-place BVH animation sources with deterministic generator 
 
 ## P028/P029/P090 — opening retargeting pipeline (partial)
 Added Blender batch exporter and Unreal exact-skeleton animation importer; parsed six source FBX hierarchies, all 102 named mapping entries present, 10 local source parser/mapping checks passed. No Blender/UE execution, exported sequences, compiled graph or runtime profile promotion claimed. See Docs/OPENING_RETARGETING.md.
+
+## P028/P029/P090 — editor graph generator source (partial)
+Added editor-only CrossingEditor module and commandlet for six skeleton-specific Animation Blueprints, twelve sequence players and integer blend graph, native selected index, candidate profile validation and guarded staging. No Unreal build/commandlet execution, animation assets or profiles produced here. See Docs/OPENING_RETARGETING.md.

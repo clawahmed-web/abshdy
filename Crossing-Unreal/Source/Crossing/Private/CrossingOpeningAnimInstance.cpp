@@ -40,6 +40,7 @@ void UCrossingOpeningAnimInstance::RefreshMotionClip(){
  ActiveMotionClip=nullptr;
  bLoopActiveMotionClip=false;
  bMotionClipFallback=false;
+ ActiveMotionIndex=0;
  const auto* Component=GetSkelMeshComponent();
  const auto* Mesh=Component?Component->GetSkeletalMeshAsset():nullptr;
  const auto* Skeleton=Mesh?Mesh->GetSkeleton():nullptr;
@@ -57,6 +58,7 @@ void UCrossingOpeningAnimInstance::RefreshMotionClip(){
  const int Requested=static_cast<int>(MotionState);
  const int Selected=Choose(Requested,Mask);
  if(Selected==Missing)return;
+ ActiveMotionIndex=Selected;
  ActiveMotionClip=ValidClips[Selected];
  bLoopActiveMotionClip=Loop(Selected);
  bMotionClipFallback=Selected!=Requested;

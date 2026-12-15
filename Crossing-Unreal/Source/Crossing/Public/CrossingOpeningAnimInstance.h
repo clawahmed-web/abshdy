@@ -25,6 +25,7 @@ public:
  UPROPERTY(Transient,BlueprintReadOnly,Category="Crossing|Clips") TObjectPtr<UAnimSequence> ActiveMotionClip;
  UPROPERTY(Transient,BlueprintReadOnly,Category="Crossing|Clips") bool bLoopActiveMotionClip=false;
  UPROPERTY(Transient,BlueprintReadOnly,Category="Crossing|Clips") bool bMotionClipFallback=false;
+ UPROPERTY(Transient,BlueprintReadOnly,Category="Crossing|Clips") int32 ActiveMotionIndex=0;
  UPROPERTY(BlueprintReadOnly,Category="Crossing|Motion") ECrossingMotionState MotionState=ECrossingMotionState::Idle;
  UPROPERTY(BlueprintReadOnly,Category="Crossing|Motion") float GroundSpeed=0.f;
  UPROPERTY(BlueprintReadOnly,Category="Crossing|Motion") float VerticalSpeed=0.f;

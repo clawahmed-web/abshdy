@@ -13,3 +13,10 @@ blender --background --python Tools/retarget_opening_motion.py
 ```
 
 The Blender exporter requests 72 in-place animation FBX files (12 states x 6 rigs), applies source delta rotations in target rest axes, preserves facial/finger rest bones, and scales vertical pelvis motion to target proportions. Retargeting remains provisional: joint orientation, arm reference poses, foot contacts, exported hierarchy and imported skeleton compatibility must be inspected. It does not use IK or motion capture. The Unreal importer requires one character candidate per role, three LODs, exact skeleton and complete FBX inputs before starting; refuses existing staging paths and reports; verifies each imported sequence. Partial failed output is not automatically deleted. Archive it and use a clean staging attempt. No runtime profiles are promoted automatically.
+
+## Graph generation (editor commandlet source)
+After importing all 72 sequences, build the CrossingEditor target and run:
+```powershell
+& "$UE/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" Crossing.uproject -run=CrossingBuildOpeningAnimGraphs -unattended -nop4
+```
+The commandlet is designed to create six skeleton-specific Animation Blueprints with twelve sequence players, Blend Poses by Int, native ActiveMotionIndex and 0.15-second transition pins, compile each graph and stage a candidate profile after ResolveForRole. All input roles/clips must pass preflight. Candidate profiles stay under each role's AnimationBlueprints directory and must not be promoted before visual mesh-transform, animation orientation, transition, and loop review. Refuses existing destination packages. No UE compilation or generated Blueprint assets verified here. Rebuild and address engine API/compiler errors before relying on the commandlet. If a run fails partway, preserve or archive prior generated staging content rather than replacing it. No changes to legacy runtime profiles or story.
