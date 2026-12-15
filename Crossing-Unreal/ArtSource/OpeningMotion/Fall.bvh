@@ -1,0 +1,134 @@
+HIERARCHY
+ROOT Hips
+{
+  OFFSET 0 95 0
+  CHANNELS 6 Xposition Yposition Zposition Zrotation Xrotation Yrotation
+  JOINT Spine
+  {
+    OFFSET 0 12 0
+    CHANNELS 3 Zrotation Xrotation Yrotation
+    JOINT Chest
+    {
+      OFFSET 0 18 0
+      CHANNELS 3 Zrotation Xrotation Yrotation
+      JOINT Neck
+      {
+        OFFSET 0 14 0
+        CHANNELS 3 Zrotation Xrotation Yrotation
+        JOINT Head
+        {
+          OFFSET 0 10 0
+          CHANNELS 3 Zrotation Xrotation Yrotation
+          End Site
+          {
+            OFFSET 0 10 0
+          }
+        }
+      }
+      JOINT LeftArm
+      {
+        OFFSET 15 9 0
+        CHANNELS 3 Zrotation Xrotation Yrotation
+        JOINT LeftForeArm
+        {
+          OFFSET 27 0 0
+          CHANNELS 3 Zrotation Xrotation Yrotation
+          JOINT LeftHand
+          {
+            OFFSET 25 0 0
+            CHANNELS 3 Zrotation Xrotation Yrotation
+            End Site
+            {
+              OFFSET 10 0 0
+            }
+          }
+        }
+      }
+      JOINT RightArm
+      {
+        OFFSET -15 9 0
+        CHANNELS 3 Zrotation Xrotation Yrotation
+        JOINT RightForeArm
+        {
+          OFFSET -27 0 0
+          CHANNELS 3 Zrotation Xrotation Yrotation
+          JOINT RightHand
+          {
+            OFFSET -25 0 0
+            CHANNELS 3 Zrotation Xrotation Yrotation
+            End Site
+            {
+              OFFSET -10 0 0
+            }
+          }
+        }
+      }
+    }
+  }
+  JOINT LeftUpLeg
+  {
+    OFFSET 9 -4 0
+    CHANNELS 3 Zrotation Xrotation Yrotation
+    JOINT LeftLeg
+    {
+      OFFSET 0 -43 0
+      CHANNELS 3 Zrotation Xrotation Yrotation
+      JOINT LeftFoot
+      {
+        OFFSET 0 -43 0
+        CHANNELS 3 Zrotation Xrotation Yrotation
+        End Site
+        {
+          OFFSET 0 -4 12
+        }
+      }
+    }
+  }
+  JOINT RightUpLeg
+  {
+    OFFSET -9 -4 0
+    CHANNELS 3 Zrotation Xrotation Yrotation
+    JOINT RightLeg
+    {
+      OFFSET 0 -43 0
+      CHANNELS 3 Zrotation Xrotation Yrotation
+      JOINT RightFoot
+      {
+        OFFSET 0 -43 0
+        CHANNELS 3 Zrotation Xrotation Yrotation
+        End Site
+        {
+          OFFSET 0 -4 12
+        }
+      }
+    }
+  }
+}
+MOTION
+Frames: 25
+Frame Time: 0.041666667
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 15 0 -8 0 0 0 0 0 45 15 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 17.071 0 -8 0 0 0 0 0 45 12.929 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 19 0 -8 0 0 0 0 0 45 11 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 20.657 0 -8 0 0 0 0 0 45 9.343 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 21.928 0 -8 0 0 0 0 0 45 8.072 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 22.727 0 -8 0 0 0 0 0 45 7.273 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 23 0 -8 0 0 0 0 0 45 7 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 22.727 0 -8 0 0 0 0 0 45 7.273 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 21.928 0 -8 0 0 0 0 0 45 8.072 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 20.657 0 -8 0 0 0 0 0 45 9.343 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 19 0 -8 0 0 0 0 0 45 11 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 17.071 0 -8 0 0 0 0 0 45 12.929 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 15 0 -8 0 0 0 0 0 45 15 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 12.929 0 -8 0 0 0 0 0 45 17.071 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 11 0 -8 0 0 0 0 0 45 19 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 9.343 0 -8 0 0 0 0 0 45 20.657 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 8.072 0 -8 0 0 0 0 0 45 21.928 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 7.273 0 -8 0 0 0 0 0 45 22.727 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 7 0 -8 0 0 0 0 0 45 23 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 7.273 0 -8 0 0 0 0 0 45 22.727 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 8.072 0 -8 0 0 0 0 0 45 21.928 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 9.343 0 -8 0 0 0 0 0 45 20.657 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 11 0 -8 0 0 0 0 0 45 19 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 12.929 0 -8 0 0 0 0 0 45 17.071 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -45 15 0 -8 0 0 0 0 0 45 15 0 8 0 0 0 0 0 0 -12 0 0 18 0 0 0 0 0 -8 0 0 24 0 0 0 0

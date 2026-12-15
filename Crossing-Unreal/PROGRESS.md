@@ -148,3 +148,6 @@ Actually vendored six Microsoft Rocketbox MIT-licensed human facial FBX sources 
 
 ## P028/P029/P086/P090 — opening motion clip routing (partial)
 Native opening AnimInstance now exposes twelve per-state animation sequence slots, skeleton-checked selected clip, loop flag and fallback flag. Missing run may fall back to walk; other missing states to idle if available; otherwise no clip. Existing motion and civilian variables retained. Standalone C++17 policy compiled and executed with strict warnings: 57,344 selections and 14 loop checks passed. Test command from Crossing-Unreal: g++ -std=c++17 -Wall -Wextra -Werror -ISource/Crossing/Public Tools/Test-OpeningClipPolicy.cpp -o clip-test && ./clip-test. Loop/fallback choices are provisional. The artist-authored AnimGraph must consume ActiveMotionClip and bLoopActiveMotionClip; actual clips and Blueprint assets are not supplied. UE build, animation playback and performance remain pending; no patch acceptance, EXE or story changes claimed.
+
+## P028/P029/P090 — original opening motion sources (partial)
+Added 12 procedural in-place BVH animation sources with deterministic generator and executable validation (16200 finite channel values, five closed loops). Generic skeleton, no retargeted FBX or compiled AnimGraph, no Unreal acceptance. See Docs/OPENING_MOTION_ASSETS.md.
