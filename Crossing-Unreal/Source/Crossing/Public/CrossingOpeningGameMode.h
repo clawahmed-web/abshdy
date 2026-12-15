@@ -20,7 +20,15 @@ public:
  UFUNCTION(BlueprintPure) bool CanChooseOpening()const;
  UFUNCTION(BlueprintPure) float GetObjectiveDistance()const;
  UFUNCTION(BlueprintPure) bool GetObjectiveMarker(FVector& WorldPosition)const;
+ UFUNCTION(BlueprintPure) bool IsOpeningMenu()const{return bOpeningMenu;}
+ UFUNCTION(BlueprintPure) bool HasOpeningCheckpoint()const;
+ UFUNCTION(BlueprintCallable) bool ContinueOpening();
+ UFUNCTION(BlueprintCallable) bool NewOpening();
+ const FString& GetOpeningSaveStatus()const{return SaveStatus;}
 private:
+ bool bOpeningMenu=true;
+ FString SaveStatus;
+ void SaveOpening();
  UPROPERTY() TObjectPtr<UStaticMesh> Cube;
  UPROPERTY() TObjectPtr<UStaticMesh> Sphere;
  UPROPERTY() TObjectPtr<UMaterialInterface> Material;
