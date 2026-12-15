@@ -190,6 +190,8 @@ class LocalChatActivity : Activity() {
         settingsPanel.addView(button("حالة النموذج والتخزين / Model status & storage") { showModelStatus() })
         settingsPanel.addView(button("الخصوصية والربط / Privacy & integrations") { showIntegrationSettings() })
         settingsPanel.addView(button("صلاحيات التطبيق / Android permissions") { openOwnAppSettings() })
+        settingsPanel.addView(button("صلاحيات أدوات التطبيقات / App action permissions") { showAppActionPermissions() })
+        settingsPanel.addView(button("سجل تسليم المهام / App handoff log") { showAppActionAudit() })
         settingsPanel.addView(button("لغة الإملاء المحلي / Voice language") { chooseVoicePreference() })
         settingsPanel.addView(sectionLabel("النموذج والتخصيص / Model & appearance",true))
         settingsPanel.addView(button("تخصيص الشخصية والواجهة / Appearance") { customizeAvatar() })
@@ -315,6 +317,7 @@ class LocalChatActivity : Activity() {
         if(BuildConfig.DIRECT_WEB_AVAILABLE) toolsPanel.addView(button("بحث مباشر في ويكيبيديا / Direct Wikipedia lookup") { showDirectWeb() })
         toolsPanel.addView(button("نسخ سؤال وفتح ChatGPT / Copy & open ChatGPT") { copyToChatGpt() })
         toolsPanel.addView(button("فتح لوحة الاتصال / Open dialer") { showDialer() })
+        toolsPanel.addView(button("مهام داخل التطبيقات / App actions") { showAppActions() })
         toolsPanel.addView(sectionLabel("الربط الحالي يدوي وبموافقتك. المتصفح والتطبيق الآخر يتوليان الاتصال؛ أبشدي لا يقرأ بياناتهما. / Manual, user-approved handoff only."))
         toolsPanel.addView(sectionLabel("الرؤية والصوت / Vision & voice",true))
         toolsVision=button("تحليل صورة أو كاميرا أو شاشة / Vision") { navigate(AssistantPage.CHAT); chooseImageTask() }
@@ -514,15 +517,17 @@ class LocalChatActivity : Activity() {
     private fun directWebEnabled()=BuildConfig.DIRECT_WEB_AVAILABLE && prefs.getBoolean("direct_web_enabled",false)
     private fun showIntegrationSettings() {
         val current=integrationSettings()
-        val values=if(BuildConfig.DIRECT_WEB_AVAILABLE)booleanArrayOf(current.sharing,current.browser,current.appLaunch,directWebEnabled()) else booleanArrayOf(current.sharing,current.browser,current.appLaunch)
+        val values=if(BuildConfig.DIRECT_WEB_AVAILABLE)booleanArrayOf(current.sharing,current.browser,current.appLaunch,directWebEnabled(),peerEnabled()) else booleanArrayOf(current.sharing,current.browser,current.appLaunch)
         val labels=mutableListOf("مشاركة نصوص / Text sharing","فتح مواقع في المتصفح / External browser","فتح تطبيقات / App launch")
-        if(BuildConfig.DIRECT_WEB_AVAILABLE)labels.add("بحث مباشر في ويكيبيديا (اختياري) / Direct Wikipedia lookup")
+        if(BuildConfig.DIRECT_WEB_AVAILABLE){labels.add("بحث مباشر في ويكيبيديا (اختياري) / Direct Wikipedia lookup");labels.add("ربط مساعد خارجي / Peer bridge")}
         AlertDialog.Builder(this).setTitle("الخصوصية والربط / Privacy & integrations")
             .setMultiChoiceItems(labels.toTypedArray(),values) { _,index,checked -> values[index]=checked }
             .setNegativeButton("إلغاء / Cancel",null)
             .setPositiveButton("حفظ / Save") { _,_ ->
                 prefs.edit().putBoolean("integration_sharing",values[0]).putBoolean("integration_browser",values[1])
-                    .putBoolean("integration_app_launch",values[2]).putBoolean("direct_web_enabled",values.getOrElse(3){false}).apply()
+                    .putBoolean("integration_app_launch",values[2]).putBoolean("direct_web_enabled",values.getOrElse(3){false})
+                    .putBoolean("peer_bridge_enabled",values.getOrElse(4){false}).apply()
+                if(!peerEnabled())disconnectPeer()
                 if(!directWebEnabled())directWikiClient?.cancel()
                 status.text=if(directWebEnabled()) "البحث المباشر مفعّل؛ يلزم تأكيد كل طلب. / Direct lookup enabled; each query requires confirmation." else "البحث المباشر متوقف / Direct lookup off."
             }.show()
@@ -704,6 +709,102 @@ class LocalChatActivity : Activity() {
                 catch(_:Exception) { status.text="لوحة الاتصال غير متاحة / Dialer unavailable" }
             }
         }
+    }
+
+    private fun appActionGrants():Set<AppAction> =
+        AppAction.values().filter { prefs.getBoolean("app_action_"+it.name,false) }.toSet()
+    private fun canHandoff(action:AppAction):Boolean {
+        val settings=integrationSettings()
+        return !busy && !disposed && AppActionPolicy.allowed(action,settings.appLaunch,settings.sharing,appActionGrants())
+    }
+    private fun showAppActionPermissions() {
+        val actions=AppAction.values()
+        val granted=appActionGrants()
+        val values=BooleanArray(actions.size){actions[it] in granted}
+        AlertDialog.Builder(this).setTitle("صلاحيات اختيارية / Optional action permissions")
+            .setMultiChoiceItems(actions.map { it.label }.toTypedArray(),values){_,i,checked->values[i]=checked}
+            .setNegativeButton("إلغاء / Cancel",null)
+            .setNeutralButton("تعطيل الكل / Disable all"){_,_->
+                val edit=prefs.edit();actions.forEach{edit.putBoolean("app_action_"+it.name,false)};edit.apply()
+                status.text="تم تعطيل مهام التطبيقات / App actions disabled"
+            }
+            .setPositiveButton("حفظ / Save"){_,_->
+                val edit=prefs.edit();actions.forEachIndexed{i,action->edit.putBoolean("app_action_"+action.name,values[i])};edit.apply()
+                status.text="تم حفظ الصلاحيات؛ كل مهمة تحتاج تأكيدًا. / Saved; each task requires confirmation."
+            }.show()
+    }
+    private fun showAppActions() {
+        if(busy || disposed)return
+        val actions=AppAction.values()
+        val labels=actions.map { it.label+if(canHandoff(it))"" else " — Disabled / معطل" }.toTypedArray()
+        AlertDialog.Builder(this).setTitle("مهام التطبيقات / App actions")
+            .setItems(labels){_,i->
+                if(canHandoff(actions[i]))showAppActionDraft(actions[i])
+                else AlertDialog.Builder(this).setTitle("الصلاحية غير مفعلة / Permission disabled")
+                    .setMessage("فعّل صلاحية المهمة وفتح التطبيقات، والمشاركة عند الحاجة، من الإعدادات. / Enable action and master integration switches.")
+                    .setNegativeButton("إغلاق / Close",null)
+                    .setPositiveButton("صلاحيات المهام / Action permissions"){_,_->showAppActionPermissions()}.show()
+            }
+            .setNegativeButton("إغلاق / Close",null).show()
+    }
+    private fun showAppActionDraft(action:AppAction) {
+        if(!canHandoff(action))return
+        val panel=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(8),dp(16),dp(8))}
+        val target=EditText(this).apply {
+            hint=when(action){
+                AppAction.SMS->"رقم الهاتف / Phone number"
+                AppAction.EMAIL->"البريد الإلكتروني / Email address"
+                AppAction.CALENDAR->"عنوان الموعد / Event title"
+                AppAction.MAP->"المكان / Place to search"
+            }
+            setSingleLine(true)
+            filters=arrayOf(android.text.InputFilter.LengthFilter(254))
+        }
+        val body=EditText(this).apply{hint=if(action==AppAction.CALENDAR)"ملاحظات اختيارية / Optional notes" else "نص المسودة / Draft text";maxLines=5;filters=arrayOf(android.text.InputFilter.LengthFilter(1000))}
+        panel.addView(target)
+        if(action!=AppAction.MAP)panel.addView(body)
+        panel.addView(TextView(this).apply{text="لن يتم إرسال رسالة أو حفظ موعد تلقائيًا. راجع العملية في التطبيق المستلم. / Nothing is automatically sent or saved; review in the receiving app."})
+        val dialog=AlertDialog.Builder(this).setTitle(action.label).setView(panel).setNegativeButton("إلغاء / Cancel",null).setPositiveButton("مراجعة / Review",null).create()
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
+            val draft=AppActionPolicy.draft(action,target.text.toString(),if(action==AppAction.MAP)"" else body.text.toString())
+            if(draft==null){target.error="تحقق من الحقول والحدود / Check fields and length";return@setOnClickListener}
+            dialog.dismiss()
+            AlertDialog.Builder(this).setTitle("تأكيد التسليم / Confirm handoff")
+                .setMessage(action.label+"\n\n"+draft.target+"\n"+draft.text+"\n\nسيستلم التطبيق المختار البيانات المعروضة فقط. / The chosen app receives only the displayed data.")
+                .setNegativeButton("إلغاء / Cancel",null)
+                .setPositiveButton("فتح / Open"){_,_->launchAppAction(draft)}.show()
+        }
+    }
+    private fun launchAppAction(draft:AppActionDraft) {
+        if(!canHandoff(draft.action))return
+        val checked=AppActionPolicy.draft(draft.action,draft.target,draft.text) ?: return
+        val intent=when(checked.action){
+            AppAction.SMS->Intent(Intent.ACTION_SENDTO,Uri.fromParts("smsto",checked.target,null)).putExtra("sms_body",checked.text)
+            AppAction.EMAIL->Intent(Intent.ACTION_SENDTO,Uri.fromParts("mailto",checked.target,null)).putExtra(Intent.EXTRA_TEXT,checked.text)
+            AppAction.CALENDAR->Intent(Intent.ACTION_INSERT,android.provider.CalendarContract.Events.CONTENT_URI)
+                .putExtra(android.provider.CalendarContract.Events.TITLE,checked.target)
+                .putExtra(android.provider.CalendarContract.Events.DESCRIPTION,checked.text)
+            AppAction.MAP->Intent(Intent.ACTION_VIEW,Uri.parse("geo:0,0?q="+Uri.encode(checked.target)))
+        }
+        val launched=runCatching{startActivity(Intent.createChooser(intent,checked.action.label))}.isSuccess
+        val log=AppActionPolicy.auditRows(prefs.getString("app_action_audit","") ?: "",AppActionPolicy.auditLine(checked.action,launched,System.currentTimeMillis()))
+        prefs.edit().putString("app_action_audit",log).apply()
+        status.text=if(launched)"تم طلب فتح التطبيق؛ الإجراء النهائي بيدك. / Handoff requested; final action is yours." else "تعذر فتح التطبيق / Handoff unavailable"
+    }
+    private fun showAppActionAudit(){
+        val rows=prefs.getString("app_action_audit","").orEmpty().lines().filter{it.isNotBlank()}.takeLast(30)
+        val formatted=rows.asReversed().joinToString("\n"){row->
+            val parts=row.split('|')
+            if(parts.size!=3)"" else (parts[0].toLongOrNull()?.let{java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it))} ?: "—")+" · "+parts[1]+" · "+parts[2]
+        }
+        AlertDialog.Builder(this).setTitle("سجل التسليم المحلي / Local handoff log")
+            .setMessage("آخر 30 محاولة؛ السجل لا يحتوي نصوصًا أو أرقامًا أو عناوين. التسليم ليس إثبات الإرسال أو الحفظ. / Up to 30 attempts; no content or destinations. Handoff is not proof of completion.\n\n"+formatted.ifBlank{"لا يوجد سجل / No entries"})
+            .setNegativeButton("إغلاق / Close",null)
+            .setPositiveButton("مسح السجل / Clear"){_,_->
+                AlertDialog.Builder(this).setMessage("مسح سجل التسليم فقط؟ / Clear handoff log?")
+                    .setNegativeButton("إلغاء / Cancel",null).setPositiveButton("مسح / Clear"){_,_->prefs.edit().remove("app_action_audit").apply()}.show()
+            }.show()
     }
 
     private fun peerEnabled()=BuildConfig.DIRECT_WEB_AVAILABLE && prefs.getBoolean("peer_bridge_enabled",false)

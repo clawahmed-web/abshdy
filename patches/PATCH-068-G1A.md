@@ -5,3 +5,5 @@ G1A adds a separate confirmed Wikipedia article introduction lookup after search
 API reference: https://www.mediawiki.org/wiki/Extension:TextExtracts
 
 Next: verify both variants; peer pairing and documented external assistant adapter, while retaining no paid inference.
+
+G1A develop publication [49637591428](https://github.com/clawahmed-web/abshdy/actions/runs/49637591428) succeeded; both APKs and checksums exist at preview-8437d1ccf7bb.

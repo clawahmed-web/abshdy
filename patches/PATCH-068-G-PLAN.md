@@ -22,3 +22,5 @@ G1 now starts with isolated Connected variant and fixed public lookup; peer pair
 G1A: selected Wikipedia article intro and explicit local draft insertion; peer pairing and automated ChatGPT remain pending.
 
 G2: authenticated temporary text-only peer protocol and laptop loopback compatible assistant adapter. No automatic external task execution or third-party credentials; actual device/adapter QA remains required.
+
+G3: explicit confirmed SMS/email drafts, calendar editor and map search through official Android intents, individual grants default off and metadata-only audit; peer revocation in central settings. No arbitrary app UI automation.
