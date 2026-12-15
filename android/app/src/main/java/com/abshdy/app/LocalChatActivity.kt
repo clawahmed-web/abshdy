@@ -47,6 +47,7 @@ class LocalChatActivity : Activity() {
     private lateinit var voice: LocalVoice
     private lateinit var mic: Button
     private lateinit var readReply: Button
+    private lateinit var commandButton: Button
     private var pendingLanguage: String? = null
     private var busy = false
     @Volatile private var disposed = false
@@ -176,6 +177,19 @@ class LocalChatActivity : Activity() {
         voiceRow.addView(readReply, LinearLayout.LayoutParams(0, dp(48), 1f))
         root.addView(voiceRow)
         root.addView(stopVoice)
+        val commands = LocalCommandRunner(this) { status.text = it }
+        val commandRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        commandButton = button("تنفيذ أمر / Run command") {
+            voice.stop()
+            commands.run(question.text.toString())
+        }
+        val commandHelp = button("الأوامر / Help") {
+            AlertDialog.Builder(this).setTitle("أوامر الجهاز المحلية / Local commands")
+                .setMessage(LocalCommandRunner.HELP).setPositiveButton("OK", null).show()
+        }
+        commandRow.addView(commandButton, LinearLayout.LayoutParams(0, dp(48), 1f))
+        commandRow.addView(commandHelp, LinearLayout.LayoutParams(0, dp(48), 1f))
+        root.addView(commandRow)
         setContentView(root)
         voice.initialize()
         root.requestApplyInsets()
@@ -207,6 +221,7 @@ class LocalChatActivity : Activity() {
         busy=value; status.text=message
         if (value) voice.stop()
         mic.isEnabled = !value
+        commandButton.isEnabled = !value
         readReply.isEnabled = !value && history.any { it.first == "assistant" }
         install.isEnabled=!value
         modelGuide.isEnabled=!value
