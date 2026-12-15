@@ -8,6 +8,7 @@ on:
       - 'web/**'
       - 'server.mjs'
       - 'scripts/verify-workspace-browser.mjs'
+      - 'test/**'
       - '.github/workflows/workspace-browser-qa.yml'
   workflow_dispatch:
 permissions:

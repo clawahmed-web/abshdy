@@ -44,17 +44,17 @@ try {
   assert.equal(setup.status(),201);
   await page.reload();
   await page.locator("#view-home").waitFor({state:"visible"});
-  await page.waitForFunction(()=>document.querySelector("#app-shell").inert===false && document.querySelector("#workspace-model").textContent==="fixture:local");
+  await page.locator('#app-shell:not([inert]) #workspace-model:text-is("fixture:local")').waitFor({state:"visible"});
   assert.equal(await page.locator("#workspace-admin").isVisible(),true);
   await page.locator("#language-toggle").click();
-  await page.waitForFunction(()=>document.documentElement.lang==="en");
-  await page.waitForFunction(()=>document.querySelector("#workspace-engine").textContent.includes("available"));
+  await page.locator('html[lang="en"]').waitFor({state:"attached"});
+  await page.locator('#workspace-engine:has-text("available")').waitFor({state:"visible"});
   await page.locator("#workspace-character").selectOption("cat");
   await page.locator("#workspace-palette").selectOption("violet");
   await page.locator("#workspace-motion").uncheck();
   assert.equal(await page.locator("#workspace-avatar").getAttribute("data-character"),"cat");
   await page.reload();
-  await page.waitForFunction(()=>document.querySelector("#app-shell").inert===false && document.querySelector("#workspace-model").textContent==="fixture:local");
+  await page.locator('#app-shell:not([inert]) #workspace-model:text-is("fixture:local")').waitFor({state:"visible"});
   assert.equal(await page.locator("#workspace-character").inputValue(),"cat");
   assert.equal(await page.locator("#workspace-palette").inputValue(),"violet");
   assert.equal(await page.locator("#workspace-motion").isChecked(),false);
@@ -82,7 +82,7 @@ try {
   }
   available=false;
   await page.locator("#refresh-status").click();
-  await page.waitForFunction(()=>document.querySelector("#workspace-avatar").dataset.state==="offline");
+  await page.locator('#workspace-avatar[data-state="offline"]').waitFor({state:"visible"});
   await page.locator('[data-view="chat"]').click();
   assert.equal(await page.locator("#send-button").isDisabled(),true);
   await page.locator("#sign-out").click();
