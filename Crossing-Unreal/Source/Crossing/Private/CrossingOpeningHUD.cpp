@@ -3,6 +3,7 @@
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 void ACrossingOpeningHUD::DrawHUD(){
  Super::DrawHUD();
  if(!Canvas||!GetWorld())return;
@@ -12,6 +13,26 @@ void ACrossingOpeningHUD::DrawHUD(){
  auto* Font=GEngine?GEngine->GetMediumFont():nullptr;
  auto* Small=GEngine?GEngine->GetSmallFont():nullptr;
  DrawText(TEXT("CROSSING | Opening prototype"),FLinearColor::Yellow,X,Y,Font);
+ FVector Target;
+ if(PlayerOwner&&GM->GetObjectiveMarker(Target)){
+  FVector2D Screen;
+  const bool bProjected=PlayerOwner->ProjectWorldLocationToScreen(Target,Screen);
+  const float Right=Canvas->ClipX-30.f,Bottom=Y-35.f;
+  const bool bVisible=bProjected&&Screen.X>=30.f&&Screen.X<=Right&&Screen.Y>=30.f&&Screen.Y<=Bottom;
+  if(bVisible){
+   const FLinearColor Tint=GM->CanChooseOpening()?FLinearColor(.3f,1.f,.5f):FLinearColor::Yellow;
+   DrawLine(Screen.X-10,Screen.Y,Screen.X,Screen.Y+10,Tint,3.f);
+   DrawLine(Screen.X,Screen.Y+10,Screen.X+10,Screen.Y,Tint,3.f);
+   DrawLine(Screen.X+10,Screen.Y,Screen.X,Screen.Y-10,Tint,3.f);
+   DrawLine(Screen.X,Screen.Y-10,Screen.X-10,Screen.Y,Tint,3.f);
+   DrawText(TEXT("OBJECTIVE"),Tint,Screen.X-35,Screen.Y-30,Small);
+  }else{
+   FVector View;FRotator Rotation;PlayerOwner->GetPlayerViewPoint(View,Rotation);
+   const FVector Local=Rotation.UnrotateVector(Target-View);
+   const TCHAR* Hint=Local.X<0?TEXT("Turn around"):Local.Y<0?TEXT("Look left"):TEXT("Look right");
+   DrawText(Hint,FLinearColor::Yellow,X,30.f,Font);
+  }
+ }
  FString Line,First,Second;
  switch(GM->GetStage()){
  case ECrossingOpeningStage::Farm:Line=TEXT("Khaled sees a strange light coming from the canal.");First=TEXT("Approach the canal");Second=TEXT("Go home");break;

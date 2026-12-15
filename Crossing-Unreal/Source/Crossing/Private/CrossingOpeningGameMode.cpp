@@ -142,6 +142,16 @@ FVector ACrossingOpeningGameMode::Objective()const{
  default:return FVector::ZeroVector;
  }
 }
+bool ACrossingOpeningGameMode::GetObjectiveMarker(FVector& WorldPosition)const{
+ if(!bBuilt)return false;
+ switch(Stage){
+ case ECrossingOpeningStage::Farm:case ECrossingOpeningStage::Canal:
+  WorldPosition=Origin+FVector(1035,0,170);return true;
+ case ECrossingOpeningStage::Desert:case ECrossingOpeningStage::CityEntry:case ECrossingOpeningStage::Arrest:case ECrossingOpeningStage::Prison:case ECrossingOpeningStage::King:
+  WorldPosition=Origin+Objective()+FVector(0,0,200);return true;
+ default:return false;
+ }
+}
 float ACrossingOpeningGameMode::GetObjectiveDistance()const{
  const auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0);
  return Pawn?static_cast<float>(FVector::Dist2D(Pawn->GetActorLocation(),Origin+Objective())):MAX_flt;

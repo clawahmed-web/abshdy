@@ -61,3 +61,6 @@ Expanded isolated opening source to city entrance, arrest, palace and prison; ro
 
 ## Patches 021/049/089/090 — opening isolation checkpoint (partial)
 Guarded seven legacy character actions in the opening game mode to avoid accidental old-market state mutation and movement lock. Added greybox fall recovery, extended farm floor, explicit directional-light component include. Confirmed both Target files already use V8 and Unreal5_9. JS source checks passed for seven guards and target settings; Python regression script added but not executed. UE compilation and actual input/fall behavior pending. No completed 50-patch batch or new assets.
+
+## P047/P068 — opening objective guidance (partial)
+Added projected diamond marker and off-screen direction hint to the opening HUD; terminal stages hide markers. Source wiring checks passed. UE projection and visibility acceptance pending; no assets or completed patches claimed.

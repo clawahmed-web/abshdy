@@ -19,6 +19,7 @@ public:
  UFUNCTION(BlueprintCallable) bool ChooseOpening(int32 Index);
  UFUNCTION(BlueprintPure) bool CanChooseOpening()const;
  UFUNCTION(BlueprintPure) float GetObjectiveDistance()const;
+ UFUNCTION(BlueprintPure) bool GetObjectiveMarker(FVector& WorldPosition)const;
 private:
  UPROPERTY() TObjectPtr<UStaticMesh> Cube;
  UPROPERTY() TObjectPtr<UStaticMesh> Sphere;
