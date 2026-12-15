@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
+#include "CrossingOpeningSettings.h"
 #include "CrossingOpeningGameMode.generated.h"
 class UStaticMesh;
 class UMaterialInterface;
@@ -14,6 +15,7 @@ class USoundBase;
 class UFont;
 class ACameraActor;
 class APlayerController;
+class UTouchInterface;
 UENUM(BlueprintType)
 enum class ECrossingOpeningStage:uint8{Farm,Canal,Desert,HomeEnd,CityEntry,Arrest,Prison,King,RoyalStatus,Coronation,EscapePending,StayPending};
 UCLASS(Blueprintable)
@@ -59,11 +61,31 @@ public:
  UFUNCTION(BlueprintCallable) bool PinOpeningRegion(int32 Region);
  UFUNCTION(BlueprintPure) int32 GetOpeningPinnedRegion()const{return PinnedRegion;}
  UFUNCTION(BlueprintPure) FString GetOpeningStreamingText()const;
+ UFUNCTION(BlueprintPure) bool IsOpeningSettingsOpen()const{return bOpeningSettingsOpen;}
+ UFUNCTION(BlueprintCallable) void ToggleOpeningSettings();
+ UFUNCTION(BlueprintCallable) void ChangeOpeningPreference(int32 Field,int32 Direction);
+ UFUNCTION(BlueprintCallable) void ResetOpeningPreferences();
+ UFUNCTION(BlueprintPure) int32 GetOpeningSettingsSelection()const{return SettingsSelection;}
+ UFUNCTION(BlueprintPure) FString GetOpeningPreferenceText(int32 Field)const;
+ UFUNCTION(BlueprintPure) float GetOpeningLookScale()const{return CrossingOpeningSettings::Look(Preferences);}
+ const FString& GetOpeningPreferencesStatus()const{return PreferencesStatus;}
  FVector GetOpeningMapOrigin()const{return Origin;}
  bool GetOpeningWaypoint(FVector& WorldPosition)const;
  UPROPERTY(EditDefaultsOnly,Category="Crossing|Dialogue") TObjectPtr<UFont> ArabicSubtitleFont;
  UPROPERTY(EditDefaultsOnly,Category="Crossing|Opening Audio") TMap<FName,TSoftObjectPtr<USoundBase>> OpeningAudioOverrides;
 private:
+ CrossingOpeningSettings::Prefs Preferences=CrossingOpeningSettings::Defaults(PLATFORM_ANDROID!=0);
+ bool bOpeningSettingsOpen=false;
+ int32 SettingsSelection=0;
+ FString PreferencesStatus;
+ UPROPERTY() TObjectPtr<UTouchInterface> OpeningTouchInterface;
+ bool bTouchApplied=false;
+ bool bTouchVisible=false;
+ void LoadOpeningPreferences();
+ void SaveOpeningPreferences();
+ void ApplyOpeningPreferences(bool bGraphics,bool bTouch);
+ void UpdateOpeningTouchVisibility();
+ void CloseOpeningSettings();
  bool bOpeningMapOpen=false;
  int32 PinnedRegion=-1;
  void CloseOpeningMap();
