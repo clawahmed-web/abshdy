@@ -1,3 +1,4 @@
+import { validateChatTransfer, makeChatTransfer, MAX_TRANSFER_BYTES } from "./chat-transfer.js";
 import { workspacePreferences, workspaceStatus, workspaceView, safeReadPreferences, safeSavePreferences, WORKSPACE_VIEWS } from "./workspace-home.js";
 import { buildPhotoRelief, exportBinaryStl, validateClosedMesh } from "./photo-relief.js";
 import { parseObjMesh, parseObjScene } from "./obj-mesh.js";
@@ -50,6 +51,7 @@ const state = {
 
 const words = {
   ar: {
+    transferExport:"نقل JSON", transferImport:"استيراد JSON",
     workspaceHome:"الرئيسية", workspaceTitle:"مساحة عملك الذكية", workspaceOpenChat:"فتح المحادثة",
     workspaceEngine:"المحرك المحلي", workspaceSelectedModel:"النموذج المحدد", workspaceProjects:"المشروعات",
     workspaceVisibleChats:"المحادثات في القائمة الحالية", workspaceShortcuts:"الوصول السريع",
@@ -338,6 +340,7 @@ const words = {
     footer: "نسخة محلية تجريبية · V120 foundation"
   },
   en: {
+    transferExport:"Transfer JSON", transferImport:"Import JSON",
     workspaceHome:"Home", workspaceTitle:"Your AI workspace", workspaceOpenChat:"Open chat",
     workspaceEngine:"Local engine", workspaceSelectedModel:"Selected model", workspaceProjects:"Projects",
     workspaceVisibleChats:"Conversations in current list", workspaceShortcuts:"Quick access",
@@ -1155,7 +1158,7 @@ function updateArchiveControls() {
 
 function updateConversationActions() {
   const disabled = !state.currentId;
-  ["rename-current", "export-current", "delete-current", "archive-current"].forEach(id => { $(id).disabled = disabled; });
+  ["rename-current", "export-current", "transfer-export", "delete-current", "archive-current"].forEach(id => { $(id).disabled = disabled; });
   updateArchiveControls();
 }
 
@@ -1514,6 +1517,36 @@ $("delete-current").addEventListener("click", async () => {
     updateConversationActions();
     await loadConversations();
   } catch (error) { alert(error.message); }
+});
+$("transfer-export").addEventListener("click", async () => {
+  if(!state.user || state.busy || !state.currentId)return;
+  const id=state.currentId,userId=state.user.id;
+  try {
+    const {conversation}=await api("/api/conversations/"+encodeURIComponent(id));
+    if(state.user?.id!==userId || state.currentId!==id || state.busy)return;
+    const data=makeChatTransfer(conversation.messages);
+    if(!window.confirm(state.lang==="ar"?"تصدير آخر 40 رسالة نصية كملف غير مشفر؟ اختر مكانًا آمنًا.":"Export up to 40 text messages as an unencrypted file? Store it securely."))return;
+    const link=document.createElement("a");
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
+    link.download="abshdy-chat.json";link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1500);
+  } catch(error){alert(error.message);}
+});
+$("transfer-import").addEventListener("click",()=>{
+  if(state.user && !state.busy)$("transfer-file").click();
+});
+$("transfer-file").addEventListener("change",async()=>{
+  const input=$("transfer-file"),file=input.files[0];input.value="";
+  if(!file || !state.user || state.busy)return;
+  const userId=state.user.id;
+  try{
+    if(file.size>MAX_TRANSFER_BYTES)throw Error("Chat transfer too large");
+    const data=validateChatTransfer(JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer())));
+    if(state.user?.id!==userId || state.busy)return;
+    if(!window.confirm((state.lang==="ar"?"استيراد محادثة جديدة دون تعديل الموجودة؟ الرسائل: ":"Import as a new chat without changing existing chats? Messages: ")+data.messages.length))return;
+    const result=await api("/api/conversations/import-transfer",{method:"POST",body:JSON.stringify(data)});
+    if(state.user?.id===userId && !state.busy){selectView("chat");await openConversation(result.conversation.id);}
+  }catch(error){alert(error.message);}
 });
 $("export-current").addEventListener("click", async () => {
   try {

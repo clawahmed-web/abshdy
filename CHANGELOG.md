@@ -1,8 +1,12 @@
 # Changelog
 
-## PATCH-068-G6 — integration QA (pending verification)
+## PATCH-068-H1 — chat transfer (pending verification)
 
-G6 adds real loopback TLS integration regression using a generated ephemeral test certificate, reference bridge and mock local assistant API. Checks trust rejection, invalid token, capabilities, malformed JSON, extra tool fields, oversize payload, successful text task and expiry. Bridge rejects malformed JSON and rechecks expiry before dispatch. No live phone or actual third-party assistant tested; CI pending.
+- H1 introduces manual local text history transfer between Android and authenticated Web using versioned JSON (up to 40 messages, 6000 characters each, 1.5 MB file). Explicit file picker and consent. No automatic network sync, no credentials/settings/attachments exported, no model execution during import. Web import creates a new conversation owned by the current account; Android import requires an empty history and rechecks before applying. Files are plaintext: user must store and transfer securely. Tests cover validation, limits, owner isolation and preserving existing chats. CI and physical file-picker/round-trip QA pending.
+
+## PATCH-068-G6 — integration QA (candidate CI verified)
+
+G6 adds real loopback TLS integration regression using a generated ephemeral test certificate, reference bridge and mock local assistant API. Checks trust rejection, invalid token, capabilities, malformed JSON, extra tool fields, oversize payload, successful text task and expiry. Bridge rejects malformed JSON and rechecks expiry before dispatch. G6 candidate CI 49675296636 passed Node (including real loopback TLS fixture) and Android; Chromium 49675296701 passed. Promoted ca827b2 to develop. G5 unified APK publication 49675131129 succeeded. Physical phone/real assistant QA remains pending.
 
 ## Inserted PATCH-068-G5 — task routing (candidate CI verified)
 

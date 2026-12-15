@@ -484,6 +484,16 @@ test("owner-created accounts have named logins, isolated data, and revocable ses
     assert.equal((await send("/api/library/rules/" + memberRule.id, "GET", undefined, ownerCookie)).status, 404);
     assert.deepEqual((await (await send("/api/library", "GET", undefined, ownerCookie)).json()).rules, []);
 
+    const transfer={format:"abshdy-chat-v1",messages:[{role:"user",text:"مرحبا"},{role:"assistant",text:"أهلا"}]};
+    assert.equal((await send("/api/conversations/import-transfer","POST",transfer)).status,401);
+    assert.equal((await send("/api/conversations/import-transfer","POST",{...transfer,userId:member.id},ownerCookie)).status,400);
+    const importedResponse=await send("/api/conversations/import-transfer","POST",transfer,memberCookie);
+    assert.equal(importedResponse.status,201);
+    const imported=(await importedResponse.json()).conversation;
+    assert.deepEqual(imported.messages.map(m=>({role:m.role,text:m.content})),transfer.messages);
+    assert.equal(imported.userId,member.id);
+    assert.equal((await send("/api/conversations/"+imported.id,"GET",undefined,ownerCookie)).status,404);
+    assert.equal((await send("/api/conversations/"+memberConversation.id,"GET",undefined,memberCookie)).status,200);
     const disabled = await send("/api/admin/users/" + member.id, "PATCH", { enabled: false }, ownerCookie);
     assert.equal(disabled.status, 200);
     assert.equal((await disabled.json()).user.active, false);

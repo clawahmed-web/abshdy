@@ -28,3 +28,5 @@ G3: explicit confirmed SMS/email drafts, calendar editor and map search through 
 G4 supersedes the earlier dual-public-APK distribution at owner request. One user APK, offline-by-default session gate, separate permissions and explicit consent; strict no-INTERNET build is retained only for CI. G5/G6 remain pending.
 
 G5: explicit draft routing based on enabled and available capabilities with local default, per-request consent and reviewed fallback draft on failure. Actual device and integration QA pending G6.
+
+G6 CI verified loopback TLS fixture, Android build and Chromium; physical assistant and device QA open. H1 starts manual local chat transfer; not live synchronization.

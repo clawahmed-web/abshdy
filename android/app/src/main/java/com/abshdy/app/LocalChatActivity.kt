@@ -130,6 +130,8 @@ class LocalChatActivity : Activity() {
     private lateinit var deleteModel: Button
     private lateinit var scroll: ScrollView
     private val history = mutableListOf<Pair<String, String>>()
+    private var transferPending:Int?=null
+    private var transferExport:ByteArray?=null
     private val maxModelBytes = 4L * 1024 * 1024 * 1024
     private val dark = Color.rgb(12,17,28)
     private val light = Color.rgb(238,242,246)
@@ -241,6 +243,7 @@ class LocalChatActivity : Activity() {
         actions.addView(clear,LinearLayout.LayoutParams(0,dp(48),1f))
         actions.addView(deleteModel,LinearLayout.LayoutParams(0,dp(48),1f))
         settingsPanel.addView(sectionLabel("إدارة البيانات المحلية / Local data",true))
+        settingsPanel.addView(button("نقل المحادثة / Chat transfer") { showChatTransfer() })
         settingsPanel.addView(actions)
         transcript = LinearLayout(this).apply {
             orientation=LinearLayout.VERTICAL
@@ -1313,6 +1316,67 @@ class LocalChatActivity : Activity() {
     private fun finishWork(message:String, action:(()->Unit)?=null) = runOnUiThread {
         if(!disposed) { action?.invoke(); setBusy(false,message) }
     }
+    private fun showChatTransfer() {
+        if(busy || disposed || transferPending!=null)return
+        AlertDialog.Builder(this).setTitle("نقل المحادثة / Chat transfer")
+            .setMessage("ملف JSON نصي غير مشفر، آخر 40 رسالة فقط. لا يتضمن ملفات أو مفاتيح أو إعدادات. اختر مكانًا آمنًا. الاستيراد يتطلب محادثة فارغة ولا يستبدل سجلًا موجودًا. / Unencrypted text-only file; import requires an empty chat.")
+            .setNegativeButton("إغلاق / Close",null)
+            .setNeutralButton("استيراد / Import"){_,_->
+                if(history.isNotEmpty()){status.text="الاستيراد يتطلب سجلًا فارغًا. / Import requires an empty chat";return@setNeutralButton}
+                launchChatTransfer(943,Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json"))
+            }
+            .setPositiveButton("تصدير / Export"){_,_->
+                val messages=history.takeLast(40)
+                if(!ChatTransferPolicy.valid(messages)){status.text="لا توجد محادثة صالحة للنقل / No valid chat to transfer";return@setPositiveButton}
+                val rows=JSONArray()
+                messages.forEach{(role,text)->rows.put(JSONObject().put("role",role).put("text",text))}
+                val bytes=JSONObject().put("format",ChatTransferPolicy.FORMAT).put("messages",rows).toString().toByteArray(Charsets.UTF_8)
+                if(bytes.size>ChatTransferPolicy.MAX_BYTES)return@setPositiveButton
+                transferExport=bytes
+                launchChatTransfer(942,Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE,"abshdy-chat.json"))
+            }.show()
+    }
+    private fun launchChatTransfer(code:Int,intent:Intent){
+        transferPending=code
+        try{startActivityForResult(intent,code)}catch(_:Exception){transferPending=null;transferExport=null;status.text="تعذر فتح الملفات / File picker unavailable"}
+    }
+    private fun finishChatTransfer(code:Int,resultCode:Int,data:Intent?){
+        if(transferPending!=code)return
+        transferPending=null
+        val bytes=transferExport;transferExport=null
+        val uri=data?.data
+        if(resultCode!=RESULT_OK || uri==null || busy || disposed || uri.scheme!="content")return
+        if(code==943 && history.isNotEmpty())return
+        setBusy(true,"نقل المحادثة / Chat transfer")
+        worker.execute {
+            if(code==942){
+                val ok=runCatching{require(bytes!=null);contentResolver.openOutputStream(uri,"wt")!!.use{it.write(bytes)}}.isSuccess
+                finishWork(if(ok)"تم تصدير الملف / Exported" else "تعذر التصدير / Export failed")
+            }else{
+                val result=runCatching{
+                    val content=contentResolver.openInputStream(uri)!!.use{ChatTransferPolicy.readBounded(it)}
+                    val root=JSONObject(Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(content)).toString())
+                    require(root.length()==2 && root.get("format")==ChatTransferPolicy.FORMAT)
+                    val rows=root.getJSONArray("messages");require(rows.length() in 1..40)
+                    val messages=(0 until rows.length()).map{i->
+                        val row=rows.getJSONObject(i);require(row.length()==2 && row.get("role") is String && row.get("text") is String)
+                        row.getString("role") to row.getString("text")
+                    }
+                    require(ChatTransferPolicy.valid(messages));messages
+                }.getOrNull()
+                finishWork(if(result==null)"ملف غير صالح / Invalid transfer file" else "راجع الاستيراد / Review import"){
+                    if(result!=null && history.isEmpty() && !disposed){
+                        AlertDialog.Builder(this).setTitle("استيراد المحادثة / Import chat")
+                            .setMessage("عدد الرسائل / Messages: "+result.size+"\nسيُضاف نص غير موثوق للسجل المحلي فقط، دون تشغيل أو إرسال. / Imported text only; no execution or auto-send.")
+                            .setNegativeButton("إلغاء / Cancel",null)
+                            .setPositiveButton("استيراد / Import"){_,_->
+                                if(!busy && !disposed && history.isEmpty()){history.addAll(result);persist();render();navigate(AssistantPage.CHAT)}
+                            }.show()
+                    }
+                }
+            }
+        }
+    }
     private fun persist() {
         val data=JSONArray()
         history.takeLast(40).forEach { (role,text) ->
@@ -1377,6 +1441,7 @@ class LocalChatActivity : Activity() {
     @Suppress("DEPRECATION")
     override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?) {
         super.onActivityResult(requestCode,resultCode,data)
+        if(requestCode==942 || requestCode==943){finishChatTransfer(requestCode,resultCode,data);return}
         val vision = LocalVisionPolicy.fromCode(requestCode)
         if (vision != null) {
             val expected = pendingVisionCode

@@ -1,3 +1,4 @@
+import { validateChatTransfer } from "./web/chat-transfer.js";
 import { createServer } from "node:http";
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -1874,6 +1875,17 @@ function makeApp(options = {}) {
           archivedAt: archivedAt || null
         }));
       return json(res, 200, { conversations });
+    }
+    if (method === "POST" && pathname === "/api/conversations/import-transfer") {
+      let transfer;
+      try { transfer=validateChatTransfer(body); } catch { return json(res,400,{error:"Invalid chat transfer."}); }
+      const now=new Date().toISOString();
+      const conversation={id:crypto.randomUUID(),userId:user.id,projectId:null,title:"Imported chat / محادثة منقولة",
+        messages:transfer.messages.map(m=>({id:crypto.randomUUID(),role:m.role,content:m.text,createdAt:now})),
+        createdAt:now,updatedAt:now};
+      runtime.store.conversations.push(conversation);
+      await runtime.save();
+      return json(res,201,{conversation});
     }
     if (method === "POST" && pathname === "/api/conversations") {
       const projectId = body.projectId ? String(body.projectId) : null;
