@@ -201,9 +201,17 @@ bool ACrossingOpeningGameMode::ChooseOpening(int32 Index){
 void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
  Super::Tick(DeltaSeconds);
  if(auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr){
-  if(auto* Pawn=PC->GetPawn())if(Pawn->GetActorLocation().Z<Origin.Z-280.f){
-   FVector Safe=Objective();
-   switch(Stage){case ECrossingOpeningStage::RoyalStatus:case ECrossingOpeningStage::Coronation:Safe=FVector(7920,0,0);break;case ECrossingOpeningStage::EscapePending:case ECrossingOpeningStage::StayPending:Safe=FVector(10200,0,0);break;default:break;}
+  if(auto* Pawn=PC->GetPawn())if(bBuilt&&Pawn->GetActorLocation().Z<Origin.Z-280.f){
+   // Recover at scene entrances, not at occupied NPC objectives.
+   FVector Safe=FVector::ZeroVector;
+   switch(Stage){
+   case ECrossingOpeningStage::Canal:Safe=FVector(760,0,0);break;
+   case ECrossingOpeningStage::Desert:Safe=FVector(3900,0,0);break;
+   case ECrossingOpeningStage::CityEntry:case ECrossingOpeningStage::Arrest:Safe=FVector(5900,0,0);break;
+   case ECrossingOpeningStage::King:case ECrossingOpeningStage::RoyalStatus:case ECrossingOpeningStage::Coronation:Safe=FVector(7920,0,0);break;
+   case ECrossingOpeningStage::Prison:case ECrossingOpeningStage::EscapePending:case ECrossingOpeningStage::StayPending:Safe=FVector(10200,0,0);break;
+   default:break;
+   }
    MoveTo(Safe);
   }
   if(PC->WasInputKeyJustPressed(EKeys::One)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left))ChooseOpening(0);
