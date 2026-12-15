@@ -91,6 +91,56 @@ def apply_opaque_materials(mesh, materials, bindings, folder):
     return applied
 
 
+
+def apply_masked_hair(mesh, bindings, folder):
+    """Generate provisional masked cards only for explicitly identified hair slots."""
+    import re
+    indices = [i for i, b in enumerate(bindings)
+               if b['region'] == 'opacity' and
+               'hair' in re.findall(r'[a-z]+', b['slot'].lower()) and
+               set(b['asset_paths']) == {'color'}]
+    if not indices:
+        return []
+    paths = {bindings[i]['asset_paths']['color'] for i in indices}
+    if len(paths) != 1:
+        raise RuntimeError('Ambiguous hair atlas')
+    tex = LIB.load_asset(next(iter(paths)))
+    if not isinstance(tex, unreal.Texture2D):
+        raise RuntimeError('Missing hair texture')
+    destination = folder + '/Materials'
+    name = 'M_hair_masked'
+    if LIB.does_asset_exist(destination + '/' + name):
+        raise RuntimeError('Refusing to replace existing hair material')
+    tex.set_editor_property('max_texture_size', 1024)
+    tex.set_editor_property('srgb', True)
+    tex.set_editor_property('compression_no_alpha', False)
+    if not LIB.save_loaded_asset(tex, False):
+        raise RuntimeError('Hair texture save failed')
+    mat = TOOLS.create_asset(name, destination, unreal.Material, unreal.MaterialFactoryNew())
+    if not mat:
+        raise RuntimeError('Hair material creation failed')
+    mat.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED)
+    mat.set_editor_property('two_sided', True)
+    mat.set_editor_property('opacity_mask_clip_value', 0.5)
+    edit = unreal.MaterialEditingLibrary
+    sample = edit.create_material_expression(mat, unreal.MaterialExpressionTextureSample, -300, 0)
+    sample.set_editor_property('texture', tex)
+    if not edit.connect_material_property(sample, 'RGB', unreal.MaterialProperty.MP_BASE_COLOR):
+        raise RuntimeError('Hair color connection failed')
+    if not edit.connect_material_property(sample, 'A', unreal.MaterialProperty.MP_OPACITY_MASK):
+        raise RuntimeError('Hair mask connection failed')
+    edit.recompile_material(mat)
+    if not LIB.save_loaded_asset(mat, False):
+        raise RuntimeError('Hair material save failed')
+    materials = mesh.get_editor_property('materials')
+    for i in indices:
+        materials[i].set_editor_property('material_interface', mat)
+    mesh.set_editor_property('materials', materials)
+    if not LIB.save_loaded_asset(mesh, False):
+        raise RuntimeError('Hair mesh save failed')
+    return indices
+
+
 def main():
     manifest = json.loads((ROOT/'Design/OpeningCharacterSources.json').read_text(encoding='utf-8'))
     jobs = plan(manifest, ROLES)
@@ -143,10 +193,12 @@ def main():
             for binding in bindings:
                 binding['asset_paths'] = {channel: texture_paths[name] for channel, name in binding['textures'].items()}
             applied = apply_opaque_materials(mesh, materials, bindings, folder+'/Meshes/'+mesh.get_name())
+            hair = apply_masked_hair(mesh, bindings, folder+'/Meshes/'+mesh.get_name())
             report.append({'role':role,'mesh':mesh.get_path_name(),'skeleton':skeleton.get_path_name(),
                            'lods':lods,'material_slots':len(mesh.get_editor_property('materials')),
                            'texture_assets':texture_paths, 'material_binding_plan':bindings,
-                           'applied_opaque_slots':applied,
+                           'applied_opaque_slots':applied, 'provisional_hair_slots':hair,
+                           'lod_target_met':lods >= 3, 'animation_review_required':True,
                            'review_required':True})
     output = ROOT/'Saved/OpeningCharacterImport.json'
     output.write_text(json.dumps(report, indent=2), encoding='utf-8')
