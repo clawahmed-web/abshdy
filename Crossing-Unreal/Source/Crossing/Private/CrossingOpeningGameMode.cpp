@@ -1,4 +1,5 @@
 #include "CrossingOpeningGameMode.h"
+#include "CrossingOpeningRelationships.h"
 #include "CrossingOpeningHUD.h"
 #include "CrossingCharacter.h"
 #include "CrossingNPC.h"
@@ -35,17 +36,13 @@ namespace {
   default:return FString();
   }
  }
- constexpr uint8 TravellerQuestion=1,YamenQuestion=2;
- uint8 AllowedDialogueMemory(ECrossingOpeningStage Stage){
-  const FString Route=OpeningRoute(Stage);
-  TArray<FString> Nodes;Route.ParseIntoArray(Nodes,TEXT(","),true);
-  return (Nodes.Contains(TEXT("2"))?TravellerQuestion:0)|(Nodes.Contains(TEXT("6"))?YamenQuestion:0);
- }
+ using namespace CrossingOpeningRelationships;
+ static_assert(static_cast<int>(ECrossingOpeningStage::Farm)==0 && static_cast<int>(ECrossingOpeningStage::Canal)==1 && static_cast<int>(ECrossingOpeningStage::Desert)==2 && static_cast<int>(ECrossingOpeningStage::HomeEnd)==3 && static_cast<int>(ECrossingOpeningStage::CityEntry)==4 && static_cast<int>(ECrossingOpeningStage::Arrest)==5 && static_cast<int>(ECrossingOpeningStage::Prison)==6 && static_cast<int>(ECrossingOpeningStage::King)==7 && static_cast<int>(ECrossingOpeningStage::RoyalStatus)==8 && static_cast<int>(ECrossingOpeningStage::Coronation)==9 && static_cast<int>(ECrossingOpeningStage::EscapePending)==10 && static_cast<int>(ECrossingOpeningStage::StayPending)==11,"Opening stage IDs changed");
  bool WriteOpeningCheckpoint(ECrossingOpeningStage Stage,uint8 Memory){
   const FString Path=OpeningCheckpointPath(),Temp=Path+TEXT(".tmp");
-  const FString Route=OpeningRoute(Stage);if(Route.IsEmpty()||(Memory&~AllowedDialogueMemory(Stage))!=0)return false;
+  const FString Route=OpeningRoute(Stage);if(Route.IsEmpty()||!Valid(static_cast<int>(Stage),Memory))return false;
   IFileManager::Get().MakeDirectory(*FPaths::ProjectSavedDir(),true);
-  if(!FFileHelper::SaveStringToFile(FString::Printf(TEXT("3:%d:%s:%d"),static_cast<int32>(Stage),*Route,static_cast<int32>(Memory)),*Temp))return false;
+  if(!FFileHelper::SaveStringToFile(FString::Printf(TEXT("4:%d:%s:%d"),static_cast<int32>(Stage),*Route,static_cast<int32>(Memory)),*Temp))return false;
   return IFileManager::Get().Move(*Path,*Temp,true,true);
  }
  bool ReadOpeningCheckpoint(ECrossingOpeningStage& Stage,uint8& Memory){
@@ -53,7 +50,7 @@ namespace {
   if(!FFileHelper::LoadFileToString(Data,*OpeningCheckpointPath())||!Data.Split(TEXT(":"),&Version,&Payload))return false;
   if(Version==TEXT("1"))Value=Payload;
   else if(Version==TEXT("2")){if(!Payload.Split(TEXT(":"),&Value,&Route))return false;}
-  else if(Version==TEXT("3")){FString Rest;if(!Payload.Split(TEXT(":"),&Value,&Rest)||!Rest.Split(TEXT(":"),&Route,&MemoryValue))return false;}
+  else if(Version==TEXT("3")||Version==TEXT("4")){FString Rest;if(!Payload.Split(TEXT(":"),&Value,&Rest)||!Rest.Split(TEXT(":"),&Route,&MemoryValue))return false;}
   else return false;
   if(Value.Len()>2||!Value.IsNumeric())return false;
   const int32 N=FCString::Atoi(*Value);
@@ -61,10 +58,10 @@ namespace {
   const auto Candidate=static_cast<ECrossingOpeningStage>(N);
   if(Version!=TEXT("1")&&Route!=OpeningRoute(Candidate))return false;
   uint8 LoadedMemory=0;
-  if(Version==TEXT("3")){
-   if(MemoryValue.Len()!=1||!MemoryValue.IsNumeric())return false;
+  if(Version==TEXT("3")||Version==TEXT("4")){
+   if(MemoryValue.IsEmpty()||MemoryValue.Len()>2||!MemoryValue.IsNumeric())return false;
    const int32 M=FCString::Atoi(*MemoryValue);
-   if(M<0||M>3||MemoryValue!=FString::FromInt(M)||(M&~AllowedDialogueMemory(Candidate))!=0)return false;
+   if(M<0||M>(Version==TEXT("3")?3:15)||MemoryValue!=FString::FromInt(M)||!Valid(N,static_cast<unsigned>(M)))return false;
    LoadedMemory=static_cast<uint8>(M);
   }
   Stage=Candidate;Memory=LoadedMemory;return true;
@@ -313,23 +310,30 @@ bool ACrossingOpeningGameMode::NewOpening(){
 }
 FString ACrossingOpeningGameMode::GetOptionalDialogueLabel()const{
  if(bOpeningMenu)return FString();
- if(Stage==ECrossingOpeningStage::Desert&&!(DialogueMemory&TravellerQuestion))return TEXT("Ask the traveller about the city");
- if(Stage==ECrossingOpeningStage::Prison&&!(DialogueMemory&YamenQuestion))return TEXT("Ask Yamen why he wants to leave");
+ switch(NextOptional(static_cast<int>(Stage),DialogueMemory)){
+ case TravellerQuestion:return TEXT("Ask the traveller about the city");
+ case YamenQuestion:return TEXT("Ask Yamen why he wants to leave");
+ case CityIntroduction:return TEXT("Ask for a personal introduction");
+ case YamenPromise:return TEXT("Promise to hear Yamen out");
+ default:break;
+ }
  return FString();
 }
 bool ACrossingOpeningGameMode::ChooseOptionalDialogue(){
  if(!CanChooseOpening()||GetOptionalDialogueLabel().IsEmpty())return false;
- DialogueMemory|=Stage==ECrossingOpeningStage::Desert?TravellerQuestion:YamenQuestion;
+ const unsigned Flag=NextOptional(static_cast<int>(Stage),DialogueMemory);
+ if(!Flag||!Valid(static_cast<int>(Stage),DialogueMemory|Flag))return false;
+ DialogueMemory=static_cast<uint8>(DialogueMemory|Flag);
  SaveOpening();return true;
 }
 FString ACrossingOpeningGameMode::GetOpeningMemoryText()const{
  switch(Stage){
  case ECrossingOpeningStage::Desert:if(DialogueMemory&TravellerQuestion)return TEXT("Traveller: I know people beyond the city gate.");break;
- case ECrossingOpeningStage::CityEntry:if(DialogueMemory&TravellerQuestion)return TEXT("Khaled remembers the traveller's city connections.");break;
- case ECrossingOpeningStage::King:if(DialogueMemory&TravellerQuestion)return TEXT("Khaled remembers how the traveller got him inside.");break;
+ case ECrossingOpeningStage::CityEntry:if(DialogueMemory&CityIntroduction)return TEXT("Traveller: I will introduce you personally.");if(DialogueMemory&TravellerQuestion)return TEXT("Khaled remembers the traveller's city connections.");break;
+ case ECrossingOpeningStage::King:if(DialogueMemory&CityIntroduction)return TEXT("Khaled recalls the personal introduction.");if(DialogueMemory&TravellerQuestion)return TEXT("Khaled remembers how the traveller got him inside.");break;
  case ECrossingOpeningStage::Arrest:if(DialogueMemory&TravellerQuestion)return TEXT("Khaled remembers the traveller's city connections.");break;
- case ECrossingOpeningStage::Prison:if(DialogueMemory&YamenQuestion)return TEXT("Yamen: I want a chance to start again.");break;
- case ECrossingOpeningStage::EscapePending:case ECrossingOpeningStage::StayPending:if(DialogueMemory&YamenQuestion)return TEXT("Khaled remembers Yamen's wish for a new beginning.");break;
+ case ECrossingOpeningStage::Prison:if(DialogueMemory&YamenPromise)return TEXT("Yamen: Thank you for listening.");if(DialogueMemory&YamenQuestion)return TEXT("Yamen: I want a chance to start again.");break;
+ case ECrossingOpeningStage::EscapePending:case ECrossingOpeningStage::StayPending:if(DialogueMemory&YamenPromise)return TEXT("Khaled remembers his promise to listen.");if(DialogueMemory&YamenQuestion)return TEXT("Khaled remembers Yamen's wish for a new beginning.");break;
  default:break;
  }
  return FString();
