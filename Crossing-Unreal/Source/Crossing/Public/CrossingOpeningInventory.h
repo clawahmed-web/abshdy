@@ -20,10 +20,11 @@ constexpr bool ValidOpening(const State& s,int stage,bool drank){return stage>=0
 constexpr State Legacy(bool drank){State s;if(drank)s.spent|=Water;return s;}
 inline std::string Encode(const State& s){return std::to_string(s.owned)+","+std::to_string(s.spent)+","+std::to_string(s.found);}
 inline bool Decode(std::string_view raw,State& out){unsigned a[3]={},i=0,n=0,d=0;for(char c:raw){if(c==','){if(!d||i>=2)return false;a[i++]=n;n=0;d=0;continue;}if(c<'0'||c>'9'||d>=3||(d&&n==0))return false;n=n*10+unsigned(c-'0');++d;}if(i!=2||!d)return false;a[2]=n;State s{a[0],a[1],a[2]};if(!Valid(s))return false;out=s;return true;}
-struct Battle { int player=100,opponent=60,round=0; };
+struct Battle { int player=100,opponent=80,round=0; };
 constexpr bool Finished(const Battle& b){return b.player<=0||b.opponent<=0||b.round>=12;}
 constexpr bool Won(const Battle& b){return b.opponent<=0&&b.player>0;}
-constexpr bool Turn(Battle& b,bool guard){if(Finished(b))return false;++b.round;if(!guard)b.opponent-=20;if(b.opponent>0)b.player-=guard?3:15;return true;}
+constexpr bool HeavyNext(const Battle& b){return b.round%3==1;}
+constexpr bool Turn(Battle& b,bool guard){if(Finished(b))return false;const bool heavy=HeavyNext(b);++b.round;if(!guard)b.opponent-=20;if(b.opponent>0)b.player-=guard?(heavy?8:3):(heavy?90:15);return true;}
 struct Parkour { int next=0; bool airborne=false; };
 constexpr bool Land(Parkour& p,bool falling,double distance,double height){if(p.next>=3)return false;if(falling){p.airborne=true;return false;}const bool was=p.airborne;p.airborne=false;if(!was||distance<0||distance>85||height<15||height>100)return false;++p.next;return true;}
 }
