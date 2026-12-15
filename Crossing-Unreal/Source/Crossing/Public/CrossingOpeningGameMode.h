@@ -22,6 +22,7 @@ class ACameraActor;
 class APlayerController;
 class UTouchInterface;
 class UBehaviorTree;
+class UCrossingAppearanceProfile;
 UENUM(BlueprintType)
 enum class ECrossingOpeningStage:uint8{Farm,Canal,Desert,HomeEnd,CityEntry,Arrest,Prison,King,RoyalStatus,Coronation,EscapePending,StayPending};
 UCLASS(Blueprintable)
@@ -32,6 +33,10 @@ public:
  // Clears only the unique, explicitly opted-in automation save directory.
  static bool ResetOpeningAutomationStorage();
  UPROPERTY(EditDefaultsOnly,Category="Crossing|Civilian AI") TObjectPtr<UBehaviorTree> OpeningCivilianBehavior;
+ UPROPERTY(EditDefaultsOnly,Category="Crossing|Art") TMap<FName,TSoftObjectPtr<UMaterialInterface>> OpeningSurfaceOverrides;
+ UPROPERTY(EditDefaultsOnly,Category="Crossing|Art") TMap<FName,TSoftObjectPtr<UStaticMesh>> OpeningDecorOverrides;
+ UPROPERTY(EditDefaultsOnly,Category="Crossing|Art") TMap<FName,TSoftObjectPtr<UCrossingAppearanceProfile>> OpeningAppearanceOverrides;
+ UFUNCTION(BlueprintPure,Category="Crossing|Art") FString GetOpeningArtText()const;
  virtual void RestartPlayer(AController* NewPlayer)override;
  virtual void Tick(float DeltaSeconds)override;
  virtual void EndPlay(const EEndPlayReason::Type EndPlayReason)override;
@@ -215,6 +220,13 @@ private:
  UPROPERTY() TObjectPtr<UStaticMesh> Cube;
  UPROPERTY() TObjectPtr<UStaticMesh> Sphere;
  UPROPERTY() TObjectPtr<UMaterialInterface> Material;
+ UPROPERTY() TMap<FName,TObjectPtr<UMaterialInterface>> OpeningSurfaces;
+ UPROPERTY() TMap<FName,TObjectPtr<UStaticMesh>> OpeningDecor;
+ UPROPERTY() TMap<FName,TObjectPtr<UCrossingAppearanceProfile>> OpeningAppearances;
+ void PrepareOpeningArt();
+ void DecorateOpeningCell(int32 Cell);
+ void AddOpeningDecoration(FName Key,FName Surface,const FVector& Base,const FVector& Size,float Yaw);
+ void ApplyOpeningSurface(AStaticMeshActor* Actor,FName Surface,const FVector& Size);
  UPROPERTY() TArray<TObjectPtr<AActor>> Geometry;
  ECrossingOpeningStage Stage=ECrossingOpeningStage::Farm;
  FVector Origin=FVector::ZeroVector;
@@ -231,6 +243,6 @@ private:
  void Sign(const FVector& Pos,const FText& Label);
  FVector Objective()const;
  bool Advance(ECrossingOpeningStage Next,const FVector& Destination);
- void Piece(const FVector& Pos,const FVector& Size,const FLinearColor& Color,bool bSolid=true,bool bRound=false);
+ void Piece(const FVector& Pos,const FVector& Size,const FLinearColor& Color,bool bSolid=true,bool bRound=false,FName Surface=NAME_None);
  bool MoveTo(const FVector& Pos,ECrossingOpeningStage TargetStage);
 };
