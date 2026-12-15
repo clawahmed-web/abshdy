@@ -152,6 +152,19 @@ void ACrossingOpeningHUD::DrawHUD(){
  DrawRect(FLinearColor(.02f,.03f,.04f,.88f),X-8,48.f,W,92.f);
  DrawText(GM->GetOpeningAudioText()+TEXT(" | F7 Mute / F10 Replay voice"),FLinearColor(.7f,.85f,1.f),X,118.f,Small);
  DrawText(GM->GetOpeningStreamingText(),FLinearColor(.7f,.85f,1.f),X,163.f,Small);
+ const float PowerY=185.f,PowerW=W*.65f,PowerButtonW=(W-PowerW-12.f)*.5f;
+ DrawRect(FLinearColor(.035f,.06f,.08f,.94f),X,PowerY,W,48.f);
+ DrawText(GM->GetOpeningAbilityText(),FLinearColor(.65f,.85f,1.f),X+4.f,PowerY+2.f,Small);
+ DrawRect(FLinearColor(.20f,.23f,.28f),X+4.f,PowerY+19.f,PowerW-8.f,5.f);
+ DrawRect(FLinearColor(.30f,.72f,1.f),X+4.f,PowerY+19.f,(PowerW-8.f)*GM->GetOpeningEnergyRatio(),5.f);
+ DrawText(GM->GetOpeningChallengeText(),FLinearColor::Yellow,X+4.f,PowerY+27.f,Small);
+ const float PBX=X+PowerW+4.f;
+ DrawRect(GM->IsOpeningAbilityActive()?FLinearColor(.25f,.34f,.58f):FLinearColor(.12f,.20f,.30f),PBX,PowerY+5.f,PowerButtonW,37.f);
+ DrawRect(FLinearColor(.12f,.23f,.20f),PBX+PowerButtonW+4.f,PowerY+5.f,PowerButtonW,37.f);
+ DrawText(TEXT("Power [Q]"),FLinearColor::White,PBX+3.f,PowerY+14.f,Small);
+ DrawText(TEXT("Trial [T]"),FLinearColor::White,PBX+PowerButtonW+7.f,PowerY+14.f,Small);
+ AddHitBox(FVector2D(PBX,PowerY+5.f),FVector2D(PowerButtonW,37.f),TEXT("OpeningAbility"),true);
+ AddHitBox(FVector2D(PBX+PowerButtonW+4.f,PowerY+5.f),FVector2D(PowerButtonW,37.f),TEXT("OpeningChallenge"),true);
  DrawText(GM->GetOpeningClockText()+TEXT(" | ")+GM->GetOpeningWeatherText()+TEXT(" | F5/F9 Save/Load | F6 Rain detail"),FLinearColor::Yellow,X,96.f,Small);
  DrawText(GM->GetOpeningQuestText(),FLinearColor::White,X,54.f,Small);
  DrawText(GM->GetOpeningEventText(),FLinearColor(.7f,.85f,1.f),X,75.f,Small);
@@ -244,6 +257,8 @@ void ACrossingOpeningHUD::NotifyHitBoxClick(FName BoxName){
    const FString Name=BoxName.ToString();const bool bPlus=Name.StartsWith(TEXT("PrefPlus"));const bool bMinus=Name.StartsWith(TEXT("PrefMinus"));
    if(bPlus||bMinus){const FString Index=Name.RightChop(bPlus?8:9);if(Index.IsNumeric())GM->ChangeOpeningPreference(FCString::Atoi(*Index),bPlus?1:-1);}
   }
+  else if(BoxName==TEXT("OpeningAbility"))GM->ActivateOpeningAbility();
+  else if(BoxName==TEXT("OpeningChallenge"))GM->StartOpeningChallenge();
   else if(BoxName==TEXT("OpeningMapToggle"))GM->ToggleOpeningMap();
   else if(BoxName.ToString().StartsWith(TEXT("OpeningMapRegion"))){const FString Index=BoxName.ToString().RightChop(16);if(Index.IsNumeric())GM->PinOpeningRegion(FCString::Atoi(*Index));}
   else if(BoxName==TEXT("OpeningSkipCinematic"))GM->SkipOpeningCinematic();
