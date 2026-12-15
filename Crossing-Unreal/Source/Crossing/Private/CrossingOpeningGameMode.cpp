@@ -1,6 +1,7 @@
 #include "CrossingOpeningGameMode.h"
 #include "CrossingOpeningRelationships.h"
 #include "CrossingOpeningQuests.h"
+#include "CrossingOpeningReactions.h"
 #include "CrossingOpeningHUD.h"
 #include "CrossingCharacter.h"
 #include "CrossingNPC.h"
@@ -279,7 +280,22 @@ bool ACrossingOpeningGameMode::ChooseOpening(int32 Index){
   return Index==0&&NewOpening();
  }
 }
+namespace {
+ void RefreshOpeningNPCs(const TArray<TObjectPtr<AActor>>& Actors,const FVector& Origin,ECrossingOpeningStage Stage,uint8 Memory){
+  using namespace CrossingOpeningReactions;
+  for(const auto& Actor:Actors){
+   auto* NPC=Cast<ACrossingNPC>(Actor.Get());if(!IsValid(NPC))continue;
+   const FName Id=NPC->CharacterId;
+   const Role R=Id==TEXT("Traveller")?Role::Traveller:Id==TEXT("GuardWest")||Id==TEXT("GuardEast")?Role::Guard:Id==TEXT("King")?Role::King:Id==TEXT("Yamen")?Role::Yamen:Role::Other;
+   const bool bPalace=NPC->GetActorLocation().X-Origin.X>7000.f;
+   const auto M=Reaction(R,static_cast<int>(Stage),Memory,bPalace);
+   const float Shift=R==Role::King?0.f:static_cast<float>(Offset(M))*(Id==TEXT("GuardWest")?-1.f:1.f);
+   NPC->SetOpeningReaction(static_cast<uint8>(M),Shift);
+  }
+ }
+}
 void ACrossingOpeningGameMode::SaveOpening(){
+ RefreshOpeningNPCs(Geometry,Origin,Stage,DialogueMemory);
  const bool bSaved=WriteOpeningCheckpoint(Stage,DialogueMemory);
  if(bSaved)bCheckpointAvailable=true;
  SaveStatus=bSaved?TEXT("Checkpoint saved"):TEXT("Checkpoint write failed");
@@ -298,6 +314,7 @@ bool ACrossingOpeningGameMode::ContinueOpening(){
   bOpeningMenu=false;
   if(auto* PC=GetWorld()->GetFirstPlayerController()){PC->SetIgnoreMoveInput(false);PC->SetIgnoreLookInput(false);}
  }
+ RefreshOpeningNPCs(Geometry,Origin,Stage,DialogueMemory);
  SaveStatus=TEXT("Checkpoint restored");return true;
 }
 bool ACrossingOpeningGameMode::NewOpening(){
