@@ -2,6 +2,7 @@
 #include "CrossingOpeningGameMode.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
+#include "Engine/Font.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 void ACrossingOpeningHUD::DrawHUD(){
@@ -21,6 +22,11 @@ void ACrossingOpeningHUD::DrawHUD(){
  auto* Font=GEngine?GEngine->GetMediumFont():nullptr;
  auto* Small=GEngine?GEngine->GetSmallFont():nullptr;
  DrawText(TEXT("CROSSING | Opening prototype"),FLinearColor::Yellow,X,Y,Font);
+ UFont* DialogueFont=GM->IsOpeningArabic()&&GM->ArabicSubtitleFont?GM->ArabicSubtitleFont.Get():Small;
+ const float LangX=Canvas->ClipX*.76f,LangW=Canvas->ClipX*.18f;
+ DrawRect(FLinearColor(.12f,.17f,.21f,.95f),LangX,6.f,LangW,28.f);
+ DrawText(GM->IsOpeningArabic()?TEXT("AR | F8"):TEXT("EN | F8"),FLinearColor::White,LangX+5.f,12.f,Small);
+ AddHitBox(FVector2D(LangX,6.f),FVector2D(LangW,28.f),TEXT("OpeningLanguage"),true);
  if(GM->IsOpeningMenu()){
   const bool bCanContinue=GM->HasOpeningCheckpoint();
   DrawText(bCanContinue?TEXT("Saved journey available. New Game replaces it."):TEXT("No valid saved journey."),FLinearColor::White,X,Y+30,Small);
@@ -36,7 +42,7 @@ void ACrossingOpeningHUD::DrawHUD(){
  }
  DrawText(GM->GetOpeningSaveStatus(),FLinearColor::Yellow,X,Y-30.f,Small);
  DrawRect(FLinearColor(.02f,.03f,.04f,.88f),X-8,48.f,W,92.f);
- DrawText(GM->GetOpeningAudioText()+TEXT(" | F7 Mute"),FLinearColor(.7f,.85f,1.f),X,118.f,Small);
+ DrawText(GM->GetOpeningAudioText()+TEXT(" | F7 Mute / F10 Replay voice"),FLinearColor(.7f,.85f,1.f),X,118.f,Small);
  DrawText(GM->GetOpeningClockText()+TEXT(" | ")+GM->GetOpeningWeatherText()+TEXT(" | F5/F9 Save/Load | F6 Rain detail"),FLinearColor::Yellow,X,96.f,Small);
  DrawText(GM->GetOpeningQuestText(),FLinearColor::White,X,54.f,Small);
  DrawText(GM->GetOpeningEventText(),FLinearColor(.7f,.85f,1.f),X,75.f,Small);
@@ -75,10 +81,23 @@ void ACrossingOpeningHUD::DrawHUD(){
  case ECrossingOpeningStage::EscapePending:Line=TEXT("Escape route selected. Continuation pending.");First=TEXT("Restart demo");break;
  case ECrossingOpeningStage::StayPending:Line=TEXT("Prison route selected. Continuation pending.");First=TEXT("Restart demo");break;
  }
+ if(GM->IsOpeningArabic()){
+  switch(GM->GetStage()){
+  case ECrossingOpeningStage::Farm:First=UTF8_TO_TCHAR("اقترب من الترعة");Second=UTF8_TO_TCHAR("عد إلى المنزل");break;
+  case ECrossingOpeningStage::Canal:First=UTF8_TO_TCHAR("تابع العبور");break;
+  case ECrossingOpeningStage::Desert:First=UTF8_TO_TCHAR("ساعد المسافر");Second=UTF8_TO_TCHAR("اختر المسار الآخر");break;
+  case ECrossingOpeningStage::CityEntry:First=UTF8_TO_TCHAR("اذهب إلى القصر");break;
+  case ECrossingOpeningStage::Arrest:First=UTF8_TO_TCHAR("تابع إلى السجن");break;
+  case ECrossingOpeningStage::Prison:First=UTF8_TO_TCHAR("ساعد يمن");Second=UTF8_TO_TCHAR("ابق في السجن");break;
+  case ECrossingOpeningStage::King:First=UTF8_TO_TCHAR("أنقذ الملك");Second=UTF8_TO_TCHAR("اترك الملك");break;
+  default:First=UTF8_TO_TCHAR("ابدأ من جديد");break;
+  }
+ }
+ Line=GM->GetOpeningSubtitle();
  DrawText(GM->GetOpeningRelationshipText(),FLinearColor(.8f,.9f,.75f),X,Y+18.f,Small);
  const FString Memory=GM->GetOpeningMemoryText();
  if(!Memory.IsEmpty())DrawText(Memory,FLinearColor(.7f,.85f,1.f),X,Y-54.f,Small);
- DrawText(Line,FLinearColor::White,X,Y+32,Small);
+ DrawText(Line,FLinearColor::White,X,Y+32,DialogueFont);
  if(!GM->CanChooseOpening()){
   DrawText(FString::Printf(TEXT("Approach objective: %.1f m"),GM->GetObjectiveDistance()/100.f),FLinearColor::Yellow,X,Y+58,Small);
   return;
@@ -87,21 +106,22 @@ void ACrossingOpeningHUD::DrawHUD(){
  if(!Optional.IsEmpty()){
   const float OY=Y-94.f;
   DrawRect(FLinearColor(.12f,.24f,.30f,.96f),X,OY,W-20.f,34.f);
-  DrawText(FString::Printf(TEXT("3. %s"),*Optional),FLinearColor::White,X+8,OY+8,Small);
+  DrawText(FString::Printf(TEXT("3. %s"),*Optional),FLinearColor::White,X+8,OY+8,DialogueFont);
   AddHitBox(FVector2D(X,OY),FVector2D(W-20.f,34.f),TEXT("OpeningOptional"),true);
  }
  const float ButtonW=(W-24.f)/(Second.IsEmpty()?1.f:2.f);
  for(int32 I=0;I<(Second.IsEmpty()?1:2);++I){
   const float BX=X+I*(ButtonW+8.f),BY=Y+65.f;
   DrawRect(FLinearColor(.12f,.17f,.21f),BX,BY,ButtonW,38.f);
-  DrawText(FString::Printf(TEXT("%d. %s"),I+1,I==0?*First:*Second),FLinearColor::White,BX+8,BY+10,Small);
+  DrawText(FString::Printf(TEXT("%d. %s"),I+1,I==0?*First:*Second),FLinearColor::White,BX+8,BY+10,DialogueFont);
   AddHitBox(FVector2D(BX,BY),FVector2D(ButtonW,38.f),I==0?TEXT("Opening0"):TEXT("Opening1"),true);
  }
 }
 void ACrossingOpeningHUD::NotifyHitBoxClick(FName BoxName){
  Super::NotifyHitBoxClick(BoxName);
  if(auto* GM=GetWorld()?GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>():nullptr){
-  if(BoxName==TEXT("OpeningContinue"))GM->ContinueOpening();
+  if(BoxName==TEXT("OpeningLanguage"))GM->ToggleOpeningLanguage();
+  else if(BoxName==TEXT("OpeningContinue"))GM->ContinueOpening();
   else if(BoxName==TEXT("OpeningNew"))GM->NewOpening();
   else if(BoxName==TEXT("OpeningOptional"))GM->ChooseOptionalDialogue();
   else if(BoxName==TEXT("Opening0"))GM->ChooseOpening(0);
