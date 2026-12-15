@@ -64,3 +64,6 @@ Guarded seven legacy character actions in the opening game mode to avoid acciden
 
 ## P047/P068 — opening objective guidance (partial)
 Added projected diamond marker and off-screen direction hint to the opening HUD; terminal stages hide markers. Source wiring checks passed. UE projection and visibility acceptance pending; no assets or completed patches claimed.
+
+## P073/P074, P082/P091 — opening demo lighting and checkpoint menu (partial)
+Added local fill lighting and greybox material parameter attempts, scene-entry fall recovery, versioned stage checkpoint file with legacy v1 compatibility, canonical ordered route trail for the current unique-path opening graph, and clickable Continue Game / New Game startup HUD. New Game replaces the checkpoint; F9 restores. Source route/wiring check passed for 12 stage trails and 11 transitions, and both menu actions. This is not a general nonlinear decision journal. UE compilation, visible lighting/materials, HUD hitboxes and filesystem roundtrip remain pending; no completed patch or binary claimed. Next: cache checkpoint validation for HUD and test actual persistence in UE.
