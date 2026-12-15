@@ -121,6 +121,7 @@ void ACrossingOpeningHUD::DrawHUD(){
  AddHitBox(FVector2D(X,6.f),FVector2D(Canvas->ClipX*.18f,28.f),TEXT("OpeningMapToggle"),true);
  DrawRect(FLinearColor(.02f,.03f,.04f,.88f),X-8,48.f,W,92.f);
  DrawText(GM->GetOpeningAudioText()+TEXT(" | F7 Mute / F10 Replay voice"),FLinearColor(.7f,.85f,1.f),X,118.f,Small);
+ DrawText(GM->GetOpeningStreamingText(),FLinearColor(.7f,.85f,1.f),X,163.f,Small);
  DrawText(GM->GetOpeningClockText()+TEXT(" | ")+GM->GetOpeningWeatherText()+TEXT(" | F5/F9 Save/Load | F6 Rain detail"),FLinearColor::Yellow,X,96.f,Small);
  DrawText(GM->GetOpeningQuestText(),FLinearColor::White,X,54.f,Small);
  DrawText(GM->GetOpeningEventText(),FLinearColor(.7f,.85f,1.f),X,75.f,Small);
