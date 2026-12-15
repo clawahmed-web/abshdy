@@ -12,6 +12,8 @@ class AExponentialHeightFog;
 class UAudioComponent;
 class USoundBase;
 class UFont;
+class ACameraActor;
+class APlayerController;
 UENUM(BlueprintType)
 enum class ECrossingOpeningStage:uint8{Farm,Canal,Desert,HomeEnd,CityEntry,Arrest,Prison,King,RoyalStatus,Coronation,EscapePending,StayPending};
 UCLASS(Blueprintable)
@@ -49,9 +51,19 @@ public:
  UFUNCTION(BlueprintPure) bool IsOpeningArabic()const{return bOpeningArabic;}
  UFUNCTION(BlueprintCallable) void ToggleOpeningLanguage();
  UFUNCTION(BlueprintCallable) void ReplayOpeningVoice();
+ UFUNCTION(BlueprintPure) bool IsOpeningCinematic()const{return CinematicDuration>0.f;}
+ UFUNCTION(BlueprintPure) float GetOpeningCinematicProgress()const;
+ UFUNCTION(BlueprintCallable) void SkipOpeningCinematic();
  UPROPERTY(EditDefaultsOnly,Category="Crossing|Dialogue") TObjectPtr<UFont> ArabicSubtitleFont;
  UPROPERTY(EditDefaultsOnly,Category="Crossing|Opening Audio") TMap<FName,TSoftObjectPtr<USoundBase>> OpeningAudioOverrides;
 private:
+ UPROPERTY() TObjectPtr<ACameraActor> OpeningCinematicCamera;
+ TWeakObjectPtr<APlayerController> CinematicController;
+ float CinematicElapsed=0.f;
+ float CinematicDuration=0.f;
+ void BeginOpeningCinematic();
+ void UpdateOpeningCinematic(float DeltaSeconds);
+ void FinishOpeningCinematic(bool bBlend);
  bool bOpeningAudioEnabled=true;
  bool bOpeningArabic=false;
  int32 LastVoiceLine=-1;
