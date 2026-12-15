@@ -62,10 +62,19 @@ void ACrossingOpeningHUD::DrawHUD(){
  case ECrossingOpeningStage::EscapePending:Line=TEXT("Escape route selected. Continuation pending.");First=TEXT("Restart demo");break;
  case ECrossingOpeningStage::StayPending:Line=TEXT("Prison route selected. Continuation pending.");First=TEXT("Restart demo");break;
  }
+ const FString Memory=GM->GetOpeningMemoryText();
+ if(!Memory.IsEmpty())DrawText(Memory,FLinearColor(.7f,.85f,1.f),X,Y-54.f,Small);
  DrawText(Line,FLinearColor::White,X,Y+32,Small);
  if(!GM->CanChooseOpening()){
   DrawText(FString::Printf(TEXT("Approach objective: %.1f m"),GM->GetObjectiveDistance()/100.f),FLinearColor::Yellow,X,Y+58,Small);
   return;
+ }
+ const FString Optional=GM->GetOptionalDialogueLabel();
+ if(!Optional.IsEmpty()){
+  const float OY=Y-94.f;
+  DrawRect(FLinearColor(.12f,.24f,.30f,.96f),X,OY,W-20.f,34.f);
+  DrawText(FString::Printf(TEXT("3. %s"),*Optional),FLinearColor::White,X+8,OY+8,Small);
+  AddHitBox(FVector2D(X,OY),FVector2D(W-20.f,34.f),TEXT("OpeningOptional"),true);
  }
  const float ButtonW=(W-24.f)/(Second.IsEmpty()?1.f:2.f);
  for(int32 I=0;I<(Second.IsEmpty()?1:2);++I){
@@ -80,6 +89,7 @@ void ACrossingOpeningHUD::NotifyHitBoxClick(FName BoxName){
  if(auto* GM=GetWorld()?GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>():nullptr){
   if(BoxName==TEXT("OpeningContinue"))GM->ContinueOpening();
   else if(BoxName==TEXT("OpeningNew"))GM->NewOpening();
+  else if(BoxName==TEXT("OpeningOptional"))GM->ChooseOptionalDialogue();
   else if(BoxName==TEXT("Opening0"))GM->ChooseOpening(0);
   else if(BoxName==TEXT("Opening1"))GM->ChooseOpening(1);
  }
