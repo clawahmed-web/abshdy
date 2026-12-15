@@ -868,6 +868,7 @@ bool ACrossingOpeningGameMode::OpeningArenaAttack(){
  if(!CrossingOpeningAction::Attack(Arena,FVector::Dist(Pawn->GetActorLocation(),ArenaTarget->GetActorLocation())<=240.f))return false;
  PlayerCast=.3f;OrbRecoil=.22f;
  if(CrossingOpeningAction::Won(Arena)){
+  if(ArenaTarget.IsValid())ArenaTarget->SetActorScale3D(FVector(.66));
   Inventory.owned|=CrossingOpeningInventory::Medal;SaveOpening();
  }
  return true;
