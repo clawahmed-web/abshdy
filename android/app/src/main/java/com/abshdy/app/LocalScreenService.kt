@@ -52,12 +52,12 @@ class LocalScreenService : Service() {
             else startForeground(208,note)
             val grant=if(Build.VERSION.SDK_INT>=33) request.getParcelableExtra(GRANT,Intent::class.java)
                 else request.getParcelableExtra<Intent>(GRANT)
-            val manager=getSystemService(MediaProjectionManager::class.java)
+            val manager=requireNotNull(getSystemService(MediaProjectionManager::class.java))
             val active=requireNotNull(manager.getMediaProjection(Activity.RESULT_OK,requireNotNull(grant)))
             projection=active
             active.registerCallback(callback,main)
             val metrics=DisplayMetrics()
-            getSystemService(WindowManager::class.java).defaultDisplay.getRealMetrics(metrics)
+            requireNotNull(getSystemService(WindowManager::class.java)).defaultDisplay.getRealMetrics(metrics)
             val ratio=minOf(1.0,1920.0/maxOf(metrics.widthPixels,metrics.heightPixels))
             val w=(metrics.widthPixels*ratio).roundToInt().coerceAtLeast(1)
             val h=(metrics.heightPixels*ratio).roundToInt().coerceAtLeast(1)
@@ -96,7 +96,7 @@ class LocalScreenService : Service() {
         return START_NOT_STICKY
     }
     private fun notification(): Notification {
-        getSystemService(NotificationManager::class.java).createNotificationChannel(
+        requireNotNull(getSystemService(NotificationManager::class.java)).createNotificationChannel(
             NotificationChannel("abshdy_capture","Abshdy screen capture",NotificationManager.IMPORTANCE_LOW))
         val cancel=PendingIntent.getService(this,209,Intent(this,LocalScreenService::class.java).setAction(STOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -108,7 +108,7 @@ class LocalScreenService : Service() {
         if(finished) return
         finished=true
         token?.let { id ->
-            if(slot.complete(id,ScreenResult(bytes,message))) Handler(Looper.getMainLooper()).postDelayed({ slot.clear(id) },120000)
+            if(slot.complete(id,ScreenResult(bytes,message))) Handler(Looper.getMainLooper()).postDelayed({ slot.expire(id) },120000)
         }
         cleanup(); stopSelf()
     }

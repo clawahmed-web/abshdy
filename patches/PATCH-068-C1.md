@@ -4,3 +4,5 @@ Adds full-size camera capture via EXTRA_OUTPUT and a non-exported temporary-file
 
 ## Verification
 Source and tests added; Android build and real-device inference not yet run. Camera originals are temporary, downsampled as needed; API 26–27 orientation requires device review. Screen capture is limited to a single frame at up to 1920 pixels on the longest side. No background recording or protected-content bypass. Next: verify C1, then PATCH-068-D interface and avatar. Original PATCH-069 remains pending.
+
+Follow-up review: expiry now discards the screenshot bytes but keeps the terminal state until the activity consumes it; this prevents an indefinite busy state on late return. Added a regression test and explicit nullable system-service checks. CI requeued for the updated commit.

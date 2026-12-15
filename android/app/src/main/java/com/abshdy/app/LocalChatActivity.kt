@@ -70,7 +70,7 @@ class LocalChatActivity : Activity() {
             setBusy(false,result.message)
             val bytes=result.bytes
             if(request!=null && bytes!=null && !disposed) {
-                val preview=BitmapFactory.decodeByteArray(bytes,0,bytes.size) ?: return
+                val preview=BitmapFactory.decodeByteArray(bytes,0,bytes.size) ?: run { status.text="Invalid capture / لقطة غير صالحة"; return }
                 val view=android.widget.ImageView(this@LocalChatActivity).apply {
                     setImageBitmap(preview); adjustViewBounds=true; contentDescription="Screen capture preview"
                 }
@@ -453,7 +453,7 @@ class LocalChatActivity : Activity() {
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                     }
                 }
-                VisionSource.LIVE_SCREEN -> getSystemService(MediaProjectionManager::class.java).createScreenCaptureIntent()
+                VisionSource.LIVE_SCREEN -> requireNotNull(getSystemService(MediaProjectionManager::class.java)).createScreenCaptureIntent()
                 else -> Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type="image/*"

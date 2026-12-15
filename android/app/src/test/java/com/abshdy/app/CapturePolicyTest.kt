@@ -21,6 +21,18 @@ class CapturePolicyTest {
         val next=slot.begin(); slot.clear(next)
         assertFalse(slot.complete(next,ScreenResult(null,"late")))
     }
+    @Test fun expiryDropsBytesButStillReturnsTerminalResult() {
+        var time=0L
+        val slot=ScreenSlot({time})
+        val id=slot.begin()
+        assertTrue(slot.complete(id,ScreenResult(byteArrayOf(1),"ok")))
+        time=120001
+        slot.expire(id)
+        val expired=slot.take(id)
+        assertNotNull(expired)
+        assertNull(expired?.bytes)
+        assertNull(slot.take(id))
+    }
     @Test fun expiryAndReplacement() {
         var time=0L
         val slot=ScreenSlot({time})

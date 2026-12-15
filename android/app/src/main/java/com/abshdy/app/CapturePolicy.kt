@@ -32,6 +32,9 @@ internal class ScreenSlot(private val clock: () -> Long) {
         val value = result ?: return null
         clear(id); return value
     }
+    @Synchronized fun expire(id: String) {
+        if (token == id && clock() >= deadline) result = null
+    }
     @Synchronized fun clear(id: String) {
         if (token == id) { token = null; result = null; deadline = 0 }
     }
