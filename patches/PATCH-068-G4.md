@@ -10,3 +10,5 @@ Next G5 routing and local fallback; preserve explicit user authorization. ChatGP
 Run 49651112821 passed Android builds/unit/model and permission verification, but Node test 178 still expected the old offline APK publication and OCR fixture test 207 timed out before triggering output overflow (504 vs 413). Update publication assertions to require the unified APK only; increase the test-only OCR timeout from 200 to 1500 ms while preserving the independent 504 and 413 assertions. Explicit Offline switch clears saved provider grants, cancels active connections and drops the peer session; Online opens provider settings. No production OCR limit changed. Re-test before promotion.
 
 G4 candidate [49653232126](https://github.com/clawahmed-web/abshdy/actions/runs/49653232126) passed Node and Android build/unit/model/permission checks; browser [49653232231](https://github.com/clawahmed-web/abshdy/actions/runs/49653232231) passed. Promoted 04a8943 to develop; publication and handset runtime/migration QA pending.
+
+Unified APK publication verified: run 49663564106, release preview-04a8943c9b6f, one APK 397259947 bytes.

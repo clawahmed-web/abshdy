@@ -1,8 +1,12 @@
 # Abshdy AI V120 project status
 
-## Inserted PATCH-068-G5 — task routing (pending verification)
+## PATCH-068-G6 — integration QA (pending verification)
 
-G5 introduces a task router in chat and Tools. Local is always the default. Wikipedia, paired peer and manual ChatGPT handoff are offered only if enabled, compatible and the draft fits the chosen provider limits; recheck draft and capabilities at selection. Each external path still uses existing review and confirmation. Local fallback on lookup/peer failure or expired peer session requires explicit confirmation and restores only a draft, never silently sends or executes. Source attribution remains in Wikipedia and peer result dialogs. No automatic external routing, paid inference, or new OS permissions. Three JVM test groups cover provider availability, default route and bounded fallback. Candidate CI and phone interaction QA pending.
+G6 adds real loopback TLS integration regression using a generated ephemeral test certificate, reference bridge and mock local assistant API. Checks trust rejection, invalid token, capabilities, malformed JSON, extra tool fields, oversize payload, successful text task and expiry. Bridge rejects malformed JSON and rechecks expiry before dispatch. No live phone or actual third-party assistant tested; CI pending.
+
+## Inserted PATCH-068-G5 — task routing (candidate CI verified)
+
+G5 introduces a task router in chat and Tools. Local is always the default. Wikipedia, paired peer and manual ChatGPT handoff are offered only if enabled, compatible and the draft fits the chosen provider limits; recheck draft and capabilities at selection. Each external path still uses existing review and confirmation. Local fallback on lookup/peer failure or expired peer session requires explicit confirmation and restores only a draft, never silently sends or executes. Source attribution remains in Wikipedia and peer result dialogs. No automatic external routing, paid inference, or new OS permissions. Three JVM test groups cover provider availability, default route and bounded fallback. G5 candidate run 49663951834 passed Node and Android checks and was promoted to develop. G4 unified release run 49663564106 passed publication; one APK at preview-04a8943c9b6f. Physical device QA remains pending.
 
 ## Inserted PATCH-068-G4 — unified Android modes (candidate CI verified)
 
