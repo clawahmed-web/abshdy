@@ -87,6 +87,32 @@ void ACrossingOpeningHUD::DrawHUD(){
    DrawLine(V.X,V.Y,V.X+FMath::Cos(Yaw)*12,V.Y-FMath::Sin(Yaw)*12,PlayerColor,2.f);
   }
  };
+ if(GM->IsOpeningInventoryOpen()){
+  DrawRect(FLinearColor(.02f,.035f,.055f,.99f),0,0,Canvas->ClipX,Canvas->ClipY);
+  DrawText(TEXT("INVENTORY | I / Esc to close"),FLinearColor::White,X,10.f,MapFont);
+  const float Top=42.f,RowH=FMath::Min(47.f,(Canvas->ClipY-Top-40.f)/8.f),CW=(W-8.f)*.5f;
+  for(int I=0;I<8;++I){
+   const float BX=X+(I%2)*(CW+8.f),BY=Top+(I/2)*RowH;
+   DrawRect(FLinearColor(.09f,.15f,.19f),BX,BY,CW,RowH-3.f);
+   const FString Label=GM->GetOpeningItemText(I);
+   DrawText(Label,FLinearColor::White,BX+4.f,BY+5.f,MapFont,FMath::Clamp(CW/180.f,.6f,1.f));
+   if(I==0||I==1||I==3)AddHitBox(FVector2D(BX,BY),FVector2D(CW,RowH-3.f),FName(*FString::Printf(TEXT("OpeningItem%d"),I)),true);
+  }
+  const float BY=Top+4*RowH;
+  DrawText(GM->GetOpeningExplorationText(),FLinearColor::Yellow,X,BY+3.f,MapFont);
+  DrawText(GM->GetOpeningBattleText(),FLinearColor::White,X,BY+RowH,MapFont,FMath::Clamp(W/440.f,.65f,1.f));
+  const float BW=(W-12.f)/3.f,ButtonY=BY+2*RowH;
+  const TCHAR* Labels[]={TEXT("Attack [A]"),TEXT("Guard [G]"),TEXT("Close")};
+  const FName Keys[]={TEXT("OpeningBattleAttack"),TEXT("OpeningBattleGuard"),TEXT("OpeningInventoryToggle")};
+  for(int I=0;I<3;++I){
+   const float BX=X+I*(BW+6.f);
+   DrawRect(FLinearColor(.14f,.22f,.28f),BX,ButtonY,BW,RowH-3.f);
+   DrawText(Labels[I],FLinearColor::White,BX+4.f,ButtonY+5.f,MapFont,FMath::Clamp(BW/100.f,.6f,1.f));
+   AddHitBox(FVector2D(BX,ButtonY),FVector2D(BW,RowH-3.f),Keys[I],true);
+  }
+  DrawText(TEXT("Items: click to use | 1 Water / 2 Bread / 3 Ration"),FLinearColor(.7f,.8f,.85f),X,ButtonY+RowH+3.f,MapFont,FMath::Clamp(W/400.f,.6f,1.f));
+  return;
+ }
  if(GM->IsOpeningNeedsOpen()){
   DrawRect(FLinearColor(.02f,.035f,.055f,.99f),0,0,Canvas->ClipX,Canvas->ClipY);
   DrawText(TEXT("KHALED | NEEDS [N]"),FLinearColor::White,X,12.f,MapFont);
@@ -99,13 +125,13 @@ void ACrossingOpeningHUD::DrawHUD(){
    DrawRect(FLinearColor(.16f,.20f,.25f),X,RY+18.f,W,8.f);
    DrawRect(Tint,X,RY+18.f,W*R,8.f);
   }
-  const float BY=Top+4*RowH,BW=(W-12.f)/3.f;
+  const float BY=Top+4*RowH,BW=(W-18.f)/4.f;
   DrawText(GM->GetOpeningNeedsText(),FLinearColor::Yellow,X,BY,MapFont,FMath::Clamp(W/580.f,.6f,1.f));
   DrawText(TEXT("Water: once in farm/canal. Rest reduces fatigue and stress."),FLinearColor(.70f,.76f,.83f),X,BY+18.f,MapFont,FMath::Clamp(W/580.f,.6f,1.f));
   const float ButtonsY=BY+RowH+8.f;
-  const TCHAR* Labels[]={TEXT("Water [D/A]"),TEXT("Rest [R/Y]"),TEXT("Close [Esc/B]")};
-  const FName Keys[]={TEXT("OpeningDrink"),TEXT("OpeningRest"),TEXT("OpeningNeedsToggle")};
-  for(int I=0;I<3;++I){
+  const TCHAR* Labels[]={TEXT("Water"),TEXT("Rest"),TEXT("Bag [I/X]"),TEXT("Close")};
+  const FName Keys[]={TEXT("OpeningDrink"),TEXT("OpeningRest"),TEXT("OpeningInventoryToggle"),TEXT("OpeningNeedsToggle")};
+  for(int I=0;I<4;++I){
    const float BX=X+I*(BW+6.f);
    DrawRect(FLinearColor(.14f,.22f,.28f),BX,ButtonsY,BW,RowH-3.f);
    DrawText(Labels[I],FLinearColor::White,BX+4.f,ButtonsY+5.f,MapFont,FMath::Clamp(BW/100.f,.65f,1.f));
@@ -226,7 +252,7 @@ void ACrossingOpeningHUD::DrawHUD(){
  AddHitBox(FVector2D(HistoryX,6.f),FVector2D(HistoryW,28.f),TEXT("OpeningHistoryToggle"),true);
  DrawRect(FLinearColor(.02f,.03f,.04f,.88f),X-8,48.f,W,92.f);
  DrawText(GM->GetOpeningAudioText()+TEXT(" | F7 Mute / F10 Replay voice"),FLinearColor(.7f,.85f,1.f),X,118.f,Small);
- DrawText(GM->GetOpeningStreamingText(),FLinearColor(.7f,.85f,1.f),X,163.f,Small);
+ DrawText(GM->GetOpeningStreamingText()+TEXT(" | ")+GM->GetOpeningExplorationText()+TEXT(" | Bag [I]"),FLinearColor(.7f,.85f,1.f),X,163.f,Small,FMath::Clamp(W/650.f,.6f,1.f));
  const float PowerY=185.f,PowerW=W*.65f,PowerButtonW=(W-PowerW-12.f)*.5f;
  DrawRect(FLinearColor(.035f,.06f,.08f,.94f),X,PowerY,W,48.f);
  DrawText(GM->GetOpeningAbilityText(),FLinearColor(.65f,.85f,1.f),X+4.f,PowerY+2.f,Small);
@@ -331,6 +357,12 @@ void ACrossingOpeningHUD::NotifyHitBoxClick(FName BoxName){
   else if(GM->IsOpeningSettingsOpen()){
    const FString Name=BoxName.ToString();const bool bPlus=Name.StartsWith(TEXT("PrefPlus"));const bool bMinus=Name.StartsWith(TEXT("PrefMinus"));
    if(bPlus||bMinus){const FString Index=Name.RightChop(bPlus?8:9);if(Index.IsNumeric())GM->ChangeOpeningPreference(FCString::Atoi(*Index),bPlus?1:-1);}
+  }
+  else if(BoxName==TEXT("OpeningInventoryToggle"))GM->ToggleOpeningInventory();
+  else if(GM->IsOpeningInventoryOpen()){
+   if(BoxName==TEXT("OpeningBattleAttack"))GM->OpeningBattleAction(false);
+   else if(BoxName==TEXT("OpeningBattleGuard"))GM->OpeningBattleAction(true);
+   else {const FString Name=BoxName.ToString();if(Name.StartsWith(TEXT("OpeningItem"))){const FString Index=Name.RightChop(11);if(Index.IsNumeric())GM->UseOpeningItem(FCString::Atoi(*Index));}}
   }
   else if(BoxName==TEXT("OpeningNeedsToggle"))GM->ToggleOpeningNeeds();
   else if(GM->IsOpeningNeedsOpen()){
