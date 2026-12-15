@@ -9,6 +9,10 @@
 #include "Misc/Paths.h"
 #include "HAL/PlatformTime.h"
 #include "Engine/World.h"
+#include "Engine/Engine.h"
+#include "CollisionQueryParams.h"
+#include "GameFramework/SpringArmComponent.h"
+#include "HAL/FileManager.h"
 #include "EngineUtils.h"
 #include "Engine/StaticMeshActor.h"
 #include "Components/StaticMeshComponent.h"
@@ -33,12 +37,12 @@ bool HasVisibleMesh(AActor* Actor){
 }
 bool VisibleNPC(UWorld* World,FName Id){
  for(TActorIterator<ACrossingNPC> It(World);It;++It)
-  if(IsValid(*It)&&It->CharacterId==Id&&HasVisibleMesh(*It))return true;
+  if(IsValid(*It)&&!It->IsActorBeingDestroyed()&&It->CharacterId==Id&&HasVisibleMesh(*It))return true;
  return false;
 }
 bool HasTaggedActor(UWorld* World,FName Tag){
  for(TActorIterator<AActor> It(World);It;++It)
-  if(IsValid(*It)&&It->ActorHasTag(Tag))return true;
+  if(IsValid(*It)&&!It->IsActorBeingDestroyed()&&It->ActorHasTag(Tag))return true;
  return false;
 }
 class FCrossingOpeningRouteCommand final:public IAutomationLatentCommand{
@@ -48,7 +52,8 @@ public:
  explicit FCrossingOpeningRouteCommand(FAutomationTestBase* InTest):Test(InTest){}
  bool Update()override{
   if(Started==0.0)Started=FPlatformTime::Seconds();
-  UWorld* World=GEditor?GEditor->PlayWorld.Get():nullptr;
+  UWorld* World=nullptr;
+  if(GEngine)for(const auto& Context:GEngine->GetWorldContexts())if(Context.WorldType==EWorldType::PIE&&Context.World()&&Context.World()->GetAuthGameMode()){World=Context.World();break;}
   auto* PC=World?World->GetFirstPlayerController():nullptr;
   auto* GM=World?World->GetAuthGameMode<ACrossingOpeningGameMode>():nullptr;
   auto* Khaled=PC?Cast<ACrossingCharacter>(PC->GetPawn()):nullptr;
@@ -114,7 +119,9 @@ public:
   if(!MoveNear()||!Choose(0,ECrossingOpeningStage::King,TEXT("City to court")))return true;
   Test->TestTrue(TEXT("King visible"),VisibleNPC(World,TEXT("King")));
   Test->TestFalse(TEXT("Desert guards unloaded in court"),VisibleNPC(World,TEXT("GuardWest")));
-  if(!MoveNear()||!Choose(0,ECrossingOpeningStage::RoyalStatus,TEXT("Court endpoint")))return true;
+  if(!MoveNear()||!Choose(1,ECrossingOpeningStage::Coronation,TEXT("Coronation endpoint")))return true;
+  Test->TestTrue(TEXT("Coronation checkpoint restores"),GM->ContinueOpening());
+  Test->TestTrue(TEXT("Restored coronation stage"),GM->GetStage()==ECrossingOpeningStage::Coronation);
   if(!Reset()||!Desert()||!MoveNear()||!Choose(1,ECrossingOpeningStage::Arrest,TEXT("Arrest route"))||!MoveNear()||!Choose(0,ECrossingOpeningStage::Prison,TEXT("Prison cell")))return true;
   Test->TestTrue(TEXT("Yamen visible"),VisibleNPC(World,TEXT("Yamen")));
   Test->TestFalse(TEXT("King unloaded in prison"),VisibleNPC(World,TEXT("King")));
@@ -133,8 +140,9 @@ bool FCrossingOpeningAcceptanceRoutes::RunTest(const FString& Parameters){
  (void)Parameters;
  if(!FParse::Param(FCommandLine::Get(),TEXT("CrossingOpeningAutomation"))){AddError(TEXT("Launch editor with -CrossingOpeningAutomation to isolate player saves and preferences."));return false;}
  if(!GEditor||GEditor->IsPlayingSessionInEditor()){AddError(TEXT("Run in a fresh editor process, without an existing PIE session."));return false;}
+ if(!ACrossingOpeningGameMode::ResetOpeningAutomationStorage()){AddError(TEXT("Unable to reset isolated automation saves"));return false;}
  const FString File=FPaths::Combine(FPaths::ProjectContentDir(),TEXT("Generated/Maps/OpeningDemo.umap"));
- if(!FPaths::FileExists(File)){AddError(TEXT("OpeningDemo.umap is missing. Generate the map before testing."));return false;}
+ if(!IFileManager::Get().FileExists(*File)){AddError(TEXT("OpeningDemo.umap is missing. Generate the map before testing."));return false;}
  if(!FEditorFileUtils::LoadMap(File,false,false)){AddError(TEXT("Unable to load OpeningDemo"));return false;}
  ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
  ADD_LATENT_AUTOMATION_COMMAND(FCrossingOpeningRouteCommand(this));
