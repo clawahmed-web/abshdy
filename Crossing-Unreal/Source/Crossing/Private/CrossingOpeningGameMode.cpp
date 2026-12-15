@@ -850,7 +850,7 @@ void ACrossingOpeningGameMode::StopOpeningTraversal(){
  }
 }
 void ACrossingOpeningGameMode::ResetOpeningAction(){
- StopOpeningTraversal();Arena={};
+ StopOpeningTraversal();Arena={};OrbDriftTime=0.f;OrbRecoil=0.f;PlayerCast=0.f;PlayerReaction=0.f;
  if(ArenaTarget.IsValid())ArenaTarget->SetActorScale3D(FVector(.85));
  ArenaTarget.Reset();
 }
@@ -859,13 +859,14 @@ bool ACrossingOpeningGameMode::StartOpeningArena(){
  RefreshOpeningArenaTarget();
  const auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0);
  if(!Pawn||!ArenaTarget.IsValid()||FVector::Dist2D(Pawn->GetActorLocation(),Origin+FVector(4250,500,0))>350.f)return false;
- Arena={};Arena.active=true;return true;
+ Arena={};Arena.active=true;OrbDriftTime=0.f;OrbRecoil=0.f;PlayerCast=0.f;PlayerReaction=0.f;return true;
 }
 bool ACrossingOpeningGameMode::OpeningArenaAttack(){
  if(!CanUseOpeningActivities()||!Arena.active)return false;
  auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0);
  if(!Pawn||!ArenaTarget.IsValid())return false;
  if(!CrossingOpeningAction::Attack(Arena,FVector::Dist(Pawn->GetActorLocation(),ArenaTarget->GetActorLocation())<=240.f))return false;
+ PlayerCast=.3f;OrbRecoil=.22f;
  if(CrossingOpeningAction::Won(Arena)){
   Inventory.owned|=CrossingOpeningInventory::Medal;SaveOpening();
  }
@@ -902,28 +903,44 @@ void ACrossingOpeningGameMode::UpdateOpeningAction(float DeltaSeconds){
   if(!Character||bOpeningMenu||bOpeningMapOpen||bOpeningSettingsOpen||IsOpeningCinematic()){StopOpeningTraversal();return;}
   TraversalElapsed=FMath::Min(TraversalSeconds,TraversalElapsed+FMath::Clamp(DeltaSeconds,0.f,.05f));
   const float T=TraversalElapsed/TraversalSeconds;
-  const auto Path=Traversal(bTraversalClimb,T,bTraversalClimb?static_cast<float>(TraversalEnd.Z-TraversalStart.Z):150.f);
+  const auto Path=CrossingOpeningMotion::Traverse(bTraversalClimb,T,bTraversalClimb?FMath::Max(0.f,static_cast<float>(TraversalEnd.Z-TraversalStart.Z)):150.f);
   FVector Desired=FMath::Lerp(TraversalStart,TraversalEnd,Path.horizontal);Desired.Z=TraversalStart.Z+Path.vertical;
   FHitResult Hit;Character->SetActorLocation(Desired,true,&Hit);
   if(Hit.bBlockingHit||T>=1.f)StopOpeningTraversal();
   return;
  }
- if(!CanUseOpeningActivities()||Stage!=ECrossingOpeningStage::Desert)return;
+ if(!CanUseOpeningActivities())return;
+ PlayerCast=CrossingOpeningMotion::Decay(PlayerCast,DeltaSeconds);
+ PlayerReaction=CrossingOpeningMotion::Decay(PlayerReaction,DeltaSeconds);
+ OrbRecoil=CrossingOpeningMotion::Decay(OrbRecoil,DeltaSeconds);
+ if(Stage!=ECrossingOpeningStage::Desert)return;
  RefreshOpeningArenaTarget();auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0);
  if(!Arena.active||!Pawn||!ArenaTarget.IsValid())return;
  if(FVector::Dist2D(Pawn->GetActorLocation(),Origin+FVector(4250,500,0))>550.f){ResetOpeningAction();return;}
- const FVector Target=Origin+FVector(4250,500+FMath::Sin(GetWorld()->GetTimeSeconds()*1.1f)*90.f,20);
+ const auto Before=CrossingOpeningMotion::Phase(Arena,OrbRecoil);
+ OrbDriftTime=FMath::Fmod(OrbDriftTime+FMath::Clamp(DeltaSeconds,0.f,.1f)*1.1f*CrossingOpeningMotion::DriftScale(Before),2.f*PI);
+ const FVector Target=Origin+FVector(4250,500+FMath::Sin(OrbDriftTime)*90.f,20);
  ArenaTarget->SetActorLocation(Target);
+ const int OldHP=Arena.hp;
  CrossingOpeningAction::Tick(Arena,DeltaSeconds,FVector::Dist(Pawn->GetActorLocation(),Target)<=260.f);
- const float Size=Arena.pulse<.5f?1.08f:.85f;
- ArenaTarget->SetActorScale3D(FVector(Size));
- if(!Arena.active)ArenaTarget->SetActorScale3D(FVector(.85));
+ if(Arena.hp<OldHP)PlayerReaction=.32f;
+ const auto After=CrossingOpeningMotion::Phase(Arena,OrbRecoil);
+ ArenaTarget->SetActorScale3D(FVector(CrossingOpeningMotion::OrbScale(After)));
+}
+int32 ACrossingOpeningGameMode::GetOpeningMotionState(bool bAirborne,float Vertical,float Speed,bool bSprint,float Landing)const{
+ using namespace CrossingOpeningMotion;
+ if(bOpeningMenu||bOpeningMapOpen||bOpeningSettingsOpen||IsOpeningCinematic())return static_cast<int32>(Pose::Idle);
+ return static_cast<int32>(Select(IsOpeningTraversing(),bTraversalClimb,bAirborne,Vertical,Speed,bSprint,Landing,PlayerCast,Arena.active?Arena.guard:0.f,Arena.active?Arena.dodge:0.f,PlayerReaction));
 }
 FString ACrossingOpeningGameMode::GetOpeningActionText()const{
  if(IsOpeningTraversing())return bTraversalClimb?TEXT("Climbing..."):TEXT("Vaulting...");
  if(Stage==ECrossingOpeningStage::Farm||Stage==ECrossingOpeningStage::Canal)return TEXT("Parkour: approach climb/vault markers [H/Y]");
  if(Stage!=ECrossingOpeningStage::Desert)return FString();
- if(Arena.active)return FString::Printf(TEXT("Arena HP %d | Target %d | Pulse %.1fs"),Arena.hp,Arena.target,Arena.pulse);
+ if(Arena.active){
+  const TCHAR* Labels[]={TEXT("Idle"),TEXT("Drift"),TEXT("Charge"),TEXT("Pulse"),TEXT("Recover"),TEXT("Recoil"),TEXT("Finished")};
+  const int32 Phase=static_cast<int32>(CrossingOpeningMotion::Phase(Arena,OrbRecoil));
+  return FString::Printf(TEXT("HP %d | Orb %d | %s"),Arena.hp,Arena.target,Labels[Phase]);
+ }
  return CrossingOpeningAction::Won(Arena)?TEXT("Arena won. Medal saved."):Arena.hp<=0?TEXT("Arena lost. Start again [B/Y]"):TEXT("Approach practice arena [B/Y]");
 }
 void ACrossingOpeningGameMode::UpdateOpeningExploration(){
