@@ -151,3 +151,6 @@ Native opening AnimInstance now exposes twelve per-state animation sequence slot
 
 ## P028/P029/P090 — original opening motion sources (partial)
 Added 12 procedural in-place BVH animation sources with deterministic generator and executable validation (16200 finite channel values, five closed loops). Generic skeleton, no retargeted FBX or compiled AnimGraph, no Unreal acceptance. See Docs/OPENING_MOTION_ASSETS.md.
+
+## P028/P029/P090 — opening retargeting pipeline (partial)
+Added Blender batch exporter and Unreal exact-skeleton animation importer; parsed six source FBX hierarchies, all 102 named mapping entries present, 10 local source parser/mapping checks passed. No Blender/UE execution, exported sequences, compiled graph or runtime profile promotion claimed. See Docs/OPENING_RETARGETING.md.

@@ -1,0 +1,15 @@
+# Opening retargeting pipeline — partial P028/P029/P090
+
+All six vendored Rocketbox FBX binaries were parsed as FBX 7700 Model records: each has 80 LimbNode records and all 17 named target bones (102/102 mapping matches). The BVH parser/role mapping passed 10 local fixture checks and Python syntax compilation; Blender and Unreal are not available in the execution environment. No exported FBX sequences or compiled .uasset animations are claimed.
+
+From Crossing-Unreal (with Python, Blender and UE installed):
+
+```powershell
+python Tools/retarget_opening_motion.py --check-only
+python Tools/test_retarget_opening_motion.py
+blender --background --python Tools/retarget_opening_motion.py
+# Existing Import-OpeningCharacters.ps1 must have produced a fresh character staging report.
+& "$UE/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" Crossing.uproject -run=pythonscript -script=Tools/import_opening_animations.py -unattended -nop4
+```
+
+The Blender exporter requests 72 in-place animation FBX files (12 states x 6 rigs), applies source delta rotations in target rest axes, preserves facial/finger rest bones, and scales vertical pelvis motion to target proportions. Retargeting remains provisional: joint orientation, arm reference poses, foot contacts, exported hierarchy and imported skeleton compatibility must be inspected. It does not use IK or motion capture. The Unreal importer requires one character candidate per role, three LODs, exact skeleton and complete FBX inputs before starting; refuses existing staging paths and reports; verifies each imported sequence. Partial failed output is not automatically deleted. Archive it and use a clean staging attempt. No runtime profiles are promoted automatically.
