@@ -182,6 +182,11 @@ class LocalChatActivity : Activity() {
         }
         status.maxLines=3
         root.addView(status)
+        settingsPanel.addView(sectionLabel("مركز الإعدادات / Settings center",true))
+        settingsPanel.addView(button("حالة النموذج والتخزين / Model status & storage") { showModelStatus() })
+        settingsPanel.addView(button("الخصوصية والربط / Privacy & integrations") { showIntegrationSettings() })
+        settingsPanel.addView(button("صلاحيات التطبيق / Android permissions") { openOwnAppSettings() })
+        settingsPanel.addView(button("لغة الإملاء المحلي / Voice language") { chooseVoicePreference() })
         settingsPanel.addView(sectionLabel("النموذج والتخصيص / Model & appearance",true))
         settingsPanel.addView(button("تخصيص الشخصية والواجهة / Appearance") { customizeAvatar() })
         install = button("استيراد نموذج / Import model") {
@@ -260,17 +265,11 @@ class LocalChatActivity : Activity() {
         })
         val voiceRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         mic = button("تحدث / Speak") {
-            AlertDialog.Builder(this).setTitle("لغة الصوت المحلي / Offline language")
+            val preference=prefs.getString("voice_language","ask")
+            if(preference=="ar-EG" || preference=="en-US") startDictation(preference)
+            else AlertDialog.Builder(this).setTitle("لغة الصوت المحلي / Offline language")
                 .setItems(arrayOf("العربية (مصر)", "English")) { _, index ->
-                    val language = if (index == 0) "ar-EG" else "en-US"
-                    if (Build.VERSION.SDK_INT < 31) {
-                        status.text = "يتطلب التعرف المحلي Android 12 أو أحدث."
-                    } else if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                        voice.listen(language)
-                    } else {
-                        pendingLanguage = language
-                        requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 904)
-                    }
+                    startDictation(if(index==0)"ar-EG" else "en-US")
                 }.show()
         }
         readReply = button("اقرأ الرد / Read") {
@@ -307,6 +306,9 @@ class LocalChatActivity : Activity() {
         toolsPanel.addView(button("فتح ChatGPT / Open ChatGPT") { openChatGpt() })
         toolsPanel.addView(button("فتح تطبيق مثبت / Open installed app") { chooseInstalledApp() })
         toolsPanel.addView(button("فتح موقع HTTPS / Open website") { showWebHandoff() })
+        toolsPanel.addView(button("بحث على الإنترنت / Web search") { showWebSearch() })
+        toolsPanel.addView(button("نسخ سؤال وفتح ChatGPT / Copy & open ChatGPT") { copyToChatGpt() })
+        toolsPanel.addView(button("فتح لوحة الاتصال / Open dialer") { showDialer() })
         toolsPanel.addView(sectionLabel("الربط الحالي يدوي وبموافقتك. المتصفح والتطبيق الآخر يتوليان الاتصال؛ أبشدي لا يقرأ بياناتهما. / Manual, user-approved handoff only."))
         toolsPanel.addView(sectionLabel("الرؤية والصوت / Vision & voice",true))
         toolsVision=button("تحليل صورة أو كاميرا أو شاشة / Vision") { navigate(AssistantPage.CHAT); chooseImageTask() }
@@ -391,6 +393,10 @@ class LocalChatActivity : Activity() {
     private fun receiveSharedText(incoming: Intent?) {
         if(incoming?.action!=Intent.ACTION_SEND)return
         // The caller is untrusted. No URL opening, auto-send, command execution or history write.
+        if(!integrationSettings().sharing) {
+            setIntent(Intent(Intent.ACTION_MAIN).setClass(this,LocalChatActivity::class.java))
+            status.text="المشاركة معطلة من الإعدادات / Sharing disabled"; return
+        }
         val shared=runCatching {
             AppHandoffPolicy.incoming(incoming.action,incoming.type,incoming.getCharSequenceExtra(Intent.EXTRA_TEXT))
         }.getOrNull()
@@ -407,6 +413,7 @@ class LocalChatActivity : Activity() {
             }.show()
     }
     private fun shareSelectedText() {
+        if(!integrationSettings().sharing) { status.text="المشاركة معطلة من الإعدادات / Sharing disabled"; return }
         if(busy) { status.text="انتظر انتهاء العملية المحلية / Wait for local work"; return }
         val choices=mutableListOf<Pair<String,String>>()
         AppHandoffPolicy.outgoing(question.text.toString())?.let { choices.add("المسودة الحالية / Current draft" to it) }
@@ -429,6 +436,7 @@ class LocalChatActivity : Activity() {
             }.show()
     }
     private fun openChatGpt() {
+        if(!integrationSettings().appLaunch) { status.text="فتح التطبيقات معطل من الإعدادات / App launch disabled"; return }
         AlertDialog.Builder(this).setTitle("ChatGPT")
             .setMessage("سيتم فتح تطبيق ChatGPT إن كان مثبتًا، أو يمكنك فتح الموقع. لا يتم إرسال المحادثة أو بيانات الدخول. / Open ChatGPT without sending your chat.")
             .setNegativeButton("إلغاء / Cancel",null)
@@ -456,12 +464,14 @@ class LocalChatActivity : Activity() {
         }
     }
     private fun openHttps(value:String) {
+        if(!integrationSettings().browser) { status.text="فتح المواقع معطل من الإعدادات / Web access disabled"; return }
         val url=AppHandoffPolicy.httpsUrl(value) ?: return
         try {
             startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
         } catch(_:Exception) { status.text="لا يوجد متصفح متاح / Browser unavailable" }
     }
     private fun chooseInstalledApp() {
+        if(!integrationSettings().appLaunch) { status.text="فتح التطبيقات معطل من الإعدادات / App launch disabled"; return }
         // Query only launchable activities; do not request QUERY_ALL_PACKAGES or store the list.
         val query=Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         val apps=runCatching {
@@ -477,6 +487,10 @@ class LocalChatActivity : Activity() {
                 val app=apps[index].activityInfo
                 AlertDialog.Builder(this).setTitle("فتح التطبيق / Open app?")
                     .setMessage(labels[index])
+                    .setNeutralButton("إعدادات التطبيق / App info") { _,_ ->
+                        try { startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.fromParts("package",app.packageName,null))) }
+                        catch(_:Exception) { status.text="تعذر فتح إعدادات التطبيق / App info unavailable" }
+                    }
                     .setNegativeButton("إلغاء / Cancel",null)
                     .setPositiveButton("فتح / Open") { _,_ ->
                         try {
@@ -485,6 +499,103 @@ class LocalChatActivity : Activity() {
                         } catch(_:Exception) { status.text="تعذر فتح التطبيق / App unavailable" }
                     }.show()
             }.show()
+    }
+
+    private fun integrationSettings()=IntegrationSettings(
+        prefs.getBoolean("integration_sharing",true),
+        prefs.getBoolean("integration_browser",true),
+        prefs.getBoolean("integration_app_launch",true))
+    private fun showIntegrationSettings() {
+        val current=integrationSettings()
+        val values=booleanArrayOf(current.sharing,current.browser,current.appLaunch)
+        AlertDialog.Builder(this).setTitle("الخصوصية والربط / Privacy & integrations")
+            .setMultiChoiceItems(arrayOf("مشاركة نصوص / Text sharing","فتح مواقع في المتصفح / External browser","فتح تطبيقات / App launch"),values) { _,index,checked -> values[index]=checked }
+            .setNegativeButton("إلغاء / Cancel",null)
+            .setPositiveButton("حفظ / Save") { _,_ ->
+                prefs.edit().putBoolean("integration_sharing",values[0]).putBoolean("integration_browser",values[1])
+                    .putBoolean("integration_app_launch",values[2]).apply()
+                status.text="تم حفظ خيارات الربط؛ لا يوجد اتصال مباشر في هذه النسخة. / Preferences saved; direct network access not enabled."
+            }.show()
+    }
+    private fun showModelStatus() {
+        val free=filesDir.usableSpace/1024/1024
+        val bytes=if(model.isFile)model.length()/1024/1024 else 0
+        val micGranted=checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED
+        val info=DashboardPolicy.readiness(model.isFile,isRecommendedTextOnlyModel()).label
+        AlertDialog.Builder(this).setTitle("حالة الجهاز / Device status")
+            .setMessage(info+"\nModel: "+bytes+" MiB\nFree storage: "+free+" MiB\nBundled model: "+(if(bundledAvailable)"Available" else "Absent")+
+                "\nMicrophone: "+(if(micGranted)"Granted" else "Not granted")+"\nNetwork: external app/browser handoff only\nNo direct Internet permission.")
+            .setPositiveButton("إغلاق / Close",null).show()
+    }
+    private fun openOwnAppSettings() {
+        try { startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.fromParts("package",packageName,null))) }
+        catch(_:Exception) { status.text="تعذر فتح الصلاحيات / Settings unavailable" }
+    }
+    private fun chooseVoicePreference() {
+        val values=arrayOf("ask","ar-EG","en-US")
+        val selected=values.indexOf(prefs.getString("voice_language","ask")).coerceAtLeast(0)
+        AlertDialog.Builder(this).setTitle("لغة الإملاء / Dictation language")
+            .setSingleChoiceItems(arrayOf("اسأل كل مرة / Ask each time","العربية (مصر)","English"),selected) { dialog,index ->
+                prefs.edit().putString("voice_language",values[index]).apply()
+                dialog.dismiss()
+            }.setNegativeButton("إلغاء / Cancel",null).show()
+    }
+    private fun startDictation(language:String) {
+        if(busy || disposed)return
+        if(Build.VERSION.SDK_INT<31) { status.text="يتطلب التعرف المحلي Android 12 أو أحدث."; return }
+        if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) voice.listen(language)
+        else { pendingLanguage=language; requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO),904) }
+    }
+    private fun showWebSearch() {
+        if(!integrationSettings().browser) { status.text="فتح المواقع معطل / Web access disabled"; return }
+        val input=EditText(this).apply { hint="عبارة البحث / Search query"; setSingleLine(true); filters=arrayOf(android.text.InputFilter.LengthFilter(500)) }
+        val dialog=AlertDialog.Builder(this).setTitle("بحث خارجي / External web search")
+            .setMessage("سيتم إرسال عبارة البحث إلى Google عبر المتصفح. لن يقرأ أبشدي النتائج تلقائيًا. / Your query goes to Google in the browser.")
+            .setView(input).setNegativeButton("إلغاء / Cancel",null).setPositiveButton("بحث / Search",null).create()
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val url=IntegrationSettingsPolicy.searchUrl(input.text.toString())
+            if(url==null)input.error="عبارة غير صالحة / Invalid query"
+            else { dialog.dismiss(); openHttps(url) }
+        }
+    }
+    private fun copyToChatGpt() {
+        if(busy)return
+        val draft=question.text.toString()
+        if(!IntegrationSettingsPolicy.allowsChatGptCopy(integrationSettings(),draft)) {
+            status.text="اكتب مسودة وفعّل المشاركة وفتح التطبيقات / Enter a draft and enable integrations"; return
+        }
+        val value=AppHandoffPolicy.outgoing(draft) ?: return
+        AlertDialog.Builder(this).setTitle("إرسال يدوي إلى ChatGPT / Manual ChatGPT handoff")
+            .setMessage(value+"\n\nسيتم نسخ النص إلى الحافظة وفتح ChatGPT؛ الصق النص وأرسله بنفسك. قد تكون الحافظة متاحة لتطبيقات أخرى. / Copy to clipboard, open ChatGPT, paste and send manually.")
+            .setNegativeButton("إلغاء / Cancel",null)
+            .setPositiveButton("نسخ وفتح / Copy & open") { _,_ ->
+                if(!IntegrationSettingsPolicy.allowsChatGptCopy(integrationSettings(),value))return@setPositiveButton
+                val launch=packageManager.getLaunchIntentForPackage("com.openai.chatgpt")
+                if(launch==null) { status.text="تطبيق ChatGPT غير مثبت / ChatGPT app unavailable"; return@setPositiveButton }
+                try {
+                    val clipboard=getSystemService(android.content.ClipboardManager::class.java)
+                    clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("Abshdy handoff",value))
+                    startActivity(launch)
+                } catch(_:Exception) { status.text="تعذر فتح ChatGPT / Cannot open ChatGPT" }
+            }.show()
+    }
+    private fun showDialer() {
+        if(!integrationSettings().appLaunch) { status.text="فتح التطبيقات معطل / App launch disabled"; return }
+        val input=EditText(this).apply { hint="رقم الهاتف / Phone number"; inputType=android.text.InputType.TYPE_CLASS_PHONE; setSingleLine(true); filters=arrayOf(android.text.InputFilter.LengthFilter(30)) }
+        val dialog=AlertDialog.Builder(this).setTitle("لوحة الاتصال / Dialer")
+            .setMessage("سيتم تجهيز الرقم فقط. اضغط اتصال بنفسك داخل تطبيق الهاتف. / Opens dialer; does not place a call.")
+            .setView(input).setNegativeButton("إلغاء / Cancel",null).setPositiveButton("فتح / Open",null).create()
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val number=IntegrationSettingsPolicy.dialNumber(input.text.toString())
+            if(number==null)input.error="رقم عادي صالح فقط / Valid phone number only"
+            else {
+                dialog.dismiss()
+                try { startActivity(Intent(Intent.ACTION_DIAL,Uri.fromParts("tel",number,null))) }
+                catch(_:Exception) { status.text="لوحة الاتصال غير متاحة / Dialer unavailable" }
+            }
+        }
     }
 
     private fun readAiHub(): MutableList<AssistantRegistration> {

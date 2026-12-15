@@ -1,6 +1,10 @@
 # Abshdy AI V120 project status
 
-## Inserted PATCH-068-D3C — same-phone handoff and app launcher (pending verification)
+## Inserted PATCH-068-D4 — settings and integrations (pending verification)
+
+D4 adds settings center with actual model-file/free-space/microphone status, Android app permission settings, persisted dictation language and opt-out switches for text handoff, external browser and launching apps. Adds explicit Google browser search, manual copy-and-open ChatGPT from current draft, ordinary number dialer (never calls automatically), and app-info handoff for selected installed apps. Three JVM policy test groups validate search encoding, phone number validation and settings gating. No direct Internet permission, no OpenAI API, no accessibility automation, no background collection or auto-send. Real device and CI pending. G connected transport and in-app controls remain separate.
+
+## Inserted PATCH-068-D3C — same-phone handoff and app launcher (CI verified)
 
 Adds explicit same-phone plain-text handoff via Android Sharesheet (draft or last response, review and confirm), receiving ACTION_SEND text/plain up to 1500 characters into a reviewed editable draft, direct ChatGPT launch if installed or user-confirmed website fallback, HTTPS-only external browser handoff, and a user-selected installed-app launcher. No automatic send, login scraping, accessibility service, background surveillance, or reading third-party app data. No INTERNET permission or paid inference. Three JVM policy test groups cover payload limits and URI validation. Real ChatGPT share compatibility, external app launch, Send inference and device UI require physical testing. Direct network bridge, opt-in API and in-app control are future G work.
 

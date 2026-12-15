@@ -14,3 +14,5 @@ Current D3B only stores local assistant profiles. Mark LVIII source is not copie
 ## Owner-approved same-phone and Internet extension
 
 D3C implements manual sharing and external app/browser launch without network permission. G adds an optional connected build with reviewed HTTPS networking, explicit provider consent and no mandatory paid service. ChatGPT app history, session tokens and private memory must not be accessed. An official API adapter, if later approved with separate billing, is separate from the ChatGPT subscription. App integrations should use documented Android intents/APIs with per-action confirmation; any deeper accessibility-based interaction requires separate opt-in, narrow scope, review, and device testing. No silent control or permission bypass. Maintain the offline APK as default.
+
+D4 adds user-controlled sharing/browser/app launch preferences and explicit handoffs only; the optional connected build and documented app adapters remain pending.
