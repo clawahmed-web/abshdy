@@ -4,6 +4,8 @@
 #include "CrossingNPC.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/SkyLight.h"
+#include "Engine/PointLight.h"
+#include "Components/PointLightComponent.h"
 #include "Components/LightComponent.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/SkyLightComponent.h"
@@ -42,7 +44,7 @@ void ACrossingOpeningGameMode::Piece(const FVector& Pos,const FVector& Size,cons
  auto* A=GetWorld()->SpawnActor<AStaticMeshActor>(Origin+Pos,FRotator::ZeroRotator,Params);if(!A)return;
  auto* Component=A->GetStaticMeshComponent();Component->SetMobility(EComponentMobility::Movable);Component->SetStaticMesh(Mesh);
  A->SetActorScale3D(Size/100.f);Component->SetCollisionEnabled(bSolid?ECollisionEnabled::QueryAndPhysics:ECollisionEnabled::NoCollision);
- if(Material){auto* MID=UMaterialInstanceDynamic::Create(Material,A);if(MID){MID->SetVectorParameterValue(TEXT("Color"),Color);Component->SetMaterial(0,MID);}}
+ if(Material){auto* MID=UMaterialInstanceDynamic::Create(Material,A);if(MID){MID->SetVectorParameterValue(TEXT("Color"),Color);MID->SetScalarParameterValue(TEXT("Roughness"),bSolid?.85f:.55f);Component->SetMaterial(0,MID);}}
  Geometry.Add(A);
 }
 void ACrossingOpeningGameMode::Build(){
@@ -86,11 +88,22 @@ void ACrossingOpeningGameMode::Build(){
  Sign(FVector(4700,-100,140),NSLOCTEXT("Opening","HelpMarker","Traveller"));
  Sign(FVector(6170,0,370),NSLOCTEXT("Opening","GateMarker","City gate"));
  BuildCityInteriors();
+ // Local fill lights for the canal, court and prison greyboxes.
+ auto Fill=[this](const FVector& Pos,const FLinearColor& Tint,float Intensity,float Radius){
+  if(auto* Light=GetWorld()->SpawnActor<APointLight>(Origin+Pos,FRotator::ZeroRotator)){
+   auto* C=Cast<UPointLightComponent>(Light->GetLightComponent());if(!C)return;
+   C->SetMobility(EComponentMobility::Movable);C->SetLightColor(Tint);C->SetIntensity(Intensity);C->SetAttenuationRadius(Radius);C->SetCastShadows(false);
+   Geometry.Add(Light);
+  }
+ };
+ Fill(FVector(1035,0,120),FLinearColor(.15f,.65f,1.f),1800.f,500.f);
+ Fill(FVector(8550,0,280),FLinearColor(1.f,.72f,.35f),3500.f,850.f);
+ Fill(FVector(10650,0,240),FLinearColor(.55f,.65f,1.f),1600.f,650.f);
  bool bSun=false,bSky=false;
  for(TActorIterator<ADirectionalLight> It(GetWorld());It;++It){bSun=true;break;}
  for(TActorIterator<ASkyLight> It(GetWorld());It;++It){bSky=true;break;}
  if(!bSun)if(auto* Sun=GetWorld()->SpawnActor<ADirectionalLight>(Origin+FVector(0,0,500),FRotator(-45,-30,0))){
-  Sun->GetLightComponent()->SetMobility(EComponentMobility::Movable);Sun->GetLightComponent()->SetIntensity(3.f);
+  Sun->GetLightComponent()->SetMobility(EComponentMobility::Movable);Sun->GetLightComponent()->SetIntensity(3.f);Sun->GetLightComponent()->SetLightColor(FLinearColor(1.f,.89f,.74f));
  }
  if(!bSky)if(auto* Sky=GetWorld()->SpawnActor<ASkyLight>(Origin+FVector(0,0,600),FRotator::ZeroRotator)){
   Sky->GetLightComponent()->SetMobility(EComponentMobility::Movable);Sky->GetLightComponent()->SetIntensity(.6f);Sky->GetLightComponent()->RecaptureSky();
