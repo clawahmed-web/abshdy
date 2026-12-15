@@ -160,3 +160,6 @@ Added editor-only CrossingEditor module and commandlet for six skeleton-specific
 
 ## P028/P090 — opening animation report QA (partial)
 Added standalone report validator and Windows graph wrapper; animation importer records actual duration. 18/18 fixture checks passed in JavaScript, covering all 72 valid role/state pairs and malformed/cross-role/missing assets. Wrapper and importer not run in Unreal; visual acceptance and final character wardrobe remain pending.
+
+## P028/P090 — retarget provenance (partial)
+Added source/rig/output SHA-256 receipt, required before animation staging. Nine independent Python filesystem tests passed locally. The receipt detects changed/missing/empty assets and post-export role swaps; it does not certify artistic or engine compatibility. Full retarget, animation playback and final wardrobe remain pending.

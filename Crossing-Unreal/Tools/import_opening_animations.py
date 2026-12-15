@@ -6,6 +6,7 @@ import unreal
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from retarget_opening_motion import ROLES, STATES
+from opening_retarget_receipt import verify_receipt
 
 ROOT=Path(unreal.Paths.project_dir()).resolve()
 LIB=unreal.EditorAssetLibrary
@@ -13,6 +14,7 @@ TOOLS=unreal.AssetToolsHelpers.get_asset_tools()
 
 
 def main():
+    verify_receipt(ROOT, ROOT/'Saved/OpeningRetargeted', ROLES, STATES)
     rows=json.loads((ROOT/'Saved/OpeningCharacterImport.json').read_text(encoding='utf-8'))
     jobs=[]
     report_path=ROOT/'Saved/OpeningAnimationImport.json'

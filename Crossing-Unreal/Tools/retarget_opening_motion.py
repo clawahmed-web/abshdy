@@ -124,6 +124,9 @@ def main():
                 raise RuntimeError('Missing source rig: '+role)
         for role in a.role:
             retarget(a.root, a.out, role)
+        if set(a.role) == set(ROLES):
+            from opening_retarget_receipt import write_receipt
+            write_receipt(a.root, a.out, ROLES, STATES)
     print(f'{len(a.role)*len(STATES)} role-motion pairs; '+('source check only' if a.check_only else 'exported; review required'))
 
 
