@@ -10,3 +10,7 @@ Purpose: coordinate independent personal assistants on a laptop and Android with
 - G6: test mock adapters, real opt-in laptop assistant, disconnection, revoke, expired credentials, malicious response and permissions. Verify offline regression and actual Android device before acceptance.
 
 Current D3B only stores local assistant profiles. Mark LVIII source is not copied; adapter compatibility must be verified against the user's installed version and license. Owner requests finish UI before memory and continue G in planned order. Original V120 numbering unchanged.
+
+## Owner-approved same-phone and Internet extension
+
+D3C implements manual sharing and external app/browser launch without network permission. G adds an optional connected build with reviewed HTTPS networking, explicit provider consent and no mandatory paid service. ChatGPT app history, session tokens and private memory must not be accessed. An official API adapter, if later approved with separate billing, is separate from the ChatGPT subscription. App integrations should use documented Android intents/APIs with per-action confirmation; any deeper accessibility-based interaction requires separate opt-in, narrow scope, review, and device testing. No silent control or permission bypass. Maintain the offline APK as default.

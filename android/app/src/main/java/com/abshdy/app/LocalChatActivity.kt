@@ -302,6 +302,12 @@ class LocalChatActivity : Activity() {
         quickActions.addView(commandButton,LinearLayout.LayoutParams(0,-2,1f))
         toolsPanel.addView(sectionLabel("AI Hub — المساعدون الخارجيون",true))
         toolsPanel.addView(button("إدارة المساعدين / AI Hub") { showAiHub() })
+        toolsPanel.addView(sectionLabel("مشاركة التطبيقات والإنترنت / App handoff & web",true))
+        toolsPanel.addView(button("مشاركة نص مع ChatGPT أو تطبيق آخر / Share text") { shareSelectedText() })
+        toolsPanel.addView(button("فتح ChatGPT / Open ChatGPT") { openChatGpt() })
+        toolsPanel.addView(button("فتح تطبيق مثبت / Open installed app") { chooseInstalledApp() })
+        toolsPanel.addView(button("فتح موقع HTTPS / Open website") { showWebHandoff() })
+        toolsPanel.addView(sectionLabel("الربط الحالي يدوي وبموافقتك. المتصفح والتطبيق الآخر يتوليان الاتصال؛ أبشدي لا يقرأ بياناتهما. / Manual, user-approved handoff only."))
         toolsPanel.addView(sectionLabel("الرؤية والصوت / Vision & voice",true))
         toolsVision=button("تحليل صورة أو كاميرا أو شاشة / Vision") { navigate(AssistantPage.CHAT); chooseImageTask() }
         toolsPanel.addView(toolsVision)
@@ -344,6 +350,7 @@ class LocalChatActivity : Activity() {
         render()
         setBusy(false, initialModelStatus())
         navigate(AssistantPage.HOME)
+        if(savedInstanceState==null) receiveSharedText(intent)
         if(bundledAvailable && !model.isFile && !prefs.getBoolean("bundle_auto_disabled",false)) setupBundledModel()
     }
 
@@ -371,10 +378,115 @@ class LocalChatActivity : Activity() {
         panel.addView(homeVision)
         panel.addView(button("أدوات الجهاز / Device tools") { navigate(AssistantPage.TOOLS) })
         panel.addView(button("AI Hub / المساعدون الخارجيون") { showAiHub() })
+        panel.addView(button("فتح ChatGPT / Open ChatGPT") { openChatGpt() })
         panel.addView(button("النموذج والتخصيص / Settings") { navigate(AssistantPage.SETTINGS) })
         panel.addView(sectionLabel("خصوصية: لا يحتاج هذا الإصدار إلى اتصال بسيرفر ولا يملك إذن الإنترنت. / This build has no Internet permission."))
         return ScrollView(this).apply { addView(panel); isFillViewport=true }
     }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        receiveSharedText(intent)
+    }
+
+    private fun receiveSharedText(incoming: Intent?) {
+        if(incoming?.action!=Intent.ACTION_SEND)return
+        // The caller is untrusted. No URL opening, auto-send, command execution or history write.
+        val shared=runCatching {
+            AppHandoffPolicy.incoming(incoming.action,incoming.type,incoming.getCharSequenceExtra(Intent.EXTRA_TEXT))
+        }.getOrNull()
+        setIntent(Intent(Intent.ACTION_MAIN).setClass(this,LocalChatActivity::class.java))
+        if(shared==null) { status.text="شارك نصًا عاديًا حتى 1500 حرف / Share plain text up to 1500 characters"; return }
+        AlertDialog.Builder(this).setTitle("مراجعة النص الوارد / Review shared text")
+            .setMessage(shared+"\n\nسيستبدل مسودة المحادثة فقط. لن يتم الإرسال أو تنفيذ أمر تلقائيًا. / Replaces draft only; nothing is sent or executed.")
+            .setNegativeButton("إلغاء / Cancel",null)
+            .setPositiveButton("استخدم كمسودة / Use as draft") { _,_ ->
+                if(disposed)return@setPositiveButton
+                navigate(AssistantPage.CHAT)
+                question.setText(shared)
+                question.setSelection(question.length())
+            }.show()
+    }
+    private fun shareSelectedText() {
+        if(busy) { status.text="انتظر انتهاء العملية المحلية / Wait for local work"; return }
+        val choices=mutableListOf<Pair<String,String>>()
+        AppHandoffPolicy.outgoing(question.text.toString())?.let { choices.add("المسودة الحالية / Current draft" to it) }
+        history.lastOrNull { it.first=="assistant" }?.second?.let { AppHandoffPolicy.outgoing(it) }?.let {
+            choices.add("آخر رد / Last assistant reply" to it)
+        }
+        if(choices.isEmpty()) { status.text="اكتب مسودة أو احصل على رد أولًا / Nothing to share"; return }
+        AlertDialog.Builder(this).setTitle("اختر نصًا واحدًا / Select one text")
+            .setItems(choices.map { it.first }.toTypedArray()) { _,index ->
+                val value=choices[index].second
+                AlertDialog.Builder(this).setTitle("مراجعة المشاركة / Review sharing")
+                    .setMessage(value+"\n\nالتطبيق الذي تختاره قد يرسل النص عبر الإنترنت. / The chosen app may send text online.")
+                    .setNegativeButton("إلغاء / Cancel",null)
+                    .setPositiveButton("مشاركة / Share") { _,_ ->
+                        try {
+                            val share=Intent(Intent.ACTION_SEND).apply { type="text/plain"; putExtra(Intent.EXTRA_TEXT,value) }
+                            startActivity(Intent.createChooser(share,"مشاركة النص / Share text"))
+                        } catch(_:Exception) { status.text="تعذر فتح المشاركة / Sharing unavailable" }
+                    }.show()
+            }.show()
+    }
+    private fun openChatGpt() {
+        AlertDialog.Builder(this).setTitle("ChatGPT")
+            .setMessage("سيتم فتح تطبيق ChatGPT إن كان مثبتًا، أو يمكنك فتح الموقع. لا يتم إرسال المحادثة أو بيانات الدخول. / Open ChatGPT without sending your chat.")
+            .setNegativeButton("إلغاء / Cancel",null)
+            .setNeutralButton("الموقع / Website") { _,_ -> openHttps("https://chatgpt.com/") }
+            .setPositiveButton("فتح التطبيق / App") { _,_ ->
+                val launch=packageManager.getLaunchIntentForPackage("com.openai.chatgpt")
+                if(launch==null) { status.text="تطبيق ChatGPT غير متاح / ChatGPT app unavailable"; return@setPositiveButton }
+                try { startActivity(launch) } catch(_:Exception) { status.text="تعذر فتح التطبيق / Cannot open app" }
+            }.show()
+    }
+    private fun showWebHandoff() {
+        val input=EditText(this).apply {
+            hint="https://example.com"; setSingleLine(true)
+            inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
+            filters=arrayOf(android.text.InputFilter.LengthFilter(2048))
+        }
+        val dialog=AlertDialog.Builder(this).setTitle("فتح موقع في المتصفح / Open website")
+            .setMessage("رابط HTTPS فقط. المتصفح يستخدم الإنترنت، وليس أبشدي. / HTTPS only; external browser handles the network.")
+            .setView(input).setNegativeButton("إلغاء / Cancel",null).setPositiveButton("فتح / Open",null).create()
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val url=AppHandoffPolicy.httpsUrl(input.text.toString())
+            if(url==null) input.error="أدخل رابط HTTPS صالحًا / Enter a valid HTTPS URL"
+            else { dialog.dismiss(); openHttps(url) }
+        }
+    }
+    private fun openHttps(value:String) {
+        val url=AppHandoffPolicy.httpsUrl(value) ?: return
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
+        } catch(_:Exception) { status.text="لا يوجد متصفح متاح / Browser unavailable" }
+    }
+    private fun chooseInstalledApp() {
+        // Query only launchable activities; do not request QUERY_ALL_PACKAGES or store the list.
+        val query=Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val apps=runCatching {
+            packageManager.queryIntentActivities(query,0)
+                .filter { it.activityInfo.exported && it.activityInfo.enabled && it.activityInfo.packageName!=packageName }
+                .distinctBy { it.activityInfo.packageName+" / "+it.activityInfo.name }
+                .sortedBy { it.loadLabel(packageManager).toString().lowercase(java.util.Locale.ROOT) }.take(250)
+        }.getOrDefault(emptyList())
+        if(apps.isEmpty()) { status.text="لا توجد تطبيقات قابلة للفتح / No launchable apps"; return }
+        val labels=apps.map { it.loadLabel(packageManager).toString().filterNot { c -> c.isISOControl() }.take(100)+"\n"+it.activityInfo.packageName }
+        AlertDialog.Builder(this).setTitle("اختر تطبيقًا لفتحه / Choose an app")
+            .setItems(labels.toTypedArray()) { _,index ->
+                val app=apps[index].activityInfo
+                AlertDialog.Builder(this).setTitle("فتح التطبيق / Open app?")
+                    .setMessage(labels[index])
+                    .setNegativeButton("إلغاء / Cancel",null)
+                    .setPositiveButton("فتح / Open") { _,_ ->
+                        try {
+                            startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                                .setClassName(app.packageName,app.name))
+                        } catch(_:Exception) { status.text="تعذر فتح التطبيق / App unavailable" }
+                    }.show()
+            }.show()
+    }
+
     private fun readAiHub(): MutableList<AssistantRegistration> {
         val entries=mutableListOf<AssistantRegistration>()
         runCatching {
@@ -396,7 +508,7 @@ class LocalChatActivity : Activity() {
         val entries=readAiHub()
         val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(16),dp(8),dp(16),dp(8)) }
         panel.addView(TextView(this).apply {
-            text="سجل مساعدًا خارجيًا مثل Jarvis. هذا الإصدار لا يتصل بالشبكة؛ التسجيل لا يمنح صلاحيات أو ينفذ أوامر. / Register assistants locally; pairing and transport are not active."
+            text="سجل مساعدًا خارجيًا مثل Jarvis. الربط المباشر غير متاح بعد؛ مشاركة النص وفتح ChatGPT يدويًا من الأدوات. / Register assistants locally; direct pairing is not active. Manual sharing is available in Tools."
             setPadding(0,0,0,dp(12))
         })
         if(entries.isEmpty()) panel.addView(TextView(this).apply { text="لا يوجد مساعد مسجل / No assistants registered" })
