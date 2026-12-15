@@ -1,5 +1,8 @@
 #include "CrossingOpeningGameMode.h"
 #include "CrossingOpeningClock.h"
+#include "CrossingOpeningWeather.h"
+#include "Engine/ExponentialHeightFog.h"
+#include "Components/ExponentialHeightFogComponent.h"
 #include "CrossingOpeningRelationships.h"
 #include "CrossingOpeningQuests.h"
 #include "CrossingOpeningReactions.h"
@@ -189,6 +192,10 @@ void ACrossingOpeningGameMode::Build(){
   OpeningSky=Sky;
   Sky->GetLightComponent()->SetMobility(EComponentMobility::Movable);Sky->GetLightComponent()->SetIntensity(.6f);Sky->GetLightComponent()->RecaptureSky();
  }
+ // Respect level-authored fog; own only the fallback actor.
+ bool bFog=false;
+ for(TActorIterator<AExponentialHeightFog> It(GetWorld());It;++It){bFog=true;break;}
+ if(!bFog)OpeningFog=GetWorld()->SpawnActor<AExponentialHeightFog>(Origin,FRotator::ZeroRotator);
 }
 void ACrossingOpeningGameMode::Person(const FVector& Pos,FName Role){
  const FTransform T(FRotator(0,180,0),Origin+Pos);
@@ -417,17 +424,43 @@ FString ACrossingOpeningGameMode::GetOpeningClockText()const{
  const int32 Minute=GetOpeningMinute(),Local=CrossingOpeningClock::MinuteOfDay(Minute);
  return FString::Printf(TEXT("Day %d | %02d:%02d | %s"),CrossingOpeningClock::Day(Minute),Local/60,Local%60,CrossingOpeningClock::Night(Minute)?TEXT("Night"):TEXT("Day"));
 }
+FString ACrossingOpeningGameMode::GetOpeningWeatherText()const{
+ using namespace CrossingOpeningWeather;
+ switch(At(ForStage(static_cast<int>(Stage)),GetOpeningMinute())){
+ case Kind::Mist:return TEXT("Mist");
+ case Kind::Rain:return TEXT("Rain");
+ case Kind::Dust:return TEXT("Dust haze");
+ default:return TEXT("Clear");
+ }
+}
+int32 ACrossingOpeningGameMode::GetOpeningRainStreakCount()const{
+ using namespace CrossingOpeningWeather;
+ return bOpeningMenu?0:RainStreaks(At(ForStage(static_cast<int>(Stage)),GetOpeningMinute()),!bOpeningWeatherEffects);
+}
+void ACrossingOpeningGameMode::ToggleOpeningWeatherEffects(){
+ bOpeningWeatherEffects=!bOpeningWeatherEffects;
+}
 void ACrossingOpeningGameMode::UpdateOpeningLighting(){
  const int32 Minute=GetOpeningMinute();
- if(Minute==LastLightingMinute)return;
- LastLightingMinute=Minute;
+ const int32 StageId=static_cast<int32>(Stage);
+ if(Minute==LastLightingMinute&&StageId==LastWeatherStage)return;
+ LastLightingMinute=Minute;LastWeatherStage=StageId;
+ using namespace CrossingOpeningWeather;
+ const Region Area=ForStage(StageId);
+ const Kind Weather=At(Area,Minute);
  const float Daylight=static_cast<float>(CrossingOpeningClock::Daylight(Minute));
+ const float WeatherLight=static_cast<float>(LightScale(Weather));
+ if(IsValid(OpeningFog)){
+  auto* Fog=OpeningFog->GetComponent();
+  Fog->SetFogDensity(Area==Region::Indoors?0.f:static_cast<float>(CrossingOpeningWeather::Fog(Weather)));
+  Fog->SetFogInscatteringColor(Weather==Kind::Dust?FLinearColor(.58f,.42f,.25f):FLinearColor(.55f,.63f,.72f));
+ }
  if(IsValid(OpeningSun)){
   OpeningSun->SetActorRotation(FRotator(-20.f-45.f*Daylight,-30.f,0.f));
-  OpeningSun->GetLightComponent()->SetIntensity(.08f+2.92f*Daylight);
+  OpeningSun->GetLightComponent()->SetIntensity((.08f+2.92f*Daylight)*WeatherLight);
   OpeningSun->GetLightComponent()->SetLightColor(FLinearColor(.35f+.65f*Daylight,.48f+.41f*Daylight,.85f-.11f*Daylight));
  }
- if(IsValid(OpeningSky))OpeningSky->GetLightComponent()->SetIntensity(.12f+.48f*Daylight);
+ if(IsValid(OpeningSky))OpeningSky->GetLightComponent()->SetIntensity((.12f+.48f*Daylight)*WeatherLight);
 }
 void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
  Super::Tick(DeltaSeconds);
@@ -453,6 +486,7 @@ void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
    ContinueOpening();
   }
   else if(bBuilt&&!bOpeningMenu&&PC->WasInputKeyJustPressed(EKeys::F5))SaveOpening();
+  else if(bBuilt&&!bOpeningMenu&&PC->WasInputKeyJustPressed(EKeys::F6))ToggleOpeningWeatherEffects();
   else if(PC->WasInputKeyJustPressed(EKeys::Three))ChooseOptionalDialogue();
   else if(PC->WasInputKeyJustPressed(EKeys::One)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left))ChooseOpening(0);
   else if(PC->WasInputKeyJustPressed(EKeys::Two)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right))ChooseOpening(1);
