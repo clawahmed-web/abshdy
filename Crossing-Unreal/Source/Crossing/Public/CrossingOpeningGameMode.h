@@ -25,7 +25,12 @@ public:
  UFUNCTION(BlueprintCallable) bool ContinueOpening();
  UFUNCTION(BlueprintCallable) bool NewOpening();
  const FString& GetOpeningSaveStatus()const{return SaveStatus;}
+ UFUNCTION(BlueprintPure) FString GetOptionalDialogueLabel()const;
+ UFUNCTION(BlueprintPure) FString GetOpeningMemoryText()const;
+ UFUNCTION(BlueprintCallable) bool ChooseOptionalDialogue();
 private:
+ uint8 DialogueMemory=0;
+ bool bCheckpointAvailable=false;
  bool bOpeningMenu=true;
  FString SaveStatus;
  void SaveOpening();
