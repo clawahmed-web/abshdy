@@ -1,5 +1,7 @@
 #include "CrossingOpeningHUD.h"
 #include "CrossingOpeningGameMode.h"
+#include "CrossingOpeningMap.h"
+#include "GameFramework/Pawn.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/Font.h"
@@ -22,6 +24,63 @@ void ACrossingOpeningHUD::DrawHUD(){
   DrawRect(FLinearColor(.12f,.17f,.21f,.95f),BX,BY,BW,BH);
   DrawText(GM->IsOpeningArabic()?FString(UTF8_TO_TCHAR("تخطي [F11]")):FString(TEXT("Skip [F11]")),FLinearColor::White,BX+5.f,BY+4.f,SubtitleFont);
   AddHitBox(FVector2D(BX,BY),FVector2D(BW,BH),TEXT("OpeningSkipCinematic"),true);
+  return;
+ }
+ // Region discovery is derived from the committed story route; no extra save fields.
+ const int StageId=static_cast<int>(GM->GetStage());
+ const auto* Pawn=PlayerOwner?PlayerOwner->GetPawn():nullptr;
+ const FVector Relative=Pawn?Pawn->GetActorLocation()-GM->GetOpeningMapOrigin():FVector::ZeroVector;
+ const auto PlayerPoint=CrossingOpeningMap::Point{Relative.X,Relative.Y};
+ auto* MapFont=GEngine?GEngine->GetSmallFont():nullptr;
+ const FLinearColor KnownColor(.38f,.63f,.74f),LockedColor(.30f,.33f,.37f),GoalColor(1.f,.78f,.26f),PlayerColor(.38f,1.f,.57f),PinColor(.85f,.48f,1.f);
+ auto DrawMap=[&](float MX,float MY,float MW,float MH,bool Full){
+  using namespace CrossingOpeningMap;
+  const Point Center=Full?Point{5400,0}:PlayerPoint;
+  const double HalfX=Full?6500.0:1200.0,HalfY=Full?1600.0:900.0;
+  auto Pos=[&](Point P){const auto Q=Project(P,Center,HalfX,HalfY);return FVector2D(MX+6.f+Q.x*(MW-12.f),MY+6.f+Q.y*(MH-12.f));};
+  DrawRect(FLinearColor(.025f,.05f,.075f,.96f),MX,MY,MW,MH);
+  for(int I=1;I<4;++I){
+   DrawLine(MX+MW*I/4,MY,MX+MW*I/4,MY+MH,FLinearColor(.12f,.19f,.24f),1.f);
+   DrawLine(MX,MY+MH*I/4,MX+MW,MY+MH*I/4,FLinearColor(.12f,.19f,.24f),1.f);
+  }
+  for(int I=0;I<RegionCount;++I){
+   const bool bKnown=Known(StageId,I),bGoal=I==Objective(StageId),bPin=I==GM->GetOpeningPinnedRegion();
+   if(!Full&&!bKnown&&!bGoal)continue;
+   const auto& P=Regions[I].anchor;
+   if(!Full&&!bGoal&&!bPin&&(FMath::Abs(P.x-Center.x)>HalfX||FMath::Abs(P.y-Center.y)>HalfY))continue;
+   const auto V=Pos(P);
+   const auto Tint=bPin?PinColor:bGoal?GoalColor:bKnown?KnownColor:LockedColor;
+   DrawRect(Tint,V.X-4,V.Y-4,8,8);
+   if(Full)DrawText(FString::FromInt(I+1),Tint,V.X-4,V.Y+6,MapFont);
+  }
+  if(Pawn){
+   const auto V=Pos(PlayerPoint);
+   const double Yaw=FMath::DegreesToRadians(Pawn->GetActorRotation().Yaw);
+   DrawRect(PlayerColor,V.X-3,V.Y-3,6,6);
+   DrawLine(V.X,V.Y,V.X+FMath::Cos(Yaw)*12,V.Y-FMath::Sin(Yaw)*12,PlayerColor,2.f);
+  }
+ };
+ if(GM->IsOpeningMapOpen()){
+  using namespace CrossingOpeningMap;
+  DrawRect(FLinearColor(.02f,.035f,.055f,.99f),0,0,Canvas->ClipX,Canvas->ClipY);
+  const float MX=X,MW=W,MY=42.f,MH=Canvas->ClipY*.28f;
+  DrawText(TEXT("WORLD MAP | M to close"),FLinearColor::White,X,12.f,MapFont);
+  const float CloseW=Canvas->ClipX*.20f;
+  DrawRect(FLinearColor(.18f,.25f,.32f),Canvas->ClipX-CloseW-8.f,5.f,CloseW,30.f);
+  DrawText(TEXT("Close"),FLinearColor::White,Canvas->ClipX-CloseW,12.f,MapFont);
+  AddHitBox(FVector2D(Canvas->ClipX-CloseW-8.f,5.f),FVector2D(CloseW,30.f),TEXT("OpeningMapToggle"),true);
+  DrawMap(MX,MY,MW,MH,true);
+  const float ListY=MY+MH+12.f,RowH=FMath::Min(38.f,(Canvas->ClipY-ListY-16.f)/7.f);
+  DrawText(TEXT("Green: Khaled | Gold: objective | Purple: pin"),FLinearColor::White,X,ListY,MapFont);
+  for(int I=0;I<RegionCount;++I){
+   const float RY=ListY+(I+1)*RowH;
+   const bool bKnown=Known(StageId,I),bGoal=I==Objective(StageId),bPin=I==GM->GetOpeningPinnedRegion(),bCanPin=CanPin(StageId,I);
+   const auto Tint=bPin?PinColor:bGoal?GoalColor:bKnown?KnownColor:LockedColor;
+   DrawRect(FLinearColor(.09f,.14f,.19f),X,RY,W,RowH-2.f);
+   const FString Name=FString::Printf(TEXT("%d. %s | %s%s"),I+1,UTF8_TO_TCHAR(Regions[I].name),bKnown?TEXT("Discovered"):bGoal?TEXT("Objective"):TEXT("Undiscovered"),bPin?TEXT(" | Pinned"):bCanPin?TEXT(" | Pin"):TEXT(""));
+   DrawText(Name,Tint,X+5.f,RY+3.f,MapFont);
+   if(bCanPin)AddHitBox(FVector2D(X,RY),FVector2D(W,RowH-2.f),FName(*FString::Printf(TEXT("OpeningMapRegion%d"),I)),true);
+  }
   return;
  }
  // Asset-free screen-space rain preview, deliberately bounded for low-end devices.
@@ -55,11 +114,25 @@ void ACrossingOpeningHUD::DrawHUD(){
   return;
  }
  DrawText(GM->GetOpeningSaveStatus(),FLinearColor::Yellow,X,Y-30.f,Small);
+ const float MapW=Canvas->ClipX*.23f,MapX=Canvas->ClipX-MapW-8.f;
+ const float MapY=40.f,MapH=FMath::Clamp(Canvas->ClipY*.13f,38.f,100.f);
+ DrawRect(FLinearColor(.12f,.17f,.21f,.95f),X,6.f,Canvas->ClipX*.18f,28.f);
+ DrawText(TEXT("Map [M]"),FLinearColor::White,X+5.f,12.f,Small);
+ AddHitBox(FVector2D(X,6.f),FVector2D(Canvas->ClipX*.18f,28.f),TEXT("OpeningMapToggle"),true);
  DrawRect(FLinearColor(.02f,.03f,.04f,.88f),X-8,48.f,W,92.f);
  DrawText(GM->GetOpeningAudioText()+TEXT(" | F7 Mute / F10 Replay voice"),FLinearColor(.7f,.85f,1.f),X,118.f,Small);
  DrawText(GM->GetOpeningClockText()+TEXT(" | ")+GM->GetOpeningWeatherText()+TEXT(" | F5/F9 Save/Load | F6 Rain detail"),FLinearColor::Yellow,X,96.f,Small);
  DrawText(GM->GetOpeningQuestText(),FLinearColor::White,X,54.f,Small);
  DrawText(GM->GetOpeningEventText(),FLinearColor(.7f,.85f,1.f),X,75.f,Small);
+ DrawMap(MapX,MapY,MapW,MapH,false);
+ AddHitBox(FVector2D(MapX,MapY),FVector2D(MapW,MapH),TEXT("OpeningMapToggle"),true);
+ FVector Waypoint;
+ if(PlayerOwner&&Pawn&&GM->GetOpeningWaypoint(Waypoint)){
+  const FVector Delta=Waypoint-Pawn->GetActorLocation();
+  const FVector Local=PlayerOwner->GetControlRotation().UnrotateVector(Delta);
+  const TCHAR* Direction=Local.X<0?TEXT("behind"):FMath::Abs(Local.Y)<FMath::Abs(Local.X)*.4?TEXT("ahead"):Local.Y<0?TEXT("left"):TEXT("right");
+  DrawText(FString::Printf(TEXT("Pin: %.1f m | %s"),Delta.Size2D()/100.0,Direction),PinColor,X,142.f,Small);
+ }
  FVector Target;
  if(PlayerOwner&&GM->GetObjectiveMarker(Target)){
   FVector2D Screen;
@@ -134,7 +207,9 @@ void ACrossingOpeningHUD::DrawHUD(){
 void ACrossingOpeningHUD::NotifyHitBoxClick(FName BoxName){
  Super::NotifyHitBoxClick(BoxName);
  if(auto* GM=GetWorld()?GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>():nullptr){
-  if(BoxName==TEXT("OpeningSkipCinematic"))GM->SkipOpeningCinematic();
+  if(BoxName==TEXT("OpeningMapToggle"))GM->ToggleOpeningMap();
+  else if(BoxName.ToString().StartsWith(TEXT("OpeningMapRegion"))){const FString Index=BoxName.ToString().RightChop(16);if(Index.IsNumeric())GM->PinOpeningRegion(FCString::Atoi(*Index));}
+  else if(BoxName==TEXT("OpeningSkipCinematic"))GM->SkipOpeningCinematic();
   else if(BoxName==TEXT("OpeningLanguage"))GM->ToggleOpeningLanguage();
   else if(BoxName==TEXT("OpeningContinue"))GM->ContinueOpening();
   else if(BoxName==TEXT("OpeningNew"))GM->NewOpening();
