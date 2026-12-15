@@ -27,6 +27,9 @@ void ACrossingOpeningHUD::DrawHUD(){
   return;
  }
  DrawText(GM->GetOpeningSaveStatus(),FLinearColor::Yellow,X,Y-30.f,Small);
+ DrawRect(FLinearColor(.02f,.03f,.04f,.88f),X-8,48.f,W,52.f);
+ DrawText(GM->GetOpeningQuestText(),FLinearColor::White,X,54.f,Small);
+ DrawText(GM->GetOpeningEventText(),FLinearColor(.7f,.85f,1.f),X,75.f,Small);
  FVector Target;
  if(PlayerOwner&&GM->GetObjectiveMarker(Target)){
   FVector2D Screen;
