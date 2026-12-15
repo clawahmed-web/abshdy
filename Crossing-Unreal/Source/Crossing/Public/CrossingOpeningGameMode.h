@@ -4,6 +4,7 @@
 #include "CrossingOpeningSettings.h"
 #include "CrossingOpeningNeeds.h"
 #include "CrossingOpeningInventory.h"
+#include "CrossingOpeningAction.h"
 #include "CrossingOpeningGameMode.generated.h"
 class UStaticMesh;
 class UMaterialInterface;
@@ -66,6 +67,13 @@ public:
  UFUNCTION(BlueprintPure) bool IsOpeningInventoryOpen()const{return bOpeningMapOpen&&bOpeningInventoryView;}
  UFUNCTION(BlueprintCallable) bool UseOpeningItem(int32 Index);
  UFUNCTION(BlueprintCallable) void OpeningBattleAction(bool bGuard);
+ UFUNCTION(BlueprintCallable) bool StartOpeningArena();
+ UFUNCTION(BlueprintCallable) bool OpeningArenaAttack();
+ UFUNCTION(BlueprintCallable) bool OpeningArenaGuard();
+ UFUNCTION(BlueprintCallable) bool OpeningArenaDodge();
+ UFUNCTION(BlueprintCallable) bool StartOpeningTraversal();
+ UFUNCTION(BlueprintPure) bool IsOpeningTraversing()const{return TraversalSeconds>0.f;}
+ UFUNCTION(BlueprintPure) FString GetOpeningActionText()const;
  UFUNCTION(BlueprintPure) FString GetOpeningItemText(int32 Index)const;
  UFUNCTION(BlueprintPure) FString GetOpeningExplorationText()const;
  UFUNCTION(BlueprintPure) FString GetOpeningBattleText()const;
@@ -128,6 +136,17 @@ private:
  CrossingOpeningNeeds::State Needs;
  CrossingOpeningInventory::State Inventory;
  CrossingOpeningInventory::Battle TrainingBattle;
+ CrossingOpeningAction::Arena Arena;
+ TWeakObjectPtr<AActor> ArenaTarget;
+ float TraversalSeconds=0.f;
+ float TraversalElapsed=0.f;
+ bool bTraversalClimb=false;
+ FVector TraversalStart=FVector::ZeroVector;
+ FVector TraversalEnd=FVector::ZeroVector;
+ void UpdateOpeningAction(float DeltaSeconds);
+ void StopOpeningTraversal();
+ void ResetOpeningAction();
+ void RefreshOpeningArenaTarget();
  CrossingOpeningInventory::Parkour ParkourProgress;
  bool bTrainingBattle=false;
  bool bOpeningInventoryView=false;
