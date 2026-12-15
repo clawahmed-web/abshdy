@@ -253,6 +253,21 @@ void ACrossingOpeningHUD::DrawHUD(){
  DrawRect(FLinearColor(.02f,.03f,.04f,.88f),X-8,48.f,W,92.f);
  DrawText(GM->GetOpeningAudioText()+TEXT(" | F7 Mute / F10 Replay voice"),FLinearColor(.7f,.85f,1.f),X,118.f,Small);
  DrawText(GM->GetOpeningStreamingText()+TEXT(" | ")+GM->GetOpeningExplorationText()+TEXT(" | Bag [I]"),FLinearColor(.7f,.85f,1.f),X,163.f,Small,FMath::Clamp(W/650.f,.6f,1.f));
+ const FString ActionStatus=GM->GetOpeningActionText();
+ if(!ActionStatus.IsEmpty()){
+  const bool bArena=GM->GetStage()==ECrossingOpeningStage::Desert;
+  const float AY=Canvas->ClipY-27.f,SW=W*.46f,AW=(W-SW-5.f)/(bArena?4.f:1.f);
+  DrawRect(FLinearColor(.035f,.06f,.08f,.96f),X,AY,W,27.f);
+  DrawText(ActionStatus,FLinearColor(.78f,.88f,1.f),X+3.f,AY+5.f,Small,FMath::Clamp(SW/340.f,.55f,1.f));
+  const TCHAR* ArenaLabels[]={TEXT("Start"),TEXT("Attack"),TEXT("Guard"),TEXT("Dodge")};
+  const FName ArenaKeys[]={TEXT("OpeningArenaStart"),TEXT("OpeningArenaAttack"),TEXT("OpeningArenaGuard"),TEXT("OpeningArenaDodge")};
+  for(int I=0;I<(bArena?4:1);++I){
+   const float AX=X+SW+I*AW;
+   DrawRect(FLinearColor(.16f,.22f,.30f),AX,AY+2.f,AW-3.f,23.f);
+   DrawText(bArena?ArenaLabels[I]:TEXT("Climb / Vault [H]"),FLinearColor::White,AX+4.f,AY+5.f,Small,FMath::Clamp(AW/75.f,.55f,1.f));
+   AddHitBox(FVector2D(AX,AY+2.f),FVector2D(AW-3.f,23.f),bArena?ArenaKeys[I]:FName(TEXT("OpeningTraversal")),true);
+  }
+ }
  const float PowerY=185.f,PowerW=W*.65f,PowerButtonW=(W-PowerW-12.f)*.5f;
  DrawRect(FLinearColor(.035f,.06f,.08f,.94f),X,PowerY,W,48.f);
  DrawText(GM->GetOpeningAbilityText(),FLinearColor(.65f,.85f,1.f),X+4.f,PowerY+2.f,Small);
@@ -373,6 +388,11 @@ void ACrossingOpeningHUD::NotifyHitBoxClick(FName BoxName){
   else if(GM->IsOpeningHistoryOpen()){
    const FString Name=BoxName.ToString();if(Name.StartsWith(TEXT("OpeningHistoryNode"))){const FString Index=Name.RightChop(18);if(Index.IsNumeric())GM->InspectOpeningHistory(FCString::Atoi(*Index));}
   }
+  else if(BoxName==TEXT("OpeningArenaStart"))GM->StartOpeningArena();
+  else if(BoxName==TEXT("OpeningArenaAttack"))GM->OpeningArenaAttack();
+  else if(BoxName==TEXT("OpeningArenaGuard"))GM->OpeningArenaGuard();
+  else if(BoxName==TEXT("OpeningArenaDodge"))GM->OpeningArenaDodge();
+  else if(BoxName==TEXT("OpeningTraversal"))GM->StartOpeningTraversal();
   else if(BoxName==TEXT("OpeningAbility"))GM->ActivateOpeningAbility();
   else if(BoxName==TEXT("OpeningChallenge"))GM->StartOpeningChallenge();
   else if(BoxName==TEXT("OpeningMapToggle"))GM->ToggleOpeningMap();
