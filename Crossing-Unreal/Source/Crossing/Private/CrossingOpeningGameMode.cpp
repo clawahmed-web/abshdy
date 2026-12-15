@@ -11,6 +11,35 @@
 #include "Components/SkyLightComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "HAL/FileManager.h"
+
+namespace {
+ FString OpeningCheckpointPath(){return FPaths::Combine(FPaths::ProjectSavedDir(),TEXT("CrossingOpeningCheckpoint.txt"));}
+ bool WriteOpeningCheckpoint(ECrossingOpeningStage Stage){
+  const FString Path=OpeningCheckpointPath(),Temp=Path+TEXT(".tmp");
+  if(!FFileHelper::SaveStringToFile(FString::Printf(TEXT("1:%d"),static_cast<int32>(Stage)),*Temp))return false;
+  return IFileManager::Get().Move(*Path,*Temp,true,true);
+ }
+ bool ReadOpeningCheckpoint(ECrossingOpeningStage& Stage){
+  FString Data,Version,Value;
+  if(!FFileHelper::LoadFileToString(Data,*OpeningCheckpointPath())||!Data.Split(TEXT(":"),&Version,&Value)||Version!=TEXT("1")||!Value.IsNumeric())return false;
+  const int32 N=FCString::Atoi(*Value);
+  if(N<0||N>static_cast<int32>(ECrossingOpeningStage::StayPending)||Value!=FString::FromInt(N))return false;
+  Stage=static_cast<ECrossingOpeningStage>(N);return true;
+ }
+ FVector OpeningCheckpointPosition(ECrossingOpeningStage Stage){
+  switch(Stage){
+  case ECrossingOpeningStage::Canal:return FVector(760,0,0);
+  case ECrossingOpeningStage::Desert:return FVector(3900,0,0);
+  case ECrossingOpeningStage::CityEntry:case ECrossingOpeningStage::Arrest:return FVector(5900,0,0);
+  case ECrossingOpeningStage::King:case ECrossingOpeningStage::RoyalStatus:case ECrossingOpeningStage::Coronation:return FVector(7920,0,0);
+  case ECrossingOpeningStage::Prison:case ECrossingOpeningStage::EscapePending:case ECrossingOpeningStage::StayPending:return FVector(10200,0,0);
+  default:return FVector::ZeroVector;
+  }
+ }
+}
 #include "EngineUtils.h"
 #include "Engine/StaticMeshActor.h"
 #include "Engine/StaticMesh.h"
@@ -178,7 +207,7 @@ bool ACrossingOpeningGameMode::CanChooseOpening()const{
 }
 bool ACrossingOpeningGameMode::Advance(ECrossingOpeningStage Next,const FVector& Destination){
  if(!MoveTo(Destination))return false;
- Stage=Next;return true;
+ Stage=Next;if(!WriteOpeningCheckpoint(Stage))UE_LOG(LogTemp,Warning,TEXT("Opening checkpoint write failed"));return true;
 }
 bool ACrossingOpeningGameMode::MoveTo(const FVector& Pos){
  auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr;
@@ -194,7 +223,7 @@ bool ACrossingOpeningGameMode::ChooseOpening(int32 Index){
  switch(Stage){
  case ECrossingOpeningStage::Farm:
   if(Index==0)return Advance(ECrossingOpeningStage::Canal,FVector(760,0,0));
-  Stage=ECrossingOpeningStage::HomeEnd;return true;
+  return Advance(ECrossingOpeningStage::HomeEnd,FVector::ZeroVector);
  case ECrossingOpeningStage::Canal:
   return Index==0&&Advance(ECrossingOpeningStage::Desert,FVector(3900,0,0));
  case ECrossingOpeningStage::Desert:
@@ -204,9 +233,9 @@ bool ACrossingOpeningGameMode::ChooseOpening(int32 Index){
  case ECrossingOpeningStage::Arrest:
   return Index==0&&Advance(ECrossingOpeningStage::Prison,FVector(10200,0,0));
  case ECrossingOpeningStage::Prison:
-  Stage=Index==0?ECrossingOpeningStage::EscapePending:ECrossingOpeningStage::StayPending;return true;
+  Stage=Index==0?ECrossingOpeningStage::EscapePending:ECrossingOpeningStage::StayPending;if(!WriteOpeningCheckpoint(Stage))UE_LOG(LogTemp,Warning,TEXT("Opening checkpoint write failed"));return true;
  case ECrossingOpeningStage::King:
-  Stage=Index==0?ECrossingOpeningStage::RoyalStatus:ECrossingOpeningStage::Coronation;return true;
+  Stage=Index==0?ECrossingOpeningStage::RoyalStatus:ECrossingOpeningStage::Coronation;if(!WriteOpeningCheckpoint(Stage))UE_LOG(LogTemp,Warning,TEXT("Opening checkpoint write failed"));return true;
  default:
   return Index==0&&Advance(ECrossingOpeningStage::Farm,FVector::ZeroVector);
  }
@@ -227,7 +256,12 @@ void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
    }
    MoveTo(Safe);
   }
-  if(PC->WasInputKeyJustPressed(EKeys::One)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left))ChooseOpening(0);
+  if(bBuilt&&PC->WasInputKeyJustPressed(EKeys::F9)){
+   ECrossingOpeningStage Saved;
+   if(ReadOpeningCheckpoint(Saved)&&MoveTo(OpeningCheckpointPosition(Saved)))Stage=Saved;
+   else UE_LOG(LogTemp,Warning,TEXT("Opening checkpoint restore failed"));
+  }
+  else if(PC->WasInputKeyJustPressed(EKeys::One)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left))ChooseOpening(0);
   else if(PC->WasInputKeyJustPressed(EKeys::Two)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right))ChooseOpening(1);
  }
 }
