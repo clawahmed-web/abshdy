@@ -120,7 +120,9 @@ test("serves the responsive entry page with security headers", async () => {
   assert.match(previewWorkflow, /Abshdy-Android-preview\.apk/);
   assert.match(previewWorkflow, /Abshdy-V120-source\.zip/);
   assert.match(previewWorkflow, /merge-multiple: true/);
-  assert.match(previewWorkflow, /mv release-assets\/app-debug\.apk release-assets\/Abshdy-Android-preview\.apk/);
+  assert.match(previewWorkflow, /mv release-assets\/app-connected\.apk release-assets\/Abshdy-Android-preview\.apk/);
+  assert.doesNotMatch(previewWorkflow, /mv release-assets\/app-debug\.apk/);
+  assert.match(previewWorkflow, /gh release create "\$tag" release-assets\/Abshdy-Android-preview\.apk release-assets\/Abshdy-V120-source\.zip release-assets\/SHA256SUMS\.txt/);
   assert.match(previewWorkflow, /--latest/);
   assert.doesNotMatch(html, /id="paid-form"|id="provider-key"/);
   const appScript = await readFile(path.join(repositoryRoot, "web/app.js"), "utf8");
@@ -1500,7 +1502,7 @@ test("cleans temporary OCR images after Tesseract failures, timeouts, and output
   const modePath = path.join(mockDir, "mode.txt");
   const mockCommand = path.join(mockDir, "mock-tesseract.mjs");
   const mockApp = await startServer({
-    dataDir, host: "127.0.0.1", port: 0, ocrTimeoutMs: 200,
+    dataDir, host: "127.0.0.1", port: 0, ocrTimeoutMs: 1500,
     tesseractCommand: process.execPath, tesseractArgs: [mockCommand, modePath, receiptPath]
   });
   const mockUrl = "http://127.0.0.1:" + mockApp.address.port;

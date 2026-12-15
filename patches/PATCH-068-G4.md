@@ -5,3 +5,6 @@ G4 consolidates public Android distribution into one unified APK using original 
 G2 develop release [49648711162](https://github.com/clawahmed-web/abshdy/actions/runs/49648711162) succeeded and dual APKs published. G3 candidate [49649125055](https://github.com/clawahmed-web/abshdy/actions/runs/49649125055) passed Node and both Android build/test/model/permission checks; promoted 081e33f to develop. Actual app handler/phone QA pending.
 
 Next G5 routing and local fallback; preserve explicit user authorization. ChatGPT remains manual handoff. No new paid provider.
+
+## G4 candidate correction
+Run 49651112821 passed Android builds/unit/model and permission verification, but Node test 178 still expected the old offline APK publication and OCR fixture test 207 timed out before triggering output overflow (504 vs 413). Update publication assertions to require the unified APK only; increase the test-only OCR timeout from 200 to 1500 ms while preserving the independent 504 and 413 assertions. Explicit Offline switch clears saved provider grants, cancels active connections and drops the peer session; Online opens provider settings. No production OCR limit changed. Re-test before promotion.
