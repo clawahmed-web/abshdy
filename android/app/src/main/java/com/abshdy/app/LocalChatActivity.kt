@@ -262,6 +262,7 @@ class LocalChatActivity : Activity() {
         send = button("إرسال / Send") { generate() }
         composer.addView(send,LinearLayout.LayoutParams(-2,-2).apply { marginStart=dp(6) })
         chatPage.addView(composer)
+        chatPage.addView(button("اختيار المساعد / Route task") { showTaskRouter() })
         voice = LocalVoice(this, { status.text = it }, { spoken ->
             if (!busy && !disposed) {
                 question.setText(spoken)
@@ -309,6 +310,7 @@ class LocalChatActivity : Activity() {
         quickActions.addView(commandButton,LinearLayout.LayoutParams(0,-2,1f))
         toolsPanel.addView(sectionLabel("AI Hub — المساعدون الخارجيون",true))
         toolsPanel.addView(button("إدارة المساعدين / AI Hub") { showAiHub() })
+        toolsPanel.addView(button("توجيه مسودة المحادثة / Route chat draft") { showTaskRouter() })
         if(BuildConfig.DIRECT_WEB_AVAILABLE)toolsPanel.addView(button("ربط مساعد خارجي HTTPS / Peer bridge") { showPeerBridge() })
         toolsPanel.addView(sectionLabel("مشاركة التطبيقات والإنترنت / App handoff & web",true))
         toolsPanel.addView(button("مشاركة نص مع ChatGPT أو تطبيق آخر / Share text") { shareSelectedText() })
@@ -582,7 +584,59 @@ class LocalChatActivity : Activity() {
         if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) voice.listen(language)
         else { pendingLanguage=language; requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO),904) }
     }
-    private fun showDirectWeb() {
+    private fun routeCapabilities(draft:String):RouteCapabilities {
+        val session=peerSession
+        val paired=peerEnabled() && peerName!=null && session!=null &&
+            PeerBridgePolicy.endpoint(session,true,android.os.SystemClock.elapsedRealtime())!=null
+        val chatGpt=IntegrationSettingsPolicy.allowsChatGptCopy(integrationSettings(),draft) &&
+            runCatching{packageManager.getLaunchIntentForPackage("com.openai.chatgpt")!=null}.getOrDefault(false)
+        return RouteCapabilities(model.isFile,directWebEnabled(),paired,chatGpt)
+    }
+    private fun showTaskRouter() {
+        if(busy || disposed)return
+        val draft=TaskRoutePolicy.validDraft(question.text.toString())
+        if(draft==null){navigate(AssistantPage.CHAT);status.text="اكتب مسودة صالحة أولًا / Enter a valid draft first";return}
+        val caps=routeCapabilities(draft)
+        val options=TaskRoutePolicy.available(draft,caps)
+        val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(8),dp(16),dp(8)) }
+        panel.addView(TextView(this).apply {
+            text="المحلي هو الافتراضي. لن تُرسل أي بيانات للخارج قبل اختيارك وتأكيدك. الخيارات المتاحة فقط تظهر هنا. / Local is default; no external send without your explicit choice and confirmation.\n\n"+networkMode.label
+        })
+        val group=android.widget.RadioGroup(this).apply { orientation=android.widget.RadioGroup.VERTICAL }
+        options.forEachIndexed { index,route->
+            group.addView(android.widget.RadioButton(this).apply {
+                id=index+100; text=route.label+if(route==TaskRoute.LOCAL && !caps.localModel)" — Setup required" else ""
+            })
+        }
+        group.check(100);panel.addView(group)
+        AlertDialog.Builder(this).setTitle("توجيه المهمة / Choose task route").setView(panel)
+            .setNegativeButton("إلغاء / Cancel",null)
+            .setPositiveButton("متابعة / Continue"){_,_->
+                val route=options.getOrNull(group.checkedRadioButtonId-100) ?: return@setPositiveButton
+                if(busy || disposed || TaskRoutePolicy.validDraft(question.text.toString())!=draft ||
+                    !TaskRoutePolicy.canRoute(route,draft,routeCapabilities(draft))){
+                    status.text="تغيرت المسودة أو الصلاحيات؛ اختر مجددًا / Draft or permissions changed; choose again"
+                    return@setPositiveButton
+                }
+                when(route){
+                    TaskRoute.LOCAL->{navigate(AssistantPage.CHAT);generate()}
+                    TaskRoute.WIKI->showDirectWeb(draft)
+                    TaskRoute.PEER->peerSession?.let{showPeerTask(it,draft)}
+                    TaskRoute.CHATGPT->copyToChatGpt()
+                }
+            }.show()
+    }
+    private fun offerLocalFallback(raw:String,source:String) {
+        val draft=TaskRoutePolicy.fallbackDraft(raw) ?: return
+        if(disposed || busy)return
+        AlertDialog.Builder(this).setTitle("المصدر غير متاح / External source unavailable")
+            .setMessage(source+"\n\nيمكنك العودة للمساعد المحلي. سيتم استبدال المسودة فقط ولن يتم إرسال شيء تلقائيًا. / Return to local chat; replace draft only, no automatic send.")
+            .setNegativeButton("إلغاء / Cancel",null)
+            .setPositiveButton("مسودة محلية / Local draft"){_,_->
+                if(!disposed && !busy){navigate(AssistantPage.CHAT);question.setText(draft);question.setSelection(question.length())}
+            }.show()
+    }
+    private fun showDirectWeb(initial:String="") {
         if(busy || disposed)return
         if(!networkMode.online){showNetworkMode();return}
         if(!directWebEnabled()) {
@@ -592,7 +646,7 @@ class LocalChatActivity : Activity() {
             return
         }
         val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(18),dp(8),dp(18),dp(8)) }
-        val input=EditText(this).apply { hint="عبارة البحث / Search query"; setSingleLine(true); filters=arrayOf(android.text.InputFilter.LengthFilter(300)) }
+        val input=EditText(this).apply { hint="عبارة البحث / Search query"; setSingleLine(true); filters=arrayOf(android.text.InputFilter.LengthFilter(300));setText(initial) }
         val language=android.widget.Spinner(this)
         language.adapter=android.widget.ArrayAdapter(this,android.R.layout.simple_spinner_dropdown_item,arrayOf("العربية — ar.wikipedia.org","English — en.wikipedia.org"))
         panel.addView(input); panel.addView(language)
@@ -625,7 +679,7 @@ class LocalChatActivity : Activity() {
                 directWikiClient=null
                 if(client.isCancelled() || !directWebEnabled()) { setBusy(false,"تم إلغاء البحث / Lookup cancelled");return@runOnUiThread }
                 val hits=result.getOrNull()
-                if(hits==null) { setBusy(false,"تعذر الاتصال؛ المحادثة المحلية ما زالت متاحة. / Lookup failed; local chat remains available.");return@runOnUiThread }
+                if(hits==null) { setBusy(false,"تعذر الاتصال؛ المحادثة المحلية ما زالت متاحة. / Lookup failed; local chat remains available.");offerLocalFallback(approved.query,approved.language.host);return@runOnUiThread }
                 setBusy(false,"اكتمل البحث / Lookup finished")
                 if(hits.isEmpty())AlertDialog.Builder(this).setTitle(approved.language.host).setMessage("لا نتائج / No results").setPositiveButton("OK",null).show()
                 else AlertDialog.Builder(this).setTitle("نتائج ويكيبيديا / "+approved.language.host)
@@ -873,8 +927,8 @@ class LocalChatActivity : Activity() {
                 .setPositiveButton("مهمة نصية / Text task"){_,_->showPeerTask(current)}.show()
         }
     }
-    private fun showPeerTask(session:PeerSession) {
-        val input=EditText(this).apply { hint="مهمة نصية فقط / Text task";maxLines=5;filters=arrayOf(android.text.InputFilter.LengthFilter(PeerBridgePolicy.MAX_TASK)) }
+    private fun showPeerTask(session:PeerSession,initial:String="") {
+        val input=EditText(this).apply { hint="مهمة نصية فقط / Text task";maxLines=5;filters=arrayOf(android.text.InputFilter.LengthFilter(PeerBridgePolicy.MAX_TASK));setText(initial) }
         val dialog=AlertDialog.Builder(this).setTitle("مهمة للمساعد الخارجي / External task")
             .setMessage("سيُرسل النص المكتوب هنا فقط إلى "+session.origin).setView(input)
             .setNegativeButton("إلغاء / Cancel",null).setPositiveButton("مراجعة / Review",null).create()
@@ -889,7 +943,7 @@ class LocalChatActivity : Activity() {
     }
     private fun runPeer(session:PeerSession,task:String?) {
         if(busy || disposed || !peerEnabled() || (task!=null && peerSession!==session))return
-        if(PeerBridgePolicy.endpoint(session,task!=null,android.os.SystemClock.elapsedRealtime())==null){disconnectPeer();status.text="انتهت الجلسة / Session expired";return}
+        if(PeerBridgePolicy.endpoint(session,task!=null,android.os.SystemClock.elapsedRealtime())==null){disconnectPeer();status.text="انتهت الجلسة / Session expired";if(task!=null)offerLocalFallback(task,session.origin);return}
         val client=PeerBridgeClient(session);peerClient=client
         setBusy(true,"ربط مساعد خارجي / External assistant")
         worker.execute {
@@ -899,7 +953,7 @@ class LocalChatActivity : Activity() {
                 peerClient=null
                 if(client.isCancelled() || !peerEnabled()){disconnectPeer();setBusy(false,"تم إلغاء الربط / Cancelled");return@runOnUiThread}
                 val value=result.getOrNull()
-                if(value==null){disconnectPeer();setBusy(false,"تعذر الربط؛ المحادثة المحلية متاحة / Peer unavailable; local chat available");return@runOnUiThread}
+                if(value==null){disconnectPeer();setBusy(false,"تعذر الربط؛ المحادثة المحلية متاحة / Peer unavailable; local chat available");if(task!=null)offerLocalFallback(task,session.origin);return@runOnUiThread}
                 setBusy(false,"اكتمل الاتصال / Peer response received")
                 if(task==null){peerSession=session;peerName=value;showPeerBridge()}
                 else AlertDialog.Builder(this).setTitle("رد خارجي / External reply")
@@ -930,7 +984,7 @@ class LocalChatActivity : Activity() {
         val entries=readAiHub()
         val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(16),dp(8),dp(16),dp(8)) }
         panel.addView(TextView(this).apply {
-            text="سجل مساعدًا خارجيًا مثل Jarvis. التسجيل ليس اتصالًا؛ افتح Peer bridge من الأدوات للربط المؤقت في Connected. / Registration is not pairing. Use Peer bridge in Tools after enabling Online mode."
+            text="سجل مساعدًا خارجيًا مثل Jarvis. التسجيل ليس اتصالًا؛ افتح Peer bridge من الأدوات للربط المؤقت بعد تفعيل Online. / Registration is not pairing. Use Peer bridge in Tools after enabling Online mode."
             setPadding(0,0,0,dp(12))
         })
         if(entries.isEmpty()) panel.addView(TextView(this).apply { text="لا يوجد مساعد مسجل / No assistants registered" })

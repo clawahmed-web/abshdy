@@ -26,3 +26,5 @@ G2: authenticated temporary text-only peer protocol and laptop loopback compatib
 G3: explicit confirmed SMS/email drafts, calendar editor and map search through official Android intents, individual grants default off and metadata-only audit; peer revocation in central settings. No arbitrary app UI automation.
 
 G4 supersedes the earlier dual-public-APK distribution at owner request. One user APK, offline-by-default session gate, separate permissions and explicit consent; strict no-INTERNET build is retained only for CI. G5/G6 remain pending.
+
+G5: explicit draft routing based on enabled and available capabilities with local default, per-request consent and reviewed fallback draft on failure. Actual device and integration QA pending G6.
