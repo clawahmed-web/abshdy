@@ -326,6 +326,10 @@ bool ACrossingOpeningGameMode::ChooseOptionalDialogue(){
  DialogueMemory=static_cast<uint8>(DialogueMemory|Flag);
  SaveOpening();return true;
 }
+FString ACrossingOpeningGameMode::GetOpeningRelationshipText()const{
+ const int S=static_cast<int>(Stage);
+ return FString::Printf(TEXT("Traveller trust: %d | Yamen trust: %d | Reputation: %d"),TravellerTrust(S,DialogueMemory),YamenTrust(S,DialogueMemory),Reputation(S,DialogueMemory));
+}
 FString ACrossingOpeningGameMode::GetOpeningMemoryText()const{
  switch(Stage){
  case ECrossingOpeningStage::Desert:if(DialogueMemory&TravellerQuestion)return TEXT("Traveller: I know people beyond the city gate.");break;
