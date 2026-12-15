@@ -111,6 +111,8 @@ private:
  bool bBuilt=false;
  int32 LoadedCell=4;
  bool bCellBuildFailed=false;
+ float PerfSampleElapsed=0.f;
+ uint64 OpeningProcessRamMB=0;
  bool Build();
  bool BuildCell(int32 Cell);
  void BuildCityInteriors(int32 Cell);
