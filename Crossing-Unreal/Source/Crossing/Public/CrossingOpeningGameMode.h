@@ -5,6 +5,7 @@
 #include "CrossingOpeningNeeds.h"
 #include "CrossingOpeningInventory.h"
 #include "CrossingOpeningAction.h"
+#include "CrossingOpeningMotion.h"
 #include "CrossingOpeningGameMode.generated.h"
 class UStaticMesh;
 class UMaterialInterface;
@@ -74,6 +75,8 @@ public:
  UFUNCTION(BlueprintCallable) bool StartOpeningTraversal();
  UFUNCTION(BlueprintPure) bool IsOpeningTraversing()const{return TraversalSeconds>0.f;}
  UFUNCTION(BlueprintPure) FString GetOpeningActionText()const;
+ UFUNCTION(BlueprintPure) int32 GetOpeningMotionState(bool bAirborne,float Vertical,float Speed,bool bSprint,float Landing)const;
+ UFUNCTION(BlueprintPure) float GetOpeningTraversalProgress()const{return IsOpeningTraversing()?FMath::Clamp(TraversalElapsed/TraversalSeconds,0.f,1.f):0.f;}
  UFUNCTION(BlueprintPure) FString GetOpeningItemText(int32 Index)const;
  UFUNCTION(BlueprintPure) FString GetOpeningExplorationText()const;
  UFUNCTION(BlueprintPure) FString GetOpeningBattleText()const;
@@ -137,6 +140,10 @@ private:
  CrossingOpeningInventory::State Inventory;
  CrossingOpeningInventory::Battle TrainingBattle;
  CrossingOpeningAction::Arena Arena;
+ float OrbDriftTime=0.f;
+ float OrbRecoil=0.f;
+ float PlayerCast=0.f;
+ float PlayerReaction=0.f;
  TWeakObjectPtr<AActor> ArenaTarget;
  float TraversalSeconds=0.f;
  float TraversalElapsed=0.f;
