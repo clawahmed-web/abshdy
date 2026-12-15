@@ -813,7 +813,7 @@ FString ACrossingOpeningGameMode::GetOpeningBattleText()const{
  using namespace CrossingOpeningInventory;
  if(Has(Inventory,Medal))return TEXT("Training won | Medal acquired");
  if(!bTrainingBattle)return TEXT("Training battle | Attack or Guard to start/retry");
- return FString::Printf(TEXT("Training | HP %d | Opponent %d | Round %d/12"),FMath::Max(0,TrainingBattle.player),FMath::Max(0,TrainingBattle.opponent),TrainingBattle.round);
+ return FString::Printf(TEXT("HP %d | Opponent %d | Turn %d/12 | %s"),FMath::Max(0,TrainingBattle.player),FMath::Max(0,TrainingBattle.opponent),TrainingBattle.round+1,HeavyNext(TrainingBattle)?TEXT("Heavy attack incoming"):TEXT("Normal turn"));
 }
 FString ACrossingOpeningGameMode::GetOpeningExplorationText()const{
  int Found=0;for(int I=0;I<5;++I)if(Inventory.found&(1u<<I))++Found;
