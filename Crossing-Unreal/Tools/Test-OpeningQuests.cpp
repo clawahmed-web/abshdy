@@ -1,0 +1,5 @@
+#include "../Source/Crossing/Public/CrossingOpeningQuests.h"
+#include <cassert>
+#include <cstdio>
+using namespace CrossingOpeningQuests;
+int main(){int combinations=0,checks=0;constexpr unsigned flags[]={TravellerQuestion,CityIntroduction,YamenQuestion,YamenPromise};for(int s=0;s<12;++s)for(unsigned m=0;m<16;++m){++combinations;for(auto f:flags){auto st=OptionalStatus(s,m,f);if(!Valid(s,m))assert(st==Status::Locked);else {assert((st==Status::Done)==bool(m&f));assert((st==Status::Active)==(NextOptional(s,m)==f));if(Terminal(s))assert(st!=Status::Active);}++checks;}if(!Valid(s,m))assert(CurrentEvent(s,m)==Event::None);}assert(CurrentEvent(4,0)==Event::CityWelcome);assert(CurrentEvent(4,5)==Event::PersonalWelcome);assert(CurrentEvent(6,0)==Event::YamenMeeting);assert(CurrentEvent(6,10)==Event::YamenTrust);assert(OptionalStatus(7,1,CityIntroduction)==Status::Missed);assert(OptionalStatus(11,0,YamenQuestion)==Status::Missed);assert(OptionalStatus(6,2,YamenPromise)==Status::Active);std::printf("PASS: %d combinations, %d quest status checks\n",combinations,checks);}
