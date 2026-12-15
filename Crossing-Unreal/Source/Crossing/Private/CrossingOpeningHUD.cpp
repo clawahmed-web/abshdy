@@ -62,6 +62,7 @@ void ACrossingOpeningHUD::DrawHUD(){
  case ECrossingOpeningStage::EscapePending:Line=TEXT("Escape route selected. Continuation pending.");First=TEXT("Restart demo");break;
  case ECrossingOpeningStage::StayPending:Line=TEXT("Prison route selected. Continuation pending.");First=TEXT("Restart demo");break;
  }
+ DrawText(GM->GetOpeningRelationshipText(),FLinearColor(.8f,.9f,.75f),X,Y+18.f,Small);
  const FString Memory=GM->GetOpeningMemoryText();
  if(!Memory.IsEmpty())DrawText(Memory,FLinearColor(.7f,.85f,1.f),X,Y-54.f,Small);
  DrawText(Line,FLinearColor::White,X,Y+32,Small);
