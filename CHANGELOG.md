@@ -1,5 +1,9 @@
 # Changelog
 
+## Inserted PATCH-068-D6 — browser QA and UI fixes (pending verification)
+
+- D6 fixes initial session interaction gate, stale model selection and Send availability after server loss, tablet account access, narrow Home layout, and service-worker cache scope/fallback. Adds actual Chromium QA workflow with real loopback Abshdy server and deterministic mock Ollama, temporary account/data, desktop/tablet/phone screenshots, auth, Home preferences, navigation, fixture Send, model disconnect and logout checks. No actual inference, Android device or external integration tested by this workflow. Candidate checks pending; G follows verified UI.
+
 ## Inserted PATCH-068-D5 — Web home workspace (candidate CI verified)
 
 - D5 adds a bilingual desktop/mobile Home dashboard using existing same-origin status, actual authenticated project/current-list chat counts, selected model, ready/offline/no-model/thinking states; role-gated shortcuts preserve Chat, Library, Studio, Sandbox and Admin. Five procedural CSS avatars and three scoped Home palettes persist only UI preferences; reduced-motion respected. Mobile sidebar account controls remain reachable and chat viewport gets a minimum height. No new network routes or paid inference. Four Node test groups cover preference validation, actual status, navigation role gating and storage failures. D5 candidate [CI 49587678552](https://github.com/clawahmed-web/abshdy/actions/runs/49587678552) passed Node 254/256 (2 skipped, zero failures), backup, Android unit/build, embedded model and no-INTERNET checks. Publish skipped by design on candidate branch. Real browser and device QA pending.

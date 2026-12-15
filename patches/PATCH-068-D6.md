@@ -1,0 +1,6 @@
+# Inserted PATCH-068-D6 — responsive browser QA and UI fixes
+
+D6 fixes initial session interaction gate, stale model selection and Send availability after server loss, tablet account access, narrow Home layout, and service-worker cache scope/fallback. Adds actual Chromium QA workflow with real loopback Abshdy server and deterministic mock Ollama, temporary account/data, desktop/tablet/phone screenshots, auth, Home preferences, navigation, fixture Send, model disconnect and logout checks. No actual inference, Android device or external integration tested by this workflow. Candidate checks pending; G follows verified UI.
+
+## Verification
+Prepared browser test and CI workflow; results and screenshot artifact pending. D5 is on develop with candidate CI evidence. D6 candidate should pass browser and regression checks before promotion. Next G1 secure pairing, transport and explicit consent. Offline Android remains unchanged.

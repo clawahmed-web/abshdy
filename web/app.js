@@ -686,7 +686,7 @@ function updateSendButton() {
   const button = $("send-button");
   const label = button.querySelector("[data-i18n='send']");
   if (label) label.textContent = state.busy ? t("cancel") : state.retryPending ? t("retry") : t("send");
-  button.disabled = !state.busy && !$("model").value;
+  button.disabled = !state.busy && (!state.workspaceOnline || !$("model").value);
   button.setAttribute("aria-label", state.busy ? t("cancel") : state.retryPending ? t("retry") : t("send"));
   refreshWorkspace();
 }
@@ -759,6 +759,7 @@ function showSecretCode(title, description, code) {
 }
 
 function showAuth(setup) {
+  $("workspace-loading").hidden=true;
   $("auth-screen").hidden = false;
   $("app-shell").setAttribute("aria-hidden", "true");
   $("app-shell").inert=true;
@@ -798,6 +799,7 @@ async function initializeAuth() {
     showAuth(me.setupRequired);
     return false;
   }
+  $("workspace-loading").hidden=true;
   $("auth-screen").hidden = true;
   $("app-shell").removeAttribute("aria-hidden");
   $("app-shell").inert=false;
@@ -930,7 +932,9 @@ async function refreshStatus() {
   } catch (error) {
     state.workspaceOnline=false;
     state.workspaceModelCount=0;
+    $("model").replaceChildren(new Option(state.lang==="ar"?"المحرك غير متصل":"Engine offline",""));
     $("status").textContent = state.lang === "ar" ? "الخادم غير متصل" : "Server offline";
+    $("status").parentElement.classList.remove("online");
     $("status").parentElement.classList.add("error");
     $("model-note").textContent = t("ollamaOfflineHint");
     updateSendButton();
@@ -1706,7 +1710,7 @@ $("send-form").addEventListener("submit", async event => {
     state.controller?.abort();
     return;
   }
-  if (!$("model").value) {
+  if (!state.workspaceOnline || !$("model").value) {
     $("model-note").textContent = t("chatNeedsModel");
     $("model").focus();
     return;
