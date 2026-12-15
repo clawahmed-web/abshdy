@@ -113,13 +113,11 @@ FVector ACrossingNPC::ResolveRoutineWaypoint(const FVector& Before,const FVector
 }
 bool ACrossingNPC::ApplyProfile(UCrossingAppearanceProfile* NewProfile){
  if(!NewProfile)return false;
- if(!NewProfile->CharacterId.IsNone()&&NewProfile->CharacterId!=CharacterId)return false;
- auto* Mesh=NewProfile->Body.LoadSynchronous();
- if(!Mesh||!Mesh->GetSkeleton())return false;
- auto* Animation=NewProfile->Animation.LoadSynchronous();
- if(!NewProfile->Animation.IsNull()&&!Animation)return false;
- if(const auto* BP=Cast<UAnimBlueprintGeneratedClass>(Animation))if(BP->GetTargetSkeleton()!=Mesh->GetSkeleton())return false;
- Body->SetSkeletalMesh(Mesh);Body->SetAnimInstanceClass(Animation);
+ USkeletalMesh* Mesh=nullptr;TSubclassOf<UAnimInstance> Animation;FString Error;
+ if(!NewProfile->ResolveForRole(CharacterId,Mesh,Animation,Error)){
+  UE_LOG(LogTemp,Warning,TEXT("NPC profile %s rejected: %s"),*CharacterId.ToString(),*Error);return false;
+ }
+ Body->SetSkeletalMesh(Mesh);Body->SetAnimInstanceClass(Animation.Get());
  Body->SetRelativeTransform(NewProfile->MeshTransform);Body->SetForcedLOD(NewProfile->ForcedLOD);
  for(const auto& Part:ProxyParts)Part->SetVisibility(false);
  Profile=NewProfile;return true;
