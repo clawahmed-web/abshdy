@@ -1,5 +1,6 @@
 #include "CrossingCharacter.h"
 #include "CrossingOpeningGameMode.h"
+#include "CrossingOpeningMotion.h"
 #include "CrossingAppearanceProfile.h"
 #include "Engine/SkeletalMesh.h"
 #include "Animation/AnimBlueprintGeneratedClass.h"
@@ -190,6 +191,10 @@ void ACrossingCharacter::BuildPreviewBody(){
   PreviewLimbs.Add(AddPreviewPart(PreviewCube,FVector(0,Side*11,Feet+40),FVector(.18,.18,.76)));
  }
 }
+float ACrossingCharacter::GetCrossingTraversalProgress()const{
+ const auto* GM=GetWorld()?GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>():nullptr;
+ return GM?GM->GetOpeningTraversalProgress():0.f;
+}
 void ACrossingCharacter::Tick(float DeltaSeconds){
  Super::Tick(DeltaSeconds);
  StatusSeconds=FMath::Max(0.f,StatusSeconds-DeltaSeconds);
@@ -197,12 +202,32 @@ void ACrossingCharacter::Tick(float DeltaSeconds){
  RevealCooldown=FMath::Max(0.f,RevealCooldown-DeltaSeconds);
  GetCharacterMovement()->MaxWalkSpeed=bSprintHeld&&CanMove()?SprintSpeed:WalkSpeed;
  CameraBoom->TargetArmLength=FMath::FInterpTo(CameraBoom->TargetArmLength,DesiredCameraDistance,DeltaSeconds,10.f);
+ const bool bAir=IsInAir();
+ LandingRemaining=CrossingOpeningMotion::Decay(LandingRemaining,DeltaSeconds);
+ if(bWasMotionAirborne&&!bAir)LandingRemaining=.18f;
+ bWasMotionAirborne=bAir;
+ const float Speed=GetGroundSpeed();
+ const auto* Opening=GetWorld()?GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>():nullptr;
+ if(Opening)CurrentMotionState=Opening->GetOpeningMotionState(bAir,GetVelocity().Z,Speed,bSprintHeld,LandingRemaining);
+ else CurrentMotionState=static_cast<int32>(CrossingOpeningMotion::Select(false,false,bAir,GetVelocity().Z,Speed,bSprintHeld,LandingRemaining,0,0,0,0));
  if(PreviewLimbs.Num()==4){
-  const float Speed=GetGroundSpeed();
   const float Weight=FMath::Clamp(Speed/FMath::Max(WalkSpeed,1.f),0.f,1.f);
   if(Speed>5.f&&!IsInAir())PreviewPhase+=DeltaSeconds*(bSprintHeld?12.f:8.f);
   const float Swing=IsInAir()?0.f:FMath::Sin(PreviewPhase)*28.f*Weight;
-  const float Angles[]={Swing,-Swing,-Swing,Swing};
+  float Angles[]={Swing,-Swing,-Swing,Swing};
+  // Stylized proxy poses only; existing rigged assets retain their own graph.
+  if(Opening)switch(static_cast<CrossingOpeningMotion::Pose>(CurrentMotionState)){
+   case CrossingOpeningMotion::Pose::Idle:Angles[0]=Angles[1]=Angles[2]=Angles[3]=0;break;
+   case CrossingOpeningMotion::Pose::Climb:Angles[0]=Angles[2]=-105.f;Angles[1]=Angles[3]=-35.f;break;
+   case CrossingOpeningMotion::Pose::Vault:Angles[0]=Angles[2]=-60.f;Angles[1]=Angles[3]=35.f;break;
+   case CrossingOpeningMotion::Pose::Cast:Angles[0]=Angles[2]=-75.f;break;
+   case CrossingOpeningMotion::Pose::Guard:Angles[0]=Angles[2]=-45.f;break;
+   case CrossingOpeningMotion::Pose::Dodge:Angles[0]=Angles[2]=35.f;Angles[1]=Angles[3]=-30.f;break;
+   case CrossingOpeningMotion::Pose::React:Angles[0]=Angles[2]=25.f;break;
+   case CrossingOpeningMotion::Pose::Jump:case CrossingOpeningMotion::Pose::Fall:Angles[0]=Angles[2]=-30.f;Angles[1]=Angles[3]=20.f;break;
+   case CrossingOpeningMotion::Pose::Land:Angles[0]=Angles[2]=-20.f;Angles[1]=Angles[3]=-15.f;break;
+   default:break;
+  }
   for(int32 I=0;I<4;++I)if(IsValid(PreviewLimbs[I].Get()))PreviewLimbs[I]->SetRelativeRotation(FRotator(Angles[I],0,0));
  }
 }
