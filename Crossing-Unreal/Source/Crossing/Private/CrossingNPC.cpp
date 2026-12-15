@@ -1,5 +1,9 @@
 #include "CrossingNPC.h"
 #include "CrossingOpeningReactions.h"
+#include "CrossingOpeningSchedule.h"
+#include "Engine/World.h"
+#include "CollisionQueryParams.h"
+#include "CollisionShape.h"
 #include "CrossingAppearanceProfile.h"
 #include "Animation/AnimBlueprintGeneratedClass.h"
 #include "Animation/AnimInstance.h"
@@ -79,19 +83,41 @@ void ACrossingNPC::UpdateOpeningReaction(float DeltaSeconds){
  const auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0);
  const bool bNear=Pawn&&FVector::DistSquared2D(Pawn->GetActorLocation(),Home)<FMath::Square(800.f);
  const FVector Before=GetActorLocation();
- FVector Target=Home+FVector(0,bNear?OpeningOffset:0.f,0);
- const FVector Next=FMath::VInterpConstantTo(Before,Target,DeltaSeconds,40.f);
- if(!Before.Equals(Next,.1f))SetActorLocation(Next);
+ // A demo day lasts 120 real seconds. Player proximity takes priority over the routine.
+ namespace Schedule=CrossingOpeningSchedule;
+ const auto Role=CharacterId==TEXT("Traveller")?Schedule::Role::Traveller:CharacterId==TEXT("GuardWest")||CharacterId==TEXT("GuardEast")?Schedule::Role::Guard:CharacterId==TEXT("Yamen")?Schedule::Role::Yamen:CharacterId==TEXT("King")?Schedule::Role::King:Schedule::Role::Other;
+ const int Minute=480+FMath::FloorToInt(FMath::Fmod(GetWorld()->GetTimeSeconds(),120.f)*12.f);
+ const float Offset=static_cast<float>(Schedule::Target(Role,Minute,bNear,FMath::RoundToInt(OpeningOffset),CharacterId==TEXT("GuardWest")));
+ const FVector Target=Home+FVector(0,Offset,0);
+ const FVector Next=FMath::VInterpConstantTo(Before,Target,FMath::Clamp(DeltaSeconds,0.f,.1f),40.f);
+ if(!Before.Equals(Next,.1f)){
+  const bool bPlayerBlocks=Pawn&&Schedule::AvoidPlayer(FVector::DistSquared2D(Pawn->GetActorLocation(),Before),FVector::DistSquared2D(Pawn->GetActorLocation(),Next));
+  FCollisionQueryParams Query(SCENE_QUERY_STAT(OpeningNPCMovement),false,this);
+  if(Pawn)Query.AddIgnoredActor(Pawn);
+  FCollisionObjectQueryParams Objects;Objects.AddObjectTypesToQuery(ECC_WorldStatic);Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
+  FHitResult Hit;
+  const FVector Lift(0,0,75);
+  const bool bObstacle=GetWorld()->SweepSingleByObjectType(Hit,Before+Lift,Next+Lift,FQuat::Identity,Objects,FCollisionShape::MakeSphere(22.f),Query);
+  if(!bPlayerBlocks&&!bObstacle)SetActorLocation(Next);
+ }
  ActualSpeed=DeltaSeconds>0.f?FVector::Dist2D(Before,GetActorLocation())/DeltaSeconds:0.f;
- if(bNear){
+ if(ActualSpeed>1.f&&!bNear){
+  const FVector Delta=GetActorLocation()-Before;
+  SetActorRotation(FMath::RInterpTo(GetActorRotation(),FRotator(0,Delta.Rotation().Yaw,0),DeltaSeconds,4.f));
+ }else if(bNear){
   const FVector Delta=Pawn->GetActorLocation()-GetActorLocation();
   if(Delta.SizeSquared2D()>1.f)SetActorRotation(FMath::RInterpTo(GetActorRotation(),FRotator(0,Delta.Rotation().Yaw,0),DeltaSeconds,4.f));
  }
  if(!Body->GetSkeletalMeshAsset()&&ProxyParts.Num()==6){
   GestureTime+=DeltaSeconds;
-  const float Angle=bNear&&Reaction!=Mood::Neutral?FMath::Sin(GestureTime*3.f)*(Reaction==Mood::Trusted?15.f:8.f):0.f;
-  ProxyParts[2]->SetRelativeRotation(FRotator(Angle,0,0));
-  ProxyParts[3]->SetRelativeRotation(FRotator(-Angle,0,0));
+  WalkPhase+=DeltaSeconds*6.f;
+  const float Swing=FMath::Sin(WalkPhase)*22.f*FMath::Clamp(ActualSpeed/40.f,0.f,1.f);
+  const float Gesture=bNear&&Reaction!=Mood::Neutral?FMath::Sin(GestureTime*3.f)*(Reaction==Mood::Trusted?15.f:8.f):0.f;
+  const float Arm=ActualSpeed>1.f?Swing:Gesture;
+  ProxyParts[2]->SetRelativeRotation(FRotator(Arm,0,0));
+  ProxyParts[3]->SetRelativeRotation(FRotator(-Arm,0,0));
+  ProxyParts[4]->SetRelativeRotation(FRotator(-Swing,0,0));
+  ProxyParts[5]->SetRelativeRotation(FRotator(Swing,0,0));
  }
 }
 void ACrossingNPC::Tick(float DeltaSeconds){
