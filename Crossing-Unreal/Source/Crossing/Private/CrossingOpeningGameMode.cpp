@@ -5,6 +5,7 @@
 #include "Engine/DirectionalLight.h"
 #include "Engine/SkyLight.h"
 #include "Components/LightComponent.h"
+#include "Components/DirectionalLightComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -47,7 +48,7 @@ void ACrossingOpeningGameMode::Piece(const FVector& Pos,const FVector& Size,cons
 void ACrossingOpeningGameMode::Build(){
  const FLinearColor Earth(.22f,.11f,.04f),Crop(.15f,.36f,.08f),Water(.03f,.25f,.48f),Sand(.65f,.43f,.22f),Stone(.44f,.37f,.29f);
  // Farm and canal in a single continuous cell; water is a visual proxy, not fluid simulation.
- Piece(FVector(0,0,-110),FVector(2000,1300,30),Earth);
+ Piece(FVector(65,0,-110),FVector(2130,1300,30),Earth);
  Piece(FVector(300,0,-92),FVector(1250,180,6),Sand,false);
  for(float Side:{-1.f,1.f})for(int32 I=0;I<8;++I){
   Piece(FVector(-250+I*130,Side*350,-80),FVector(90,360,22),Crop,false);
@@ -58,6 +59,8 @@ void ACrossingOpeningGameMode::Build(){
  Piece(FVector(1035,0,30),FVector(50,50,50),FLinearColor(.2f,.8f,1.f),false,true);
  // A separate desert cell, with a visible city-wall skyline.
  Piece(FVector(5000,0,-110),FVector(4000,2200,30),Sand);
+ // Catch floors below isolated cells prevent endless falling during greybox exploration.
+ for(float X:{0.f,5000.f,8500.f,10800.f})Piece(FVector(X,0,-450),FVector(2400,2600,30),Sand);
  for(float Side:{-1.f,1.f}){
   Piece(FVector(6400,Side*530,100),FVector(160,800,390),Stone);
   Piece(FVector(6300,Side*150,100),FVector(220,180,390),Stone);
@@ -188,6 +191,11 @@ bool ACrossingOpeningGameMode::ChooseOpening(int32 Index){
 void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
  Super::Tick(DeltaSeconds);
  if(auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr){
+  if(auto* Pawn=PC->GetPawn())if(Pawn->GetActorLocation().Z<Origin.Z-280.f){
+   FVector Safe=Objective();
+   switch(Stage){case ECrossingOpeningStage::RoyalStatus:case ECrossingOpeningStage::Coronation:Safe=FVector(7920,0,0);break;case ECrossingOpeningStage::EscapePending:case ECrossingOpeningStage::StayPending:Safe=FVector(10200,0,0);break;default:break;}
+   MoveTo(Safe);
+  }
   if(PC->WasInputKeyJustPressed(EKeys::One)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left))ChooseOpening(0);
   else if(PC->WasInputKeyJustPressed(EKeys::Two)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right))ChooseOpening(1);
  }

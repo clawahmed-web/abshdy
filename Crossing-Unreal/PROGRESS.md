@@ -58,3 +58,6 @@ Added isolated CrossingOpeningGameMode and HUD; farm/canal and desert/city-wall 
 
 ## Opening demo — integrated continuation checkpoint
 Expanded isolated opening source to city entrance, arrest, palace and prison; role proxies, proximity choices, HUD click/touch hitboxes and controller D-pad, restart checkpoints, provisional geometry and lighting. Added editor Python saved-map creation wrapper (not executed). The crime consequence is off-screen; no explicit assault depiction. Full campaign graph integration and real assets pending. No UE acceptance or completed 50-patch batch.
+
+## Patches 021/049/089/090 — opening isolation checkpoint (partial)
+Guarded seven legacy character actions in the opening game mode to avoid accidental old-market state mutation and movement lock. Added greybox fall recovery, extended farm floor, explicit directional-light component include. Confirmed both Target files already use V8 and Unreal5_9. JS source checks passed for seven guards and target settings; Python regression script added but not executed. UE compilation and actual input/fall behavior pending. No completed 50-patch batch or new assets.

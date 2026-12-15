@@ -1,4 +1,5 @@
 #include "CrossingCharacter.h"
+#include "CrossingOpeningGameMode.h"
 #include "CrossingAppearanceProfile.h"
 #include "Engine/SkeletalMesh.h"
 #include "Animation/AnimBlueprintGeneratedClass.h"
@@ -75,6 +76,7 @@ void ACrossingCharacter::SetupPlayerInputComponent(UInputComponent* Input) {
  Input->BindAction("ThirdChoice",IE_Pressed,this,&ACrossingCharacter::ChooseThird);
 }
 bool ACrossingCharacter::CanMove() const {
+ if(GetWorld()&&GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>())return true;
  if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsOverlayOpen())return false;
  const UGameInstance* GI=GetGameInstance();
  const UMarketStory* S=GI?GI->GetSubsystem<UMarketStory>():nullptr;
@@ -96,6 +98,8 @@ void ACrossingCharacter::ResetCamera(){DesiredCameraDistance=310.f;if(Controller
 void ACrossingCharacter::SetStatus(const FText& Text){StatusMessage=Text;StatusSeconds=3.f;}
 FText ACrossingCharacter::GetStatusMessage()const{return StatusSeconds>0.f?StatusMessage:FText::GetEmpty();}
 void ACrossingCharacter::RestartAdventure(){
+ if(GetWorld()&&GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>())return;
+
  if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>()){
   if(D->RestartChapters())SetStatus(NSLOCTEXT("CrossingUI","Restarted","Adventure restarted"));
  }
@@ -112,6 +116,8 @@ bool ACrossingCharacter::ApplyAppearance(USkeletalMesh* Body,TSubclassOf<UAnimIn
  return true;
 }
 void ACrossingCharacter::Interact(){
+ if(GetWorld()&&GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>())return;
+
  if(!CanMove()||!GetWorld())return;
  if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsOverlayOpen())return;
  AMarketEncounter* Best=nullptr;
@@ -139,9 +145,15 @@ ACrossingInspectable* ACrossingCharacter::FindInspectable()const{
  }
  return Best;
 }
-void ACrossingCharacter::ChooseIntervene(){if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsOverlayOpen())return;if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(0);}
-void ACrossingCharacter::ChooseLeave(){if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsOverlayOpen())return;if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(1);}
-void ACrossingCharacter::ChooseThird(){if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsOverlayOpen())return;if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(2);}
+void ACrossingCharacter::ChooseIntervene(){
+ if(GetWorld()&&GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>())return;
+if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsOverlayOpen())return;if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(0);}
+void ACrossingCharacter::ChooseLeave(){
+ if(GetWorld()&&GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>())return;
+if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsOverlayOpen())return;if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(1);}
+void ACrossingCharacter::ChooseThird(){
+ if(GetWorld()&&GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>())return;
+if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsOverlayOpen())return;if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>())D->ChooseIndex(2);}
 
 void ACrossingCharacter::BeginPlay(){
  Super::BeginPlay();
@@ -197,10 +209,14 @@ bool ACrossingCharacter::ApplyProfile(UCrossingAppearanceProfile* Profile){
  GetMesh()->SetForcedLOD(Profile->ForcedLOD);
  AppearanceProfile=Profile;return true;
 }
-void ACrossingCharacter::QuickSave(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>()){
+void ACrossingCharacter::QuickSave(){
+ if(GetWorld()&&GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>())return;
+if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>()){
  const bool bOK=D->SaveChapters(TEXT("QuickSave"));SetStatus(bOK?NSLOCTEXT("CrossingUI","Saved","Progress saved"):NSLOCTEXT("CrossingUI","SaveFailed","Save failed"));
 }}
-void ACrossingCharacter::QuickLoad(){if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>()){
+void ACrossingCharacter::QuickLoad(){
+ if(GetWorld()&&GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>())return;
+if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirector>()){
  const bool bOK=D->LoadChapters(TEXT("QuickSave"));SetStatus(bOK?NSLOCTEXT("CrossingUI","Loaded","Progress loaded"):NSLOCTEXT("CrossingUI","LoadFailed","No compatible save found"));
 }}
 
