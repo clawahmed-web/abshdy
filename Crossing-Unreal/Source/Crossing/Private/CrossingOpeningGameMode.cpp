@@ -35,24 +35,39 @@ namespace {
   default:return FString();
   }
  }
- bool WriteOpeningCheckpoint(ECrossingOpeningStage Stage){
+ constexpr uint8 TravellerQuestion=1,YamenQuestion=2;
+ uint8 AllowedDialogueMemory(ECrossingOpeningStage Stage){
+  const FString Route=OpeningRoute(Stage);
+  TArray<FString> Nodes;Route.ParseIntoArray(Nodes,TEXT(","),true);
+  return (Nodes.Contains(TEXT("2"))?TravellerQuestion:0)|(Nodes.Contains(TEXT("6"))?YamenQuestion:0);
+ }
+ bool WriteOpeningCheckpoint(ECrossingOpeningStage Stage,uint8 Memory){
   const FString Path=OpeningCheckpointPath(),Temp=Path+TEXT(".tmp");
-  const FString Route=OpeningRoute(Stage);if(Route.IsEmpty())return false;
+  const FString Route=OpeningRoute(Stage);if(Route.IsEmpty()||(Memory&~AllowedDialogueMemory(Stage))!=0)return false;
   IFileManager::Get().MakeDirectory(*FPaths::ProjectSavedDir(),true);
-  if(!FFileHelper::SaveStringToFile(FString::Printf(TEXT("2:%d:%s"),static_cast<int32>(Stage),*Route),*Temp))return false;
+  if(!FFileHelper::SaveStringToFile(FString::Printf(TEXT("3:%d:%s:%d"),static_cast<int32>(Stage),*Route,static_cast<int32>(Memory)),*Temp))return false;
   return IFileManager::Get().Move(*Path,*Temp,true,true);
  }
- bool ReadOpeningCheckpoint(ECrossingOpeningStage& Stage){
-  FString Data,Version,Payload,Value,Route;
+ bool ReadOpeningCheckpoint(ECrossingOpeningStage& Stage,uint8& Memory){
+  FString Data,Version,Payload,Value,Route,MemoryValue;
   if(!FFileHelper::LoadFileToString(Data,*OpeningCheckpointPath())||!Data.Split(TEXT(":"),&Version,&Payload))return false;
   if(Version==TEXT("1"))Value=Payload;
-  else if(Version!=TEXT("2")||!Payload.Split(TEXT(":"),&Value,&Route))return false;
+  else if(Version==TEXT("2")){if(!Payload.Split(TEXT(":"),&Value,&Route))return false;}
+  else if(Version==TEXT("3")){FString Rest;if(!Payload.Split(TEXT(":"),&Value,&Rest)||!Rest.Split(TEXT(":"),&Route,&MemoryValue))return false;}
+  else return false;
   if(Value.Len()>2||!Value.IsNumeric())return false;
   const int32 N=FCString::Atoi(*Value);
   if(N<0||N>static_cast<int32>(ECrossingOpeningStage::StayPending)||Value!=FString::FromInt(N))return false;
   const auto Candidate=static_cast<ECrossingOpeningStage>(N);
-  if(Version==TEXT("2")&&Route!=OpeningRoute(Candidate))return false;
-  Stage=Candidate;return true;
+  if(Version!=TEXT("1")&&Route!=OpeningRoute(Candidate))return false;
+  uint8 LoadedMemory=0;
+  if(Version==TEXT("3")){
+   if(MemoryValue.Len()!=1||!MemoryValue.IsNumeric())return false;
+   const int32 M=FCString::Atoi(*MemoryValue);
+   if(M<0||M>3||MemoryValue!=FString::FromInt(M)||(M&~AllowedDialogueMemory(Candidate))!=0)return false;
+   LoadedMemory=static_cast<uint8>(M);
+  }
+  Stage=Candidate;Memory=LoadedMemory;return true;
  }
  FVector OpeningCheckpointPosition(ECrossingOpeningStage Stage){
   switch(Stage){
@@ -89,6 +104,7 @@ void ACrossingOpeningGameMode::RestartPlayer(AController* NewPlayer){
  Super::RestartPlayer(NewPlayer);
  if(!IsValid(NewPlayer)||!IsValid(NewPlayer->GetPawn())||bBuilt)return;
  Origin=NewPlayer->GetPawn()->GetActorLocation();Build();bBuilt=true;
+ ECrossingOpeningStage Saved;uint8 SavedMemory=0;bCheckpointAvailable=ReadOpeningCheckpoint(Saved,SavedMemory);
  if(auto* PC=Cast<APlayerController>(NewPlayer)){PC->bShowMouseCursor=true;PC->bEnableClickEvents=true;PC->bEnableTouchEvents=true;FInputModeGameAndUI InputMode;InputMode.SetHideCursorDuringCapture(false);PC->SetInputMode(InputMode);PC->SetIgnoreMoveInput(true);PC->SetIgnoreLookInput(true);}
  NewPlayer->SetControlRotation(FRotator(-8,0,0));
 }
@@ -266,19 +282,20 @@ bool ACrossingOpeningGameMode::ChooseOpening(int32 Index){
  }
 }
 void ACrossingOpeningGameMode::SaveOpening(){
- const bool bSaved=WriteOpeningCheckpoint(Stage);
+ const bool bSaved=WriteOpeningCheckpoint(Stage,DialogueMemory);
+ if(bSaved)bCheckpointAvailable=true;
  SaveStatus=bSaved?TEXT("Checkpoint saved"):TEXT("Checkpoint write failed");
  if(!bSaved)UE_LOG(LogTemp,Warning,TEXT("Opening checkpoint write failed"));
 }
 bool ACrossingOpeningGameMode::HasOpeningCheckpoint()const{
- ECrossingOpeningStage Saved;return ReadOpeningCheckpoint(Saved);
+ return bCheckpointAvailable;
 }
 bool ACrossingOpeningGameMode::ContinueOpening(){
- ECrossingOpeningStage Saved;
- if(!bBuilt||!ReadOpeningCheckpoint(Saved)||!MoveTo(OpeningCheckpointPosition(Saved))){
+ ECrossingOpeningStage Saved;uint8 SavedMemory=0;
+ if(!bBuilt||!ReadOpeningCheckpoint(Saved,SavedMemory)||!MoveTo(OpeningCheckpointPosition(Saved))){
   SaveStatus=TEXT("No valid checkpoint or restore failed");return false;
  }
- Stage=Saved;
+ Stage=Saved;DialogueMemory=SavedMemory;
  if(bOpeningMenu){
   bOpeningMenu=false;
   if(auto* PC=GetWorld()->GetFirstPlayerController()){PC->SetIgnoreMoveInput(false);PC->SetIgnoreLookInput(false);}
@@ -287,12 +304,35 @@ bool ACrossingOpeningGameMode::ContinueOpening(){
 }
 bool ACrossingOpeningGameMode::NewOpening(){
  if(!bBuilt||!MoveTo(FVector::ZeroVector)){SaveStatus=TEXT("New game failed");return false;}
- Stage=ECrossingOpeningStage::Farm;
+ Stage=ECrossingOpeningStage::Farm;DialogueMemory=0;
  if(bOpeningMenu){
   bOpeningMenu=false;
   if(auto* PC=GetWorld()->GetFirstPlayerController()){PC->SetIgnoreMoveInput(false);PC->SetIgnoreLookInput(false);}
  }
  SaveOpening();return true;
+}
+FString ACrossingOpeningGameMode::GetOptionalDialogueLabel()const{
+ if(bOpeningMenu)return FString();
+ if(Stage==ECrossingOpeningStage::Desert&&!(DialogueMemory&TravellerQuestion))return TEXT("Ask the traveller about the city");
+ if(Stage==ECrossingOpeningStage::Prison&&!(DialogueMemory&YamenQuestion))return TEXT("Ask Yamen why he wants to leave");
+ return FString();
+}
+bool ACrossingOpeningGameMode::ChooseOptionalDialogue(){
+ if(!CanChooseOpening()||GetOptionalDialogueLabel().IsEmpty())return false;
+ DialogueMemory|=Stage==ECrossingOpeningStage::Desert?TravellerQuestion:YamenQuestion;
+ SaveOpening();return true;
+}
+FString ACrossingOpeningGameMode::GetOpeningMemoryText()const{
+ switch(Stage){
+ case ECrossingOpeningStage::Desert:if(DialogueMemory&TravellerQuestion)return TEXT("Traveller: I know people beyond the city gate.");break;
+ case ECrossingOpeningStage::CityEntry:if(DialogueMemory&TravellerQuestion)return TEXT("Khaled remembers the traveller's city connections.");break;
+ case ECrossingOpeningStage::King:if(DialogueMemory&TravellerQuestion)return TEXT("Khaled remembers how the traveller got him inside.");break;
+ case ECrossingOpeningStage::Arrest:if(DialogueMemory&TravellerQuestion)return TEXT("Khaled remembers the traveller's city connections.");break;
+ case ECrossingOpeningStage::Prison:if(DialogueMemory&YamenQuestion)return TEXT("Yamen: I want a chance to start again.");break;
+ case ECrossingOpeningStage::EscapePending:case ECrossingOpeningStage::StayPending:if(DialogueMemory&YamenQuestion)return TEXT("Khaled remembers Yamen's wish for a new beginning.");break;
+ default:break;
+ }
+ return FString();
 }
 void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
  Super::Tick(DeltaSeconds);
@@ -313,6 +353,7 @@ void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
   if(bBuilt&&PC->WasInputKeyJustPressed(EKeys::F9)){
    ContinueOpening();
   }
+  else if(PC->WasInputKeyJustPressed(EKeys::Three))ChooseOptionalDialogue();
   else if(PC->WasInputKeyJustPressed(EKeys::One)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left))ChooseOpening(0);
   else if(PC->WasInputKeyJustPressed(EKeys::Two)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right))ChooseOpening(1);
  }
