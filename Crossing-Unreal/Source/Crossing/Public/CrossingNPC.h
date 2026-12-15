@@ -1,18 +1,20 @@
 #pragma once
 #include "CoreMinimal.h"
-#include "GameFramework/Actor.h"
+#include "GameFramework/Pawn.h"
 #include "MarketStory.h"
 #include "CrossingNPC.generated.h"
 class USkeletalMeshComponent;
 class UStaticMeshComponent;
 class UTextRenderComponent;
 class UCrossingAppearanceProfile;
+class UBehaviorTree;
 UCLASS(Blueprintable)
-class CROSSING_API ACrossingNPC : public AActor {
+class CROSSING_API ACrossingNPC : public APawn {
  GENERATED_BODY()
 public:
  ACrossingNPC();
  virtual void BeginPlay() override;
+ virtual void EndPlay(const EEndPlayReason::Type Reason) override;
  virtual void Tick(float DeltaSeconds) override;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Crossing|NPC") bool bEnablePatrol=false;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Crossing|NPC") TArray<FVector> PatrolOffsets;
@@ -27,10 +29,25 @@ public:
  UFUNCTION(BlueprintCallable,Category="Crossing|NPC") bool ApplyProfile(UCrossingAppearanceProfile* NewProfile);
  UFUNCTION(BlueprintCallable,Category="Crossing|NPC") void ReactToMarket(EMarketStage Stage);
  UFUNCTION(BlueprintImplementableEvent,Category="Crossing|NPC") void OnMarketReaction(EMarketStage Stage);
+ UFUNCTION(BlueprintPure,Category="Crossing|NPC") int32 GetCivilianState()const{return CivilianState;}
+ UFUNCTION(BlueprintPure,Category="Crossing|NPC") bool IsUsingOpeningNavPath()const{return bUsingNavPath;}
+ UFUNCTION(BlueprintCallable,Category="Crossing|NPC") bool HoldOpeningRoutine(float Seconds);
+ void ConfigureOpeningBehavior(UBehaviorTree* Tree);
  // Isolated opening mode; legacy market behavior is unchanged.
  void SetOpeningReaction(uint8 Mood,float LateralOffset);
 private:
  bool bOpeningReaction=false;
+ bool bOwnOpeningController=false;
+ bool bUsingNavPath=false;
+ bool bOpeningPathBlocked=false;
+ int32 CivilianState=0;
+ float RoutineHold=0.f;
+ float PathRetry=0.f;
+ FVector LastRoutineGoal=FVector::ZeroVector;
+ TArray<FVector> RoutinePath;
+ int32 RoutinePathIndex=0;
+ FVector ResolveRoutineWaypoint(const FVector& Before,const FVector& Goal,float DeltaSeconds);
+ void ResetRoutinePath();
  uint8 OpeningMood=255;
  float OpeningOffset=0.f;
  void UpdateOpeningReaction(float DeltaSeconds);
