@@ -15,6 +15,9 @@
 #include "Camera/CameraComponent.h"
 #include "CollisionQueryParams.h"
 #include "CollisionShape.h"
+#include "Components/CapsuleComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Engine/StaticMeshActor.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Components/AudioComponent.h"
@@ -193,6 +196,13 @@ bool ACrossingOpeningGameMode::BuildCell(int32 CellId){
   Piece(FVector(0,0,-450),FVector(2400,2600,30),Sand);
   for(int I=0;I<3;++I)Piece(FVector(200+I*200,-210,-72),FVector(140,140,46),FLinearColor(.35f,.65f,.72f));
   Sign(FVector(200,-210,135),NSLOCTEXT("Opening","ParkourMarker","Jump onto platforms 1-3"));
+  Piece(FVector(-400,420,-65),FVector(50,150,60),Stone);
+  Sign(FVector(-560,420,135),NSLOCTEXT("Opening","VaultTrial","Vault [H]"));
+  Piece(FVector(-640,-420,-15),FVector(100,150,160),Stone);
+  Sign(FVector(-850,-420,135),NSLOCTEXT("Opening","ClimbTrial","Climb [H]"));
+  Piece(FVector(-820,560,-15),FVector(150,40,160),Stone);
+  Piece(FVector(-720,510,-15),FVector(40,140,160),Stone);
+  Piece(FVector(-820,510,-40),FVector(25,25,25),FLinearColor(.8f,.65f,.18f),false,true);
   Fill(FVector(1035,0,120),FLinearColor(.15f,.65f,1.f),1800.f,500.f);
  }else if(Cell==CrossingOpeningStreaming::Cell::DesertGate){
  // A separate desert cell, with a visible city-wall skyline.
@@ -224,6 +234,13 @@ bool ACrossingOpeningGameMode::BuildCell(int32 CellId){
  Sign(FVector(4700,-100,140),NSLOCTEXT("Opening","HelpMarker","Traveller"));
  Sign(FVector(6170,0,370),NSLOCTEXT("Opening","GateMarker","City gate"));
   Piece(FVector(5000,0,-450),FVector(2400,2600,30),Sand);
+  const int32 BeforeTarget=Geometry.Num();
+  Piece(FVector(4250,500,0),FVector(85,85,85),FLinearColor(.65f,.23f,.8f),false,true);
+  if(Geometry.Num()>BeforeTarget)Geometry.Last()->Tags.Add(TEXT("OpeningArenaTarget"));
+  Sign(FVector(4250,500,155),NSLOCTEXT("Opening","ArenaMarker","Practice arena [B]"));
+  Piece(FVector(5520,-930,-30),FVector(200,55,130),Stone);
+  Piece(FVector(5620,-830,-30),FVector(55,180,130),Stone);
+  Piece(FVector(5520,-830,-40),FVector(25,25,25),FLinearColor(.8f,.65f,.18f),false,true);
  }else if(Cell==CrossingOpeningStreaming::Cell::Palace||Cell==CrossingOpeningStreaming::Cell::Prison){
   BuildCityInteriors(CellId);
   const bool bPalace=Cell==CrossingOpeningStreaming::Cell::Palace;
@@ -323,7 +340,7 @@ float ACrossingOpeningGameMode::GetObjectiveDistance()const{
  return Pawn?static_cast<float>(FVector::Dist2D(Pawn->GetActorLocation(),Origin+Objective())):MAX_flt;
 }
 bool ACrossingOpeningGameMode::CanChooseOpening()const{
- if(!bBuilt||bOpeningMapOpen||bOpeningSettingsOpen||!CrossingOpeningCinematics::CanAdvance(bOpeningMenu,IsOpeningCinematic(),true))return false;
+ if(!bBuilt||bOpeningMapOpen||bOpeningSettingsOpen||IsOpeningTraversing()||!CrossingOpeningCinematics::CanAdvance(bOpeningMenu,IsOpeningCinematic(),true))return false;
  switch(Stage){
  case ECrossingOpeningStage::Desert:case ECrossingOpeningStage::CityEntry:case ECrossingOpeningStage::Arrest:case ECrossingOpeningStage::Prison:case ECrossingOpeningStage::King:return GetObjectiveDistance()<=260.f;
  default:return true;
@@ -743,7 +760,7 @@ void ACrossingOpeningGameMode::FinishOpeningCinematic(bool bBlend){
 }
 void ACrossingOpeningGameMode::SkipOpeningCinematic(){FinishOpeningCinematic(true);}
 void ACrossingOpeningGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason){
- CloseOpeningSettings();CloseOpeningMap();FinishOpeningCinematic(false);
+ ResetOpeningAction();CloseOpeningSettings();CloseOpeningMap();FinishOpeningCinematic(false);
  if(IsValid(OpeningCinematicCamera))OpeningCinematicCamera->Destroy();
  StopOpeningVoice();
  for(auto& Audio:OpeningAudioCurrent)if(IsValid(Audio))Audio->Stop();
@@ -779,7 +796,7 @@ FString ACrossingOpeningGameMode::GetOpeningNeedsText()const{
  return FString::Printf(TEXT("Crossings: %d | No pending water consequence"),Needs.crossings);
 }
 void ACrossingOpeningGameMode::ResetOpeningExplorationSession(){
- bTrainingBattle=false;TrainingBattle={};ParkourProgress={};
+ bTrainingBattle=false;TrainingBattle={};ParkourProgress={};ResetOpeningAction();
 }
 void ACrossingOpeningGameMode::ToggleOpeningInventory(){
  if(IsOpeningInventoryOpen()){CloseOpeningMap();return;}
@@ -817,7 +834,97 @@ FString ACrossingOpeningGameMode::GetOpeningBattleText()const{
 }
 FString ACrossingOpeningGameMode::GetOpeningExplorationText()const{
  int Found=0;for(int I=0;I<5;++I)if(Inventory.found&(1u<<I))++Found;
- return FString::Printf(TEXT("Landmarks %d/5 | Parkour %d/3"),Found,CrossingOpeningInventory::Has(Inventory,CrossingOpeningInventory::ParkourBadge)?3:ParkourProgress.next);
+ const int Secrets=((Inventory.found&32u)?1:0)+((Inventory.found&64u)?1:0);
+ return FString::Printf(TEXT("Landmarks %d/5 | Secrets %d/2 | Parkour %d/3"),Found,Secrets,CrossingOpeningInventory::Has(Inventory,CrossingOpeningInventory::ParkourBadge)?3:ParkourProgress.next);
+}
+void ACrossingOpeningGameMode::RefreshOpeningArenaTarget(){
+ if(ArenaTarget.IsValid())return;
+ for(const auto& Actor:Geometry)if(IsValid(Actor)&&Actor->ActorHasTag(TEXT("OpeningArenaTarget"))){ArenaTarget=Actor.Get();return;}
+}
+void ACrossingOpeningGameMode::StopOpeningTraversal(){
+ if(!IsOpeningTraversing())return;
+ TraversalSeconds=0.f;TraversalElapsed=0.f;
+ if(auto* Character=UGameplayStatics::GetPlayerCharacter(this,0)){
+  auto* Movement=Character->GetCharacterMovement();
+  if(Movement&&Movement->MovementMode==MOVE_Flying){Movement->StopMovementImmediately();Movement->SetMovementMode(MOVE_Falling);}
+ }
+}
+void ACrossingOpeningGameMode::ResetOpeningAction(){
+ StopOpeningTraversal();Arena={};
+ if(ArenaTarget.IsValid())ArenaTarget->SetActorScale3D(FVector(.85));
+ ArenaTarget.Reset();
+}
+bool ACrossingOpeningGameMode::StartOpeningArena(){
+ if(!CanUseOpeningActivities()||Stage!=ECrossingOpeningStage::Desert||Arena.active)return false;
+ RefreshOpeningArenaTarget();
+ const auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0);
+ if(!Pawn||!ArenaTarget.IsValid()||FVector::Dist2D(Pawn->GetActorLocation(),Origin+FVector(4250,500,0))>350.f)return false;
+ Arena={};Arena.active=true;return true;
+}
+bool ACrossingOpeningGameMode::OpeningArenaAttack(){
+ if(!CanUseOpeningActivities()||!Arena.active)return false;
+ auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0);
+ if(!Pawn||!ArenaTarget.IsValid())return false;
+ if(!CrossingOpeningAction::Attack(Arena,FVector::Dist(Pawn->GetActorLocation(),ArenaTarget->GetActorLocation())<=240.f))return false;
+ if(CrossingOpeningAction::Won(Arena)){
+  Inventory.owned|=CrossingOpeningInventory::Medal;SaveOpening();
+ }
+ return true;
+}
+bool ACrossingOpeningGameMode::OpeningArenaGuard(){
+ return CanUseOpeningActivities()&&CrossingOpeningAction::Guard(Arena);
+}
+bool ACrossingOpeningGameMode::OpeningArenaDodge(){
+ auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0);
+ if(!CanUseOpeningActivities()||!Pawn||!CrossingOpeningAction::Dodge(Arena))return false;
+ FHitResult Hit;Pawn->SetActorLocation(Pawn->GetActorLocation()+Pawn->GetActorRightVector()*100.f,true,&Hit);
+ return true;
+}
+bool ACrossingOpeningGameMode::StartOpeningTraversal(){
+ if(!CanUseOpeningActivities()||(Stage!=ECrossingOpeningStage::Farm&&Stage!=ECrossingOpeningStage::Canal)||Arena.active)return false;
+ auto* Character=UGameplayStatics::GetPlayerCharacter(this,0);
+ if(!Character||!Character->GetCharacterMovement()->IsMovingOnGround())return false;
+ const FVector P=Character->GetActorLocation()-Origin;
+ const bool bClimb=FVector::Dist2D(P,FVector(-850,-420,0))<=65.f;
+ const bool bVault=FVector::Dist2D(P,FVector(-560,420,0))<=65.f;
+ if(!bClimb&&!bVault)return false;
+ bTraversalClimb=bClimb;TraversalStart=Character->GetActorLocation();
+ const float Half=Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+ TraversalEnd=bClimb?Origin+FVector(-640,-420,65.f+Half+3.f):FVector(Origin.X-240,Origin.Y+420,TraversalStart.Z);
+ TraversalElapsed=0.f;TraversalSeconds=bClimb?1.4f:1.f;
+ Character->StopJumping();Character->GetCharacterMovement()->StopMovementImmediately();
+ Character->GetCharacterMovement()->SetMovementMode(MOVE_Flying);return true;
+}
+void ACrossingOpeningGameMode::UpdateOpeningAction(float DeltaSeconds){
+ using namespace CrossingOpeningAction;
+ if(IsOpeningTraversing()){
+  auto* Character=UGameplayStatics::GetPlayerCharacter(this,0);
+  if(!Character||bOpeningMenu||bOpeningMapOpen||bOpeningSettingsOpen||IsOpeningCinematic()){StopOpeningTraversal();return;}
+  TraversalElapsed=FMath::Min(TraversalSeconds,TraversalElapsed+FMath::Clamp(DeltaSeconds,0.f,.05f));
+  const float T=TraversalElapsed/TraversalSeconds;
+  const auto Path=Traversal(bTraversalClimb,T,bTraversalClimb?static_cast<float>(TraversalEnd.Z-TraversalStart.Z):150.f);
+  FVector Desired=FMath::Lerp(TraversalStart,TraversalEnd,Path.horizontal);Desired.Z=TraversalStart.Z+Path.vertical;
+  FHitResult Hit;Character->SetActorLocation(Desired,true,&Hit);
+  if(Hit.bBlockingHit||T>=1.f)StopOpeningTraversal();
+  return;
+ }
+ if(!CanUseOpeningActivities()||Stage!=ECrossingOpeningStage::Desert)return;
+ RefreshOpeningArenaTarget();auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0);
+ if(!Arena.active||!Pawn||!ArenaTarget.IsValid())return;
+ if(FVector::Dist2D(Pawn->GetActorLocation(),Origin+FVector(4250,500,0))>550.f){ResetOpeningAction();return;}
+ const FVector Target=Origin+FVector(4250,500+FMath::Sin(GetWorld()->GetTimeSeconds()*1.1f)*90.f,20);
+ ArenaTarget->SetActorLocation(Target);
+ Tick(Arena,DeltaSeconds,FVector::Dist(Pawn->GetActorLocation(),Target)<=260.f);
+ const float Size=Arena.pulse<.5f?1.08f:.85f;
+ ArenaTarget->SetActorScale3D(FVector(Size));
+ if(!Arena.active)ArenaTarget->SetActorScale3D(FVector(.85));
+}
+FString ACrossingOpeningGameMode::GetOpeningActionText()const{
+ if(IsOpeningTraversing())return bTraversalClimb?TEXT("Climbing..."):TEXT("Vaulting...");
+ if(Stage==ECrossingOpeningStage::Farm||Stage==ECrossingOpeningStage::Canal)return TEXT("Parkour: approach climb/vault markers [H/Y]");
+ if(Stage!=ECrossingOpeningStage::Desert)return FString();
+ if(Arena.active)return FString::Printf(TEXT("Arena HP %d | Target %d | Pulse %.1fs"),Arena.hp,Arena.target,Arena.pulse);
+ return CrossingOpeningAction::Won(Arena)?TEXT("Arena won. Medal saved."):Arena.hp<=0?TEXT("Arena lost. Start again [B/Y]"):TEXT("Approach practice arena [B/Y]");
 }
 void ACrossingOpeningGameMode::UpdateOpeningExploration(){
  using namespace CrossingOpeningInventory;
@@ -827,6 +934,8 @@ void ACrossingOpeningGameMode::UpdateOpeningExploration(){
  const int S=static_cast<int>(Stage),L=Landmark(S);
  const FVector Target=L==0?FVector(1035,0,0):Objective();
  bool Changed=DiscoverNear(Inventory,S,FVector::Dist2D(P,Target));
+ if((S==0||S==1)&&CrossingOpeningAction::SecretNear(FVector::Dist(P,FVector(-820,510,0))))Changed=DiscoverSecret(Inventory,S,5)||Changed;
+ if(S==2&&CrossingOpeningAction::SecretNear(FVector::Dist(P,FVector(5520,-830,0))))Changed=DiscoverSecret(Inventory,S,6)||Changed;
  if((S==0||S==1)&&!Has(Inventory,ParkourBadge)&&ParkourProgress.next<3){
   if(const auto* Character=Cast<ACharacter>(Pawn)){
    const FVector Goal(200+ParkourProgress.next*200,-210,0);
@@ -870,7 +979,7 @@ void ACrossingOpeningGameMode::ToggleOpeningMap(){
  if(!bBuilt||bOpeningMenu||IsOpeningCinematic()||bOpeningSettingsOpen)return;
  auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr;
  if(!PC||!PC->GetPawn())return;
- bOpeningMapOpen=true;
+ StopOpeningTraversal();bOpeningMapOpen=true;
  if(auto* Character=Cast<ACharacter>(PC->GetPawn())){
   Character->StopJumping();Character->GetCharacterMovement()->StopMovementImmediately();
  }
@@ -983,7 +1092,7 @@ void ACrossingOpeningGameMode::ToggleOpeningSettings(){
  if(!bBuilt||bOpeningMapOpen||IsOpeningCinematic())return;
  auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr;
  if(!PC)return;
- bOpeningSettingsOpen=true;SettingsSelection=0;
+ StopOpeningTraversal();bOpeningSettingsOpen=true;SettingsSelection=0;
  if(!bOpeningMenu){
   if(auto* Character=Cast<ACharacter>(PC->GetPawn())){Character->StopJumping();Character->GetCharacterMovement()->StopMovementImmediately();}
   PC->SetIgnoreMoveInput(true);PC->SetIgnoreLookInput(true);
@@ -997,7 +1106,7 @@ void ACrossingOpeningGameMode::CloseOpeningSettings(){
  UpdateOpeningTouchVisibility();
 }
 bool ACrossingOpeningGameMode::CanUseOpeningActivities()const{
- return bBuilt&&!bOpeningMenu&&!IsOpeningCinematic()&&!bOpeningMapOpen&&!bOpeningSettingsOpen;
+ return bBuilt&&!bOpeningMenu&&!IsOpeningCinematic()&&!bOpeningMapOpen&&!bOpeningSettingsOpen&&!IsOpeningTraversing();
 }
 void ACrossingOpeningGameMode::ResetOpeningActivities(){
  AbilityRemaining=0.f;ChallengeRemaining=0.f;EnergyRegenElapsed=0.f;ChallengeStatus.Empty();
@@ -1073,6 +1182,7 @@ void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
   UpdateOpeningAudio();
   UpdateOpeningVoice(DeltaSeconds);
   UpdateOpeningCinematic(DeltaSeconds);
+  UpdateOpeningAction(DeltaSeconds);
   UpdateOpeningActivities(DeltaSeconds);
   UpdateOpeningExploration();
  }
@@ -1136,6 +1246,12 @@ void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
   else if(bBuilt&&!bOpeningMenu&&PC->WasInputKeyJustPressed(EKeys::F7))ToggleOpeningAudio();
   else if(bBuilt&&PC->WasInputKeyJustPressed(EKeys::F8))ToggleOpeningLanguage();
   else if(bBuilt&&!bOpeningMenu&&PC->WasInputKeyJustPressed(EKeys::F10))ReplayOpeningVoice();
+  else if(PC->WasInputKeyJustPressed(EKeys::B))StartOpeningArena();
+  else if(PC->WasInputKeyJustPressed(EKeys::H))StartOpeningTraversal();
+  else if(PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top)){if(Stage==ECrossingOpeningStage::Desert)StartOpeningArena();else StartOpeningTraversal();}
+  else if(PC->WasInputKeyJustPressed(EKeys::V)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left))OpeningArenaAttack();
+  else if(PC->WasInputKeyJustPressed(EKeys::G)||PC->WasInputKeyJustPressed(EKeys::Gamepad_RightTrigger))OpeningArenaGuard();
+  else if(PC->WasInputKeyJustPressed(EKeys::X)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right))OpeningArenaDodge();
   else if(PC->WasInputKeyJustPressed(EKeys::Q)||PC->WasInputKeyJustPressed(EKeys::Gamepad_RightShoulder))ActivateOpeningAbility();
   else if(PC->WasInputKeyJustPressed(EKeys::T)||PC->WasInputKeyJustPressed(EKeys::Gamepad_LeftShoulder))StartOpeningChallenge();
   else if(PC->WasInputKeyJustPressed(EKeys::Three)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Up))ChooseOptionalDialogue();
