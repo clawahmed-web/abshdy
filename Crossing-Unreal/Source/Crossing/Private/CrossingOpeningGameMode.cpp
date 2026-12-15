@@ -17,17 +17,42 @@
 
 namespace {
  FString OpeningCheckpointPath(){return FPaths::Combine(FPaths::ProjectSavedDir(),TEXT("CrossingOpeningCheckpoint.txt"));}
+ // Each current demo stage has exactly one route. Persist its complete ordered stage trail.
+ FString OpeningRoute(ECrossingOpeningStage Stage){
+  switch(Stage){
+  case ECrossingOpeningStage::Farm:return TEXT("0");
+  case ECrossingOpeningStage::Canal:return TEXT("0,1");
+  case ECrossingOpeningStage::Desert:return TEXT("0,1,2");
+  case ECrossingOpeningStage::HomeEnd:return TEXT("0,3");
+  case ECrossingOpeningStage::CityEntry:return TEXT("0,1,2,4");
+  case ECrossingOpeningStage::Arrest:return TEXT("0,1,2,5");
+  case ECrossingOpeningStage::Prison:return TEXT("0,1,2,5,6");
+  case ECrossingOpeningStage::King:return TEXT("0,1,2,4,7");
+  case ECrossingOpeningStage::RoyalStatus:return TEXT("0,1,2,4,7,8");
+  case ECrossingOpeningStage::Coronation:return TEXT("0,1,2,4,7,9");
+  case ECrossingOpeningStage::EscapePending:return TEXT("0,1,2,5,6,10");
+  case ECrossingOpeningStage::StayPending:return TEXT("0,1,2,5,6,11");
+  default:return FString();
+  }
+ }
  bool WriteOpeningCheckpoint(ECrossingOpeningStage Stage){
   const FString Path=OpeningCheckpointPath(),Temp=Path+TEXT(".tmp");
-  if(!FFileHelper::SaveStringToFile(FString::Printf(TEXT("1:%d"),static_cast<int32>(Stage)),*Temp))return false;
+  const FString Route=OpeningRoute(Stage);if(Route.IsEmpty())return false;
+  IFileManager::Get().MakeDirectory(*FPaths::ProjectSavedDir(),true);
+  if(!FFileHelper::SaveStringToFile(FString::Printf(TEXT("2:%d:%s"),static_cast<int32>(Stage),*Route),*Temp))return false;
   return IFileManager::Get().Move(*Path,*Temp,true,true);
  }
  bool ReadOpeningCheckpoint(ECrossingOpeningStage& Stage){
-  FString Data,Version,Value;
-  if(!FFileHelper::LoadFileToString(Data,*OpeningCheckpointPath())||!Data.Split(TEXT(":"),&Version,&Value)||Version!=TEXT("1")||!Value.IsNumeric())return false;
+  FString Data,Version,Payload,Value,Route;
+  if(!FFileHelper::LoadFileToString(Data,*OpeningCheckpointPath())||!Data.Split(TEXT(":"),&Version,&Payload))return false;
+  if(Version==TEXT("1"))Value=Payload;
+  else if(Version!=TEXT("2")||!Payload.Split(TEXT(":"),&Value,&Route))return false;
+  if(Value.Len()>2||!Value.IsNumeric())return false;
   const int32 N=FCString::Atoi(*Value);
   if(N<0||N>static_cast<int32>(ECrossingOpeningStage::StayPending)||Value!=FString::FromInt(N))return false;
-  Stage=static_cast<ECrossingOpeningStage>(N);return true;
+  const auto Candidate=static_cast<ECrossingOpeningStage>(N);
+  if(Version==TEXT("2")&&Route!=OpeningRoute(Candidate))return false;
+  Stage=Candidate;return true;
  }
  FVector OpeningCheckpointPosition(ECrossingOpeningStage Stage){
   switch(Stage){
@@ -64,7 +89,7 @@ void ACrossingOpeningGameMode::RestartPlayer(AController* NewPlayer){
  Super::RestartPlayer(NewPlayer);
  if(!IsValid(NewPlayer)||!IsValid(NewPlayer->GetPawn())||bBuilt)return;
  Origin=NewPlayer->GetPawn()->GetActorLocation();Build();bBuilt=true;
- if(auto* PC=Cast<APlayerController>(NewPlayer)){PC->bShowMouseCursor=true;PC->bEnableClickEvents=true;PC->bEnableTouchEvents=true;FInputModeGameAndUI InputMode;InputMode.SetHideCursorDuringCapture(false);PC->SetInputMode(InputMode);}
+ if(auto* PC=Cast<APlayerController>(NewPlayer)){PC->bShowMouseCursor=true;PC->bEnableClickEvents=true;PC->bEnableTouchEvents=true;FInputModeGameAndUI InputMode;InputMode.SetHideCursorDuringCapture(false);PC->SetInputMode(InputMode);PC->SetIgnoreMoveInput(true);PC->SetIgnoreLookInput(true);}
  NewPlayer->SetControlRotation(FRotator(-8,0,0));
 }
 void ACrossingOpeningGameMode::Piece(const FVector& Pos,const FVector& Size,const FLinearColor& Color,bool bSolid,bool bRound){
@@ -185,7 +210,7 @@ FVector ACrossingOpeningGameMode::Objective()const{
  }
 }
 bool ACrossingOpeningGameMode::GetObjectiveMarker(FVector& WorldPosition)const{
- if(!bBuilt)return false;
+ if(!bBuilt||bOpeningMenu)return false;
  switch(Stage){
  case ECrossingOpeningStage::Farm:case ECrossingOpeningStage::Canal:
   WorldPosition=Origin+FVector(1035,0,170);return true;
@@ -199,7 +224,7 @@ float ACrossingOpeningGameMode::GetObjectiveDistance()const{
  return Pawn?static_cast<float>(FVector::Dist2D(Pawn->GetActorLocation(),Origin+Objective())):MAX_flt;
 }
 bool ACrossingOpeningGameMode::CanChooseOpening()const{
- if(!bBuilt)return false;
+ if(!bBuilt||bOpeningMenu)return false;
  switch(Stage){
  case ECrossingOpeningStage::Desert:case ECrossingOpeningStage::CityEntry:case ECrossingOpeningStage::Arrest:case ECrossingOpeningStage::Prison:case ECrossingOpeningStage::King:return GetObjectiveDistance()<=260.f;
  default:return true;
@@ -207,7 +232,7 @@ bool ACrossingOpeningGameMode::CanChooseOpening()const{
 }
 bool ACrossingOpeningGameMode::Advance(ECrossingOpeningStage Next,const FVector& Destination){
  if(!MoveTo(Destination))return false;
- Stage=Next;if(!WriteOpeningCheckpoint(Stage))UE_LOG(LogTemp,Warning,TEXT("Opening checkpoint write failed"));return true;
+ Stage=Next;SaveOpening();return true;
 }
 bool ACrossingOpeningGameMode::MoveTo(const FVector& Pos){
  auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr;
@@ -233,12 +258,41 @@ bool ACrossingOpeningGameMode::ChooseOpening(int32 Index){
  case ECrossingOpeningStage::Arrest:
   return Index==0&&Advance(ECrossingOpeningStage::Prison,FVector(10200,0,0));
  case ECrossingOpeningStage::Prison:
-  Stage=Index==0?ECrossingOpeningStage::EscapePending:ECrossingOpeningStage::StayPending;if(!WriteOpeningCheckpoint(Stage))UE_LOG(LogTemp,Warning,TEXT("Opening checkpoint write failed"));return true;
+  Stage=Index==0?ECrossingOpeningStage::EscapePending:ECrossingOpeningStage::StayPending;SaveOpening();return true;
  case ECrossingOpeningStage::King:
-  Stage=Index==0?ECrossingOpeningStage::RoyalStatus:ECrossingOpeningStage::Coronation;if(!WriteOpeningCheckpoint(Stage))UE_LOG(LogTemp,Warning,TEXT("Opening checkpoint write failed"));return true;
+  Stage=Index==0?ECrossingOpeningStage::RoyalStatus:ECrossingOpeningStage::Coronation;SaveOpening();return true;
  default:
-  return Index==0&&Advance(ECrossingOpeningStage::Farm,FVector::ZeroVector);
+  return Index==0&&NewOpening();
  }
+}
+void ACrossingOpeningGameMode::SaveOpening(){
+ const bool bSaved=WriteOpeningCheckpoint(Stage);
+ SaveStatus=bSaved?TEXT("Checkpoint saved"):TEXT("Checkpoint write failed");
+ if(!bSaved)UE_LOG(LogTemp,Warning,TEXT("Opening checkpoint write failed"));
+}
+bool ACrossingOpeningGameMode::HasOpeningCheckpoint()const{
+ ECrossingOpeningStage Saved;return ReadOpeningCheckpoint(Saved);
+}
+bool ACrossingOpeningGameMode::ContinueOpening(){
+ ECrossingOpeningStage Saved;
+ if(!bBuilt||!ReadOpeningCheckpoint(Saved)||!MoveTo(OpeningCheckpointPosition(Saved))){
+  SaveStatus=TEXT("No valid checkpoint or restore failed");return false;
+ }
+ Stage=Saved;
+ if(bOpeningMenu){
+  bOpeningMenu=false;
+  if(auto* PC=GetWorld()->GetFirstPlayerController()){PC->SetIgnoreMoveInput(false);PC->SetIgnoreLookInput(false);}
+ }
+ SaveStatus=TEXT("Checkpoint restored");return true;
+}
+bool ACrossingOpeningGameMode::NewOpening(){
+ if(!bBuilt||!MoveTo(FVector::ZeroVector)){SaveStatus=TEXT("New game failed");return false;}
+ Stage=ECrossingOpeningStage::Farm;
+ if(bOpeningMenu){
+  bOpeningMenu=false;
+  if(auto* PC=GetWorld()->GetFirstPlayerController()){PC->SetIgnoreMoveInput(false);PC->SetIgnoreLookInput(false);}
+ }
+ SaveOpening();return true;
 }
 void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
  Super::Tick(DeltaSeconds);
@@ -257,9 +311,7 @@ void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
    MoveTo(Safe);
   }
   if(bBuilt&&PC->WasInputKeyJustPressed(EKeys::F9)){
-   ECrossingOpeningStage Saved;
-   if(ReadOpeningCheckpoint(Saved)&&MoveTo(OpeningCheckpointPosition(Saved)))Stage=Saved;
-   else UE_LOG(LogTemp,Warning,TEXT("Opening checkpoint restore failed"));
+   ContinueOpening();
   }
   else if(PC->WasInputKeyJustPressed(EKeys::One)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left))ChooseOpening(0);
   else if(PC->WasInputKeyJustPressed(EKeys::Two)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right))ChooseOpening(1);
