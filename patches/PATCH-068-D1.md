@@ -1,0 +1,6 @@
+# Inserted PATCH-068-D1 — chat interface and customization studio
+
+Adds native chat bubbles with selectable bilingual text, a compact composer, direct vision/command shortcuts, keyboard-aware compact mode on Android 11+, three persisted themes and three font sizes. Adds cat and turtle vector avatars, live customization preview for all five runtime states, color/style/name/motion selection and reset-before-save. Preserves prior local-only inference, permissions and history. Four JVM policy test groups added; Android layout/accessibility and device checks remain pending.
+
+## Verification
+Source and tests prepared; D baseline passed on retry. D CI [49575517088](https://github.com/clawahmed-web/abshdy/actions/runs/49575517088) failed initially due Maven Central HTTP 429; retry passed Android unit tests, APK build, no-INTERNET permission and publishing. Node 250/252 (2 skipped, 0 failures), backup and [OCR 49575516928](https://github.com/clawahmed-web/abshdy/actions/runs/49575516928) passed. [D preview](https://github.com/clawahmed-web/abshdy/releases/tag/preview-afd60d87aabf) published 49,920,981-byte APK. Physical layout and audio animation remain unverified. D1 requires Android build, unit tests and visual/device QA before acceptance. No screenshots or APK claimed for this candidate. Next: finish UI polish and device review before starting E.

@@ -5,7 +5,7 @@ internal enum class AvatarState(val label: String) {
     THINKING("بيفكر / Thinking"), SPEAKING("بيتكلم / Speaking"),
     WORKING("جارٍ العمل / Working")
 }
-internal enum class AvatarStyle { ROBOT, ORB, FOX }
+internal enum class AvatarStyle { ROBOT, ORB, FOX, CAT, TURTLE }
 internal enum class AvatarAccent(val rgb: Int) { TEAL(0x72D9D1), BLUE(0x82B5FF), VIOLET(0xC2A4FF), AMBER(0xF7CD79) }
 
 internal data class AvatarProfile(val name: String, val style: AvatarStyle, val accent: AvatarAccent, val motion: Boolean)

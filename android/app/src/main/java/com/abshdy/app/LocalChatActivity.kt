@@ -92,7 +92,10 @@ class LocalChatActivity : Activity() {
     private var busy = false
     @Volatile private var disposed = false
     private lateinit var status: TextView
-    private lateinit var transcript: TextView
+    private lateinit var transcript: LinearLayout
+    private lateinit var rootLayout: LinearLayout
+    private lateinit var chatUi: ChatUiProfile
+    private val themedButtons=mutableListOf<Button>()
     private lateinit var question: EditText
     private lateinit var send: Button
     private lateinit var install: Button
@@ -111,10 +114,12 @@ class LocalChatActivity : Activity() {
         window.statusBarColor = dark
         window.navigationBarColor = dark
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        chatUi=ChatUiPolicy.profile(prefs.getString("chat_theme",null),prefs.getInt("chat_font",16))
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(dark)
+            setBackgroundColor(ChatUiPolicy.color(chatUi.theme.background))
         }
+        rootLayout=root
         if (Build.VERSION.SDK_INT >= 30) {
             window.setDecorFitsSystemWindows(false)
             root.setOnApplyWindowInsetsListener { v, insets ->
@@ -136,6 +141,9 @@ class LocalChatActivity : Activity() {
         header.addView(identity,LinearLayout.LayoutParams(0,-2,1f))
         header.addView(button("تخصيص / Style") { customizeAvatar() })
         root.addView(header)
+        avatar.setOnClickListener { customizeAvatar() }
+        avatar.importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        avatar.contentDescription="تخصيص الشخصية / Customize character"
         refreshAvatar()
         val toolsToggle=button("الأدوات والنموذج / Tools") {}
         root.addView(toolsToggle)
@@ -171,7 +179,11 @@ class LocalChatActivity : Activity() {
         modelGuide = button("موديل نصي محلي مقترح") { showRecommendedModel() }
         toolPanel.addView(modelGuide)
         imageButton = button("رؤية / كاميرا / شاشة") { chooseImageTask() }
-        toolPanel.addView(imageButton)
+        val quickActions=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL }
+        quickActions.addView(imageButton,LinearLayout.LayoutParams(0,-2,1f))
+        val commandQuick=button("أمر / Command") { if(commandButton.isEnabled) commandButton.performClick() else status.text="جارٍ العمل / Busy" }
+        quickActions.addView(commandQuick,LinearLayout.LayoutParams(0,-2,1f))
+        root.addView(quickActions)
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         clear = button("محادثة جديدة") {
             AlertDialog.Builder(this).setMessage("حذف سجل المحادثة المحلية؟")
@@ -197,11 +209,12 @@ class LocalChatActivity : Activity() {
         actions.addView(clear,LinearLayout.LayoutParams(0,dp(48),1f))
         actions.addView(deleteModel,LinearLayout.LayoutParams(0,dp(48),1f))
         toolPanel.addView(actions)
-        transcript = TextView(this).apply {
-            setTextColor(light); textSize = 16f; setTextIsSelectable(true)
-            setPadding(dp(8),dp(8),dp(8),dp(8))
+        transcript = LinearLayout(this).apply {
+            orientation=LinearLayout.VERTICAL
+            layoutDirection=View.LAYOUT_DIRECTION_LTR
+            setPadding(dp(3),dp(8),dp(3),dp(8))
         }
-        scroll = ScrollView(this).apply { addView(transcript) }
+        scroll = ScrollView(this).apply { addView(transcript); isFillViewport=true }
         root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
         question = EditText(this).apply {
             hint = "اكتب سؤالًا بالعربي أو الإنجليزي"
@@ -209,9 +222,13 @@ class LocalChatActivity : Activity() {
             maxLines = 4
             filters = arrayOf(android.text.InputFilter.LengthFilter(1500))
         }
-        root.addView(question,LinearLayout.LayoutParams(-1,-2))
-        send = button("إرسال / Send locally") { generate() }
-        root.addView(send)
+        val composer=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=android.view.Gravity.BOTTOM }
+        question.setPadding(dp(12),dp(10),dp(12),dp(10))
+        question.setMinHeight(dp(48))
+        composer.addView(question,LinearLayout.LayoutParams(0,-2,1f))
+        send = button("إرسال / Send") { generate() }
+        composer.addView(send,LinearLayout.LayoutParams(-2,-2).apply { marginStart=dp(6) })
+        root.addView(composer)
         voice = LocalVoice(this, { status.text = it }, { spoken ->
             if (!busy && !disposed) {
                 question.setText(spoken)
@@ -244,6 +261,22 @@ class LocalChatActivity : Activity() {
         voiceRow.addView(readReply, LinearLayout.LayoutParams(0, dp(48), 1f))
         voiceRow.addView(stopVoice,LinearLayout.LayoutParams(0,dp(48),1f))
         root.addView(voiceRow)
+        if(Build.VERSION.SDK_INT>=30) root.setOnApplyWindowInsetsListener { view,insets ->
+            val bars=insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            val ime=insets.getInsets(WindowInsets.Type.ime())
+            val typing=insets.isVisible(WindowInsets.Type.ime())
+            view.setPadding(dp(12)+bars.left,dp(8)+bars.top,dp(12)+bars.right,dp(6)+maxOf(bars.bottom,ime.bottom))
+            avatar.visibility=if(typing) View.GONE else View.VISIBLE
+            toolsToggle.visibility=if(typing) View.GONE else View.VISIBLE
+            quickActions.visibility=if(typing) View.GONE else View.VISIBLE
+            if(typing) {
+                toolScroll.visibility=View.GONE
+                toolsToggle.text="الأدوات والنموذج / Tools"
+            }
+            voiceRow.visibility=if(typing) View.GONE else View.VISIBLE
+            status.maxLines=if(typing)1 else 3
+            insets
+        }
         val commands = LocalCommandRunner(this) { status.text = it }
         val commandRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         commandButton = button("تنفيذ أمر / Run command") {
@@ -261,6 +294,7 @@ class LocalChatActivity : Activity() {
         voice.initialize()
         root.requestApplyInsets()
         restore()
+        applyTheme()
         render()
         setBusy(false, initialModelStatus())
     }
@@ -270,11 +304,48 @@ class LocalChatActivity : Activity() {
         val state=AvatarPolicy.state(busy,inference,voicePhase)
         avatarTitle.text=avatarProfile.name
         avatarStatus.text=state.label+" • Local"
-        avatarStatus.setTextColor(avatarProfile.accent.rgb or (0xFF shl 24))
+        avatarStatus.setTextColor(ChatUiPolicy.accentText(chatUi.theme,avatarProfile.accent))
         avatar.update(avatarProfile,state)
+    }
+    private fun rounded(rgb:Int,radius:Int=16): android.graphics.drawable.GradientDrawable =
+        android.graphics.drawable.GradientDrawable().apply {
+            setColor(ChatUiPolicy.color(rgb)); cornerRadius=dp(radius).toFloat()
+        }
+
+    private fun applyTheme() {
+        val theme=chatUi.theme
+        rootLayout.setBackgroundColor(ChatUiPolicy.color(theme.background))
+        window.statusBarColor=ChatUiPolicy.color(theme.background)
+        window.navigationBarColor=ChatUiPolicy.color(theme.background)
+        if(Build.VERSION.SDK_INT>=30) {
+            val mask=android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            window.insetsController?.setSystemBarsAppearance(if(theme==ChatTheme.DAYLIGHT)mask else 0,mask)
+        } else {
+            window.decorView.systemUiVisibility=if(theme==ChatTheme.DAYLIGHT)
+                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else 0
+        }
+        avatarTitle.setTextColor(ChatUiPolicy.color(theme.foreground))
+        status.setTextColor(ChatUiPolicy.color(theme.muted))
+        question.setTextColor(ChatUiPolicy.color(theme.foreground))
+        question.setHintTextColor(ChatUiPolicy.color(theme.muted))
+        question.textSize=chatUi.fontSp.toFloat()
+        question.background=rounded(theme.surface)
+        for(b in themedButtons) {
+            val primary=b===send
+            val color=if(primary) avatarProfile.accent.rgb else theme.surface
+            val ink=if(primary)0x14202C else theme.foreground
+            b.backgroundTintList=android.content.res.ColorStateList(arrayOf(intArrayOf(-android.R.attr.state_enabled),intArrayOf()),
+                intArrayOf(ChatUiPolicy.color(theme.surface),ChatUiPolicy.color(color)))
+            b.setTextColor(android.content.res.ColorStateList(arrayOf(intArrayOf(-android.R.attr.state_enabled),intArrayOf()),
+                intArrayOf(ChatUiPolicy.color(theme.muted),ChatUiPolicy.color(ink))))
+        }
+        refreshAvatar()
     }
     private fun customizeAvatar() {
         val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(20),dp(8),dp(20),dp(8)) }
+        val preview=AssistantAvatarView(this).apply { setForegroundVisible(true); importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+        panel.addView(preview,LinearLayout.LayoutParams(-1,dp(112)))
         val name=EditText(this).apply {
             setSingleLine(true); hint="اسم الشخصية / Name"; setText(avatarProfile.name)
             filters=arrayOf(android.text.InputFilter.LengthFilter(32))
@@ -286,19 +357,45 @@ class LocalChatActivity : Activity() {
             spinner.adapter=android.widget.ArrayAdapter(this,android.R.layout.simple_spinner_dropdown_item,items)
             spinner.setSelection(index); panel.addView(spinner); return spinner
         }
-        val style=selector("شكل الشخصية / Character",arrayOf("روبوت / Robot","كرة / Orb","ثعلب / Fox"),avatarProfile.style.ordinal)
+        val style=selector("شكل الشخصية / Character",arrayOf("روبوت / Robot","كرة / Orb","ثعلب / Fox","قطة / Cat","سلحفاة / Turtle"),avatarProfile.style.ordinal)
         val accent=selector("اللون / Color",arrayOf("فيروزي / Teal","أزرق / Blue","بنفسجي / Violet","ذهبي / Amber"),avatarProfile.accent.ordinal)
+        val theme=selector("واجهة / Theme",arrayOf("ليلي / Midnight","رصاصي / Graphite","فاتح / Daylight"),chatUi.theme.ordinal)
+        val fonts=listOf(14,16,19)
+        val font=selector("حجم الخط / Font",arrayOf("صغير / Small","عادي / Normal","كبير / Large"),fonts.indexOf(chatUi.fontSp).coerceAtLeast(0))
+        val demo=selector("معاينة الحالة / Preview state",arrayOf("جاهز / Ready","استماع / Listening","تفكير / Thinking","تحدث / Speaking","عمل / Working"),0)
         val motion=android.widget.CheckBox(this).apply { text="حركة الشخصية / Animate"; isChecked=avatarProfile.motion }
         panel.addView(motion)
-        AlertDialog.Builder(this).setTitle("تخصيص أبشدي / Customize").setView(panel)
+        fun selectedProfile()=AvatarPolicy.profile(name.text.toString(),AvatarStyle.values()[style.selectedItemPosition.coerceAtLeast(0)].name,
+            AvatarAccent.values()[accent.selectedItemPosition.coerceAtLeast(0)].name,motion.isChecked)
+        fun redraw() {
+            preview.update(selectedProfile(),AvatarState.values()[demo.selectedItemPosition.coerceAtLeast(0)])
+            preview.setBackgroundColor(ChatUiPolicy.color(ChatTheme.values()[theme.selectedItemPosition.coerceAtLeast(0)].background))
+        }
+        val listener=object: android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?,view: View?,position:Int,id:Long) { redraw() }
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+        }
+        for(spinner in listOf(style,accent,theme,font,demo))spinner.onItemSelectedListener=listener
+        motion.setOnCheckedChangeListener { _,_ -> redraw() }
+        panel.addView(Button(this).apply {
+            text="استعادة الافتراضي / Reset preview"; setAllCaps(false)
+            setOnClickListener { name.setText("Abshdy"); style.setSelection(0); accent.setSelection(0); theme.setSelection(0); font.setSelection(1); demo.setSelection(0); motion.isChecked=true; redraw() }
+        })
+        redraw()
+        val holder=ScrollView(this).apply { addView(panel) }
+        val dialog=AlertDialog.Builder(this).setTitle("تخصيص أبشدي / Customize").setView(holder)
             .setNegativeButton("إلغاء / Cancel",null)
             .setPositiveButton("حفظ / Save") { _,_ ->
-                avatarProfile=AvatarPolicy.profile(name.text.toString(),AvatarStyle.values()[style.selectedItemPosition.coerceAtLeast(0)].name,
-                    AvatarAccent.values()[accent.selectedItemPosition.coerceAtLeast(0)].name,motion.isChecked)
+                avatarProfile=selectedProfile()
+                chatUi=ChatUiPolicy.profile(ChatTheme.values()[theme.selectedItemPosition.coerceAtLeast(0)].name,
+                    fonts[font.selectedItemPosition.coerceAtLeast(0)])
                 prefs.edit().putString("avatar_name",avatarProfile.name).putString("avatar_style",avatarProfile.style.name)
-                    .putString("avatar_accent",avatarProfile.accent.name).putBoolean("avatar_motion",avatarProfile.motion).apply()
-                refreshAvatar(); render()
-            }.show()
+                    .putString("avatar_accent",avatarProfile.accent.name).putBoolean("avatar_motion",avatarProfile.motion)
+                    .putString("chat_theme",chatUi.theme.name).putInt("chat_font",chatUi.fontSp).apply()
+                applyTheme(); render()
+            }.create()
+        dialog.setOnDismissListener { preview.setForegroundVisible(false) }
+        dialog.show()
     }
 
     private fun initialModelStatus():String = when {
@@ -318,6 +415,7 @@ class LocalChatActivity : Activity() {
     }
     private fun button(label:String, action:()->Unit) = Button(this).apply {
         text=label; minHeight=dp(48); setAllCaps(false); setOnClickListener { action() }
+        themedButtons.add(this)
     }
     private fun dp(v:Int) = (resources.displayMetrics.density*v).toInt()
     private fun setBusy(value:Boolean, message:String, thinking:Boolean=false) {
@@ -356,9 +454,45 @@ class LocalChatActivity : Activity() {
         }
     }
     private fun render() {
-        transcript.text=if(history.isEmpty()) "محادثة نصية تجريبية على الجهاز. لا توجد محادثات بعد." else
-            history.joinToString("\n\n") { (r,t) -> (if(r=="user") "أنت" else avatarProfile.name) + ":\n" + t }
+        transcript.removeAllViews()
+        val theme=chatUi.theme
+        if(history.isEmpty()) {
+            transcript.addView(TextView(this).apply {
+                text="ابدأ محادثتك مع ${avatarProfile.name}\nمحادثة محلية خاصة على جهازك / Private on-device chat"
+                textSize=chatUi.fontSp.toFloat(); setTextColor(ChatUiPolicy.color(theme.muted))
+                gravity=android.view.Gravity.CENTER; setPadding(dp(16),dp(30),dp(16),dp(30))
+            })
+        } else for((role,body) in history.takeLast(40)) {
+            val user=role=="user"
+            val row=LinearLayout(this).apply {
+                orientation=LinearLayout.HORIZONTAL
+                gravity=if(user)android.view.Gravity.RIGHT else android.view.Gravity.LEFT
+            }
+            val bubble=LinearLayout(this).apply {
+                orientation=LinearLayout.VERTICAL
+                background=rounded(if(user)theme.user else theme.surface)
+                setPadding(dp(12),dp(9),dp(12),dp(10))
+            }
+            val title=TextView(this).apply {
+                text=if(user)"أنت / You" else avatarProfile.name
+                textSize=12f; setTextColor(ChatUiPolicy.accentText(theme,avatarProfile.accent))
+                setTypeface(typeface,android.graphics.Typeface.BOLD)
+            }
+            val message=TextView(this).apply {
+                text=body; textSize=chatUi.fontSp.toFloat(); setTextColor(ChatUiPolicy.color(theme.foreground))
+                textDirection=View.TEXT_DIRECTION_FIRST_STRONG; setTextIsSelectable(true)
+                maxWidth=dp(ChatUiPolicy.bubbleWidthDp(resources.configuration.screenWidthDp)-24)
+            }
+            bubble.addView(title); bubble.addView(message)
+            row.addView(bubble,LinearLayout.LayoutParams(-2,-2))
+            transcript.addView(row,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(10) })
+        }
         scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if(::transcript.isInitialized) render()
     }
     @Suppress("DEPRECATION")
     override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?) {

@@ -93,7 +93,9 @@ Inserted PATCH-065-A/B/C/D/E/F: [~] Face colors, flexible cuts, multiple printab
 59. [~] Local image-to-mesh adapter and solid surface preview added; Windows setup is improved. CI [47600723338](https://github.com/clawahmed-web/abshdy/actions/runs/47600723338), OCR [47600723415](https://github.com/clawahmed-web/abshdy/actions/runs/47600723415), and release [preview-1000fe30a259](https://github.com/clawahmed-web/abshdy/releases/tag/preview-1000fe30a259) passed. Model weights are not installed here; browser review and a real image inference/runtime/quality check on the Lenovo remain.
 60. [~] Added selected-part world X/Y/Z millimeter dimensions, triangle count, and volume reporting; STL export is blocked for open meshes. Focused tests passed 37/37; CI [47602543917](https://github.com/clawahmed-web/abshdy/actions/runs/47602543917), OCR [47602543962](https://github.com/clawahmed-web/abshdy/actions/runs/47602543962), and preview [preview-466301e89f1a](https://github.com/clawahmed-web/abshdy/releases/tag/preview-466301e89f1a) passed. Slicer import and physical print remain unverified.
 
-Inserted [PATCH-068-D](PATCH-068-D.md): [~] Native interactive character and compact UI; CI/device validation pending.
+Inserted [PATCH-068-D1](PATCH-068-D1.md): [~] Chat bubbles, themes, keyboard layout and live customization; CI and device verification pending.
+
+Inserted [PATCH-068-D](PATCH-068-D.md): [~] Native interactive character and compact UI; CI verified; physical QA pending.
 
 Inserted [PATCH-068-C1](PATCH-068-C1.md): [~] Full camera and consented one-shot screen capture; CI verified; device verification pending.
 
