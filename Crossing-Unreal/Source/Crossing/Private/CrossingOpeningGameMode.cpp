@@ -55,23 +55,29 @@ namespace {
  }
  using namespace CrossingOpeningRelationships;
  static_assert(static_cast<int>(ECrossingOpeningStage::Farm)==0 && static_cast<int>(ECrossingOpeningStage::Canal)==1 && static_cast<int>(ECrossingOpeningStage::Desert)==2 && static_cast<int>(ECrossingOpeningStage::HomeEnd)==3 && static_cast<int>(ECrossingOpeningStage::CityEntry)==4 && static_cast<int>(ECrossingOpeningStage::Arrest)==5 && static_cast<int>(ECrossingOpeningStage::Prison)==6 && static_cast<int>(ECrossingOpeningStage::King)==7 && static_cast<int>(ECrossingOpeningStage::RoyalStatus)==8 && static_cast<int>(ECrossingOpeningStage::Coronation)==9 && static_cast<int>(ECrossingOpeningStage::EscapePending)==10 && static_cast<int>(ECrossingOpeningStage::StayPending)==11,"Opening stage IDs changed");
- bool WriteOpeningCheckpoint(ECrossingOpeningStage Stage,uint8 Memory,int32 Minute,uint8 Completed,int32 Energy){
+ bool WriteOpeningCheckpoint(ECrossingOpeningStage Stage,uint8 Memory,int32 Minute,uint8 Completed,int32 Energy,const CrossingOpeningNeeds::State& Needs){
+  if(!CrossingOpeningNeeds::ValidOpening(Needs,static_cast<int>(Stage)))return false;
+  const std::string NeedsData=CrossingOpeningNeeds::Encode(Needs);
   if(!CrossingOpeningAbilities::Valid(static_cast<int>(Stage),Completed,Energy))return false;
   if(!CrossingOpeningClock::Valid(Minute))return false;
   const FString Path=OpeningCheckpointPath(),Temp=Path+TEXT(".tmp");
   const FString Route=OpeningRoute(Stage);if(Route.IsEmpty()||!Valid(static_cast<int>(Stage),Memory))return false;
   IFileManager::Get().MakeDirectory(*FPaths::ProjectSavedDir(),true);
-  if(!FFileHelper::SaveStringToFile(FString::Printf(TEXT("6:%d:%s:%d:%d:%d:%d"),static_cast<int32>(Stage),*Route,static_cast<int32>(Memory),Minute,static_cast<int32>(Completed),Energy),*Temp))return false;
+  if(!FFileHelper::SaveStringToFile(FString::Printf(TEXT("7:%d:%s:%d:%d:%d:%d:%s"),static_cast<int32>(Stage),*Route,static_cast<int32>(Memory),Minute,static_cast<int32>(Completed),Energy,UTF8_TO_TCHAR(NeedsData.c_str())),*Temp))return false;
   return IFileManager::Get().Move(*Path,*Temp,true,true);
  }
- bool ReadOpeningCheckpoint(ECrossingOpeningStage& Stage,uint8& Memory,int32& Minute,uint8& Completed,int32& Energy){
-  FString Data,Version,Payload,Value,Route,MemoryValue,MinuteValue,CompletedValue,EnergyValue;
+ bool ReadOpeningCheckpoint(ECrossingOpeningStage& Stage,uint8& Memory,int32& Minute,uint8& Completed,int32& Energy,CrossingOpeningNeeds::State& Needs){
+  FString Data,Version,Payload,Value,Route,MemoryValue,MinuteValue,CompletedValue,EnergyValue,NeedsValue;
   if(!FFileHelper::LoadFileToString(Data,*OpeningCheckpointPath())||!Data.Split(TEXT(":"),&Version,&Payload))return false;
   if(Version==TEXT("1"))Value=Payload;
   else if(Version==TEXT("2")){if(!Payload.Split(TEXT(":"),&Value,&Route))return false;}
   else if(Version==TEXT("3")||Version==TEXT("4")){FString Rest;if(!Payload.Split(TEXT(":"),&Value,&Rest)||!Rest.Split(TEXT(":"),&Route,&MemoryValue))return false;}
   else if(Version==TEXT("5")){FString Rest,Tail;if(!Payload.Split(TEXT(":"),&Value,&Rest)||!Rest.Split(TEXT(":"),&Route,&Tail)||!Tail.Split(TEXT(":"),&MemoryValue,&MinuteValue))return false;}
-  else if(Version==TEXT("6")){FString Rest,Tail,More,Last;if(!Payload.Split(TEXT(":"),&Value,&Rest)||!Rest.Split(TEXT(":"),&Route,&Tail)||!Tail.Split(TEXT(":"),&MemoryValue,&More)||!More.Split(TEXT(":"),&MinuteValue,&Last)||!Last.Split(TEXT(":"),&CompletedValue,&EnergyValue))return false;}
+  else if(Version==TEXT("6")||Version==TEXT("7")){
+   FString Rest,Tail,More,Last,Final;
+   if(!Payload.Split(TEXT(":"),&Value,&Rest)||!Rest.Split(TEXT(":"),&Route,&Tail)||!Tail.Split(TEXT(":"),&MemoryValue,&More)||!More.Split(TEXT(":"),&MinuteValue,&Last)||!Last.Split(TEXT(":"),&CompletedValue,&Final))return false;
+   if(Version==TEXT("7")){if(!Final.Split(TEXT(":"),&EnergyValue,&NeedsValue))return false;}else EnergyValue=Final;
+  }
   else return false;
   if(Value.Len()>2||!Value.IsNumeric())return false;
   const int32 N=FCString::Atoi(*Value);
@@ -79,25 +85,30 @@ namespace {
   const auto Candidate=static_cast<ECrossingOpeningStage>(N);
   if(Version!=TEXT("1")&&Route!=OpeningRoute(Candidate))return false;
   uint8 LoadedMemory=0;
-  if(Version==TEXT("3")||Version==TEXT("4")||Version==TEXT("5")||Version==TEXT("6")){
+  if(Version==TEXT("3")||Version==TEXT("4")||Version==TEXT("5")||Version==TEXT("6")||Version==TEXT("7")){
    if(MemoryValue.IsEmpty()||MemoryValue.Len()>2||!MemoryValue.IsNumeric())return false;
    const int32 M=FCString::Atoi(*MemoryValue);
    if(M<0||M>(Version==TEXT("3")?3:15)||MemoryValue!=FString::FromInt(M)||!Valid(N,static_cast<unsigned>(M)))return false;
    LoadedMemory=static_cast<uint8>(M);
   }
   int32 LoadedMinute=CrossingOpeningClock::StartMinute;
-  if(Version==TEXT("5")||Version==TEXT("6")){
+  if(Version==TEXT("5")||Version==TEXT("6")||Version==TEXT("7")){
    if(MinuteValue.IsEmpty()||MinuteValue.Len()>9||!MinuteValue.IsNumeric())return false;
    LoadedMinute=FCString::Atoi(*MinuteValue);
    if(MinuteValue!=FString::FromInt(LoadedMinute)||!CrossingOpeningClock::Valid(LoadedMinute))return false;
   }
   int32 LoadedCompleted=0,LoadedEnergy=100;
-  if(Version==TEXT("6")){
+  if(Version==TEXT("6")||Version==TEXT("7")){
    if(CompletedValue.IsEmpty()||CompletedValue.Len()>2||!CompletedValue.IsNumeric()||EnergyValue.IsEmpty()||EnergyValue.Len()>3||!EnergyValue.IsNumeric())return false;
    LoadedCompleted=FCString::Atoi(*CompletedValue);LoadedEnergy=FCString::Atoi(*EnergyValue);
    if(CompletedValue!=FString::FromInt(LoadedCompleted)||EnergyValue!=FString::FromInt(LoadedEnergy)||!CrossingOpeningAbilities::Valid(N,static_cast<unsigned>(LoadedCompleted),LoadedEnergy))return false;
   }
-  Stage=Candidate;Memory=LoadedMemory;Minute=LoadedMinute;Completed=static_cast<uint8>(LoadedCompleted);Energy=LoadedEnergy;return true;
+  auto LoadedNeeds=CrossingOpeningNeeds::Legacy(N);
+  if(Version==TEXT("7")){
+   FTCHARToUTF8 Bytes(*NeedsValue);
+   if(!CrossingOpeningNeeds::Decode(std::string_view(Bytes.Get(),Bytes.Length()),LoadedNeeds)||!CrossingOpeningNeeds::ValidOpening(LoadedNeeds,N))return false;
+  }
+  Stage=Candidate;Memory=LoadedMemory;Minute=LoadedMinute;Completed=static_cast<uint8>(LoadedCompleted);Energy=LoadedEnergy;Needs=LoadedNeeds;return true;
  }
  FVector OpeningCheckpointPosition(ECrossingOpeningStage Stage){
   switch(Stage){
@@ -134,7 +145,7 @@ void ACrossingOpeningGameMode::RestartPlayer(AController* NewPlayer){
  Super::RestartPlayer(NewPlayer);
  if(!IsValid(NewPlayer)||!IsValid(NewPlayer->GetPawn())||bBuilt)return;
  Origin=NewPlayer->GetPawn()->GetActorLocation();if(!Build()){UE_LOG(LogTemp,Error,TEXT("Opening initial cell build failed"));return;}bBuilt=true;
- ECrossingOpeningStage Saved;uint8 SavedMemory=0;int32 SavedMinute=480,SavedEnergy=100;uint8 SavedCompleted=0;bCheckpointAvailable=ReadOpeningCheckpoint(Saved,SavedMemory,SavedMinute,SavedCompleted,SavedEnergy);
+ ECrossingOpeningStage Saved;uint8 SavedMemory=0;int32 SavedMinute=480,SavedEnergy=100;uint8 SavedCompleted=0;CrossingOpeningNeeds::State SavedNeeds;bCheckpointAvailable=ReadOpeningCheckpoint(Saved,SavedMemory,SavedMinute,SavedCompleted,SavedEnergy,SavedNeeds);
  UpdateOpeningLighting();
  if(auto* PC=Cast<APlayerController>(NewPlayer)){PC->bShowMouseCursor=true;PC->bEnableClickEvents=true;PC->bEnableTouchEvents=true;FInputModeGameAndUI InputMode;InputMode.SetHideCursorDuringCapture(false);PC->SetInputMode(InputMode);PC->SetIgnoreMoveInput(true);PC->SetIgnoreLookInput(true);}
  NewPlayer->SetControlRotation(FRotator(-8,0,0));
@@ -314,7 +325,7 @@ bool ACrossingOpeningGameMode::CanChooseOpening()const{
 }
 bool ACrossingOpeningGameMode::Advance(ECrossingOpeningStage Next,const FVector& Destination){
  if(!MoveTo(Destination,Next))return false;
- ResetOpeningActivities();Stage=Next;PinnedRegion=-1;SaveOpening();BeginOpeningCinematic();return true;
+ ApplyOpeningNeedsTransition(Next);ResetOpeningActivities();Stage=Next;PinnedRegion=-1;SaveOpening();BeginOpeningCinematic();return true;
 }
 bool ACrossingOpeningGameMode::MoveTo(const FVector& Pos,ECrossingOpeningStage TargetStage){
  auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr;
@@ -354,7 +365,7 @@ bool ACrossingOpeningGameMode::ChooseOpening(int32 Index){
  if(Node<0)return CrossingOpeningQuests::Terminal(Current)&&Index==0&&NewOpening();
  const auto Next=static_cast<ECrossingOpeningStage>(Node);
  if(Current==6||Current==7){
-  ResetOpeningActivities();Stage=Next;PinnedRegion=-1;SaveOpening();BeginOpeningCinematic();return true;
+  ApplyOpeningNeedsTransition(Next);ResetOpeningActivities();Stage=Next;PinnedRegion=-1;SaveOpening();BeginOpeningCinematic();return true;
  }
  return Advance(Next,OpeningCheckpointPosition(Next));
 }
@@ -378,7 +389,7 @@ namespace {
 }
 void ACrossingOpeningGameMode::SaveOpening(){
  RefreshOpeningNPCs(Geometry,Origin,Stage,DialogueMemory,CompletedChallenges,IsOpeningAbilityActive());
- const bool bSaved=WriteOpeningCheckpoint(Stage,DialogueMemory,GetOpeningMinute(),CompletedChallenges,Energy);
+ const bool bSaved=WriteOpeningCheckpoint(Stage,DialogueMemory,GetOpeningMinute(),CompletedChallenges,Energy,Needs);
  if(bSaved)bCheckpointAvailable=true;
  SaveStatus=bSaved?TEXT("Checkpoint saved"):TEXT("Checkpoint write failed");
  if(!bSaved)UE_LOG(LogTemp,Warning,TEXT("Opening checkpoint write failed"));
@@ -388,11 +399,12 @@ bool ACrossingOpeningGameMode::HasOpeningCheckpoint()const{
 }
 bool ACrossingOpeningGameMode::ContinueOpening(){
  ECrossingOpeningStage Saved;uint8 SavedMemory=0,SavedCompleted=0;int32 SavedMinute=480,SavedEnergy=100;
- if(!bBuilt||!ReadOpeningCheckpoint(Saved,SavedMemory,SavedMinute,SavedCompleted,SavedEnergy)||!MoveTo(OpeningCheckpointPosition(Saved),Saved)){
+ CrossingOpeningNeeds::State SavedNeeds;
+ if(!bBuilt||!ReadOpeningCheckpoint(Saved,SavedMemory,SavedMinute,SavedCompleted,SavedEnergy,SavedNeeds)||!MoveTo(OpeningCheckpointPosition(Saved),Saved)){
   SaveStatus=TEXT("No valid checkpoint or restore failed");return false;
  }
  CloseOpeningSettings();CloseOpeningMap();PinnedRegion=-1;FinishOpeningCinematic(false);StopOpeningVoice();LastVoiceLine=-1;
- ResetOpeningActivities();CompletedChallenges=SavedCompleted;Energy=SavedEnergy;
+ ResetOpeningActivities();CompletedChallenges=SavedCompleted;Energy=SavedEnergy;Needs=SavedNeeds;
  Stage=Saved;DialogueMemory=SavedMemory;WorldMinute=SavedMinute;LastLightingMinute=-1;UpdateOpeningLighting();
  if(bOpeningMenu){
   bOpeningMenu=false;
@@ -404,7 +416,7 @@ bool ACrossingOpeningGameMode::ContinueOpening(){
 bool ACrossingOpeningGameMode::NewOpening(){
  if(!bBuilt||!MoveTo(FVector::ZeroVector,ECrossingOpeningStage::Farm)){SaveStatus=TEXT("New game failed");return false;}
  CloseOpeningSettings();CloseOpeningMap();PinnedRegion=-1;FinishOpeningCinematic(false);StopOpeningVoice();LastVoiceLine=-1;
- ResetOpeningActivities();CompletedChallenges=0;Energy=100;
+ ResetOpeningActivities();CompletedChallenges=0;Energy=100;Needs=CrossingOpeningNeeds::State{};
  Stage=ECrossingOpeningStage::Farm;DialogueMemory=0;WorldMinute=CrossingOpeningClock::StartMinute;LastLightingMinute=-1;UpdateOpeningLighting();
  if(bOpeningMenu){
   bOpeningMenu=false;
@@ -428,6 +440,7 @@ bool ACrossingOpeningGameMode::ChooseOptionalDialogue(){
  const unsigned Flag=NextOptional(static_cast<int>(Stage),DialogueMemory);
  if(!Flag||!Valid(static_cast<int>(Stage),DialogueMemory|Flag))return false;
  DialogueMemory=static_cast<uint8>(DialogueMemory|Flag);
+ if(Flag==YamenPromise)CrossingOpeningNeeds::Enter(Needs,6,DialogueMemory);
  SaveOpening();return true;
 }
 FString ACrossingOpeningGameMode::GetOpeningRelationshipText()const{
@@ -734,10 +747,35 @@ void ACrossingOpeningGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
 FString ACrossingOpeningGameMode::GetOpeningStreamingText()const{
  return FString::Printf(TEXT("Cell: %d | Actors: %d | RAM: %llu MB"),LoadedCell+1,Geometry.Num(),static_cast<unsigned long long>(OpeningProcessRamMB));
 }
+void ACrossingOpeningGameMode::ApplyOpeningNeedsTransition(ECrossingOpeningStage Next){
+ const int From=CrossingOpeningNeeds::Dimension(static_cast<int>(Stage)),To=CrossingOpeningNeeds::Dimension(static_cast<int>(Next));
+ CrossingOpeningNeeds::Cross(Needs,From,To);
+ CrossingOpeningNeeds::Enter(Needs,static_cast<int>(Next),DialogueMemory);
+}
+void ACrossingOpeningGameMode::ToggleOpeningNeeds(){
+ if(IsOpeningNeedsOpen()){CloseOpeningMap();return;}
+ if(!bOpeningMapOpen)ToggleOpeningMap();
+ if(bOpeningMapOpen){bOpeningHistoryView=false;bOpeningNeedsView=true;}
+}
+bool ACrossingOpeningGameMode::DrinkOpeningWater(){
+ if(!IsOpeningNeedsOpen()||!CrossingOpeningNeeds::Drink(Needs,static_cast<int>(Stage)))return false;
+ SaveOpening();return true;
+}
+bool ACrossingOpeningGameMode::RestOpening(){
+ if(!IsOpeningNeedsOpen()||!CrossingOpeningNeeds::Rest(Needs))return false;
+ SaveOpening();return true;
+}
+float ACrossingOpeningGameMode::GetOpeningNeedRatio(int32 Index)const{
+ switch(Index){case 0:return Needs.hunger/100.f;case 1:return Needs.fatigue/100.f;case 2:return Needs.stress/100.f;case 3:return Needs.restroom/100.f;default:return 0.f;}
+}
+FString ACrossingOpeningGameMode::GetOpeningNeedsText()const{
+ if(Needs.due)return FString::Printf(TEXT("Crossings: %d | Water consequence pending: %d crossing(s)"),Needs.crossings,Needs.due-Needs.crossings);
+ return FString::Printf(TEXT("Crossings: %d | No pending water consequence"),Needs.crossings);
+}
 void ACrossingOpeningGameMode::ToggleOpeningHistory(){
  if(IsOpeningHistoryOpen()){CloseOpeningMap();return;}
  if(!bOpeningMapOpen)ToggleOpeningMap();
- if(bOpeningMapOpen){bOpeningHistoryView=true;HistorySelection=static_cast<int>(Stage);}
+ if(bOpeningMapOpen){bOpeningNeedsView=false;bOpeningHistoryView=true;HistorySelection=static_cast<int>(Stage);}
 }
 bool ACrossingOpeningGameMode::InspectOpeningHistory(int32 Node){
  if(!IsOpeningHistoryOpen()||!CrossingOpeningHistory::Visited(static_cast<int>(Stage),Node))return false;
@@ -760,6 +798,7 @@ FString ACrossingOpeningGameMode::GetOpeningHistoryEvidence()const{
  if(M&2u)Evidence+=TEXT("Asked Yamen. ");
  if(M&8u)Evidence+=TEXT("Promise to listen. ");
  if(T)Evidence+=TEXT("Trial completed. ");
+ if(Needs.drinkStage&&HistorySelection==Needs.drinkStage-1)Evidence+=TEXT("Drank water. Deferred effect recorded. ");
  if(Evidence.IsEmpty())Evidence=TEXT("No recorded optional actions here.");
  return Evidence;
 }
@@ -776,13 +815,13 @@ void ACrossingOpeningGameMode::ToggleOpeningMap(){
 }
 void ACrossingOpeningGameMode::CloseOpeningMap(){
  if(!bOpeningMapOpen)return;
- bOpeningMapOpen=false;bOpeningHistoryView=false;
+ bOpeningMapOpen=false;bOpeningHistoryView=false;bOpeningNeedsView=false;
  if(auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr){
   PC->SetIgnoreMoveInput(false);PC->SetIgnoreLookInput(false);
  }
 }
 bool ACrossingOpeningGameMode::PinOpeningRegion(int32 Region){
- if(!bOpeningMapOpen||bOpeningHistoryView||!CrossingOpeningMap::CanPin(static_cast<int>(Stage),Region))return false;
+ if(!bOpeningMapOpen||bOpeningHistoryView||bOpeningNeedsView||!CrossingOpeningMap::CanPin(static_cast<int>(Stage),Region))return false;
  PinnedRegion=PinnedRegion==Region?-1:Region;
  CloseOpeningMap();return true;
 }
@@ -923,8 +962,9 @@ void ACrossingOpeningGameMode::UpdateOpeningActivities(float DeltaSeconds){
   if(AbilityRemaining<=0.f)RefreshOpeningNPCs(Geometry,Origin,Stage,DialogueMemory,CompletedChallenges,false);
  }else if(Power::Unlocked(static_cast<int>(Stage))&&Energy<100){
   EnergyRegenElapsed+=Step;
-  const int Points=FMath::FloorToInt(EnergyRegenElapsed*5.f);
-  if(Points>0){Energy=Power::Recover(Energy,Points);EnergyRegenElapsed-=Points/5.f;}
+  const float Rate=static_cast<float>(CrossingOpeningNeeds::Regen(Needs));
+  const int Points=FMath::FloorToInt(EnergyRegenElapsed*Rate);
+  if(Points>0){Energy=Power::Recover(Energy,Points);EnergyRegenElapsed-=Points/Rate;}
  }
  if(ChallengeRemaining>0.f){
   ChallengeRemaining=FMath::Max(0.f,ChallengeRemaining-Step);
@@ -962,7 +1002,10 @@ void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
   }
  }
  if(bBuilt&&!bOpeningMenu){
-  if(!IsOpeningCinematic()&&!bOpeningMapOpen&&!bOpeningSettingsOpen)WorldMinute=CrossingOpeningClock::Advance(WorldMinute,DeltaSeconds);
+  if(!IsOpeningCinematic()&&!bOpeningMapOpen&&!bOpeningSettingsOpen){
+   const int Before=GetOpeningMinute();WorldMinute=CrossingOpeningClock::Advance(WorldMinute,DeltaSeconds);
+   CrossingOpeningNeeds::Elapse(Needs,Before,GetOpeningMinute());
+  }
   UpdateOpeningLighting();
   UpdateOpeningAudio();
   UpdateOpeningVoice(DeltaSeconds);
@@ -995,7 +1038,14 @@ void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
    else if(PC->WasInputKeyJustPressed(EKeys::R)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top))ResetOpeningPreferences();
    return;
   }
+  if(PC->WasInputKeyJustPressed(EKeys::N)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Down)){ToggleOpeningNeeds();return;}
   if(PC->WasInputKeyJustPressed(EKeys::J)||PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Left)){ToggleOpeningHistory();return;}
+  if(IsOpeningNeedsOpen()){
+   if(PC->WasInputKeyJustPressed(EKeys::Escape)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right)||PC->WasInputKeyJustPressed(EKeys::M))CloseOpeningMap();
+   else if(PC->WasInputKeyJustPressed(EKeys::D)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom))DrinkOpeningWater();
+   else if(PC->WasInputKeyJustPressed(EKeys::R)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top))RestOpening();
+   return;
+  }
   if(IsOpeningHistoryOpen()){
    if(PC->WasInputKeyJustPressed(EKeys::Escape)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right)||PC->WasInputKeyJustPressed(EKeys::M))CloseOpeningMap();
    else if(PC->WasInputKeyJustPressed(EKeys::Left)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left)){const int P=CrossingOpeningHistory::Nodes[HistorySelection].parent;if(P>=0)InspectOpeningHistory(P);}
