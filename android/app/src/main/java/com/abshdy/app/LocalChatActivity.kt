@@ -300,6 +300,8 @@ class LocalChatActivity : Activity() {
                 .setMessage(LocalCommandRunner.HELP).setPositiveButton("OK", null).show()
         }
         quickActions.addView(commandButton,LinearLayout.LayoutParams(0,-2,1f))
+        toolsPanel.addView(sectionLabel("AI Hub — المساعدون الخارجيون",true))
+        toolsPanel.addView(button("إدارة المساعدين / AI Hub") { showAiHub() })
         toolsPanel.addView(sectionLabel("الرؤية والصوت / Vision & voice",true))
         toolsVision=button("تحليل صورة أو كاميرا أو شاشة / Vision") { navigate(AssistantPage.CHAT); chooseImageTask() }
         toolsPanel.addView(toolsVision)
@@ -368,10 +370,91 @@ class LocalChatActivity : Activity() {
         homeVision=button("الرؤية المحلية / Analyze image") { navigate(AssistantPage.CHAT); chooseImageTask() }
         panel.addView(homeVision)
         panel.addView(button("أدوات الجهاز / Device tools") { navigate(AssistantPage.TOOLS) })
+        panel.addView(button("AI Hub / المساعدون الخارجيون") { showAiHub() })
         panel.addView(button("النموذج والتخصيص / Settings") { navigate(AssistantPage.SETTINGS) })
         panel.addView(sectionLabel("خصوصية: لا يحتاج هذا الإصدار إلى اتصال بسيرفر ولا يملك إذن الإنترنت. / This build has no Internet permission."))
         return ScrollView(this).apply { addView(panel); isFillViewport=true }
     }
+    private fun readAiHub(): MutableList<AssistantRegistration> {
+        val entries=mutableListOf<AssistantRegistration>()
+        runCatching {
+            val array=JSONArray(prefs.getString("ai_hub_roster","[]") ?: "[]")
+            for(i in 0 until minOf(array.length(),AiHubPolicy.MAX_ASSISTANTS)) {
+                val row=array.optJSONObject(i) ?: continue
+                val entry=AiHubPolicy.registration(row.optString("name"),row.optString("connector"),row.optString("note")) ?: continue
+                if(AiHubPolicy.canAdd(entries,entry))entries.add(entry)
+            }
+        }
+        return entries
+    }
+    private fun saveAiHub(entries: List<AssistantRegistration>) {
+        val array=JSONArray()
+        entries.forEach { array.put(JSONObject().put("name",it.name).put("connector",it.connector.name).put("note",it.note)) }
+        prefs.edit().putString("ai_hub_roster",array.toString()).apply()
+    }
+    private fun showAiHub() {
+        val entries=readAiHub()
+        val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(16),dp(8),dp(16),dp(8)) }
+        panel.addView(TextView(this).apply {
+            text="سجل مساعدًا خارجيًا مثل Jarvis. هذا الإصدار لا يتصل بالشبكة؛ التسجيل لا يمنح صلاحيات أو ينفذ أوامر. / Register assistants locally; pairing and transport are not active."
+            setPadding(0,0,0,dp(12))
+        })
+        if(entries.isEmpty()) panel.addView(TextView(this).apply { text="لا يوجد مساعد مسجل / No assistants registered" })
+        val dialog=AlertDialog.Builder(this).setTitle("AI Hub").setView(ScrollView(this).apply { addView(panel) })
+            .setNegativeButton("إغلاق / Close",null).setPositiveButton("إضافة / Add",null).create()
+        for((index,entry) in entries.withIndex()) {
+            val label=TextView(this).apply {
+                text=entry.name+" • "+entry.connector.label+"\n"+AiHubPolicy.CONNECTION_STATUS+
+                    if(entry.note.isBlank())"" else "\n"+entry.note
+                setPadding(0,dp(10),0,dp(4))
+            }
+            panel.addView(label)
+            panel.addView(Button(this).apply {
+                text="حذف / Remove"; setAllCaps(false)
+                setOnClickListener {
+                    AlertDialog.Builder(this@LocalChatActivity).setMessage("حذف ${entry.name} من القائمة؟ / Remove registration?")
+                        .setNegativeButton("إلغاء / Cancel",null)
+                        .setPositiveButton("حذف / Remove") { _,_ ->
+                            entries.removeAt(index); saveAiHub(entries); dialog.dismiss(); showAiHub()
+                        }.show()
+                }
+            })
+        }
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled=entries.size<AiHubPolicy.MAX_ASSISTANTS
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { dialog.dismiss(); addAiHubAssistant() }
+    }
+    private fun addAiHubAssistant() {
+        val panel=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(20),dp(8),dp(20),dp(8)) }
+        val name=EditText(this).apply {
+            hint="اسم المساعد / Assistant name"; setSingleLine(true)
+            filters=arrayOf(android.text.InputFilter.LengthFilter(48))
+        }
+        val connector=android.widget.Spinner(this)
+        connector.adapter=android.widget.ArrayAdapter(this,android.R.layout.simple_spinner_dropdown_item,
+            AssistantConnector.values().map { it.label })
+        val note=EditText(this).apply {
+            hint="اسم الجهاز أو وصف اختياري / Device or note"; setSingleLine(true)
+            filters=arrayOf(android.text.InputFilter.LengthFilter(120))
+        }
+        panel.addView(name); panel.addView(connector); panel.addView(note)
+        panel.addView(TextView(this).apply { text="لا تكتب مفاتيح أو كلمات مرور هنا. / Do not enter secrets." })
+        val dialog=AlertDialog.Builder(this).setTitle("إضافة مساعد / Add assistant").setView(panel)
+            .setNegativeButton("إلغاء / Cancel") { _,_ -> showAiHub() }
+            .setPositiveButton("حفظ / Save",null).create()
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val kind=AssistantConnector.values().getOrNull(connector.selectedItemPosition)
+            val entry=kind?.let { AiHubPolicy.registration(name.text.toString(),it.name,note.text.toString()) }
+            val entries=readAiHub()
+            if(entry==null || !AiHubPolicy.canAdd(entries,entry)) {
+                name.error="اسم صالح وغير مكرر مطلوب / Valid unique name required"
+            } else {
+                entries.add(entry); saveAiHub(entries); dialog.dismiss(); showAiHub()
+            }
+        }
+    }
+
     private fun refreshDashboard() {
         if(!::dashboardState.isInitialized)return
         val current=AvatarPolicy.state(busy,inference,voicePhase)
