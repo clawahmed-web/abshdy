@@ -106,7 +106,9 @@ def main():
             if not valid(path, item):
                 raise ValueError(f'Missing or corrupt: {path}')
         else:
-            print(role, relative, acquire(path, url, item), flush=True)
+            seed = ROOT/'ThirdParty/Rocketbox'/role/relative
+            opener = (lambda *args, **kwargs: seed.open('rb')) if seed.is_file() else urlopen
+            print(role, relative, acquire(path, url, item, opener), flush=True)
     print(f'{len(jobs)} files; {sum(j[3]["size"] for j in jobs)} bytes; ' + ('planned only' if a.dry_run else 'verified'))
 
 
