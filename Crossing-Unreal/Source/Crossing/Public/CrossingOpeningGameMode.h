@@ -54,9 +54,18 @@ public:
  UFUNCTION(BlueprintPure) bool IsOpeningCinematic()const{return CinematicDuration>0.f;}
  UFUNCTION(BlueprintPure) float GetOpeningCinematicProgress()const;
  UFUNCTION(BlueprintCallable) void SkipOpeningCinematic();
+ UFUNCTION(BlueprintPure) bool IsOpeningMapOpen()const{return bOpeningMapOpen;}
+ UFUNCTION(BlueprintCallable) void ToggleOpeningMap();
+ UFUNCTION(BlueprintCallable) bool PinOpeningRegion(int32 Region);
+ UFUNCTION(BlueprintPure) int32 GetOpeningPinnedRegion()const{return PinnedRegion;}
+ FVector GetOpeningMapOrigin()const{return Origin;}
+ bool GetOpeningWaypoint(FVector& WorldPosition)const;
  UPROPERTY(EditDefaultsOnly,Category="Crossing|Dialogue") TObjectPtr<UFont> ArabicSubtitleFont;
  UPROPERTY(EditDefaultsOnly,Category="Crossing|Opening Audio") TMap<FName,TSoftObjectPtr<USoundBase>> OpeningAudioOverrides;
 private:
+ bool bOpeningMapOpen=false;
+ int32 PinnedRegion=-1;
+ void CloseOpeningMap();
  UPROPERTY() TObjectPtr<ACameraActor> OpeningCinematicCamera;
  TWeakObjectPtr<APlayerController> CinematicController;
  float CinematicElapsed=0.f;
