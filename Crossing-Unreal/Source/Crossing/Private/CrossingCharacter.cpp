@@ -76,7 +76,7 @@ void ACrossingCharacter::SetupPlayerInputComponent(UInputComponent* Input) {
  Input->BindAction("ThirdChoice",IE_Pressed,this,&ACrossingCharacter::ChooseThird);
 }
 bool ACrossingCharacter::CanMove() const {
- if(const auto* Opening=GetWorld()?GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>():nullptr)return !Opening->IsOpeningMenu()&&!Opening->IsOpeningCinematic();
+ if(const auto* Opening=GetWorld()?GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>():nullptr)return !Opening->IsOpeningMenu()&&!Opening->IsOpeningCinematic()&&!Opening->IsOpeningMapOpen();
  if(const auto* PC=Cast<ACrossingPlayerController>(Controller))if(PC->IsOverlayOpen())return false;
  const UGameInstance* GI=GetGameInstance();
  const UMarketStory* S=GI?GI->GetSubsystem<UMarketStory>():nullptr;
