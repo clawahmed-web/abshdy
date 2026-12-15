@@ -13,6 +13,20 @@ void ACrossingOpeningHUD::DrawHUD(){
  auto* Font=GEngine?GEngine->GetMediumFont():nullptr;
  auto* Small=GEngine?GEngine->GetSmallFont():nullptr;
  DrawText(TEXT("CROSSING | Opening prototype"),FLinearColor::Yellow,X,Y,Font);
+ if(GM->IsOpeningMenu()){
+  const bool bCanContinue=GM->HasOpeningCheckpoint();
+  DrawText(bCanContinue?TEXT("Saved journey available. New Game replaces it."):TEXT("No valid saved journey."),FLinearColor::White,X,Y+30,Small);
+  const float BW=(W-24.f)/2.f,BY=Y+60.f;
+  DrawRect(bCanContinue?FLinearColor(.12f,.32f,.23f):FLinearColor(.12f,.12f,.12f),X,BY,BW,38.f);
+  DrawText(TEXT("Continue Game [F9]"),bCanContinue?FLinearColor::White:FLinearColor::Gray,X+8,BY+10,Small);
+  if(bCanContinue)AddHitBox(FVector2D(X,BY),FVector2D(BW,38.f),TEXT("OpeningContinue"),true);
+  DrawRect(FLinearColor(.12f,.17f,.21f),X+BW+8,BY,BW,38.f);
+  DrawText(TEXT("New Game"),FLinearColor::White,X+BW+16,BY+10,Small);
+  AddHitBox(FVector2D(X+BW+8,BY),FVector2D(BW,38.f),TEXT("OpeningNew"),true);
+  DrawText(GM->GetOpeningSaveStatus(),FLinearColor::Yellow,X,Y-30.f,Small);
+  return;
+ }
+ DrawText(GM->GetOpeningSaveStatus(),FLinearColor::Yellow,X,Y-30.f,Small);
  FVector Target;
  if(PlayerOwner&&GM->GetObjectiveMarker(Target)){
   FVector2D Screen;
@@ -64,7 +78,9 @@ void ACrossingOpeningHUD::DrawHUD(){
 void ACrossingOpeningHUD::NotifyHitBoxClick(FName BoxName){
  Super::NotifyHitBoxClick(BoxName);
  if(auto* GM=GetWorld()?GetWorld()->GetAuthGameMode<ACrossingOpeningGameMode>():nullptr){
-  if(BoxName==TEXT("Opening0"))GM->ChooseOpening(0);
+  if(BoxName==TEXT("OpeningContinue"))GM->ContinueOpening();
+  else if(BoxName==TEXT("OpeningNew"))GM->NewOpening();
+  else if(BoxName==TEXT("Opening0"))GM->ChooseOpening(0);
   else if(BoxName==TEXT("Opening1"))GM->ChooseOpening(1);
  }
 }
