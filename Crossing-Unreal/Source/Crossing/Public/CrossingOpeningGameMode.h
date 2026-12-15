@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
 #include "CrossingOpeningSettings.h"
+#include "CrossingOpeningNeeds.h"
 #include "CrossingOpeningGameMode.generated.h"
 class UStaticMesh;
 class UMaterialInterface;
@@ -59,6 +60,12 @@ public:
  UFUNCTION(BlueprintPure) bool IsOpeningMapOpen()const{return bOpeningMapOpen;}
  UFUNCTION(BlueprintCallable) void ToggleOpeningMap();
  UFUNCTION(BlueprintCallable) void ToggleOpeningHistory();
+ UFUNCTION(BlueprintCallable) void ToggleOpeningNeeds();
+ UFUNCTION(BlueprintPure) bool IsOpeningNeedsOpen()const{return bOpeningMapOpen&&bOpeningNeedsView;}
+ UFUNCTION(BlueprintCallable) bool DrinkOpeningWater();
+ UFUNCTION(BlueprintCallable) bool RestOpening();
+ UFUNCTION(BlueprintPure) float GetOpeningNeedRatio(int32 Index)const;
+ UFUNCTION(BlueprintPure) FString GetOpeningNeedsText()const;
  UFUNCTION(BlueprintPure) bool IsOpeningHistoryOpen()const{return bOpeningMapOpen&&bOpeningHistoryView;}
  UFUNCTION(BlueprintPure) int32 GetOpeningHistorySelection()const{return HistorySelection;}
  UFUNCTION(BlueprintCallable) bool InspectOpeningHistory(int32 Node);
@@ -109,6 +116,9 @@ private:
  bool CanUseOpeningActivities()const;
  bool bOpeningMapOpen=false;
  bool bOpeningHistoryView=false;
+ bool bOpeningNeedsView=false;
+ CrossingOpeningNeeds::State Needs;
+ void ApplyOpeningNeedsTransition(ECrossingOpeningStage Next);
  int32 HistorySelection=0;
  int32 PinnedRegion=-1;
  void CloseOpeningMap();
