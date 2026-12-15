@@ -29,6 +29,7 @@
 #include "CrossingOpeningReactions.h"
 #include "CrossingOpeningHUD.h"
 #include "CrossingCharacter.h"
+#include "CrossingAppearanceProfile.h"
 #include "CrossingNPC.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/SkyLight.h"
@@ -176,6 +177,10 @@ bool ACrossingOpeningGameMode::ResetOpeningAutomationStorage(){
 void ACrossingOpeningGameMode::RestartPlayer(AController* NewPlayer){
  Super::RestartPlayer(NewPlayer);
  if(!IsValid(NewPlayer)||!IsValid(NewPlayer->GetPawn())||bBuilt)return;
+ PrepareOpeningArt();
+ if(auto* Khaled=Cast<ACrossingCharacter>(NewPlayer->GetPawn()))if(auto* Profile=OpeningAppearances.FindRef(TEXT("Khaled")).Get()){
+  if(!Khaled->ApplyProfile(Profile))UE_LOG(LogTemp,Warning,TEXT("Opening Khaled appearance rejected; existing body retained"));
+ }
  Origin=NewPlayer->GetPawn()->GetActorLocation();if(!Build()){UE_LOG(LogTemp,Error,TEXT("Opening initial cell build failed"));return;}bBuilt=true;
  ECrossingOpeningStage Saved;uint8 SavedMemory=0;int32 SavedMinute=480,SavedEnergy=100;uint8 SavedCompleted=0;CrossingOpeningNeeds::State SavedNeeds;CrossingOpeningInventory::State SavedInventory;CrossingOpeningEnvironment::State SavedEnvironment;bCheckpointAvailable=ReadOpeningCheckpoint(Saved,SavedMemory,SavedMinute,SavedCompleted,SavedEnergy,SavedNeeds,SavedInventory,SavedEnvironment);
  UpdateOpeningLighting();
@@ -183,7 +188,67 @@ void ACrossingOpeningGameMode::RestartPlayer(AController* NewPlayer){
  NewPlayer->SetControlRotation(FRotator(-8,0,0));
  LoadOpeningPreferences();
 }
-void ACrossingOpeningGameMode::Piece(const FVector& Pos,const FVector& Size,const FLinearColor& Color,bool bSolid,bool bRound){
+namespace {
+ template<typename T>
+ T* OpeningArtAsset(const TMap<FName,TSoftObjectPtr<T>>& Overrides,FName Key,const TCHAR* Folder,const TCHAR* Prefix){
+  if(const auto* Override=Overrides.Find(Key))if(auto* Asset=Override->LoadSynchronous())return Asset;
+  const FString Name=FString(Prefix)+Key.ToString();
+  const FString Path=FString::Printf(TEXT("/Game/Generated/OpeningArt/%s/%s.%s"),Folder,*Name,*Name);
+  return LoadObject<T>(nullptr,*Path,nullptr,LOAD_NoWarn|LOAD_Quiet);
+ }
+}
+void ACrossingOpeningGameMode::PrepareOpeningArt(){
+ OpeningSurfaces.Reset();OpeningDecor.Reset();OpeningAppearances.Reset();
+ for(const TCHAR* Key:{TEXT("Earth"),TEXT("Sand"),TEXT("Stone"),TEXT("Crop"),TEXT("Water"),TEXT("Wood"),TEXT("Gold"),TEXT("Fabric")})
+  if(auto* Asset=OpeningArtAsset(OpeningSurfaceOverrides,FName(Key),TEXT("Materials"),TEXT("M_")))OpeningSurfaces.Add(FName(Key),Asset);
+ for(const TCHAR* Key:{TEXT("Rock"),TEXT("Reeds")})
+  if(auto* Asset=OpeningArtAsset(OpeningDecorOverrides,FName(Key),TEXT("Meshes"),TEXT("SM_")))OpeningDecor.Add(FName(Key),Asset);
+ for(const TCHAR* Key:{TEXT("Khaled"),TEXT("Traveller"),TEXT("GuardWest"),TEXT("GuardEast"),TEXT("King"),TEXT("Yamen")})
+  if(auto* Asset=OpeningArtAsset(OpeningAppearanceOverrides,FName(Key),TEXT("Profiles"),TEXT("DA_")))OpeningAppearances.Add(FName(Key),Asset);
+ UE_LOG(LogTemp,Display,TEXT("Opening art resolved: %d/8 surfaces, %d/2 decor meshes, %d/6 profiles"),OpeningSurfaces.Num(),OpeningDecor.Num(),OpeningAppearances.Num());
+}
+FString ACrossingOpeningGameMode::GetOpeningArtText()const{
+ return FString::Printf(TEXT("Art slots: %d/8 materials | %d/2 meshes | %d/6 profiles"),OpeningSurfaces.Num(),OpeningDecor.Num(),OpeningAppearances.Num());
+}
+void ACrossingOpeningGameMode::ApplyOpeningSurface(AStaticMeshActor* Actor,FName Surface,const FVector& Size){
+ if(!IsValid(Actor)||Surface.IsNone())return;
+ auto* Base=OpeningSurfaces.FindRef(Surface).Get();if(!IsValid(Base))return;
+ auto* Component=Actor->GetStaticMeshComponent();if(!Component)return;
+ if(auto* MID=UMaterialInstanceDynamic::Create(Base,Actor)){
+  MID->SetScalarParameterValue(TEXT("Tile"),FMath::Clamp(static_cast<float>(Size.GetMax()/200.0),1.f,12.f));
+  Component->SetMaterial(0,MID);
+ }
+}
+void ACrossingOpeningGameMode::AddOpeningDecoration(FName Key,FName Surface,const FVector& Base,const FVector& Size,float Yaw){
+ auto* Mesh=OpeningDecor.FindRef(Key).Get();if(!IsValid(Mesh)||!GetWorld())return;
+ const auto Bounds=Mesh->GetBounds();
+ const FVector Dimensions=Bounds.BoxExtent*2.0;
+ if(Dimensions.GetMin()<=.01||Size.GetMin()<=0.)return;
+ const FVector Scale=Size/Dimensions;
+ const FRotator Rotation(0,Yaw,0);
+ // Align the imported mesh's actual bottom to the authored base, regardless of pivot.
+ const FVector Offset=Rotation.RotateVector(FVector(-Bounds.Origin.X*Scale.X,-Bounds.Origin.Y*Scale.Y,-(Bounds.Origin.Z-Bounds.BoxExtent.Z)*Scale.Z));
+ FActorSpawnParameters Params;Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+ auto* Actor=GetWorld()->SpawnActor<AStaticMeshActor>(Origin+Base+Offset,Rotation,Params);if(!Actor)return;
+ auto* Component=Actor->GetStaticMeshComponent();Component->SetMobility(EComponentMobility::Movable);
+ Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);Component->SetCanEverAffectNavigation(false);
+ Component->SetStaticMesh(Mesh);Actor->SetActorScale3D(Scale);
+ Actor->Tags.Add(TEXT("OpeningArtDecor"));ApplyOpeningSurface(Actor,Surface,Size);Geometry.Add(Actor);
+}
+void ACrossingOpeningGameMode::DecorateOpeningCell(int32 CellId){
+ using CrossingOpeningStreaming::Cell;
+ const auto CellValue=static_cast<Cell>(CellId);
+ if(CellValue==Cell::Farm){
+  for(float Side:{-1.f,1.f})for(int32 I=0;I<5;++I)
+   AddOpeningDecoration(TEXT("Reeds"),TEXT("Crop"),FVector(1005,Side*(145+I*100),-95),FVector(45,50,65),I*37.f);
+  for(float Side:{-1.f,1.f})for(int32 I=0;I<2;++I)
+   AddOpeningDecoration(TEXT("Rock"),TEXT("Stone"),FVector(-900+I*200,Side*590,-95),FVector(85,65,40),I*71.f);
+ }else if(CellValue==Cell::DesertGate){
+  for(float Side:{-1.f,1.f})for(int32 I=0;I<6;++I)
+   AddOpeningDecoration(TEXT("Rock"),TEXT("Sand"),FVector(3650+I*430,Side*950,-95),FVector(90+I*11,70,45+I*5),I*53.f);
+ }
+}
+void ACrossingOpeningGameMode::Piece(const FVector& Pos,const FVector& Size,const FLinearColor& Color,bool bSolid,bool bRound,FName Surface){
  auto* Mesh=bRound?Sphere.Get():Cube.Get();if(!Mesh||!GetWorld()){bCellBuildFailed=true;return;}
  FActorSpawnParameters Params;Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
  auto* A=GetWorld()->SpawnActor<AStaticMeshActor>(Origin+Pos,FRotator::ZeroRotator,Params);if(!A){bCellBuildFailed=true;return;}
@@ -191,7 +256,7 @@ void ACrossingOpeningGameMode::Piece(const FVector& Pos,const FVector& Size,cons
  A->SetActorScale3D(Size/100.f);Component->SetCollisionEnabled(bSolid?ECollisionEnabled::QueryAndPhysics:ECollisionEnabled::NoCollision);
  Component->SetCanEverAffectNavigation(bSolid);
  if(Material){auto* MID=UMaterialInstanceDynamic::Create(Material,A);if(MID){MID->SetVectorParameterValue(TEXT("Color"),Color);MID->SetScalarParameterValue(TEXT("Roughness"),bSolid?.85f:.55f);Component->SetMaterial(0,MID);}}
- Geometry.Add(A);
+ ApplyOpeningSurface(A,Surface,Size);Geometry.Add(A);
 }
 bool ACrossingOpeningGameMode::BuildCell(int32 CellId){
  const auto Cell=static_cast<CrossingOpeningStreaming::Cell>(CellId);
@@ -208,14 +273,14 @@ bool ACrossingOpeningGameMode::BuildCell(int32 CellId){
 
  if(Cell==CrossingOpeningStreaming::Cell::Farm){
  // Farm and canal in a single continuous cell; water is a visual proxy, not fluid simulation.
- Piece(FVector(65,0,-110),FVector(2130,1300,30),Earth);
- Piece(FVector(300,0,-92),FVector(1250,180,6),Sand,false);
+ Piece(FVector(65,0,-110),FVector(2130,1300,30),Earth,true,false,TEXT("Earth"));
+ Piece(FVector(300,0,-92),FVector(1250,180,6),Sand,false,false,TEXT("Sand"));
  for(float Side:{-1.f,1.f})for(int32 I=0;I<8;++I){
-  Piece(FVector(-250+I*130,Side*350,-80),FVector(90,360,22),Crop,false);
+  Piece(FVector(-250+I*130,Side*350,-80),FVector(90,360,22),Crop,false,false,TEXT("Crop"));
  }
- Piece(FVector(940,0,-80),FVector(70,1300,60),Stone);
- Piece(FVector(1130,0,-80),FVector(70,1300,60),Stone);
- Piece(FVector(1035,0,-85),FVector(120,1300,8),Water,false);
+ Piece(FVector(940,0,-80),FVector(70,1300,60),Stone,true,false,TEXT("Stone"));
+ Piece(FVector(1130,0,-80),FVector(70,1300,60),Stone,true,false,TEXT("Stone"));
+ Piece(FVector(1035,0,-85),FVector(120,1300,8),Water,false,false,TEXT("Water"));
  Piece(FVector(1035,0,30),FVector(50,50,50),FLinearColor(.2f,.8f,1.f),false,true);
 
  Sign(FVector(1035,0,170),NSLOCTEXT("Opening","CanalMarker","Strange light"));
@@ -249,27 +314,27 @@ bool ACrossingOpeningGameMode::BuildCell(int32 CellId){
   Fill(FVector(1035,0,120),FLinearColor(.15f,.65f,1.f),1800.f,500.f);
  }else if(Cell==CrossingOpeningStreaming::Cell::DesertGate){
  // A separate desert cell, with a visible city-wall skyline.
- Piece(FVector(5000,0,-110),FVector(4000,2200,30),Sand);
+ Piece(FVector(5000,0,-110),FVector(4000,2200,30),Sand,true,false,TEXT("Sand"));
  // Catch floors below isolated cells prevent endless falling during greybox exploration.
 
  for(float Side:{-1.f,1.f}){
-  Piece(FVector(6400,Side*530,100),FVector(160,800,390),Stone);
-  Piece(FVector(6300,Side*150,100),FVector(220,180,390),Stone);
-  Piece(FVector(6400,Side*900,150),FVector(240,240,490),Stone);
+  Piece(FVector(6400,Side*530,100),FVector(160,800,390),Stone,true,false,TEXT("Stone"));
+  Piece(FVector(6300,Side*150,100),FVector(220,180,390),Stone,true,false,TEXT("Stone"));
+  Piece(FVector(6400,Side*900,150),FVector(240,240,490),Stone,true,false,TEXT("Stone"));
  }
- Piece(FVector(6400,0,260),FVector(160,300,60),Stone);
+ Piece(FVector(6400,0,260),FVector(160,300,60),Stone,true,false,TEXT("Stone"));
  // Additional visible geometry, all still greybox placeholders.
  for(int32 I=0;I<8;++I){
   const float X=3900.f+I*290.f;
-  Piece(FVector(X,-780,-85),FVector(230,340,55),Sand,false,true);
-  Piece(FVector(X+120,790,-80),FVector(270,380,70),Sand,false,true);
+  Piece(FVector(X,-780,-85),FVector(230,340,55),Sand,false,true,TEXT("Sand"));
+  Piece(FVector(X+120,790,-80),FVector(270,380,70),Sand,false,true,TEXT("Sand"));
  }
  for(float Side:{-1.f,1.f})for(int32 I=0;I<6;++I){
   const float Y=Side*(270.f+I*145.f);
-  Piece(FVector(6400,Y,317),FVector(165,75,74),Stone);
+  Piece(FVector(6400,Y,317),FVector(165,75,74),Stone,true,false,TEXT("Stone"));
  }
  for(float Side:{-1.f,1.f}){
-  Piece(FVector(6350,Side*150,295),FVector(250,215,40),Stone);
+  Piece(FVector(6350,Side*150,295),FVector(250,215,40),Stone,true,false,TEXT("Stone"));
   Person(FVector(6170,Side*140,-95),Side<0?FName(TEXT("GuardWest")):FName(TEXT("GuardEast")));
  }
  Person(FVector(4700,-100,-95),TEXT("Traveller"));
@@ -292,6 +357,7 @@ bool ACrossingOpeningGameMode::BuildCell(int32 CellId){
   if(bPalace)Fill(FVector(8550,0,280),FLinearColor(1.f,.72f,.35f),3500.f,850.f);
   else Fill(FVector(10650,0,240),FLinearColor(.55f,.65f,1.f),1600.f,650.f);
  }else return false;
+ if(!bCellBuildFailed)DecorateOpeningCell(CellId);
  return !bCellBuildFailed&&Geometry.Num()>Start;
 }
 void ACrossingOpeningGameMode::DestroyGeometryFrom(int32 Start){
@@ -323,6 +389,7 @@ void ACrossingOpeningGameMode::Person(const FVector& Pos,FName Role){
  const FTransform T(FRotator(0,180,0),Origin+Pos);
  auto* NPC=GetWorld()->SpawnActorDeferred<ACrossingNPC>(ACrossingNPC::StaticClass(),T,this,nullptr,ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
  if(!NPC){bCellBuildFailed=true;return;}NPC->CharacterId=Role;UGameplayStatics::FinishSpawningActor(NPC,T);Geometry.Add(NPC);
+ if(auto* Profile=OpeningAppearances.FindRef(Role).Get())if(!NPC->ApplyProfile(Profile))UE_LOG(LogTemp,Warning,TEXT("Opening NPC appearance rejected for %s; existing body retained"),*Role.ToString());
  if(OpeningCivilianBehavior)NPC->ConfigureOpeningBehavior(OpeningCivilianBehavior);
 }
 void ACrossingOpeningGameMode::Sign(const FVector& Pos,const FText& Label){
@@ -335,19 +402,19 @@ void ACrossingOpeningGameMode::BuildCityInteriors(int32 CellId){
  // Palace at x=8500; prison at x=10800. Separate rooms avoid accidental cross-scene entry.
  const bool bPalace=CellId==static_cast<int32>(CrossingOpeningStreaming::Cell::Palace);
  {const float X=bPalace?8500.f:10800.f;
-  Piece(FVector(X,0,-110),FVector(1600,1200,30),Stone);
-  Piece(FVector(X+760,0,115),FVector(60,1200,420),Stone);
-  for(float Side:{-1.f,1.f})Piece(FVector(X,Side*570,115),FVector(1600,60,420),Stone);
+  Piece(FVector(X,0,-110),FVector(1600,1200,30),Stone,true,false,TEXT("Stone"));
+  Piece(FVector(X+760,0,115),FVector(60,1200,420),Stone,true,false,TEXT("Stone"));
+  for(float Side:{-1.f,1.f})Piece(FVector(X,Side*570,115),FVector(1600,60,420),Stone,true,false,TEXT("Stone"));
  }
  if(bPalace){
  for(float Side:{-1.f,1.f})for(float X:{8050.f,8400.f,8750.f}) {
-  Piece(FVector(X,Side*410,85),FVector(95,95,360),Stone);
-  Piece(FVector(X,Side*410,270),FVector(125,125,25),Gold);
+  Piece(FVector(X,Side*410,85),FVector(95,95,360),Stone,true,false,TEXT("Stone"));
+  Piece(FVector(X,Side*410,270),FVector(125,125,25),Gold,true,false,TEXT("Gold"));
  }
- Piece(FVector(8550,0,-92),FVector(1100,190,5),Red,false);
- Piece(FVector(9020,0,-68),FVector(200,360,55),Gold);
- Piece(FVector(9050,0,10),FVector(80,105,125),Wood);
- Piece(FVector(9100,0,90),FVector(35,105,170),Gold);
+ Piece(FVector(8550,0,-92),FVector(1100,190,5),Red,false,false,TEXT("Fabric"));
+ Piece(FVector(9020,0,-68),FVector(200,360,55),Gold,true,false,TEXT("Gold"));
+ Piece(FVector(9050,0,10),FVector(80,105,125),Wood,true,false,TEXT("Wood"));
+ Piece(FVector(9100,0,90),FVector(35,105,170),Gold,true,false,TEXT("Gold"));
  Person(FVector(8890,0,-95),TEXT("King"));
  Person(FVector(8250,160,-95),TEXT("Traveller"));
  Sign(FVector(8890,0,170),NSLOCTEXT("Opening","RoyalMarker","Royal court"));
@@ -613,7 +680,8 @@ void ACrossingOpeningGameMode::UpdateOpeningLighting(){
  if(IsValid(OpeningSun)){
   OpeningSun->SetActorRotation(FRotator(-20.f-45.f*Daylight,-30.f,0.f));
   OpeningSun->GetLightComponent()->SetIntensity((.08f+2.92f*Daylight)*WeatherLight);
-  OpeningSun->GetLightComponent()->SetLightColor(FLinearColor(.35f+.65f*Daylight,.48f+.41f*Daylight,.85f-.11f*Daylight));
+  const bool bDesert=Area==Region::Desert;
+  OpeningSun->GetLightComponent()->SetLightColor(bDesert?FLinearColor(.46f+.54f*Daylight,.46f+.34f*Daylight,.78f-.19f*Daylight):FLinearColor(.35f+.65f*Daylight,.48f+.41f*Daylight,.85f-.11f*Daylight));
  }
  if(IsValid(OpeningSky))OpeningSky->GetLightComponent()->SetIntensity((.12f+.48f*Daylight)*WeatherLight);
 }
