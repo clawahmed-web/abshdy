@@ -12,8 +12,8 @@ func VoxelBoolean(a, b Mesh, op string, res int) (Mesh, error) {
 	if op != "union" && op != "difference" && op != "intersection" {
 		return a, errors.New("Unknown Boolean")
 	}
-	if res < 16 || res > 64 {
-		return a, errors.New("Resolution must be 16–64")
+	if res < 16 || res > 96 {
+		return a, errors.New("Resolution must be 16–96")
 	}
 	for _, m := range []Mesh{a, b} {
 		if e := validateAI(m); e != nil {
@@ -77,6 +77,7 @@ func VoxelBoolean(a, b Mesh, op string, res int) (Mesh, error) {
 		}
 		return out
 	}
+	if int64(len(a.F)+len(b.F))*int64(ny)*int64(nz)>800000000 { return a, errors.New("Boolean workload too large; reduce grid or simplify") }
 	aa, bb := occupancy(a), occupancy(b)
 	for i := range aa {
 		switch op {
