@@ -27,6 +27,11 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.google.ai.edge.litertlm.Engine
+import com.google.ai.edge.litertlm.Conversation
+import com.google.ai.edge.litertlm.MessageCallback
+import com.google.ai.edge.litertlm.RepetitionPenaltyConfig
+import com.google.ai.edge.litertlm.SamplerConfig
+import com.google.ai.edge.litertlm.ThinkingConfig
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Message
@@ -98,6 +103,8 @@ class LocalChatActivity : Activity() {
     private lateinit var avatarStyleButton: Button
     private var voicePhase=AvatarState.IDLE
     private var inference=false
+    @Volatile private var textRun: LocalGenerationRun? = null
+    @Volatile private var textConversation: Conversation? = null
     private var busy = false
     @Volatile private var disposed = false
     private lateinit var status: TextView
@@ -262,7 +269,7 @@ class LocalChatActivity : Activity() {
         question.setPadding(dp(12),dp(10),dp(12),dp(10))
         question.setMinHeight(dp(48))
         composer.addView(question,LinearLayout.LayoutParams(0,-2,1f))
-        send = button("إرسال / Send") { generate() }
+        send = button("إرسال / Send") { if(textRun!=null) stopTextGeneration() else generate() }
         composer.addView(send,LinearLayout.LayoutParams(-2,-2).apply { marginStart=dp(6) })
         chatPage.addView(composer)
         chatPage.addView(button("اختيار المساعد / Route task") { showTaskRouter() })
@@ -1306,8 +1313,8 @@ class LocalChatActivity : Activity() {
         modelGuide.isEnabled=!value
         clear.isEnabled=!value
         deleteModel.isEnabled=!value && model.isFile
-        send.isEnabled=!value
-        send.text=if(model.isFile) "إرسال / Send" else "تجهيز / Setup"
+        send.isEnabled=!value || textRun!=null
+        send.text=if(textRun!=null) "إيقاف / Stop" else if(model.isFile) "إرسال / Send" else "تجهيز / Setup"
         bundledSetup.isEnabled=!value && bundledAvailable && !model.isFile
         question.isEnabled=!value
         imageButton.isEnabled=DashboardPolicy.canOfferVision(model.isFile,isRecommendedTextOnlyModel(),value)
@@ -1769,36 +1776,73 @@ class LocalChatActivity : Activity() {
         val context = LocalContext.recent(history, maxPairs=2, maxChars=1000)
         history.add("user" to text); persist(); render()
         question.text.clear()
+        val run=LocalGenerationRun()
+        textRun=run
         setBusy(true,"جارٍ تشغيل النموذج على الجهاز…",thinking=true)
         worker.execute {
             try {
                 val active=ensureEngine(false)
                 val config = ConversationConfig(
                     systemInstruction = Contents.of("You are Abshdy, a helpful local assistant. Answer in the user's language, including Egyptian Arabic or English. Be concise unless detail is requested. Avoid repeating phrases. Do not invent facts."),
+                    samplerConfig = SamplerConfig(topK=40,topP=0.9,temperature=0.5),
+                    automaticToolCalling = false,
                     initialMessages = context.map { (role, value) ->
                         if (role == "user") Message.user(value) else Message.model(value)
                     }
                 )
-                val raw=active.createConversation(config).use { c -> c.sendMessage(text).toString().trim().take(6000) }
-                val answer=LocalResponsePolicy.clean(raw)
-                if(answer==null){
-                    finishWork("رد غير صالح أو متكرر؛ جرّب صياغة أخرى أو نموذجًا أقوى. / Invalid or repetitive response; retry or use a stronger model.")
-                    return@execute
+                active.createConversation(config).use { c ->
+                    textConversation=c
+                    try {
+                        if(!run.stopped.get()){
+                            c.sendMessageAsync(text,object:MessageCallback {
+                                override fun onMessage(message:Message){
+                                    if(run.stopped.get())return
+                                    val chunk=message.toString()
+                                    if(chunk.isEmpty())return
+                                    val partial=run.append(chunk)
+                                    runOnUiThread {
+                                        if(!disposed && textRun===run && !run.stopped.get())status.text=partial
+                                    }
+                                }
+                                override fun onDone(){run.done.countDown()}
+                                override fun onError(throwable:Throwable){run.failed.set(true);run.done.countDown()}
+                            },repetitionPenaltyConfig=RepetitionPenaltyConfig(repetitionPenalty=1.2f,windowSize=128),
+                                maxOutputToken=256,thinkingConfig=ThinkingConfig(enableThinking=false))
+                            if(run.stopped.get())runCatching { c.cancelProcess() }
+                            run.done.await()
+                        }
+                    } finally {textConversation=null}
                 }
-                finishWork("اكتمل الرد محليًا مع سياق المحادثة الأخيرة.") {
-                    history.add("assistant" to answer); while(history.size>40)history.removeAt(0)
-                    persist(); render()
+                val answer=if(run.stopped.get() || run.failed.get())null else LocalResponsePolicy.clean(run.snapshot())
+                finishWork(when {
+                    run.stopped.get()->"تم إيقاف الرد / Stopped"
+                    answer==null->"رد غير صالح أو متكرر / Invalid or repetitive response"
+                    else->"اكتمل الرد محليًا / Local response complete"
+                }){
+                    textRun=null
+                    if(answer!=null){
+                        history.add("assistant" to answer);while(history.size>40)history.removeAt(0)
+                        persist();render()
+                    }
                 }
             } catch (_:Exception) {
-                runCatching { engine?.close() }; engine=null
-                finishWork("تعذر تشغيل النموذج. تحقق من التوافق والذاكرة.")
+                runCatching { engine?.close() };engine=null
+                finishWork("تعذر تشغيل النموذج / Model failed"){textRun=null}
             } catch (_:OutOfMemoryError) {
-                runCatching { engine?.close() }; engine=null
-                finishWork("الذاكرة غير كافية. اختر نموذجًا أصغر.")
+                runCatching { engine?.close() };engine=null
+                finishWork("الذاكرة غير كافية / Insufficient memory"){textRun=null}
             } catch (_:LinkageError) {
-                finishWork("محرك التشغيل غير متوافق مع هذا الجهاز.")
+                finishWork("محرك التشغيل غير متوافق / Incompatible runtime"){textRun=null}
             }
         }
+    }
+    private fun stopTextGeneration(){
+        val run=textRun ?: return
+        run.stopped.set(true)
+        status.text="جارٍ إيقاف الرد / Stopping"
+        send.isEnabled=false
+        val c=textConversation
+        if(c!=null)Thread { runCatching { c.cancelProcess() } }.start()
     }
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
@@ -1820,6 +1864,7 @@ class LocalChatActivity : Activity() {
     }
 
     override fun onDestroy() {
+        stopTextGeneration()
         disposed=true
         directWikiClient?.cancel()
         disconnectPeer()
