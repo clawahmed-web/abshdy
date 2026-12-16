@@ -423,3 +423,7 @@ Historical status note dated 2026-12-04: at that checkpoint PATCH-015 had not st
 - The common store-only ZIP writer supports text and binary entries and is shared by 3MF and STL export. Tests cover CRC values, ZIP directory records, distinct filenames, millimeter transforms, mesh closure, unsafe paths, duplicate entry names, size limits, and XML/3MF regression.
 - Focused 3D/UI tests passed 80/80. CI [47620938069](https://github.com/clawahmed-web/abshdy/actions/runs/47620938069), OCR [47620938222](https://github.com/clawahmed-web/abshdy/actions/runs/47620938222), and preview [preview-68264ed5a4c4](https://github.com/clawahmed-web/abshdy/releases/tag/preview-68264ed5a4c4) passed. The release contains the [APK](https://github.com/clawahmed-web/abshdy/releases/download/preview-68264ed5a4c4/Abshdy-Android-preview.apk), [source ZIP](https://github.com/clawahmed-web/abshdy/releases/download/preview-68264ed5a4c4/Abshdy-V120-source.zip), and [SHA-256 sums](https://github.com/clawahmed-web/abshdy/releases/download/preview-68264ed5a4c4/SHA256SUMS.txt).
 - No slicer import or physical print was performed. STL does not preserve colors; the multi-object 3MF export may preserve material colors in compatible slicers. TripoSR weights and real target-device inference remain unverified.
+
+
+## PATCH-068-H1
+Manual text chat transfer; candidate CI passed; device QA pending.

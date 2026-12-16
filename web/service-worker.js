@@ -1,5 +1,5 @@
-const CACHE = "abshdy-v120-shell-v10";
-const SHELL = ["/", "/style.css", "/app.js", "/workspace-home.js", "/photo-relief.js", "/obj-mesh.js", "/mesh-viewer.js", "/manifest.json"];
+const CACHE = "abshdy-v120-shell-v11";
+const SHELL = ["/", "/style.css", "/app.js", "/workspace-home.js", "/chat-transfer.js", "/photo-relief.js", "/obj-mesh.js", "/mesh-viewer.js", "/manifest.json"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
   self.skipWaiting();
