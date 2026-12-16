@@ -43,6 +43,7 @@ public:
  UFUNCTION(BlueprintPure) ECrossingOpeningStage GetStage()const{return Stage;}
  UFUNCTION(BlueprintCallable) bool ChooseOpening(int32 Index);
  UFUNCTION(BlueprintPure) bool CanChooseOpening()const;
+ UFUNCTION(BlueprintPure) FString GetOpeningChoiceLabel(int32 Index)const;
  UFUNCTION(BlueprintPure) float GetObjectiveDistance()const;
  UFUNCTION(BlueprintPure) bool GetObjectiveMarker(FVector& WorldPosition)const;
  UFUNCTION(BlueprintPure) bool IsOpeningMenu()const{return bOpeningMenu;}

@@ -322,34 +322,7 @@ void ACrossingOpeningHUD::DrawHUD(){
    DrawText(Hint,FLinearColor::Yellow,X,30.f,Font);
   }
  }
- FString Line,First,Second;
- switch(GM->GetStage()){
- case ECrossingOpeningStage::Farm:Line=TEXT("Khaled sees a strange light coming from the canal.");First=TEXT("Approach the canal");Second=TEXT("Go home");break;
- case ECrossingOpeningStage::Canal:Line=TEXT("His reflection appears. A hand pulls him into the water.");First=TEXT("Continue the crossing");break;
- case ECrossingOpeningStage::Desert:Line=TEXT("A lone traveller asks Khaled for help.");First=TEXT("Help the traveller");Second=TEXT("Choose the crime route [off-screen]");break;
- case ECrossingOpeningStage::CityEntry:Line=TEXT("The traveller has influence in the city. The guards let them in.");First=TEXT("Go to the palace");break;
- case ECrossingOpeningStage::Arrest:Line=TEXT("The guards recognise the stolen property and arrest Khaled.");First=TEXT("Continue to prison");break;
- case ECrossingOpeningStage::Prison:Line=TEXT("Yamen wants to escape.");First=TEXT("Help Yamen");Second=TEXT("Stay in prison");break;
- case ECrossingOpeningStage::King:Line=TEXT("The king is dying. Khaled knows a way to save him.");First=TEXT("Save the king");Second=TEXT("Let the king die");break;
- case ECrossingOpeningStage::HomeEnd:Line=TEXT("Khaled goes home. This journey ends.");First=TEXT("Restart");break;
- case ECrossingOpeningStage::RoyalStatus:Line=TEXT("Khaled earns standing at the royal court.");First=TEXT("Restart demo");break;
- case ECrossingOpeningStage::Coronation:Line=TEXT("Khaled enters the coronation path.");First=TEXT("Restart demo");break;
- case ECrossingOpeningStage::EscapePending:Line=TEXT("Escape route selected. Continuation pending.");First=TEXT("Restart demo");break;
- case ECrossingOpeningStage::StayPending:Line=TEXT("Prison route selected. Continuation pending.");First=TEXT("Restart demo");break;
- }
- if(GM->IsOpeningArabic()){
-  switch(GM->GetStage()){
-  case ECrossingOpeningStage::Farm:First=UTF8_TO_TCHAR("اقترب من الترعة");Second=UTF8_TO_TCHAR("عد إلى المنزل");break;
-  case ECrossingOpeningStage::Canal:First=UTF8_TO_TCHAR("تابع العبور");break;
-  case ECrossingOpeningStage::Desert:First=UTF8_TO_TCHAR("ساعد المسافر");Second=UTF8_TO_TCHAR("اختر المسار الآخر");break;
-  case ECrossingOpeningStage::CityEntry:First=UTF8_TO_TCHAR("اذهب إلى القصر");break;
-  case ECrossingOpeningStage::Arrest:First=UTF8_TO_TCHAR("تابع إلى السجن");break;
-  case ECrossingOpeningStage::Prison:First=UTF8_TO_TCHAR("ساعد يمن");Second=UTF8_TO_TCHAR("ابق في السجن");break;
-  case ECrossingOpeningStage::King:First=UTF8_TO_TCHAR("أنقذ الملك");Second=UTF8_TO_TCHAR("اترك الملك");break;
-  default:First=UTF8_TO_TCHAR("ابدأ من جديد");break;
-  }
- }
- Line=GM->GetOpeningSubtitle();
+ const FString Line=GM->GetOpeningSubtitle(),First=GM->GetOpeningChoiceLabel(0),Second=GM->GetOpeningChoiceLabel(1);
  DrawText(GM->GetOpeningRelationshipText(),FLinearColor(.8f,.9f,.75f),X,Y+18.f,Small);
  const FString Memory=GM->GetOpeningMemoryText();
  if(!Memory.IsEmpty())DrawText(Memory,FLinearColor(.7f,.85f,1.f),X,Y-54.f,Small);
@@ -365,6 +338,7 @@ void ACrossingOpeningHUD::DrawHUD(){
   DrawText(FString::Printf(TEXT("3. %s"),*Optional),FLinearColor::White,X+8,OY+8,DialogueFont);
   AddHitBox(FVector2D(X,OY),FVector2D(W-20.f,34.f),TEXT("OpeningOptional"),true);
  }
+ if(First.IsEmpty())return;
  const float ButtonW=(W-24.f)/(Second.IsEmpty()?1.f:2.f);
  for(int32 I=0;I<(Second.IsEmpty()?1:2);++I){
   const float BX=X+I*(ButtonW+8.f),BY=Y+65.f;

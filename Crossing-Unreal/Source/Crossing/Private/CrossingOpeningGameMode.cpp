@@ -1,4 +1,5 @@
 #include "CrossingOpeningGameMode.h"
+#include "CrossingOpeningChoicePlan.h"
 #include "CrossingOpeningPresentationPolicy.h"
 #include "CrossingOpeningDecorPlan.h"
 #include "CrossingOpeningClock.h"
@@ -497,11 +498,17 @@ bool ACrossingOpeningGameMode::MoveTo(const FVector& Pos,ECrossingOpeningStage T
  if(PC->PlayerCameraManager)PC->PlayerCameraManager->StartCameraFade(1,0,.5f,FLinearColor::Black,false,false);
  return true;
 }
+FString ACrossingOpeningGameMode::GetOpeningChoiceLabel(int32 Index)const{
+ const auto Choice=CrossingOpeningChoicePlan::At(static_cast<int>(Stage),Index);
+ return Choice.destination==CrossingOpeningChoicePlan::Invalid?FString():FString(UTF8_TO_TCHAR(bOpeningArabic?Choice.ar:Choice.en));
+}
 bool ACrossingOpeningGameMode::ChooseOpening(int32 Index){
  if(!CanChooseOpening()||Index<0||Index>1)return false;
  const int Current=static_cast<int>(Stage);
- const int Node=CrossingOpeningHistory::Next(Current,Index);
- if(Node<0)return CrossingOpeningQuests::Terminal(Current)&&Index==0&&NewOpening();
+ if(!CrossingOpeningRelationships::Valid(Current,DialogueMemory))return false;
+ const int Node=CrossingOpeningChoicePlan::At(Current,Index).destination;
+ if(Node==CrossingOpeningChoicePlan::Restart)return NewOpening();
+ if(Node<0||Node!=CrossingOpeningHistory::Next(Current,Index)||!CrossingOpeningRelationships::Valid(Node,DialogueMemory))return false;
  const auto Next=static_cast<ECrossingOpeningStage>(Node);
  if(Current==6||Current==7){
   ApplyOpeningNeedsTransition(Next);ResetOpeningExplorationSession();ResetOpeningActivities();Stage=Next;PinnedRegion=-1;SaveOpening();BeginOpeningCinematic();return true;
@@ -591,7 +598,8 @@ FString ACrossingOpeningGameMode::GetOpeningQuestText()const{
  using namespace CrossingOpeningQuests;
  const int S=static_cast<int>(Stage);
  if(bOpeningMenu)return FString();
- if(Terminal(S))return TEXT("Main quest: demo route complete");
+ if(CrossingOpeningChoicePlan::Finished(S))return bOpeningArabic?FString(UTF8_TO_TCHAR("انتهت رحلة العودة للمنزل")):FString(TEXT("Main quest: home ending reached"));
+ if(CrossingOpeningChoicePlan::Pending(S))return bOpeningArabic?FString(UTF8_TO_TCHAR("نهاية المسار التجريبي - الاستكمال لاحقًا")):FString(TEXT("Demo endpoint: continuation pending"));
  const TCHAR* Main=TEXT("Explore the farm");
  switch(Stage){
  case ECrossingOpeningStage::Canal:Main=TEXT("Investigate the crossing");break;
@@ -1179,7 +1187,8 @@ FString ACrossingOpeningGameMode::GetOpeningHistoryDetail()const{
  if(!Visited(static_cast<int>(Stage),HistorySelection))return FString();
  const auto& Node=Nodes[HistorySelection];
  if(Node.parent<0)return TEXT("Journey started at the farm.");
- return FString::Printf(TEXT("%s -> %s | Choice %d"),UTF8_TO_TCHAR(Nodes[Node.parent].label),UTF8_TO_TCHAR(Node.label),Node.choice+1);
+ const auto Choice=CrossingOpeningChoicePlan::At(Node.parent,Node.choice);
+ return FString::Printf(TEXT("%s -> %s | %s"),UTF8_TO_TCHAR(Nodes[Node.parent].label),UTF8_TO_TCHAR(Node.label),UTF8_TO_TCHAR(bOpeningArabic?Choice.ar:Choice.en));
 }
 FString ACrossingOpeningGameMode::GetOpeningHistoryEvidence()const{
  using namespace CrossingOpeningHistory;

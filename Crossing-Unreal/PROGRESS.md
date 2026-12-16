@@ -189,3 +189,6 @@ Environment follow-up: corrected arch local width/depth for 90-degree gate yaw. 
 
 ## Integrated P041–P050/P073 local NPC and lighting pass (partial)
 Added tested proximity/spacing/walk hysteresis and fallback indoor lighting policy, integrated into opening NPC/runtime and added UE environment asset acceptance test. 154242 standalone C++ checks executed successfully (strict g++); no UE build, playable visual result, scalable crowd or patch acceptance. City streets and additional locations remain pending.
+
+## Integrated P051–P060 and start P061–P069 (partial)
+Centralized approved opening choice data and bilingual labels, native route/relationship guard, decision history labels and explicit distinction between home ending and four pending endpoints. Actual JS checks: 11 canonical edges, 5 paths, 10 invalid fixtures rejected. C++ test source added, not compiled here; no UE acceptance. Approved story unchanged, later dialogue/events awaiting author.

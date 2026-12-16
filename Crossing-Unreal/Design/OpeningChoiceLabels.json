@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "stageIds": [
+    "farm",
+    "canal",
+    "desert",
+    "home_end",
+    "woman_entry",
+    "arrest",
+    "prison",
+    "king",
+    "royal_status",
+    "coronation",
+    "escape_pending",
+    "stay_pending"
+  ],
+  "enumNames": [
+    "Farm",
+    "Canal",
+    "Desert",
+    "HomeEnd",
+    "CityEntry",
+    "Arrest",
+    "Prison",
+    "King",
+    "RoyalStatus",
+    "Coronation",
+    "EscapePending",
+    "StayPending"
+  ],
+  "labels": {
+    "approach": [
+      "Approach the canal",
+      "اقترب من الترعة"
+    ],
+    "ignore": [
+      "Go home",
+      "عد إلى المنزل"
+    ],
+    "canal": [
+      "Continue the crossing",
+      "تابع العبور"
+    ],
+    "help": [
+      "Help the traveller",
+      "ساعد المسافر"
+    ],
+    "crime": [
+      "Choose the crime route [off-screen]",
+      "اختر المسار الآخر"
+    ],
+    "woman_entry": [
+      "Go to the palace",
+      "اذهب إلى القصر"
+    ],
+    "arrest": [
+      "Continue to prison",
+      "تابع إلى السجن"
+    ],
+    "help_escape": [
+      "Help Yamen",
+      "ساعد يامن"
+    ],
+    "stay": [
+      "Stay in prison",
+      "ابق في السجن"
+    ],
+    "save": [
+      "Save the king",
+      "أنقذ الملك"
+    ],
+    "leave": [
+      "Let the king die",
+      "اترك الملك"
+    ],
+    "restart": [
+      "Restart demo",
+      "ابدأ من جديد"
+    ]
+  }
+}
