@@ -1,0 +1,4 @@
+numpy==1.26.4
+Pillow==10.4.0
+trimesh==4.5.3
+gradio_client==2.0.3
