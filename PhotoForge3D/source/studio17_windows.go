@@ -185,6 +185,27 @@ func studio17Panel(dc uintptr, x int) {
 	})
 	button(dc, x, 584, 114, 27, "Autosave", recoveryOn17, func() { recoveryOn17 = !recoveryOn17; invalidate() })
 	button(dc, x+120, 584, 116, 27, "Recover", false, restore17)
+	button(dc, x, 616, 236, 27, "Auto color layers (hidden)", false, func() {
+		if busy || !studioReady() {
+			return
+		}
+		space := min(8, 32-len(studio.Regions))
+		if space < 1 {
+			setStatus("Delete a region before grouping colors")
+			return
+		}
+		stopStudio()
+		regions, e := AutoColorRegions18(mesh, space)
+		if e != nil {
+			setStatus(e.Error())
+			return
+		}
+		regionIndex17 = len(studio.Regions)
+		studio.Regions = append(studio.Regions, regions...)
+		regionMode17 = ""
+		setStatus(fmt.Sprintf("Added %d hidden color regions; original texture retained", len(regions)))
+		invalidate()
+	})
 }
 
 var mapIndex17 int
