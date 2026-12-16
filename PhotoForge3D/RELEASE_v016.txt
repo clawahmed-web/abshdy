@@ -1,0 +1,46 @@
+PhotoForge 3D V0.16 — Advanced Studio (Windows x64)
+Continuation of the V0.15 source; standalone one-file executable for normal use.
+
+Studio / Anim > Pose: bind a skeleton first in Rig, select a bone, then choose
+IK target or Weight +/- and click the rest surface. IK writes rotation keys
+for up to eight ancestors, uses an approximate bounded solver, and shows the
+residual. No anatomical joint limits or persistent IK constraints. Weight
+editing supports two influences per vertex, radius and strength, and one-step
+rig-edit undo. No drag weight strokes or heat-map yet. Graph shows XYZ rotation
+curves for the selected bone; move the current key one frame at a time. Export
+PNG frame sequence makes a unique output folder with 640x480 frames and timing
+metadata; long timelines are sampled to at most 240 frames. No GLB/FBX skeletal
+animation export or MP4 encoding in this release.
+
+Studio / Anim > FX: add up to four extra directional/point/approximate area
+lights and adjust power and position. Add reversible scalar finish layers to
+selected shell (roughness/metallic/specular presets, opacity, toggle/delete top
+layer); original base textures stay intact. Layers and extra lights persist in
+project scene state. Rendering remains a CPU diffuse/specular approximation;
+not true PBR maps or ray tracing, self-shadowing remains unavailable. Floor
+shadows can be approximate; skip above 150k faces. Texture cache and precomputed
+camera basis reduce repeated image decode and projection work; no measured
+performance claim on the user's GPU or real large meshes.
+
+3D Materials > Neural paint (external GPU): OPTIONAL experimental adapter to
+Hunyuan3D-2.1 Paint on an already configured GPU environment. Select its Python
+executable and hy3dpaint/textureGenPipeline.py. The worker sends the existing
+mesh OBJ and reference image to the model locally with use_remesh=False; it
+does not regenerate shape or upload to a public demo. Output is checked for
+valid color atlas and full triangle/corner correspondence at 1e-5 coordinate
+quantization. Original vertices/faces remain exact; reject incompatible output
+and retain original. No automatic image-projection fallback. Only base color
+UV atlas imported; metallic/roughness image maps not imported. Existing donor
+transfer and old generation options remain. External Paint requires substantial
+GPU resources; not bundled and not verified on the user's 4GB card. No model
+weights included. See Paint_Last_Run.log on failure. The normal editor and
+previous AI modes retain their one-click runtime manager.
+
+Verified: 115 top-level Go tests x3 = 345 passes, 8 Python tests (mock/import),
+Windows x64 PE GUI cross-build. Windows runtime not tested; genuine AI inference
+not tested. Tests include failed straight-chain IK corrected, original geometry
+preservation with reordered donor corners, rejection of changed triangles, and
+actual PNG output. No benchmark against real duck or person.
+GitHub: new animation/material/paint/cache modules, worker and Go tests uploaded;
+scene helpers updated. Direct git DNS unavailable; full baseline, UI, import
+bridge and renderer not synchronized; remote compile not verified.

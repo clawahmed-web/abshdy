@@ -77,7 +77,9 @@ func VoxelBoolean(a, b Mesh, op string, res int) (Mesh, error) {
 		}
 		return out
 	}
-	if int64(len(a.F)+len(b.F))*int64(ny)*int64(nz)>800000000 { return a, errors.New("Boolean workload too large; reduce grid or simplify") }
+	if int64(len(a.F)+len(b.F))*int64(ny)*int64(nz) > 800000000 {
+		return a, errors.New("Boolean workload too large; reduce grid or simplify")
+	}
 	aa, bb := occupancy(a), occupancy(b)
 	for i := range aa {
 		switch op {

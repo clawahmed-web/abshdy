@@ -1,0 +1,7 @@
+goos: linux
+goarch: amd64
+pkg: photoforge3d
+cpu: AMD EPYC 9V74 80-Core Processor                
+Benchmark17LargeViewport-5   	       3	  58385339 ns/op	     49152 faces	 7662213 B/op	      12 allocs/op
+PASS
+ok  	photoforge3d	0.263s

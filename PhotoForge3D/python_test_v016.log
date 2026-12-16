@@ -1,0 +1,16 @@
+test_missing_endpoint (test_neural_bridge.TestBridge.test_missing_endpoint) ... ok
+test_no_download (test_neural_bridge.TestBridge.test_no_download) ... ok
+test_trellis_route (test_neural_bridge.TestBridge.test_trellis_route) ... PHOTOFORGE: Connecting to Microsoft TRELLIS.2; selected photo is uploaded
+PHOTOFORGE: AI foreground preparation
+PHOTOFORGE: Generating 3D shape and neural materials from all directions
+ok
+test_unknown_required_param (test_neural_bridge.TestBridge.test_unknown_required_param) ... ok
+test_webp_atlas_import (test_neural_bridge.TestBridge.test_webp_atlas_import) ... ok
+test_existing_mesh_no_remesh (test_paint16.TestPaintAdapter.test_existing_mesh_no_remesh) ... ok
+test_missing_repo (test_paint16.TestPaintAdapter.test_missing_repo) ... ok
+test_preserve_obj (test_preserve_coordinates16.TestImportCoordinates.test_preserve_obj) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.155s
+
+OK

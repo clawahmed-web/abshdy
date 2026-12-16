@@ -1,0 +1,9 @@
+PhotoForge 3D v0.13 — Precision Modeling (Windows x64)
+Run the single EXE. Existing runtime setup is retained; no Blender dependency.
+Open Model > Tools:
+- Edges: select visible triangle edge; split midpoint; Knife across two edges of one triangle; convex crease bevel.
+- Boolean: select shell A in a scene containing exactly two closed shells. Choose Union, Difference or Intersection. Voxel remesh is approximate (grid 16–64), removes existing UVs/material layers/modifiers/colors; confirmation required and Undo restores the input. Empty/nonmanifold results rejected. Do not use this on detailed assets unless a coarse remesh is acceptable.
+- Gizmo: choose shell, then drag colored X/Y/Z handles to move, rotate, or scale along that axis. Rotation uses axis drag rather than circular rings. Axes nearly end-on are omitted.
+- UV map: select a textured face; drag its three UV corners over the base texture. This is not full UV island editing or automatic unwrap. Independent overlays remain separate.
+- Bevel: single closed convex mesh <=4000 faces; a flat chamfer, not multi-segment rounded bevel. Knife is limited to one triangle at a time. Edge loops and general precise Boolean remain outstanding.
+Testing: 86 top-level Go tests passed; repeated full Go suite 3 times passed; 5 mocked/local Python bridge tests passed. Windows x64 GUI cross-build succeeded. Windows GUI runtime and remote AI inference not tested. No claim of full Blender parity. Existing quality AI and materials unchanged.

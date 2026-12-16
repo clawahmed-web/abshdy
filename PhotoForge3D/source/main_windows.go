@@ -1,0 +1,1721 @@
+//go:build windows
+
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"image"
+	"image/color"
+	"math"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"syscall"
+	"unsafe"
+)
+
+var user = syscall.NewLazyDLL("user32.dll")
+var gdi = syscall.NewLazyDLL("gdi32.dll")
+var kernel = syscall.NewLazyDLL("kernel32.dll")
+var dlg = syscall.NewLazyDLL("comdlg32.dll")
+
+func u(n string, a ...uintptr) uintptr { r, _, _ := user.NewProc(n).Call(a...); return r }
+func g(n string, a ...uintptr) uintptr { r, _, _ := gdi.NewProc(n).Call(a...); return r }
+func ptr[T any](p *T) uintptr          { return uintptr(unsafe.Pointer(p)) }
+func wide(s string) *uint16            { p, _ := syscall.UTF16PtrFromString(s); return p }
+func str(s string) uintptr             { return ptr(wide(s)) }
+func rgb(c uint32) uintptr             { return uintptr((c&255)<<16 | (c & 0xff00) | (c >> 16 & 255)) }
+func i32(v int) uintptr                { return uintptr(int32(v)) }
+
+type rect struct{ L, T, R, B int32 }
+type pt struct{ X, Y int32 }
+type msg struct {
+	H       uintptr
+	Message uint32
+	W, L    uintptr
+	Time    uint32
+	P       pt
+	Private uint32
+}
+type paint struct {
+	DC           uintptr
+	Erase        int32
+	R            rect
+	Restore, Inc int32
+	Reserved     [32]byte
+}
+type wndclass struct {
+	Size, Style                                                uint32
+	Proc                                                       uintptr
+	ClsExtra, WndExtra                                         int32
+	Instance, Icon, Cursor, Background, Menu, Class, SmallIcon uintptr
+}
+type bmi struct {
+	Size                   uint32
+	W, H                   int32
+	Planes, Bits           uint16
+	Compression, ImageSize uint32
+	XP, YP                 int32
+	Used, Important        uint32
+}
+type openfile struct {
+	Size                                     uint32
+	Owner, Instance, Filter, CustomFilter    uintptr
+	MaxCustom, FilterIndex                   uint32
+	File                                     uintptr
+	MaxFile                                  uint32
+	FileTitle                                uintptr
+	MaxFileTitle                             uint32
+	InitialDir, Title                        uintptr
+	Flags                                    uint32
+	FileOffset, FileExtension                uint16
+	DefExt, Custom, Hook, Template, Reserved uintptr
+	Reserved2, FlagsEx                       uint32
+}
+type Button struct {
+	r      rect
+	label  string
+	fn     func()
+	active bool
+}
+
+var buttons []Button
+var hwnd uintptr
+var mesh Mesh
+var refs []Ref
+var camera = Camera{Yaw: 25, Pitch: 18, Zoom: 1}
+var status = "Ready. AI setup runs automatically on first Generate or Import."
+var engineMode = "trellis"
+var layerIndex = 0
+var layerMode = "move"
+var materialRestore bool
+var materialBrush bool
+var layerDrag bool
+var layerDirty = true
+var layerPreview Mesh
+var layerStatus string
+
+func displayMesh() Mesh {
+	if len(mesh.Layers) == 0 && mesh.Surface == nil {
+		return mesh
+	}
+	if layerDirty {
+		m, st, e := ComposeLayers(mesh)
+		layerPreview = m
+		layerDirty = false
+		if e != nil {
+			layerStatus = e.Error()
+			layerPreview = mesh
+		} else {
+			layerStatus = fmt.Sprintf("Seen %d | Est. %d | Gray %d", st.Observed, st.Estimated, st.Uncolored)
+		}
+	}
+	return layerPreview
+}
+func activeLayer() *PhotoLayer {
+	if layerIndex < 0 || layerIndex >= len(mesh.Layers) {
+		return nil
+	}
+	return &mesh.Layers[layerIndex]
+}
+func modifyLayer(fn func(*PhotoLayer)) {
+	if busy || activeLayer() == nil {
+		return
+	}
+	saveUndo()
+	fn(activeLayer())
+	photo = true
+	wire = false
+	invalidate()
+}
+func addLayer() {
+	if busy || len(mesh.F) == 0 || len(refs) == 0 {
+		setStatus("Add a photo and generate a mesh first")
+		return
+	}
+	if len(mesh.Layers) >= 16 {
+		setStatus("Maximum 16 layers")
+		return
+	}
+	i := refSelected
+	if i < 0 || i >= len(refs) {
+		i = 0
+	}
+	r := refs[i]
+	if rr, e := LoadRef(r.Source, r.Angle); e == nil {
+		r = rr
+	}
+	l, e := NewPhotoLayer(r)
+	if e != nil {
+		setStatus(e.Error())
+		return
+	}
+	saveUndo()
+	mesh.Layers = append(mesh.Layers, l)
+	layerIndex = len(mesh.Layers) - 1
+	photo = true
+	wire = false
+	panel = "layers"
+	setStatus("Photo layer added; base mesh unchanged")
+}
+func bakeLayers() {
+	if busy || len(mesh.Layers) == 0 {
+		return
+	}
+	if u("MessageBoxW", hwnd, str("Bake visible photo and 3D material layers into the mesh material? Undo can restore layers."), str("Bake layers"), 0x24) != 6 {
+		return
+	}
+	out, _, e := ComposeLayers(mesh)
+	if e != nil {
+		setStatus(e.Error())
+		return
+	}
+	saveUndo()
+	mesh = out
+	layerIndex = 0
+	setStatus("Layers baked. Undo restores editable layers.")
+}
+func layerEditAt(x, y int) {
+	l := activeLayer()
+	if l == nil || busy {
+		return
+	}
+	center, ok := PickSurface(mesh, camera, int(viewport.R-viewport.L), int(viewport.B-viewport.T), float64(x-int(viewport.L)), float64(y-int(viewport.T)))
+	if !ok {
+		return
+	}
+	if l.eraseAt(mesh, center, math.Min(.25, brushRadius*.25), layerMode == "restore") {
+		layerDirty = true
+		invalidate()
+	}
+}
+
+var toolMode = "object"
+var brush = "inflate"
+var brushRadius = .18
+var brushStrength = .035
+var palette = []RGB{{220, 45, 45}, {248, 190, 35}, {40, 130, 68}, {40, 95, 205}, {25, 27, 31}, {240, 240, 235}, {177, 116, 72}, {232, 145, 132}}
+var paintIndex = 0
+var redo []Mesh
+var panel = "generate"
+var strokeActive bool
+var dragMode = "orbit"
+var transformDrag bool
+var angleIndex = 0
+var custom = Angle{"Custom", 15, 0}
+var resolution = 96
+var spinning bool
+var aiUpdates = make(chan string, 16)
+var refSelected = -1
+var selected = -1
+var edit, wire bool
+var photo = false
+var undo []Mesh
+var viewport rect
+var dragging, pan bool
+var lastX, lastY int
+var moved bool
+var busy bool
+var font, smallFont uintptr
+var windowW, windowH int
+var results = make(chan genResult, 1)
+
+type genResult struct {
+	m              Mesh
+	e              error
+	note           string
+	preserveStudio bool
+}
+
+func invalidate() {
+	if hwnd != 0 {
+		u("InvalidateRect", hwnd, 0, 0)
+	}
+}
+func setStatus(s string) { status = s; invalidate() }
+func saveUndo() {
+	clearPrecision()
+	modPreview = nil
+	layerDirty = true
+	redo = nil
+	undo = append(undo, mesh.Clone())
+	if len(undo) > 8 {
+		undo = undo[1:]
+	}
+}
+func undoMesh() {
+	clearPrecision()
+	modPreview = nil
+	if busy {
+		return
+	}
+	if len(undo) > 0 {
+		redo = append(redo, mesh.Clone())
+		mesh = undo[len(undo)-1]
+		modelFace = -1
+		layerDirty = true
+		layerIndex = min(layerIndex, max(0, len(mesh.Layers)-1))
+		undo = undo[:len(undo)-1]
+		selected = -1
+		photo = hasColor(mesh)
+		setStatus("Undo complete")
+	}
+}
+func redoMesh() {
+	clearPrecision()
+	modPreview = nil
+	if busy {
+		return
+	}
+	if len(redo) > 0 {
+		undo = append(undo, mesh.Clone())
+		mesh = redo[len(redo)-1]
+		modelFace = -1
+		layerDirty = true
+		layerIndex = min(layerIndex, max(0, len(mesh.Layers)-1))
+		redo = redo[:len(redo)-1]
+		selected = -1
+		photo = hasColor(mesh)
+		setStatus("Redo complete")
+	}
+}
+func setTool(t string) {
+	dragMode = "orbit"
+	toolMode = t
+	edit = t == "edit"
+	selected = -1
+	if t == "paint" {
+		photo = true
+		wire = false
+	}
+	invalidate()
+}
+func projectionRefs() []Ref {
+	out := []Ref{}
+	for _, r := range refs {
+		if rr, e := LoadRef(r.Source, r.Angle); e == nil {
+			out = append(out, rr)
+		} else {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+func recolor() {
+	if busy || len(mesh.F) == 0 || len(refs) == 0 {
+		setStatus("Add a photo and generate a mesh first")
+		return
+	}
+	rr := projectionRefs()
+	ls := []PhotoLayer{}
+	for _, r := range rr {
+		l, e := NewPhotoLayer(r)
+		if e == nil && len(ls) < 16 {
+			ls = append(ls, l)
+		}
+	}
+	if len(ls) == 0 {
+		setStatus("No usable photo layers")
+		return
+	}
+	if len(mesh.Layers) > 0 && u("MessageBoxW", hwnd, str("Replace existing editable photo layers with new reference layers?"), str("Rebuild layers"), 0x24) != 6 {
+		return
+	}
+	saveUndo()
+	mesh.Layers = ls
+	mesh.EstimateMissing = false
+	layerIndex = 0
+	photo = true
+	wire = false
+	panel = "layers"
+	setStatus("Correction layers created. Hidden surfaces unchanged.")
+}
+func choose(save bool, filter, ext, title string) (string, error) {
+	b := make([]uint16, 32768)
+
+	raw := []uint16{}
+	for _, r := range strings.ReplaceAll(filter, "|", "\x00") {
+		raw = append(raw, uint16(r))
+	}
+	raw = append(raw, 0, 0)
+	titlePtr, extPtr := wide(title), wide(ext)
+	of := openfile{Size: uint32(unsafe.Sizeof(openfile{})), Owner: hwnd, Filter: ptr(&raw[0]), FilterIndex: 1, File: ptr(&b[0]), MaxFile: uint32(len(b)), Title: ptr(titlePtr), Flags: 0x80000 | 0x4 | 0x8, DefExt: ptr(extPtr)}
+	name := "GetOpenFileNameW"
+	if save {
+		name = "GetSaveFileNameW"
+		of.Flags |= 2
+	} else {
+		of.Flags |= 0x1000
+	}
+	r, _, _ := dlg.NewProc(name).Call(ptr(&of))
+	runtime.KeepAlive(titlePtr)
+	runtime.KeepAlive(extPtr)
+	runtime.KeepAlive(raw)
+	runtime.KeepAlive(b)
+	if r == 0 {
+		return "", nil
+	}
+	p := syscall.UTF16ToString(b)
+	if save && filepath.Ext(p) == "" {
+		exts := []string{".glb", ".obj", ".stl"}
+		if ext == "glb" && of.FilterIndex >= 1 && of.FilterIndex <= 3 {
+			p += exts[of.FilterIndex-1]
+		} else {
+			p += "." + ext
+		}
+	}
+	return p, nil
+}
+func chosenAngle() Angle {
+	if angleIndex == len(angles) {
+		return custom
+	}
+	return angles[angleIndex]
+}
+func addRef() {
+	if len(refs) >= 8 {
+		setStatus("Up to eight references supported. Remove one first.")
+		return
+	}
+	p, _ := choose(false, "Images (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg|All files|*.*", "png", "Add photo reference")
+	if p == "" {
+		return
+	}
+	r, e := loadAIRef(p, chosenAngle())
+	if e != nil {
+		setStatus(e.Error())
+		return
+	}
+	refs = append(refs, r)
+	refSelected = len(refs) - 1
+	setStatus("Added " + r.Name + " / " + r.Angle.Name)
+}
+func generate() {
+	if busy {
+		return
+	}
+	if len(refs) == 0 {
+		setStatus("Add at least one reference first.")
+		return
+	}
+	idx := refSelected
+	if idx < 0 || idx >= len(refs) {
+		idx = 0
+	}
+	r := refs[idx]
+	if engineMode != "local" {
+		if u("MessageBoxW", hwnd, str("Send the selected photo to the selected public AI service on Hugging Face? AI material generation creates a NEW mesh; save the current model first. Internet and demo quota required. For private/local use, choose Local preview or import a mesh."), str("Remote generation"), 0x24) != 6 {
+			return
+		}
+	}
+	startJob(r.Source, engineMode)
+}
+func importModel() {
+	if busy {
+		return
+	}
+	p, _ := choose(false, "3D mesh (*.glb;*.obj;*.stl;*.ply)|*.glb;*.obj;*.stl;*.ply", "glb", "Import generated model")
+	if p != "" {
+		startJob(p, "import")
+	}
+}
+func openDemo() {
+	sh := syscall.NewLazyDLL("shell32.dll")
+	sh.NewProc("ShellExecuteW").Call(hwnd, str("open"), str(map[bool]string{true: "https://huggingface.co/spaces/microsoft/TRELLIS.2", false: "https://huggingface.co/spaces/tencent/Hunyuan3D-2.1"}[engineMode == "trellis"]), 0, 0, 1)
+	setStatus("Generate in browser, export GLB, then click Import mesh.")
+}
+func importMaterialDonor() {
+	if busy || len(mesh.F) == 0 {
+		setStatus("Generate or open the target mesh first")
+		return
+	}
+	p, _ := choose(false, "Textured GLB (*.glb)|*.glb", "glb", "Select aligned textured donor GLB")
+	if p != "" {
+		startJob(p, "donor_import")
+	}
+}
+func generateMaterialDonor() {
+	if busy || len(mesh.F) == 0 || len(refs) == 0 {
+		setStatus("Open target mesh and add reference photo first")
+		return
+	}
+	i := refSelected
+	if i < 0 || i >= len(refs) {
+		i = 0
+	}
+	if u("MessageBoxW", hwnd, str("Upload selected photo to TRELLIS.2 to generate a textured donor? Your existing geometry stays local and unchanged. If the shapes do not match, transfer is rejected."), str("Generate and transfer 360 material"), 0x24) != 6 {
+		return
+	}
+	startJob(refs[i].Source, "donor_ai")
+}
+func changeMaterial(fn func(*SurfaceMaterial)) {
+	if busy || mesh.Surface == nil {
+		return
+	}
+	saveUndo()
+	fn(mesh.Surface)
+	photo = true
+	wire = false
+	invalidate()
+}
+func materialMaskAt(x, y int) {
+	if busy || mesh.Surface == nil {
+		return
+	}
+	p, ok := PickSurface(mesh, camera, int(viewport.R-viewport.L), int(viewport.B-viewport.T), float64(x-int(viewport.L)), float64(y-int(viewport.T)))
+	if !ok {
+		return
+	}
+	_, _, v := basis(camera.Yaw, camera.Pitch)
+	mesh.MaskSurface(p, v, brushRadius, materialRestore)
+	layerDirty = true
+	invalidate()
+}
+func startJob(path, mode string) {
+	root, e := runtimeRoot()
+	if e != nil {
+		setStatus(e.Error())
+		return
+	}
+	busy = true
+	setStatus("Processing " + mode + ": " + filepath.Base(path))
+	n := resolution
+	if mode != "local" {
+		n = 256
+		if resolution == 128 {
+			n = 320
+		}
+		if resolution == 160 {
+			n = 384
+		}
+	}
+	rr := []Ref(nil)
+	target := Mesh{}
+	if mode == "donor_ai" || mode == "donor_import" {
+		target = mesh.Clone()
+	}
+	if mode == "project" {
+		rr = projectionRefs()
+	}
+	go func() {
+		progress := func(s string) {
+			select {
+			case aiUpdates <- s:
+				u("PostMessageW", hwnd, 0x8002, 0, 0)
+			default:
+			}
+		}
+		if e := ensureRuntime(root, mode, progress); e != nil {
+			results <- genResult{e: e}
+			u("PostMessageW", hwnd, 0x8001, 0, 0)
+			return
+		}
+		remoteMode := mode
+		if mode == "project" {
+			remoteMode = "shape"
+		}
+		if mode == "donor_ai" {
+			remoteMode = "trellis"
+		}
+		if mode == "donor_import" {
+			remoteMode = "import"
+		}
+		m, e := runEngine(root, path, n, remoteMode, progress)
+		note := ""
+		if mode == "color" || mode == "trellis" {
+			if e == nil {
+				e = RequireNeuralTexture(m)
+			}
+			if e != nil {
+				e = fmt.Errorf("AI materials unavailable; previous model kept. No photo projection fallback: %w", e)
+			} else {
+				m, e = SeparateMaterial(m)
+				note = "Neural 360 material is an independent 3D layer."
+			}
+		}
+		if e == nil && mode == "project" {
+			for _, r := range rr {
+				l, pe := NewPhotoLayer(r)
+				if pe == nil && len(m.Layers) < 16 {
+					m.Layers = append(m.Layers, l)
+				}
+			}
+			m.EstimateMissing = false
+			note = "Manual photo corrections only; hidden surfaces unchanged"
+		}
+
+		if e == nil && (mode == "donor_ai" || mode == "donor_import") {
+			progress("Matching donor surfaces; preserving target geometry")
+			var count int
+			m, count, e = TransferMaterial(target, m)
+			if e == nil {
+				note = fmt.Sprintf("360 material transferred: %d/%d faces. Original geometry preserved.", count, len(target.F))
+			}
+		}
+		results <- genResult{m, e, note, mode == "donor_ai" || mode == "donor_import"}
+		u("PostMessageW", hwnd, 0x8001, 0, 0)
+	}()
+}
+
+// Preview the actual photo without the obsolete silhouette mask.
+func loadAIRef(path string, angle Angle) (Ref, error) {
+	f, e := os.Open(path)
+	if e != nil {
+		return Ref{}, e
+	}
+	defer f.Close()
+	im, _, e := image.Decode(f)
+	if e != nil {
+		return Ref{}, e
+	}
+	b := im.Bounds()
+	w, h := b.Dx(), b.Dy()
+	if w < 4 || h < 4 {
+		return Ref{}, fmt.Errorf("Image too small")
+	}
+	scale := math.Min(1, 640.0/float64(max(w, h)))
+	w = max(1, int(float64(w)*scale))
+	h = max(1, int(float64(h)*scale))
+	r := Ref{Name: filepath.Base(path), Source: path, Angle: angle, W: w, H: h, Pixels: make([]RGB, w*h), Mask: make([]bool, w*h)}
+	for y := 0; y < h; y++ {
+		for x := 0; x < w; x++ {
+			c := color.NRGBAModel.Convert(im.At(b.Min.X+x*b.Dx()/w, b.Min.Y+y*b.Dy()/h)).(color.NRGBA)
+			i := y*w + x
+			r.Pixels[i] = RGB{c.R, c.G, c.B}
+			r.Mask[i] = c.A > 16
+		}
+	}
+	return r, nil
+}
+func transform(v Vec, s, r float64) {
+	if len(mesh.V) == 0 {
+		return
+	}
+	if busy {
+		return
+	}
+	if edit && selected < 0 {
+		setStatus("Select a vertex in the viewport first.")
+		return
+	}
+	saveUndo()
+	if edit {
+		if selected >= len(mesh.V) {
+			return
+		}
+		mesh.V[selected] = mesh.V[selected].mul(s).add(v)
+	} else {
+		mesh.Transform(v, s, r)
+	}
+	setStatus("Mesh edited")
+}
+func exportFourViews() {
+	if busy || len(mesh.F) == 0 {
+		setStatus("Open a mesh first")
+		return
+	}
+	p, _ := choose(true, "PNG image (*.png)|*.png", "png", "Export front / right / back / left")
+	if p == "" {
+		return
+	}
+	if filepath.Ext(p) == "" {
+		p += ".png"
+	}
+	if e := SaveFourViews(mesh, p, photo); e != nil {
+		setStatus(e.Error())
+	} else {
+		setStatus("Saved 4 views: front/right, back/left")
+	}
+}
+func exportMesh() {
+	if len(mesh.Modifiers) > 0 {
+		setStatus("Apply or clear the modifier stack before export (Model > Mods)")
+		return
+	}
+	p, _ := choose(true, "glTF binary (*.glb)|*.glb|Wavefront OBJ (*.obj)|*.obj|STL mesh (*.stl)|*.stl", "glb", "Export 3D mesh")
+	if p == "" {
+		return
+	}
+	if filepath.Ext(p) == "" {
+		p += ".glb"
+	}
+	out := mesh
+	if (len(mesh.Layers) > 0 || mesh.Surface != nil) && strings.EqualFold(filepath.Ext(p), ".glb") {
+		if u("MessageBoxW", hwnd, str("Include visible photo and 3D material layers in this GLB? No exports base mesh only. Project layers stay editable."), str("Export colors"), 0x24) == 6 {
+			var e error
+			out, _, e = ComposeLayers(mesh)
+			if e != nil {
+				setStatus(e.Error())
+				return
+			}
+		}
+	}
+	if e := Export(out, p); e != nil {
+		setStatus(e.Error())
+	} else {
+		setStatus("Exported: " + filepath.Base(p))
+	}
+}
+
+func projectFile(save bool) {
+	p, _ := choose(save, "PhotoForge project (*.pf3d)|*.pf3d", "pf3d", "PhotoForge project")
+	if p == "" {
+		return
+	}
+	if busy && !save {
+		return
+	}
+	if save {
+		if filepath.Ext(p) == "" {
+			p += ".pf3d"
+		}
+		b, e := json.Marshal(Project{mesh, refs, camera, resolution, studio})
+		if e == nil {
+			e = AtomicProject17(p, b)
+		}
+		if e != nil {
+			setStatus(e.Error())
+		} else {
+			setStatus("Project saved")
+		}
+		return
+	}
+	b, e := os.ReadFile(p)
+	if e != nil {
+		setStatus(e.Error())
+		return
+	}
+	var pr Project
+	if e = json.Unmarshal(b, &pr); e != nil {
+		setStatus(e.Error())
+		return
+	}
+	if pr.Resolution < 12 || pr.Resolution > 160 || pr.Camera.Zoom < .1 {
+		setStatus("Invalid project")
+		return
+	}
+	if len(pr.Mesh.F) > 0 {
+		if e := validateAI(pr.Mesh); e != nil {
+			setStatus(e.Error())
+			return
+		}
+	}
+	for _, t := range pr.Mesh.F {
+		if t.A < 0 || t.B < 0 || t.C < 0 || t.A >= len(pr.Mesh.V) || t.B >= len(pr.Mesh.V) || t.C >= len(pr.Mesh.V) {
+			setStatus("Invalid mesh indices")
+			return
+		}
+	}
+	for _, r := range pr.References {
+		if r.W <= 0 || r.H <= 0 || r.W > 2048 || r.H > 2048 || len(r.Mask) != r.W*r.H || len(r.Pixels) != r.W*r.H {
+			setStatus("Invalid reference image")
+			return
+		}
+	}
+	applyProject17(pr)
+}
+func applyProject17(pr Project) {
+	modPreview = nil
+	modelFace = -1
+	mesh, refs, camera, resolution = pr.Mesh, pr.References, pr.Camera, aiResolution(pr.Resolution)
+	stopStudio()
+	studio = pr.Studio
+	studioRename = false
+	studioAdd = false
+	layerDirty = true
+	layerIndex = 0
+	selected = -1
+	refSelected = -1
+	undo = nil
+	redo = nil
+	photo = hasColor(mesh)
+	setStatus("Project opened")
+}
+func fill(dc uintptr, r rect, c uint32) {
+	b := g("CreateSolidBrush", rgb(c))
+	u("FillRect", dc, ptr(&r), b)
+	g("DeleteObject", b)
+}
+func txt(dc uintptr, x, y int, s string, c uint32, small bool) {
+	f := font
+	if small {
+		f = smallFont
+	}
+	g("SelectObject", dc, f)
+	g("SetTextColor", dc, rgb(c))
+	g("SetBkMode", dc, 1)
+	w, _ := syscall.UTF16FromString(s)
+	g("TextOutW", dc, i32(x), i32(y), ptr(&w[0]), uintptr(len(w)-1))
+}
+func R(x, y, w, h int) rect { return rect{int32(x), int32(y), int32(x + w), int32(y + h)} }
+func button(dc uintptr, x, y, w, h int, label string, active bool, fn func()) {
+	r := R(x, y, w, h)
+	c := uint32(0x363b43)
+	if active {
+		c = 0x25658b
+	}
+	fill(dc, r, c)
+	txt(dc, x+8, y+(h-17)/2, label, 0xe2e8f0, true)
+	buttons = append(buttons, Button{r, label, fn, active})
+}
+func dib(dc uintptr, x, y, w, h, sw, sh int, p []uint32) {
+	if len(p) == 0 || w <= 0 || h <= 0 {
+		return
+	}
+	b := bmi{Size: 40, W: int32(sw), H: -int32(sh), Planes: 1, Bits: 32}
+	g("StretchDIBits", dc, i32(x), i32(y), i32(w), i32(h), 0, 0, i32(sw), i32(sh), ptr(&p[0]), ptr(&b), 0, 0x00cc0020)
+	runtime.KeepAlive(p)
+}
+func draw(dc uintptr, w, h int) {
+	buttons = nil
+	fill(dc, R(0, 0, w, h), 0x24272d)
+	fill(dc, R(0, 0, w, 43), 0x1c2026)
+	txt(dc, 14, 12, "PHOTOFORGE  3D", 0xf0f3f7, false)
+	button(dc, 180, 8, 72, 27, "Open", false, func() { projectFile(false) })
+	button(dc, 258, 8, 70, 27, "Save", false, func() { projectFile(true) })
+	button(dc, 334, 8, 82, 27, "Export", false, exportMesh)
+	button(dc, 422, 8, 66, 27, "Undo", false, undoMesh)
+	button(dc, 496, 8, 105, 27, "Turntable", spinning, func() {
+		spinning = !spinning
+		if spinning {
+			u("SetTimer", hwnd, 1, 75, 0)
+		} else {
+			u("KillTimer", hwnd, 1)
+		}
+		invalidate()
+	})
+	button(dc, 607, 8, 100, 27, "Import mesh", false, importModel)
+	button(dc, 713, 8, 124, 27, "3D Materials", panel == "material", func() { panel = "material"; setTool("object"); photo = true; wire = false; invalidate() })
+	button(dc, 843, 8, 104, 27, "4 Views PNG", false, exportFourViews)
+	button(dc, 953, 8, 83, 27, "Recover", false, restore17)
+	txt(dc, w-110, 13, "STUDIO  |  V0.17", 0x8fa4b9, true)
+	left, right := 205, 270
+	vx, vy, vw, vh := left+4, 123, w-left-right-8, h-155
+	if panel == "studio15" {
+		vh -= 58
+	}
+	if vw < 100 || vh < 100 {
+		return
+	}
+	viewport = R(vx, vy, vw, vh)
+	fill(dc, R(0, 43, left, h-75), 0x282d34)
+	fill(dc, R(w-right, 43, right, h-75), 0x282d34)
+	fill(dc, R(left+4, 47, vw, 72), 0x242a31)
+	for k, t := range []string{"object", "edit", "sculpt", "paint"} {
+		t := t
+		button(dc, left+9+k*67, 53, 63, 26, strings.Title(t), toolMode == t, func() {
+			setTool(t)
+			if t == "sculpt" || t == "paint" || t == "edit" {
+				panel = "edit"
+			}
+		})
+	}
+	button(dc, left+282, 53, 58, 26, "Solid", !wire && !photo, func() { wire = false; photo = false; invalidate() })
+	button(dc, left+344, 53, 58, 26, "Color", !wire && photo, func() { wire = false; photo = true; invalidate() })
+	button(dc, left+406, 53, 54, 26, "Wire", wire, func() { wire = true; invalidate() })
+
+	// Persistent editing shelf: direct manipulation tools and sculpt shortcuts.
+	tools := []string{"Orbit", "Move", "Rotate", "Scale", "Smooth", "Cut", "Grow", "Shrink"}
+	bw := (vw - 12) / len(tools)
+	for k, label := range tools {
+		label := label
+		mode := strings.ToLower(label)
+		active := dragMode == mode && (toolMode == "object" || toolMode == "edit") || toolMode == "sculpt" && brush == mode
+		button(dc, vx+5+k*bw, 88, bw-3, 27, label, active, func() {
+			if mode == "smooth" || mode == "cut" || mode == "grow" || mode == "shrink" {
+				setTool("sculpt")
+				brush = mode
+				panel = "edit"
+			} else {
+				if toolMode != "object" && toolMode != "edit" {
+					setTool("object")
+				}
+				if edit && (mode == "rotate" || mode == "scale") {
+					setTool("object")
+				}
+				dragMode = mode
+				panel = "edit"
+			}
+			invalidate()
+		})
+	}
+	// cap software viewport resolution while retaining accurate coordinate mapping
+	scale := math.Min(1, math.Min(960.0/float64(vw), 720.0/float64(vh)))
+	rw, rh := max(1, int(float64(vw)*scale)), max(1, int(float64(vh)*scale))
+	c := camera
+	c.PanX *= scale
+	c.PanY *= scale
+	dm := mesh
+	if panel == "model" && modelPage == 4 && modPreview != nil {
+		dm = *modPreview
+	} else if photo && !wire {
+		dm = displayMesh()
+	}
+	if panel == "studio15" && studioReady() {
+		st := studio
+		if studioAdd || (studioPage == 4 && poseTool != "") || (studioPage == 6 && regionMode17 != "") {
+			st.Rig = StudioRig{}
+			st.Objects = append([]StudioObject(nil), st.Objects...)
+			for i := range st.Objects {
+				st.Objects[i].Hidden = false
+			}
+		}
+		sm, mats, e := StudioRenderMesh(mesh, st)
+		if e == nil {
+			dib(dc, vx, vy, vw, vh, rw, rh, renderStudio(sm, c, rw, rh, wire, photo, false, -1, &st.Light, mats, st.Shadows, st.ExtraLights...))
+		} else {
+			dib(dc, vx, vy, vw, vh, rw, rh, Render(dm, c, rw, rh, wire, photo, edit, selected))
+		}
+		studioOverlay(dc)
+	} else {
+		dib(dc, vx, vy, vw, vh, rw, rh, Render(dm, c, rw, rh, wire, photo, edit, selected))
+	}
+	if panel == "studio15" {
+		studioTimeline(dc, vx, vy, vw, vh)
+	}
+	modelHighlight(dc)
+	drawPrecision(dc)
+	txt(dc, vx+12, vy+12, fmt.Sprintf("Orthographic  |  %0.f° / %0.f°", camera.Yaw, camera.Pitch), 0xc5ced9, true)
+	if len(mesh.V) == 0 {
+		txt(dc, vx+max(12, vw/2-110), vy+vh/2, "No model - add photo references", 0xe0e6ef, true)
+	}
+	txt(dc, vx+12, vy+vh-23, map[bool]string{true: "Left: brush | Right: orbit | Wheel: zoom", false: "Tool: " + dragMode + " | Right drag: pan | Wheel: zoom"}[toolMode == "sculpt" || toolMode == "paint"], 0xa3b0c1, true)
+	txt(dc, 12, 57, "REFERENCE IMAGES", 0x98b1c9, false)
+	button(dc, 12, 84, 181, 30, "Angle: "+chosenAngle().Name, false, func() { angleIndex = (angleIndex + 1) % (len(angles) + 1); invalidate() })
+	if angleIndex == len(angles) {
+		button(dc, 12, 118, 88, 25, fmt.Sprintf("Yaw %g +", custom.Yaw), false, func() { custom.Yaw = math.Mod(custom.Yaw+15, 360); invalidate() })
+		button(dc, 105, 118, 88, 25, fmt.Sprintf("Pitch %g +", custom.Pitch), false, func() {
+			custom.Pitch += 15
+			if custom.Pitch > 90 {
+				custom.Pitch = -90
+			}
+			invalidate()
+		})
+	}
+	button(dc, 12, 147, 181, 32, "+ Add photo", true, addRef)
+	button(dc, 12, 184, 181, 27, "Remove selected", false, func() {
+		if refSelected >= 0 && refSelected < len(refs) {
+			refs = append(refs[:refSelected], refs[refSelected+1:]...)
+			refSelected = -1
+			invalidate()
+		}
+	})
+	button(dc, 12, 216, 181, 25, "Set selected angle", false, func() {
+		if refSelected >= 0 && refSelected < len(refs) {
+			refs[refSelected].Angle = chosenAngle()
+			setStatus("Updated reference angle")
+		}
+	})
+	y := 247
+	for k := 0; k < len(refs) && k < 8; k++ {
+		i := k
+		r := refs[i]
+		label := r.Angle.Name + " / " + r.Name
+		if len([]rune(label)) > 24 {
+			label = string([]rune(label)[:23]) + "..."
+		}
+		button(dc, 12, y, 181, 26, label, i == refSelected, func() { refSelected = i; invalidate() })
+		y += 30
+	}
+	if len(refs) > 8 {
+		txt(dc, 12, y, fmt.Sprintf("+ %d more references", len(refs)-8), 0x9daab7, true)
+		y += 22
+	}
+	if refSelected >= 0 && refSelected < len(refs) && y+110 < h-43 {
+		r := refs[refSelected]
+		p := make([]uint32, len(r.Pixels))
+		for i, c := range r.Pixels {
+			if r.Mask[i] {
+				p[i] = uint32(c.R)<<16 | uint32(c.G)<<8 | uint32(c.B)
+			} else {
+				p[i] = 0x454950
+			}
+		}
+		tw, th := 110, 110
+		if r.W > r.H {
+			th = max(1, 110*r.H/r.W)
+		} else {
+			tw = max(1, 110*r.W/r.H)
+		}
+		dib(dc, (205-tw)/2, y+5, tw, th, r.W, r.H, p)
+	}
+	x := w - right + 12
+	txt(dc, x, 57, "SCENE / OUTLINER", 0x98b1c9, false)
+	txt(dc, x, 85, "  Collection", 0xc3cbd6, true)
+	button(dc, x+128, 82, 108, 25, "Studio / Anim", panel == "studio15", openStudio)
+	if len(mesh.V) > 0 {
+		txt(dc, x, 108, "    > PhotoMesh", 0xf2b16b, true)
+	} else {
+		txt(dc, x, 108, "    (empty)", 0x8c96a4, true)
+	}
+	fill(dc, R(x, 139, right-24, 1), 0x484d55)
+	button(dc, x, 149, 54, 27, "Gen", panel == "generate", func() { panel = "generate"; invalidate() })
+	button(dc, x+57, 149, 42, 27, "Edit", panel == "edit", func() { panel = "edit"; invalidate() })
+	button(dc, x+102, 149, 53, 27, "Layers", panel == "layers", func() { panel = "layers"; setTool("object"); photo = true; wire = false; invalidate() })
+	button(dc, x+158, 149, 43, 27, "Model", panel == "model", showModel)
+	button(dc, x+204, 149, 42, 27, "View", panel == "view", func() { panel = "view"; invalidate() })
+	if panel == "generate" {
+		button(dc, x, 182, 236, 29, map[string]string{"trellis": "AI 360 material (TRELLIS)", "project": "Shape + manual layers", "shape": "Quality shape (cloud)", "color": "AI 360 color (Hunyuan 2.1)", "local": "Local preview"}[engineMode], false, func() {
+			switch engineMode {
+			case "trellis":
+				engineMode = "color"
+			case "project":
+				engineMode = "local"
+			case "color":
+				engineMode = "shape"
+			case "shape":
+				engineMode = "project"
+			default:
+				engineMode = "trellis"
+			}
+			invalidate()
+		})
+		lbl := "Generate model"
+		if busy {
+			lbl = "Processing..."
+		}
+		button(dc, x, 216, 236, 34, lbl, true, generate)
+		button(dc, x, 258, 236, 32, "Add manual correction layers", false, recolor)
+		txt(dc, x, 301, fmt.Sprintf("Vertices: %d", len(mesh.V)), 0xd0d7e2, true)
+		txt(dc, x, 322, fmt.Sprintf("Triangles: %d", len(mesh.F)), 0xd0d7e2, true)
+		txt(dc, x, 343, fmt.Sprintf("Texture maps: %d", len(mesh.Textures)), 0xd0d7e2, true)
+		txt(dc, x, 374, "AI modes: infer full materials.", 0xaab9ca, true)
+		txt(dc, x, 394, "Photo layers: manual corrections.", 0xaab9ca, true)
+		button(dc, x, 425, 236, 28, "Open cloud demo", false, openDemo)
+		button(dc, x, 462, 236, 28, fmt.Sprintf("Quality: %d", map[int]int{96: 256, 128: 320, 160: 384}[resolution]), false, func() {
+			if resolution == 96 {
+				resolution = 128
+			} else if resolution == 128 {
+				resolution = 160
+			} else {
+				resolution = 96
+			}
+			invalidate()
+		})
+		button(dc, x, 499, 236, 28, "Open runtime / logs folder", false, func() {
+			root, e := runtimeRoot()
+			if e != nil {
+				setStatus(e.Error())
+				return
+			}
+			if e = os.MkdirAll(root, 0700); e != nil {
+				setStatus(e.Error())
+				return
+			}
+			sh := syscall.NewLazyDLL("shell32.dll")
+			r, _, _ := sh.NewProc("ShellExecuteW").Call(hwnd, str("open"), str(root), 0, 0, 1)
+			if r <= 32 {
+				setStatus("Could not open runtime folder")
+			} else {
+				setStatus("Runtime files and logs: " + root)
+			}
+		})
+	} else if panel == "material" {
+		txt(dc, x, 187, "3D MATERIAL LAYER", 0xe2e8ef, false)
+		button(dc, x, 214, 236, 28, "AI color existing shape", false, generateMaterialDonor)
+		button(dc, x, 248, 236, 28, "Import textured GLB donor", false, importMaterialDonor)
+		button(dc, x, 282, 236, 28, "Separate existing texture", false, func() {
+			if busy {
+				return
+			}
+			out, e := SeparateMaterial(mesh)
+			if e != nil {
+				setStatus(e.Error())
+				return
+			}
+			saveUndo()
+			mesh = out
+			photo = true
+			setStatus("Texture separated; geometry unchanged")
+		})
+		if s := mesh.Surface; s != nil {
+			button(dc, x, 316, 114, 28, map[bool]string{true: "Hide material", false: "Show material"}[s.Visible], s.Visible, func() { changeMaterial(func(s *SurfaceMaterial) { s.Visible = !s.Visible }) })
+			button(dc, x+120, 316, 116, 28, "Delete material", false, func() {
+				if busy {
+					return
+				}
+				saveUndo()
+				mesh.Surface = nil
+				setStatus("3D material deleted; base mesh kept")
+			})
+			button(dc, x, 350, 114, 28, "Erase brush", materialBrush && !materialRestore, func() { materialBrush = true; materialRestore = false; invalidate() })
+			button(dc, x+120, 350, 116, 28, "Restore brush", materialBrush && materialRestore, func() { materialBrush = true; materialRestore = true; invalidate() })
+			button(dc, x, 384, 114, 28, "Orbit mode", !materialBrush, func() { materialBrush = false; invalidate() })
+			button(dc, x+120, 384, 116, 28, "Restore mask", false, func() {
+				changeMaterial(func(s *SurfaceMaterial) {
+					for i := range s.Mask {
+						s.Mask[i] = s.UV[i].Texture >= 0
+					}
+				})
+			})
+			txt(dc, x, 423, fmt.Sprintf("Brush radius: %.2f", brushRadius), 0xc5ced9, true)
+			button(dc, x, 449, 114, 28, "Radius -", false, func() { brushRadius = math.Max(.01, brushRadius*.8); invalidate() })
+			button(dc, x+120, 449, 116, 28, "Radius +", false, func() { brushRadius = math.Min(1, brushRadius*1.25); invalidate() })
+			button(dc, x, 485, 236, 28, "Bake 3D material (optional)", false, func() {
+				if busy || !mesh.Surface.Visible {
+					return
+				}
+				if u("MessageBoxW", hwnd, str("Bake visible material into base UVs? Undo restores the layer."), str("Bake 3D material"), 0x24) != 6 {
+					return
+				}
+				saveUndo()
+				mesh = ComposeSurface(mesh)
+				setStatus("3D material baked")
+			})
+			txt(dc, x, 527, "Left: mask / orbit | Right: orbit", 0xaab9ca, true)
+			txt(dc, x, 550, "Cut/subdivide: bake or delete first.", 0xaab9ca, true)
+		} else {
+			txt(dc, x, 324, "No 3D material layer yet.", 0xaab9ca, true)
+			txt(dc, x, 347, "Donor must match shape & pose.", 0xaab9ca, true)
+		}
+		button(dc, x, 566, 236, 28, "Clear old photo / base colors", false, func() {
+			if busy || len(mesh.F) == 0 {
+				return
+			}
+			if u("MessageBoxW", hwnd, str("Remove old base colors and photo correction layers? The 3D material layer and geometry are kept. Undo restores old colors."), str("Clear old colors"), 0x24) != 6 {
+				return
+			}
+			saveUndo()
+			mesh.ClearOldColors()
+			layerIndex = 0
+			setStatus("Old base and photo colors cleared")
+		})
+		button(dc, x, 600, 236, 28, "Neural paint (external GPU)", false, startExistingPaint16)
+	} else if panel == "layers" {
+		txt(dc, x, 187, fmt.Sprintf("PHOTO LAYERS (%d)", len(mesh.Layers)), 0xe2e8ef, false)
+		button(dc, x, 214, 114, 28, "+ Selected photo", false, addLayer)
+		button(dc, x+120, 214, 116, 28, "Rebuild from refs", false, recolor)
+		if l := activeLayer(); l != nil {
+			button(dc, x, 248, 236, 28, fmt.Sprintf("%d/%d %s", layerIndex+1, len(mesh.Layers), l.Angle.Name), false, func() { layerIndex = (layerIndex + 1) % len(mesh.Layers); invalidate() })
+			button(dc, x, 282, 114, 28, map[bool]string{true: "Hide layer", false: "Show layer"}[l.Visible], l.Visible, func() { modifyLayer(func(l *PhotoLayer) { l.Visible = !l.Visible }) })
+			button(dc, x+120, 282, 116, 28, "Delete layer", false, func() {
+				if busy {
+					return
+				}
+				saveUndo()
+				mesh.Layers = append(mesh.Layers[:layerIndex], mesh.Layers[layerIndex+1:]...)
+				layerIndex = max(0, min(layerIndex, len(mesh.Layers)-1))
+				invalidate()
+			})
+			button(dc, x, 316, 114, 28, "Drag to move", layerMode == "move", func() { layerMode = "move"; invalidate() })
+			button(dc, x+120, 316, 116, 28, "Erase layer", layerMode == "erase", func() { layerMode = "erase"; invalidate() })
+			button(dc, x, 350, 114, 28, "Restore brush", layerMode == "restore", func() { layerMode = "restore"; invalidate() })
+			button(dc, x+120, 350, 116, 28, "Reset mask", false, func() { modifyLayer(func(l *PhotoLayer) { l.Erased = nil }) })
+			button(dc, x, 384, 114, 28, "Scale -", false, func() { modifyLayer(func(l *PhotoLayer) { l.Scale = math.Max(.05, l.Scale/1.12) }) })
+			button(dc, x+120, 384, 116, 28, "Scale +", false, func() { modifyLayer(func(l *PhotoLayer) { l.Scale = math.Min(20, l.Scale*1.12) }) })
+			button(dc, x, 418, 114, 28, "Rotate -", false, func() { modifyLayer(func(l *PhotoLayer) { l.Rotation -= 5 }) })
+			button(dc, x+120, 418, 116, 28, "Rotate +", false, func() { modifyLayer(func(l *PhotoLayer) { l.Rotation += 5 }) })
+			button(dc, x, 452, 114, 28, "Reset transform", false, func() { modifyLayer(func(l *PhotoLayer) { l.U = 0; l.V = 0; l.Scale = 1; l.Rotation = 0 }) })
+			button(dc, x+120, 452, 116, 28, "Angle: "+l.Angle.Name, false, func() {
+				modifyLayer(func(l *PhotoLayer) {
+					i := 0
+					for j, a := range angles {
+						if a == l.Angle {
+							i = (j + 1) % len(angles)
+							break
+						}
+					}
+					l.Angle = angles[i]
+				})
+			})
+			button(dc, x, 486, 114, 28, "Raise layer", false, func() {
+				if busy || layerIndex >= len(mesh.Layers)-1 {
+					return
+				}
+				saveUndo()
+				mesh.Layers[layerIndex], mesh.Layers[layerIndex+1] = mesh.Layers[layerIndex+1], mesh.Layers[layerIndex]
+				layerIndex++
+				invalidate()
+			})
+			button(dc, x+120, 486, 116, 28, "Lower layer", false, func() {
+				if busy || layerIndex < 1 {
+					return
+				}
+				saveUndo()
+				mesh.Layers[layerIndex], mesh.Layers[layerIndex-1] = mesh.Layers[layerIndex-1], mesh.Layers[layerIndex]
+				layerIndex--
+				invalidate()
+			})
+			button(dc, x, 520, 236, 28, map[bool]string{true: "Local approximation: ON", false: "Local approximation: OFF"}[mesh.EstimateMissing], mesh.EstimateMissing, func() {
+				if busy {
+					return
+				}
+				saveUndo()
+				mesh.EstimateMissing = !mesh.EstimateMissing
+				invalidate()
+			})
+			button(dc, x, 554, 236, 28, "Bake visible layers (optional)", false, bakeLayers)
+			txt(dc, x, 590, layerStatus, 0xaab9ca, true)
+			txt(dc, x, 611, "Left: layer | Right: orbit", 0xaab9ca, true)
+			txt(dc, x, 632, "Local estimates are not AI textures.", 0xaab9ca, true)
+		} else {
+			txt(dc, x, 252, "Select a reference, then add layer.", 0xaab9ca, true)
+		}
+	} else if panel == "studio15" {
+		studio15Panel(dc, x)
+	} else if panel == "model" {
+		modelPanel(dc, x)
+	} else if panel == "edit" {
+		button(dc, x, 185, 114, 27, "Undo", false, undoMesh)
+		button(dc, x+120, 185, 116, 27, "Redo", false, redoMesh)
+		if toolMode == "sculpt" || toolMode == "paint" {
+			if toolMode == "sculpt" {
+				for k, t := range []string{"inflate", "deflate", "smooth", "flatten"} {
+					t := t
+					button(dc, x+(k%2)*120, 225+(k/2)*32, 114, 28, strings.Title(t), brush == t, func() { brush = t; invalidate() })
+				}
+			} else {
+				for k, c := range palette {
+					k := k
+					c := c
+					button(dc, x+(k%4)*60, 225+(k/4)*36, 56, 30, "", paintIndex == k, func() { paintIndex = k; invalidate() })
+					fill(dc, R(x+(k%4)*60+7, 230+(k/4)*36, 42, 20), uint32(c.R)<<16|uint32(c.G)<<8|uint32(c.B))
+				}
+			}
+			txt(dc, x, 305, fmt.Sprintf("Brush radius: %.2f", brushRadius), 0xc5ced9, true)
+			button(dc, x, 328, 114, 28, "Radius -", false, func() { brushRadius = math.Max(.03, brushRadius*.8); invalidate() })
+			button(dc, x+120, 328, 116, 28, "Radius +", false, func() { brushRadius = math.Min(1, brushRadius*1.25); invalidate() })
+			txt(dc, x, 367, fmt.Sprintf("Strength: %.3f", brushStrength), 0xc5ced9, true)
+			button(dc, x, 390, 114, 28, "Strength -", false, func() { brushStrength = math.Max(.005, brushStrength*.8); invalidate() })
+			button(dc, x+120, 390, 116, 28, "Strength +", false, func() { brushStrength = math.Min(.2, brushStrength*1.25); invalidate() })
+			txt(dc, x, 434, "Left drag: brush | Right: orbit", 0xaab9ca, true)
+			if toolMode == "sculpt" {
+				button(dc, x, 458, 236, 28, "Remove + cap (click)", brush == "cut", func() { brush = "cut"; invalidate() })
+				button(dc, x, 490, 114, 28, "Local grow", brush == "grow", func() { brush = "grow"; invalidate() })
+				button(dc, x+120, 490, 116, 28, "Local shrink", brush == "shrink", func() { brush = "shrink"; invalidate() })
+				txt(dc, x, 527, "Cut: small closed regions only", 0xaab9ca, true)
+			}
+		} else {
+			button(dc, x, 225, 114, 28, "Smooth mesh", false, func() {
+				if len(mesh.V) > 0 && !busy {
+					saveUndo()
+					mesh.Smooth()
+					setStatus("Mesh smoothed")
+				}
+			})
+			button(dc, x+120, 225, 116, 28, "Reset view", false, func() { camera = Camera{Yaw: 25, Pitch: 18, Zoom: 1}; invalidate() })
+			txt(dc, x, 266, "Move object / selected vertex", 0xb9c3d0, true)
+			for k, v := range []Vec{{-.08, 0, 0}, {.08, 0, 0}, {0, -.08, 0}, {0, .08, 0}, {0, 0, -.08}, {0, 0, .08}} {
+				q := v
+				label := []string{"X -", "X +", "Y -", "Y +", "Z -", "Z +"}[k]
+				button(dc, x+(k%2)*120, 288+(k/2)*31, 114, 27, label, false, func() { transform(q, 1, 0) })
+			}
+			button(dc, x, 390, 114, 27, "Scale -", false, func() {
+				if !edit {
+					transform(Vec{}, .9, 0)
+				}
+			})
+			button(dc, x+120, 390, 116, 27, "Scale +", false, func() {
+				if !edit {
+					transform(Vec{}, 1.1, 0)
+				}
+			})
+			button(dc, x, 423, 114, 27, "Rotate -", false, func() {
+				if !edit {
+					transform(Vec{}, 1, -15)
+				}
+			})
+			button(dc, x+120, 423, 116, 27, "Rotate +", false, func() {
+				if !edit {
+					transform(Vec{}, 1, 15)
+				}
+			})
+			button(dc, x, 460, 236, 28, "Subdivide triangles", false, func() {
+				if busy || len(mesh.F) == 0 {
+					return
+				}
+				saveUndo()
+				if e := mesh.Subdivide(); e != nil {
+					setStatus(e.Error())
+				} else {
+					setStatus("Subdivided; smooth separately if needed")
+				}
+			})
+			button(dc, x, 495, 236, 28, "Mirror X", false, func() {
+				if busy || len(mesh.F) == 0 {
+					return
+				}
+				saveUndo()
+				for i := range mesh.V {
+					mesh.V[i].X *= -1
+				}
+				for i := range mesh.F {
+					mesh.F[i].B, mesh.F[i].C = mesh.F[i].C, mesh.F[i].B
+					if mesh.Surface != nil {
+						mesh.Surface.UV[i].Points[1], mesh.Surface.UV[i].Points[2] = mesh.Surface.UV[i].Points[2], mesh.Surface.UV[i].Points[1]
+					}
+					if len(mesh.UV) == len(mesh.F) {
+						mesh.UV[i].Points[1], mesh.UV[i].Points[2] = mesh.UV[i].Points[2], mesh.UV[i].Points[1]
+					}
+				}
+				setStatus("Mirrored X")
+			})
+		}
+	} else {
+		button(dc, x, 185, 236, 28, "Fit model / reset view", false, func() { camera = Camera{Yaw: 25, Pitch: 18, Zoom: 1}; invalidate() })
+		for k, a := range angles[:6] {
+			a := a
+			button(dc, x+(k%2)*120, 225+k/2*32, 114, 28, a.Name, false, func() { camera.Yaw = a.Yaw; camera.Pitch = a.Pitch; invalidate() })
+		}
+		button(dc, x, 335, 236, 28, "Turntable", spinning, func() {
+			spinning = !spinning
+			if spinning {
+				u("SetTimer", hwnd, 1, 75, 0)
+			} else {
+				u("KillTimer", hwnd, 1)
+			}
+			invalidate()
+		})
+	}
+	fill(dc, R(0, h-30, w, 30), 0x1c2026)
+	txt(dc, 12, h-23, status, 0xc4d4e4, true)
+}
+func in(r rect, x, y int) bool { return x >= int(r.L) && x < int(r.R) && y >= int(r.T) && y < int(r.B) }
+func xy(v uintptr) (int, int)  { return int(int16(v & 65535)), int(int16((v >> 16) & 65535)) }
+func pick(x, y int) {
+	x -= int(viewport.L)
+	y -= int(viewport.T)
+	w, h := int(viewport.R-viewport.L), int(viewport.B-viewport.T)
+	best := 100.0
+	depth := -1e9
+	selected = -1
+	for i, v := range mesh.V {
+		p := project(v, camera, w, h)
+		d := (p.X-float64(x))*(p.X-float64(x)) + (p.Y-float64(y))*(p.Y-float64(y))
+		if d < best-1 || (d < best+1 && d < 100 && p.Z > depth) {
+			selected = i
+			best = d
+			depth = p.Z
+		}
+	}
+	if selected >= 0 {
+		setStatus(fmt.Sprintf("Vertex %d selected", selected))
+	} else {
+		setStatus("No vertex selected")
+	}
+}
+func cutAt(x, y int) {
+	if busy || len(mesh.F) == 0 {
+		return
+	}
+	center, ok := PickSurface(mesh, camera, int(viewport.R-viewport.L), int(viewport.B-viewport.T), float64(x-int(viewport.L)), float64(y-int(viewport.T)))
+	if !ok {
+		setStatus("No surface selected")
+		return
+	}
+	out, e := RemoveRegion(mesh, center, brushRadius)
+	if e != nil {
+		setStatus(e.Error())
+		return
+	}
+	saveUndo()
+	if modelAutoRelax {
+		RelaxCap(&out, .12)
+	}
+	mesh = out
+	selected = -1
+	modelFace = -1
+	setStatus("Region removed and capped; optional rim relaxation applied.")
+}
+func brushAt(x, y int) {
+	if busy || len(mesh.V) == 0 {
+		return
+	}
+	pick(x, y)
+	if selected < 0 {
+		return
+	}
+	center := mesh.V[selected]
+	if toolMode == "sculpt" {
+		switch brush {
+		case "grow":
+			mesh.ResizeRegion(center, brushRadius, 1+brushStrength*3)
+		case "shrink":
+			mesh.ResizeRegion(center, brushRadius, 1-brushStrength*3)
+		default:
+			mesh.Sculpt(center, brushRadius, brushStrength, brush)
+		}
+	} else {
+		mesh.Paint(center, brushRadius, palette[paintIndex])
+		photo = true
+		wire = false
+	}
+	selected = -1
+	layerDirty = true
+	invalidate()
+}
+func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
+	switch m {
+	case 0x8003:
+		busy = false
+		setStatus(<-sequenceDone)
+		return 0
+	case 0x8002:
+		select {
+		case s := <-aiUpdates:
+			setStatus(s)
+		default:
+		}
+		return 0
+	case 0x113:
+		if w == 17 {
+			autosave17()
+			return 0
+		}
+		if w == 15 {
+			studioTick()
+			return 0
+		}
+		if spinning && !dragging {
+			camera.Yaw = math.Mod(camera.Yaw+2, 360)
+			invalidate()
+		}
+		return 0
+	case 0x8001:
+		res := <-results
+		busy = false
+		if res.e != nil {
+			setStatus(res.e.Error())
+		} else {
+			saveUndo()
+			mesh = res.m
+			if !res.preserveStudio {
+				studio = StudioScene{}
+			}
+			stopStudio()
+			studioAdd = false
+			studioRename = false
+			modelFace = -1
+			layerDirty = true
+			layerIndex = 0
+			if mesh.Surface != nil {
+				panel = "material"
+				materialBrush = false
+				setTool("object")
+			} else if len(mesh.Layers) > 0 {
+				panel = "layers"
+				setTool("object")
+			}
+			photo = hasColor(mesh)
+			selected = -1
+			if res.note != "" {
+				setStatus(res.note)
+			} else {
+				setStatus(fmt.Sprintf("Mesh: %d vertices / %d triangles", len(mesh.V), len(mesh.F)))
+			}
+		}
+		return 0
+	case 0x14:
+		return 1
+	case 0x24: // WM_GETMINMAXINFO
+		mm := (*[5]pt)(unsafe.Pointer(l))
+		mm[3] = pt{1060, 700}
+		return 0
+	case 0x5:
+		windowW, windowH = int(l&65535), int(l>>16&65535)
+		invalidate()
+		return 0
+	case 0xf:
+		var ps paint
+		dc := u("BeginPaint", h, ptr(&ps))
+		var r rect
+		u("GetClientRect", h, ptr(&r))
+		ww, hh := int(r.R), int(r.B)
+		if ww > 0 && hh > 0 {
+			mem := g("CreateCompatibleDC", dc)
+			bm := g("CreateCompatibleBitmap", dc, i32(ww), i32(hh))
+			old := g("SelectObject", mem, bm)
+			draw(mem, ww, hh)
+			g("BitBlt", dc, 0, 0, i32(ww), i32(hh), mem, 0, 0, 0x00cc0020)
+			g("SelectObject", mem, old)
+			g("DeleteObject", bm)
+			g("DeleteDC", mem)
+		}
+		u("EndPaint", h, ptr(&ps))
+		return 0
+	case 0x201, 0x204:
+		x, y := xy(l)
+		if m == 0x201 {
+			if startUV(x, y) {
+				dragging = true
+				lastX, lastY = x, y
+				u("SetCapture", h)
+				return 0
+			}
+			for _, b := range buttons {
+				if in(b.r, x, y) {
+					b.fn()
+					return 0
+				}
+			}
+		}
+		if in(viewport, x, y) {
+			if m == 0x201 && regionClick17(x, y) {
+				return 0
+			}
+			if m == 0x201 && studioPoseClick(x, y) {
+				return 0
+			}
+			if m == 0x201 && studioClick(x, y) {
+				return 0
+			}
+			if m == 0x201 && panel == "model" {
+				if modelPage == 5 {
+					if startGizmo(x, y) {
+						dragging = true
+						lastX, lastY = x, y
+						u("SetCapture", h)
+						return 0
+					}
+					if precisionClick(x, y) {
+						return 0
+					}
+				}
+				modelClick(x, y)
+				return 0
+			}
+			if m == 0x201 && (toolMode == "object" || toolMode == "edit") && panel == "edit" && dragMode != "orbit" && !busy && len(mesh.V) > 0 {
+				if edit {
+					pick(x, y)
+					if selected < 0 {
+						return 0
+					}
+				}
+				saveUndo()
+				transformDrag = true
+				dragging = true
+				moved = false
+				pan = false
+				lastX, lastY = x, y
+				u("SetCapture", h)
+				return 0
+			}
+			if m == 0x201 && panel == "material" && materialBrush && mesh.Surface != nil && !busy {
+				dragging = true
+				layerDrag = true
+				lastX, lastY = x, y
+				saveUndo()
+				materialMaskAt(x, y)
+				u("SetCapture", h)
+				return 0
+			}
+			if m == 0x201 && panel == "layers" && activeLayer() != nil && !busy {
+				dragging = true
+				layerDrag = true
+				lastX, lastY = x, y
+				saveUndo()
+				if layerMode != "move" {
+					layerEditAt(x, y)
+				}
+				u("SetCapture", h)
+				return 0
+			}
+			dragging = true
+			if m == 0x201 && toolMode == "sculpt" && brush == "cut" {
+				dragging = false
+				cutAt(x, y)
+				return 0
+			}
+			strokeActive = m == 0x201 && (toolMode == "sculpt" || toolMode == "paint") && !busy
+			if strokeActive {
+				saveUndo()
+				brushAt(x, y)
+			}
+			pan = m == 0x204 && toolMode != "sculpt" && toolMode != "paint" && panel != "layers" && panel != "material" && panel != "model"
+			lastX, lastY = x, y
+			moved = false
+			u("SetCapture", h)
+		}
+		return 0
+	case 0x200:
+		if dragging {
+			x, y := xy(l)
+			dx, dy := x-lastX, y-lastY
+			if dx != 0 || dy != 0 {
+				moved = true
+				if gizmoAxis >= 0 {
+					dragGizmo(dx, dy)
+				} else if uvDragging {
+					dragUV(dx, dy)
+				} else if transformDrag {
+					v := -1
+					if edit {
+						v = selected
+					}
+					if DragTransform(&mesh, camera, int(viewport.R-viewport.L), int(viewport.B-viewport.T), dragMode, v, float64(dx), float64(dy)) {
+						layerDirty = true
+					}
+				} else if layerDrag {
+					if panel == "material" {
+						materialMaskAt(x, y)
+					} else if l := activeLayer(); l != nil {
+						if layerMode == "move" {
+							l.U += float64(dx) / float64(max(1, int(viewport.R-viewport.L)))
+							l.V -= float64(dy) / float64(max(1, int(viewport.B-viewport.T)))
+							layerDirty = true
+						} else {
+							layerEditAt(x, y)
+						}
+					}
+				} else if strokeActive {
+					if dx*dx+dy*dy < 16 {
+						return 0
+					}
+					brushAt(x, y)
+				} else if pan {
+					camera.PanX += float64(dx)
+					camera.PanY += float64(dy)
+				} else {
+					camera.Yaw -= float64(dx) * .5
+					camera.Pitch = math.Max(-89, math.Min(89, camera.Pitch+float64(dy)*.5))
+				}
+				lastX, lastY = x, y
+				invalidate()
+			}
+		}
+		return 0
+	case 0x202, 0x205:
+		gizmoAxis = -1
+		uvDragging = false
+		if dragging {
+			dragging = false
+			transformDrag = false
+			layerDrag = false
+			strokeActive = false
+			u("ReleaseCapture")
+			if edit && !moved && !pan {
+				x, y := xy(l)
+				pick(x, y)
+			}
+		}
+		return 0
+	case 0x215:
+		gizmoAxis = -1
+		uvDragging = false
+		transformDrag = false
+		layerDrag = false
+		dragging = false
+		strokeActive = false
+		return 0
+	case 0x20a:
+		delta := int16(w >> 16)
+		camera.Zoom = math.Max(.15, math.Min(12, camera.Zoom*math.Pow(1.15, float64(delta)/120)))
+		invalidate()
+		return 0
+	case 0x102:
+		if panel == "studio15" && studioRenameChar(w) {
+			return 0
+		}
+	case 0x100:
+		if studioRename && panel == "studio15" {
+			return 0
+		}
+		if u("GetKeyState", 0x11)&0x8000 != 0 {
+			if w == 'Z' {
+				undoMesh()
+			}
+			if w == 'Y' {
+				redoMesh()
+			}
+		} else {
+			switch w {
+			case 0x09:
+				if edit {
+					setTool("object")
+				} else {
+					setTool("edit")
+					panel = "edit"
+				}
+			case 'G', 'R', 'S':
+				if busy {
+					return 0
+				}
+				if toolMode != "object" && toolMode != "edit" {
+					setTool("object")
+				}
+				if edit && w != 'G' {
+					setTool("object")
+				}
+				dragMode = map[uintptr]string{'G': "move", 'R': "rotate", 'S': "scale"}[w]
+				panel = "edit"
+				invalidate()
+			case 0x1b:
+				dragMode = "orbit"
+				invalidate()
+			case 'F':
+				camera = Camera{Yaw: 25, Pitch: 18, Zoom: 1}
+				invalidate()
+			case 0x61:
+				camera.Yaw = 0
+				camera.Pitch = 0
+				invalidate()
+			case 0x63:
+				camera.Yaw = 90
+				camera.Pitch = 0
+				invalidate()
+			case 0x67:
+				camera.Yaw = 0
+				camera.Pitch = 90
+				invalidate()
+			}
+		}
+		return 0
+	case 2:
+		autosave17()
+		u("PostQuitMessage", 0)
+		return 0
+	}
+	return u("DefWindowProcW", h, uintptr(m), w, l)
+}
+func main() {
+	runtime.LockOSThread()
+	u("SetProcessDPIAware")
+	inst, _, _ := kernel.NewProc("GetModuleHandleW").Call(0)
+	name := wide("PhotoForgeNative3D")
+	wc := wndclass{Size: uint32(unsafe.Sizeof(wndclass{})), Style: 3, Proc: syscall.NewCallback(wnd), Instance: inst, Cursor: u("LoadCursorW", 0, 32512), Class: ptr(name)}
+	if u("RegisterClassExW", ptr(&wc)) == 0 {
+		return
+	}
+	font = g("CreateFontW", i32(-16), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
+	smallFont = g("CreateFontW", i32(-14), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
+	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.17 | Advanced Studio"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
+	if hwnd == 0 {
+		return
+	}
+	u("ShowWindow", hwnd, 5)
+	u("UpdateWindow", hwnd)
+	u("SetTimer", hwnd, 17, 60000, 0)
+	var m msg
+	for {
+		r := u("GetMessageW", ptr(&m), 0, 0, 0)
+		if int32(r) <= 0 {
+			break
+		}
+		u("TranslateMessage", ptr(&m))
+		u("DispatchMessageW", ptr(&m))
+	}
+	g("DeleteObject", font)
+	g("DeleteObject", smallFont)
+}
+
+func hasColor(m Mesh) bool {
+	if m.Surface != nil && m.Surface.Visible {
+		return true
+	}
+	for _, l := range m.Layers {
+		if l.Visible {
+			return true
+		}
+	}
+	if len(m.Textures) > 0 {
+		return true
+	}
+	for _, f := range m.F {
+		if max(int(f.Color.R), max(int(f.Color.G), int(f.Color.B)))-min(int(f.Color.R), min(int(f.Color.G), int(f.Color.B))) > 25 {
+			return true
+		}
+	}
+	return false
+}

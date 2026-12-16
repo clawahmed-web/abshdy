@@ -1,0 +1,117 @@
+=== RUN   TestAIValidation
+--- PASS: TestAIValidation (0.00s)
+=== RUN   TestAIReadExport
+--- PASS: TestAIReadExport (0.00s)
+=== RUN   TestAIResolution
+--- PASS: TestAIResolution (0.00s)
+=== RUN   TestAIMissingRuntime
+--- PASS: TestAIMissingRuntime (0.00s)
+=== RUN   TestLayerFrontDoesNotProjectBack
+--- PASS: TestLayerFrontDoesNotProjectBack (0.03s)
+=== RUN   TestLayerHiddenEstimateUsesSurfaceColorsNotUV
+--- PASS: TestLayerHiddenEstimateUsesSurfaceColorsNotUV (0.03s)
+=== RUN   TestLayerOcclusion
+--- PASS: TestLayerOcclusion (0.03s)
+=== RUN   TestLayerHideMoveEraseRestore
+--- PASS: TestLayerHideMoveEraseRestore (0.08s)
+=== RUN   TestLayerMultipleAnglesAndStack
+--- PASS: TestLayerMultipleAnglesAndStack (0.09s)
+=== RUN   TestLayerPersistenceAndExport
+--- PASS: TestLayerPersistenceAndExport (0.02s)
+=== RUN   TestLayerEraseBehindDoesNotChangeFront
+--- PASS: TestLayerEraseBehindDoesNotChangeFront (0.01s)
+=== RUN   TestLayerIntentionalGapStaysUncolored
+--- PASS: TestLayerIntentionalGapStaysUncolored (0.01s)
+=== RUN   TestResizeRegionLocal
+--- PASS: TestResizeRegionLocal (0.00s)
+=== RUN   TestSingle
+--- PASS: TestSingle (0.03s)
+=== RUN   TestMulti
+    mesh_test.go:59: 4226 vertices, 8448 triangles, volume 3.840
+--- PASS: TestMulti (0.24s)
+=== RUN   TestBackground
+--- PASS: TestBackground (0.00s)
+=== RUN   TestEmpty
+--- PASS: TestEmpty (0.00s)
+=== RUN   TestEdits
+--- PASS: TestEdits (0.01s)
+=== RUN   TestExports
+--- PASS: TestExports (0.04s)
+=== RUN   TestRender
+--- PASS: TestRender (0.04s)
+=== RUN   TestDemo
+    mesh_test.go:161: Demo: 6448 vertices, 12892 triangles
+--- PASS: TestDemo (0.33s)
+=== RUN   TestNeuralMaterialRejectGray
+--- PASS: TestNeuralMaterialRejectGray (0.00s)
+=== RUN   TestNeuralMaterialCoverage
+--- PASS: TestNeuralMaterialCoverage (0.00s)
+=== RUN   TestNeuralMaterialRejectBlankAtlas
+--- PASS: TestNeuralMaterialRejectBlankAtlas (0.00s)
+=== RUN   TestQualityNormals
+--- PASS: TestQualityNormals (0.00s)
+=== RUN   TestTextureRoundtripExport
+--- PASS: TestTextureRoundtripExport (0.00s)
+=== RUN   TestTextureSample
+--- PASS: TestTextureSample (0.00s)
+=== RUN   TestRemoveRegionClosed
+--- PASS: TestRemoveRegionClosed (0.00s)
+=== RUN   TestRemoveRegionRejectsWhole
+--- PASS: TestRemoveRegionRejectsWhole (0.00s)
+=== RUN   TestRemoveRegionPreservesUV
+--- PASS: TestRemoveRegionPreservesUV (0.00s)
+=== RUN   TestRemoveProtrudingPeak
+--- PASS: TestRemoveProtrudingPeak (0.00s)
+=== RUN   TestRuntimeRootStable
+--- PASS: TestRuntimeRootStable (0.00s)
+=== RUN   TestEmbeddedRuntimeAssets
+--- PASS: TestEmbeddedRuntimeAssets (0.01s)
+=== RUN   TestVerifiedUV
+--- PASS: TestVerifiedUV (0.00s)
+=== RUN   TestRuntimeEnvIsolation
+--- PASS: TestRuntimeEnvIsolation (0.00s)
+=== RUN   TestSetupCommandFailureLogged
+--- PASS: TestSetupCommandFailureLogged (0.00s)
+=== RUN   TestRuntimeReuseWithoutNetwork
+--- PASS: TestRuntimeReuseWithoutNetwork (0.00s)
+=== RUN   TestAutoInstallAndRepairFlow
+--- PASS: TestAutoInstallAndRepairFlow (0.14s)
+=== RUN   TestProjectionPreservesGeometry
+--- PASS: TestProjectionPreservesGeometry (0.01s)
+=== RUN   TestProjectionUsesViews
+--- PASS: TestProjectionUsesViews (0.01s)
+=== RUN   TestSculptLocal
+--- PASS: TestSculptLocal (0.00s)
+=== RUN   TestPaintUV
+--- PASS: TestPaintUV (0.00s)
+=== RUN   TestSubdivisionUV
+--- PASS: TestSubdivisionUV (0.00s)
+=== RUN   TestProjectedGLB
+--- PASS: TestProjectedGLB (0.02s)
+=== RUN   TestSurfaceSeparateAndHide
+--- PASS: TestSurfaceSeparateAndHide (0.03s)
+=== RUN   TestSurfaceTransferAllDirections
+--- PASS: TestSurfaceTransferAllDirections (0.02s)
+=== RUN   TestSurfaceTransferRejectMisaligned
+--- PASS: TestSurfaceTransferRejectMisaligned (0.03s)
+=== RUN   TestSurfaceMaskAndUndo
+--- PASS: TestSurfaceMaskAndUndo (0.03s)
+=== RUN   TestSurfaceProjectRoundtrip
+--- PASS: TestSurfaceProjectRoundtrip (0.04s)
+=== RUN   TestSurfaceTopologyGuard
+--- PASS: TestSurfaceTopologyGuard (0.03s)
+=== RUN   TestSurfaceTransferDifferentTopology
+--- PASS: TestSurfaceTransferDifferentTopology (0.03s)
+=== RUN   TestClearOldColorsPreservesNewMaterial
+--- PASS: TestClearOldColorsPreservesNewMaterial (0.01s)
+=== RUN   TestPickSurfaceInterior
+--- PASS: TestPickSurfaceInterior (0.00s)
+=== RUN   TestFourViewsColorAndGeometry
+--- PASS: TestFourViewsColorAndGeometry (0.74s)
+=== RUN   TestDragTransform
+--- PASS: TestDragTransform (0.00s)
+=== RUN   TestFourViewDemo
+    workspace_test.go:93: demo mesh 6448 vertices 12892 faces; three input images; local color estimation
+--- PASS: TestFourViewDemo (1.23s)
+PASS
+ok  	photoforge3d	3.432s

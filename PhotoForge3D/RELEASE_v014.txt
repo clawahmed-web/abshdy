@@ -1,0 +1,9 @@
+PhotoForge 3D V0.14 — Surface and Scene Studio
+Continued V0.13, standalone Windows x64 EXE. No Blender dependency.
+Model > Tools > Edges: select edge, add/clear edge selection, bevel selected separated convex creases, select coplanar feature perimeter, section loop cut with offset.
+Model > Tools > Boolean: grid 16–96; separated solids keep exact geometry/base UVs, overlapping solids still voxel-remesh and lose textures. Explicit confirmation; undo. Workload guard.
+Model > Tools > UV map: display connected UV island, move U/V, scale, rotate, unwrap untextured mesh as padded per-triangle atlas preserving solid face colors. Not an advanced seam-optimized unwrap. Existing textures protected.
+Model > Scene: connected-shell list, pagination, selection, RGB solid material override (confirmation), shortcut to part transforms/copy/delete. Not full independent object hierarchy or PBR material editor.
+Limits: loop cut is planar section, not quad-flow loop cut, closed meshes <=20k faces and <=512 crossing edges. Feature loop is coplanar perimeter. Batch bevel requires separated convex creases; adjacent operations may be rejected atomically. Topology edits still require removing/baking independent surface overlay. No real Windows GUI or remote AI test. No automatic semantic AI texture generation added.
+Tests: 95 top-level Go cases x3 = 285 passes, 5 Python bridge tests passed (mock API), Windows x64 cross-compile successful. See logs.
+GitHub: engine modules and tests uploaded (see progress). Direct git DNS fails, full baseline and Windows integration files still not synchronized. Do not count additional roadmap patches as verified remotely.
