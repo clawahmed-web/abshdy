@@ -30,6 +30,24 @@ class TaskRoutePolicyTest {
         assertEquals(TaskRoute.LOCAL,TaskRoutePolicy.defaultRoute("ChatGPT: hello",all))
         assertNull(TaskRoutePolicy.suggestedRoute(" ",all))
     }
+    @Test fun explicitIntentSuggestionsRemainAdvisory(){
+        val all=RouteCapabilities(true,true,true,true)
+        val cases=mapOf("Search Wikipedia for Cairo" to TaskRoute.WIKI,
+            "ابحث في ويكيبيديا عن مصر" to TaskRoute.WIKI,
+            "Ask my paired assistant about Kotlin" to TaskRoute.PEER,
+            "اسأل المساعد المرتبط عن كوتلن" to TaskRoute.PEER,
+            "Ask ChatGPT for an explanation" to TaskRoute.CHATGPT,
+            "اسأل شات جي بي تي عن القاهرة" to TaskRoute.CHATGPT,
+            "What is Wikipedia?" to TaskRoute.LOCAL,
+            "Explain ChatGPT" to TaskRoute.LOCAL,
+            "ما هو المساعد المرتبط؟" to TaskRoute.LOCAL,
+            "Hi" to TaskRoute.LOCAL)
+        cases.forEach{(draft,expected)->
+            assertEquals(expected,TaskRoutePolicy.suggestedRoute(draft,all))
+            assertEquals(TaskRoute.LOCAL,TaskRoutePolicy.defaultRoute(draft,all))
+            assertEquals(TaskRoute.LOCAL,TaskRoutePolicy.suggestedRoute(draft,RouteCapabilities(true,false,false,false)))
+        }
+    }
     @Test fun fallbackPreservesTextWithoutSilentTruncation() {
         assertEquals("سؤال",TaskRoutePolicy.fallbackDraft(" سؤال "))
         assertNull(TaskRoutePolicy.fallbackDraft("x".repeat(1501)))

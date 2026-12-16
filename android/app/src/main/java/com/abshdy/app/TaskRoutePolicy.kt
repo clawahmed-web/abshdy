@@ -35,9 +35,12 @@ internal object TaskRoutePolicy {
         val draft=validDraft(raw) ?: return null
         val text=draft.lowercase(java.util.Locale.ROOT)
         val route=when {
-            text.startsWith("wikipedia:") || text.startsWith("ويكيبيديا:") -> TaskRoute.WIKI
-            text.startsWith("paired assistant:") || text.startsWith("المساعد المرتبط:") -> TaskRoute.PEER
-            text.startsWith("chatgpt:") -> TaskRoute.CHATGPT
+            text.startsWith("wikipedia:") || text.startsWith("ويكيبيديا:") ||
+                listOf("search wikipedia for ","look up on wikipedia ","ابحث في ويكيبيديا عن ","دور على ويكيبيديا عن ").any{text.startsWith(it)} -> TaskRoute.WIKI
+            text.startsWith("paired assistant:") || text.startsWith("المساعد المرتبط:") ||
+                listOf("ask the paired assistant ","ask my paired assistant ","اسأل المساعد المرتبط ","خلي المساعد المرتبط ").any{text.startsWith(it)} -> TaskRoute.PEER
+            text.startsWith("chatgpt:") ||
+                listOf("ask chatgpt ","send to chatgpt ","اسأل شات جي بي تي ","اسأل chatgpt ").any{text.startsWith(it)} -> TaskRoute.CHATGPT
             else -> TaskRoute.LOCAL
         }
         return route.takeIf { canRoute(it,draft,caps) } ?: TaskRoute.LOCAL
