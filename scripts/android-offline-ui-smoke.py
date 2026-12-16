@@ -17,7 +17,7 @@ def wait_node(predicate, timeout=45):
         time.sleep(1)
     raise AssertionError("Expected UI element not found")
 def click(n):
-    x1,y1,x2,y2=map(int,re.findall(r"\\d+",n["bounds"]))
+    x1,y1,x2,y2=map(int,re.findall(r"\d+",n["bounds"]))
     adb("shell","input","tap",str((x1+x2)//2),str((y1+y2)//2))
 if adb("shell","getprop","ro.kernel.qemu")!="1":
     raise SystemExit("Refusing to clear data or change network on a non-emulator.")

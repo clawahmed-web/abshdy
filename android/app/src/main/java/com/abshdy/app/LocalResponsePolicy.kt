@@ -1,7 +1,7 @@
 package com.abshdy.app
 import java.util.Locale
 internal object LocalResponsePolicy {
-    fun greeting(input:String):String? = when(input.trim().lowercase(Locale.ROOT).replace(Regex("[\\u064B-\\u065F\\u0670\\u0640]"),"").replace(Regex("\\\\s+")," ").trimEnd('!','?','؟','.','،','…').trim()){
+    fun greeting(input:String):String? = when(input.trim().lowercase(Locale.ROOT).replace(Regex("[\\u064B-\\u065F\\u0670\\u0640]"),"").replace(Regex("\\s+")," ").trimEnd('!','?','؟','.','،','…').trim()){
         "hi","hello","hey","good morning" -> "Hello! How can I help?"
         "هاي","هاى","هاي ابشدي","هاي أبشدي","هالو","مرحبا","اهلا","أهلا","ازيك","إزيك","صباح الخير" -> "أهلاً! أقدر أساعدك في إيه؟"
         "السلام عليكم" -> "وعليكم السلام! أقدر أساعدك في إيه؟"
