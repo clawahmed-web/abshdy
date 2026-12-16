@@ -18,6 +18,7 @@ var gpu18 struct {
 	w, h            int
 	failed          bool
 	ext             map[string]uintptr
+	textures        map[[32]byte]uint32
 }
 
 type pixelFormat18 struct {
@@ -72,6 +73,7 @@ func closeGPU18() {
 	gpu18.fbo, gpu18.tex, gpu18.depth = 0, 0, 0
 	gpu18.w, gpu18.h = 0, 0
 	gpu18.ext = nil
+	gpu18.textures = nil
 }
 func initGPU18() bool {
 	if gpu18.failed {
@@ -166,6 +168,10 @@ func viewportRender18(m Mesh, c Camera, w, h int, wire, photo, edit bool, select
 	if !gpu18Enabled || !GPU18Eligible(m, wire, photo, edit) {
 		return Render(m, c, w, h, wire, photo, edit, selected)
 	}
+	uv, batches, ok := gpuTextureBatches18(m, c, photo)
+	if !ok {
+		return Render(m, c, w, h, wire, photo, edit, selected)
+	}
 	if initGPU18() {
 		if targetGPU18(w, h) {
 			glExt18("glBindFramebuffer", 0x8d40, uintptr(gpu18.fbo))
@@ -178,7 +184,14 @@ func viewportRender18(m Mesh, c Camera, w, h int, wire, photo, edit bool, select
 			drawArraysGPU18(4, bg)
 			drawArraysGPU18(1, grid)
 			gl18("glEnable", 0x0b71)
-			drawArraysGPU18(4, verts)
+			if len(verts) != len(uv) || !drawTextureBatchesGPU18(m, verts, uv, batches) {
+				gl18("glDisable", 0x0de1)
+				gl18("glDisableClientState", 0x8078)
+				gl18("glDisableClientState", 0x8074)
+				gl18("glDisableClientState", 0x8076)
+				gl18("wglMakeCurrent", 0, 0)
+				return Render(m, c, w, h, wire, photo, edit, selected)
+			}
 			gl18("glDisableClientState", 0x8074)
 			gl18("glDisableClientState", 0x8076)
 			p := make([]uint32, w*h)

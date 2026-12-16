@@ -33,7 +33,7 @@ func Test18GPUFallback(t *testing.T) {
 		t.Fatal("mode")
 	}
 	m, e := UnwrapTriangleAtlas(m)
-	if e != nil || GPU18Eligible(m, false, true, false) || !GPU18Eligible(m, false, false, false) {
+	if e != nil || !GPU18Eligible(m, false, true, false) || !GPU18Eligible(m, false, false, false) {
 		t.Fatal(e)
 	}
 }

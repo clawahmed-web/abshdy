@@ -3,17 +3,13 @@ package main
 import "math"
 
 // GPU18Eligible restricts accelerated preview to the modes with matching
-// rendering semantics. Textures, editing overlays and Studio stay on CPU.
+// rendering semantics. Editing overlays, complex UVs and Studio stay on CPU.
 func GPU18Eligible(m Mesh, wire, photo, edit bool) bool {
 	if wire || edit || len(m.F) == 0 || len(m.F) > 300000 {
 		return false
 	}
-	if photo && len(m.UV) == len(m.F) {
-		for _, q := range m.UV {
-			if q.Texture >= 0 {
-				return false
-			}
-		}
+	if photo {
+		return gpuUVEligible18(m)
 	}
 	return true
 }
@@ -53,13 +49,15 @@ func gpuGeometry18(m Mesh, c Camera, w, h int, photo bool) ([]gpuVertex18, []gpu
 		shade[i] = .58 + .42*math.Max(0, n.dot(light))
 	}
 	verts := make([]gpuVertex18, 0, len(m.F)*3)
-	for _, f := range m.F {
+	for fi, f := range m.F {
 		if faceNormal(m, f).dot(o) <= 0 {
 			continue
 		}
 		col := f.Color
 		if !photo {
 			col = RGB{185, 190, 203}
+		} else if len(m.UV) == len(m.F) && m.UV[fi].Texture >= 0 {
+			col = RGB{255, 255, 255}
 		}
 		for _, i := range []int{f.A, f.B, f.C} {
 			verts = append(verts, point(m.V[i], col, shade[i]))
