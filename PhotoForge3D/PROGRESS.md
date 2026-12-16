@@ -44,3 +44,7 @@ V0.17 complete import at ee3d6a4267f6bdfdead0d0446652120c24447941: 108/108 files
 
 ## V0.18-B — Workspace navigation
 Eight workspace tabs (Generate, Layout, Model, Sculpt, Paint, UV, Animate, Shade), active panel tracking, Ctrl+1–8 shortcuts, reorganized viewport toolbar. Existing geometry, layers and scene data retained when switching. 129 Go tests x3 (387 passes), 8 Python tests passed, Windows amd64 GUI cross-build passed; four changed/new code blobs matched exact locally tested bytes. EXE SHA256 2f1fce91e320f685d39e1b356ea9a252d90356de01c5232fc852691a24215607. No native Windows GUI test; workspaces route existing controls, not independent dockable windows. Next V0.18-C: GPU viewport with CPU fallback.
+
+
+## V0.18-C — Experimental GPU viewport
+WGL/OpenGL offscreen framebuffer for solid and untextured face-color preview (up to 300k triangles). CPU fallback for textured, edit, wire, Studio and unavailable hardware. CPU/GPU status displayed; GPU Auto toggle. 131 Go tests x3 (393 passes), Python 8 tests, Windows x64 cross-build passed. SHA256 adb49bc1aa59ebe73fed2e8d10d037207ee497b7e476af4fc65411dd1957d3fd. Hardware rendering, native Windows and speed improvement not yet verified. GPU acceleration does not cover textures or neural AI. Next: GitHub build publication; workspace customization and semantic segmentation remain open.

@@ -817,6 +817,7 @@ func draw(dc uintptr, w, h int) {
 	button(dc, left+282, 88, 58, 26, "Solid", !wire && !photo, func() { wire = false; photo = false; invalidate() })
 	button(dc, left+344, 88, 58, 26, "Color", !wire && photo, func() { wire = false; photo = true; invalidate() })
 	button(dc, left+406, 88, 54, 26, "Wire", wire, func() { wire = true; invalidate() })
+	button(dc, left+464, 88, 72, 26, "GPU Auto", gpu18Enabled, func() { gpu18Enabled = !gpu18Enabled; invalidate() })
 
 	// Persistent editing shelf: direct manipulation tools and sculpt shortcuts.
 	tools := []string{"Orbit", "Move", "Rotate", "Scale", "Smooth", "Cut", "Grow", "Shrink"}
@@ -855,6 +856,7 @@ func draw(dc uintptr, w, h int) {
 	} else if photo && !wire {
 		dm = displayMesh()
 	}
+	gpu18State = "CPU"
 	if panel == "studio15" && studioReady() {
 		st := studio
 		if studioAdd || (studioPage == 4 && poseTool != "") || (studioPage == 6 && regionMode17 != "") {
@@ -868,18 +870,18 @@ func draw(dc uintptr, w, h int) {
 		if e == nil {
 			dib(dc, vx, vy, vw, vh, rw, rh, renderStudio(sm, c, rw, rh, wire, photo, false, -1, &st.Light, mats, st.Shadows, st.ExtraLights...))
 		} else {
-			dib(dc, vx, vy, vw, vh, rw, rh, Render(dm, c, rw, rh, wire, photo, edit, selected))
+			dib(dc, vx, vy, vw, vh, rw, rh, viewportRender18(dm, c, rw, rh, wire, photo, edit, selected))
 		}
 		studioOverlay(dc)
 	} else {
-		dib(dc, vx, vy, vw, vh, rw, rh, Render(dm, c, rw, rh, wire, photo, edit, selected))
+		dib(dc, vx, vy, vw, vh, rw, rh, viewportRender18(dm, c, rw, rh, wire, photo, edit, selected))
 	}
 	if panel == "studio15" {
 		studioTimeline(dc, vx, vy, vw, vh)
 	}
 	modelHighlight(dc)
 	drawPrecision(dc)
-	txt(dc, vx+12, vy+12, fmt.Sprintf("Orthographic  |  %0.f° / %0.f°", camera.Yaw, camera.Pitch), 0xc5ced9, true)
+	txt(dc, vx+12, vy+12, fmt.Sprintf("Orthographic  |  %0.f° / %0.f°  |  %s", camera.Yaw, camera.Pitch, gpu18State), 0xc5ced9, true)
 	if len(mesh.V) == 0 {
 		txt(dc, vx+max(12, vw/2-110), vy+vh/2, "No model - add photo references", 0xe0e6ef, true)
 	}
@@ -1669,6 +1671,7 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 		}
 		return 0
 	case 2:
+		closeGPU18()
 		autosave17()
 		u("PostQuitMessage", 0)
 		return 0
@@ -1686,7 +1689,7 @@ func main() {
 	}
 	font = g("CreateFontW", i32(-16), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
 	smallFont = g("CreateFontW", i32(-14), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
-	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-B | Workspaces"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
+	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-C | GPU Preview"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
 	if hwnd == 0 {
 		return
 	}
