@@ -5,6 +5,10 @@ class LocalResponsePolicyTest {
     @Test fun exactGreetings(){
         assertNotNull(LocalResponsePolicy.greeting("Hi!"))
         assertNotNull(LocalResponsePolicy.greeting("هاي"))
+        assertNotNull(LocalResponsePolicy.greeting("أهلاً!"))
+        assertNotNull(LocalResponsePolicy.greeting("هاى"))
+        assertNotNull(LocalResponsePolicy.greeting("السلام   عليكم"))
+        assertNotNull(LocalResponsePolicy.greeting("Good morning!"))
         assertNull(LocalResponsePolicy.greeting("Hi, explain gravity"))
         assertNull(LocalResponsePolicy.greeting("السلام عليكم اشرح لي"))
     }

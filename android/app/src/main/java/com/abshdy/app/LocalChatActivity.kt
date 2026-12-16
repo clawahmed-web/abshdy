@@ -273,6 +273,7 @@ class LocalChatActivity : Activity() {
         chatPage.addView(streamingPreview)
         question = EditText(this).apply {
             hint = "اكتب سؤالًا بالعربي أو الإنجليزي"
+            contentDescription="Chat input"
             setHintTextColor(Color.LTGRAY); setTextColor(light)
             maxLines = 4
             filters = arrayOf(android.text.InputFilter.LengthFilter(1500))
@@ -281,7 +282,7 @@ class LocalChatActivity : Activity() {
         question.setPadding(dp(12),dp(10),dp(12),dp(10))
         question.setMinHeight(dp(48))
         composer.addView(question,LinearLayout.LayoutParams(0,-2,1f))
-        send = button("إرسال / Send") { if(textRun!=null) stopTextGeneration() else generate() }
+        send = button("إرسال / Send") { if(textRun!=null) stopTextGeneration() else generate() }.apply { contentDescription="Chat send" }
         composer.addView(send,LinearLayout.LayoutParams(-2,-2).apply { marginStart=dp(6) })
         chatPage.addView(composer)
         chatPage.addView(button("اختيار المساعد / Route task") { showTaskRouter() })
@@ -388,7 +389,7 @@ class LocalChatActivity : Activity() {
         setBusy(false, initialModelStatus())
         navigate(AssistantPage.HOME)
         if(savedInstanceState==null) receiveSharedText(intent)
-        if(bundledAvailable && !model.isFile && !prefs.getBoolean("bundle_auto_disabled",false)) setupBundledModel()
+        // Prepare on explicit request; the first screen and deterministic greetings remain usable.
     }
 
     private fun sectionLabel(label:String, title:Boolean=false): TextView=TextView(this).apply {
@@ -1313,6 +1314,7 @@ class LocalChatActivity : Activity() {
                     val percent=(copied*100/LocalModelCatalog.APPROXIMATE_BYTES).toInt()
                     runOnUiThread { if(!disposed)status.text="تجهيز النموذج / Preparing model: $percent%" }
                 }
+                check(ok || model.isFile)
                 if(ok)prefs.edit().putString("model_filename",LocalModelCatalog.RECOMMENDED_TEXT_FILENAME)
                     .putBoolean("bundle_auto_disabled",false).apply()
                 finishWork("النموذج النصي جاهز للتجربة المحلية؛ اكتب رسالتك واضغط إرسال. / Text model ready to try.")
@@ -1348,7 +1350,7 @@ class LocalChatActivity : Activity() {
         clear.isEnabled=!value
         deleteModel.isEnabled=!value && model.isFile
         send.isEnabled=!value || textRun!=null
-        send.text=if(textRun!=null) "إيقاف / Stop" else if(model.isFile) "إرسال / Send" else "تجهيز / Setup"
+        send.text=if(textRun!=null) "إيقاف / Stop" else "إرسال / Send"
         bundledSetup.isEnabled=!value && bundledAvailable && !model.isFile
         question.isEnabled=!value
         imageButton.isEnabled=DashboardPolicy.canOfferVision(model.isFile,isRecommendedTextOnlyModel(),value)
@@ -1804,12 +1806,12 @@ class LocalChatActivity : Activity() {
             diagnosticStage="greeting-complete"
             diagnosticTotalMs=android.os.SystemClock.elapsedRealtime()-diagnosticStarted
             diagnosticFirstMs=diagnosticTotalMs
-            status.text="رد محلي سريع / Instant local greeting"
+            setBusy(false,"رد محلي سريع / Instant local greeting")
             return
         }
         if(!model.isFile) {
             diagnosticStage="model-missing"
-            if(bundledAvailable)setupBundledModel() else { navigate(AssistantPage.SETTINGS); status.text="استورد نموذجًا أولًا / Import a model first" }
+            if(bundledAvailable && !prefs.getBoolean("bundle_auto_disabled",false))setupBundledModel() else { navigate(AssistantPage.SETTINGS); status.text="استورد أو جهز نموذجًا أولًا / Import or set up a model first" }
             return
         }
         if(text.isBlank()) { status.text="اكتب رسالة أولًا / Enter a message"; return }
@@ -1897,6 +1899,11 @@ class LocalChatActivity : Activity() {
         send.isEnabled=false
         val c=textConversation
         if(c!=null)Thread { runCatching { c.cancelProcess() } }.start()
+        Handler(Looper.getMainLooper()).postDelayed({
+            if(!disposed && textRun===run){
+                status.text="المحرك لم يؤكد الإيقاف. أغلق التطبيق وأعد فتحه إذا استمر. / Runtime has not acknowledged cancellation; restart the app if it persists."
+            }
+        },5000L)
     }
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)

@@ -26,6 +26,7 @@ internal class LocalVoice(
     private var closed = false
     private val utterances=UtteranceSession()
     private val main=Handler(Looper.getMainLooper())
+    private var listenTimeout: Runnable? = null
 
     fun initialize() {
         if (closed || tts != null) return
@@ -89,6 +90,14 @@ internal class LocalVoice(
                     } else status("لم يتم التعرف على كلام. / No speech recognized.")
                 }
             })
+            val timeout=Runnable {
+                if(recognizer===current){
+                    releaseRecognizer()
+                    status("انتهت مهلة الاستماع المحلي. اضغط تحدث للمحاولة مجددًا. / Listening timed out; tap Speak to retry.")
+                }
+            }
+            listenTimeout=timeout
+            main.postDelayed(timeout,15000L)
             current.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
@@ -151,6 +160,8 @@ internal class LocalVoice(
         }
     }
     private fun releaseRecognizer() {
+        listenTimeout?.let { main.removeCallbacks(it) }
+        listenTimeout=null
         val current = recognizer
         recognizer = null
         if(current!=null) phase(AvatarState.IDLE)
