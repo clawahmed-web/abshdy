@@ -185,7 +185,7 @@ func studio17Panel(dc uintptr, x int) {
 	})
 	button(dc, x, 584, 114, 27, "Autosave", recoveryOn17, func() { recoveryOn17 = !recoveryOn17; invalidate() })
 	button(dc, x+120, 584, 116, 27, "Recover", false, restore17)
-	button(dc, x, 616, 236, 27, "Auto color layers (hidden)", false, func() {
+	button(dc, x, 616, 114, 27, "Auto colors", false, func() {
 		if busy || !studioReady() {
 			return
 		}
@@ -206,6 +206,7 @@ func studio17Panel(dc uintptr, x int) {
 		setStatus(fmt.Sprintf("Added %d hidden color regions; original texture retained", len(regions)))
 		invalidate()
 	})
+	button(dc, x+120, 616, 116, 27, "AI human masks", false, startSemantic18)
 }
 
 var mapIndex17 int

@@ -52,3 +52,7 @@ WGL/OpenGL offscreen framebuffer for solid and untextured face-color preview (up
 
 ## V0.18-D — Persistent layout controls
 Hide/show reference sidebar, properties sidebar and tool shelf independently. Bottom controls and Ctrl+F1/F2/F3; Ctrl+F4 reset. Settings persist separately from project. 133 Go tests x3 (399 passes), 8 Python tests and Windows x64 cross-build passed; native Windows behavior unverified. Source hashes matched locally tested code. GitHub release pipeline succeeded for V0.18-C: run 49916325842, release photoforge-build-bb76235325b9, EXE SHA256 ec0e4aff368435d06ac0120b74ecbb91df68284a4a379e312787e2e3be7a44e0. V0.18-D publication triggered by source commit. Next: semantic segmentation and four-view color QA. Full dockable Blender UI, native GPU and real neural inference remain open.
+
+
+## V0.18-E — Semantic preview
+V0.18-E: experimental local human semantic-mask adapter. Four aligned render views, face-depth IDs, confidence and majority vote; five named hidden face-mask layers, no geometry/material edits. Requires a user-supplied compatible local SegFormer safetensors model and Python environment with torch, transformers, numpy and Pillow. No model weights distributed, verify model license before use. 135 Go tests x3 (405 passes), 10 Python tests passed, Windows x64 cross-build passed. Source blobs checked. Tests use synthetic masks and label-map checks, not actual neural inference. Human-only domain; hidden/unobserved/uncertain faces unchanged. Windows/GPU test not done. Next V0.18-F: four-angle color regression.

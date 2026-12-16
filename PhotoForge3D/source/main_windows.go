@@ -1359,6 +1359,9 @@ func brushAt(x, y int) {
 }
 func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 	switch m {
+	case 0x8004:
+		finishSemantic18()
+		return 0
 	case 0x8003:
 		busy = false
 		setStatus(<-sequenceDone)
@@ -1701,7 +1704,7 @@ func main() {
 	}
 	font = g("CreateFontW", i32(-16), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
 	smallFont = g("CreateFontW", i32(-14), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
-	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-D | Custom Layout"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
+	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-E | Semantic Preview"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
 	if hwnd == 0 {
 		return
 	}
