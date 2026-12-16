@@ -254,7 +254,7 @@ if(auto* GI=GetGameInstance())if(auto* D=GI->GetSubsystem<UCrossingChapterDirect
  const bool bOK=D->LoadChapters(TEXT("QuickSave"));SetStatus(bOK?NSLOCTEXT("CrossingUI","Loaded","Progress loaded"):NSLOCTEXT("CrossingUI","LoadFailed","No compatible save found"));
 }}
 
-bool ACrossingCharacter::IsChallengeActive()const{return Challenge&&Challenge->IsActive();}
+bool ACrossingCharacter::IsChallengeActive()const{return Challenge&&Challenge->IsChallengeRunning();}
 float ACrossingCharacter::GetChallengeRemaining()const{return Challenge?Challenge->Remaining():0.f;}
 void ACrossingCharacter::ResetOptionalActivities(FName Node){
  if(Challenge)Challenge->Cancel();

@@ -11,7 +11,7 @@ public:
  UFUNCTION(BlueprintCallable) bool Submit();
  UFUNCTION(BlueprintCallable) void Cancel();
  UFUNCTION(BlueprintPure) float Remaining()const;
- UFUNCTION(BlueprintPure) bool IsActive()const{return bActive;}
+ UFUNCTION(BlueprintPure) bool IsChallengeRunning()const{return bActive;}
  UPROPERTY(BlueprintAssignable) FCrossingTimedChoiceResult OnResolved;
  virtual void EndPlay(const EEndPlayReason::Type Reason)override;
 private:

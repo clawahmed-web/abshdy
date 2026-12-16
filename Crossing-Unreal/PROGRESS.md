@@ -204,3 +204,6 @@ Added unified 8/12-step opening preview runner, guarded receipts and per-step lo
 Added 40-asset environment/audio presence gate and 13 JS report fixtures executed, explicit OpeningDemo development launcher, and tested tick sample policy (57,840 iterations, strict g++). Updated preview plan and test inventory; UE and PowerShell unavailable, integration source only. No story changes, playable package or visual acceptance.
 
 Opening preview follow-up: validate reused map and audio assets, persist completed step receipts. Source-level review only; Unreal execution pending. No story changes.
+
+## First real Windows build fix
+User's UE5.9 UHT log failed at CrossingTimedChoice.h:14 because IsActive redeclared the inherited UActorComponent UFUNCTION. Rename the challenge-specific query to IsChallengeRunning and update the native character caller; preserve independent challenge state and component activation semantics. No story change. Source checks only; rerun UHT/build on Windows to identify the next error.
