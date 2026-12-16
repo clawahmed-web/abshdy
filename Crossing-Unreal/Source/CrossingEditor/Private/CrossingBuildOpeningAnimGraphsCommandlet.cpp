@@ -71,7 +71,7 @@ UAnimBlueprint* BuildGraph(const FRoleAssets& Assets){
  UEdGraph* Graph=nullptr;UAnimGraphNode_Root* Root=nullptr;
  for(auto* G:Graphs)if(G&&G->GetFName()==FName(TEXT("AnimGraph"))){
   Graph=G;
-  for(auto* N:G->Nodes)if(auto* R=Cast<UAnimGraphNode_Root>(N)){Root=R;break;}
+  for(const auto& N:G->Nodes)if(auto* R=Cast<UAnimGraphNode_Root>(N.Get())){Root=R;break;}
  }
  if(!Graph||!Root||Graph->Nodes.Num()!=1)return nullptr;
  FGraphNodeCreator<UAnimGraphNode_BlendListByInt> BlendCreator(*Graph);

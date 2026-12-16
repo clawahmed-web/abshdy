@@ -207,3 +207,6 @@ Opening preview follow-up: validate reused map and audio assets, persist complet
 
 ## First real Windows build fix
 User's UE5.9 UHT log failed at CrossingTimedChoice.h:14 because IsActive redeclared the inherited UActorComponent UFUNCTION. Rename the challenge-specific query to IsChallengeRunning and update the native character caller; preserve independent challenge state and component activation semantics. No story change. Source checks only; rerun UHT/build on Windows to identify the next error.
+
+## Windows build retry — graph node pointer fix
+User's next UE5.9 build passed the previous UHT failure and reported C3535/C2440 at CrossingBuildOpeningAnimGraphsCommandlet.cpp:74: auto* cannot deduce a raw pointer from TObjectPtr<UEdGraphNode> in UEdGraph::Nodes. Iterate by const reference and call Get() explicitly before Cast. Preserve the graph generation behavior and story. Recompile on the Windows workstation; no Unreal build verification performed here.
