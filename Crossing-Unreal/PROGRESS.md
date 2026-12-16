@@ -194,3 +194,5 @@ Added tested proximity/spacing/walk hysteresis and fallback indoor lighting poli
 Centralized approved opening choice data and bilingual labels, native route/relationship guard, decision history labels and explicit distinction between home ending and four pending endpoints. Actual JS checks: 11 canonical edges, 5 paths, 10 invalid fixtures rejected. C++ test source added, not compiled here; no UE acceptance. Approved story unchanged, later dialogue/events awaiting author.
 
 P069 start: compiled exact committed opening choice test (37 valid states, 30 transitions) and replay regression (448 combinations, 37 accepted/411 rejected). Hooked replay reachability into checkpoint read/write without schema changes. UE compile and actual save/load pending.
+
+P066–P068 partial: corrected Influence expiry/recovery frame accounting; 32,361 local C++ cases passed. Story, ranks, costs, challenge rules unchanged. UE verification pending. Author review remains separate from technical changes.

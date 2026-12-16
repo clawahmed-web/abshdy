@@ -1,4 +1,5 @@
 #include "CrossingOpeningGameMode.h"
+#include "CrossingOpeningActivityClock.h"
 #include "CrossingOpeningChoicePlan.h"
 #include "CrossingOpeningReplay.h"
 #include "CrossingOpeningPresentationPolicy.h"
@@ -1359,12 +1360,12 @@ bool ACrossingOpeningGameMode::StartOpeningChallenge(){
 void ACrossingOpeningGameMode::UpdateOpeningActivities(float DeltaSeconds){
  namespace Power=CrossingOpeningAbilities;
  if(!CanUseOpeningActivities())return;
- const float Step=FMath::Max(0.f,DeltaSeconds);
- if(AbilityRemaining>0.f){
-  AbilityRemaining=FMath::Max(0.f,AbilityRemaining-Step);
-  if(AbilityRemaining<=0.f)RefreshOpeningNPCs(Geometry,Origin,Stage,DialogueMemory,CompletedChallenges,false);
- }else if(Power::Unlocked(static_cast<int>(Stage))&&Energy<100){
-  EnergyRegenElapsed+=Step;
+ const float Step=FMath::IsFinite(DeltaSeconds)?FMath::Max(0.f,DeltaSeconds):0.f;
+ const auto Clock=CrossingOpeningActivityClock::Advance(AbilityRemaining,Step);
+ AbilityRemaining=Clock.remaining;
+ if(Clock.expired)RefreshOpeningNPCs(Geometry,Origin,Stage,DialogueMemory,CompletedChallenges,false);
+ if(Clock.recoverySeconds>0.f&&Power::Unlocked(static_cast<int>(Stage))&&Energy<100){
+  EnergyRegenElapsed+=FMath::Min(Clock.recoverySeconds,100.f);
   const float Rate=static_cast<float>(CrossingOpeningNeeds::Regen(Needs));
   const int Points=FMath::FloorToInt(EnergyRegenElapsed*Rate);
   if(Points>0){Energy=Power::Recover(Energy,Points);EnergyRegenElapsed-=Points/Rate;}

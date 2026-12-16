@@ -17,3 +17,6 @@ Executed successfully: 23,072 stage/mask/energy combinations plus targeted asser
 ## UE5.9 acceptance pending
 
 Verify Q/T and gamepad/hitboxes, no duplicate legacy actions, energy and rank display, timer pause/resume, actual NPC reaction, both routes and save migration, including F9 and New Game. Check HUD overlap on narrow displays. Tune the provisional durations, costs and challenge distance after playtesting. No real ability VFX, combat, new narrative assets or fully accepted patch claimed.
+
+## Activity timing refinement P066–P068
+Preserve the fraction of a gameplay frame after Influence expires for energy recovery instead of dropping that time. Invalid/nonfinite delta is ignored; recovery accumulation is bounded for extreme frame gaps. Paused activity gates and provisional balance unchanged. Local g++ C++17 strict build and execution passed 32,361 frame/timer combinations plus a NaN delta check. Runtime integration not compiled in UE. No new story or power added.

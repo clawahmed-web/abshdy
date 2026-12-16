@@ -10,7 +10,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = {
-    'CivilianPolicy', 'OpeningAbilities', 'OpeningAction', 'OpeningAudio', 'OpeningChoicePlan',
+    'CivilianPolicy', 'OpeningAbilities', 'OpeningActivityClock', 'OpeningAction', 'OpeningAudio', 'OpeningChoicePlan',
     'OpeningCinematics', 'OpeningClipPolicy', 'OpeningPlaybackPolicy', 'OpeningClock', 'OpeningDialogue', 'OpeningEnvironment',
     'OpeningHistory', 'OpeningIntegration', 'OpeningInventory', 'OpeningMap',
     'OpeningMotion', 'OpeningPresentationPolicy', 'OpeningNeeds', 'OpeningQuests', 'OpeningReactions', 'OpeningReplay',
