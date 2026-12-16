@@ -547,7 +547,7 @@ bool ACrossingOpeningGameMode::HasOpeningCheckpoint()const{
  return bCheckpointAvailable;
 }
 bool ACrossingOpeningGameMode::ContinueOpening(){
- ECrossingOpeningStage Saved;uint8 SavedMemory=0,SavedCompleted=0;int32 SavedMinute=480,SavedEnergy=100;
+ ECrossingOpeningStage Saved=ECrossingOpeningStage::Farm;uint8 SavedMemory=0,SavedCompleted=0;int32 SavedMinute=480,SavedEnergy=100;
  CrossingOpeningNeeds::State SavedNeeds;CrossingOpeningInventory::State SavedInventory;CrossingOpeningEnvironment::State SavedEnvironment;
  if(!bBuilt||!ReadOpeningCheckpoint(Saved,SavedMemory,SavedMinute,SavedCompleted,SavedEnergy,SavedNeeds,SavedInventory,SavedEnvironment)||!MoveTo(OpeningCheckpointPosition(Saved),Saved)){
   SaveStatus=TEXT("No valid checkpoint or restore failed");return false;
