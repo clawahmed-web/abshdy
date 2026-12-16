@@ -1,0 +1,21 @@
+# PhotoForge 3D — continuation handoff
+
+Single canonical location: clawahmed-web/abshdy, branch photoforge-3d, folder PhotoForge3D. Do not create a second repo, use main, restart from the overlay, or modify other projects.
+
+## Last full local release: V0.17
+- Source: PhotoForge3D_v0.17_Source.zip, conversation attachment ID file_0000000075748210a4aa0dce3e38ec31, SHA256 3f2f5b11ac38c335d02efe98863a9f41944e1e33844c29104e35a205b79566a8.
+- Windows EXE: PhotoForge3D_v0.17.exe, conversation attachment ID file_00000000099882108c46520eb49ca725, SHA256 290ab39b23f08fe9d821fa9469e43e5508553c9ddf6b29131f2b7ee59e957f3d.
+- Local recorded tests: 125 Go tests x3, 8 Python tests, Windows x64 cross-build. Windows runtime, actual neural paint and external GLB viewer not verified.
+- Full source archive includes all prior features and tests. Recover it from the original conversation attachment rather than assuming this remote partial tree is buildable. Verify archive hash before extracting. Do not rerun Apply_Studio_Patches.py over the cumulative V0.17 source.
+- GitHub reconciliation: 22/70 exact source file matches; 12 differ; 36 missing. See CONTENTS_CHECKLIST.md and V017_SOURCE_GIT_BLOBS.txt. Do not use this partial branch as the only source yet.
+- Direct Git connection failed DNS in the development environment. No binaries or complete archive were uploaded to GitHub. The source archive and EXE remain conversation attachments.
+
+## V0.18 — not approved
+Earlier work was interrupted; no recoverable V0.18 code/archive was located in the current environment, only documentation. Reimplement outstanding changes from verified V0.17 if necessary, not from V0.4.
+1. Finish full source reconciliation, including Windows UI and all root tests and documentation.
+2. Implement optional GPU OpenGL viewport with safe CPU fallback; verify on real Windows and RTX 3050 4GB. Do not claim GPU rendering from compilation alone.
+3. Automatic color/material face clustering; preserve original UVs/geometry. Distinguish color grouping from actual semantic AI segmentation. Test real neural paint and four-angle outputs.
+4. Blender-inspired workspace organization, modeling/sculpting/shading/animation, customizable panels and controls.
+5. Benchmark large meshes, preserve autosave and all existing functionality.
+6. Test each batch three times, cross-build x64 EXE, test Windows GUI separately, publish full source and one executable. Maintain patch plan and evidence. No scheduled tasks.
+Read AGENTS.md, PATCH_PLAN.md, PROGRESS.md and CONTENTS_CHECKLIST.md before editing. Keep roadmap 004/200 as last remote numbered milestone until reconciliation.
