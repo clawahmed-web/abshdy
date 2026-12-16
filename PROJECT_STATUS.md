@@ -1,5 +1,11 @@
 # Abshdy AI V120 project status
 
+## PATCH-068-H2 — encrypted chat transfer (pending verification)
+
+H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, random 12-byte nonce, PBKDF2-HMAC-SHA256 at 600,000 iterations and authenticated fixed version header. Shared binary .abchat format; passphrase 12–128 printable ASCII characters for Android/Web consistency, never intentionally persisted or sent. Old plaintext import remains possible after explicit warning. Android merge accepts identical histories or exact prefix extensions only; conflicts leave local history untouched. Web import still creates a new conversation. Independent Python-generated interop vector is tested on both implementations, plus tamper/wrong-passphrase and merge checks. No cloud sync or real handset validation yet. Candidate CI pending.
+
+H1 reconciled candidate 49681959740 (Node and Android) and 49681959800 (Chromium) passed; promoted ad078ba to develop. Release and physical handset checks pending.
+
 ## PATCH-068-H1 — chat transfer (candidate CI verified)
 
 H1 introduces manual local text history transfer between Android and authenticated Web using versioned JSON (up to 40 messages, 6000 characters each, 1.5 MB file). Explicit file picker and consent. No automatic network sync, no credentials/settings/attachments exported, no model execution during import. Web import creates a new conversation owned by the current account; Android import requires an empty history and rechecks before applying. Files are plaintext: user must store and transfer securely. Tests cover validation, limits, owner isolation and preserving existing chats. Candidate runs 49676742972 (Node and Android) and 49676742899 (Chromium) passed; physical file-picker/round-trip QA pending.

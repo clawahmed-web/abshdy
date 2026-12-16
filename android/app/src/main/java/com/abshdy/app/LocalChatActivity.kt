@@ -1316,62 +1316,124 @@ class LocalChatActivity : Activity() {
     private fun finishWork(message:String, action:(()->Unit)?=null) = runOnUiThread {
         if(!disposed) { action?.invoke(); setBusy(false,message) }
     }
+    private fun askTransferPassphrase(action:(CharArray)->Unit) {
+        if(disposed || busy)return
+        val input=EditText(this).apply {
+            hint="12–128 ASCII characters";setSingleLine(true)
+            inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            filters=arrayOf(android.text.InputFilter.LengthFilter(128))
+        }
+        val dialog=AlertDialog.Builder(this).setTitle("كلمة مرور الملف / File passphrase")
+            .setMessage("استخدم عبارة قوية من 12–128 حرفًا إنجليزيًا أو رقمًا أو رمزًا. لن تُحفظ أو تُرسل. / Strong printable ASCII passphrase; never stored or sent.")
+            .setView(input).setNegativeButton("إلغاء / Cancel"){_,_->input.text.clear()}.setPositiveButton("متابعة / Continue",null).create()
+        dialog.setOnCancelListener{input.text.clear()}
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
+            val pass=CharArray(input.length()){input.text[it]}
+            if(!ChatTransferCrypto.validPassphrase(pass)){pass.fill('\u0000');input.error="12–128 printable ASCII characters";return@setOnClickListener}
+            input.text.clear();dialog.dismiss();action(pass)
+        }
+    }
     private fun showChatTransfer() {
         if(busy || disposed || transferPending!=null)return
         AlertDialog.Builder(this).setTitle("نقل المحادثة / Chat transfer")
-            .setMessage("ملف JSON نصي غير مشفر، آخر 40 رسالة فقط. لا يتضمن ملفات أو مفاتيح أو إعدادات. اختر مكانًا آمنًا. الاستيراد يتطلب محادثة فارغة ولا يستبدل سجلًا موجودًا. / Unencrypted text-only file; import requires an empty chat.")
+            .setMessage("تصدير مشفر لآخر 40 رسالة نصية. الاستيراد يقبل الملفات القديمة بعد تحذير؛ الدمج فقط للسجل المطابق أو امتداد مطابق دون فقد. / Encrypted export; legacy import with warning; exact-prefix merge only.")
             .setNegativeButton("إغلاق / Close",null)
             .setNeutralButton("استيراد / Import"){_,_->
-                if(history.isNotEmpty()){status.text="الاستيراد يتطلب سجلًا فارغًا. / Import requires an empty chat";return@setNeutralButton}
-                launchChatTransfer(943,Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json"))
+                launchChatTransfer(943,Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"))
             }
-            .setPositiveButton("تصدير / Export"){_,_->
+            .setPositiveButton("تصدير مشفر / Encrypt export"){_,_->
                 val messages=history.takeLast(40)
-                if(!ChatTransferPolicy.valid(messages)){status.text="لا توجد محادثة صالحة للنقل / No valid chat to transfer";return@setPositiveButton}
-                val rows=JSONArray()
-                messages.forEach{(role,text)->rows.put(JSONObject().put("role",role).put("text",text))}
-                val bytes=JSONObject().put("format",ChatTransferPolicy.FORMAT).put("messages",rows).toString().toByteArray(Charsets.UTF_8)
-                if(bytes.size>ChatTransferPolicy.MAX_BYTES)return@setPositiveButton
-                transferExport=bytes
-                launchChatTransfer(942,Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE,"abshdy-chat.json"))
+                if(!ChatTransferPolicy.valid(messages)){status.text="لا توجد محادثة صالحة للنقل / No valid chat";return@setPositiveButton}
+                askTransferPassphrase{pass->
+                    if(busy || disposed){pass.fill('\u0000');return@askTransferPassphrase}
+                    setBusy(true,"تشفير الملف / Encrypting")
+                    worker.execute{
+                        val encrypted=runCatching{
+                            val rows=JSONArray()
+                            messages.forEach{(role,text)->rows.put(JSONObject().put("role",role).put("text",text))}
+                            val plain=JSONObject().put("format",ChatTransferPolicy.FORMAT).put("messages",rows).toString().toByteArray(Charsets.UTF_8)
+                            try{ChatTransferCrypto.encrypt(plain,pass)}finally{plain.fill(0)}
+                        }.getOrNull()
+                        pass.fill('\u0000')
+                        finishWork(if(encrypted==null)"تعذر التشفير / Encryption failed" else "اختر مكان الحفظ / Choose file"){
+                            if(encrypted!=null){
+                                transferExport=encrypted
+                                launchChatTransfer(942,Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE,"abshdy-chat.abchat"))
+                            }
+                        }
+                    }
+                }
             }.show()
     }
     private fun launchChatTransfer(code:Int,intent:Intent){
         transferPending=code
-        try{startActivityForResult(intent,code)}catch(_:Exception){transferPending=null;transferExport=null;status.text="تعذر فتح الملفات / File picker unavailable"}
+        try{startActivityForResult(intent,code)}catch(_:Exception){transferPending=null;transferExport?.fill(0);transferExport=null;status.text="تعذر فتح الملفات / File picker unavailable"}
+    }
+    private fun decodeChatTransfer(content:ByteArray):List<Pair<String,String>>{
+        require(content.size<=ChatTransferPolicy.MAX_BYTES)
+        val root=JSONObject(Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(content)).toString())
+        require(root.length()==2 && root.get("format")==ChatTransferPolicy.FORMAT)
+        val rows=root.getJSONArray("messages");require(rows.length() in 1..40)
+        val messages=(0 until rows.length()).map{i->
+            val row=rows.getJSONObject(i);require(row.length()==2 && row.get("role") is String && row.get("text") is String)
+            row.getString("role") to row.getString("text")
+        }
+        require(ChatTransferPolicy.valid(messages));return messages
+    }
+    private fun reviewChatTransfer(incoming:List<Pair<String,String>>){
+        val before=history.toList()
+        val merged=ChatTransferPolicy.merge(before,incoming)
+        if(merged==null){
+            AlertDialog.Builder(this).setTitle("تعارض المحادثات / Chat conflict")
+                .setMessage("لم يتم تعديل أي رسالة. احتفظ بالملف وافتحه على الويب كمحادثة جديدة. / No data changed. Import as a new chat on Web.")
+                .setPositiveButton("إغلاق / Close",null).show();return
+        }
+        AlertDialog.Builder(this).setTitle("مراجعة الاستيراد / Review import")
+            .setMessage("رسائل جديدة / New messages: "+(merged.size-before.size)+"\nلا حذف ولا تنفيذ تلقائي. / No deletion or automatic execution.")
+            .setNegativeButton("إلغاء / Cancel",null)
+            .setPositiveButton("استيراد / Import"){_,_->
+                if(!busy && !disposed && history==before){history.clear();history.addAll(merged);persist();render();navigate(AssistantPage.CHAT)}
+                else status.text="تغير السجل؛ أعد المراجعة / History changed; review again"
+            }.show()
+    }
+    private fun processTransfer(content:ByteArray,password:CharArray?){
+        if(busy || disposed){content.fill(0);password?.fill('\u0000');return}
+        setBusy(true,"قراءة الملف / Reading transfer")
+        worker.execute{
+            val result=runCatching{
+                val plain=if(password==null)content else ChatTransferCrypto.decrypt(content,password)
+                try{decodeChatTransfer(plain)}finally{plain.fill(0)}
+            }.getOrNull()
+            content.fill(0);password?.fill('\u0000')
+            finishWork(if(result==null)"كلمة مرور خاطئة أو ملف تالف / Wrong passphrase or damaged file" else "راجع الاستيراد / Review import"){
+                if(result!=null)reviewChatTransfer(result)
+            }
+        }
     }
     private fun finishChatTransfer(code:Int,resultCode:Int,data:Intent?){
         if(transferPending!=code)return
         transferPending=null
         val bytes=transferExport;transferExport=null
         val uri=data?.data
-        if(resultCode!=RESULT_OK || uri==null || busy || disposed || uri.scheme!="content")return
-        if(code==943 && history.isNotEmpty())return
+        if(resultCode!=RESULT_OK || uri==null || busy || disposed || uri.scheme!="content"){bytes?.fill(0);return}
         setBusy(true,"نقل المحادثة / Chat transfer")
-        worker.execute {
+        worker.execute{
             if(code==942){
                 val ok=runCatching{require(bytes!=null);contentResolver.openOutputStream(uri,"wt")!!.use{it.write(bytes)}}.isSuccess
-                finishWork(if(ok)"تم تصدير الملف / Exported" else "تعذر التصدير / Export failed")
+                bytes?.fill(0)
+                finishWork(if(ok)"تم تصدير الملف المشفر / Encrypted file exported" else "تعذر التصدير / Export failed")
             }else{
-                val result=runCatching{
-                    val content=contentResolver.openInputStream(uri)!!.use{ChatTransferPolicy.readBounded(it)}
-                    val root=JSONObject(Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(content)).toString())
-                    require(root.length()==2 && root.get("format")==ChatTransferPolicy.FORMAT)
-                    val rows=root.getJSONArray("messages");require(rows.length() in 1..40)
-                    val messages=(0 until rows.length()).map{i->
-                        val row=rows.getJSONObject(i);require(row.length()==2 && row.get("role") is String && row.get("text") is String)
-                        row.getString("role") to row.getString("text")
-                    }
-                    require(ChatTransferPolicy.valid(messages));messages
-                }.getOrNull()
-                finishWork(if(result==null)"ملف غير صالح / Invalid transfer file" else "راجع الاستيراد / Review import"){
-                    if(result!=null && history.isEmpty() && !disposed){
-                        AlertDialog.Builder(this).setTitle("استيراد المحادثة / Import chat")
-                            .setMessage("عدد الرسائل / Messages: "+result.size+"\nسيُضاف نص غير موثوق للسجل المحلي فقط، دون تشغيل أو إرسال. / Imported text only; no execution or auto-send.")
-                            .setNegativeButton("إلغاء / Cancel",null)
-                            .setPositiveButton("استيراد / Import"){_,_->
-                                if(!busy && !disposed && history.isEmpty()){history.addAll(result);persist();render();navigate(AssistantPage.CHAT)}
-                            }.show()
+                val content=runCatching{contentResolver.openInputStream(uri)!!.use{ChatTransferPolicy.readBounded(it,ChatTransferCrypto.MAX_ENCRYPTED_BYTES)}}.getOrNull()
+                runOnUiThread{
+                    if(disposed){content?.fill(0);return@runOnUiThread}
+                    setBusy(false,if(content==null)"ملف غير صالح / Invalid file" else "راجع الملف / Review file")
+                    if(content!=null){
+                        if(ChatTransferCrypto.encrypted(content))askTransferPassphrase{pass->processTransfer(content,pass)}
+                        else AlertDialog.Builder(this).setTitle("ملف غير مشفر / Unencrypted legacy file")
+                            .setMessage("الملف القديم نصي وغير مشفر. استورد فقط ملفًا تثق بمصدره. / Legacy plaintext; verify its origin.")
+                            .setNegativeButton("إلغاء / Cancel"){_,_->content.fill(0)}
+                            .setPositiveButton("متابعة / Continue"){_,_->processTransfer(content,null)}.show()
                     }
                 }
             }

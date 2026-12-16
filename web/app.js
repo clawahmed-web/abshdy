@@ -1,4 +1,5 @@
 import { validateChatTransfer, makeChatTransfer, MAX_TRANSFER_BYTES } from "./chat-transfer.js";
+import { encryptChatTransfer,decryptChatTransfer,isEncryptedTransfer,validPassphrase,MAX_ENCRYPTED_BYTES } from "./chat-transfer-crypto.js";
 import { workspacePreferences, workspaceStatus, workspaceView, safeReadPreferences, safeSavePreferences, WORKSPACE_VIEWS } from "./workspace-home.js";
 import { buildPhotoRelief, exportBinaryStl, validateClosedMesh } from "./photo-relief.js";
 import { parseObjMesh, parseObjScene } from "./obj-mesh.js";
@@ -51,7 +52,7 @@ const state = {
 
 const words = {
   ar: {
-    transferExport:"نقل JSON", transferImport:"استيراد JSON",
+    transferExport:"نقل مشفر", transferImport:"استيراد محادثة",
     workspaceHome:"الرئيسية", workspaceTitle:"مساحة عملك الذكية", workspaceOpenChat:"فتح المحادثة",
     workspaceEngine:"المحرك المحلي", workspaceSelectedModel:"النموذج المحدد", workspaceProjects:"المشروعات",
     workspaceVisibleChats:"المحادثات في القائمة الحالية", workspaceShortcuts:"الوصول السريع",
@@ -340,7 +341,7 @@ const words = {
     footer: "نسخة محلية تجريبية · V120 foundation"
   },
   en: {
-    transferExport:"Transfer JSON", transferImport:"Import JSON",
+    transferExport:"Encrypted transfer", transferImport:"Import chat",
     workspaceHome:"Home", workspaceTitle:"Your AI workspace", workspaceOpenChat:"Open chat",
     workspaceEngine:"Local engine", workspaceSelectedModel:"Selected model", workspaceProjects:"Projects",
     workspaceVisibleChats:"Conversations in current list", workspaceShortcuts:"Quick access",
@@ -1518,30 +1519,54 @@ $("delete-current").addEventListener("click", async () => {
     await loadConversations();
   } catch (error) { alert(error.message); }
 });
-$("transfer-export").addEventListener("click", async () => {
+function askTransferPassphrase(){
+  return new Promise(resolve=>{
+    const dialog=document.createElement("dialog"),form=document.createElement("form");
+    form.method="dialog";
+    const label=document.createElement("label"),input=document.createElement("input");
+    label.textContent=state.lang==="ar"?"عبارة مرور قوية 12–128 حرفًا إنجليزيًا أو رقمًا أو رمزًا":"Strong 12–128 printable ASCII passphrase";
+    input.type="password";input.autocomplete="off";input.maxLength=128;input.required=true;label.append(input);
+    const go=document.createElement("button");go.textContent=state.lang==="ar"?"متابعة":"Continue";
+    const cancel=document.createElement("button");cancel.type="button";cancel.textContent=state.lang==="ar"?"إلغاء":"Cancel";
+    let pass=null;
+    form.append(label,go,cancel);dialog.append(form);document.body.append(dialog);
+    form.addEventListener("submit",event=>{event.preventDefault();if(!validPassphrase(input.value)){input.setCustomValidity("12–128 printable ASCII characters");input.reportValidity();return;}pass=input.value;input.value="";dialog.close();});
+    input.addEventListener("input",()=>input.setCustomValidity(""));
+    cancel.onclick=()=>dialog.close();
+    dialog.addEventListener("close",()=>{input.value="";dialog.remove();resolve(pass);},{once:true});
+    dialog.showModal();input.focus();
+  });
+}
+$("transfer-export").addEventListener("click",async()=>{
   if(!state.user || state.busy || !state.currentId)return;
   const id=state.currentId,userId=state.user.id;
-  try {
+  try{
     const {conversation}=await api("/api/conversations/"+encodeURIComponent(id));
     if(state.user?.id!==userId || state.currentId!==id || state.busy)return;
     const data=makeChatTransfer(conversation.messages);
-    if(!window.confirm(state.lang==="ar"?"تصدير آخر 40 رسالة نصية كملف غير مشفر؟ اختر مكانًا آمنًا.":"Export up to 40 text messages as an unencrypted file? Store it securely."))return;
-    const link=document.createElement("a");
-    link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
-    link.download="abshdy-chat.json";link.click();
-    setTimeout(()=>URL.revokeObjectURL(link.href),1500);
-  } catch(error){alert(error.message);}
+    let pass=await askTransferPassphrase();if(pass===null)return;
+    let bytes;try{bytes=await encryptChatTransfer(data,pass);}finally{pass=null;}
+    if(state.user?.id!==userId || state.currentId!==id || state.busy)return;
+    const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"}));
+    link.download="abshdy-chat.abchat";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500);
+  }catch(error){alert(error.message);}
 });
-$("transfer-import").addEventListener("click",()=>{
-  if(state.user && !state.busy)$("transfer-file").click();
-});
+$("transfer-import").addEventListener("click",()=>{if(state.user && !state.busy)$("transfer-file").click();});
 $("transfer-file").addEventListener("change",async()=>{
   const input=$("transfer-file"),file=input.files[0];input.value="";
   if(!file || !state.user || state.busy)return;
   const userId=state.user.id;
   try{
-    if(file.size>MAX_TRANSFER_BYTES)throw Error("Chat transfer too large");
-    const data=validateChatTransfer(JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer())));
+    if(file.size>MAX_ENCRYPTED_BYTES)throw Error("Chat transfer too large");
+    const bytes=new Uint8Array(await file.arrayBuffer());let data;
+    if(isEncryptedTransfer(bytes)){
+      let pass=await askTransferPassphrase();if(pass===null)return;
+      try{data=await decryptChatTransfer(bytes,pass);}finally{pass=null;}
+    }else{
+      if(bytes.length>MAX_TRANSFER_BYTES)throw Error("Chat transfer too large");
+      if(!window.confirm(state.lang==="ar"?"ملف قديم غير مشفر. هل تثق بمصدره؟":"Unencrypted legacy file. Do you trust its source?"))return;
+      data=validateChatTransfer(JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes)));
+    }
     if(state.user?.id!==userId || state.busy)return;
     if(!window.confirm((state.lang==="ar"?"استيراد محادثة جديدة دون تعديل الموجودة؟ الرسائل: ":"Import as a new chat without changing existing chats? Messages: ")+data.messages.length))return;
     const result=await api("/api/conversations/import-transfer",{method:"POST",body:JSON.stringify(data)});

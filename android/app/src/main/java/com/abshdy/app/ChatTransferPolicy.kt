@@ -8,14 +8,21 @@ internal object ChatTransferPolicy {
             role in listOf("user","assistant") && text.isNotBlank() && text.length<=6000 &&
             text.none { it.code in 0..8 || it.code in 11..12 || it.code in 14..31 || it.code==127 }
         }
-    fun readBounded(input:java.io.InputStream):ByteArray {
+    // Only identical histories or exact prefix extensions can merge without loss.
+    fun merge(current:List<Pair<String,String>>,incoming:List<Pair<String,String>>):List<Pair<String,String>>? {
+        if(!valid(incoming) || (current.isNotEmpty() && !valid(current)))return null
+        if(current.size<=incoming.size && incoming.take(current.size)==current)return incoming.toList()
+        if(incoming.size<=current.size && current.take(incoming.size)==incoming)return current.toList()
+        return null
+    }
+    fun readBounded(input:java.io.InputStream,limit:Int=MAX_BYTES):ByteArray {
         val out=java.io.ByteArrayOutputStream()
         val buffer=ByteArray(8192)
         while(true){
             val n=input.read(buffer)
             if(n<0)break
             if(n==0)continue
-            require(out.size()+n<=MAX_BYTES)
+            require(out.size()+n<=limit)
             out.write(buffer,0,n)
         }
         return out.toByteArray()

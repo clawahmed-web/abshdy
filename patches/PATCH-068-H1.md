@@ -5,3 +5,5 @@ H1 introduces manual local text history transfer between Android and authenticat
 G6 candidate CI 49675296636 passed Node (including real loopback TLS fixture) and Android; Chromium 49675296701 passed. Promoted ca827b2 to develop. G5 unified APK publication 49675131129 succeeded. Physical phone/real assistant QA remains pending.
 
 Next H2: encrypted transfer and safe non-destructive conflict handling; automatic device sync is not yet implemented.
+
+H1 reconciled candidate 49681959740 (Node and Android) and 49681959800 (Chromium) passed; promoted ad078ba to develop. Release and physical handset checks pending.
