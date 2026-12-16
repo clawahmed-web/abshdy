@@ -103,6 +103,12 @@ class LocalChatActivity : Activity() {
     private lateinit var avatarStyleButton: Button
     private var voicePhase=AvatarState.IDLE
     private var inference=false
+    private lateinit var streamingPreview: TextView
+    @Volatile private var diagnosticStage="idle"
+    @Volatile private var diagnosticError="none"
+    @Volatile private var diagnosticStarted=0L
+    @Volatile private var diagnosticFirstMs=-1L
+    @Volatile private var diagnosticTotalMs=-1L
     @Volatile private var textRun: LocalGenerationRun? = null
     @Volatile private var textConversation: Conversation? = null
     private var busy = false
@@ -198,6 +204,7 @@ class LocalChatActivity : Activity() {
         root.addView(status)
         settingsPanel.addView(sectionLabel("مركز الإعدادات / Settings center",true))
         settingsPanel.addView(button("حالة النموذج والتخزين / Model status & storage") { showModelStatus() })
+        settingsPanel.addView(button("تقرير الأعطال / Diagnostics") { showDiagnostics() })
         if(BuildConfig.DIRECT_WEB_AVAILABLE)settingsPanel.addView(button("وضع الاتصال / Online or offline") { showNetworkMode() })
         settingsPanel.addView(button("الخصوصية والربط / Privacy & integrations") { showIntegrationSettings() })
         settingsPanel.addView(button("صلاحيات التطبيق / Android permissions") { openOwnAppSettings() })
@@ -259,6 +266,11 @@ class LocalChatActivity : Activity() {
         }
         scroll = ScrollView(this).apply { addView(transcript); isFillViewport=true }
         chatPage.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
+        streamingPreview=TextView(this).apply {
+            setTextColor(light); textSize=16f; maxLines=5; setTextIsSelectable(true)
+            setPadding(dp(8),dp(4),dp(8),dp(4)); visibility=View.GONE
+        }
+        chatPage.addView(streamingPreview)
         question = EditText(this).apply {
             hint = "اكتب سؤالًا بالعربي أو الإنجليزي"
             setHintTextColor(Color.LTGRAY); setTextColor(light)
@@ -1259,6 +1271,23 @@ class LocalChatActivity : Activity() {
         dialog.show()
     }
 
+    private fun showDiagnostics(){
+        val micGranted=checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED
+        val stt=Build.VERSION.SDK_INT>=31 && runCatching { android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(this) }.getOrDefault(false)
+        val report=listOf("Build: "+BuildConfig.VERSION_NAME+" / "+BuildConfig.VERSION_CODE,
+            "Android: "+Build.VERSION.SDK_INT,"Device: "+Build.MANUFACTURER+" "+Build.MODEL,
+            "ABI: "+Build.SUPPORTED_ABIS.joinToString(), "Model installed: "+model.isFile,
+            "Model bytes: "+model.length(),"Bundled asset: "+bundledAvailable,"Free bytes: "+filesDir.usableSpace,
+            "Microphone granted: "+micGranted,"On-device STT available: "+stt,
+            "Stage: "+diagnosticStage,"Error class: "+diagnosticError,
+            "First output ms: "+diagnosticFirstMs,"Total ms: "+diagnosticTotalMs,
+            "Busy: "+busy).joinToString("\n")
+        AlertDialog.Builder(this).setTitle("تقرير محلي — بدون محتوى المحادثات / Local diagnostics")
+            .setMessage(report).setNegativeButton("إغلاق / Close",null)
+            .setPositiveButton("نسخ / Copy"){_,_->
+                (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Abshdy diagnostics",report))
+            }.show()
+    }
     private fun initialModelStatus():String = when {
         !model.isFile -> if(bundledAvailable) "اضغط إرسال لتجهيز النموذج المرفق أو استورد نموذجًا من الإعدادات." else "هذه نسخة خفيفة؛ استورد نموذجًا متوافقًا من الإعدادات."
         isRecommendedTextOnlyModel() -> "نموذج نصي محلي موجود؛ الصور وOCR غير متاحة بهذا النموذج."
@@ -1309,6 +1338,7 @@ class LocalChatActivity : Activity() {
     private fun setBusy(value:Boolean, message:String, thinking:Boolean=false) {
         busy=value; inference=value && thinking; status.text=message
         if (value) voice.stop()
+        if(::streamingPreview.isInitialized && !value){streamingPreview.text="";streamingPreview.visibility=View.GONE}
         refreshAvatar()
         mic.isEnabled = !value
         commandButton.isEnabled = !value
@@ -1764,15 +1794,21 @@ class LocalChatActivity : Activity() {
     private fun generate() {
         val text=question.text.toString().trim()
         if(busy)return
+        diagnosticStarted=android.os.SystemClock.elapsedRealtime()
+        diagnosticFirstMs=-1;diagnosticTotalMs=-1;diagnosticError="none";diagnosticStage="input"
         val quick=LocalResponsePolicy.greeting(text)
         if(quick!=null){
             history.add("user" to text);history.add("assistant" to quick)
             while(history.size>40)history.removeAt(0)
             question.text.clear();persist();render()
+            diagnosticStage="greeting-complete"
+            diagnosticTotalMs=android.os.SystemClock.elapsedRealtime()-diagnosticStarted
+            diagnosticFirstMs=diagnosticTotalMs
             status.text="رد محلي سريع / Instant local greeting"
             return
         }
         if(!model.isFile) {
+            diagnosticStage="model-missing"
             if(bundledAvailable)setupBundledModel() else { navigate(AssistantPage.SETTINGS); status.text="استورد نموذجًا أولًا / Import a model first" }
             return
         }
@@ -1781,11 +1817,13 @@ class LocalChatActivity : Activity() {
         history.add("user" to text); persist(); render()
         question.text.clear()
         val run=LocalGenerationRun()
+        diagnosticStage="engine-initialize"
         textRun=run
         setBusy(true,"جارٍ تشغيل النموذج على الجهاز…",thinking=true)
         worker.execute {
             try {
                 val active=ensureEngine(false)
+                diagnosticStage="conversation-create"
                 val config = ConversationConfig(
                     systemInstruction = Contents.of("You are Abshdy, a helpful local assistant. Answer in the user's language, including Egyptian Arabic or English. Be concise unless detail is requested. Avoid repeating phrases. Do not invent facts."),
                     samplerConfig = SamplerConfig(topK=40,topP=0.9,temperature=0.5),
@@ -1798,18 +1836,24 @@ class LocalChatActivity : Activity() {
                     textConversation=c
                     try {
                         if(!run.stopped.get()){
+                            diagnosticStage="decode"
                             c.sendMessageAsync(text,object:MessageCallback {
                                 override fun onMessage(message:Message){
                                     if(run.stopped.get())return
                                     val chunk=message.toString()
                                     if(chunk.isEmpty())return
                                     val partial=run.append(chunk)
+                                    if(diagnosticFirstMs<0)diagnosticFirstMs=android.os.SystemClock.elapsedRealtime()-diagnosticStarted
                                     runOnUiThread {
-                                        if(!disposed && textRun===run && !run.stopped.get())status.text=partial
+                                        if(!disposed && textRun===run && !run.stopped.get()){
+                                            status.text="جارٍ كتابة الرد / Generating reply"
+                                            streamingPreview.visibility=View.VISIBLE
+                                            streamingPreview.text=partial.takeLast(700)
+                                        }
                                     }
                                 }
                                 override fun onDone(){run.done.countDown()}
-                                override fun onError(throwable:Throwable){run.failed.set(true);run.done.countDown()}
+                                override fun onError(throwable:Throwable){diagnosticError=throwable.javaClass.simpleName;run.failed.set(true);run.done.countDown()}
                             },repetitionPenaltyConfig=RepetitionPenaltyConfig(repetitionPenalty=1.2f,windowSize=128),
                                 maxOutputToken=256,thinkingConfig=ThinkingConfig(enableThinking=false))
                             if(run.stopped.get())runCatching { c.cancelProcess() }
@@ -1818,6 +1862,8 @@ class LocalChatActivity : Activity() {
                     } finally {textConversation=null}
                 }
                 val answer=if(run.stopped.get() || run.failed.get())null else LocalResponsePolicy.clean(run.snapshot())
+                diagnosticTotalMs=android.os.SystemClock.elapsedRealtime()-diagnosticStarted
+                diagnosticStage=when {run.stopped.get()->"cancelled";run.failed.get()->"decode-error";answer==null->"rejected-output";else->"complete"}
                 finishWork(when {
                     run.stopped.get()->"تم إيقاف الرد / Stopped"
                     answer==null->"رد غير صالح أو متكرر / Invalid or repetitive response"
@@ -1829,13 +1875,17 @@ class LocalChatActivity : Activity() {
                         persist();render()
                     }
                 }
-            } catch (_:Exception) {
+            } catch (e:Exception) {
+                diagnosticError=e.javaClass.simpleName;diagnosticStage="engine-error"
+                diagnosticTotalMs=android.os.SystemClock.elapsedRealtime()-diagnosticStarted
                 runCatching { engine?.close() };engine=null
                 finishWork("تعذر تشغيل النموذج / Model failed"){textRun=null}
-            } catch (_:OutOfMemoryError) {
+            } catch (e:OutOfMemoryError) {
+                diagnosticError=e.javaClass.simpleName;diagnosticStage="memory-error"
                 runCatching { engine?.close() };engine=null
                 finishWork("الذاكرة غير كافية / Insufficient memory"){textRun=null}
-            } catch (_:LinkageError) {
+            } catch (e:LinkageError) {
+                diagnosticError=e.javaClass.simpleName;diagnosticStage="runtime-error"
                 finishWork("محرك التشغيل غير متوافق / Incompatible runtime"){textRun=null}
             }
         }
