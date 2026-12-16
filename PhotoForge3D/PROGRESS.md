@@ -56,3 +56,7 @@ Hide/show reference sidebar, properties sidebar and tool shelf independently. Bo
 
 ## V0.18-E — Semantic preview
 V0.18-E: experimental local human semantic-mask adapter. Four aligned render views, face-depth IDs, confidence and majority vote; five named hidden face-mask layers, no geometry/material edits. Requires a user-supplied compatible local SegFormer safetensors model and Python environment with torch, transformers, numpy and Pillow. No model weights distributed, verify model license before use. 135 Go tests x3 (405 passes), 10 Python tests passed, Windows x64 cross-build passed. Source blobs checked. Tests use synthetic masks and label-map checks, not actual neural inference. Human-only domain; hidden/unobserved/uncertain faces unchanged. Windows/GPU test not done. Next V0.18-F: four-angle color regression.
+
+
+## V0.18-F — Four-angle material audit
+V0.18-F adds View > 4-view material audit (JSON): visible and unobserved faces, texture-assigned pixels, flat-color pixels and near-gray pixels in each direction. Tested actual rendered synthetic UV atlas with different colors on front/right/back/left and an intentionally gray fixture. 137 Go tests x3 (411 passes), 10 Python tests, Windows x64 cross-build succeeded. All changed source hashes checked. This checks existing textures, not neural texture generation accuracy. Native GUI/GPU and real SegFormer/Hunyuan inference still require actual execution. C and D release pipelines passed; F triggers release workflow. Local EXE SHA256 18e7a0c751cbbeee26ad357219e35b6b24c0f08ad6f79b88023d66dbd518f2c7.

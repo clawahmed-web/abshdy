@@ -1264,6 +1264,23 @@ func draw(dc uintptr, w, h int) {
 			}
 		} else {
 			button(dc, x, 185, 236, 28, "Fit model / reset view", false, func() { camera = Camera{Yaw: 25, Pitch: 18, Zoom: 1}; invalidate() })
+			button(dc, x, 372, 236, 28, "4-view material audit", false, func() {
+				if busy || len(mesh.F) == 0 {
+					return
+				}
+				p, _ := choose(true, "JSON report (*.json)|*.json", "json", "Save four-view material coverage report")
+				if p == "" {
+					return
+				}
+				if filepath.Ext(p) == "" {
+					p += ".json"
+				}
+				if e := SaveColorAudit18(mesh, p); e != nil {
+					setStatus(e.Error())
+				} else {
+					setStatus("Four-view material coverage saved; not neural accuracy")
+				}
+			})
 			for k, a := range angles[:6] {
 				a := a
 				button(dc, x+(k%2)*120, 225+k/2*32, 114, 28, a.Name, false, func() { camera.Yaw = a.Yaw; camera.Pitch = a.Pitch; invalidate() })
@@ -1704,7 +1721,7 @@ func main() {
 	}
 	font = g("CreateFontW", i32(-16), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
 	smallFont = g("CreateFontW", i32(-14), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
-	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-E | Semantic Preview"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
+	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-F | Color Audit"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
 	if hwnd == 0 {
 		return
 	}
