@@ -172,3 +172,6 @@ Added bounded jaw/cheek policy, standalone regression tests and Blender staging 
 
 ## P012/P019 — Khaled short hair candidate (partial)
 Original hair shell OBJ/MTL, deterministic geometry validator and separate hidden Blender staging candidate. 514 vertices, 544 faces, 1056 manifold edges verified in JS. No rig fitting, visual test or engine acceptance. Existing hair and face preserved.
+
+## P012/P019 — Khaled lower wardrobe (partial)
+Four original lower wardrobe source shells, OBJ/MTL, deterministic geometry validator and hidden Blender staging script. 1248 vertices, 1248 quads, 2496 manifold edges verified in JS. No Blender/UE fitting or final acceptance.
