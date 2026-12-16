@@ -5,6 +5,9 @@ import re
 import sys
 from pathlib import Path
 
+# Blender's --python does not guarantee sibling modules are on sys.path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 ROLES = dict(Khaled='01', Traveller='03', GuardWest='05', GuardEast='06', King='12', Yamen='15')
 STATES = ('Idle', 'Walk', 'Run', 'Jump', 'Fall', 'Land', 'Climb', 'Vault', 'Cast', 'Guard', 'Dodge', 'React')
 BONES = dict(zip(

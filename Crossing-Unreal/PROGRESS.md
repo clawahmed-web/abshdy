@@ -196,3 +196,6 @@ Centralized approved opening choice data and bilingual labels, native route/rela
 P069 start: compiled exact committed opening choice test (37 valid states, 30 transitions) and replay regression (448 combinations, 37 accepted/411 rejected). Hooked replay reachability into checkpoint read/write without schema changes. UE compile and actual save/load pending.
 
 P066–P068 partial: corrected Influence expiry/recovery frame accounting; 32,361 local C++ cases passed. Story, ranks, costs, challenge rules unchanged. UE verification pending. Author review remains separate from technical changes.
+
+## Integrated first-preview pipeline P071–P080/P090–P096 (partial)
+Added unified 8/12-step opening preview runner, guarded receipts and per-step logs, tested using three local Python unit tests with mocked process invocation, dry-run and py_compile. Verified all twelve BVH frame counts; fixed retarget sibling import path. No new story edits, no UE execution, no packaged product or visual acceptance. See Docs/FIRST_PREVIEW.md.
