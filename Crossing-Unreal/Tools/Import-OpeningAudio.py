@@ -13,7 +13,10 @@ if missing:
 for key in keys:
     asset_path = target + "/" + key
     if unreal.EditorAssetLibrary.does_asset_exist(asset_path):
-        unreal.log("Preserving " + asset_path)
+        asset = unreal.EditorAssetLibrary.load_asset(asset_path)
+        if not isinstance(asset, unreal.SoundWave) or not asset.get_editor_property("looping"):
+            raise RuntimeError("Existing audio is not a looping SoundWave; preserved for review: " + asset_path)
+        unreal.log("Preserving validated " + asset_path)
         continue
     task = unreal.AssetImportTask()
     task.set_editor_property("filename", str(root / (key + ".wav")))

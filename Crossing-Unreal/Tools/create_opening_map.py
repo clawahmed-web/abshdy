@@ -5,7 +5,15 @@ assets=unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
 level=unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 actors=unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 if assets.does_asset_exist(path):
-    unreal.log_warning("OpeningDemo already exists; not overwritten")
+    if not level.load_level(path):
+        raise RuntimeError("Existing OpeningDemo could not be loaded")
+    world=unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    gm=unreal.load_class(None,"/Script/Crossing.CrossingOpeningGameMode")
+    if not world or not gm or world.get_world_settings().get_editor_property("default_game_mode") != gm:
+        raise RuntimeError("Existing OpeningDemo has incorrect GameMode; preserved for review")
+    if not any(isinstance(actor, unreal.PlayerStart) for actor in actors.get_all_level_actors()):
+        raise RuntimeError("Existing OpeningDemo has no PlayerStart; preserved for review")
+    unreal.log("Existing OpeningDemo validated; not overwritten")
 else:
     if not assets.does_directory_exist("/Game/Generated/Maps"):
         assets.make_directory("/Game/Generated/Maps")

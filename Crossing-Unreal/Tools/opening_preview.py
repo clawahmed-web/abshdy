@@ -54,10 +54,11 @@ def execute(rows, root, report, invoke=subprocess.run):
             with (report/(name+'.log')).open('x', encoding='utf-8') as log:
                 invoke(command, cwd=root, stdout=log, stderr=subprocess.STDOUT, check=True)
             results[-1]['status'] = 'passed'
-        except (OSError, subprocess.CalledProcessError) as exc:
+        except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
             results[-1].update(status='failed', error=str(exc))
             write('blocked')
             return False
+        write('running')
     write('automation_commands_passed_review_required')
     return True
 

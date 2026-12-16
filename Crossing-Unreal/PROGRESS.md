@@ -202,3 +202,5 @@ Added unified 8/12-step opening preview runner, guarded receipts and per-step lo
 
 ## First preview asset and performance gate (partial)
 Added 40-asset environment/audio presence gate and 13 JS report fixtures executed, explicit OpeningDemo development launcher, and tested tick sample policy (57,840 iterations, strict g++). Updated preview plan and test inventory; UE and PowerShell unavailable, integration source only. No story changes, playable package or visual acceptance.
+
+Opening preview follow-up: validate reused map and audio assets, persist completed step receipts. Source-level review only; Unreal execution pending. No story changes.
