@@ -864,7 +864,7 @@ void ACrossingOpeningGameMode::UpdateOpeningCinematic(float DeltaSeconds){
  auto* PC=CinematicController.Get();auto* Pawn=PC?PC->GetPawn():nullptr;
  const int Index=static_cast<int>(Stage);
  if(!Pawn||!IsValid(OpeningCinematicCamera)||!ValidStage(Index)){FinishOpeningCinematic(false);return;}
- CinematicElapsed+=FMath::Max(0.f,DeltaSeconds);
+ CinematicElapsed+=CrossingOpeningFrameSample::SafeDelta(DeltaSeconds);
  if(Finished(CinematicElapsed,CinematicDuration)){FinishOpeningCinematic(true);return;}
  const auto& Shot=Shots[Index];
  const float P=GetOpeningCinematicProgress();
@@ -897,7 +897,7 @@ void ACrossingOpeningGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
  Super::EndPlay(EndPlayReason);
 }
 FString ACrossingOpeningGameMode::GetOpeningStreamingText()const{
- return FString::Printf(TEXT("Cell: %d | Actors: %d | RAM: %llu MB"),LoadedCell+1,Geometry.Num(),static_cast<unsigned long long>(OpeningProcessRamMB));
+ return FString::Printf(TEXT("Cell: %d | Actors: %d | RAM: %llu MB | Tick FPS: %.1f | Worst: %.1f ms | Slow: %.0f%%"),LoadedCell+1,Geometry.Num(),static_cast<unsigned long long>(OpeningProcessRamMB),OpeningTickFPS,OpeningWorstFrameMs,OpeningSlowFramePercent);
 }
 void ACrossingOpeningGameMode::ApplyOpeningNeedsTransition(ECrossingOpeningStage Next){
  const int From=CrossingOpeningNeeds::Dimension(static_cast<int>(Stage)),To=CrossingOpeningNeeds::Dimension(static_cast<int>(Next));
@@ -1399,9 +1399,11 @@ FString ACrossingOpeningGameMode::GetOpeningChallengeText()const{
 void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
  Super::Tick(DeltaSeconds);
  if(bBuilt){
-  PerfSampleElapsed+=FMath::Max(0.f,DeltaSeconds);
-  if(PerfSampleElapsed>=1.f){
-   PerfSampleElapsed=0.f;
+  if(FrameSamples.Add(DeltaSeconds)){
+   OpeningTickFPS=FrameSamples.FPS();
+   OpeningWorstFrameMs=FrameSamples.WorstMs();
+   OpeningSlowFramePercent=FrameSamples.SlowPercent();
+   FrameSamples={};
    OpeningProcessRamMB=FPlatformMemory::GetStats().UsedPhysical/(1024ull*1024ull);
   }
  }

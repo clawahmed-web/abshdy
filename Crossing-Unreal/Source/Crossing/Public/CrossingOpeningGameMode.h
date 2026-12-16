@@ -7,6 +7,7 @@
 #include "CrossingOpeningAction.h"
 #include "CrossingOpeningMotion.h"
 #include "CrossingOpeningEnvironment.h"
+#include "CrossingOpeningFrameSample.h"
 #include "CrossingOpeningGameMode.generated.h"
 class UStaticMesh;
 class UMaterialInterface;
@@ -234,7 +235,8 @@ private:
  bool bBuilt=false;
  int32 LoadedCell=4;
  bool bCellBuildFailed=false;
- float PerfSampleElapsed=0.f;
+ CrossingOpeningFrameSample::Window FrameSamples;
+ double OpeningTickFPS=0.,OpeningWorstFrameMs=0.,OpeningSlowFramePercent=0.;
  uint64 OpeningProcessRamMB=0;
  bool Build();
  bool BuildCell(int32 Cell);

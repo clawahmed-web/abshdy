@@ -25,6 +25,7 @@ def plan(root, engine, blender=None):
         ('environment_import', ps('Import-OpeningArt.ps1')),
         ('audio_source', [sys.executable, str(tools/'Generate-OpeningAudio.py')]),
         ('audio_import', editor_python('Import-OpeningAudio.py')),
+        ('environment_asset_tests', ps('Test-OpeningEnvironmentAssets.ps1')),
     ]
     if blender is not None:
         rows += [

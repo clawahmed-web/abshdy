@@ -3,6 +3,7 @@
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
 #include "Engine/Texture2D.h"
+#include "Sound/SoundWave.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCrossingOpeningEnvironmentAssets,"Crossing.Assets.OpeningEnvironment",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FCrossingOpeningEnvironmentAssets::RunTest(const FString& Parameters){
@@ -22,6 +23,11 @@ bool FCrossingOpeningEnvironmentAssets::RunTest(const FString& Parameters){
   TestNotNull(MP,LoadObject<UMaterialInterface>(nullptr,*MP));
   auto* Texture=LoadObject<UTexture2D>(nullptr,*TP);
   if(TestNotNull(TP,Texture))TestTrue(TEXT("Texture dimensions positive"),Texture->GetSizeX()>0&&Texture->GetSizeY()>0);
+ }
+ const TCHAR* Audio[]={TEXT("FarmDay"),TEXT("FarmNight"),TEXT("Canal"),TEXT("DesertWind"),TEXT("CityDay"),TEXT("CityNight"),TEXT("Interior"),TEXT("Rain"),TEXT("Wind"),TEXT("Exploration"),TEXT("Mystery"),TEXT("Tension"),TEXT("Trust"),TEXT("Royal")};
+ for(const TCHAR* Key:Audio){
+  const FString P=FString(TEXT("/Game/Generated/Audio/Opening/"))+Key+TEXT(".")+Key;
+  TestNotNull(P,LoadObject<USoundWave>(nullptr,*P));
  }
  return true;
 }
