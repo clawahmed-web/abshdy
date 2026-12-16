@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: photoforge-windows-release
+  group: photoforge-windows-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   verify:
@@ -28,7 +28,10 @@ jobs:
           python-version: '3.11'
       - name: Go regression suite three times
         working-directory: PhotoForge3D/source
-        run: go test -count=3 -v ./... | tee ../verified-go-tests.log
+        shell: bash
+        run: |
+          set -o pipefail
+          go test -count=3 -v ./... | tee ../verified-go-tests.log
       - name: Python bridge tests
         working-directory: PhotoForge3D
         run: |
@@ -57,6 +60,28 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $hash = (Get-FileHash ../PhotoForge3D.exe -Algorithm SHA256).Hash.ToLower()
           "$hash  PhotoForge3D.exe" | Set-Content -Encoding ascii ../SHA256SUMS.txt
+      - name: Native Windows GUI smoke test
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path PhotoForge3D/PhotoForge3D.exe).Path
+          $proc = Start-Process -FilePath $exe -PassThru
+          try {
+            $window = [IntPtr]::Zero
+            for ($i = 0; $i -lt 20; $i++) {
+              Start-Sleep -Seconds 1
+              $proc.Refresh()
+              if ($proc.HasExited) { throw "Application exited before opening its window: $($proc.ExitCode)" }
+              $window = $proc.MainWindowHandle
+              if ($window -ne [IntPtr]::Zero) { break }
+            }
+            if ($window -eq [IntPtr]::Zero) { throw 'Application did not expose a main window on the Windows runner' }
+            if (-not $proc.CloseMainWindow()) { throw 'Application did not accept normal close' }
+            if (-not $proc.WaitForExit(15000)) { throw 'Application did not exit after normal close' }
+            if ($proc.ExitCode -ne 0) { throw "Application exited with $($proc.ExitCode)" }
+            Write-Host 'Native GUI startup and normal close succeeded (empty project).'
+          } finally {
+            if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+          }
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
