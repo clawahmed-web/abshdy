@@ -1,0 +1,81 @@
+name: PhotoForge Windows release
+on:
+  push:
+    branches: [photoforge-3d]
+    paths:
+      - 'PhotoForge3D/source/**'
+      - 'PhotoForge3D/test_*.py'
+      - '.github/workflows/photoforge-windows.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: photoforge-windows-release
+  cancel-in-progress: true
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/photoforge-3d'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.2'
+          cache: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Go regression suite three times
+        working-directory: PhotoForge3D/source
+        run: go test -count=3 -v ./... | tee ../verified-go-tests.log
+      - name: Python bridge tests
+        working-directory: PhotoForge3D
+        run: |
+          python -m pip install numpy==1.26.4 Pillow==10.4.0 trimesh==4.5.3 scipy
+          python -m unittest discover -s . -p 'test_*.py'
+  publish:
+    needs: verify
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.2'
+          cache: false
+      - name: Build Windows x64 executable
+        shell: pwsh
+        working-directory: PhotoForge3D/source
+        run: |
+          $env:GOOS = 'windows'
+          $env:GOARCH = 'amd64'
+          $env:CGO_ENABLED = '0'
+          go build -trimpath -ldflags '-H=windowsgui -s -w' -o ../PhotoForge3D.exe .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $hash = (Get-FileHash ../PhotoForge3D.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  PhotoForge3D.exe" | Set-Content -Encoding ascii ../SHA256SUMS.txt
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PhotoForge3D-Windows-x64
+          path: |
+            PhotoForge3D/PhotoForge3D.exe
+            PhotoForge3D/SHA256SUMS.txt
+          if-no-files-found: error
+      - name: Publish separate PhotoForge release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "photoforge-build-$($env:GITHUB_SHA.Substring(0,12))"
+          $notes = "Built from $env:GITHUB_SHA after three Go regression runs and Python bridge tests. Preview build; native GPU and live neural inference are not certified."
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag PhotoForge3D/PhotoForge3D.exe PhotoForge3D/SHA256SUMS.txt --repo $env:GITHUB_REPOSITORY --clobber
+          } else {
+            gh release create $tag PhotoForge3D/PhotoForge3D.exe PhotoForge3D/SHA256SUMS.txt --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "PhotoForge3D Windows $($env:GITHUB_SHA.Substring(0,12))" --notes $notes --prerelease --latest=false
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

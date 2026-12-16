@@ -1,0 +1,1 @@
+Branch-scoped GitHub Actions publication for PhotoForge3D. Runs on source changes in photoforge-3d only; three Go test runs and Python tests gate Windows build. Publishes EXE and checksum as a separate prerelease and Actions artifact without replacing other project releases. First run must be verified. Native GPU and live AI remain unverified.
