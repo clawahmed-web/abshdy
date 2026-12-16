@@ -55,8 +55,9 @@ void ACrossingOpeningHUD::DrawHUD(){
  }
  // Region discovery is derived from the committed story route; no extra save fields.
  const int StageId=static_cast<int>(GM->GetStage());
- const auto* Pawn=PlayerOwner?PlayerOwner->GetPawn():nullptr;
- const FVector Relative=Pawn?Pawn->GetActorLocation()-GM->GetOpeningMapOrigin():FVector::ZeroVector;
+ APlayerController* PC=GetOwningPlayerController();
+ const APawn* ControlledPawn=PC?PC->GetPawn():nullptr;
+ const FVector Relative=ControlledPawn?ControlledPawn->GetActorLocation()-GM->GetOpeningMapOrigin():FVector::ZeroVector;
  const auto PlayerPoint=CrossingOpeningMap::Point{Relative.X,Relative.Y};
  auto* MapFont=GEngine?GEngine->GetSmallFont():nullptr;
  const FLinearColor KnownColor(.38f,.63f,.74f),LockedColor(.30f,.33f,.37f),GoalColor(1.f,.78f,.26f),PlayerColor(.38f,1.f,.57f),PinColor(.85f,.48f,1.f);
@@ -64,7 +65,7 @@ void ACrossingOpeningHUD::DrawHUD(){
   using namespace CrossingOpeningMap;
   const Point Center=Full?Point{5400,0}:PlayerPoint;
   const double HalfX=Full?6500.0:1200.0,HalfY=Full?1600.0:900.0;
-  auto Pos=[&](Point P){const auto Q=Project(P,Center,HalfX,HalfY);return FVector2D(MX+6.f+Q.x*(MW-12.f),MY+6.f+Q.y*(MH-12.f));};
+  auto Pos=[&](Point P){const CrossingOpeningMap::Point Q=CrossingOpeningMap::Project(P,Center,HalfX,HalfY);return FVector2D(MX+6.f+Q.x*(MW-12.f),MY+6.f+Q.y*(MH-12.f));};
   DrawRect(FLinearColor(.025f,.05f,.075f,.96f),MX,MY,MW,MH);
   for(int I=1;I<4;++I){
    DrawLine(MX+MW*I/4,MY,MX+MW*I/4,MY+MH,FLinearColor(.12f,.19f,.24f),1.f);
@@ -80,9 +81,9 @@ void ACrossingOpeningHUD::DrawHUD(){
    DrawRect(Tint,V.X-4,V.Y-4,8,8);
    if(Full)DrawText(FString::FromInt(I+1),Tint,V.X-4,V.Y+6,MapFont);
   }
-  if(Pawn){
+  if(ControlledPawn){
    const auto V=Pos(PlayerPoint);
-   const double Yaw=FMath::DegreesToRadians(Pawn->GetActorRotation().Yaw);
+   const double Yaw=FMath::DegreesToRadians(ControlledPawn->GetActorRotation().Yaw);
    DrawRect(PlayerColor,V.X-3,V.Y-3,6,6);
    DrawLine(V.X,V.Y,V.X+FMath::Cos(Yaw)*12,V.Y-FMath::Sin(Yaw)*12,PlayerColor,2.f);
   }
@@ -296,16 +297,16 @@ void ACrossingOpeningHUD::DrawHUD(){
  DrawMap(MapX,MapY,MapW,MapH,false);
  AddHitBox(FVector2D(MapX,MapY),FVector2D(MapW,MapH),TEXT("OpeningMapToggle"),true);
  FVector Waypoint;
- if(PlayerOwner&&Pawn&&GM->GetOpeningWaypoint(Waypoint)){
-  const FVector Delta=Waypoint-Pawn->GetActorLocation();
-  const FVector Local=PlayerOwner->GetControlRotation().UnrotateVector(Delta);
+ if(PC&&ControlledPawn&&GM->GetOpeningWaypoint(Waypoint)){
+  const FVector Delta=Waypoint-ControlledPawn->GetActorLocation();
+  const FVector Local=PC->GetControlRotation().UnrotateVector(Delta);
   const TCHAR* Direction=Local.X<0?TEXT("behind"):FMath::Abs(Local.Y)<FMath::Abs(Local.X)*.4?TEXT("ahead"):Local.Y<0?TEXT("left"):TEXT("right");
   DrawText(FString::Printf(TEXT("Pin: %.1f m | %s"),Delta.Size2D()/100.0,Direction),PinColor,X,142.f,Small);
  }
  FVector Target;
- if(PlayerOwner&&GM->GetObjectiveMarker(Target)){
+ if(PC&&GM->GetObjectiveMarker(Target)){
   FVector2D Screen;
-  const bool bProjected=PlayerOwner->ProjectWorldLocationToScreen(Target,Screen);
+  const bool bProjected=PC->ProjectWorldLocationToScreen(Target,Screen);
   const float Right=Canvas->ClipX-30.f,Bottom=Y-35.f;
   const bool bVisible=bProjected&&Screen.X>=30.f&&Screen.X<=Right&&Screen.Y>=30.f&&Screen.Y<=Bottom;
   if(bVisible){
@@ -316,7 +317,7 @@ void ACrossingOpeningHUD::DrawHUD(){
    DrawLine(Screen.X,Screen.Y-10,Screen.X-10,Screen.Y,Tint,3.f);
    DrawText(TEXT("OBJECTIVE"),Tint,Screen.X-35,Screen.Y-30,Small);
   }else{
-   FVector View;FRotator Rotation;PlayerOwner->GetPlayerViewPoint(View,Rotation);
+   FVector View;FRotator Rotation;PC->GetPlayerViewPoint(View,Rotation);
    const FVector Local=Rotation.UnrotateVector(Target-View);
    const TCHAR* Hint=Local.X<0?TEXT("Turn around"):Local.Y<0?TEXT("Look left"):TEXT("Look right");
    DrawText(Hint,FLinearColor::Yellow,X,30.f,Font);

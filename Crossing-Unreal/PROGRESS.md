@@ -210,3 +210,6 @@ User's UE5.9 UHT log failed at CrossingTimedChoice.h:14 because IsActive redecla
 
 ## Windows build retry — graph node pointer fix
 User's next UE5.9 build passed the previous UHT failure and reported C3535/C2440 at CrossingBuildOpeningAnimGraphsCommandlet.cpp:74: auto* cannot deduce a raw pointer from TObjectPtr<UEdGraphNode> in UEdGraph::Nodes. Iterate by const reference and call Get() explicitly before Cast. Preserve the graph generation behavior and story. Recompile on the Windows workstation; no Unreal build verification performed here.
+
+## Windows build retry — HUD map projection and pawn lookup
+User's UE5.9 build reached the runtime HUD compiler after the editor graph pointer fix. The unqualified Project call in ACrossingOpeningHUD resolved to AHUD::Project rather than CrossingOpeningMap::Project, producing vector member errors (x/y). Explicitly qualify the map policy call and its Point return type; obtain the owning controller through GetOwningPlayerController and use an explicit APawn pointer consistently for heading and waypoint projection. The reported C2737 errors may be cascading diagnostics; the full log was not supplied. Source-only fix, Windows rebuild still required. No changes to story, saves or animation graph logic.
