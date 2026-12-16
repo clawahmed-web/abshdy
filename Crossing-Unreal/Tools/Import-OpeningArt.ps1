@@ -9,6 +9,8 @@ $Source=Join-Path $Root 'Saved\OpeningArtSource'
 $Args=@($Project,'-run=pythonscript',"-script=$Importer",'-unattended','-nop4')
 if($DryRun){Write-Output "python $Generator --out $Source";Write-Output "$Editor $($Args -join ' ')";return}
 if(!(Test-Path $Editor -PathType Leaf)){throw "UnrealEditor-Cmd not found: $Editor"}
+& node (Join-Path $PSScriptRoot 'verify_opening_environment.cjs')
+if($LASTEXITCODE -ne 0){throw 'Environment mesh or placement verification failed'}
 & python $Generator --out $Source
 if($LASTEXITCODE -ne 0){throw 'Source art generation failed'}
 & $Editor @Args
@@ -19,7 +21,7 @@ foreach($Name in @('Earth','Sand','Stone','Crop','Water','Wood','Gold','Fabric')
   if(!(Test-Path (Join-Path $Art $Relative) -PathType Leaf)){throw "Missing imported asset: $Relative"}
  }
 }
-foreach($Name in @('Rock','Reeds')){
+foreach($Name in @('Rock','Reeds','Wheat','Palm','Jar','Capital','Arch','Crate','Bench','Lantern')){
  if(!(Test-Path (Join-Path $Art "Meshes\SM_$Name.uasset") -PathType Leaf)){throw "Missing imported mesh: $Name"}
 }
 Write-Output 'Art assets found on disk; inspect imported meshes, material shaders and gameplay in PIE.'

@@ -10,12 +10,12 @@ EDIT = unreal.MaterialEditingLibrary
 TOOLS = unreal.AssetToolsHelpers.get_asset_tools()
 
 
-def imported(name, extension, folder, cls):
+def imported(name, extension, folder, cls, source_dir=SOURCE):
     destination = ROOT + '/' + folder
     path = destination + '/' + name
     asset = LIB.load_asset(path) if LIB.does_asset_exist(path) else None
     if asset is None:
-        source = SOURCE / (name + extension)
+        source = source_dir / (name + extension)
         if not source.is_file():
             raise RuntimeError('Missing source: ' + str(source))
         task = unreal.AssetImportTask()
@@ -70,7 +70,10 @@ def main():
         material(name, imported('T_' + name, '.png', 'Textures', unreal.Texture2D))
     for name in ('Rock', 'Reeds'):
         imported('SM_' + name, '.obj', 'Meshes', unreal.StaticMesh)
-    unreal.log('Opening art import finished: 8 textures/materials and 2 meshes checked; inspect assets and shaders.')
+    extra_source = Path(unreal.Paths.project_dir()).resolve() / 'ArtSource/OpeningEnvironment'
+    for name in ('Wheat','Palm','Jar','Capital','Arch','Crate','Bench','Lantern'):
+        imported('SM_' + name, '.obj', 'Meshes', unreal.StaticMesh, extra_source)
+    unreal.log('Opening art import finished: 8 textures/materials and 10 meshes checked; inspect assets and shaders.')
 
 
 if __name__ == '__main__':

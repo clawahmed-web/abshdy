@@ -1,4 +1,5 @@
 #include "CrossingOpeningGameMode.h"
+#include "CrossingOpeningDecorPlan.h"
 #include "CrossingOpeningClock.h"
 #include "CrossingOpeningWeather.h"
 #include "CrossingOpeningAudio.h"
@@ -201,14 +202,14 @@ void ACrossingOpeningGameMode::PrepareOpeningArt(){
  OpeningSurfaces.Reset();OpeningDecor.Reset();OpeningAppearances.Reset();
  for(const TCHAR* Key:{TEXT("Earth"),TEXT("Sand"),TEXT("Stone"),TEXT("Crop"),TEXT("Water"),TEXT("Wood"),TEXT("Gold"),TEXT("Fabric")})
   if(auto* Asset=OpeningArtAsset(OpeningSurfaceOverrides,FName(Key),TEXT("Materials"),TEXT("M_")))OpeningSurfaces.Add(FName(Key),Asset);
- for(const TCHAR* Key:{TEXT("Rock"),TEXT("Reeds")})
+ for(const TCHAR* Key:{TEXT("Rock"),TEXT("Reeds"),TEXT("Wheat"),TEXT("Palm"),TEXT("Jar"),TEXT("Capital"),TEXT("Arch"),TEXT("Crate"),TEXT("Bench"),TEXT("Lantern")})
   if(auto* Asset=OpeningArtAsset(OpeningDecorOverrides,FName(Key),TEXT("Meshes"),TEXT("SM_")))OpeningDecor.Add(FName(Key),Asset);
  for(const TCHAR* Key:{TEXT("Khaled"),TEXT("Traveller"),TEXT("GuardWest"),TEXT("GuardEast"),TEXT("King"),TEXT("Yamen")})
   if(auto* Asset=OpeningArtAsset(OpeningAppearanceOverrides,FName(Key),TEXT("Profiles"),TEXT("DA_")))OpeningAppearances.Add(FName(Key),Asset);
- UE_LOG(LogTemp,Display,TEXT("Opening art resolved: %d/8 surfaces, %d/2 decor meshes, %d/6 profiles"),OpeningSurfaces.Num(),OpeningDecor.Num(),OpeningAppearances.Num());
+ UE_LOG(LogTemp,Display,TEXT("Opening art resolved: %d/8 surfaces, %d/10 decor meshes, %d/6 profiles"),OpeningSurfaces.Num(),OpeningDecor.Num(),OpeningAppearances.Num());
 }
 FString ACrossingOpeningGameMode::GetOpeningArtText()const{
- return FString::Printf(TEXT("Art slots: %d/8 materials | %d/2 meshes | %d/6 profiles"),OpeningSurfaces.Num(),OpeningDecor.Num(),OpeningAppearances.Num());
+ return FString::Printf(TEXT("Art slots: %d/8 materials | %d/10 meshes | %d/6 profiles"),OpeningSurfaces.Num(),OpeningDecor.Num(),OpeningAppearances.Num());
 }
 void ACrossingOpeningGameMode::ApplyOpeningSurface(AStaticMeshActor* Actor,FName Surface,const FVector& Size){
  if(!IsValid(Actor)||Surface.IsNone())return;
@@ -247,6 +248,8 @@ void ACrossingOpeningGameMode::DecorateOpeningCell(int32 CellId){
   for(float Side:{-1.f,1.f})for(int32 I=0;I<6;++I)
    AddOpeningDecoration(TEXT("Rock"),TEXT("Sand"),FVector(3650+I*430,Side*950,-95),FVector(90+I*11,70,45+I*5),I*53.f);
  }
+ for(const auto& P:CrossingOpeningDecorPlan::Items)if(P.Cell==CellId)
+  AddOpeningDecoration(FName(P.Mesh),FName(P.Surface),FVector(P.X,P.Y,P.Z),FVector(P.W,P.D,P.H),static_cast<float>(P.Yaw));
 }
 void ACrossingOpeningGameMode::Piece(const FVector& Pos,const FVector& Size,const FLinearColor& Color,bool bSolid,bool bRound,FName Surface){
  auto* Mesh=bRound?Sphere.Get():Cube.Get();if(!Mesh||!GetWorld()){bCellBuildFailed=true;return;}

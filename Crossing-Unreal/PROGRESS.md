@@ -181,3 +181,6 @@ One batch: accessories source, aggregate wardrobe geometry QA (2544 vertices/255
 
 ## Integrated movement/animation P021–P030 (partial)
 Added tested gait-rate and blend-duration policy, generated graph rate wiring, standalone test inventory/include-path fix, dedicated six-role/72-clip UE asset acceptance and Windows runner option. Actual local g++ execution: 16,859 playback checks passed. Unreal and Blender unavailable; no compiled graphs, visual acceptance or full patch closure. Calibration provisional.
+
+## Integrated opening environment P031–P040 (partial)
+Committed 8 original source OBJ meshes and 35 optional decor placements in farm/canal, desert/gate, palace and prison. JS geometry and deterministic generation checks executed (1396 vertices, 1624 faces, 2882 oriented edges), 7 invalid layout fixtures rejected. Added native placement table, art loading and importer/wrapper checks. No Unreal execution, new story locations, screenshots or full batch acceptance.
