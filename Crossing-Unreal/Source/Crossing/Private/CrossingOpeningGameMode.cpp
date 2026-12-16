@@ -1,5 +1,6 @@
 #include "CrossingOpeningGameMode.h"
 #include "CrossingOpeningChoicePlan.h"
+#include "CrossingOpeningReplay.h"
 #include "CrossingOpeningPresentationPolicy.h"
 #include "CrossingOpeningDecorPlan.h"
 #include "CrossingOpeningClock.h"
@@ -87,7 +88,7 @@ namespace {
   if(!CrossingOpeningAbilities::Valid(static_cast<int>(Stage),Completed,Energy))return false;
   if(!CrossingOpeningClock::Valid(Minute))return false;
   const FString Temp=Path+TEXT(".tmp");
-  const FString Route=OpeningRoute(Stage);if(Route.IsEmpty()||!Valid(static_cast<int>(Stage),Memory))return false;
+  const FString Route=OpeningRoute(Stage);if(Route.IsEmpty()||!CrossingOpeningReplay::Reachable(static_cast<int>(Stage),Memory))return false;
   IFileManager::Get().MakeDirectory(*FPaths::GetPath(Path),true);
   if(!FFileHelper::SaveStringToFile(FString::Printf(TEXT("9:%d:%s:%d:%d:%d:%d:%s:%s:%s"),static_cast<int32>(Stage),*Route,static_cast<int32>(Memory),Minute,static_cast<int32>(Completed),Energy,UTF8_TO_TCHAR(NeedsData.c_str()),UTF8_TO_TCHAR(InventoryData.c_str()),UTF8_TO_TCHAR(EnvironmentData.c_str())),*Temp))return false;
   return IFileManager::Get().Move(*Path,*Temp,true,true);
@@ -114,7 +115,7 @@ namespace {
   if(Version==TEXT("3")||Version==TEXT("4")||Version==TEXT("5")||Version==TEXT("6")||Version==TEXT("7")||Version==TEXT("8")||Version==TEXT("9")){
    if(MemoryValue.IsEmpty()||MemoryValue.Len()>2||!MemoryValue.IsNumeric())return false;
    const int32 M=FCString::Atoi(*MemoryValue);
-   if(M<0||M>(Version==TEXT("3")?3:15)||MemoryValue!=FString::FromInt(M)||!Valid(N,static_cast<unsigned>(M)))return false;
+   if(M<0||M>(Version==TEXT("3")?3:15)||MemoryValue!=FString::FromInt(M)||!CrossingOpeningReplay::Reachable(N,static_cast<unsigned>(M)))return false;
    LoadedMemory=static_cast<uint8>(M);
   }
   int32 LoadedMinute=CrossingOpeningClock::StartMinute;
