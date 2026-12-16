@@ -20,7 +20,7 @@ inline constexpr Placement Items[]={
  {1,TEXT("Palm"),TEXT("Crop"),5960,1000,-95,110,110,275,193},
  {1,TEXT("Jar"),TEXT("Earth"),5940,725,-95,65,65,90,0},
  {1,TEXT("Crate"),TEXT("Wood"),5820,820,-95,90,75,75,10},
- {1,TEXT("Arch"),TEXT("Stone"),6268,0,215,25,295,139,90},
+ {1,TEXT("Arch"),TEXT("Stone"),6268,0,215,295,25,139,90},
  {1,TEXT("Capital"),TEXT("Stone"),6400,-900,395,220,220,50,0},
  {1,TEXT("Capital"),TEXT("Stone"),6400,900,395,220,220,50,0},
  {2,TEXT("Jar"),TEXT("Gold"),7900,-490,-95,65,65,85,0},

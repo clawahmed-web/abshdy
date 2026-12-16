@@ -184,3 +184,5 @@ Added tested gait-rate and blend-duration policy, generated graph rate wiring, s
 
 ## Integrated opening environment P031–P040 (partial)
 Committed 8 original source OBJ meshes and 35 optional decor placements in farm/canal, desert/gate, palace and prison. JS geometry and deterministic generation checks executed (1396 vertices, 1624 faces, 2882 oriented edges), 7 invalid layout fixtures rejected. Added native placement table, art loading and importer/wrapper checks. No Unreal execution, new story locations, screenshots or full batch acceptance.
+
+Environment follow-up: corrected arch local width/depth for 90-degree gate yaw. Re-executed the committed JS generator/validator functions against all eight committed OBJ sources and updated placement plan; 8 source matches and 7 invalid-layout rejections. Visual fit remains untested.
