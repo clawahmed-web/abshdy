@@ -1753,12 +1753,20 @@ class LocalChatActivity : Activity() {
     private fun generate() {
         val text=question.text.toString().trim()
         if(busy)return
+        val quick=LocalResponsePolicy.greeting(text)
+        if(quick!=null){
+            history.add("user" to text);history.add("assistant" to quick)
+            while(history.size>40)history.removeAt(0)
+            question.text.clear();persist();render()
+            status.text="رد محلي سريع / Instant local greeting"
+            return
+        }
         if(!model.isFile) {
             if(bundledAvailable)setupBundledModel() else { navigate(AssistantPage.SETTINGS); status.text="استورد نموذجًا أولًا / Import a model first" }
             return
         }
         if(text.isBlank()) { status.text="اكتب رسالة أولًا / Enter a message"; return }
-        val context = LocalContext.recent(history)
+        val context = LocalContext.recent(history, maxPairs=2, maxChars=1000)
         history.add("user" to text); persist(); render()
         question.text.clear()
         setBusy(true,"جارٍ تشغيل النموذج على الجهاز…",thinking=true)
@@ -1766,13 +1774,17 @@ class LocalChatActivity : Activity() {
             try {
                 val active=ensureEngine(false)
                 val config = ConversationConfig(
-                    systemInstruction = Contents.of("You are Abshdy, a helpful local assistant. Answer in the user's language, including Egyptian Arabic or English. Do not invent facts."),
+                    systemInstruction = Contents.of("You are Abshdy, a helpful local assistant. Answer in the user's language, including Egyptian Arabic or English. Be concise unless detail is requested. Avoid repeating phrases. Do not invent facts."),
                     initialMessages = context.map { (role, value) ->
                         if (role == "user") Message.user(value) else Message.model(value)
                     }
                 )
-                val answer=active.createConversation(config).use { c -> c.sendMessage(text).toString().trim().take(6000) }
-                require(answer.isNotBlank())
+                val raw=active.createConversation(config).use { c -> c.sendMessage(text).toString().trim().take(6000) }
+                val answer=LocalResponsePolicy.clean(raw)
+                if(answer==null){
+                    finishWork("رد غير صالح أو متكرر؛ جرّب صياغة أخرى أو نموذجًا أقوى. / Invalid or repetitive response; retry or use a stronger model.")
+                    return@execute
+                }
                 finishWork("اكتمل الرد محليًا مع سياق المحادثة الأخيرة.") {
                     history.add("assistant" to answer); while(history.size>40)history.removeAt(0)
                     persist(); render()
