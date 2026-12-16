@@ -40,3 +40,6 @@ models/
 *.sqlite3
 *.db
 *.log
+
+# Local benchmark output (never commit model transcripts)
+/chat-quality-results.json

@@ -612,6 +612,10 @@ class LocalChatActivity : Activity() {
         panel.addView(TextView(this).apply {
             text="المحلي هو الافتراضي. لن تُرسل أي بيانات للخارج قبل اختيارك وتأكيدك. الخيارات المتاحة فقط تظهر هنا. / Local is default; no external send without your explicit choice and confirmation.\n\n"+networkMode.label
         })
+        val suggested=TaskRoutePolicy.suggestedRoute(draft,caps)
+        panel.addView(TextView(this).apply {
+            text="اقتراح فقط / Suggestion only: "+(suggested?.label ?: TaskRoute.LOCAL.label)
+        })
         val group=android.widget.RadioGroup(this).apply { orientation=android.widget.RadioGroup.VERTICAL }
         options.forEachIndexed { index,route->
             group.addView(android.widget.RadioButton(this).apply {

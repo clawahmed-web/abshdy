@@ -30,6 +30,18 @@ internal object TaskRoutePolicy {
             if(caps.chatGptHandoff && AppHandoffPolicy.outgoing(draft)!=null)add(TaskRoute.CHATGPT)
         }
     }
+    // Advisory only: never change the default or grant permission from text.
+    fun suggestedRoute(raw:String,caps:RouteCapabilities):TaskRoute? {
+        val draft=validDraft(raw) ?: return null
+        val text=draft.lowercase(java.util.Locale.ROOT)
+        val route=when {
+            text.startsWith("wikipedia:") || text.startsWith("ويكيبيديا:") -> TaskRoute.WIKI
+            text.startsWith("paired assistant:") || text.startsWith("المساعد المرتبط:") -> TaskRoute.PEER
+            text.startsWith("chatgpt:") -> TaskRoute.CHATGPT
+            else -> TaskRoute.LOCAL
+        }
+        return route.takeIf { canRoute(it,draft,caps) } ?: TaskRoute.LOCAL
+    }
     // Local is the default. Never infer permission to send externally from the task wording.
     fun defaultRoute(raw:String,caps:RouteCapabilities):TaskRoute? = available(raw,caps).firstOrNull()
     fun canRoute(route:TaskRoute,raw:String,caps:RouteCapabilities):Boolean = route in available(raw,caps)

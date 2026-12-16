@@ -20,6 +20,16 @@ class TaskRoutePolicyTest {
         assertTrue(TaskRoutePolicy.available("a\u0000b",all).isEmpty())
         assertTrue(TaskRoutePolicy.available(" ",all).isEmpty())
     }
+    @Test fun suggestionsDoNotGrantPermissionOrChangeDefault(){
+        val all=RouteCapabilities(true,true,true,true)
+        assertEquals(TaskRoute.WIKI,TaskRoutePolicy.suggestedRoute("Wikipedia: Cairo",all))
+        assertEquals(TaskRoute.PEER,TaskRoutePolicy.suggestedRoute("المساعد المرتبط: سؤال",all))
+        assertEquals(TaskRoute.CHATGPT,TaskRoutePolicy.suggestedRoute("ChatGPT: hello",all))
+        assertEquals(TaskRoute.LOCAL,TaskRoutePolicy.suggestedRoute("Wikipedia: Cairo",all.copy(directLookup=false)))
+        assertEquals(TaskRoute.LOCAL,TaskRoutePolicy.suggestedRoute("Explain ChatGPT",all))
+        assertEquals(TaskRoute.LOCAL,TaskRoutePolicy.defaultRoute("ChatGPT: hello",all))
+        assertNull(TaskRoutePolicy.suggestedRoute(" ",all))
+    }
     @Test fun fallbackPreservesTextWithoutSilentTruncation() {
         assertEquals("سؤال",TaskRoutePolicy.fallbackDraft(" سؤال "))
         assertNull(TaskRoutePolicy.fallbackDraft("x".repeat(1501)))
