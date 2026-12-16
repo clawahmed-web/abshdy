@@ -13,7 +13,7 @@ void ACrossingGameMode::RestartPlayer(AController* NewPlayer){
  if(!bBuildMissingMarket || !IsValid(NewPlayer) || !IsValid(NewPlayer->GetPawn()) || !GetWorld()) return;
  for(TActorIterator<AMarketEncounter> It(GetWorld());It;++It) return; // authored encounter always wins
  for(TActorIterator<ACrossingMarketBlockout> It(GetWorld());It;++It) return;
- auto* Pawn=NewPlayer->GetPawn();
+ APawn* Pawn=NewPlayer->GetPawn();
  const FRotator Facing(0,NewPlayer->GetControlRotation().Yaw,0);
  FActorSpawnParameters Params;
  Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;

@@ -392,11 +392,11 @@ bool ACrossingOpeningGameMode::Build(){
 
  return true;
 }
-void ACrossingOpeningGameMode::Person(const FVector& Pos,FName Role){
+void ACrossingOpeningGameMode::Person(const FVector& Pos,FName CharacterRole){
  const FTransform T(FRotator(0,180,0),Origin+Pos);
  auto* NPC=GetWorld()->SpawnActorDeferred<ACrossingNPC>(ACrossingNPC::StaticClass(),T,this,nullptr,ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
- if(!NPC){bCellBuildFailed=true;return;}NPC->CharacterId=Role;UGameplayStatics::FinishSpawningActor(NPC,T);Geometry.Add(NPC);
- if(auto* Profile=OpeningAppearances.FindRef(Role).Get())if(!NPC->ApplyProfile(Profile))UE_LOG(LogTemp,Warning,TEXT("Opening NPC appearance rejected for %s; existing body retained"),*Role.ToString());
+ if(!NPC){bCellBuildFailed=true;return;}NPC->CharacterId=CharacterRole;UGameplayStatics::FinishSpawningActor(NPC,T);Geometry.Add(NPC);
+ if(auto* Profile=OpeningAppearances.FindRef(CharacterRole).Get())if(!NPC->ApplyProfile(Profile))UE_LOG(LogTemp,Warning,TEXT("Opening NPC appearance rejected for %s; existing body retained"),*CharacterRole.ToString());
  if(OpeningCivilianBehavior)NPC->ConfigureOpeningBehavior(OpeningCivilianBehavior);
 }
 void ACrossingOpeningGameMode::Sign(const FVector& Pos,const FText& Label){
@@ -471,7 +471,7 @@ bool ACrossingOpeningGameMode::Advance(ECrossingOpeningStage Next,const FVector&
 }
 bool ACrossingOpeningGameMode::MoveTo(const FVector& Pos,ECrossingOpeningStage TargetStage){
  auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr;
- auto* Pawn=PC?PC->GetPawn():nullptr;
+ APawn* Pawn=PC?PC->GetPawn():nullptr;
  if(!Pawn)return false;
  using namespace CrossingOpeningStreaming;
  const auto TargetCell=ForStage(static_cast<int32>(TargetStage));
@@ -502,7 +502,7 @@ bool ACrossingOpeningGameMode::MoveTo(const FVector& Pos,ECrossingOpeningStage T
 }
 FString ACrossingOpeningGameMode::GetOpeningChoiceLabel(int32 Index)const{
  const auto Choice=CrossingOpeningChoicePlan::At(static_cast<int>(Stage),Index);
- return Choice.destination==CrossingOpeningChoicePlan::Invalid?FString():FString(UTF8_TO_TCHAR(bOpeningArabic?Choice.ar:Choice.en));
+ return Choice.destination==CrossingOpeningChoicePlan::Invalid?FString():FString(UTF8_TO_TCHAR((bOpeningArabic?Choice.ar:Choice.en)));
 }
 bool ACrossingOpeningGameMode::ChooseOpening(int32 Index){
  if(!CanChooseOpening()||Index<0||Index>1)return false;
@@ -772,7 +772,7 @@ FString ACrossingOpeningGameMode::GetOpeningSubtitle()const{
  const int Index=CrossingOpeningDialogue::Select(static_cast<int>(Stage),DialogueMemory);
  if(bOpeningMenu||Index<0)return FString();
  const auto& Line=CrossingOpeningDialogue::Lines[Index];
- return UTF8_TO_TCHAR(bOpeningArabic?Line.ar:Line.en);
+ return UTF8_TO_TCHAR((bOpeningArabic?Line.ar:Line.en));
 }
 void ACrossingOpeningGameMode::StopOpeningVoice(){
  if(IsValid(OpeningVoice))OpeningVoice->Stop();
@@ -844,7 +844,7 @@ void ACrossingOpeningGameMode::BeginOpeningCinematic(){
  FinishOpeningCinematic(false);
  const int Index=static_cast<int>(Stage);
  auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr;
- auto* Pawn=PC?PC->GetPawn():nullptr;
+ APawn* Pawn=PC?PC->GetPawn():nullptr;
  if(!Pawn||!ValidStage(Index)||bOpeningMenu)return;
  if(!IsValid(OpeningCinematicCamera)){
   FActorSpawnParameters Params;Params.Owner=this;Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -861,7 +861,7 @@ void ACrossingOpeningGameMode::BeginOpeningCinematic(){
 void ACrossingOpeningGameMode::UpdateOpeningCinematic(float DeltaSeconds){
  using namespace CrossingOpeningCinematics;
  if(!IsOpeningCinematic())return;
- auto* PC=CinematicController.Get();auto* Pawn=PC?PC->GetPawn():nullptr;
+ auto* PC=CinematicController.Get();APawn* Pawn=PC?PC->GetPawn():nullptr;
  const int Index=static_cast<int>(Stage);
  if(!Pawn||!IsValid(OpeningCinematicCamera)||!ValidStage(Index)){FinishOpeningCinematic(false);return;}
  CinematicElapsed+=CrossingOpeningFrameSample::SafeDelta(DeltaSeconds);
@@ -883,7 +883,7 @@ void ACrossingOpeningGameMode::FinishOpeningCinematic(bool bBlend){
  CinematicDuration=0.f;CinematicElapsed=0.f;
  if(auto* PC=CinematicController.Get()){
   PC->SetIgnoreMoveInput(false);PC->SetIgnoreLookInput(false);
-  if(auto* Pawn=PC->GetPawn())PC->SetViewTargetWithBlend(Pawn,bBlend?.25f:0.f);
+  if(APawn* Pawn=PC->GetPawn())PC->SetViewTargetWithBlend(Pawn,bBlend?.25f:0.f);
  }
  CinematicController.Reset();
 }
@@ -1190,7 +1190,7 @@ FString ACrossingOpeningGameMode::GetOpeningHistoryDetail()const{
  const auto& Node=Nodes[HistorySelection];
  if(Node.parent<0)return TEXT("Journey started at the farm.");
  const auto Choice=CrossingOpeningChoicePlan::At(Node.parent,Node.choice);
- return FString::Printf(TEXT("%s -> %s | %s"),UTF8_TO_TCHAR(Nodes[Node.parent].label),UTF8_TO_TCHAR(Node.label),UTF8_TO_TCHAR(bOpeningArabic?Choice.ar:Choice.en));
+ return FString::Printf(TEXT("%s -> %s | %s"),UTF8_TO_TCHAR(Nodes[Node.parent].label),UTF8_TO_TCHAR(Node.label),UTF8_TO_TCHAR((bOpeningArabic?Choice.ar:Choice.en)));
 }
 FString ACrossingOpeningGameMode::GetOpeningHistoryEvidence()const{
  using namespace CrossingOpeningHistory;
@@ -1299,13 +1299,13 @@ void ACrossingOpeningGameMode::ResetOpeningPreferences(){
 FString ACrossingOpeningGameMode::GetOpeningPreferenceText(int32 Field)const{
  const int Value=CrossingOpeningSettings::Value(Preferences,Field);
  if(bOpeningArabic)switch(Field){
- case 0:return FString::Printf(TEXT("%s: %s"),UTF8_TO_TCHAR("الرسومات"),UTF8_TO_TCHAR(Value==0?"منخفضة":Value==1?"متوسطة":"مرتفعة"));
+ case 0:return FString::Printf(TEXT("%s: %s"),UTF8_TO_TCHAR("الرسومات"),UTF8_TO_TCHAR((Value==0?"منخفضة":Value==1?"متوسطة":"مرتفعة")));
  case 1:return FString::Printf(TEXT("%s: %d%%"),UTF8_TO_TCHAR("الصوت"),Value*25);
  case 2:return UTF8_TO_TCHAR("اللغة: العربية");
- case 3:return UTF8_TO_TCHAR(Value?"التحكم باللمس: تشغيل":"التحكم باللمس: إيقاف");
- case 4:return FString::Printf(TEXT("%s: %s"),UTF8_TO_TCHAR("حساسية الكاميرا"),UTF8_TO_TCHAR(Value==0?"منخفضة":Value==1?"عادية":"مرتفعة"));
- case 5:return UTF8_TO_TCHAR(Value?"تفاصيل المطر: عادية":"تفاصيل المطر: مخفضة");
- case 6:return UTF8_TO_TCHAR(Value?"كتم الصوت: تشغيل":"كتم الصوت: إيقاف");
+ case 3:return UTF8_TO_TCHAR((Value?"التحكم باللمس: تشغيل":"التحكم باللمس: إيقاف"));
+ case 4:return FString::Printf(TEXT("%s: %s"),UTF8_TO_TCHAR("حساسية الكاميرا"),UTF8_TO_TCHAR((Value==0?"منخفضة":Value==1?"عادية":"مرتفعة")));
+ case 5:return UTF8_TO_TCHAR((Value?"تفاصيل المطر: عادية":"تفاصيل المطر: مخفضة"));
+ case 6:return UTF8_TO_TCHAR((Value?"كتم الصوت: تشغيل":"كتم الصوت: إيقاف"));
  default:break;
  }
  switch(Field){
@@ -1422,7 +1422,7 @@ void ACrossingOpeningGameMode::Tick(float DeltaSeconds){
   EnvironmentFeedbackRemaining=FMath::Max(0.f,EnvironmentFeedbackRemaining-FMath::Max(0.f,DeltaSeconds));
  }
  if(auto* PC=GetWorld()?GetWorld()->GetFirstPlayerController():nullptr){
-  if(auto* Pawn=PC->GetPawn())if(bBuilt&&Pawn->GetActorLocation().Z<Origin.Z-280.f){
+  if(APawn* Pawn=PC->GetPawn())if(bBuilt&&Pawn->GetActorLocation().Z<Origin.Z-280.f){
    // Recover at scene entrances, not at occupied NPC objectives.
    FVector Safe=FVector::ZeroVector;
    switch(Stage){

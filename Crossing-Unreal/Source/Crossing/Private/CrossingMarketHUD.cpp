@@ -70,7 +70,7 @@ void ACrossingMarketHUD::DrawHUD(){
  }
  if(Controlled)if(const auto* Object=Controlled->FindInspectable())DrawText(FString::Printf(TEXT("E Inspect: %s"),*Object->Label.ToString()),FLinearColor(.5f,.85f,1.f),X,Canvas->ClipY*.51f,Small);
  if(N.Id==TEXT("arrival")){
-  const auto* Pawn=PlayerOwner?PlayerOwner->GetPawn():nullptr;
+  const APawn* Pawn=PlayerOwner?PlayerOwner->GetPawn():nullptr;
   AMarketEncounter* Nearest=nullptr;
   float Best=MAX_flt;
   if(Pawn)for(TActorIterator<AMarketEncounter> It(GetWorld());It;++It){
@@ -115,7 +115,7 @@ void ACrossingMarketHUD::NotifyHitBoxClick(FName BoxName){
   const FString Id=BoxName.ToString();
   if(BoxName==TEXT("MapClose"))PC->ToggleWorldMap();
   else if(BoxName==TEXT("MapPrev"))MapPage=FMath::Max(0,MapPage-1);
-  else if(BoxName==TEXT("MapNext"))MapPage=FMath::Min((UE_ARRAY_COUNT(CrossingPreviewCatalog::Locations)-1)/12,MapPage+1);
+  else if(BoxName==TEXT("MapNext"))MapPage=FMath::Min(static_cast<int32>((UE_ARRAY_COUNT(CrossingPreviewCatalog::Locations)-1)/12),MapPage+1);
   else if(Id.StartsWith(TEXT("MapVisit"))){
    const FString Number=Id.Mid(8);
    if(Number.IsNumeric()){

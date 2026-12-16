@@ -242,7 +242,7 @@ private:
  bool BuildCell(int32 Cell);
  void BuildCityInteriors(int32 Cell);
  void DestroyGeometryFrom(int32 Start);
- void Person(const FVector& Pos,FName Role);
+ void Person(const FVector& Pos,FName CharacterRole);
  void Sign(const FVector& Pos,const FText& Label);
  FVector Objective()const;
  bool Advance(ECrossingOpeningStage Next,const FVector& Destination);
