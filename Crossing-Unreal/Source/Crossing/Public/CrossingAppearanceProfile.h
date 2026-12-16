@@ -16,6 +16,7 @@ public:
  // Opt-in quality gates for new opening art; legacy profiles retain their defaults.
  UPROPERTY(EditAnywhere,BlueprintReadOnly,meta=(ClampMin="1")) int32 MinimumLODCount=1;
  UPROPERTY(EditAnywhere,BlueprintReadOnly) bool bRequireAnimationBlueprint=false;
+ UPROPERTY(EditAnywhere,BlueprintReadOnly) bool bRequireCompleteOpeningClips=false;
  bool ResolveForRole(FName Role,USkeletalMesh*& Mesh,TSubclassOf<UAnimInstance>& Anim,FString& Error)const;
 
 };

@@ -152,7 +152,7 @@ int32 UCrossingBuildOpeningAnimGraphsCommandlet::Main(const FString& Params){
   auto* Package=CreatePackage(*PackageName);
   auto* Profile=NewObject<UCrossingAppearanceProfile>(Package,*A.ProfileName,RF_Public|RF_Standalone);
   Profile->CharacterId=FName(*A.Role);Profile->Body=A.Mesh;Profile->Animation=BP->GeneratedClass;
-  Profile->MinimumLODCount=3;Profile->ForcedLOD=0;Profile->bRequireAnimationBlueprint=true;
+  Profile->MinimumLODCount=3;Profile->ForcedLOD=0;Profile->bRequireAnimationBlueprint=true;Profile->bRequireCompleteOpeningClips=true;
   USkeletalMesh* ResolvedMesh=nullptr;TSubclassOf<UAnimInstance> ResolvedAnim;FString Error;
   if(!Profile->ResolveForRole(Profile->CharacterId,ResolvedMesh,ResolvedAnim,Error)){
    UE_LOG(LogTemp,Error,TEXT("Profile validation failed: %s"),*Error);return 7;

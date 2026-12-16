@@ -175,3 +175,6 @@ Original hair shell OBJ/MTL, deterministic geometry validator and separate hidde
 
 ## P012/P019 — Khaled lower wardrobe (partial)
 Four original lower wardrobe source shells, OBJ/MTL, deterministic geometry validator and hidden Blender staging script. 1248 vertices, 1248 quads, 2496 manifold edges verified in JS. No Blender/UE fitting or final acceptance.
+
+## Integrated character workstream P011–020 and start of animation acceptance P028/P030 (partial)
+One batch: accessories source, aggregate wardrobe geometry QA (2544 vertices/2556 faces), integrated candidate staging (UV/material detail, seven objects, two face keys), single-command workflow with optional next animation export. Started runtime acceptance with opt-in complete 12-clip validation on new generated profiles; legacy default unchanged. No Blender/Unreal execution or final visual character/patch acceptance. Larger integrated batches requested; no individual cosmetic patch reports going forward.
