@@ -33,7 +33,16 @@ try:
     adb("shell","input","text","Hi")
     click(wait_node(lambda n:n.get("content-desc")=="Chat send" and n.get("enabled")=="true"))
     wait_node(lambda n:"Hello! How can I help?" in n.get("text",""),15)
-    print("PASS: fresh install, offline, UI greeting and response visible")
+    print("PASS: fresh install, offline, UI greeting and response visible",flush=True)
+    click(wait_node(lambda n:n.get("content-desc")=="Chat input" and n.get("enabled")=="true"))
+    adb("shell","input","text","What%sis%s2%splus%s2?")
+    click(wait_node(lambda n:n.get("content-desc")=="Chat send" and n.get("enabled")=="true"))
+    wait_node(lambda n:"Text model ready to try" in n.get("text",""),120)
+    click(wait_node(lambda n:n.get("content-desc")=="Chat send" and n.get("enabled")=="true"))
+    wait_node(lambda n:"Local response complete" in n.get("text",""),200)
+    # Completed model reply, not the deterministic greeting. Check answer without matching prompt.
+    wait_node(lambda n:re.search(r"(?<!\d)4(?!\d)",n.get("text","")) is not None and "What is 2 plus 2" not in n.get("text",""),15)
+    print("PASS: bundled model prepared and generated a real offline arithmetic answer",flush=True)
 finally:
     adb("shell","svc","wifi","enable")
     adb("shell","svc","data","enable")

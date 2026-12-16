@@ -127,23 +127,44 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          test -c /dev/kvm
           sudo chmod a+rw /dev/kvm
+          "$ANDROID_HOME/emulator/emulator" -accel-check
           echo no | avdmanager create avd --force --name abshdy_smoke --package "system-images;android-35;google_apis;x86_64"
-          "$ANDROID_HOME/emulator/emulator" -avd abshdy_smoke -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > /tmp/abshdy-emulator.log 2>&1 &
-          trap 'adb emu kill || true' EXIT
-          timeout 300 adb wait-for-device
-          for i in $(seq 1 120); do
-            if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == "1" ]]; then break; fi
+          adb start-server
+          export ANDROID_SERIAL=emulator-5554
+          "$ANDROID_HOME/emulator/emulator" -avd abshdy_smoke -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -memory 3072 -no-metrics > /tmp/abshdy-emulator.log 2>&1 &
+          emu_pid=$!
+          cleanup() {
+            rc=$?
+            if [ "$rc" -ne 0 ]; then
+              tail -n 150 /tmp/abshdy-emulator.log || true
+              adb devices -l || true
+              timeout 10 adb logcat -d -t 200 || true
+            fi
+            kill "$emu_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          booted=0
+          for i in $(seq 1 180); do
+            if ! kill -0 "$emu_pid" 2>/dev/null; then
+              echo "Emulator process exited before boot"
+              exit 1
+            fi
+            if [[ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" == "1" ]]; then
+              booted=1
+              break
+            fi
             sleep 2
           done
-          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1"
+          test "$booted" = "1"
           adb shell input keyevent 82
           python3 scripts/android-offline-ui-smoke.py smoke-apk/app-debug.apk
       - name: Capture emulator logs on failure
         if: failure()
         run: |
-          adb logcat -d -t 500 || true
-          tail -n 100 /tmp/abshdy-emulator.log || true
+          tail -n 150 /tmp/abshdy-emulator.log || true
+          timeout 10 adb logcat -d -t 200 || true
   publish-preview:
     if: github.ref == 'refs/heads/develop'
     needs: [node-tests, android-preview, android-ui-smoke]
@@ -172,7 +193,7 @@ jobs:
           cat > release-notes.md <<'EOF'
           Test preview from the `develop` branch. This is the complete project source plus the current Android APK.
 
-          The Web app runs locally with Node.js 20 or later (`npm start`) at http://127.0.0.1:8787. It does not use a hosted inference service. The Android APK includes the pinned Qwen3-0.6B INT4 text model, extracted locally on first launch (requires additional free storage). It is text-only; vision needs a separately imported compatible model. The 3D Studio currently runs in the Web app.
+          The Web app runs locally with Node.js 20 or later (`npm start`) at http://127.0.0.1:8787. It does not use a hosted inference service. The Android APK includes the pinned Qwen3-0.6B INT4 text model, prepared locally on first non-greeting request or explicit setup (requires additional free storage). It is text-only; vision needs a separately imported compatible model. The 3D Studio currently runs in the Web app.
 
           One unified Android APK (com.abshdy.app) includes local inference and optional online tools. The manifest has INTERNET permission, but direct network mode starts off on each activity creation, requires separate service grants and explicit per-request consent. Offline mode does not remove the manifest permission; external app/browser handoffs are separate. The strict no-INTERNET regression build is CI-only. No paid inference. Existing Connected installations use a different package ID; no automatic data migration. Debug-signed previews may require matching signing certificates for in-place update.
 

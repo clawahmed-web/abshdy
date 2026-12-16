@@ -27,7 +27,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.google.ai.edge.litertlm.Engine
-import com.google.ai.edge.litertlm.Conversation
 import com.google.ai.edge.litertlm.MessageCallback
 import com.google.ai.edge.litertlm.RepetitionPenaltyConfig
 import com.google.ai.edge.litertlm.SamplerConfig
@@ -110,7 +109,6 @@ class LocalChatActivity : Activity() {
     @Volatile private var diagnosticFirstMs=-1L
     @Volatile private var diagnosticTotalMs=-1L
     @Volatile private var textRun: LocalGenerationRun? = null
-    @Volatile private var textConversation: Conversation? = null
     private var busy = false
     @Volatile private var disposed = false
     private lateinit var status: TextView
@@ -1822,6 +1820,16 @@ class LocalChatActivity : Activity() {
         diagnosticStage="engine-initialize"
         textRun=run
         setBusy(true,"جارٍ تشغيل النموذج على الجهاز…",thinking=true)
+        val watch=Handler(Looper.getMainLooper())
+        val timeout=Runnable {
+            if(!disposed && textRun===run && !run.abortRequested()){
+                run.timedOut.set(true)
+                status.text="انتهت مهلة المحرك؛ جارٍ طلب الإيقاف / Runtime deadline exceeded; requesting stop"
+                send.isEnabled=false
+            }
+        }
+        watch.postDelayed({if(diagnosticFirstMs<0 && textRun===run)timeout.run()},90000L)
+        watch.postDelayed(timeout,180000L)
         worker.execute {
             try {
                 val active=ensureEngine(false)
@@ -1834,20 +1842,19 @@ class LocalChatActivity : Activity() {
                         if (role == "user") Message.user(value) else Message.model(value)
                     }
                 )
-                active.createConversation(config).use { c ->
-                    textConversation=c
-                    try {
-                        if(!run.stopped.get()){
+                if(!run.abortRequested())active.createConversation(config).use { c ->
+                        if(!run.abortRequested()){
                             diagnosticStage="decode"
                             c.sendMessageAsync(text,object:MessageCallback {
                                 override fun onMessage(message:Message){
-                                    if(run.stopped.get())return
+                                    if(run.abortRequested())return
                                     val chunk=message.toString()
                                     if(chunk.isEmpty())return
                                     val partial=run.append(chunk)
+                                    if(run.abortRequested())return
                                     if(diagnosticFirstMs<0)diagnosticFirstMs=android.os.SystemClock.elapsedRealtime()-diagnosticStarted
                                     runOnUiThread {
-                                        if(!disposed && textRun===run && !run.stopped.get()){
+                                        if(!disposed && textRun===run && !run.abortRequested()){
                                             status.text="جارٍ كتابة الرد / Generating reply"
                                             streamingPreview.visibility=View.VISIBLE
                                             streamingPreview.text=partial.takeLast(700)
@@ -1858,16 +1865,22 @@ class LocalChatActivity : Activity() {
                                 override fun onError(throwable:Throwable){diagnosticError=throwable.javaClass.simpleName;run.failed.set(true);run.done.countDown()}
                             },repetitionPenaltyConfig=RepetitionPenaltyConfig(repetitionPenalty=1.2f,windowSize=128),
                                 maxOutputToken=256,thinkingConfig=ThinkingConfig(enableThinking=false))
-                            if(run.stopped.get())runCatching { c.cancelProcess() }
-                            run.done.await()
+                            var cancelSent=false
+                            while(!run.done.await(250,java.util.concurrent.TimeUnit.MILLISECONDS)){
+                                if(run.abortRequested() && !cancelSent){
+                                    cancelSent=true
+                                    runCatching { c.cancelProcess() }.onFailure { diagnosticError=it.javaClass.simpleName }
+                                }
+                            }
                         }
-                    } finally {textConversation=null}
                 }
-                val answer=if(run.stopped.get() || run.failed.get())null else LocalResponsePolicy.clean(run.snapshot())
+                val answer=if(run.abortRequested() || run.failed.get())null else LocalResponsePolicy.clean(run.snapshot())
                 diagnosticTotalMs=android.os.SystemClock.elapsedRealtime()-diagnosticStarted
-                diagnosticStage=when {run.stopped.get()->"cancelled";run.failed.get()->"decode-error";answer==null->"rejected-output";else->"complete"}
+                diagnosticStage=when {run.stopped.get()->"cancelled";run.timedOut.get()->"timeout";run.loopDetected.get()->"loop-abort";run.failed.get()->"decode-error";answer==null->"rejected-output";else->"complete"}
                 finishWork(when {
                     run.stopped.get()->"تم إيقاف الرد / Stopped"
+                    run.timedOut.get()->"انتهت مهلة الرد / Model response timed out"
+                    run.loopDetected.get()->"تم إيقاف رد متكرر أو طويل جدًا / Repetitive or oversized response stopped"
                     answer==null->"رد غير صالح أو متكرر / Invalid or repetitive response"
                     else->"اكتمل الرد محليًا / Local response complete"
                 }){
@@ -1897,8 +1910,7 @@ class LocalChatActivity : Activity() {
         run.stopped.set(true)
         status.text="جارٍ إيقاف الرد / Stopping"
         send.isEnabled=false
-        val c=textConversation
-        if(c!=null)Thread { runCatching { c.cancelProcess() } }.start()
+        // Only the generation worker calls native cancellation; it owns the conversation lifetime.
         Handler(Looper.getMainLooper()).postDelayed({
             if(!disposed && textRun===run){
                 status.text="المحرك لم يؤكد الإيقاف. أغلق التطبيق وأعد فتحه إذا استمر. / Runtime has not acknowledged cancellation; restart the app if it persists."
