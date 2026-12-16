@@ -790,31 +790,33 @@ func draw(dc uintptr, w, h int) {
 	button(dc, 713, 8, 124, 27, "3D Materials", panel == "material", func() { panel = "material"; setTool("object"); photo = true; wire = false; invalidate() })
 	button(dc, 843, 8, 104, 27, "4 Views PNG", false, exportFourViews)
 	button(dc, 953, 8, 83, 27, "Recover", false, restore17)
-	txt(dc, w-110, 13, "STUDIO  |  V0.17", 0x8fa4b9, true)
+
 	left, right := 205, 270
-	vx, vy, vw, vh := left+4, 123, w-left-right-8, h-155
+	vx, vy, vw, vh := left+4, 158, w-left-right-8, h-190
 	if panel == "studio15" {
 		vh -= 58
 	}
 	if vw < 100 || vh < 100 {
+		viewport = rect{}
 		return
 	}
 	viewport = R(vx, vy, vw, vh)
 	fill(dc, R(0, 43, left, h-75), 0x282d34)
 	fill(dc, R(w-right, 43, right, h-75), 0x282d34)
-	fill(dc, R(left+4, 47, vw, 72), 0x242a31)
+	fill(dc, R(left+4, 47, vw, 107), 0x242a31)
+	drawWorkspaces18(dc, vx+5, 53, vw-10)
 	for k, t := range []string{"object", "edit", "sculpt", "paint"} {
 		t := t
-		button(dc, left+9+k*67, 53, 63, 26, strings.Title(t), toolMode == t, func() {
+		button(dc, left+9+k*67, 88, 63, 26, strings.Title(t), toolMode == t, func() {
 			setTool(t)
 			if t == "sculpt" || t == "paint" || t == "edit" {
 				panel = "edit"
 			}
 		})
 	}
-	button(dc, left+282, 53, 58, 26, "Solid", !wire && !photo, func() { wire = false; photo = false; invalidate() })
-	button(dc, left+344, 53, 58, 26, "Color", !wire && photo, func() { wire = false; photo = true; invalidate() })
-	button(dc, left+406, 53, 54, 26, "Wire", wire, func() { wire = true; invalidate() })
+	button(dc, left+282, 88, 58, 26, "Solid", !wire && !photo, func() { wire = false; photo = false; invalidate() })
+	button(dc, left+344, 88, 58, 26, "Color", !wire && photo, func() { wire = false; photo = true; invalidate() })
+	button(dc, left+406, 88, 54, 26, "Wire", wire, func() { wire = true; invalidate() })
 
 	// Persistent editing shelf: direct manipulation tools and sculpt shortcuts.
 	tools := []string{"Orbit", "Move", "Rotate", "Scale", "Smooth", "Cut", "Grow", "Shrink"}
@@ -823,7 +825,7 @@ func draw(dc uintptr, w, h int) {
 		label := label
 		mode := strings.ToLower(label)
 		active := dragMode == mode && (toolMode == "object" || toolMode == "edit") || toolMode == "sculpt" && brush == mode
-		button(dc, vx+5+k*bw, 88, bw-3, 27, label, active, func() {
+		button(dc, vx+5+k*bw, 123, bw-3, 27, label, active, func() {
 			if mode == "smooth" || mode == "cut" || mode == "grow" || mode == "shrink" {
 				setTool("sculpt")
 				brush = mode
@@ -1613,6 +1615,10 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 			return 0
 		}
 		if u("GetKeyState", 0x11)&0x8000 != 0 {
+			if w >= '1' && w <= '8' {
+				switchWorkspace18(int(w - '1'))
+				return 0
+			}
 			if w == 'Z' {
 				undoMesh()
 			}
@@ -1680,7 +1686,7 @@ func main() {
 	}
 	font = g("CreateFontW", i32(-16), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
 	smallFont = g("CreateFontW", i32(-14), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
-	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.17 | Advanced Studio"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
+	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-B | Workspaces"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
 	if hwnd == 0 {
 		return
 	}
