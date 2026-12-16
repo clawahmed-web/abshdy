@@ -13,7 +13,7 @@ EXPECTED = {
     'CivilianPolicy', 'OpeningAbilities', 'OpeningAction', 'OpeningAudio',
     'OpeningCinematics', 'OpeningClipPolicy', 'OpeningPlaybackPolicy', 'OpeningClock', 'OpeningDialogue', 'OpeningEnvironment',
     'OpeningHistory', 'OpeningIntegration', 'OpeningInventory', 'OpeningMap',
-    'OpeningMotion', 'OpeningNeeds', 'OpeningQuests', 'OpeningReactions',
+    'OpeningMotion', 'OpeningPresentationPolicy', 'OpeningNeeds', 'OpeningQuests', 'OpeningReactions',
     'OpeningRelationships', 'OpeningSchedule', 'OpeningSecrets', 'OpeningSettings',
     'OpeningStreaming', 'OpeningWeather',
 }

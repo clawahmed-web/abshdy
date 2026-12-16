@@ -186,3 +186,6 @@ Added tested gait-rate and blend-duration policy, generated graph rate wiring, s
 Committed 8 original source OBJ meshes and 35 optional decor placements in farm/canal, desert/gate, palace and prison. JS geometry and deterministic generation checks executed (1396 vertices, 1624 faces, 2882 oriented edges), 7 invalid layout fixtures rejected. Added native placement table, art loading and importer/wrapper checks. No Unreal execution, new story locations, screenshots or full batch acceptance.
 
 Environment follow-up: corrected arch local width/depth for 90-degree gate yaw. Re-executed the committed JS generator/validator functions against all eight committed OBJ sources and updated placement plan; 8 source matches and 7 invalid-layout rejections. Visual fit remains untested.
+
+## Integrated P041–P050/P073 local NPC and lighting pass (partial)
+Added tested proximity/spacing/walk hysteresis and fallback indoor lighting policy, integrated into opening NPC/runtime and added UE environment asset acceptance test. 154242 standalone C++ checks executed successfully (strict g++); no UE build, playable visual result, scalable crowd or patch acceptance. City streets and additional locations remain pending.

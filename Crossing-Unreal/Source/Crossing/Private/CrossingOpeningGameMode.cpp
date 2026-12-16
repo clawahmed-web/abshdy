@@ -1,4 +1,5 @@
 #include "CrossingOpeningGameMode.h"
+#include "CrossingOpeningPresentationPolicy.h"
 #include "CrossingOpeningDecorPlan.h"
 #include "CrossingOpeningClock.h"
 #include "CrossingOpeningWeather.h"
@@ -675,6 +676,7 @@ void ACrossingOpeningGameMode::UpdateOpeningLighting(){
  const Kind Weather=At(Area,Minute);
  const float Daylight=static_cast<float>(CrossingOpeningClock::Daylight(Minute));
  const float WeatherLight=static_cast<float>(LightScale(Weather));
+ const auto Lighting=CrossingOpeningPresentationPolicy::Light(Area==Region::Indoors,Daylight,WeatherLight);
  if(IsValid(OpeningFog)){
   auto* Fog=OpeningFog->GetComponent();
   Fog->SetFogDensity(Area==Region::Indoors?0.f:static_cast<float>(CrossingOpeningWeather::Fog(Weather)));
@@ -682,11 +684,11 @@ void ACrossingOpeningGameMode::UpdateOpeningLighting(){
  }
  if(IsValid(OpeningSun)){
   OpeningSun->SetActorRotation(FRotator(-20.f-45.f*Daylight,-30.f,0.f));
-  OpeningSun->GetLightComponent()->SetIntensity((.08f+2.92f*Daylight)*WeatherLight);
+  OpeningSun->GetLightComponent()->SetIntensity(Lighting.sun);
   const bool bDesert=Area==Region::Desert;
   OpeningSun->GetLightComponent()->SetLightColor(bDesert?FLinearColor(.46f+.54f*Daylight,.46f+.34f*Daylight,.78f-.19f*Daylight):FLinearColor(.35f+.65f*Daylight,.48f+.41f*Daylight,.85f-.11f*Daylight));
  }
- if(IsValid(OpeningSky))OpeningSky->GetLightComponent()->SetIntensity((.12f+.48f*Daylight)*WeatherLight);
+ if(IsValid(OpeningSky))OpeningSky->GetLightComponent()->SetIntensity(Lighting.sky);
 }
 namespace {
  FName OpeningBedKey(CrossingOpeningAudio::Bed B){

@@ -5,6 +5,7 @@
 #include "CrossingOpeningMotion.h"
 #include "CrossingOpeningClipPolicy.h"
 #include "CrossingOpeningPlaybackPolicy.h"
+#include "CrossingOpeningPresentationPolicy.h"
 #include "Animation/AnimSequence.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -19,7 +20,7 @@ void UCrossingOpeningAnimInstance::NativeUpdateAnimation(float DeltaSeconds){
   bCivilian=true;bUsingNavPath=NPC->IsUsingOpeningNavPath();
   CivilianState=static_cast<ECrossingCivilianState>(NPC->GetCivilianState());
   GroundSpeed=NPC->GetPatrolSpeed();
-  MotionState=GroundSpeed>5.f?ECrossingMotionState::Walk:ECrossingMotionState::Idle;
+  MotionState=CrossingOpeningPresentationPolicy::Walking(MotionState==ECrossingMotionState::Walk,GroundSpeed)?ECrossingMotionState::Walk:ECrossingMotionState::Idle;
   VerticalSpeed=0;TraversalProgress=0;bAirborne=false;bSprinting=false;RefreshMotionClip();return;
  }
  const auto* Character=Cast<ACrossingCharacter>(Owner);

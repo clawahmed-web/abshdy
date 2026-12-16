@@ -37,6 +37,7 @@ public:
  void SetOpeningReaction(uint8 Mood,float LateralOffset);
 private:
  bool bOpeningReaction=false;
+ bool bOpeningPlayerNear=false;
  bool bOwnOpeningController=false;
  bool bUsingNavPath=false;
  bool bOpeningPathBlocked=false;

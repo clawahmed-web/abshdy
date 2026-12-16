@@ -1,5 +1,7 @@
 #include "CrossingNPC.h"
 #include "CrossingCivilianPolicy.h"
+#include "CrossingOpeningPresentationPolicy.h"
+#include "EngineUtils.h"
 #include "AIController.h"
 #include "BehaviorTree/BehaviorTree.h"
 #include "NavigationSystem.h"
@@ -133,7 +135,7 @@ void ACrossingNPC::ReactToMarket(EMarketStage Stage){
 void ACrossingNPC::SetOpeningReaction(uint8 Mood,float LateralOffset){
  if(bOpeningReaction&&OpeningMood==Mood&&FMath::IsNearlyEqual(OpeningOffset,LateralOffset))return;
  bOpeningReaction=true;OpeningMood=Mood;OpeningOffset=FMath::Clamp(LateralOffset,-35.f,35.f);
- GestureTime=0.f;RoutineHold=0.f;ResetRoutinePath();
+ GestureTime=0.f;RoutineHold=0.f;bOpeningPlayerNear=false;ResetRoutinePath();
  const auto Reaction=static_cast<CrossingOpeningReactions::Mood>(OpeningMood);
  const bool bDormant=Reaction==CrossingOpeningReactions::Mood::Dormant;
  Nameplate->SetTextRenderColor(Reaction==CrossingOpeningReactions::Mood::Wary?FColor(255,140,90):Reaction==CrossingOpeningReactions::Mood::Trusted?FColor::Green:Reaction==CrossingOpeningReactions::Mood::Welcoming?FColor(100,210,255):FColor(255,220,90));
@@ -145,7 +147,8 @@ void ACrossingNPC::UpdateOpeningReaction(float DeltaSeconds){
  using CrossingOpeningReactions::Mood;
  const auto Reaction=static_cast<Mood>(OpeningMood);
  const auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0);
- const bool bNear=Pawn&&FVector::DistSquared2D(Pawn->GetActorLocation(),Home)<FMath::Square(800.f);
+ bOpeningPlayerNear=Pawn&&CrossingOpeningPresentationPolicy::Nearby(bOpeningPlayerNear,FVector::DistSquared2D(Pawn->GetActorLocation(),GetActorLocation()));
+ const bool bNear=bOpeningPlayerNear;
  const FVector Before=GetActorLocation();
  // A demo day lasts 120 real seconds. Player proximity takes priority over the routine.
  namespace Schedule=CrossingOpeningSchedule;
@@ -168,8 +171,16 @@ void ACrossingNPC::UpdateOpeningReaction(float DeltaSeconds){
   FHitResult Hit;
   const FVector Lift(0,0,75);
   const bool bObstacle=GetWorld()->SweepSingleByObjectType(Hit,Before+Lift,Next+Lift,FQuat::Identity,Objects,FCollisionShape::MakeSphere(22.f),Query);
-  if(!bPlayerBlocks&&!bObstacle)SetActorLocation(Next);
+  bool bNeighbourBlocks=false;
+  for(TActorIterator<ACrossingNPC> It(GetWorld());It;++It){
+   const auto* Other=*It;
+   if(!IsValid(Other)||Other==this||Other->IsActorBeingDestroyed())continue;
+   const FVector P=Other->GetActorLocation();
+   if(CrossingOpeningPresentationPolicy::AvoidNeighbour(FVector::DistSquared2D(Before,P),FVector::DistSquared2D(Next,P),P.Z-Before.Z)){bNeighbourBlocks=true;break;}
+  }
+  if(!bPlayerBlocks&&!bObstacle&&!bNeighbourBlocks)SetActorLocation(Next);
   else if(bObstacle){RoutinePath.Reset();bUsingNavPath=false;bOpeningPathBlocked=true;PathRetry=CrossingCivilianPolicy::Retry(true);CivilianState=static_cast<int32>(CrossingCivilianPolicy::State::Wait);}
+  else CivilianState=static_cast<int32>(CrossingCivilianPolicy::State::Wait);
  }
  ActualSpeed=DeltaSeconds>0.f?FVector::Dist2D(Before,GetActorLocation())/DeltaSeconds:0.f;
  if(ActualSpeed>1.f&&!bNear){
