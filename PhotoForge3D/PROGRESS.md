@@ -48,3 +48,7 @@ Eight workspace tabs (Generate, Layout, Model, Sculpt, Paint, UV, Animate, Shade
 
 ## V0.18-C — Experimental GPU viewport
 WGL/OpenGL offscreen framebuffer for solid and untextured face-color preview (up to 300k triangles). CPU fallback for textured, edit, wire, Studio and unavailable hardware. CPU/GPU status displayed; GPU Auto toggle. 131 Go tests x3 (393 passes), Python 8 tests, Windows x64 cross-build passed. SHA256 adb49bc1aa59ebe73fed2e8d10d037207ee497b7e476af4fc65411dd1957d3fd. Hardware rendering, native Windows and speed improvement not yet verified. GPU acceleration does not cover textures or neural AI. Next: GitHub build publication; workspace customization and semantic segmentation remain open.
+
+
+## V0.18-D — Persistent layout controls
+Hide/show reference sidebar, properties sidebar and tool shelf independently. Bottom controls and Ctrl+F1/F2/F3; Ctrl+F4 reset. Settings persist separately from project. 133 Go tests x3 (399 passes), 8 Python tests and Windows x64 cross-build passed; native Windows behavior unverified. Source hashes matched locally tested code. GitHub release pipeline succeeded for V0.18-C: run 49916325842, release photoforge-build-bb76235325b9, EXE SHA256 ec0e4aff368435d06ac0120b74ecbb91df68284a4a379e312787e2e3be7a44e0. V0.18-D publication triggered by source commit. Next: semantic segmentation and four-view color QA. Full dockable Blender UI, native GPU and real neural inference remain open.
