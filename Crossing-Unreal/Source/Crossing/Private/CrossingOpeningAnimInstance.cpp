@@ -4,6 +4,7 @@
 #include "CrossingCivilianPolicy.h"
 #include "CrossingOpeningMotion.h"
 #include "CrossingOpeningClipPolicy.h"
+#include "CrossingOpeningPlaybackPolicy.h"
 #include "Animation/AnimSequence.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -41,6 +42,8 @@ void UCrossingOpeningAnimInstance::RefreshMotionClip(){
  bLoopActiveMotionClip=false;
  bMotionClipFallback=false;
  ActiveMotionIndex=0;
+ WalkPlayRate=CrossingOpeningPlaybackPolicy::Rate(1,GroundSpeed);
+ RunPlayRate=CrossingOpeningPlaybackPolicy::Rate(2,GroundSpeed);
  const auto* Component=GetSkelMeshComponent();
  const auto* Mesh=Component?Component->GetSkeletalMeshAsset():nullptr;
  const auto* Skeleton=Mesh?Mesh->GetSkeleton():nullptr;

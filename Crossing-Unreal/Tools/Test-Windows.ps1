@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$EngineRoot,[switch]$DryRun,[string]$Compiler='',[switch]$Render)
+param([Parameter(Mandatory=$true)][string]$EngineRoot,[switch]$DryRun,[string]$Compiler='',[switch]$Render,[switch]$RequireAnimationAssets)
 $ErrorActionPreference='Stop'
 $Root=Split-Path $PSScriptRoot
 $Project=Join-Path $Root 'Crossing.uproject'
@@ -8,11 +8,12 @@ $Stamp=Get-Date -Format 'yyyyMMdd-HHmmss-fff'
 $Report=Join-Path $Root "Saved\Automation\Crossing-$Stamp"
 $Log=Join-Path $Root "Saved\Logs\CrossingTests-$Stamp.log"
 $Standalone=Join-Path $Report 'standalone.json'
-$TestArgs=@($Project,'-unattended','-nop4','-CrossingOpeningAutomation','-ExecCmds=Automation RunTests Crossing','-TestExit=Automation Test Queue Empty',"-ReportExportPath=$Report","-abslog=$Log")
+$TestArgs=@($Project,'-unattended','-nop4','-CrossingOpeningAutomation','-ExecCmds=Automation RunTests Crossing.Opening','-TestExit=Automation Test Queue Empty',"-ReportExportPath=$Report","-abslog=$Log")
 if(!$Render){$TestArgs+='-NullRHI'}
 $Runner=Join-Path $PSScriptRoot 'run_regression.py'
 $RunnerArgs=@($Runner,'--report',$Standalone)
 if($Compiler){$RunnerArgs+=@('--compiler',$Compiler)}
+if($RequireAnimationAssets){& (Join-Path $PSScriptRoot 'Test-OpeningAnimationAssets.ps1') -EngineRoot $EngineRoot -DryRun:$DryRun}
 if($DryRun){Write-Output "python $($RunnerArgs -join ' ')";Write-Output "$Editor $($TestArgs -join ' ')";return}
 if(!(Test-Path $Editor -PathType Leaf)){throw 'UE editor executable missing'}
 if(!(Test-Path $MapFile -PathType Leaf)){throw 'OpeningDemo.umap missing: build editor and run Create-OpeningMap.ps1 first'}

@@ -2,6 +2,7 @@
 #include "CrossingOpeningAnimInstance.h"
 #include "CrossingAppearanceProfile.h"
 #include "CrossingOpeningClipPolicy.h"
+#include "CrossingOpeningPlaybackPolicy.h"
 #include "Animation/AnimBlueprint.h"
 #include "Animation/AnimBlueprintGeneratedClass.h"
 #include "Animation/AnimSequence.h"
@@ -95,8 +96,18 @@ UAnimBlueprint* BuildGraph(const FRoleAssets& Assets){
    Graph->GetSchema()->TrySetDefaultValue(*LoopPin,CrossingOpeningClipPolicy::Loop(I)?TEXT("true"):TEXT("false"));
   const FName PosePin(*FString::Printf(TEXT("BlendPose_%d"),I));
   if(!Link(Graph,SinglePin(Player,EGPD_Output),Blend->FindPin(PosePin)))return nullptr;
-  if(auto* TimePin=Blend->FindPin(*FString::Printf(TEXT("BlendTime_%d"),I)))
-   Graph->GetSchema()->TrySetDefaultValue(*TimePin,TEXT("0.15"));
+  auto* TimePin=Blend->FindPin(*FString::Printf(TEXT("BlendTime_%d"),I));
+  if(!TimePin)return nullptr;
+  Graph->GetSchema()->TrySetDefaultValue(*TimePin,FString::SanitizeFloat(CrossingOpeningPlaybackPolicy::BlendSeconds(I)));
+  if(I==1||I==2){
+   auto* RatePin=Player->FindPin(TEXT("PlayRate"));
+   if(!RatePin||RatePin->bHidden){UE_LOG(LogTemp,Error,TEXT("Expose sequence player PlayRate pin"));return nullptr;}
+   FGraphNodeCreator<UK2Node_VariableGet> RateCreator(*Graph);
+   auto* Rate=RateCreator.CreateNode();
+   Rate->VariableReference.SetSelfMember(I==1?GET_MEMBER_NAME_CHECKED(UCrossingOpeningAnimInstance,WalkPlayRate):GET_MEMBER_NAME_CHECKED(UCrossingOpeningAnimInstance,RunPlayRate));
+   Rate->NodePosX=-320;Rate->NodePosY=I*180;RateCreator.Finalize();
+   if(!Link(Graph,Rate->GetValuePin(),RatePin))return nullptr;
+  }
  }
  FKismetEditorUtilities::CompileBlueprint(BP);
  auto* Class=Cast<UAnimBlueprintGeneratedClass>(BP->GeneratedClass);

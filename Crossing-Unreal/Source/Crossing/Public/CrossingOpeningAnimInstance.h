@@ -26,6 +26,8 @@ public:
  UPROPERTY(Transient,BlueprintReadOnly,Category="Crossing|Clips") bool bLoopActiveMotionClip=false;
  UPROPERTY(Transient,BlueprintReadOnly,Category="Crossing|Clips") bool bMotionClipFallback=false;
  UPROPERTY(Transient,BlueprintReadOnly,Category="Crossing|Clips") int32 ActiveMotionIndex=0;
+ UPROPERTY(Transient,BlueprintReadOnly,Category="Crossing|Clips") float WalkPlayRate=1.f;
+ UPROPERTY(Transient,BlueprintReadOnly,Category="Crossing|Clips") float RunPlayRate=1.f;
  UPROPERTY(BlueprintReadOnly,Category="Crossing|Motion") ECrossingMotionState MotionState=ECrossingMotionState::Idle;
  UPROPERTY(BlueprintReadOnly,Category="Crossing|Motion") float GroundSpeed=0.f;
  UPROPERTY(BlueprintReadOnly,Category="Crossing|Motion") float VerticalSpeed=0.f;

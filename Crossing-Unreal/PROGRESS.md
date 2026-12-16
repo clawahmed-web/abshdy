@@ -178,3 +178,6 @@ Four original lower wardrobe source shells, OBJ/MTL, deterministic geometry vali
 
 ## Integrated character workstream P011–020 and start of animation acceptance P028/P030 (partial)
 One batch: accessories source, aggregate wardrobe geometry QA (2544 vertices/2556 faces), integrated candidate staging (UV/material detail, seven objects, two face keys), single-command workflow with optional next animation export. Started runtime acceptance with opt-in complete 12-clip validation on new generated profiles; legacy default unchanged. No Blender/Unreal execution or final visual character/patch acceptance. Larger integrated batches requested; no individual cosmetic patch reports going forward.
+
+## Integrated movement/animation P021–P030 (partial)
+Added tested gait-rate and blend-duration policy, generated graph rate wiring, standalone test inventory/include-path fix, dedicated six-role/72-clip UE asset acceptance and Windows runner option. Actual local g++ execution: 16,859 playback checks passed. Unreal and Blender unavailable; no compiled graphs, visual acceptance or full patch closure. Calibration provisional.

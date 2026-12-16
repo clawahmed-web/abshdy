@@ -11,7 +11,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = {
     'CivilianPolicy', 'OpeningAbilities', 'OpeningAction', 'OpeningAudio',
-    'OpeningCinematics', 'OpeningClock', 'OpeningDialogue', 'OpeningEnvironment',
+    'OpeningCinematics', 'OpeningClipPolicy', 'OpeningPlaybackPolicy', 'OpeningClock', 'OpeningDialogue', 'OpeningEnvironment',
     'OpeningHistory', 'OpeningIntegration', 'OpeningInventory', 'OpeningMap',
     'OpeningMotion', 'OpeningNeeds', 'OpeningQuests', 'OpeningReactions',
     'OpeningRelationships', 'OpeningSchedule', 'OpeningSecrets', 'OpeningSettings',
@@ -38,7 +38,7 @@ def main():
             if not source:
                 results.append({'test':name,'status':'missing'}); continue
             exe = work/(name+'.exe')
-            command = [compiler,'/nologo','/std:c++17','/EHsc','/W4','/WX','/UNDEBUG','/utf-8',str(source),'/Fe:'+str(exe),'/Fo:'+str(work/(name+'.obj'))] if msvc else [compiler,'-std=c++17','-Wall','-Wextra','-Werror','-UNDEBUG',str(source),'-o',str(exe)]
+            command = [compiler,'/nologo','/std:c++17','/EHsc','/W4','/WX','/UNDEBUG','/utf-8','/I'+str(ROOT/'Source/Crossing/Public'),str(source),'/Fe:'+str(exe),'/Fo:'+str(work/(name+'.obj'))] if msvc else [compiler,'-std=c++17','-Wall','-Wextra','-Werror','-UNDEBUG','-I'+str(ROOT/'Source/Crossing/Public'),str(source),'-o',str(exe)]
             try:
                 build = subprocess.run(command,cwd=work,capture_output=True,text=True,errors='replace',timeout=90)
                 if build.returncode:
