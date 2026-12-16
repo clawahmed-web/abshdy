@@ -108,9 +108,45 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
+  android-ui-smoke:
+    needs: android-preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - name: Install emulator and system image
+        run: sdkmanager "emulator" "system-images;android-35;google_apis;x86_64"
+      - uses: actions/download-artifact@v4
+        with:
+          name: Abshdy-Android-offline-regression
+          path: smoke-apk
+      - name: Launch clean emulator and test offline greeting
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo chmod a+rw /dev/kvm
+          echo no | avdmanager create avd --force --name abshdy_smoke --package "system-images;android-35;google_apis;x86_64"
+          "$ANDROID_HOME/emulator/emulator" -avd abshdy_smoke -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > /tmp/abshdy-emulator.log 2>&1 &
+          trap 'adb emu kill || true' EXIT
+          timeout 300 adb wait-for-device
+          for i in $(seq 1 120); do
+            if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == "1" ]]; then break; fi
+            sleep 2
+          done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1"
+          adb shell input keyevent 82
+          python3 scripts/android-offline-ui-smoke.py smoke-apk/app-debug.apk
+      - name: Capture emulator logs on failure
+        if: failure()
+        run: |
+          adb logcat -d -t 500 || true
+          tail -n 100 /tmp/abshdy-emulator.log || true
   publish-preview:
     if: github.ref == 'refs/heads/develop'
-    needs: [node-tests, android-preview]
+    needs: [node-tests, android-preview, android-ui-smoke]
     runs-on: ubuntu-latest
     permissions:
       contents: write
