@@ -62,14 +62,7 @@ func TestFourViewDemo(t *testing.T) {
 	if dir == "" {
 		return
 	}
-	var refs []Ref
-	for i, n := range []string{"Front", "Right", "Back"} {
-		r, e := LoadRef("../Samples/"+n+".png", angles[i])
-		if e != nil {
-			t.Fatal(e)
-		}
-		refs = append(refs, r)
-	}
+	refs := []Ref{sample(t, angles[0]), sample(t, angles[1]), sample(t, angles[2])}
 	m, e := Generate(refs, 48)
 	if e != nil {
 		t.Fatal(e)

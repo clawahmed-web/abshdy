@@ -144,14 +144,10 @@ func TestRender(t *testing.T) {
 	}
 }
 func TestDemo(t *testing.T) {
-	var r []Ref
-	for i, name := range []string{"Front", "Right", "Back"} {
-		v, e := LoadRef("../Samples/"+name+".png", angles[i])
-		if e != nil {
-			t.Fatal(e)
-		}
-		r = append(r, v)
-	}
+	// Generate deterministic fixture images in memory. No private/local samples
+	// are required in a clean checkout; all generated output is temporary.
+	r := []Ref{sample(t, angles[0]), sample(t, angles[1]), sample(t, angles[2])}
+	dir := t.TempDir()
 	m, e := Generate(r, 48)
 	if e != nil {
 		t.Fatal(e)
@@ -159,7 +155,7 @@ func TestDemo(t *testing.T) {
 	m.Smooth()
 	m.Smooth()
 	t.Logf("Demo: %d vertices, %d triangles", len(m.V), len(m.F))
-	if e = Export(m, "../Samples/Demo.glb"); e != nil {
+	if e = Export(m, filepath.Join(dir, "Demo.glb")); e != nil {
 		t.Fatal(e)
 	}
 	c := Camera{Yaw: 25, Pitch: 18, Zoom: 1.18}
@@ -168,7 +164,7 @@ func TestDemo(t *testing.T) {
 	for i, x := range p {
 		im.SetRGBA(i%840, i/840, color.RGBA{uint8(x >> 16), uint8(x >> 8), uint8(x), 255})
 	}
-	f, e := os.Create("../Samples/Engine_preview.png")
+	f, e := os.Create(filepath.Join(dir, "Engine_preview.png"))
 	if e != nil {
 		t.Fatal(e)
 	}
