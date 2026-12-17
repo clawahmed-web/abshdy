@@ -88,62 +88,19 @@ jobs:
         run: |
           $fixture = Join-Path $env:RUNNER_TEMP 'PhotoForge fixture.pf3d'
           $env:PF_SMOKE_FIXTURE = $fixture
-          go test -v -count=1 -run '^Test18(LoadedProjectFixture|NativeLoadedPreview)
-        uses: actions/upload-artifact@v4
-        with:
-          name: PhotoForge3D-Windows-x64
-          path: |
-            PhotoForge3D/PhotoForge3D.exe
-            PhotoForge3D/SHA256SUMS.txt
-          if-no-files-found: error
-      - name: Publish separate PhotoForge release
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $tag = "photoforge-build-$($env:GITHUB_SHA.Substring(0,12))"
-          $notes = "Built from $env:GITHUB_SHA after three Go regression runs and Python bridge tests. Preview build; native GPU and live neural inference are not certified."
-          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
-          if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag PhotoForge3D/PhotoForge3D.exe PhotoForge3D/SHA256SUMS.txt --repo $env:GITHUB_REPOSITORY --clobber
-          } else {
-            gh release create $tag PhotoForge3D/PhotoForge3D.exe PhotoForge3D/SHA256SUMS.txt --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "PhotoForge3D Windows $($env:GITHUB_SHA.Substring(0,12))" --notes $notes --prerelease --latest=false
-          }
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
- .
+          go test -v -count=1 -run 'Test18(LoadedProjectFixture|NativeLoadedPreview)' .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Test-Path $fixture)) { throw 'Synthetic project fixture missing' }
           $exe = (Resolve-Path ../PhotoForge3D.exe).Path
           $proc = Start-Process -FilePath $exe -ArgumentList @('--open', ('"' + $fixture + '"')) -PassThru
           try {
             $loaded = $false
+            $titles = @('PhotoForge 3D | PhotoForge fixture.pf3d | 12 triangles | CPU', 'PhotoForge 3D | PhotoForge fixture.pf3d | 12 triangles | GPU')
             for ($i = 0; $i -lt 30; $i++) {
               Start-Sleep -Seconds 1
               $proc.Refresh()
               if ($proc.HasExited) { throw "Loaded-project startup failed: $($proc.ExitCode)" }
-              if ($proc.MainWindowHandle -ne [IntPtr]::Zero -and $proc.MainWindowTitle -match 'PhotoForge fixture\.pf3d \| 12 triangles \| (CPU|GPU)
-        uses: actions/upload-artifact@v4
-        with:
-          name: PhotoForge3D-Windows-x64
-          path: |
-            PhotoForge3D/PhotoForge3D.exe
-            PhotoForge3D/SHA256SUMS.txt
-          if-no-files-found: error
-      - name: Publish separate PhotoForge release
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $tag = "photoforge-build-$($env:GITHUB_SHA.Substring(0,12))"
-          $notes = "Built from $env:GITHUB_SHA after three Go regression runs and Python bridge tests. Preview build; native GPU and live neural inference are not certified."
-          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
-          if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag PhotoForge3D/PhotoForge3D.exe PhotoForge3D/SHA256SUMS.txt --repo $env:GITHUB_REPOSITORY --clobber
-          } else {
-            gh release create $tag PhotoForge3D/PhotoForge3D.exe PhotoForge3D/SHA256SUMS.txt --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "PhotoForge3D Windows $($env:GITHUB_SHA.Substring(0,12))" --notes $notes --prerelease --latest=false
-          }
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-) {
+              if ($proc.MainWindowHandle -ne [IntPtr]::Zero -and $proc.MainWindowTitle -in $titles) {
                 $loaded = $true
                 break
               }
