@@ -1,3 +1,3 @@
-# V0.18-K source reconciliation
+# V0.18-L source reconciliation
 
-99 source paths verified at b58c6cb0765d3be2921082b6422e0d6f91353188; all prior 96 retained, six modified, three added. CI 50127354704 passed, EXE https://github.com/clawahmed-web/abshdy/releases/download/photoforge-build-b58c6cb0765d/PhotoForge3D.exe. Transform core tested; native GUI launch/load tests passed; rig-aware transforms and direct widget testing remain open. Hardware benchmark milestone Patch 200.
+102 source paths verified at 8d01937243e1d2558a40c810ef227b40ea270bc1; previous 99 retained, five modified, three added. CI 50152397653 passed; EXE https://github.com/clawahmed-web/abshdy/releases/download/photoforge-build-8d01937243e1/PhotoForge3D.exe. Functional scene/history tests and native launch/load smoke passed. Direct widget interaction, full rig-aware transforms and competitor benchmarks remain outstanding. Initial hardware acceptance Patch 200.
