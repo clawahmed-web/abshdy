@@ -14,5 +14,11 @@
 171–180 3D printing preparation.
 181–190 save, import, export, recovery.
 191–195 resource and performance optimization.
-196–200 regression, packaging, Windows QA and release.
+196–199 regression, packaging, functional Windows QA and release preparation.
+200 final multi-device compatibility, hardware performance benchmarking, resource tiers, fallback validation and final release acceptance.
 Each range is a target, not evidence of completion. See PROGRESS.md for actual state.
+
+## Owner decision — final cross-device acceptance (2026-12-17)
+RTX 3050 4GB is a development/reference machine, not a minimum requirement or exclusive target. Target Windows x64 PCs and laptops across supported Intel/AMD CPUs, NVIDIA/AMD/Intel graphics (integrated and discrete), different RAM/VRAM tiers, and CPU-only fallback. Do not promise universal hardware support; establish supported OS/driver versions and measured minimum/recommended requirements from evidence.
+Move the comprehensive real-device GPU benchmark, driver/device compatibility matrix, low-memory stress testing and final optimization/acceptance to Patch 200, after all planned tools/features are implemented. Include clean installs, automatic hardware selection, fallback on unsupported graphics, and separate capability requirements for optional local neural models. Retain three regression runs, applicable functional tests, Windows build/startup checks and per-patch GitHub release gates throughout development. Fix known correctness/crash defects when discovered; do not postpone them. Do not require the owner to test the RTX 3050 now to unblock development. No scheduled task.
+Next development increment after V0.18-H: V0.18-I loaded textured fixture functional regression and workspace/outliner improvements as feasible; the broad hardware benchmark is deferred to Patch 200. This is a sequencing decision, not an assertion of completed compatibility.
