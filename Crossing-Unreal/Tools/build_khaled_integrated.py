@@ -18,6 +18,7 @@ def main():
     p.add_argument('--out',type=Path,default=ROOT/'Saved/KhaledIntegrated')
     p.add_argument('--check-only',action='store_true')
     p.add_argument('--start-animation',action='store_true')
+    p.add_argument('--render-review',action='store_true',help='Render reference and integrated candidate from four sides')
     a=p.parse_args()
     run(['node',TOOLS/'verify_khaled_integrated.cjs'])
     run([sys.executable,TOOLS/'test_khaled_face_policy.py'])
@@ -39,6 +40,11 @@ def main():
     report=json.loads((a.out/'CandidateReport.json').read_text(encoding='utf-8'))
     if report.get('status')!='staged_not_accepted' or len(report.get('candidates',[]))!=7:
         raise RuntimeError('Integrated staging report invalid')
+    if a.render_review:
+        run([a.blender,'--background','--python-exit-code','1','--python',TOOLS/'render_khaled_review.py','--','--input',a.out/'Integrated.blend','--out',a.out/'Review'])
+        review=json.loads((a.out/'Review/Review.json').read_text(encoding='utf-8'))
+        if review.get('status')!='rendered_review_required' or len(review.get('renders',[]))!=8 or review.get('approved') is not False:
+            raise RuntimeError('Review output invalid')
     if a.start_animation:
         run([a.blender,'--background','--python-exit-code','1','--python',TOOLS/'retarget_opening_motion.py'])
         if not (ROOT/'Saved/OpeningRetargeted/OpeningRetargetReceipt.json').is_file():
