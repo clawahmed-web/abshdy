@@ -57,6 +57,7 @@ func studioRigBind(b []StudioBone) {
 		return
 	}
 	studio.Rig = r
+	transformHistory18.Clear()
 	studioBone = max(0, min(studioBone, len(b)-1))
 	studioAdd = false
 	studioHeadSet = false

@@ -12,7 +12,8 @@ func changeObjectTransform18(mode,axis int,delta float64) {
 	stopStudio()
 	t:=ObjectTransformAt18(studio,studioObject)
 	if mode<0 {t=ObjectTransform18{Object:studioObject,Scale:1}} else {t=StepObjectTransform18(t,mode,axis,delta)}
-	out,e:=SetObjectTransform18(mesh,studio,t)
+	if sceneRestActive18(){setStatus("Switch to Scene view to change transforms");return}
+	out,e:=transformHistory18.Apply(mesh,studio,t)
 	if e!=nil{setStatus(e.Error());return}
 	studio=out
 	setStatus("Object transform updated; rest mesh unchanged")
@@ -39,5 +40,8 @@ func drawObjectTransform18(dc uintptr,x int){
 		button(dc,x+144,y,42,24,"-",false,func(){changeObjectTransform18(transformMode18,i,-1)})
 		button(dc,x+190,y,42,24,"+",false,func(){changeObjectTransform18(transformMode18,i,1)})
 	}
-	button(dc,x,645,236,25,"Reset object transform",false,func(){changeObjectTransform18(-1,0,0)})
+	button(dc,x,645,76,25,"Reset",false,func(){changeObjectTransform18(-1,0,0)})
+	n,r:=transformHistory18.Counts()
+	button(dc,x+80,645,76,25,fmt.Sprintf("Undo %d",n),false,func(){sceneHistoryStep18(false)})
+	button(dc,x+160,645,76,25,fmt.Sprintf("Redo %d",r),false,func(){sceneHistoryStep18(true)})
 }

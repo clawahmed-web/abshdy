@@ -236,6 +236,7 @@ func invalidate() {
 }
 func setStatus(s string) { status = s; invalidate() }
 func saveUndo() {
+	transformHistory18.Clear()
 	clearPrecision()
 	modPreview = nil
 	layerDirty = true
@@ -252,6 +253,7 @@ func undoMesh() {
 		return
 	}
 	if len(undo) > 0 {
+		transformHistory18.Clear()
 		redo = append(redo, mesh.Clone())
 		mesh = undo[len(undo)-1]
 		modelFace = -1
@@ -270,6 +272,7 @@ func redoMesh() {
 		return
 	}
 	if len(redo) > 0 {
+		transformHistory18.Clear()
 		undo = append(undo, mesh.Clone())
 		mesh = redo[len(redo)-1]
 		modelFace = -1
@@ -766,7 +769,7 @@ func draw(dc uintptr, w, h int) {
 	button(dc, 180, 8, 72, 27, "Open", false, func() { projectFile(false) })
 	button(dc, 258, 8, 70, 27, "Save", false, func() { projectFile(true) })
 	button(dc, 334, 8, 82, 27, "Export", false, exportMesh)
-	button(dc, 422, 8, 66, 27, "Undo", false, undoMesh)
+	button(dc, 422, 8, 66, 27, "Undo", false, func(){if outlinerActive18(){sceneHistoryStep18(false)}else{undoMesh()}})
 	button(dc, 496, 8, 105, 27, "Turntable", spinning, func() {
 		spinning = !spinning
 		if spinning {
@@ -850,7 +853,7 @@ func draw(dc uintptr, w, h int) {
 	}
 	gpu18State = "CPU"
 	if panel == "studio15" && studioReady() {
-		st := studio
+		st := SceneView18(studio,sceneRestActive18())
 		if studioAdd || (studioPage == 4 && poseTool != "") || (studioPage == 6 && regionMode17 != "") {
 			st.Rig = StudioRig{}
 			st.Objects = append([]StudioObject(nil), st.Objects...)
@@ -864,7 +867,13 @@ func draw(dc uintptr, w, h int) {
 		} else {
 			dib(dc, vx, vy, vw, vh, rw, rh, viewportRender18(dm, c, rw, rh, wire, photo, edit, selected))
 		}
-		studioOverlay(dc)
+		if !sceneRestActive18(){studioOverlay(dc)}
+		if outlinerActive18(){
+			label:="Scene view | Left click: select"
+			if sceneRestActive18(){label="Rest view | inspection only; export uses scene"}
+			if studioObject>=0&&studioObject<len(studio.Objects){label+=" | "+outlinerShort18(studio.Objects[studioObject].Name,22)}
+			txt(dc,vx+12,vy+34,label,0xf2b16b,true)
+		}
 	} else {
 		dib(dc, vx, vy, vw, vh, rw, rh, viewportRender18(dm, c, rw, rh, wire, photo, edit, selected))
 	}
@@ -1474,6 +1483,7 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 			}
 		}
 		if in(viewport, x, y) {
+			if m == 0x201 && sceneSelectClick18(x,y){return 0}
 			if m == 0x201 && regionClick17(x, y) {
 				return 0
 			}
@@ -1650,10 +1660,10 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 				return 0
 			}
 			if w == 'Z' {
-				undoMesh()
+				if outlinerActive18(){sceneHistoryStep18(false)}else{undoMesh()}
 			}
 			if w == 'Y' {
-				redoMesh()
+				if outlinerActive18(){sceneHistoryStep18(true)}else{redoMesh()}
 			}
 		} else {
 			switch w {
@@ -1727,7 +1737,7 @@ func main() {
 	}
 	font = g("CreateFontW", i32(-16), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
 	smallFont = g("CreateFontW", i32(-14), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
-	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-K | Object Transforms"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
+	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-L | Scene Interaction"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
 	if hwnd == 0 {
 		return
 	}

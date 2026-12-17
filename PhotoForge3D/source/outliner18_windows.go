@@ -18,6 +18,8 @@ func resetOutliner18() {
 	outlinerQuery18, outlinerFilter18, outlinerEditing18 = "", 0, false
 	studioObject, studioOffset = 0, 0
 	transformPage18,transformMode18=false,0
+	sceneRest18=false
+	transformHistory18.Clear()
 }
 
 func outlinerActive18() bool { return panel == "studio15" && studioPage == 3 }
@@ -104,7 +106,7 @@ func outlinerFrame18() {
 		return
 	}
 	stopStudio()
-	c, e := FrameObject18(mesh, studio, studioObject, camera, int(viewport.R-viewport.L), int(viewport.B-viewport.T))
+	c, e := FrameObject18(mesh, SceneView18(studio,sceneRestActive18()), studioObject, camera, int(viewport.R-viewport.L), int(viewport.B-viewport.T))
 	if e != nil {
 		setStatus(e.Error())
 		return
@@ -167,7 +169,8 @@ func drawOutliner18(dc uintptr, x int) {
 			invalidate()
 		})
 	}
-	button(dc, x, 414, 236, 26, "Show all objects", false, func() { outlinerVisibilityAction18("show-all") })
+	button(dc, x, 414, 114, 26, "Show all", false, func() { outlinerVisibilityAction18("show-all") })
+	button(dc,x+120,414,116,26,map[bool]string{true:"View: Rest",false:"View: Scene"}[sceneRest18],sceneRest18,toggleSceneRest18)
 	if studioObject < 0 || studioObject >= len(studio.Objects) {
 		return
 	}

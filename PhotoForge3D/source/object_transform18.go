@@ -43,6 +43,7 @@ func SetObjectTransform18(m Mesh, s StudioScene, t ObjectTransform18) (StudioSce
 		if old.Object!=t.Object { out.ObjectTransforms=append(out.ObjectTransforms,old) }
 	}
 	if !identityTransform18(t) {out.ObjectTransforms=append(out.ObjectTransforms,t)}
+	CanonicalTransforms18(&out)
 	if err:=CheckObjectTransforms18(out);err!=nil{return s,err}
 	if _,err:=TransformSceneVertices18(m,out);err!=nil{return s,err}
 	return out,nil
