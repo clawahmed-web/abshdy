@@ -49,7 +49,7 @@ internal class LocalVoice(
                             main.post { if(!closed && utterances.accepts(utteranceId)) phase(AvatarState.SPEAKING) }
                         }
                         override fun onDone(utteranceId: String?) {
-                            main.post { if(!closed && utterances.isLast(utteranceId)) { clearSpeechState();lastEvent="tts-complete";phase(AvatarState.IDLE) } }
+                            main.post { if(!closed && utterances.isLast(utteranceId)) { clearSpeechState();lastEvent="tts-complete";phase(AvatarState.IDLE);status("اكتمل النطق المحلي / Offline speech completed") } }
                         }
                         @Deprecated("Android legacy callback")
                         override fun onError(utteranceId: String?) { speechError(utteranceId) }

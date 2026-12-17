@@ -4,6 +4,8 @@ The 120 entries are focused completion items. Each actual patch commit adds a PA
 
 Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
+Inserted recovery patches R1–R5: [~] R1 diagnostic release; [~] R2–R4 candidate builds passed; R4 offline greeting passed, inference completion failed; [~] R5 runtime diagnostics and expanded smoke pending. See [PATCH-068-R5.md](PATCH-068-R5.md).
+
 See [PATCH-065.md](PATCH-065.md) and inserted [PATCH-065-A.md](PATCH-065-A.md) through [PATCH-065-R.md](PATCH-065-R.md) for implementation, checks, and remaining verification.
 
 Current 3D focus: one real TripoSR CPU reconstruction has passed on Windows, with 2.5D relief available separately. The editor supports surface/vertex shaping, per-part and face colors, arbitrary-plane cuts, 2–12 capped pieces, Boolean union/subtract/intersect, simple planar-hole repair, project save/load with undo/redo, generated-part print checks, multi-object 3MF color export, separate validated STL files in one ZIP, printer-bed fit checking, orientation suggestions and application, and centered/corner bed placement for the selected part. Windows TripoSR setup offers a CPU PyTorch option and a prebuilt CPU extractor. No slicer import/color check or physical print has run; keep 3D first, then OCR, then chat.

@@ -1,5 +1,9 @@
 # Changelog
 
+## PATCH-068-R5 — candidate
+
+Offline greeting verified on R4 emulator; actual bundled inference did not complete. Added stage-only diagnostics, explicit draft resume, TTS completion feedback and failure-evidence capture. R5 CI pending; handset and microphone unverified. No promotion yet.
+
 ## PATCH-068-H2 — encrypted chat transfer (pending verification)
 
 H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, random 12-byte nonce, PBKDF2-HMAC-SHA256 at 600,000 iterations and authenticated fixed version header. Shared binary .abchat format; passphrase 12–128 printable ASCII characters for Android/Web consistency, never intentionally persisted or sent. Old plaintext import remains possible after explicit warning. Android merge accepts identical histories or exact prefix extensions only; conflicts leave local history untouched. Web import still creates a new conversation. Independent Python-generated interop vector is tested on both implementations, plus tamper/wrong-passphrase and merge checks. No cloud sync or real handset validation yet. Candidate CI pending.

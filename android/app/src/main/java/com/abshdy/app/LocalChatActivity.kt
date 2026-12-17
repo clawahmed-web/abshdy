@@ -1298,7 +1298,7 @@ class LocalChatActivity : Activity() {
         else -> "النموذج موجود. المحادثة تعمل محليًا."
     }
     private fun isRecommendedTextOnlyModel() = LocalModelCatalog.isTextOnly(prefs.getString("model_filename",null))
-    private fun setupBundledModel() {
+    private fun setupBundledModel(resumeDraft:String?=null) {
         if(busy || disposed)return
         if(model.isFile) { status.text="النموذج موجود بالفعل / Model already installed"; return }
         if(!bundledAvailable) {
@@ -1320,7 +1320,12 @@ class LocalChatActivity : Activity() {
                 check(ok || model.isFile)
                 if(ok)prefs.edit().putString("model_filename",LocalModelCatalog.RECOMMENDED_TEXT_FILENAME)
                     .putBoolean("bundle_auto_disabled",false).apply()
-                finishWork("النموذج النصي جاهز للتجربة المحلية؛ اكتب رسالتك واضغط إرسال. / Text model ready to try.")
+                runOnUiThread {
+                    if(!disposed){
+                        setBusy(false,"النموذج النصي جاهز للتجربة المحلية / Text model ready to try.")
+                        if(resumeDraft!=null && model.isFile && page==AssistantPage.CHAT && hasWindowFocus() && question.text.toString().trim()==resumeDraft)generate()
+                    }
+                }
             } catch(_:Exception) {
                 finishWork("تعذر تجهيز النموذج المرفق؛ تحقق من المساحة أو أعد تثبيت الإصدار الصحيح.")
             }
@@ -1799,6 +1804,7 @@ class LocalChatActivity : Activity() {
     private fun generate() {
         val text=question.text.toString().trim()
         if(busy)return
+        if(text.isBlank()){status.text="اكتب رسالة أولًا / Enter a message";return}
         diagnosticStarted=android.os.SystemClock.elapsedRealtime()
         diagnosticFirstMs=-1;diagnosticTotalMs=-1;diagnosticError="none";diagnosticStage="input"
         val quick=LocalResponsePolicy.greeting(text)
@@ -1814,7 +1820,7 @@ class LocalChatActivity : Activity() {
         }
         if(!model.isFile) {
             diagnosticStage="model-missing"
-            if(bundledAvailable && !prefs.getBoolean("bundle_auto_disabled",false))setupBundledModel() else { navigate(AssistantPage.SETTINGS); status.text="استورد أو جهز نموذجًا أولًا / Import or set up a model first" }
+            if(bundledAvailable && !prefs.getBoolean("bundle_auto_disabled",false))setupBundledModel(text) else { navigate(AssistantPage.SETTINGS); status.text="استورد أو جهز نموذجًا أولًا / Import or set up a model first" }
             return
         }
         if(text.isBlank()) { status.text="اكتب رسالة أولًا / Enter a message"; return }
@@ -1823,6 +1829,7 @@ class LocalChatActivity : Activity() {
         question.text.clear()
         val run=LocalGenerationRun()
         diagnosticStage="engine-initialize"
+        android.util.Log.i("AbshdyRuntime","stage=engine-initialize")
         textRun=run
         setBusy(true,"جارٍ تشغيل النموذج على الجهاز…",thinking=true)
         val watch=Handler(Looper.getMainLooper())
@@ -1839,6 +1846,7 @@ class LocalChatActivity : Activity() {
             try {
                 val active=ensureEngine(false)
                 diagnosticStage="conversation-create"
+        android.util.Log.i("AbshdyRuntime","stage=conversation-create")
                 val config = ConversationConfig(
                     systemInstruction = Contents.of("You are Abshdy, a helpful local assistant. Answer in the user's language, including Egyptian Arabic or English. Be concise unless detail is requested. Avoid repeating phrases. Do not invent facts."),
                     samplerConfig = SamplerConfig(topK=40,topP=0.9,temperature=0.5),
@@ -1850,6 +1858,7 @@ class LocalChatActivity : Activity() {
                 if(!run.abortRequested())active.createConversation(config).use { c ->
                         if(!run.abortRequested()){
                             diagnosticStage="decode"
+        android.util.Log.i("AbshdyRuntime","stage=decode")
                             c.sendMessageAsync(text,object:MessageCallback {
                                 override fun onMessage(message:Message){
                                     if(run.abortRequested())return
@@ -1857,7 +1866,10 @@ class LocalChatActivity : Activity() {
                                     if(chunk.isEmpty())return
                                     val partial=run.append(chunk)
                                     if(run.abortRequested())return
-                                    if(diagnosticFirstMs<0)diagnosticFirstMs=android.os.SystemClock.elapsedRealtime()-diagnosticStarted
+                                    if(diagnosticFirstMs<0){
+                                        diagnosticFirstMs=android.os.SystemClock.elapsedRealtime()-diagnosticStarted
+                                        android.util.Log.i("AbshdyRuntime","first-ms=$diagnosticFirstMs")
+                                    }
                                     runOnUiThread {
                                         if(!disposed && textRun===run && !run.abortRequested()){
                                             status.text="جارٍ كتابة الرد / Generating reply"
@@ -1867,7 +1879,7 @@ class LocalChatActivity : Activity() {
                                     }
                                 }
                                 override fun onDone(){run.done.countDown()}
-                                override fun onError(throwable:Throwable){diagnosticError=throwable.javaClass.simpleName;run.failed.set(true);run.done.countDown()}
+                                override fun onError(throwable:Throwable){diagnosticError=throwable.javaClass.simpleName;android.util.Log.w("AbshdyRuntime","callback-error=$diagnosticError");run.failed.set(true);run.done.countDown()}
                             },repetitionPenaltyConfig=RepetitionPenaltyConfig(repetitionPenalty=1.2f,windowSize=128),
                                 maxOutputToken=256,thinkingConfig=ThinkingConfig(enableThinking=false))
                             var cancelSent=false
@@ -1882,6 +1894,7 @@ class LocalChatActivity : Activity() {
                 val answer=if(run.abortRequested() || run.failed.get())null else LocalResponsePolicy.clean(run.snapshot())
                 diagnosticTotalMs=android.os.SystemClock.elapsedRealtime()-diagnosticStarted
                 diagnosticStage=when {run.stopped.get()->"cancelled";run.timedOut.get()->"timeout";run.loopDetected.get()->"loop-abort";run.failed.get()->"decode-error";answer==null->"rejected-output";else->"complete"}
+                android.util.Log.i("AbshdyRuntime","stage=$diagnosticStage total-ms=$diagnosticTotalMs error=$diagnosticError")
                 finishWork(when {
                     run.stopped.get()->"تم إيقاف الرد / Stopped"
                     run.timedOut.get()->"انتهت مهلة الرد / Model response timed out"
@@ -1897,15 +1910,18 @@ class LocalChatActivity : Activity() {
                 }
             } catch (e:Exception) {
                 diagnosticError=e.javaClass.simpleName;diagnosticStage="engine-error"
+                android.util.Log.w("AbshdyRuntime","stage=$diagnosticStage error=$diagnosticError")
                 diagnosticTotalMs=android.os.SystemClock.elapsedRealtime()-diagnosticStarted
                 runCatching { engine?.close() };engine=null
                 finishWork("تعذر تشغيل النموذج / Model failed"){textRun=null}
             } catch (e:OutOfMemoryError) {
                 diagnosticError=e.javaClass.simpleName;diagnosticStage="memory-error"
+                android.util.Log.w("AbshdyRuntime","stage=$diagnosticStage error=$diagnosticError")
                 runCatching { engine?.close() };engine=null
                 finishWork("الذاكرة غير كافية / Insufficient memory"){textRun=null}
             } catch (e:LinkageError) {
                 diagnosticError=e.javaClass.simpleName;diagnosticStage="runtime-error"
+                android.util.Log.w("AbshdyRuntime","stage=$diagnosticStage error=$diagnosticError")
                 finishWork("محرك التشغيل غير متوافق / Incompatible runtime"){textRun=null}
             }
         }
