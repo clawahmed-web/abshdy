@@ -29,11 +29,12 @@ internal class LocalVoice(
     private var listenTimeout: Runnable? = null
     private var speechTimeout: Runnable? = null
     private var activeSpeech: String? = null
+    private var speechCompletion: ((Boolean)->Unit)?=null
     private var lastEvent="idle"
     fun diagnostics():String = "TTS ready: $ready; speech event: $lastEvent" 
     private fun clearSpeechState(){
         speechTimeout?.let { main.removeCallbacks(it) };speechTimeout=null
-        activeSpeech=null;utterances.clear()
+        activeSpeech=null;speechCompletion=null;utterances.clear()
     }
 
     fun initialize() {
@@ -49,13 +50,13 @@ internal class LocalVoice(
                             main.post { if(!closed && utterances.accepts(utteranceId)) phase(AvatarState.SPEAKING) }
                         }
                         override fun onDone(utteranceId: String?) {
-                            main.post { if(!closed && utterances.isLast(utteranceId)) { clearSpeechState();lastEvent="tts-complete";phase(AvatarState.IDLE);status("اكتمل النطق المحلي / Offline speech completed") } }
+                            main.post { if(!closed && utterances.isLast(utteranceId)) { val callback=speechCompletion;clearSpeechState();lastEvent="tts-complete";phase(AvatarState.IDLE);status("اكتمل النطق المحلي / Offline speech completed");callback?.invoke(true) } }
                         }
                         @Deprecated("Android legacy callback")
                         override fun onError(utteranceId: String?) { speechError(utteranceId) }
                         override fun onError(utteranceId: String?, errorCode: Int) { speechError(utteranceId) }
                         override fun onStop(utteranceId: String?, interrupted: Boolean) {
-                            main.post { if(utterances.accepts(utteranceId)) { clearSpeechState();lastEvent="tts-stopped";phase(AvatarState.IDLE) } }
+                            main.post { if(utterances.accepts(utteranceId)) { val callback=speechCompletion;clearSpeechState();lastEvent="tts-stopped";phase(AvatarState.IDLE);callback?.invoke(false) } }
                         }
                     })
                 }
@@ -63,7 +64,7 @@ internal class LocalVoice(
         }
     }
 
-    fun listen(language: String) {
+    fun listen(language: String,onResult:((String)->Unit)?=null,onFailure:(()->Unit)?=null) {
         if (closed) return
         stop()
         lastEvent="stt-start-$language"
@@ -71,6 +72,7 @@ internal class LocalVoice(
             !runCatching { SpeechRecognizer.isOnDeviceRecognitionAvailable(activity) }.getOrDefault(false)) {
             lastEvent="stt-unavailable"
             status("التعرف الصوتي المحلي غير متاح على هذا الجهاز. استخدم الكتابة. / On-device speech unavailable.")
+            onFailure?.invoke()
             return
         }
         try {
@@ -91,6 +93,7 @@ internal class LocalVoice(
                     releaseRecognizer()
                     lastEvent="stt-error-$error"
                     status(LocalSpeechPolicy.recognitionError(error))
+                    onFailure?.invoke()
                 }
                 override fun onResults(results: Bundle?) {
                     if (recognizer !== current) return
@@ -99,9 +102,11 @@ internal class LocalVoice(
                     releaseRecognizer()
                     if (value.isNotBlank()) {
                         lastEvent="stt-complete"
-                        draft(value)
-                        status("راجع النص ثم اضغط إرسال. / Review your draft before sending.")
-                    } else status("لم يتم التعرف على كلام. / No speech recognized.")
+                        if(onResult!=null)onResult(value) else {
+                            draft(value)
+                            status("راجع النص ثم اضغط إرسال. / Review your draft before sending.")
+                        }
+                    } else {status("لم يتم التعرف على كلام. / No speech recognized.");onFailure?.invoke()}
                 }
             })
             val timeout=Runnable {
@@ -109,6 +114,7 @@ internal class LocalVoice(
                     releaseRecognizer()
                     lastEvent="stt-timeout"
                     status("انتهت مهلة الاستماع المحلي. اضغط تحدث للمحاولة مجددًا. / Listening timed out; tap Speak to retry.")
+                    onFailure?.invoke()
                 }
             }
             listenTimeout=timeout
@@ -123,18 +129,20 @@ internal class LocalVoice(
             releaseRecognizer()
             lastEvent="stt-exception-"+e.javaClass.simpleName
             status("تعذر بدء التعرف الصوتي المحلي. / Cannot start on-device speech.")
+            onFailure?.invoke()
         }
     }
 
-    fun speak(text: String) {
-        if (closed || text.isBlank()) return
-        if(activeSpeech==text){status("الرد قيد القراءة بالفعل / Already reading this reply");return}
+    fun speak(text: String,onComplete:((Boolean)->Unit)?=null) {
+        if (closed || text.isBlank()){onComplete?.invoke(false);return}
+        if(activeSpeech==text){status("الرد قيد القراءة بالفعل / Already reading this reply");onComplete?.invoke(false);return}
         stop()
         val engine = tts
         if (!ready || engine == null) {
             lastEvent="tts-not-ready"
             initialize()
             status("محرك النطق المحلي غير جاهز. اضغط قراءة مجددًا بعد التجهيز. / Local TTS not ready; retry after initialization.")
+            onComplete?.invoke(false)
             return
         }
         try {
@@ -149,14 +157,16 @@ internal class LocalVoice(
             if (selected == null || engine.setVoice(selected) != TextToSpeech.SUCCESS) {
                 lastEvent="tts-no-offline-voice-$language"
                 status("لا يوجد صوت محلي مثبت لهذه اللغة. / No installed offline voice for this language.")
+                onComplete?.invoke(false)
                 return
             }
             val limit = TextToSpeech.getMaxSpeechInputLength()
             val parts = LocalSpeechPolicy.chunks(text, limit)
-            if(parts.isEmpty())return
+            if(parts.isEmpty()){onComplete?.invoke(false);return}
             engine.setSpeechRate(1.0f)
             engine.setPitch(1.0f)
             activeSpeech=text
+            speechCompletion=onComplete
             lastEvent="tts-speaking-$language"
             val ids=utterances.begin(parts.size)
             for ((i, part) in parts.withIndex()) {
@@ -165,11 +175,12 @@ internal class LocalVoice(
                 if (result != TextToSpeech.SUCCESS) {
                     stop()
                     status("تعذر طلب النطق المحلي. / Local speech request failed.")
+                    onComplete?.invoke(false)
                     return
                 }
             }
             val timeout=Runnable {
-                if(activeSpeech!=null){stop();lastEvent="tts-timeout";status("انتهت مهلة النطق المحلي / Local speech timed out")}
+                if(activeSpeech!=null){val callback=speechCompletion;stop();lastEvent="tts-timeout";status("انتهت مهلة النطق المحلي / Local speech timed out");callback?.invoke(false)}
             }
             speechTimeout=timeout
             main.postDelayed(timeout,(text.length*150L+15000L).coerceIn(30000L,180000L))
@@ -177,15 +188,18 @@ internal class LocalVoice(
         } catch (_: Exception) {
             stop()
             status("تعذر النطق المحلي. / Local speech unavailable.")
+            onComplete?.invoke(false)
         }
     }
 
     private fun speechError(id: String?) {
         main.post {
             if(!closed && utterances.accepts(id)) {
+                val callback=speechCompletion
                 stop()
                 lastEvent="tts-callback-error"
                 status("تعذر النطق المحلي / Offline speech failed")
+                callback?.invoke(false)
             }
         }
     }

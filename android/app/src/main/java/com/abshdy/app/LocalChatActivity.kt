@@ -62,6 +62,13 @@ class LocalChatActivity : Activity() {
     private lateinit var readReply: Button
     private lateinit var commandButton: Button
     private var pendingLanguage: String? = null
+    private var pendingWakeLanguage:String?=null
+    private var wakeLanguage:String?=null
+    private var wakeToken=0L
+    private var wakeTurns=0
+    private var wakeAwaitingReply=false
+    private var wakeDeadline=0L
+    private val wakeHandler=Handler(Looper.getMainLooper())
     private var pendingVisionCode: Int? = null
     private var cameraFile: File? = null
     private var cameraUri: Uri? = null
@@ -237,7 +244,7 @@ class LocalChatActivity : Activity() {
         clear = button("محادثة جديدة") {
             AlertDialog.Builder(this).setMessage("حذف سجل المحادثة المحلية؟")
                 .setNegativeButton("إلغاء",null).setPositiveButton("حذف") { _,_ ->
-                    history.clear(); persist(); render(); voice.stop(); readReply.isEnabled = false
+                    history.clear(); persist(); render(); endWakeSession(); voice.stop(); readReply.isEnabled = false
                 }.show()
         }
         deleteModel = button("حذف النموذج") {
@@ -283,7 +290,7 @@ class LocalChatActivity : Activity() {
         question.setPadding(dp(12),dp(10),dp(12),dp(10))
         question.setMinHeight(dp(48))
         composer.addView(question,LinearLayout.LayoutParams(0,-2,1f))
-        send = button("إرسال / Send") { if(textRun!=null) stopTextGeneration() else generate() }.apply { contentDescription="Chat send" }
+        send = button("إرسال / Send") { endWakeSession(); if(textRun!=null) stopTextGeneration() else generate() }.apply { contentDescription="Chat send" }
         composer.addView(send,LinearLayout.LayoutParams(-2,-2).apply { marginStart=dp(6) })
         chatPage.addView(composer)
         chatPage.addView(button("اختيار المساعد / Route task") { showTaskRouter() })
@@ -298,6 +305,7 @@ class LocalChatActivity : Activity() {
         })
         val voiceRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         mic = button("تحدث / Speak") {
+            endWakeSession()
             val preference=prefs.getString("voice_language","ask")
             if(preference=="ar-EG" || preference=="en-US") startDictation(preference)
             else AlertDialog.Builder(this).setTitle("لغة الصوت المحلي / Offline language")
@@ -306,9 +314,10 @@ class LocalChatActivity : Activity() {
                 }.show()
         }
         readReply = button("اقرأ الرد / Read") {
+            endWakeSession()
             history.lastOrNull { it.first == "assistant" }?.let { voice.speak(it.second) }
         }
-        val stopVoice = button("إيقاف الصوت / Stop") { voice.stop(); status.text = "تم إيقاف الصوت / Voice stopped" }
+        val stopVoice = button("إيقاف الصوت / Stop") { endWakeSession(); voice.stop(); status.text = "تم إيقاف الصوت / Voice stopped" }
         voiceRow.addView(mic, LinearLayout.LayoutParams(0, dp(48), 1f))
         voiceRow.addView(readReply, LinearLayout.LayoutParams(0, dp(48), 1f))
         voiceRow.addView(stopVoice,LinearLayout.LayoutParams(0,dp(48),1f))
@@ -324,6 +333,7 @@ class LocalChatActivity : Activity() {
         }
         val commands = LocalCommandRunner(this) { status.text = it }
         commandButton = button("تنفيذ أمر / Command") {
+            endWakeSession()
             voice.stop()
             commands.run(question.text.toString())
         }
@@ -352,6 +362,7 @@ class LocalChatActivity : Activity() {
         toolsPanel.addView(toolsVision)
         toolsVoice=button("إملاء صوتي / Dictation") { navigate(AssistantPage.CHAT); mic.performClick() }
         toolsPanel.addView(toolsVoice)
+        toolsPanel.addView(button("جلسة صوتية / Wake phrase session") { showWakeSession() })
         toolsPanel.addView(sectionLabel("أوامر الجهاز / Device commands",true))
         toolsPanel.addView(sectionLabel("اكتب أمرًا في المحادثة ثم اضغط تنفيذ أمر؛ لن يُنفذ شيء بمجرد فتح هذه الصفحة. / Enter an explicit command in chat, then tap Command."))
         toolsPanel.addView(button("فتح المحادثة لكتابة أمر / Open command composer") { navigate(AssistantPage.CHAT); question.requestFocus() })
@@ -602,6 +613,74 @@ class LocalChatActivity : Activity() {
                 dialog.dismiss()
             }.setNegativeButton("إلغاء / Cancel",null).show()
     }
+    private fun showWakeSession(){
+        if(busy || disposed)return
+        if(!model.isFile){status.text="جهز النموذج المحلي أولًا / Set up local model first";return}
+        navigate(AssistantPage.CHAT)
+        AlertDialog.Builder(this).setTitle("جلسة صوتية محلية / Local voice session")
+            .setMessage("بعد اختيار اللغة قل كلمة التنبيه ثم تحدث. سيتم إرسال كلامك للمحادثة المحلية وقراءة الرد وإعادة الاستماع بحد أقصى ٦ أدوار أو ٥ دقائق. لا أوامر جهاز ولا إرسال خارجي. أوقف الجلسة بزر إيقاف الصوت؛ الخروج يوقف الميكروفون. / Explicit foreground voice session, max six turns or five minutes; local chat only.")
+            .setNegativeButton("إلغاء / Cancel",null)
+            .setNeutralButton("العربية"){_,_->requestWakeSession("ar-EG")}
+            .setPositiveButton("English"){_,_->requestWakeSession("en-US")}.show()
+    }
+    private fun requestWakeSession(language:String){
+        if(busy || disposed || page!=AssistantPage.CHAT)return
+        endWakeSession()
+        if(Build.VERSION.SDK_INT<31){status.text="يتطلب Android 12 / Requires Android 12";return}
+        if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){
+            pendingWakeLanguage=language
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO),905)
+        }else beginWakeSession(language)
+    }
+    private fun beginWakeSession(language:String){
+        if(busy || disposed || page!=AssistantPage.CHAT || !model.isFile)return
+        wakeLanguage=language;wakeTurns=0;wakeAwaitingReply=false
+        wakeDeadline=android.os.SystemClock.elapsedRealtime()+WakePhrasePolicy.MAX_SESSION_MS
+        val token=++wakeToken
+        wakeHandler.postDelayed({if(wakeToken==token){endWakeSession();status.text="انتهت الجلسة الصوتية / Voice session ended"}},WakePhrasePolicy.MAX_SESSION_MS)
+        status.text=if(language=="ar-EG")"قل يا أبشدي / Say the wake phrase" else "Say Hey Abshdy"
+        voice.listen(language,{spoken->
+            if(wakeActive(token)){
+                if(WakePhrasePolicy.isWake(spoken,language))listenWakeTurn(token)
+                else {endWakeSession();status.text="لم يتم التعرف على كلمة التنبيه / Wake phrase not recognized"}
+            }
+        },{if(wakeActive(token))endWakeSession()})
+    }
+    private fun wakeActive(token:Long):Boolean = !disposed && wakeToken==token && wakeLanguage!=null && page==AssistantPage.CHAT && android.os.SystemClock.elapsedRealtime()<wakeDeadline
+    private fun listenWakeTurn(token:Long){
+        val language=wakeLanguage ?: return
+        if(!wakeActive(token) || busy || wakeTurns>=WakePhrasePolicy.MAX_TURNS){endWakeSession();return}
+        voice.listen(language,{spoken->
+            if(wakeActive(token)){
+                if(WakePhrasePolicy.isStop(spoken)){endWakeSession();status.text="تم إيقاف الجلسة / Voice session stopped"}
+                else if(!busy && model.isFile){
+                    wakeTurns++;wakeAwaitingReply=true
+                    question.setText(spoken);question.setSelection(question.length())
+                    generate()
+                }else endWakeSession()
+            }
+        },{if(wakeActive(token))endWakeSession()})
+    }
+    private fun wakeReply(answer:String?){
+        if(!wakeAwaitingReply)return
+        wakeAwaitingReply=false
+        val token=wakeToken
+        if(answer==null || !wakeActive(token)){endWakeSession();return}
+        voice.speak(answer){ok->
+            if(wakeActive(token)){
+                if(ok && wakeTurns<WakePhrasePolicy.MAX_TURNS)listenWakeTurn(token)
+                else endWakeSession()
+            }
+        }
+    }
+    private fun endWakeSession(){
+        pendingWakeLanguage=null
+        if(wakeLanguage!=null){
+            wakeToken++;wakeLanguage=null;wakeAwaitingReply=false
+            wakeHandler.removeCallbacksAndMessages(null)
+            if(::voice.isInitialized)voice.stop()
+        }
+    }
     private fun startDictation(language:String) {
         if(busy || disposed)return
         if(Build.VERSION.SDK_INT<31) { status.text="يتطلب التعرف المحلي Android 12 أو أحدث."; return }
@@ -618,6 +697,7 @@ class LocalChatActivity : Activity() {
     }
     private fun showTaskRouter() {
         if(busy || disposed)return
+        endWakeSession()
         val draft=TaskRoutePolicy.validDraft(question.text.toString())
         if(draft==null){navigate(AssistantPage.CHAT);status.text="اكتب مسودة صالحة أولًا / Enter a valid draft first";return}
         val caps=routeCapabilities(draft)
@@ -1085,6 +1165,7 @@ class LocalChatActivity : Activity() {
     private fun navigate(next:AssistantPage) {
         if(!pages.containsKey(next))return
         if(next!=page && page==AssistantPage.CHAT) {
+            endWakeSession()
             voice.stop()
             question.clearFocus()
             (getSystemService(INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager)
@@ -1346,7 +1427,7 @@ class LocalChatActivity : Activity() {
     private fun dp(v:Int) = (resources.displayMetrics.density*v).toInt()
     private fun setBusy(value:Boolean, message:String, thinking:Boolean=false) {
         busy=value; inference=value && thinking; status.text=message
-        if (value) voice.stop()
+        if (value) { if(!wakeAwaitingReply)endWakeSession();voice.stop() }
         if(::streamingPreview.isInitialized && !value){streamingPreview.text="";streamingPreview.visibility=View.GONE}
         refreshAvatar()
         mic.isEnabled = !value
@@ -1816,6 +1897,7 @@ class LocalChatActivity : Activity() {
             diagnosticTotalMs=android.os.SystemClock.elapsedRealtime()-diagnosticStarted
             diagnosticFirstMs=diagnosticTotalMs
             setBusy(false,"رد محلي سريع / Instant local greeting")
+            wakeReply(quick)
             return
         }
         if(!model.isFile) {
@@ -1908,22 +1990,23 @@ class LocalChatActivity : Activity() {
                         history.add("assistant" to answer);while(history.size>40)history.removeAt(0)
                         persist();render()
                     }
+                    if(wakeAwaitingReply)wakeHandler.post { wakeReply(answer) }
                 }
             } catch (e:Exception) {
                 diagnosticError=e.javaClass.simpleName;diagnosticStage="engine-error"
                 android.util.Log.w("AbshdyRuntime","stage=$diagnosticStage error=$diagnosticError")
                 diagnosticTotalMs=android.os.SystemClock.elapsedRealtime()-diagnosticStarted
                 runCatching { engine?.close() };engine=null
-                finishWork("تعذر تشغيل النموذج / Model failed"){textRun=null}
+                finishWork("تعذر تشغيل النموذج / Model failed"){textRun=null;endWakeSession()}
             } catch (e:OutOfMemoryError) {
                 diagnosticError=e.javaClass.simpleName;diagnosticStage="memory-error"
                 android.util.Log.w("AbshdyRuntime","stage=$diagnosticStage error=$diagnosticError")
                 runCatching { engine?.close() };engine=null
-                finishWork("الذاكرة غير كافية / Insufficient memory"){textRun=null}
+                finishWork("الذاكرة غير كافية / Insufficient memory"){textRun=null;endWakeSession()}
             } catch (e:LinkageError) {
                 diagnosticError=e.javaClass.simpleName;diagnosticStage="runtime-error"
                 android.util.Log.w("AbshdyRuntime","stage=$diagnosticStage error=$diagnosticError")
-                finishWork("محرك التشغيل غير متوافق / Incompatible runtime"){textRun=null}
+                finishWork("محرك التشغيل غير متوافق / Incompatible runtime"){textRun=null;endWakeSession()}
             }
         }
     }
@@ -1941,6 +2024,12 @@ class LocalChatActivity : Activity() {
     }
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if(requestCode==905){
+            val language=pendingWakeLanguage;pendingWakeLanguage=null
+            if(language!=null && grantResults.firstOrNull()==PackageManager.PERMISSION_GRANTED)beginWakeSession(language)
+            else if(!disposed)status.text="لم يتم منح صلاحية الميكروفون / Microphone not granted"
+            return
+        }
         if (requestCode != 904) return
         val language = pendingLanguage
         pendingLanguage = null
@@ -1950,6 +2039,7 @@ class LocalChatActivity : Activity() {
     }
 
     override fun onStop() {
+        endWakeSession()
         directWikiClient?.cancel()
         disconnectPeer()
         if(::avatar.isInitialized) avatar.setForegroundVisible(false)
@@ -1959,6 +2049,7 @@ class LocalChatActivity : Activity() {
     }
 
     override fun onDestroy() {
+        endWakeSession()
         stopTextGeneration()
         disposed=true
         directWikiClient?.cancel()

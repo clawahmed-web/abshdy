@@ -37,6 +37,9 @@ class TaskRoutePolicyTest {
             "Ask the paired assistant to summarize this" to TaskRoute.PEER,
             "اسأل المساعد المرتبط عن الطقس" to TaskRoute.PEER,
             "Ask ChatGPT about Kotlin" to TaskRoute.CHATGPT,
+            "Ask my paired assistant about Kotlin" to TaskRoute.PEER,
+            "Ask ChatGPT for an explanation" to TaskRoute.CHATGPT,
+            "دور على ويكيبيديا عن مصر" to TaskRoute.WIKI,
             "اسأل شات جي بي تي عن البرمجة" to TaskRoute.CHATGPT)
         for((draft,route) in cases){
             assertEquals(route,TaskRoutePolicy.suggestedRoute(draft,all))

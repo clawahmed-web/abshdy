@@ -35,12 +35,12 @@ internal object TaskRoutePolicy {
         val draft=validDraft(raw) ?: return null
         val text=draft.lowercase(java.util.Locale.ROOT)
         fun requests(vararg prefixes:String)=prefixes.any { prefix ->
-            text.startsWith(prefix) && text.substring(prefix.length).isNotBlank()
+            text.startsWith(prefix) && text.substring(prefix.length).trim().let { it.isNotBlank() && it !in setOf("to","for","about","عن","على") }
         }
         val route=when {
-            requests("wikipedia:","ويكيبيديا:","search wikipedia for ","look up on wikipedia ","ابحث في ويكيبيديا عن ","دور في ويكيبيديا على ") -> TaskRoute.WIKI
-            requests("paired assistant:","المساعد المرتبط:","ask the paired assistant to ","اسأل المساعد المرتبط عن ") -> TaskRoute.PEER
-            requests("chatgpt:","ask chatgpt to ","ask chatgpt about ","اسأل شات جي بي تي عن ","اسأل chatgpt عن ") -> TaskRoute.CHATGPT
+            requests("wikipedia:","ويكيبيديا:","search wikipedia for ","look up on wikipedia ","ابحث في ويكيبيديا عن ","دور في ويكيبيديا على ","دور على ويكيبيديا عن ") -> TaskRoute.WIKI
+            requests("paired assistant:","المساعد المرتبط:","ask the paired assistant to ","ask the paired assistant ","ask my paired assistant ","اسأل المساعد المرتبط عن ","اسأل المساعد المرتبط ","خلي المساعد المرتبط ") -> TaskRoute.PEER
+            requests("chatgpt:","ask chatgpt to ","ask chatgpt about ","ask chatgpt ","send to chatgpt ","اسأل شات جي بي تي عن ","اسأل شات جي بي تي ","اسأل chatgpt عن ","اسأل chatgpt ") -> TaskRoute.CHATGPT
             else -> TaskRoute.LOCAL
         }
         return route.takeIf { canRoute(it,draft,caps) } ?: TaskRoute.LOCAL
