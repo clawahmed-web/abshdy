@@ -1,0 +1,2 @@
+# R7-A — fix UI test locator
+Run 50044159104 passed Android and Node jobs, offline greeting, two real inference turns and history recovery; English TTS completion callback passed. Arabic TTS missing offline voice (UNVERIFIED). Arabic input reached review dialog; test failed because platform uppercased USE AS DRAFT. Match UI text case-insensitively. Do not mark Arabic generation or cancellation verified until rerun. Do not promote or publish until runtime gate passes. Physical speech remains unverified.

@@ -29,7 +29,7 @@ def button(desc):
 def nav(label):
     click(wait_node(lambda n:n.get("content-desc","").endswith(label) or n.get("text","").endswith(label),label=label))
 def text_has(value,timeout=45):
-    return wait_node(lambda n:value in n.get("text",""),timeout,label=value)
+    return wait_node(lambda n:value.casefold() in n.get("text","").casefold(),timeout,label=value)
 def voice_check():
     nav("Settings")
     for label,choice in (("English","English"),("Arabic","العربية")):
