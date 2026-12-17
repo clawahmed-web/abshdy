@@ -28,7 +28,6 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.MessageCallback
-import com.google.ai.edge.litertlm.RepetitionPenaltyConfig
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.ai.edge.litertlm.ThinkingConfig
 import com.google.ai.edge.litertlm.EngineConfig
@@ -1880,7 +1879,7 @@ class LocalChatActivity : Activity() {
                                 }
                                 override fun onDone(){run.done.countDown()}
                                 override fun onError(throwable:Throwable){diagnosticError=throwable.javaClass.simpleName;android.util.Log.w("AbshdyRuntime","callback-error=$diagnosticError");run.failed.set(true);run.done.countDown()}
-                            },repetitionPenaltyConfig=RepetitionPenaltyConfig(repetitionPenalty=1.2f,windowSize=128),
+                            }, // Qwen3 INT4 logits are incompatible with native repetition processor; use LocalGenerationRun guard.
                                 maxOutputToken=256,thinkingConfig=ThinkingConfig(enableThinking=false))
                             var cancelSent=false
                             while(!run.done.await(250,java.util.concurrent.TimeUnit.MILLISECONDS)){
@@ -1899,6 +1898,7 @@ class LocalChatActivity : Activity() {
                     run.stopped.get()->"تم إيقاف الرد / Stopped"
                     run.timedOut.get()->"انتهت مهلة الرد / Model response timed out"
                     run.loopDetected.get()->"تم إيقاف رد متكرر أو طويل جدًا / Repetitive or oversized response stopped"
+                    run.failed.get()->"تعذر توليد الرد داخل المحرك / Model decode failed"
                     answer==null->"رد غير صالح أو متكرر / Invalid or repetitive response"
                     else->"اكتمل الرد محليًا / Local response complete"
                 }){

@@ -79,7 +79,7 @@ try:
         ui=nodes()
         texts=[n.get("text","") for n in ui]
         if any("Local response complete" in x for x in texts): break
-        if any(any(k in x for k in ("Model failed","Invalid or repetitive response","Model response timed out","Runtime deadline exceeded","Insufficient memory","Incompatible runtime","Repetitive or oversized response stopped","تعذر تجهيز النموذج المرفق")) for x in texts):
+        if any(any(k in x for k in ("Model failed","Model decode failed","Invalid or repetitive response","Model response timed out","Runtime deadline exceeded","Insufficient memory","Incompatible runtime","Repetitive or oversized response stopped","تعذر تجهيز النموذج المرفق")) for x in texts):
             raise AssertionError("Model returned terminal failure: "+" | ".join(x for x in texts if x))
         if not resent and any("Text model ready to try" in x for x in texts):
             send=next((n for n in ui if n.get("content-desc")=="Chat send" and n.get("enabled")=="true"),None)
@@ -89,6 +89,13 @@ try:
     else: raise AssertionError("Model did not complete within test deadline")
     wait_node(lambda n:re.search(r"(?<!\d)4(?!\d)",n.get("text","")) is not None and "What is 2 plus 2" not in n.get("text","") and n.get("package")==PKG,15,label="arithmetic answer")
     print("PASS: actual bundled model offline response",flush=True)
+    click(button("Chat input"))
+    adb("shell","input","text","What%sis%s3%splus%s4?")
+    click(button("Chat send"))
+    text_has("What is 3 plus 4?",15)
+    text_has("Local response complete",190)
+    wait_node(lambda n:re.search(r"(?<!\d)7(?!\d)",n.get("text","")) is not None and "What is 3 plus 4" not in n.get("text","") and n.get("package")==PKG,15,label="second arithmetic answer")
+    print("PASS: second bundled model offline turn",flush=True)
     adb("shell","am","force-stop",PKG)
     adb("shell","am","start","-W","-n",PKG+"/.LocalChatActivity")
     nav("Chat")

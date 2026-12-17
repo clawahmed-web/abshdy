@@ -1,5 +1,10 @@
 # Abshdy AI V120 project status
 
+# PATCH-068-R6 — remove incompatible native repetition processor
+
+R5 Run 49991644823 / job 154098206319 passed Node and Android builds, fresh offline greeting, and English TTS completion callback. Engine initialize and conversation creation succeeded; real inference failed at decode with LiteRtLmJniException. Native log: INVALID_ARGUMENT: Logits dimensions must be [batch_size, 1, vocab_size], repetition_penalty_processor.cc:147. First failed attempt total 6557 ms. Remove explicit RepetitionPenaltyConfig from async generation; preserve streaming LocalGenerationRun loop/size guard, stop, and deadlines. Distinguish native decode failure from rejected/repetitive output in UI. Extend smoke with a second real inference turn. Candidate tests pending; no claim of resolved inference, acoustic speech quality, Arabic, or ARM64 handset verification. No model replacement, cloud inference, or change to network defaults. If R6 passes, verify full logs and remaining physical checks before promoting; next R7 for remaining regressions.
+
+
 ## PATCH-068-R5 — runtime recovery candidate
 
 R4 run 49941750638: Node/Android build and unit checks passed; emulator boot and fresh offline greeting passed; native model completion status never appeared in 200s. R5 adds stage/timing/error-class logs, resumes explicitly submitted draft after local setup only with matching text and active chat, makes blank input non-blocking, shows TTS completion, and extends emulator smoke to English TTS capability/callback, bundled model answer and history persistence. Captures failure UI, logcat and screenshot on fresh emulator (synthetic test data only). English TTS absence is reported unverified, not pass; Arabic/mic/acoustic quality and ARM64 handset remain unverified. R1 is last develop release; R2–R5 are cumulative candidates, not accepted. No actual root-cause fix for unknown native inference failure claimed. Next: inspect R5 terminal evidence and repair runtime/model compatibility. No release promotion before successful runtime gate.

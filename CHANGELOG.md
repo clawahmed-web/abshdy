@@ -1,5 +1,9 @@
 # Changelog
 
+## PATCH-068-R6 — candidate
+
+R5 isolated native repetition processor logits dimension mismatch. Remove incompatible processor; keep application guard, expose decode-specific error, add second inference turn smoke. CI pending.
+
 ## PATCH-068-R5 — candidate
 
 Offline greeting verified on R4 emulator; actual bundled inference did not complete. Added stage-only diagnostics, explicit draft resume, TTS completion feedback and failure-evidence capture. R5 CI pending; handset and microphone unverified. No promotion yet.
