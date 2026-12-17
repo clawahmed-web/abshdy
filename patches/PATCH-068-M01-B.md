@@ -1,0 +1,2 @@
+# PATCH-068-M01-B — natural-language route suggestions (candidate)
+Extend anchored explicit bilingual request patterns for Wikipedia, paired assistant and manual ChatGPT handoff. Local default, capability checks and explicit review are unchanged. Mere mention, negation and empty request do not select a provider. No automatic network send or new permissions. Unit tests added. Based on cumulative R7-A candidate; do not merge until recovery and candidate CI pass. M02 is separate.

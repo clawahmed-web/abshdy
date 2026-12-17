@@ -30,6 +30,22 @@ class TaskRoutePolicyTest {
         assertEquals(TaskRoute.LOCAL,TaskRoutePolicy.defaultRoute("ChatGPT: hello",all))
         assertNull(TaskRoutePolicy.suggestedRoute(" ",all))
     }
+    @Test fun naturalLanguageSuggestionsStayAdvisory(){
+        val all=RouteCapabilities(true,true,true,true)
+        val cases=mapOf("Search Wikipedia for Cairo" to TaskRoute.WIKI,
+            "ابحث في ويكيبيديا عن القاهرة" to TaskRoute.WIKI,
+            "Ask the paired assistant to summarize this" to TaskRoute.PEER,
+            "اسأل المساعد المرتبط عن الطقس" to TaskRoute.PEER,
+            "Ask ChatGPT about Kotlin" to TaskRoute.CHATGPT,
+            "اسأل شات جي بي تي عن البرمجة" to TaskRoute.CHATGPT)
+        for((draft,route) in cases){
+            assertEquals(route,TaskRoutePolicy.suggestedRoute(draft,all))
+            assertEquals(TaskRoute.LOCAL,TaskRoutePolicy.defaultRoute(draft,all))
+            assertEquals(TaskRoute.LOCAL,TaskRoutePolicy.suggestedRoute(draft,RouteCapabilities(true,false,false,false)))
+        }
+        for(draft in listOf("Do not search Wikipedia for Cairo","Explain how to ask ChatGPT about Kotlin","لا تبحث في ويكيبيديا عن القاهرة","Wikipedia:","Ask ChatGPT to"))
+            assertEquals(TaskRoute.LOCAL,TaskRoutePolicy.suggestedRoute(draft,all))
+    }
     @Test fun fallbackPreservesTextWithoutSilentTruncation() {
         assertEquals("سؤال",TaskRoutePolicy.fallbackDraft(" سؤال "))
         assertNull(TaskRoutePolicy.fallbackDraft("x".repeat(1501)))

@@ -34,10 +34,13 @@ internal object TaskRoutePolicy {
     fun suggestedRoute(raw:String,caps:RouteCapabilities):TaskRoute? {
         val draft=validDraft(raw) ?: return null
         val text=draft.lowercase(java.util.Locale.ROOT)
+        fun requests(vararg prefixes:String)=prefixes.any { prefix ->
+            text.startsWith(prefix) && text.substring(prefix.length).isNotBlank()
+        }
         val route=when {
-            text.startsWith("wikipedia:") || text.startsWith("ويكيبيديا:") -> TaskRoute.WIKI
-            text.startsWith("paired assistant:") || text.startsWith("المساعد المرتبط:") -> TaskRoute.PEER
-            text.startsWith("chatgpt:") -> TaskRoute.CHATGPT
+            requests("wikipedia:","ويكيبيديا:","search wikipedia for ","look up on wikipedia ","ابحث في ويكيبيديا عن ","دور في ويكيبيديا على ") -> TaskRoute.WIKI
+            requests("paired assistant:","المساعد المرتبط:","ask the paired assistant to ","اسأل المساعد المرتبط عن ") -> TaskRoute.PEER
+            requests("chatgpt:","ask chatgpt to ","ask chatgpt about ","اسأل شات جي بي تي عن ","اسأل chatgpt عن ") -> TaskRoute.CHATGPT
             else -> TaskRoute.LOCAL
         }
         return route.takeIf { canRoute(it,draft,caps) } ?: TaskRoute.LOCAL
