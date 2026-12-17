@@ -12,6 +12,7 @@ func switchWorkspace18(i int) {
 		return
 	}
 	stopStudio()
+	outlinerEditing18 = false
 	studioAdd, studioHeadSet = false, false
 	poseTool, regionMode17 = "", ""
 	materialBrush = false

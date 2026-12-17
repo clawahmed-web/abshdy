@@ -703,6 +703,7 @@ func applyProject17(pr Project) {
 	mesh, refs, camera, resolution = pr.Mesh, pr.References, pr.Camera, aiResolution(pr.Resolution)
 	stopStudio()
 	studio = pr.Studio
+	resetOutliner18()
 	studioRename = false
 	studioAdd = false
 	layerDirty = true
@@ -1395,6 +1396,7 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 			mesh = res.m
 			if !res.preserveStudio {
 				studio = StudioScene{}
+				resetOutliner18()
 			}
 			stopStudio()
 			studioAdd = false
@@ -1617,11 +1619,17 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 		invalidate()
 		return 0
 	case 0x102:
+		if outlinerChar18(w) {
+			return 0
+		}
 		if panel == "studio15" && studioRenameChar(w) {
 			return 0
 		}
 	case 0x100:
 		if studioRename && panel == "studio15" {
+			return 0
+		}
+		if outlinerKey18(w) {
 			return 0
 		}
 		if u("GetKeyState", 0x11)&0x8000 != 0 {
@@ -1711,7 +1719,7 @@ func main() {
 	}
 	font = g("CreateFontW", i32(-16), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
 	smallFont = g("CreateFontW", i32(-14), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
-	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-I | Studio"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
+	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-J | Outliner"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
 	if hwnd == 0 {
 		return
 	}

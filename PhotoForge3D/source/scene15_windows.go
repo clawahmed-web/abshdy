@@ -131,10 +131,16 @@ func studioRenameChar(w uintptr) bool {
 	}
 	switch w {
 	case 13:
-		if studioObject >= 0 && studioObject < len(studio.Objects) && studioName != "" {
-			studio.Objects[studioObject].Name = studioName
+		if studioObject >= 0 && studioObject < len(studio.Objects) {
+			name, e := OutlinerName18(studioName)
+			if e != nil {
+				setStatus(e.Error())
+				return true
+			}
+			studio.Objects[studioObject].Name = name
 		}
 		studioRename = false
+		updateOutliner18()
 	case 27:
 		studioRename = false
 	case 8:
@@ -143,7 +149,7 @@ func studioRenameChar(w uintptr) bool {
 			studioName = string(r[:len(r)-1])
 		}
 	default:
-		if w >= 32 && w < 127 && len(studioName) < 28 {
+		if w >= 32 && w < 127 && len([]rune(studioName)) < 28 {
 			studioName += string(rune(w))
 		}
 	}
@@ -153,16 +159,15 @@ func studioRenameChar(w uintptr) bool {
 func studio15Panel(dc uintptr, x int) {
 	for i, t := range []string{"Rig", "Anim", "Light", "Scene", "Pose", "FX", "More"} {
 		i := i
-		button(dc, x+i*34, 184, 32, 27, t, studioPage == i, func() { studioPage = i; poseTool = ""; studioAdd = false; studioRename = false; invalidate() })
+		button(dc, x+i*34, 184, 32, 27, t, studioPage == i, func() { studioPage = i; poseTool = ""; studioAdd = false; studioRename = false; outlinerEditing18 = false; invalidate() })
 	}
 	if !studioReady() {
 		txt(dc, x, 244, "Scene changed / not initialized", 0xf2b16b, true)
 		button(dc, x, 260, 236, 28, "Rebuild scene mapping", false, func() {
 			if u("MessageBoxW", hwnd, str("Reset object settings and rig for this mesh? Geometry and textures are unchanged."), str("Rebuild scene"), 0x24) == 6 {
 				studio = NewStudioScene(mesh)
-				studioObject = 0
+				resetOutliner18()
 				studioBone = 0
-				studioOffset = 0
 				invalidate()
 			}
 		})
@@ -302,44 +307,7 @@ func studio15Panel(dc uintptr, x int) {
 		button(dc, x+120, 526, 116, 28, "Clear camera", false, func() { studio.CameraSet = false; invalidate() })
 		button(dc, x, 560, 236, 30, "Render frame PNG", false, studioSaveRender)
 	case 3:
-		txt(dc, x, 223, fmt.Sprintf("Objects / %d shells", len(studio.Objects)), 0xdce5f2, false)
-		studioOffset = max(0, min(studioOffset, max(0, len(studio.Objects)-4)))
-		for j := 0; j < 4 && j+studioOffset < len(studio.Objects); j++ {
-			i := j + studioOffset
-			o := studio.Objects[i]
-			label := o.Name
-			if o.Hidden {
-				label = "[Hidden] " + label
-			}
-			button(dc, x, 251+j*30, 236, 27, label, studioObject == i, func() { studioObject = i; studioRename = false; invalidate() })
-		}
-		button(dc, x, 376, 114, 27, "Previous", false, func() { studioOffset = max(0, studioOffset-4); invalidate() })
-		button(dc, x+120, 376, 116, 27, "Next", false, func() { studioOffset += 4; invalidate() })
-		if len(studio.Objects) == 0 {
-			return
-		}
-		o := &studio.Objects[studioObject]
-		button(dc, x, 410, 114, 27, "Hide / Show", o.Hidden, func() { o.Hidden = !o.Hidden; invalidate() })
-		button(dc, x+120, 410, 116, 27, "Rename", studioRename, func() { studioRename = true; studioName = ""; invalidate() })
-		if studioRename {
-			txt(dc, x, 443, "Name: "+studioName+"_", 0xf2b16b, true)
-		} else {
-			txt(dc, x, 443, "Material / "+o.Name, 0xc5ced9, true)
-		}
-		vals := []struct {
-			name string
-			v    *float64
-		}{{"Roughness", &o.Material.Roughness}, {"Metallic", &o.Material.Metallic}, {"Specular", &o.Material.Specular}}
-		for i, a := range vals {
-			a := a
-			y := 475 + i*32
-			txt(dc, x, y+5, fmt.Sprintf("%s %.2f", a.name, *a.v), 0xc5ced9, true)
-			for j, d := range []float64{-.1, .1} {
-				d := d
-				button(dc, x+144+j*46, y, 42, 27, []string{"-", "+"}[j], false, func() { *a.v = math.Max(0, math.Min(1, *a.v+d)); invalidate() })
-			}
-		}
-		button(dc, x, 579, 236, 28, "Reset material", false, func() { o.Material = studioMaterial(); invalidate() })
+		drawOutliner18(dc, x)
 	}
 }
 func studioTimeline(dc uintptr, vx, vy, vw, vh int) {
