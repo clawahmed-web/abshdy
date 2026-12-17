@@ -17,6 +17,7 @@ var outlinerEditing18 bool
 func resetOutliner18() {
 	outlinerQuery18, outlinerFilter18, outlinerEditing18 = "", 0, false
 	studioObject, studioOffset = 0, 0
+	transformPage18,transformMode18=false,0
 }
 
 func outlinerActive18() bool { return panel == "studio15" && studioPage == 3 }
@@ -186,13 +187,16 @@ func drawOutliner18(dc uintptr, x int) {
 	if studioRename {
 		label = "Name: " + studioName + "_"
 	}
-	txt(dc, x, 505, outlinerShort18(label, 32), 0xc5ced9, true)
+	button(dc,x,503,114,24,"Material",!transformPage18,func(){transformPage18=false;invalidate()})
+	button(dc,x+120,503,116,24,"Transform",transformPage18,func(){transformPage18=true;studioRename=false;invalidate()})
+	if transformPage18 {drawObjectTransform18(dc,x);return}
+	txt(dc, x, 529, outlinerShort18(label, 32), 0xc5ced9, true)
 	for i, a := range []struct {
 		name string
 		v *float64
 	}{{"Roughness", &o.Material.Roughness}, {"Metallic", &o.Material.Metallic}, {"Specular", &o.Material.Specular}} {
 		a := a
-		y := 529+i*29
+		y := 550+i*28
 		txt(dc, x, y+4, fmt.Sprintf("%s %.2f", a.name, *a.v), 0xc5ced9, true)
 		for j, d := range []float64{-.1, .1} {
 			d := d
@@ -204,7 +208,7 @@ func drawOutliner18(dc uintptr, x int) {
 			})
 		}
 	}
-	button(dc, x, 617, 236, 26, "Reset material", false, func() {
+	button(dc, x, 636, 236, 26, "Reset material", false, func() {
 		if !busy {
 			o.Material = studioMaterial()
 			invalidate()

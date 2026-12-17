@@ -63,6 +63,7 @@ func regionClick17(x, y int) bool {
 	if panel != "studio15" || studioPage != 6 || regionMode17 == "" || busy || !studioReady() {
 		return false
 	}
+	if len(studio.ObjectTransforms)>0 {setStatus("Reset object transforms before painting region masks");return true}
 	if len(studio.Regions) == 0 {
 		return true
 	}

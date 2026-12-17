@@ -96,7 +96,8 @@ func FrameObject18(m Mesh, s StudioScene, id int, c Camera, w, h int) (Camera, e
 		return c, errors.New("Select a visible object to frame")
 	}
 	groups := Shells(m)
-	verts := m.V
+	verts, e := TransformSceneVertices18(m,s)
+	if e!=nil{return c,e}
 	if len(s.Rig.Bones) > 0 && s.Rig.Check(m) == nil {
 		p, e := PoseStudio(m, s.Rig, s.Frame)
 		if e != nil {

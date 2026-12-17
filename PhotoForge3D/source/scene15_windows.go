@@ -47,6 +47,7 @@ func studioTick() {
 }
 func studioChangeFrame(f int) { stopStudio(); studio.Frame = max(0, min(studio.End, f)); invalidate() }
 func studioRigBind(b []StudioBone) {
+	if len(studio.ObjectTransforms)>0 {setStatus("Reset object transforms before binding a rig");return}
 	if busy {
 		return
 	}
@@ -62,6 +63,7 @@ func studioRigBind(b []StudioBone) {
 	setStatus("Skeleton bound; add rotation keys in Timeline")
 }
 func studioConfirmRig() bool {
+	if len(studio.ObjectTransforms)>0 {setStatus("Reset object transforms before binding a rig");return false}
 	return len(studio.Rig.Keys) == 0 || u("MessageBoxW", hwnd, str("Rebinding replaces animation keys. Continue?"), str("Rig"), 0x24) == 6
 }
 func studioClick(x, y int) bool {

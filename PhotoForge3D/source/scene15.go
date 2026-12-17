@@ -51,6 +51,7 @@ type StudioScene struct {
 	MaterialLayers     []MaterialLayer `json:",omitempty"`
 	ExtraLights        []StudioLight   `json:",omitempty"`
 	Regions            []Region17      `json:",omitempty"`
+	ObjectTransforms []ObjectTransform18 `json:",omitempty"`
 }
 
 func studioMaterial() StudioMaterial { return StudioMaterial{.55, 0, .35} }
@@ -91,6 +92,7 @@ func validStudioVec(v Vec) bool {
 	return finite(v.X) && finite(v.Y) && finite(v.Z) && math.Abs(v.X) <= 1000 && math.Abs(v.Y) <= 1000 && math.Abs(v.Z) <= 1000
 }
 func (s StudioScene) Check(m Mesh) error {
+	if e := CheckObjectTransforms18(s); e != nil { return e }
 	if e := CheckMaps17(s); e != nil {
 		return e
 	}
@@ -314,6 +316,10 @@ func StudioRenderMesh(m Mesh, s StudioScene) (Mesh, []StudioMaterial, error) {
 			return m, nil, e
 		}
 		base.V = posed.V
+	}
+	if len(s.ObjectTransforms)>0 {
+		base.V,e=TransformSceneVertices18(m,s)
+		if e!=nil{return m,nil,e}
 	}
 	base = ApplyRegions17(base, s.Regions)
 	out := base

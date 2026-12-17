@@ -642,6 +642,14 @@ func exportMesh() {
 		p += ".glb"
 	}
 	out := mesh
+	if len(studio.ObjectTransforms)>0 {
+		if !studioReady(){setStatus("Scene changed; rebuild mapping before export");return}
+		var e error
+		out,_,e=StudioRenderMesh(mesh,studio)
+		if e!=nil{setStatus(e.Error());return}
+		if len(out.F)==0{setStatus("No visible geometry to export");return}
+		if e=Export(out,p);e!=nil{setStatus(e.Error())}else{setStatus("Exported transformed visible scene: "+filepath.Base(p))};return
+	}
 	if (len(mesh.Layers) > 0 || mesh.Surface != nil) && strings.EqualFold(filepath.Ext(p), ".glb") {
 		if u("MessageBoxW", hwnd, str("Include visible photo and 3D material layers in this GLB? No exports base mesh only. Project layers stay editable."), str("Export colors"), 0x24) == 6 {
 			var e error
@@ -1719,7 +1727,7 @@ func main() {
 	}
 	font = g("CreateFontW", i32(-16), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
 	smallFont = g("CreateFontW", i32(-14), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
-	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-J | Outliner"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
+	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-K | Object Transforms"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
 	if hwnd == 0 {
 		return
 	}
