@@ -1,3 +1,3 @@
-# V0.18-I source reconciliation
+# V0.18-J source reconciliation
 
-93 source paths verified in Git tree at ca40c3fb74e4f98d5949ede7354e0ffc5a72ff1f; previous 90 paths retained, one modified and three added. Strict run 50044534622 passed and EXE published: https://github.com/clawahmed-web/abshdy/releases/download/photoforge-build-ca40c3fb74e4/PhotoForge3D.exe. See V018_SOURCE_GIT_BLOBS.txt. Windows native loaded-project test used CPU fallback. Hardware compatibility and benchmark remain deferred to Patch 200.
+96 source paths verified in Git tree at dabbc0ecd5f61acb251635d4bccfde440e7bb1d5; previous 93 paths retained, three modified and three added. Strict run 50095981668 passed; EXE published: https://github.com/clawahmed-web/abshdy/releases/download/photoforge-build-dabbc0ecd5f6/PhotoForge3D.exe. See V018_SOURCE_GIT_BLOBS.txt. Native launch/load smoke tests passed; Outliner functional core tests passed, widget click automation not performed. Final device compatibility/performance deferred to Patch 200.
