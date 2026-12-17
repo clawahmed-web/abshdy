@@ -682,41 +682,22 @@ func projectFile(save bool) {
 		}
 		return
 	}
-	b, e := os.ReadFile(p)
+	pr, e := ReadProject17(p)
 	if e != nil {
 		setStatus(e.Error())
 		return
 	}
-	var pr Project
-	if e = json.Unmarshal(b, &pr); e != nil {
-		setStatus(e.Error())
-		return
-	}
-	if pr.Resolution < 12 || pr.Resolution > 160 || pr.Camera.Zoom < .1 {
-		setStatus("Invalid project")
-		return
-	}
-	if len(pr.Mesh.F) > 0 {
-		if e := validateAI(pr.Mesh); e != nil {
-			setStatus(e.Error())
-			return
-		}
-	}
-	for _, t := range pr.Mesh.F {
-		if t.A < 0 || t.B < 0 || t.C < 0 || t.A >= len(pr.Mesh.V) || t.B >= len(pr.Mesh.V) || t.C >= len(pr.Mesh.V) {
-			setStatus("Invalid mesh indices")
-			return
-		}
-	}
-	for _, r := range pr.References {
-		if r.W <= 0 || r.H <= 0 || r.W > 2048 || r.H > 2048 || len(r.Mask) != r.W*r.H || len(r.Pixels) != r.W*r.H {
-			setStatus("Invalid reference image")
-			return
-		}
-	}
 	applyProject17(pr)
 }
 func applyProject17(pr Project) {
+	stopStudio()
+	spinning = false
+	u("KillTimer", hwnd, 1)
+	panel = "edit"
+	setTool("object")
+	wire = false
+	regionMode17, poseTool = "", ""
+	studioHeadSet, materialBrush = false, false
 	modPreview = nil
 	modelFace = -1
 	mesh, refs, camera, resolution = pr.Mesh, pr.References, pr.Camera, aiResolution(pr.Resolution)
@@ -1711,6 +1692,15 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 }
 func main() {
 	runtime.LockOSThread()
+	path, e := StartupPath18(os.Args[1:])
+	var startup Project
+	if e == nil && path != "" {
+		startup, e = ReadProject17(path)
+	}
+	if e != nil {
+		u("MessageBoxW", 0, str(e.Error()), str("PhotoForge 3D — Open project"), 0x10)
+		os.Exit(2)
+	}
 	loadLayout18()
 	u("SetProcessDPIAware")
 	inst, _, _ := kernel.NewProc("GetModuleHandleW").Call(0)
@@ -1721,12 +1711,18 @@ func main() {
 	}
 	font = g("CreateFontW", i32(-16), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
 	smallFont = g("CreateFontW", i32(-14), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
-	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-F | Color Audit"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
+	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-I | Studio"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
 	if hwnd == 0 {
 		return
 	}
+	if path != "" {
+		applyProject17(startup)
+	}
 	u("ShowWindow", hwnd, 5)
 	u("UpdateWindow", hwnd)
+	if path != "" {
+		u("SetWindowTextW", hwnd, str(fmt.Sprintf("PhotoForge 3D | %s | %d triangles | %s", filepath.Base(path), len(mesh.F), gpu18State)))
+	}
 	u("SetTimer", hwnd, 17, 60000, 0)
 	var m msg
 	for {
