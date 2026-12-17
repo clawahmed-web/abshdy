@@ -7,6 +7,8 @@ class LocalSpeechPolicyTest {
     @Test fun arabicAndEnglish() {
         assertEquals("ar", LocalSpeechPolicy.languageFor("مرحبا Abshdy"))
         assertEquals("en", LocalSpeechPolicy.languageFor("Hello Abshdy"))
+        assertEquals("en",LocalSpeechPolicy.languageFor("Hello، ١٢٣"))
+        assertEquals("ar",LocalSpeechPolicy.languageFor("أهلا"))
     }
     @Test fun chunksPreserveContentAndLimit() {
         val text = "أهلا بكم في أبشدي " + "example ".repeat(20)
@@ -19,6 +21,12 @@ class LocalSpeechPolicyTest {
         val parts = LocalSpeechPolicy.chunks(text, 4)
         assertEquals(text, parts.joinToString(""))
         assertTrue(parts.none { Character.isHighSurrogate(it.last()) || Character.isLowSurrogate(it.first()) })
+    }
+    @Test fun actionableRecognitionErrors(){
+        assertTrue(LocalSpeechPolicy.recognitionError(9).contains("permission"))
+        assertTrue(LocalSpeechPolicy.recognitionError(13).contains("not installed"))
+        assertTrue(LocalSpeechPolicy.recognitionError(8).contains("busy"))
+        assertTrue(LocalSpeechPolicy.recognitionError(99).contains("99"))
     }
     @Test fun emptyText() {
         assertTrue(LocalSpeechPolicy.chunks(" ", 4).isEmpty())

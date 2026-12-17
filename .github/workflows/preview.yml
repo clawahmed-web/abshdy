@@ -130,7 +130,13 @@ jobs:
           test -c /dev/kvm
           sudo chmod a+rw /dev/kvm
           "$ANDROID_HOME/emulator/emulator" -accel-check
-          echo no | avdmanager create avd --force --name abshdy_smoke --package "system-images;android-35;google_apis;x86_64"
+          export ANDROID_USER_HOME="$RUNNER_TEMP/abshdy-android"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          printf "no\n" | avdmanager create avd --force --name abshdy_smoke --path "$ANDROID_AVD_HOME/abshdy_smoke.avd" --package "system-images;android-35;google_apis;x86_64"
+          ls -la "$ANDROID_AVD_HOME"
+          test -f "$ANDROID_AVD_HOME/abshdy_smoke.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx abshdy_smoke
           adb start-server
           export ANDROID_SERIAL=emulator-5554
           "$ANDROID_HOME/emulator/emulator" -avd abshdy_smoke -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -memory 3072 -no-metrics > /tmp/abshdy-emulator.log 2>&1 &

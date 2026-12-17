@@ -203,6 +203,10 @@ class LocalChatActivity : Activity() {
         settingsPanel.addView(sectionLabel("مركز الإعدادات / Settings center",true))
         settingsPanel.addView(button("حالة النموذج والتخزين / Model status & storage") { showModelStatus() })
         settingsPanel.addView(button("تقرير الأعطال / Diagnostics") { showDiagnostics() })
+        settingsPanel.addView(button("اختبار النطق المحلي / Test offline voice") {
+            if(!busy)AlertDialog.Builder(this).setTitle("اختبار الصوت بدون نموذج / Voice test")
+                .setItems(arrayOf("العربية","English")){_,i->voice.speak(if(i==0)"أهلاً، أنا أبشدي. هذا اختبار للصوت المحلي." else "Hello, I am Abshdy. This is an offline voice test.")}.show()
+        })
         if(BuildConfig.DIRECT_WEB_AVAILABLE)settingsPanel.addView(button("وضع الاتصال / Online or offline") { showNetworkMode() })
         settingsPanel.addView(button("الخصوصية والربط / Privacy & integrations") { showIntegrationSettings() })
         settingsPanel.addView(button("صلاحيات التطبيق / Android permissions") { openOwnAppSettings() })
@@ -1278,6 +1282,7 @@ class LocalChatActivity : Activity() {
             "ABI: "+Build.SUPPORTED_ABIS.joinToString(), "Model installed: "+model.isFile,
             "Model bytes: "+model.length(),"Bundled asset: "+bundledAvailable,"Free bytes: "+filesDir.usableSpace,
             "Microphone granted: "+micGranted,"On-device STT available: "+stt,
+            voice.diagnostics(),
             "Stage: "+diagnosticStage,"Error class: "+diagnosticError,
             "First output ms: "+diagnosticFirstMs,"Total ms: "+diagnosticTotalMs,
             "Busy: "+busy).joinToString("\n")
