@@ -265,7 +265,7 @@ class LocalChatActivity : Activity() {
             layoutDirection=View.LAYOUT_DIRECTION_LTR
             setPadding(dp(3),dp(8),dp(3),dp(8))
         }
-        scroll = ScrollView(this).apply { addView(transcript); isFillViewport=true }
+        scroll = ScrollView(this).apply { addView(transcript); isFillViewport=true; contentDescription="Chat history" }
         chatPage.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
         streamingPreview=TextView(this).apply {
             setTextColor(light); textSize=16f; maxLines=5; setTextIsSelectable(true)
@@ -1533,6 +1533,7 @@ class LocalChatActivity : Activity() {
             }
             val message=TextView(this).apply {
                 text=body; textSize=chatUi.fontSp.toFloat(); setTextColor(ChatUiPolicy.color(theme.foreground))
+                contentDescription=(if(user)"User message: " else "Assistant message: ")+body
                 textDirection=View.TEXT_DIRECTION_FIRST_STRONG; setTextIsSelectable(true)
                 maxWidth=dp(ChatUiPolicy.bubbleWidthDp(resources.configuration.screenWidthDp)-24)
             }

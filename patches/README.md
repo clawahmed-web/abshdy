@@ -4,6 +4,8 @@ The 120 entries are focused completion items. Each actual patch commit adds a PA
 
 Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
+Inserted recovery patch R7: [~] R6 two actual offline responses verified; full R7 bilingual and cancellation gate pending. See [PATCH-068-R7.md](PATCH-068-R7.md).
+
 Inserted recovery patch R6: [~] native repetition processor compatibility fix; candidate tests pending. See [PATCH-068-R6.md](PATCH-068-R6.md).
 
 Inserted recovery patches R1–R5: [~] R1 diagnostic release; [~] R2–R4 candidate builds passed; R4 offline greeting passed, inference completion failed; [~] R5 runtime diagnostics and expanded smoke pending. See [PATCH-068-R5.md](PATCH-068-R5.md).

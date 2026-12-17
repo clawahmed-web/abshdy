@@ -1,5 +1,9 @@
 # Changelog
 
+## PATCH-068-R7 — candidate
+
+R6 actual offline inference verified for two arithmetic turns. R7 adds history scrolling, role-specific answer assertions, Arabic input/answer, bilingual TTS callback checks and cancellation recovery. Runtime gate pending; device speech unverified.
+
 ## PATCH-068-R6 — candidate
 
 R5 isolated native repetition processor logits dimension mismatch. Remove incompatible processor; keep application guard, expose decode-specific error, add second inference turn smoke. CI pending.
