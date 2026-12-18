@@ -21,6 +21,7 @@ jobs:
           node-version: '22'
       - run: node --check server.mjs && node --check web/app.js
       - run: npm test
+      - run: python3 -m py_compile scripts/android-offline-ui-smoke.py && python3 scripts/test-android-smoke-policy.py
       - run: npm run verify:backup
       - name: Package the full Web and Android source
         run: |
@@ -112,6 +113,16 @@ jobs:
     needs: android-preview
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: strict-offline
+            artifact: Abshdy-Android-offline-regression
+            apk: app-debug.apk
+          - variant: unified
+            artifact: Abshdy-Android-preview
+            apk: app-connected.apk
     steps:
       - uses: actions/checkout@v4
       - uses: android-actions/setup-android@v3
@@ -121,7 +132,7 @@ jobs:
         run: sdkmanager "emulator" "system-images;android-35;google_apis;x86_64"
       - uses: actions/download-artifact@v4
         with:
-          name: Abshdy-Android-offline-regression
+          name: ${{ matrix.artifact }}
           path: smoke-apk
       - name: Launch clean emulator and test offline greeting
         shell: bash
@@ -165,7 +176,7 @@ jobs:
           done
           test "$booted" = "1"
           adb shell input keyevent 82
-          python3 scripts/android-offline-ui-smoke.py smoke-apk/app-debug.apk
+          python3 scripts/android-offline-ui-smoke.py "smoke-apk/${{ matrix.apk }}"
       - name: Capture emulator logs on failure
         if: failure()
         run: |
@@ -174,7 +185,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: Abshdy-offline-smoke-failure-evidence
+          name: Abshdy-smoke-failure-evidence-${{ matrix.variant }}
           path: smoke-evidence/
           if-no-files-found: ignore
           retention-days: 7

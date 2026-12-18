@@ -441,6 +441,7 @@ class LocalChatActivity : Activity() {
 
     private fun receiveSharedText(incoming: Intent?) {
         if(incoming?.action!=Intent.ACTION_SEND)return
+        endWakeSession() // No microphone session may replace or submit a reviewed shared draft.
         // The caller is untrusted. No URL opening, auto-send, command execution or history write.
         if(!integrationSettings().sharing) {
             setIntent(Intent(Intent.ACTION_MAIN).setClass(this,LocalChatActivity::class.java))
@@ -1421,7 +1422,7 @@ class LocalChatActivity : Activity() {
             }.show()
     }
     private fun button(label:String, action:()->Unit) = Button(this).apply {
-        text=label; minHeight=dp(48); setAllCaps(false); setOnClickListener { action() }
+        text=label; minHeight=dp(48); setAllCaps(false); setOnClickListener { if(wakeLanguage!=null)endWakeSession(); action() }
         themedButtons.add(this)
     }
     private fun dp(v:Int) = (resources.displayMetrics.density*v).toInt()
@@ -1930,8 +1931,8 @@ class LocalChatActivity : Activity() {
                 diagnosticStage="conversation-create"
         android.util.Log.i("AbshdyRuntime","stage=conversation-create")
                 val config = ConversationConfig(
-                    systemInstruction = Contents.of("You are Abshdy, a helpful local assistant. Answer in the user's language, including Egyptian Arabic or English. Be concise unless detail is requested. Avoid repeating phrases. Do not invent facts."),
-                    samplerConfig = SamplerConfig(topK=40,topP=0.9,temperature=0.5),
+                    systemInstruction = Contents.of(LocalPromptPolicy.systemInstruction(text)),
+                    samplerConfig = SamplerConfig(topK=40,topP=0.9,temperature=LocalPromptPolicy.temperature(text)),
                     automaticToolCalling = false,
                     initialMessages = context.map { (role, value) ->
                         if (role == "user") Message.user(value) else Message.model(value)
@@ -2036,6 +2037,12 @@ class LocalChatActivity : Activity() {
         if (!disposed && !busy && language != null && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
             voice.listen(language)
         } else if (!disposed) status.text = "لم يتم منح صلاحية الميكروفون / Microphone not granted."
+    }
+
+    override fun onPause() {
+        // Permission requests may pause before the session starts; invalidate active sessions only.
+        if(wakeLanguage!=null)endWakeSession()
+        super.onPause()
     }
 
     override fun onStop() {

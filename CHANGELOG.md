@@ -1,5 +1,9 @@
 # Changelog
 
+## PATCH-068-R8 — candidate, not accepted
+
+R7-A and cumulative M02 failed real Arabic answer accuracy; English arithmetic, offline greeting, history, English TTS callback and build/unit checks passed. R8 localizes prompt and sampling by current language, improves foreground wake inactivity safety and checks both APKs with current-turn assertions, cancellation before Arabic and two Arabic prompts. Python matcher 5/5, syntax and workflow YAML checks passed locally. Node/JVM/runtime CI pending, handset/mic/Arabic TTS unverified. Develop unchanged; no publish. See [PATCH-068-R8.md](patches/PATCH-068-R8.md).
+
 ## PATCH-068-R7 — candidate
 
 R6 actual offline inference verified for two arithmetic turns. R7 adds history scrolling, role-specific answer assertions, Arabic input/answer, bilingual TTS callback checks and cancellation recovery. Runtime gate pending; device speech unverified.

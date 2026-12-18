@@ -4,6 +4,8 @@ The 120 entries are focused completion items. Each actual patch commit adds a PA
 
 Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
+Inserted recovery patch R8: [~] cumulative M02 candidate, Arabic prompt localization, wake-session lifecycle and dual-APK runtime quality gate; Python matcher 5/5, CI pending. [PATCH-068-R8.md](PATCH-068-R8.md). Final-patch expansion deferred.
+
 Inserted recovery patch R7: [~] R6 two actual offline responses verified; full R7 bilingual and cancellation gate pending. See [PATCH-068-R7.md](PATCH-068-R7.md).
 
 Inserted recovery patch R6: [~] native repetition processor compatibility fix; candidate tests pending. See [PATCH-068-R6.md](PATCH-068-R6.md).

@@ -2,6 +2,7 @@
 """Fresh emulator-only smoke: offline greeting, speech capability, model and history."""
 import os,re,subprocess,sys,time,shlex,xml.etree.ElementTree as ET
 from pathlib import Path
+from android_smoke_policy import answer_for_turn
 ADB=os.environ.get("ADB","adb")
 PKG="com.abshdy.app"
 def adb(*args,timeout=45):
@@ -49,6 +50,10 @@ def expect_answer(pattern,label):
     def correct(n):
         return n.get("content-desc","").startswith("Assistant message: ") and re.search(pattern,n.get("text","")) is not None
     wait_node(correct,20,label=label)
+def expect_turn_answer(question,pattern,label):
+    answer=answer_for_turn(nodes(),question)
+    if answer is None or not re.search(pattern,answer):
+        raise AssertionError(label+": unexpected current-turn answer: "+repr(answer))
 def submit_ascii(value):
     click(button("Chat input"))
     adb("shell","input","text",value.replace(" ","%s"))
@@ -120,14 +125,14 @@ try:
                 click(send);resent=True
         time.sleep(1)
     else: raise AssertionError("Model did not complete within test deadline")
-    expect_answer(r"(?<!\d)4(?!\d)","first arithmetic answer")
+    expect_turn_answer("What is 2 plus 2?",r"(?<!\d)4(?!\d)","first arithmetic answer")
     print("PASS: actual bundled model offline response",flush=True)
     click(button("Chat input"))
     adb("shell","input","text","What%sis%s3%splus%s4?")
     click(button("Chat send"))
     text_has("What is 3 plus 4?",15)
     text_has("Local response complete",190)
-    expect_answer(r"(?<!\d)7(?!\d)","second arithmetic answer")
+    expect_turn_answer("What is 3 plus 4?",r"(?<!\d)7(?!\d)","second arithmetic answer")
     print("PASS: second bundled model offline turn",flush=True)
     adb("shell","am","force-stop",PKG)
     adb("shell","am","start","-W","-n",PKG+"/.LocalChatActivity")
@@ -135,10 +140,6 @@ try:
     expect_answer(r"(?<!\d)7(?!\d)","restored latest model reply")
     verify_history()
     print("PASS: history preserved across restart",flush=True)
-    submit_shared("ما عاصمة مصر؟ أجب بالعربية بكلمة واحدة.")
-    completed()
-    expect_answer("القاهرة","Arabic capital answer")
-    print("PASS: Arabic input and Arabic model response",flush=True)
     submit_ascii("Write a detailed story about a garden with many different flowers and describe each flower in a separate paragraph.")
     stop=wait_node(lambda n:n.get("content-desc")=="Chat send" and n.get("enabled")=="true" and "Stop" in n.get("text",""),20,label="active generation stop")
     click(stop)
@@ -147,8 +148,25 @@ try:
     print("PASS: cancellation acknowledged and composer unlocked",flush=True)
     submit_ascii("What is 5 plus 6?")
     completed()
-    expect_answer(r"(?<!\d)11(?!\d)","post-cancellation recovery answer")
+    expect_turn_answer("What is 5 plus 6?",r"(?<!\d)11(?!\d)","post-cancellation recovery answer")
     print("PASS: model usable after cancellation",flush=True)
+    # Check more than one Arabic prompt and report accuracy failures together.
+    quality_errors=[]
+    for prompt,pattern,label in (
+        ("ما عاصمة مصر؟ أجب بالعربية بكلمة واحدة.","القاهرة","Arabic capital answer"),
+        ("ما ناتج أربعة زائد أربعة؟ أجب برقم واحد.",r"(?<!\d)[8٨۸](?!\d)|ثمانية","Arabic arithmetic answer"),
+    ):
+        submit_shared(prompt)
+        completed()
+        try:
+            expect_turn_answer(prompt,pattern,label)
+        except AssertionError as e:
+            print("FAIL:",e,flush=True)
+            quality_errors.append(str(e))
+        else:
+            print("PASS:",label,flush=True)
+    if quality_errors:
+        raise AssertionError("Arabic quality gate: "+" | ".join(quality_errors))
 except Exception:
     dump_failure()
     raise
