@@ -1379,26 +1379,38 @@ class LocalChatActivity : Activity() {
         else -> "النموذج موجود. المحادثة تعمل محليًا."
     }
     private fun isRecommendedTextOnlyModel() = LocalModelCatalog.isTextOnly(prefs.getString("model_filename",null))
-    private fun setupBundledModel(resumeDraft:String?=null) {
+    private fun canUpgradeLegacyModel() = model.isFile && LocalModelCatalog.canOfferLegacyUpgrade(prefs.getString("model_filename",null),model.length())
+    private fun setupBundledModel(resumeDraft:String?=null, replaceLegacy:Boolean=false) {
         if(busy || disposed)return
-        if(model.isFile) { status.text="النموذج موجود بالفعل / Model already installed"; return }
+        if(model.isFile) {
+            if(!canUpgradeLegacyModel()) { status.text="النموذج موجود بالفعل / Model already installed"; return }
+            if(!replaceLegacy){
+                AlertDialog.Builder(this).setTitle("ترقية النموذج المحلي / Upgrade local model")
+                    .setMessage("استبدال النموذج النصي القديم فقط بالنموذج المرفق الجديد بعد التحقق منه. سجل المحادثات لن يتغير. / Replace the old text model only after its replacement passes integrity checks. Chat history is kept.")
+                    .setNegativeButton("إلغاء / Cancel",null)
+                    .setPositiveButton("ترقية / Upgrade"){_,_->setupBundledModel(replaceLegacy=true)}.show()
+                return
+            }
+        }
+        if(replaceLegacy && !canUpgradeLegacyModel())return
         if(!bundledAvailable) {
             status.text="النموذج غير مرفق بهذه النسخة / No bundled model in this build"
             showRecommendedModel(); return
         }
         if(filesDir.usableSpace<LocalModelCatalog.APPROXIMATE_BYTES+128L*1024*1024) {
-            status.text="يلزم نحو 480 MB مساحة إضافية لتجهيز النموذج. / Free more storage."
+            status.text="يلزم نحو 1.11 GB مساحة إضافية لتجهيز النموذج. / Free about 1.11 GB storage."
             return
         }
         setBusy(true,"جارٍ تجهيز النموذج المحلي المرفق… / Preparing included model")
         worker.execute {
             try {
+                if(replaceLegacy){engine?.close();engine=null}
                 val ok=BundledModelInstaller.install(assets.open(LocalModelCatalog.BUNDLED_ASSET),model,
-                    LocalModelCatalog.APPROXIMATE_BYTES,LocalModelCatalog.BUNDLED_SHA256,{disposed}) { copied ->
+                    LocalModelCatalog.APPROXIMATE_BYTES,LocalModelCatalog.BUNDLED_SHA256,{disposed},replaceExisting=replaceLegacy) { copied ->
                     val percent=(copied*100/LocalModelCatalog.APPROXIMATE_BYTES).toInt()
                     runOnUiThread { if(!disposed)status.text="تجهيز النموذج / Preparing model: $percent%" }
                 }
-                check(ok || model.isFile)
+                check(ok || (!replaceLegacy && model.isFile))
                 if(ok)prefs.edit().putString("model_filename",LocalModelCatalog.RECOMMENDED_TEXT_FILENAME)
                     .putBoolean("bundle_auto_disabled",false).apply()
                 runOnUiThread {
@@ -1413,7 +1425,7 @@ class LocalChatActivity : Activity() {
         }
     }
     private fun showRecommendedModel() {
-        val message = "لهاتف HONOR 400 Pro: جرّب Qwen3 0.6B INT4 بصيغة LiteRT-LM، حجمه نحو 347 MB وترخيصه Apache 2.0. هذا ترشيح للتجربة فقط؛ لم يُختبر بعد على هاتفك. هو للمحادثة النصية فقط ولا يدعم الصور أو OCR.\n\nنزّله اختياريًا من صفحة الملفات، ثم ارجع واضغط استيراد نموذج. بعد الاستيراد تعمل المحادثة دون إنترنت أو كمبيوتر؛ لا تُرسل المحادثات إلى خادم. راجع الترخيص وبصمة الملف في المصدر قبل الاستخدام."
+        val message = "لهاتف HONOR 400 Pro: جرّب Qwen3 1.7B INT4 بصيغة LiteRT-LM، حجمه نحو 977 MB وترخيصه Apache 2.0. هذا ترشيح للتجربة فقط؛ لم يُختبر بعد على هاتفك. هو للمحادثة النصية فقط ولا يدعم الصور أو OCR.\n\nنزّله اختياريًا من صفحة الملفات، ثم ارجع واضغط استيراد نموذج. بعد الاستيراد تعمل المحادثة دون إنترنت أو كمبيوتر؛ لا تُرسل المحادثات إلى خادم. راجع الترخيص وبصمة الملف في المصدر قبل الاستخدام."
         AlertDialog.Builder(this).setTitle("نموذج محلي خفيف").setMessage(message)
             .setNegativeButton("إغلاق",null)
             .setPositiveButton("فتح مصدر النموذج") { _,_ ->
@@ -1440,7 +1452,8 @@ class LocalChatActivity : Activity() {
         deleteModel.isEnabled=!value && model.isFile
         send.isEnabled=!value || textRun!=null
         send.text=if(textRun!=null) "إيقاف / Stop" else "إرسال / Send"
-        bundledSetup.isEnabled=!value && bundledAvailable && !model.isFile
+        bundledSetup.isEnabled=!value && bundledAvailable && (!model.isFile || canUpgradeLegacyModel())
+        bundledSetup.text=if(canUpgradeLegacyModel()) "ترقية النموذج المرفق / Upgrade included model" else "تجهيز النموذج المرفق / Set up included model"
         question.isEnabled=!value
         imageButton.isEnabled=DashboardPolicy.canOfferVision(model.isFile,isRecommendedTextOnlyModel(),value)
         refreshDashboard()

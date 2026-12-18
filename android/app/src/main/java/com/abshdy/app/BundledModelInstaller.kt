@@ -9,9 +9,9 @@ import java.nio.file.StandardCopyOption
 /** Bounded streaming copy; publish only the complete, verified file. */
 internal object BundledModelInstaller {
     fun install(input: InputStream, target: File, expectedBytes: Long, expectedHash: String,
-                cancelled: () -> Boolean, progress: (Long) -> Unit = {}): Boolean {
+                cancelled: () -> Boolean, replaceExisting: Boolean = false, progress: (Long) -> Unit = {}): Boolean {
         require(expectedBytes > 0 && expectedHash.matches(Regex("[0-9a-f]{64}")))
-        if(target.exists()) return false
+        if(target.exists() && !replaceExisting) return false
         val temporary=File(target.parentFile,"local-model.bundled.tmp")
         try {
             val digest=MessageDigest.getInstance("SHA-256")
@@ -36,8 +36,9 @@ internal object BundledModelInstaller {
             val actual=digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
             require(actual==expectedHash)
             check(!cancelled())
-            if(target.exists())return false
-            Files.move(temporary.toPath(),target.toPath(),StandardCopyOption.ATOMIC_MOVE)
+            if(target.exists() && !replaceExisting)return false
+            if(replaceExisting) Files.move(temporary.toPath(),target.toPath(),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING)
+            else Files.move(temporary.toPath(),target.toPath(),StandardCopyOption.ATOMIC_MOVE)
             return true
         } finally { temporary.delete() }
     }

@@ -1,5 +1,9 @@
 # Changelog
 
+## PATCH-068-R9 — candidate, not accepted
+
+R8 unified offline run passed cancellation and recovery; both Arabic answers failed and the strict emulator setup failed with Premature EOF. R9 pins Qwen3 1.7B INT4 and LiteRT-LM 0.18.0, validates bundle, offers explicit atomic legacy model upgrade without changing chat history, retries emulator download and expands bilingual test. CI pending; develop unchanged. See [PATCH-068-R9.md](patches/PATCH-068-R9.md).
+
 ## PATCH-068-R8 — candidate, not accepted
 
 R7-A and cumulative M02 failed real Arabic answer accuracy; English arithmetic, offline greeting, history, English TTS callback and build/unit checks passed. R8 localizes prompt and sampling by current language, improves foreground wake inactivity safety and checks both APKs with current-turn assertions, cancellation before Arabic and two Arabic prompts. Python matcher 5/5, syntax and workflow YAML checks passed locally. Node/JVM/runtime CI pending, handset/mic/Arabic TTS unverified. Develop unchanged; no publish. See [PATCH-068-R8.md](patches/PATCH-068-R8.md).

@@ -93,7 +93,7 @@ def dump_failure():
     except Exception: pass
 if adb("shell","getprop","ro.kernel.qemu")!="1":
     raise SystemExit("Refusing to clear data or change network on a non-emulator.")
-adb("install","-r",sys.argv[1],timeout=120)
+adb("install","-r",sys.argv[1],timeout=240)
 adb("shell","pm","clear",PKG)
 adb("logcat","-c")
 adb("shell","svc","wifi","disable")
@@ -111,7 +111,7 @@ try:
     click(button("Chat input"))
     adb("shell","input","text","What%sis%s2%splus%s2?")
     click(button("Chat send"))
-    end=time.monotonic()+300
+    end=time.monotonic()+420
     resent=False
     while time.monotonic()<end:
         ui=nodes()
@@ -155,6 +155,8 @@ try:
     for prompt,pattern,label in (
         ("ما عاصمة مصر؟ أجب بالعربية بكلمة واحدة.","القاهرة","Arabic capital answer"),
         ("ما ناتج أربعة زائد أربعة؟ أجب برقم واحد.",r"(?<!\d)[8٨۸](?!\d)|ثمانية","Arabic arithmetic answer"),
+        ("ما عاصمة اليابان؟ أجب بالعربية بكلمة واحدة.","طوكيو","Second Arabic fact answer"),
+        ("كام يوم في الأسبوع؟ قول الرقم بس.",r"(?<!\d)[7٧۷](?!\d)|سبعة","Egyptian Arabic answer"),
     ):
         submit_shared(prompt)
         completed()
