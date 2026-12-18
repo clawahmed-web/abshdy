@@ -3,7 +3,6 @@
 package main
 
 import (
-	"encoding/json"
 	"fmt"
 	"image"
 	"image/color"
@@ -682,10 +681,7 @@ func projectFile(save bool) {
 		if filepath.Ext(p) == "" {
 			p += ".pf3d"
 		}
-		b, e := json.Marshal(Project{mesh, refs, camera, resolution, studio})
-		if e == nil {
-			e = AtomicProject17(p, b)
-		}
+		e := SaveProject18(p, Project{mesh, refs, camera, resolution, studio})
 		if e != nil {
 			setStatus(e.Error())
 		} else {
@@ -820,7 +816,12 @@ func draw(dc uintptr, w, h int) {
 			label := label
 			mode := strings.ToLower(label)
 			active := dragMode == mode && (toolMode == "object" || toolMode == "edit") || toolMode == "sculpt" && brush == mode
+			if outlinerActive18() { active = (!transformPage18 && mode=="orbit") || (transformPage18 && mode==[]string{"move","rotate","scale"}[transformMode18]) }
 			button(dc, vx+5+k*bw, 123, bw-3, 27, label, active, func() {
+				if outlinerActive18() && (mode == "move" || mode == "rotate" || mode == "scale" || mode == "orbit") {
+					if mode=="orbit" {transformPage18=false;invalidate()} else {sceneTransformMode18(map[string]int{"move":0,"rotate":1,"scale":2}[mode])}
+					return
+				}
 				if mode == "smooth" || mode == "cut" || mode == "grow" || mode == "shrink" {
 					setTool("sculpt")
 					brush = mode
@@ -854,7 +855,10 @@ func draw(dc uintptr, w, h int) {
 	gpu18State = "CPU"
 	if panel == "studio15" && studioReady() {
 		st := SceneView18(studio,sceneRestActive18())
-		if studioAdd || (studioPage == 4 && poseTool != "") || (studioPage == 6 && regionMode17 != "") {
+		if studioPage == 6 && regionMode17 != "" {
+			st = RegionView18(st)
+		}
+		if studioAdd || (studioPage == 4 && poseTool != "") {
 			st.Rig = StudioRig{}
 			st.Objects = append([]StudioObject(nil), st.Objects...)
 			for i := range st.Objects {
@@ -867,9 +871,9 @@ func draw(dc uintptr, w, h int) {
 		} else {
 			dib(dc, vx, vy, vw, vh, rw, rh, viewportRender18(dm, c, rw, rh, wire, photo, edit, selected))
 		}
-		if !sceneRestActive18(){studioOverlay(dc)}
+		if !sceneRestActive18() && !(studioPage==6 && regionMode17!=""){studioOverlay(dc)}
 		if outlinerActive18(){
-			label:="Scene view | Left click: select"
+			label:="Scene view | Click: select | G/R/S: transform | F: frame"
 			if sceneRestActive18(){label="Rest view | inspection only; export uses scene"}
 			if studioObject>=0&&studioObject<len(studio.Objects){label+=" | "+outlinerShort18(studio.Objects[studioObject].Name,22)}
 			txt(dc,vx+12,vy+34,label,0xf2b16b,true)
@@ -1675,6 +1679,10 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 					panel = "edit"
 				}
 			case 'G', 'R', 'S':
+				if outlinerActive18() {
+					sceneTransformMode18(map[uintptr]int{'G':0,'R':1,'S':2}[w])
+					return 0
+				}
 				if busy {
 					return 0
 				}
@@ -1691,6 +1699,7 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 				dragMode = "orbit"
 				invalidate()
 			case 'F':
+				if outlinerActive18(){outlinerFrame18();return 0}
 				camera = Camera{Yaw: 25, Pitch: 18, Zoom: 1}
 				invalidate()
 			case 0x61:
@@ -1737,7 +1746,7 @@ func main() {
 	}
 	font = g("CreateFontW", i32(-16), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
 	smallFont = g("CreateFontW", i32(-14), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
-	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-L | Scene Interaction"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
+	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-M | Scene Tools"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
 	if hwnd == 0 {
 		return
 	}

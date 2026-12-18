@@ -63,29 +63,22 @@ func regionClick17(x, y int) bool {
 	if panel != "studio15" || studioPage != 6 || regionMode17 == "" || busy || !studioReady() {
 		return false
 	}
-	if len(studio.ObjectTransforms)>0 {setStatus("Reset object transforms before painting region masks");return true}
-	if len(studio.Regions) == 0 {
-		return true
-	}
+	if len(studio.Regions) == 0 { return true }
 	regionIndex17 = max(0, min(regionIndex17, len(studio.Regions)-1))
-	f, p, ok := PickFace(mesh, camera, int(viewport.R-viewport.L), int(viewport.B-viewport.T), float64(x-int(viewport.L)), float64(y-int(viewport.T)))
-	if !ok {
-		return true
+	c,w,h,px,py := ScenePickCoordinates18(camera,int(viewport.R-viewport.L),int(viewport.B-viewport.T),float64(x-int(viewport.L)),float64(y-int(viewport.T)))
+	r,hit,e := SceneRegionBrush18(mesh,studio,studio.Regions[regionIndex17],c,w,h,px,py,regionRadius17,regionMode17=="add")
+	if e != nil { setStatus(e.Error()); return true }
+	if hit {
+		studio.Regions[regionIndex17] = r
+		setStatus("Region mask updated on visible object; rest geometry unchanged")
 	}
-	r, e := RegionBrush17(mesh, studio.Regions[regionIndex17], f, p, regionRadius17, regionMode17 == "add")
-	if e != nil {
-		setStatus(e.Error())
-		return true
-	}
-	studio.Regions[regionIndex17] = r
-	invalidate()
 	return true
 }
 func studio17Panel(dc uintptr, x int) {
 	names := []string{"Hair", "Skin", "Clothes", "Shoes", "Accessory", "Custom"}
 	cols := []RGB{{60, 36, 25}, {210, 157, 123}, {50, 100, 180}, {45, 45, 50}, {230, 190, 80}, {110, 150, 190}}
 	button(dc, x, 222, 236, 27, "PBR maps / GLB export", false, func() { studioPage = 7; regionMode17 = ""; invalidate() })
-	txt(dc, x, 257, "Manual region layers", 0xc5ced9, true)
+	txt(dc, x, 257, "Region masks (visible shells)", 0xc5ced9, true)
 	button(dc, x, 278, 114, 26, names[regionPreset17], false, func() { regionPreset17 = (regionPreset17 + 1) % len(names); invalidate() })
 	button(dc, x+120, 278, 116, 26, "Add region", false, func() {
 		if len(studio.Regions) < 32 {

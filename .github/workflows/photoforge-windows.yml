@@ -82,13 +82,13 @@ jobs:
           } finally {
             if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
           }
-      - name: Native loaded-project preview and GUI
+      - name: Native loaded-project preview, widgets and persistence (three cycles)
         shell: pwsh
         working-directory: PhotoForge3D/source
         run: |
           $fixture = Join-Path $env:RUNNER_TEMP 'PhotoForge fixture.pf3d'
           $env:PF_SMOKE_FIXTURE = $fixture
-          go test -v -count=1 -run 'Test18(LoadedProjectFixture|NativeLoadedPreview)' .
+          go test -v -count=3 -run 'Test18(LoadedProjectFixture|NativeLoadedPreview|NativeSceneWidgets|MProjectPersistence|MLegacyAndRecovery|MTransformedRegionBrush)' .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Test-Path $fixture)) { throw 'Synthetic project fixture missing' }
           $exe = (Resolve-Path ../PhotoForge3D.exe).Path

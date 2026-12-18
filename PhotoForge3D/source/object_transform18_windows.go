@@ -7,8 +7,17 @@ import "fmt"
 var transformPage18 bool
 var transformMode18 int
 
+func sceneTransformMode18(mode int) {
+	if busy || !studioReady() || mode<0 || mode>2 {return}
+	studioRename,outlinerEditing18=false,false
+	transformPage18,transformMode18=true,mode
+	invalidate()
+}
+
 func changeObjectTransform18(mode,axis int,delta float64) {
 	if busy || !studioReady(){return}
+	if studioObject<0 || studioObject>=len(studio.Objects) {setStatus("Select an object first");return}
+	if studio.Objects[studioObject].Hidden {setStatus("Show the object before transforming it");return}
 	stopStudio()
 	t:=ObjectTransformAt18(studio,studioObject)
 	if mode<0 {t=ObjectTransform18{Object:studioObject,Scale:1}} else {t=StepObjectTransform18(t,mode,axis,delta)}

@@ -14,6 +14,7 @@ func toggleSceneRest18(){
 }
 func sceneHistoryStep18(redo bool){
 	if busy || !studioReady(){return}
+	if sceneRestActive18(){setStatus("Switch to Scene view to change transforms");return}
 	stopStudio()
 	out,e:=transformHistory18.Step(mesh,studio,redo)
 	if e!=nil{setStatus(e.Error());return}

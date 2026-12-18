@@ -16,35 +16,78 @@ func SceneView18(s StudioScene, rest bool) StudioScene {
 	return s
 }
 
-// Use the same visible-face order as StudioRenderMesh. The returned face ID
-// is in the original mesh, even when preceding shells are hidden.
-func PickSceneObject18(m Mesh, s StudioScene, c Camera, w, h int, x, y float64, rest bool) (int, int, bool, error) {
-	if w <= 0 || h <= 0 || !finite(x) || !finite(y) || x < 0 || y < 0 || x >= float64(w) || y >= float64(h) {
-		return -1,-1,false,nil
+// scenePickMesh18 uses the same geometry and visible-face order as StudioRenderMesh.
+func scenePickMesh18(m Mesh, view StudioScene) (Mesh, []int, []int, error) {
+	if e := view.Check(m); e != nil { return Mesh{}, nil, nil, e }
+	verts, e := TransformSceneVertices18(m, view)
+	if e != nil { return Mesh{}, nil, nil, e }
+	if len(view.Rig.Bones) > 0 && view.Rig.Check(m) == nil {
+		p, e := PoseStudio(m, view.Rig, view.Frame)
+		if e != nil { return Mesh{}, nil, nil, e }
+		verts = p.V
 	}
-	if e := s.Check(m); e != nil { return -1,-1,false,e }
-	view := SceneView18(s,rest)
-	verts,e := TransformSceneVertices18(m,view)
-	if e!=nil {return -1,-1,false,e}
-	if len(view.Rig.Bones)>0 && view.Rig.Check(m)==nil {
-		p,e:=PoseStudio(m,view.Rig,view.Frame)
-		if e!=nil{return -1,-1,false,e}
-		verts=p.V
+	owners := make([]int, len(m.F))
+	for id, group := range Shells(m) {
+		for _, fi := range group { owners[fi] = id }
 	}
-	ids:=make([]int,len(m.F))
-	for id,g:=range Shells(m){for _,fi:=range g{ids[fi]=id}}
-	shown:=Mesh{V:verts}
+	shown := Mesh{V: verts}
 	var original []int
-	for fi,f:=range m.F {
-		if !view.Objects[ids[fi]].Hidden {
-			shown.F=append(shown.F,f)
-			original=append(original,fi)
+	for fi, f := range m.F {
+		if !view.Objects[owners[fi]].Hidden {
+			shown.F = append(shown.F, f)
+			original = append(original, fi)
 		}
 	}
-	fi,_,hit:=PickFace(shown,c,w,h,x,y)
-	if !hit{return -1,-1,false,nil}
-	face:=original[fi]
-	return ids[face],face,true,nil
+	return shown, original, owners, nil
+}
+
+func validScenePixel18(w, h int, x, y float64) bool {
+	return w > 0 && h > 0 && finite(x) && finite(y) && x >= 0 && y >= 0 && x < float64(w) && y < float64(h)
+}
+
+// Return original face and object IDs, even when preceding shells are hidden.
+func PickSceneObject18(m Mesh, s StudioScene, c Camera, w, h int, x, y float64, rest bool) (int, int, bool, error) {
+	if !validScenePixel18(w,h,x,y) { return -1,-1,false,nil }
+	if e:=s.Check(m);e!=nil{return -1,-1,false,e}
+	shown, original, owners, e := scenePickMesh18(m, SceneView18(s,rest))
+	if e != nil { return -1,-1,false,e }
+	fi, _, hit := PickFace(shown,c,w,h,x,y)
+	if !hit { return -1,-1,false,nil }
+	face := original[fi]
+	return owners[face],face,true,nil
+}
+
+// Region editing displays the rest skeleton (no pose) but retains object transforms
+// and visibility, so picking and world-space brush radius agree with the viewport.
+// Restrict changes to the hit shell and store the original topology's mask indices.
+func RegionView18(s StudioScene) StudioScene {
+	s.Rig = StudioRig{}
+	return s
+}
+
+func SceneRegionBrush18(m Mesh, s StudioScene, r Region17, c Camera, w,h int, x,y,radius float64, add bool) (Region17, bool, error) {
+	if len(r.Mask) != len(m.F) || !finite(radius) || radius <= 0 {
+		return r,false,errors.New("Invalid scene region brush")
+	}
+	if !validScenePixel18(w,h,x,y) { return r,false,nil }
+	if e:=s.Check(m);e!=nil{return r,false,e}
+	shown, original, owners, e := scenePickMesh18(m,RegionView18(s))
+	if e != nil { return r,false,e }
+	id, at, hit := PickFace(shown,c,w,h,x,y)
+	if !hit { return r,false,nil }
+	face := original[id]
+	normal := faceNormal(shown,shown.F[id])
+	out := r
+	out.Mask = append([]bool(nil),r.Mask...)
+	for i, f := range shown.F {
+		fi := original[i]
+		if owners[fi] != owners[face] { continue }
+		center := shown.V[f.A].add(shown.V[f.B]).add(shown.V[f.C]).mul(1./3)
+		if fi == face || (dist2(at,center) <= radius*radius && faceNormal(shown,f).dot(normal) > .2) {
+			out.Mask[fi] = add
+		}
+	}
+	return out,true,nil
 }
 
 type transformChange18 struct {
