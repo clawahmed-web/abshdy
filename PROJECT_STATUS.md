@@ -642,3 +642,6 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 ## Inserted PATCH-068-H5 — provider-safe file outcomes and operation audit (partial)
 
 [PATCH-068-H5](patches/PATCH-068-H5.md): [~] Adds a bounded local audit trail (operation, coarse outcome, timestamp only; last 40 events) and stable provider error categories. No file content, names, URIs, authorities, paths or MIME values are logged. Android build/CI, unit tests and physical local/cloud-provider checks remain unverified. PR #4 remains draft and unmerged.
+
+
+H5 follow-up: the audit trail now sanitizes operation/outcome values and uses a fixed outcome allowlist; unit-test cases cover all result categories and verify path-like failure details are not retained. Build/CI and physical local/cloud-provider tests are still unverified.
