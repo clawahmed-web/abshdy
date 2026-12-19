@@ -208,9 +208,8 @@ jobs:
           done
           test "$booted" = "1"
           adb shell input keyevent 82
-          # Confirm the emulator package is actually installed before staging
-          # the >2 GiB candidate in app-private storage.
-          adb shell pm path com.abshdy.app
+          # The smoke script installs the selected APK before checking its package.
+          # Do not query pm path here: the clean emulator has not installed it yet.
           python3 scripts/android-offline-ui-smoke.py "smoke-apk/${{ matrix.apk }}" "smoke-model/qwen3_4b_mixed_int4.litertlm"
       - name: Capture emulator logs on failure
         if: failure()

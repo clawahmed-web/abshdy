@@ -118,6 +118,10 @@ def dump_failure():
 if adb("shell","getprop","ro.kernel.qemu")!="1":
     raise SystemExit("Refusing to clear data or change network on a non-emulator.")
 adb("install","-r",sys.argv[1],timeout=240)
+installed=adb("shell","pm","path",PKG)
+if not installed.startswith("package:"):
+    raise AssertionError("APK install completed but package path is missing: "+installed)
+print("PASS: installed smoke APK package "+PKG,flush=True)
 adb("shell","pm","clear",PKG)
 if len(sys.argv)>2:
     seed_candidate_model(sys.argv[2])
