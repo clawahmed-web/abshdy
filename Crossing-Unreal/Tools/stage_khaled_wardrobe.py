@@ -50,13 +50,13 @@ def main():
     # Close the open front of the vest with a fitted inner-tunic panel. The
     # original source body remains untouched; this panel only fills the visible
     # triangular chest opening in the reversible candidate.
-    panel_rows = ((7.0, 4.6, 14.7), (15.0, 5.4, 14.8),
-                  (24.0, 6.4, 14.9), (34.0, 7.3, 14.5),
-                  (43.0, 7.0, 13.8))
+    panel_rows = ((7.0, 5.8, 19.0), (15.0, 7.0, 19.2),
+                  (24.0, 8.2, 19.1), (34.0, 9.0, 18.8),
+                  (43.0, 8.0, 18.0))
     base = len(verts)
     for z, half_width, center_y in panel_rows:
         for x in (-half_width, half_width):
-            verts.append((x, center_y - 0.018*x*x, z))
+            verts.append((x, center_y - 0.012*x*x, z))
     for row in range(len(panel_rows)-1):
         a = base + row*2
         faces.append((a, a+1, a+3, a+2))
