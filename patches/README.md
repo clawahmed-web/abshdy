@@ -277,3 +277,8 @@ G6 verification: Develop [49675952386](https://github.com/clawahmed-web/abshdy/a
 ## Inserted PATCH-068-H3 — scoped device control (partial)
 
 [PATCH-068-H3](PATCH-068-H3.md): [~] Adds capability policy, a fail-closed reviewed-app launch gateway, and SAF-scoped file read/write/delete with 10 MiB limits and delete confirmation. The PR is draft; latest CI status and physical-device checks are not verified. UI wiring, reviewed non-financial package catalogue, and task execution remain open.
+
+
+## Inserted PATCH-068-H4 — selected-file tools UI (partial)
+
+[PATCH-068-H4](PATCH-068-H4.md): [~] Adds owner-controlled file read/write/delete toggles, text-file picker/preview, reviewed chat insertion, transcript export through Create Document, and separately confirmed deletion. SAF grants remain per-selected URI; 10 MiB bounds apply. CI and physical-device file round-trip are not verified.
