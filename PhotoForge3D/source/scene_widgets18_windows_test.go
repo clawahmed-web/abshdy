@@ -106,7 +106,7 @@ func Test18NativeSceneWidgets(t *testing.T) {
 		t.Fatalf("missing widget %q y=%d (%s)",label,y,status)
 	}
 	chars:=func(s string){for _,r:=range s{u("SendMessageW",hwnd,0x102,uintptr(r),0)};refresh()}
-	key:=func(k uintptr){u("SendMessageW",hwnd,0x100,k,0);refresh()}
+	key:=func(k uintptr){u("keybd_event",k,0,0,0);u("SendMessageW",hwnd,0x100,k,0);u("keybd_event",k,0,2,0);refresh()}
 	check:=func(ok bool, what string){t.Helper();if !ok{t.Fatalf("%s: %s",what,status)}}
 	// Right-side workspace tabs are direct, keyboard-orderable panel entry points.
 	click("Scene",149)
