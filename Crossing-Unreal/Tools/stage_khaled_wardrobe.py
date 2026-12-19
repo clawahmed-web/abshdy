@@ -51,8 +51,8 @@ def main():
     # original source body remains untouched; this panel only fills the visible
     # triangular chest opening in the reversible candidate.
     # Only fill the triangular lower opening; do not cover the full vest front.
-    panel_rows = ((7.0, .6), (9.0, 2.0), (12.0, 3.5),
-                  (15.0, 5.0), (18.0, 6.3))
+    panel_rows = ((7.0, .5), (9.0, 3.0), (12.0, 5.0),
+                  (15.0, 7.5), (18.0, 9.0), (20.0, 8.0))
     for side in (-1.0, 1.0):
         side_base = len(verts)
         for z, half_width in panel_rows:
