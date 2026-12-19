@@ -71,3 +71,8 @@ Then add a separately reviewed coding-agent adapter that talks only to the local
 - A workflow run is finite. The checkpoint enables a later run to resume reporting, but this increment does not create an infinite background process.
 - The current local PC runner is not registered by this commit; the owner must complete the GitHub runner setup once.
 - Physical Android, microphone, acoustic TTS and real model-quality checks still require their respective device acceptance tests.
+
+
+## Checkpoint resume semantics
+
+The engine validates the saved checkpoint schema, repository identity, branch name and full Git commit SHA before calling it resumable. It always re-reads the patch ledger from the checked-out source; old counts are historical evidence only and are never used to skip current work. A branch change or malformed/foreign checkpoint starts a fresh checkpoint rather than resuming the wrong work. The prior next-item ID and whether HEAD advanced are included in the status report.
