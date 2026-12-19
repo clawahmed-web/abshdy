@@ -32,7 +32,7 @@ jobs:
         working-directory: Crossing-Unreal
         run: |
           mkdir -p /tmp/khaled-smoke
-          /opt/blender/blender --background --factory-startup --python Tools/make_blender_export_fixture.py -- --out /tmp/khaled-smoke/Input.blend --textures /tmp/khaled-smoke/Textures
+          /opt/blender/blender --background --factory-startup --python Tools/make_blender_export_fixture.py -- --out /tmp/khaled-smoke/Input.blend --textures /tmp/khaled-smoke/SourceTextures
       - name: Test TGA fallback inside Blender
         working-directory: Crossing-Unreal
         run: |
