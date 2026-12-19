@@ -781,3 +781,11 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 
 
 G6 adds real loopback TLS integration regression using a generated ephemeral test certificate, reference bridge and mock local assistant API. Checks trust rejection, invalid token, capabilities, malformed JSON, extra tool fields, oversize payload, successful text task and expiry. Bridge rejects malformed JSON and rechecks expiry before dispatch. Develop [49675952386](https://github.com/clawahmed-web/abshdy/actions/runs/49675952386) passed Node (257 passed, 2 skipped, 0 failed), both Android builds and unified APK publication. Real loopback TLS fixture test 158 passed. [Chromium 49675952389](https://github.com/clawahmed-web/abshdy/actions/runs/49675952389) and [OCR 49675952318](https://github.com/clawahmed-web/abshdy/actions/runs/49675952318) passed. [Unified release](https://github.com/clawahmed-web/abshdy/releases/tag/preview-ca827b261fec) includes a 397,259,947-byte APK. Physical handset, live Wikipedia and actual third-party assistant compatibility remain unverified; no automatic ChatGPT app integration.
+
+
+## Inserted PATCH-068-H3 — scoped device-control foundation (partial)
+
+- Added independent operation permissions and confirmation gates for permanent deletion and external sharing.
+- Added a guarded Android app launcher: it opens only apps in a reviewed non-financial package catalogue; unknown apps fail closed and recognizable banking/payment markers are blocked.
+- Added a Storage Access Framework gateway limited to user-selected `content://` URIs, with 10 MiB read/write bounds and confirmed document deletion.
+- No UI wiring, package catalogue population, physical-device verification, or CI pass is claimed. See `patches/PATCH-068-H3.md` and draft PR #4.
