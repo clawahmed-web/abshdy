@@ -244,3 +244,7 @@ The new PNG gate initially treated side profiles like frontal silhouettes and re
 
 ## Autonomous handoff checkpoint
 Added Docs/AUTONOMOUS_HANDOFF.md with exact branch/acceptance state, actual workstation evidence, export texture defect, visible character-art defects, regression counts, invariants and the next ordered execution sequence. This is a resume checkpoint, not a completion claim. Continue from the current crossing-unreal HEAD; preserve story and live OpeningDemo. Fully accepted patches remain 0/100.
+
+
+## Khaled source-mesh audit — outfit correction preparation (partial)
+Added a non-destructive Blender source-FBX inventory that captures mesh/material names, topology counts, vertex groups, armature bindings and world-space bounds. The integrated batch now runs this inventory before the five candidate stages and validates the JSON report. Added four unit tests; 5/5 direct classification assertions passed locally. This is diagnostic source work only: no mesh was hidden/deleted, no art defect is claimed fixed, and Blender import must be rerun on the workstation. It is specifically intended to identify the original polo/hair meshes accurately before a reversible visibility correction.
