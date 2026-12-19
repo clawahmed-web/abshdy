@@ -1,17 +1,17 @@
-# PhotoForge3D source reconciliation — V0.18-O
+# PhotoForge3D source reconciliation — V0.18-P
 
 - Branch: photoforge-3d
-- Source commit: 2a648b9228de118cdc976b3b7b7f7ca8ea6e1ab0
-- Source files: 110; previous 107 retained, three added, no source removals.
-- Added: source/scene_gizmo18.go, source/scene_gizmo18_test.go, source/scene_gizmo18_windows.go.
-- Modified: scene interaction/history, main window input/drawing, outliner reset, transform UI status, native scene widget tests.
-- CI: https://github.com/clawahmed-web/abshdy/actions/runs/50474644494 — success.
-- Go: 176 distinct test/subtest names, 528 PASS lines over three regression runs.
+- Source commit: bd0965e147f29fc08963ebfb7e47dd4b1277c48b
+- Source files: 110 verified; five existing files updated, no source files removed or added.
+- Layout: persistent left/right/top panel widths/heights; responsive minimum 420 px viewport; version-1 layout migration to version 2.
+- Native Windows tests: all three splitter drags, reset, Move/Rotate/Scale gizmos, undo and Escape cancellation passed 3/3.
+- CI: https://github.com/clawahmed-web/abshdy/actions/runs/50475374717 — success.
+- Go: 178 distinct test/subtest names, 534 PASS lines over three regression runs.
 - Python: 10/10.
-- Native Windows: x64 build, empty/loaded startup, scene widgets, persistence fixtures, Move/Rotate/Scale viewport drags, undo and Escape cancellation passed; native scene-widget test 3/3.
-- EXE: https://github.com/clawahmed-web/abshdy/releases/download/photoforge-build-2a648b9228de/PhotoForge3D.exe
-- Size: 7,079,936 bytes
-- SHA256: 905f5e9731665a383cb8c571a5b209800b8703d3069faff43f10eef3323fbb02
-- Release: https://github.com/clawahmed-web/abshdy/releases/tag/photoforge-build-2a648b9228de
+- Windows x64 build, empty/loaded startup, native GUI and persistence passed.
+- EXE: https://github.com/clawahmed-web/abshdy/releases/download/photoforge-build-bd0965e147f2/PhotoForge3D.exe
+- Size: 7,087,104 bytes
+- SHA256: ccbc357541c9477a6b6ac5c64bda3670ee6e2d6534bc791439fdc953e83a1395
+- Release: https://github.com/clawahmed-web/abshdy/releases/tag/photoforge-build-bd0965e147f2
 - Exact Git blob inventory: V018_SOURCE_GIT_BLOBS.txt
-- Not certified: rig-aware transforms, per-axis scale, snapping, local/world coordinate modes, GPU performance, live AI inference, full resizable dock UI.
+- Not certified: free-form docking, detached panels, GPU hardware performance, live AI inference.

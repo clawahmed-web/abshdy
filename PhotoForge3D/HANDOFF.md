@@ -106,3 +106,21 @@ Next: V0.18-P — resizable dock panels with persistent widths/heights, responsi
 
 ## V0.18-P continuation
 Continue on photoforge-3d from source commit 2a648b9228de118cdc976b3b7b7f7ca8ea6e1ab0 (documentation-only commit may follow). Read AGENTS.md, ROADMAP_500.md and QUALITY_STANDARDS.md first. Implement resizable left/right/top workspace panels with drag splitters, minimum viewport constraints, persistent layout widths/heights, version-1 settings migration, and native HWND splitter drag tests. Preserve the existing workspace, transform gizmos, color workflow, keychain primitive and project data. Keep panel resize preferences separate from .pf3d project files. Commit each patch separately, run Go tests three times, Python tests, Windows x64 build, native HWND tests and publish a separate PhotoForge release. Do not claim GPU or live AI quality.
+
+
+## V0.18-P — Persistent resizable workspace panels (functionally verified 2026-12-19)
+- Added left reference, right properties, and top shelf splitters; all three can be resized by dragging their edges.
+- Width/height preferences are stored separately in runtime layout18.json, never inside the .pf3d project.
+- Layout settings upgraded from version 1 to version 2 with automatic migration that preserves the old visibility toggles.
+- Responsive panel sizing preserves at least 420 px of viewport width at supported window sizes; temporary constraints do not overwrite the user's saved widths.
+- Escape and mouse-capture loss cancel a splitter drag; release commits the new preference. Reset restores the default layout.
+- Native Windows tests send actual WM mouse messages to all three splitters and verify persisted left/right/top values and reset.
+
+Source commit: bd0965e147f29fc08963ebfb7e47dd4b1277c48b. GitHub Actions run 50475374717 completed successfully. Linux Go regression: 178 distinct test/subtest names, 534 PASS lines across three runs; Python 10/10. Windows x64 build, empty-project startup/close, loaded-project preview, native scene widgets, layout splitter drags, Move/Rotate/Scale gizmos, undo/cancel and six persistence fixtures passed. Native Test18NativeSceneWidgets passed 3/3.
+Windows EXE: https://github.com/clawahmed-web/abshdy/releases/download/photoforge-build-bd0965e147f2/PhotoForge3D.exe; 7,087,104 bytes; SHA256 ccbc357541c9477a6b6ac5c64bda3670ee6e2d6534bc791439fdc953e83a1395. Release: https://github.com/clawahmed-web/abshdy/releases/tag/photoforge-build-bd0965e147f2. CI evidence: https://github.com/clawahmed-web/abshdy/actions/runs/50475374717.
+Source inventory: 110 files; five existing source files updated, no source files removed or added. Exact Git blob inventory is V018_SOURCE_GIT_BLOBS.txt.
+Limitations: panel resizing is not free-form docking; panel types cannot yet be tab-docked or detached into separate windows. No GPU benchmark or live AI inference was performed.
+Next: V0.18-Q — professional workspace visual redesign, tabbed/dockable panel groups and keyboard-accessible panel navigation.
+
+## V0.18-Q continuation
+Continue on photoforge-3d from source commit bd0965e147f29fc08963ebfb7e47dd4b1277c48b (documentation-only commit may follow). Read AGENTS.md, ROADMAP_500.md, PATCH_PLAN.md and QUALITY_STANDARDS.md first. Next implement a clear professional workspace visual system, tabbed/dockable panel groups and keyboard-accessible panel navigation. Preserve resizable splitters and layout v2 migration, scene gizmos, color workflow, keychain part, project persistence and all previous features. Keep user layout settings outside .pf3d project data. Each patch must change code, be committed separately, run Go tests three times, Python tests, native Windows checks and publish a release. No unsupported GPU/AI claims.

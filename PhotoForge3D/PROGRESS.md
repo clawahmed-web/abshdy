@@ -136,3 +136,18 @@ Windows EXE: https://github.com/clawahmed-web/abshdy/releases/download/photoforg
 Source inventory: 110 files; all previous 107 retained, three new files added (scene_gizmo18.go, scene_gizmo18_test.go, scene_gizmo18_windows.go); no source files removed. Exact Git blob inventory is V018_SOURCE_GIT_BLOBS.txt.
 Limitations: transform handles use projected screen-space axes/rings, uniform scaling only; no local-vs-world coordinate toggle, snapping, numeric drag readout, per-axis scaling or rig-aware transforms. The professional dockable/resizable workspace is still pending. No RTX/GPU performance benchmark or live neural inference was performed.
 Next: V0.18-P — resizable dock panels with persistent widths/heights, responsive minimum viewport constraints, splitter drag/cancel transactions and versioned layout migration.
+
+
+## V0.18-P — Persistent resizable workspace panels (functionally verified 2026-12-19)
+- Added left reference, right properties, and top shelf splitters; all three can be resized by dragging their edges.
+- Width/height preferences are stored separately in runtime layout18.json, never inside the .pf3d project.
+- Layout settings upgraded from version 1 to version 2 with automatic migration that preserves the old visibility toggles.
+- Responsive panel sizing preserves at least 420 px of viewport width at supported window sizes; temporary constraints do not overwrite the user's saved widths.
+- Escape and mouse-capture loss cancel a splitter drag; release commits the new preference. Reset restores the default layout.
+- Native Windows tests send actual WM mouse messages to all three splitters and verify persisted left/right/top values and reset.
+
+Source commit: bd0965e147f29fc08963ebfb7e47dd4b1277c48b. GitHub Actions run 50475374717 completed successfully. Linux Go regression: 178 distinct test/subtest names, 534 PASS lines across three runs; Python 10/10. Windows x64 build, empty-project startup/close, loaded-project preview, native scene widgets, layout splitter drags, Move/Rotate/Scale gizmos, undo/cancel and six persistence fixtures passed. Native Test18NativeSceneWidgets passed 3/3.
+Windows EXE: https://github.com/clawahmed-web/abshdy/releases/download/photoforge-build-bd0965e147f2/PhotoForge3D.exe; 7,087,104 bytes; SHA256 ccbc357541c9477a6b6ac5c64bda3670ee6e2d6534bc791439fdc953e83a1395. Release: https://github.com/clawahmed-web/abshdy/releases/tag/photoforge-build-bd0965e147f2. CI evidence: https://github.com/clawahmed-web/abshdy/actions/runs/50475374717.
+Source inventory: 110 files; five existing source files updated, no source files removed or added. Exact Git blob inventory is V018_SOURCE_GIT_BLOBS.txt.
+Limitations: panel resizing is not free-form docking; panel types cannot yet be tab-docked or detached into separate windows. No GPU benchmark or live AI inference was performed.
+Next: V0.18-Q — professional workspace visual redesign, tabbed/dockable panel groups and keyboard-accessible panel navigation.

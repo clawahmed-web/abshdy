@@ -1,16 +1,16 @@
-# PhotoForge3D — V0.18-O Windows x64 release
+# PhotoForge3D — V0.18-P Windows x64 release
 
-[Download PhotoForge3D.exe](https://github.com/clawahmed-web/abshdy/releases/download/photoforge-build-2a648b9228de/PhotoForge3D.exe)
+[Download PhotoForge3D.exe](https://github.com/clawahmed-web/abshdy/releases/download/photoforge-build-bd0965e147f2/PhotoForge3D.exe)
 
-[Release and SHA256SUMS](https://github.com/clawahmed-web/abshdy/releases/tag/photoforge-build-2a648b9228de) · [Successful Windows and regression CI](https://github.com/clawahmed-web/abshdy/actions/runs/50474644494)
+[Release and SHA256SUMS](https://github.com/clawahmed-web/abshdy/releases/tag/photoforge-build-bd0965e147f2) · [Successful Windows and regression CI](https://github.com/clawahmed-web/abshdy/actions/runs/50475374717)
 
-- Source commit: 2a648b9228de118cdc976b3b7b7f7ca8ea6e1ab0
-- EXE size: 7,079,936 bytes
-- SHA256: 905f5e9731665a383cb8c571a5b209800b8703d3069faff43f10eef3323fbb02
-- Source files: 110 verified; all previous 107 retained, three added
-- Regression: 176 distinct Go test/subtest names (528 PASS lines) across three runs; Python 10/10
-- Native Windows: x64 build, empty/loaded startup, native scene widgets and persistence passed; Move/Rotate/Scale viewport drags, undo and Escape cancel verified in three cycles.
+- Source commit: bd0965e147f29fc08963ebfb7e47dd4b1277c48b
+- EXE size: 7,087,104 bytes
+- SHA256: ccbc357541c9477a6b6ac5c64bda3670ee6e2d6534bc791439fdc953e83a1395
+- Source files: 110 verified; five existing files updated, no source removals/additions
+- Regression: 178 distinct Go test/subtest names (534 PASS lines) across three runs; Python 10/10
+- Native Windows: x64 build, empty/loaded startup, three splitter drags, reset, scene gizmos, undo/cancel, quick tools and persistence passed in three cycles.
 
-New: selected-object viewport gizmos with axis move handles, axis rotation rings and uniform scale handles. Dragging commits one undo transaction; Escape/capture loss cancels. Rest, hidden-object and rig guards remain active.
+New: persistent resizable left/right/top panels, responsive minimum viewport width and automatic migration from version-1 layout preferences to version 2.
 
-Limits: no rig-aware transforms, per-axis scale, snapping, local/world coordinate toggle, resizable dock panels, live AI or hardware GPU certification. See handoff/V018_O.md.
+Limits: free-form tab docking, detached panels, GPU benchmark and live AI inference remain pending. See handoff/V018_P.md.
