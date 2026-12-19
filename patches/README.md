@@ -290,3 +290,5 @@ G6 verification: Develop [49675952386](https://github.com/clawahmed-web/abshdy/a
 
 
 H5 follow-up: allowlisted audit outcomes, sanitized persisted fields, and unit-test cases for privacy-safe error mapping added. Build/CI and physical provider round trips remain unverified.
+
+Device launch gate follow-up: app chooser and manual ChatGPT handoff now use the fail-closed gateway; only the reviewed ChatGPT package is allowlisted. Other apps remain blocked pending catalogue review.
