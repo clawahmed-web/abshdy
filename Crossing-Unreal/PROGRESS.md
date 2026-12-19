@@ -240,3 +240,7 @@ Reviewed the uploaded full RAR, including the actual eight Blender 4.0.2 renders
 
 ## P020 review-integrity gate validated against the actual workstation images
 The new PNG gate initially treated side profiles like frontal silhouettes and rejected Reference_Left/Right. Adjusted the framing threshold by view (12% side, 18% front/back), added a narrow-profile regression fixture, and reran: 7/7 Python tests passed. Ran the validator against the eight actual 900×1100 PNGs extracted from the uploaded RAR: PASS, all eight images present, readable and correctly framed. This verifies render-file integrity only; it does not repair the cap-like hair, polo remnants, tunic gap or approve Khaled.
+
+
+## Autonomous handoff checkpoint
+Added Docs/AUTONOMOUS_HANDOFF.md with exact branch/acceptance state, actual workstation evidence, export texture defect, visible character-art defects, regression counts, invariants and the next ordered execution sequence. This is a resume checkpoint, not a completion claim. Continue from the current crossing-unreal HEAD; preserve story and live OpeningDemo. Fully accepted patches remain 0/100.
