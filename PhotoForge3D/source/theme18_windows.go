@@ -2,6 +2,8 @@
 
 package main
 
+var focusedPanelTab18 = 0
+
 func tabButton18(dc uintptr, x, y, w, h int, label string, active bool, fn func()) {
 	theme := DefaultTheme18()
 	r := R(x, y, w, h)
@@ -14,6 +16,26 @@ func tabButton18(dc uintptr, x, y, w, h int, label string, active bool, fn func(
 	textWidth := len([]rune(label)) * 7
 	txt(dc, x+max(2, (w-textWidth)/2), y+(h-17)/2, label, theme.Text, true)
 	buttons = append(buttons, Button{r, label, fn, active})
+}
+
+func focusPanelTabOutline18(dc uintptr, x, y, w, h int) {
+	accent := DefaultTheme18().Accent
+	fill(dc, R(x, y, w, 2), accent)
+	fill(dc, R(x, y+h-2, w, 2), accent)
+	fill(dc, R(x, y, 2, h), accent)
+	fill(dc, R(x+w-2, y, 2, h), accent)
+}
+
+func activePanelTabIndex18() int {
+	switch panel {
+	case "generate": return PanelTabIndex18("generate")
+	case "edit": return PanelTabIndex18("edit")
+	case "layers": return PanelTabIndex18("layers")
+	case "model": return PanelTabIndex18("model")
+	case "view": return PanelTabIndex18("view")
+	case "studio15": return PanelTabIndex18("scene")
+	default: return focusedPanelTab18
+	}
 }
 
 func panelTabActive18(key string) bool {
@@ -35,6 +57,7 @@ func panelTabActive18(key string) bool {
 }
 
 func activatePanelTab18(key string) {
+	if i := PanelTabIndex18(key); i >= 0 { focusedPanelTab18 = i }
 	switch key {
 	case "generate":
 		panel = "generate"
