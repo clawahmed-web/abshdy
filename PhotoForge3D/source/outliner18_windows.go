@@ -19,6 +19,8 @@ func resetOutliner18() {
 	studioObject, studioOffset = 0, 0
 	transformPage18,transformMode18=false,0
 	sceneRest18=false
+	sceneGizmoActive18=false
+	sceneGizmoDrag18=SceneGizmoDrag18{}
 	transformHistory18.Clear()
 }
 

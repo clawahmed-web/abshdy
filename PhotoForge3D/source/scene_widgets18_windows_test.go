@@ -3,6 +3,7 @@
 package main
 
 import (
+	"fmt"
 	"math"
 	"path/filepath"
 	"reflect"
@@ -23,6 +24,7 @@ func Test18NativeSceneWidgets(t *testing.T) {
 	oldGPU, oldRecovery := gpu18Enabled, recoveryOn17
 	oldAdvanced, oldEngine, oldPaint := advancedShelf18, engineMode, paintIndex
 	oldModelPage, oldModelKind := modelPage, modelKind
+	oldTransformPage, oldTransformMode := transformPage18, transformMode18
 	oldCamera := camera
 	gpu18Enabled, recoveryOn17 = false, false
 	advancedShelf18 = false
@@ -30,6 +32,7 @@ func Test18NativeSceneWidgets(t *testing.T) {
 		gpu18Enabled, recoveryOn17 = oldGPU, oldRecovery
 		advancedShelf18, engineMode, paintIndex = oldAdvanced, oldEngine, oldPaint
 		modelPage, modelKind = oldModelPage, oldModelKind
+		transformPage18, transformMode18 = oldTransformPage, oldTransformMode
 		camera = oldCamera
 	}()
 	p:=sceneFixture18M(t,0)
@@ -64,6 +67,16 @@ func Test18NativeSceneWidgets(t *testing.T) {
 		l:=uintptr(uint32(uint16(x))|uint32(uint16(y))<<16)
 		u("SendMessageW",hwnd,0x201,1,l)
 		u("SendMessageW",hwnd,0x202,0,l)
+		refresh()
+	}
+	dragPoint := func(x1, y1, x2, y2 int) {
+		t.Helper()
+		l1 := uintptr(uint32(uint16(x1)) | uint32(uint16(y1))<<16)
+		l2 := uintptr(uint32(uint16(x2)) | uint32(uint16(y2))<<16)
+		u("SendMessageW", hwnd, 0x201, 1, l1)
+		if !sceneGizmoActive18 { t.Fatal("viewport gizmo did not capture the drag") }
+		u("SendMessageW", hwnd, 0x200, 1, l2)
+		u("SendMessageW", hwnd, 0x202, 0, l2)
 		refresh()
 	}
 	click:=func(label string, y int){
@@ -111,6 +124,51 @@ func Test18NativeSceneWidgets(t *testing.T) {
 	check(ObjectTransformAt18(studio,1).Move.X==0,"undo")
 	click("Redo 1",645)
 	check(ObjectTransformAt18(studio,1)==changed,"redo")
+	// Exercise the actual production mouse-message path for all three gizmo modes.
+	for mode := 0; mode <= 2; mode++ {
+		transformMode18 = mode
+		refresh()
+		geom, e := SceneGizmoGeometry18(mesh, studio, camera, int(viewport.R-viewport.L), int(viewport.B-viewport.T), studioObject, mode, false)
+		if e != nil { t.Fatal("scene gizmo geometry", mode, e) }
+		axis := 0
+		if !geom.Visible[axis] { axis = 1 }
+		var sx, sy, ex, ey float64
+		if mode == 1 {
+			ring := geom.Rings[axis]
+			sx, sy = (ring[7].X+ring[8].X)/2, (ring[7].Y+ring[8].Y)/2
+			ex, ey = ring[12].X, ring[12].Y
+		} else {
+			sx = geom.Origin.X + (geom.Ends[axis].X-geom.Origin.X)*.7
+			sy = geom.Origin.Y + (geom.Ends[axis].Y-geom.Origin.Y)*.7
+			ex = sx + (geom.Ends[axis].X-geom.Origin.X)*.35
+			ey = sy + (geom.Ends[axis].Y-geom.Origin.Y)*.35
+		}
+		beforeDrag := ObjectTransformAt18(studio, studioObject)
+		dragPoint(int(viewport.L)+int(sx), int(viewport.T)+int(sy), int(viewport.L)+int(ex), int(viewport.T)+int(ey))
+		afterDrag := ObjectTransformAt18(studio, studioObject)
+		check(afterDrag != beforeDrag, fmt.Sprintf("native gizmo mode %d changed transform", mode))
+		n, _ := transformHistory18.Counts()
+		check(n == 2, fmt.Sprintf("native gizmo mode %d commits one undo entry", mode))
+		sceneHistoryStep18(false)
+		refresh()
+		check(ObjectTransformAt18(studio, studioObject) == beforeDrag, fmt.Sprintf("native gizmo mode %d undo restores prior state", mode))
+	}
+	// Escape cancels a live drag without committing or leaving a partial transform.
+	transformMode18 = 0
+	refresh()
+	cancelGeom, e := SceneGizmoGeometry18(mesh, studio, camera, int(viewport.R-viewport.L), int(viewport.B-viewport.T), studioObject, 0, false)
+	if e != nil { t.Fatal(e) }
+	cancelAxis := 0
+	if !cancelGeom.Visible[cancelAxis] { cancelAxis = 1 }
+	csx := cancelGeom.Origin.X + (cancelGeom.Ends[cancelAxis].X-cancelGeom.Origin.X)*.7
+	csy := cancelGeom.Origin.Y + (cancelGeom.Ends[cancelAxis].Y-cancelGeom.Origin.Y)*.7
+	cbefore := ObjectTransformAt18(studio, studioObject)
+	cl := uintptr(uint32(uint16(int(viewport.L)+int(csx))) | uint32(uint16(int(viewport.T)+int(csy)))<<16)
+	u("SendMessageW", hwnd, 0x201, 1, cl)
+	u("SendMessageW", hwnd, 0x200, 1, cl+uintptr(12))
+	u("SendMessageW", hwnd, 0x100, 0x1b, 0)
+	refresh()
+	check(!sceneGizmoActive18 && ObjectTransformAt18(studio, studioObject) == cbefore, "Escape cancels the active gizmo transaction")
 	click("View: Scene",414)
 	click("+",557)
 	check(sceneRest18&&ObjectTransformAt18(studio,1)==changed,"rest blocks mutation")

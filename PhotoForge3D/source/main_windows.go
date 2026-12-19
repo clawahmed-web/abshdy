@@ -951,6 +951,7 @@ func draw(dc uintptr, w, h int) {
 			if sceneRestActive18(){label="Rest view | inspection only; export uses scene"}
 			if studioObject>=0&&studioObject<len(studio.Objects){label+=" | "+outlinerShort18(studio.Objects[studioObject].Name,22)}
 			txt(dc,vx+12,vy+34,label,0xf2b16b,true)
+			drawSceneGizmo18(dc)
 		}
 	} else {
 		dib(dc, vx, vy, vw, vh, rw, rh, viewportRender18(dm, c, rw, rh, wire, photo, edit, selected))
@@ -1584,6 +1585,13 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 			}
 		}
 		if in(viewport, x, y) {
+			if m == 0x201 && startSceneGizmoDrag18(x,y) {
+				dragging = true
+				moved = false
+				lastX, lastY = x, y
+				u("SetCapture", h)
+				return 0
+			}
 			if m == 0x201 && sceneSelectClick18(x,y){return 0}
 			if m == 0x201 && regionClick17(x, y) {
 				return 0
@@ -1668,7 +1676,9 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 			dx, dy := x-lastX, y-lastY
 			if dx != 0 || dy != 0 {
 				moved = true
-				if gizmoAxis >= 0 {
+				if sceneGizmoActive18 {
+					updateSceneGizmoDrag18(x, y)
+				} else if gizmoAxis >= 0 {
 					dragGizmo(dx, dy)
 				} else if uvDragging {
 					dragUV(dx, dy)
@@ -1710,6 +1720,9 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 		}
 		return 0
 	case 0x202, 0x205:
+		if sceneGizmoActive18 {
+			finishSceneGizmoDrag18(true)
+		}
 		gizmoAxis = -1
 		uvDragging = false
 		if dragging {
@@ -1725,6 +1738,9 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 		}
 		return 0
 	case 0x215:
+		if sceneGizmoActive18 {
+			finishSceneGizmoDrag18(false)
+		}
 		gizmoAxis = -1
 		uvDragging = false
 		transformDrag = false
@@ -1793,6 +1809,13 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 				panel = "edit"
 				invalidate()
 			case 0x1b:
+				if sceneGizmoActive18 {
+					finishSceneGizmoDrag18(false)
+					dragging = false
+					u("ReleaseCapture")
+					invalidate()
+					return 0
+				}
 				dragMode = "orbit"
 				invalidate()
 			case 'F':
@@ -1843,7 +1866,7 @@ func main() {
 	}
 	font = g("CreateFontW", i32(-16), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
 	smallFont = g("CreateFontW", i32(-14), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
-	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-N | Simplified Studio"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
+	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-O | Interactive Scene Studio"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
 	if hwnd == 0 {
 		return
 	}

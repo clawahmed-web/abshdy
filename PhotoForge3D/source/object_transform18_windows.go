@@ -11,6 +11,7 @@ func sceneTransformMode18(mode int) {
 	if busy || !studioReady() || mode<0 || mode>2 {return}
 	studioRename,outlinerEditing18=false,false
 	transformPage18,transformMode18=true,mode
+	setStatus([]string{"Move gizmo active — drag X, Y or Z", "Rotate rings active — drag a colored ring", "Uniform scale active — drag X, Y or Z"}[mode])
 	invalidate()
 }
 

@@ -112,6 +112,36 @@ func (h *TransformHistory18) Apply(m Mesh,s StudioScene,t ObjectTransform18)(Stu
 	h.redo=nil
 	return out,nil
 }
+// Commit a live viewport drag as one undoable operation, not one entry per mouse move.
+func (h *TransformHistory18) Commit(m Mesh, s StudioScene, before, after ObjectTransform18) error {
+	if before.Object != after.Object || before.Object < 0 || before.Object >= len(s.Objects) {
+		return errors.New("Invalid transform transaction")
+	}
+	if err := s.Check(m); err != nil {
+		return err
+	}
+	if ObjectTransformAt18(s, after.Object) != after {
+		return errors.New("Scene transform changed before transaction commit")
+	}
+	if _, err := SetObjectTransform18(m, s, before); err != nil {
+		return err
+	}
+	fp := studioFingerprint(m, true)
+	if h.fingerprint != fp {
+		h.Clear()
+		h.fingerprint = fp
+	}
+	if before == after {
+		return nil
+	}
+	h.undo = append(h.undo, transformChange18{before, after})
+	if len(h.undo) > transformHistoryLimit18 {
+		h.undo = h.undo[len(h.undo)-transformHistoryLimit18:]
+	}
+	h.redo = nil
+	return nil
+}
+
 // Reject stale history before changing either the scene or the stack.
 func(h *TransformHistory18) Step(m Mesh,s StudioScene,redo bool)(StudioScene,error){
 	if h.fingerprint!=studioFingerprint(m,true){return s,errors.New("Transform history belongs to a different rest mesh")}
