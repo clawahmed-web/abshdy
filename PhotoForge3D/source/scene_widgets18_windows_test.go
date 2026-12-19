@@ -23,12 +23,14 @@ func Test18NativeSceneWidgets(t *testing.T) {
 	oldGPU, oldRecovery := gpu18Enabled, recoveryOn17
 	oldAdvanced, oldEngine, oldPaint := advancedShelf18, engineMode, paintIndex
 	oldModelPage, oldModelKind := modelPage, modelKind
+	oldCamera := camera
 	gpu18Enabled, recoveryOn17 = false, false
 	advancedShelf18 = false
 	defer func() {
 		gpu18Enabled, recoveryOn17 = oldGPU, oldRecovery
 		advancedShelf18, engineMode, paintIndex = oldAdvanced, oldEngine, oldPaint
 		modelPage, modelKind = oldModelPage, oldModelKind
+		camera = oldCamera
 	}()
 	p:=sceneFixture18M(t,0)
 	layout18=DefaultLayout18()
@@ -182,16 +184,13 @@ func Test18NativeSceneWidgets(t *testing.T) {
 	click("Add", 185)
 	click("Keychain ring (vertical loop)", 437)
 	beforeRing := len(mesh.F)
+	camera = Camera{Yaw: 25, Pitch: 18, Zoom: 1}
 	viewW, viewH := int(viewport.R-viewport.L), int(viewport.B-viewport.T)
-	_, _, viewDir := basis(camera.Yaw, camera.Pitch)
 	placedOnSurface := false
 	for _, face := range mesh.F {
-		if faceNormal(mesh, face).dot(viewDir) <= 0 {
-			continue
-		}
 		screen := project(faceCenter(mesh, face), camera, viewW, viewH)
 		if _, _, ok := PickFace(mesh, camera, viewW, viewH, screen.X, screen.Y); ok {
-			clickPoint(int(viewport.L)+int(screen.X), int(viewport.T)+int(screen.Y))
+			modelClick(int(viewport.L)+int(screen.X), int(viewport.T)+int(screen.Y))
 			placedOnSurface = true
 			break
 		}
