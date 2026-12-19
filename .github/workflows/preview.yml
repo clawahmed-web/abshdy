@@ -75,7 +75,7 @@ jobs:
         run: |
           set -euo pipefail
           apk=android/app/build/outputs/apk/debug/app-debug.apk
-          unzip -p "$apk" assets/models/qwen3_4b_mixed_int4.litertlm | sha256sum | grep -F "2a72330b504a6596d53a2c00923c57173b10f1b83e6a541213ffec08d1fc5de8"
+          unzip -p "$apk" assets/models/qwen3_4b_mixed_int4.litertlm | sha256sum | grep -F "f0794bc77efeaaf4f7af815f04c483b19b8f2ae4a102cef1b7b760a25848a18e"
           unzip -p "$apk" assets/models/LICENSE-Apache-2.0.txt | grep -F "Apache License"
       - name: Verify local APK has no Internet permission
         run: |
@@ -95,7 +95,7 @@ jobs:
           aapt="$ANDROID_HOME/build-tools/35.0.0/aapt"
           "$aapt" dump permissions "$apk" | grep -F android.permission.INTERNET
           "$aapt" dump badging "$apk" | grep -F "package: name='com.abshdy.app'"
-          unzip -p "$apk" assets/models/Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm | sha256sum | grep -F "2a72330b504a6596d53a2c00923c57173b10f1b83e6a541213ffec08d1fc5de8"
+          unzip -p "$apk" assets/models/qwen3_4b_mixed_int4.litertlm | sha256sum | grep -F "2a72330b504a6596d53a2c00923c57173b10f1b83e6a541213ffec08d1fc5de8"
       - name: Upload unified APK
         uses: actions/upload-artifact@v4
         with:
