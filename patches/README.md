@@ -287,3 +287,6 @@ G6 verification: Develop [49675952386](https://github.com/clawahmed-web/abshdy/a
 ## Inserted PATCH-068-H5 — provider-safe file outcomes and operation audit (partial)
 
 [PATCH-068-H5](PATCH-068-H5.md): [~] Adds local operation-only audit logging for selected-file READ/WRITE/DELETE and normalized provider error categories. The log is bounded to 40 records and excludes file contents and identifying file/provider metadata. Build/CI and physical local/cloud-provider round trips remain unverified.
+
+
+H5 follow-up: allowlisted audit outcomes, sanitized persisted fields, and unit-test cases for privacy-safe error mapping added. Build/CI and physical provider round trips remain unverified.
