@@ -25,3 +25,5 @@ A follow-up source review found and closed a direct app-launch path in the app c
 
 
 - A local isolated Kotlin compiler smoke check passed for the device permission policy and audit outcome mapping. This was a small standalone check, not the Android Gradle build and not execution of the repository's JUnit suite.
+
+- Adds a Tools-page viewer for the latest 40 file operations. The viewer displays only local timestamp, operation and fixed outcome label; it has no file/path/provider metadata.
