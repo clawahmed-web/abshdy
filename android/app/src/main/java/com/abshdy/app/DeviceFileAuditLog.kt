@@ -37,10 +37,20 @@ internal class DeviceFileAuditLog(context: Context) {
         val start = (entries.length() - DeviceFileAuditPolicy.MAX_ENTRIES).coerceAtLeast(0)
         for (index in start until entries.length()) {
             val entry = entries.optJSONObject(index) ?: continue
+            val oldOperation = when (entry.optString("operation")) {
+                "READ", "WRITE", "DELETE" -> entry.optString("operation")
+                else -> "OTHER"
+            }
+            val oldOutcome = when (entry.optString("outcome")) {
+                "SUCCESS", "PERMISSION_DENIED", "INVALID_SELECTION", "SIZE_LIMIT",
+                "CONFIRMATION_REQUIRED", "PROVIDER_UNSUPPORTED", "PROVIDER_IO",
+                "PROVIDER_REJECTED", "PROVIDER_ERROR" -> entry.optString("outcome")
+                else -> "PROVIDER_ERROR"
+            }
             bounded.put(JSONObject().apply {
-                put("at", entry.optLong("at"))
-                put("operation", entry.optString("operation", "OTHER"))
-                put("outcome", entry.optString("outcome", "PROVIDER_ERROR"))
+                put("at", entry.optLong("at").coerceAtLeast(0L))
+                put("operation", oldOperation)
+                put("outcome", oldOutcome)
             })
         }
         preferences.edit().putString(KEY_ENTRIES, bounded.toString()).apply()
