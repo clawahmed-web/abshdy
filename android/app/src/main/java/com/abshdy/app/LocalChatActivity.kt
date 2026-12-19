@@ -362,6 +362,7 @@ class LocalChatActivity : Activity() {
         toolsPanel.addView(button("قراءة ملف نصي / Read selected text file") { chooseDeviceFileRead() })
         toolsPanel.addView(button("تصدير المحادثة / Export chat to file") { chooseDeviceFileExport() })
         toolsPanel.addView(button("حذف ملف محدد / Delete selected file") { chooseDeviceFileDelete() })
+        toolsPanel.addView(button("سجل عمليات الملفات / File activity log") { showDeviceFileAuditLog() })
         toolsPanel.addView(commandHelp)
         toolsPanel.addView(sectionLabel("العمليات تعمل محليًا ضمن صلاحيات Android. / Local actions use Android permissions."))
         pages[AssistantPage.HOME]=buildDashboard()
@@ -612,6 +613,35 @@ class LocalChatActivity : Activity() {
     }
     private fun deviceFileGrants(): Set<DevicePermission> =
         DevicePermission.values().filter { prefs.getBoolean("device_file_" + it.name, false) }.toSet()
+
+    private fun showDeviceFileAuditLog() {
+        val entries = DeviceFileAuditLog(this).readEntries()
+        if (entries.isEmpty()) {
+            AlertDialog.Builder(this)
+                .setTitle("سجل عمليات الملفات / File activity log")
+                .setMessage("لا توجد عمليات مسجلة حتى الآن. / No file operations recorded yet.")
+                .setPositiveButton("إغلاق / Close", null)
+                .show()
+            return
+        }
+        val formatter = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault())
+        val content = entries.asReversed().joinToString("\\n") { entry ->
+            val time = formatter.format(java.util.Date(entry.timestampMillis))
+            time + "  |  " + entry.operation + "  |  " + entry.outcome
+        }
+        val view = TextView(this).apply {
+            text = content
+            textSize = 13f
+            setTextIsSelectable(true)
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+        }
+        val scrollView = ScrollView(this).apply { addView(view) }
+        AlertDialog.Builder(this)
+            .setTitle("سجل عمليات الملفات — آخر 40 / File activity log — last 40")
+            .setView(scrollView)
+            .setPositiveButton("إغلاق / Close", null)
+            .show()
+    }
 
     private fun showDeviceFilePermissions() {
         val permissions = listOf(DevicePermission.FILE_READ, DevicePermission.FILE_WRITE, DevicePermission.FILE_DELETE)
