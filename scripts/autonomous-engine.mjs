@@ -1,7 +1,7 @@
 import { readFile, mkdir, rename, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
 const ROOT = process.cwd();
@@ -10,8 +10,8 @@ const STATE_FILE = path.join(STATE_DIR, 'state.json');
 
 export function parseLedger(markdown) {
   const items = [];
-  for (const line of markdown.split(/\\r?\\n/)) {
-    const match = line.match(/^\\s*(\\d+)\\.\\s+\\[([ x~])\\]\\s+(.*)$/i);
+  for (const line of markdown.split(/\r?\n/)) {
+    const match = line.match(/^\s*(\d+)\.\s+\[([ x~])\]\s+(.*)$/i);
     if (!match) continue;
     const marker = match[2].toLowerCase();
     items.push({
@@ -35,14 +35,14 @@ export function summarizeLedger(items) {
 }
 
 export function extractNextAction(patchNote) {
-  const lines = patchNote.split(/\\r?\\n/);
-  const index = lines.findIndex(line => /^\\s*Next:/i.test(line));
+  const lines = patchNote.split(/\r?\n/);
+  const index = lines.findIndex(line => /^\s*Next:/i.test(line));
   if (index < 0) return null;
-  return lines.slice(index).join(' ').replace(/^\\s*Next:\\s*/i, '').trim() || null;
+  return lines.slice(index).join(' ').replace(/^\s*Next:\s*/i, '').trim() || null;
 }
 
 async function readText(relativePath, fallback = '') {
-  try { return await readFile(path.join(ROOT, relativePath), 'utf8'); }
+  try { return await readFile(path.isAbsolute(relativePath) ? relativePath : path.join(ROOT, relativePath), 'utf8'); }
   catch { return fallback; }
 }
 
@@ -125,7 +125,7 @@ async function collectStatus({ doctor = false } = {}) {
     previousHead: previousState?.head ?? null
   };
   const temp = STATE_FILE + '.tmp';
-  await writeFile(temp, JSON.stringify(checkpoint, null, 2) + '\\n', { mode: 0o600 });
+  await writeFile(temp, JSON.stringify(checkpoint, null, 2) + '\n', { mode: 0o600 });
   await rename(temp, STATE_FILE);
   result.checkpoint = { path: STATE_FILE, previousHead: checkpoint.previousHead };
   return result;
@@ -135,7 +135,7 @@ async function main() {
   const command = process.argv[2] ?? 'status';
   const json = process.argv.includes('--json');
   if (!['status', 'doctor', 'resume'].includes(command)) {
-    process.stderr.write('Usage: node scripts/autonomous-engine.mjs [status|doctor|resume] [--json]\\n');
+    process.stderr.write('Usage: node scripts/autonomous-engine.mjs [status|doctor|resume] [--json]\n');
     process.exitCode = 2;
     return;
   }
@@ -146,21 +146,21 @@ async function main() {
       nextItem: result.progress.next
     };
   }
-  if (json) process.stdout.write(JSON.stringify(result, null, 2) + '\\n');
+  if (json) process.stdout.write(JSON.stringify(result, null, 2) + '\n');
   else {
-    process.stdout.write(`Abshdy Autonomous Engine — ${command}\\n`);
-    process.stdout.write(`Branch: ${result.runtime.branch ?? 'unknown'} | HEAD: ${result.runtime.head ?? 'unknown'}\\n`);
-    process.stdout.write(`Ledger: ${result.progress.verified}/${result.progress.total} verified, ${result.progress.partial} partial, ${result.progress.notStarted} not started\\n`);
-    process.stdout.write(`Next ledger item: ${result.progress.next ? `#${result.progress.next.id} ${result.progress.next.title}` : 'none'}\\n`);
-    process.stdout.write(`Latest recovery guidance: ${result.latestPatchNextAction ?? 'review latest patch note'}\\n`);
-    if (result.runtime.ollama) process.stdout.write(`Ollama: ${result.runtime.ollama.reachable ? 'reachable' : 'not reachable'}\\n`);
-    process.stdout.write('Code generation/application: disabled until the local Docker execution boundary is reviewed and explicitly enabled.\\n');
+    process.stdout.write(`Abshdy Autonomous Engine — ${command}\n`);
+    process.stdout.write(`Branch: ${result.runtime.branch ?? 'unknown'} | HEAD: ${result.runtime.head ?? 'unknown'}\n`);
+    process.stdout.write(`Ledger: ${result.progress.verified}/${result.progress.total} verified, ${result.progress.partial} partial, ${result.progress.notStarted} not started\n`);
+    process.stdout.write(`Next ledger item: ${result.progress.next ? `#${result.progress.next.id} ${result.progress.next.title}` : 'none'}\n`);
+    process.stdout.write(`Latest recovery guidance: ${result.latestPatchNextAction ?? 'review latest patch note'}\n`);
+    if (result.runtime.ollama) process.stdout.write(`Ollama: ${result.runtime.ollama.reachable ? 'reachable' : 'not reachable'}\n`);
+    process.stdout.write('Code generation/application: disabled until the local Docker execution boundary is reviewed and explicitly enabled.\n');
   }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   main().catch(error => {
-    process.stderr.write(`Autonomous Engine error: ${error.message}\\n`);
+    process.stderr.write(`Autonomous Engine error: ${error.message}\n`);
     process.exitCode = 1;
   });
 }
