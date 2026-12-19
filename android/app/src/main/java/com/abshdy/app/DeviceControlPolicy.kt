@@ -3,10 +3,10 @@ package com.abshdy.app
 /**
  * Central safety policy for the future Android device-control engine.
  *
- * This policy is deliberately separate from UI and Android execution APIs so it can be
- * tested without a device. It is a first guard, not a claim that package-name heuristics
- * can identify every financial app. The runtime must also use a maintained package
- * denylist and fail closed when an app cannot be classified safely.
+ * Package-name markers are only a secondary financial-app detector. App interaction
+ * fails closed unless the package is also present in a reviewed non-financial catalogue.
+ * The production catalogue must be maintained and tested against Egyptian banks,
+ * wallets and payment apps before broad device control is enabled.
  */
 internal enum class DeviceOperation {
     OPEN_APP,
@@ -37,9 +37,8 @@ internal object DeviceControlPolicy {
         "payment", "payments", "pay", "instapay", "vodafonecash",
         "orangecash", "etisalatcash", "wepay", "telda", "valu",
         "fawry", "aman", "masary", "cib", "qnb", "banquemisr",
-        "banquemisr", "nbe", "nationalbankofegypt", "alexbank",
-        "hsbc", "adib", "mashreq", "saib", "aaib", "creditagricole",
-        "abk", "fab", "bm", "meeza"
+        "nbe", "nationalbankofegypt", "alexbank", "hsbc", "adib",
+        "mashreq", "saib", "aaib", "creditagricole", "abk", "fab", "meeza"
     )
 
     private val destructiveOperations = setOf(
@@ -47,18 +46,24 @@ internal object DeviceControlPolicy {
         DeviceOperation.SEND_DATA_OUTSIDE_DEVICE
     )
 
-    /**
-     * Detect obvious financial apps from package IDs or visible labels.
-     * Production enforcement must supplement this with a reviewed package catalogue.
-     */
+    /** Secondary detection; this cannot replace a reviewed financial-app package catalogue. */
     fun isFinancialApp(target: DeviceAppTarget): Boolean {
         val identity = normalize(target.packageName) + normalize(target.label)
         return financialMarkers.any { marker -> identity.contains(marker) }
     }
 
-    /** Financial apps are excluded from all assistant-driven interaction, not just payments. */
-    fun mayInteractWithApp(target: DeviceAppTarget): Boolean =
-        target.packageName.isNotBlank() && !isFinancialApp(target)
+    /**
+     * Fail closed: the app must be reviewed as non-financial and must not match a
+     * financial marker. Unknown apps are not eligible for assistant-driven interaction.
+     */
+    fun mayInteractWithApp(
+        target: DeviceAppTarget,
+        reviewedNonFinancialPackages: Set<String>
+    ): Boolean {
+        val packageName = target.packageName.trim().lowercase()
+        if (packageName.isBlank() || isFinancialApp(target)) return false
+        return reviewedNonFinancialPackages.any { it.trim().lowercase() == packageName }
+    }
 
     fun requiredPermission(operation: DeviceOperation): DevicePermission = when (operation) {
         DeviceOperation.OPEN_APP -> DevicePermission.APP_LAUNCH
@@ -69,10 +74,7 @@ internal object DeviceControlPolicy {
         DeviceOperation.SEND_DATA_OUTSIDE_DEVICE -> DevicePermission.EXTERNAL_SHARING
     }
 
-    /**
-     * Routine, scoped actions can run without a confirmation on every step.
-     * Destructive or externally visible actions always require a fresh confirmation.
-     */
+    /** Routine scoped actions avoid per-step prompts; destructive/external actions need confirmation. */
     fun mayExecute(
         operation: DeviceOperation,
         grantedPermissions: Set<DevicePermission>,
