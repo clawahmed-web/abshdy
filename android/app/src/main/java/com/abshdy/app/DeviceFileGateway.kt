@@ -80,7 +80,7 @@ internal class DeviceFileGateway(private val context: Context) {
         ) return DeviceFileResult.MissingPermission
 
         return try {
-            val output = context.contentResolver.openOutputStream(uri, "wt")
+            val output = context.contentResolver.openOutputStream(uri, "rwt")
                 ?: return DeviceFileResult.UnsupportedProvider
             output.use { it.write(bytes); it.flush() }
             DeviceFileResult.Success
