@@ -1975,7 +1975,7 @@ class LocalChatActivity : Activity() {
                                     }
                                 }
                                 override fun onDone(){run.done.countDown()}
-                                override fun onError(throwable:Throwable){diagnosticError=throwable.javaClass.simpleName;android.util.Log.w("AbshdyRuntime","callback-error=$diagnosticError");run.failed.set(true);run.done.countDown()}
+                                override fun onError(throwable:Throwable){diagnosticError="${throwable.javaClass.name}: ${throwable.message ?: "no-message"}";android.util.Log.e("AbshdyRuntime","callback-error=$diagnosticError",throwable);run.failed.set(true);run.done.countDown()}
                             }, // Qwen3 INT4 logits are incompatible with native repetition processor; use LocalGenerationRun guard.
                                 maxOutputToken=256,thinkingConfig=ThinkingConfig(enableThinking=false))
                             var cancelSent=false
