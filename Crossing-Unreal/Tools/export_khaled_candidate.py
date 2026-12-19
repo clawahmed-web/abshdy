@@ -26,6 +26,18 @@ def texture_inventory(directory: Path):
     return result
 
 
+def verify_embedded_texture_payload(payload: bytes, texture_dir: Path, inventory):
+    missing = []
+    for row in inventory:
+        name = row["name"]
+        source = (texture_dir / name).read_bytes()
+        # The FBX must contain image bytes, not merely the stale external filename.
+        if name.encode("ascii") not in payload or source[:256] not in payload:
+            missing.append(name)
+    if missing:
+        raise RuntimeError("FBX is missing embedded texture payloads: " + ", ".join(missing))
+
+
 def relink_and_pack_images(bpy, texture_dir: Path, export_dir: Path):
     inventory = texture_inventory(texture_dir)
     target_dir = export_dir / "Textures"
@@ -94,9 +106,7 @@ def main():
     if "FINISHED" not in result or not a.out.is_file() or not a.out.stat().st_size:
         raise RuntimeError("FBX export failed")
     payload = a.out.read_bytes()
-    missing_names = [row["name"] for row in inventory if row["name"].encode("ascii") not in payload]
-    if missing_names:
-        raise RuntimeError("FBX does not contain expected texture references: " + ", ".join(missing_names))
+    verify_embedded_texture_payload(payload, a.textures, inventory)
     report = {
         "status": "candidate_exported", "approved": False,
         "mesh_count": len(meshes), "bone_count": len(rig.data.bones),
@@ -106,7 +116,7 @@ def main():
         "fbx_sha256": hashlib.sha256(payload).hexdigest(),
     }
     (a.out.parent / "Export.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print("Candidate FBX exported with all seven texture maps relinked and packed; approval remains false.")
+    print("Candidate FBX exported with all seven texture maps relinked, packed and embedded; approval remains false.")
 
 
 if __name__ == "__main__":
