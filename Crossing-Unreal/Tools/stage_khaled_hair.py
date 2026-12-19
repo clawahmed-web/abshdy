@@ -57,7 +57,7 @@ def main():
     original_vertex_count = len(verts)
     sides = 6
     def add_lock(local_path, radius):
-        points = [eye + span*(left*x + forward*y + up*z) + forward*span*.018
+        points = [eye + span*(left*x + forward*y + up*z) + up*span*.055
                   for x,y,z in local_path]
         taper = (0.22, 0.78, 1.0, 0.72, 0.12)
         rings = []
@@ -94,14 +94,14 @@ def main():
                   (x*.78, -.20, 1.75-.10*offset),
                   (x*.66, -.62, 1.56-.07*offset),
                   (x*.52, -1.02, 1.28-.04*offset)),
-                 span*.028)
+                 span*.060)
     # Two short temple locks soften the hard cap edge around the ears.
     for sign in (-1.0, 1.0):
         add_lock(((sign*.88, .18, 1.27),
                   (sign*1.02, -.08, 1.08),
                   (sign*1.02, -.36, .86),
                   (sign*.94, -.58, .72),
-                  (sign*.86, -.72, .62)), span*.032)
+                  (sign*.86, -.72, .62)), span*.065)
 
     mesh=bpy.data.meshes.new('Khaled_HairCandidateMesh')
     mesh.from_pydata(verts,[],faces)
