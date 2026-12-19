@@ -5,18 +5,22 @@ package main
 import "path/filepath"
 
 var layout18 = DefaultLayout18()
+var layoutDrag18 = -1
+var layoutDragBefore18 Layout18
+var layoutDragWidth18 int
 
 func loadLayout18() {
 	if root, e := runtimeRoot(); e == nil {
-		if l, e := ReadLayout18(filepath.Join(root, "layout18.json")); e == nil {
+		path := filepath.Join(root, "layout18.json")
+		if l, e := ReadLayout18(path); e == nil {
 			layout18 = l
+			// Persist a version-1 migration immediately, preserving visibility flags.
+			_ = SaveLayout18(path, l)
 		}
 	}
 }
-func setLayout18(l Layout18) {
-	if busy || dragging || studioRename {
-		return
-	}
+
+func persistLayout18(l Layout18) {
 	layout18 = l
 	root, e := runtimeRoot()
 	if e == nil {
@@ -25,9 +29,17 @@ func setLayout18(l Layout18) {
 	if e != nil {
 		setStatus("Layout changed; preferences not saved: " + e.Error())
 	} else {
-		setStatus("Layout saved | Ctrl+F1/F2/F3 panels; Ctrl+F4 reset")
+		setStatus("Layout saved | drag panel edges to resize; Ctrl+F1/F2/F3 toggles panels")
 	}
 }
+
+func setLayout18(l Layout18) {
+	if busy || dragging || studioRename {
+		return
+	}
+	persistLayout18(l)
+}
+
 func toggleLayout18(i int) {
 	l := layout18
 	switch i {
@@ -42,6 +54,95 @@ func toggleLayout18(i int) {
 	}
 	setLayout18(l)
 }
+
+func absLayout18(v int) int {
+	if v < 0 { return -v }
+	return v
+}
+
+// Splitter drags are independent of mesh/project undo and are saved as UI preferences.
+func beginLayoutDrag18(x, y int) bool {
+	if busy || dragging || studioRename || hwnd == 0 {
+		return false
+	}
+	var client rect
+	if u("GetClientRect", hwnd, ptr(&client)) == 0 {
+		return false
+	}
+	w, h := int(client.R), int(client.B)
+	left, right, top := layout18.PanelSizesFor18(w, h)
+	kind := -1
+	if !layout18.HideReferences && absLayout18(x-left) <= 5 && y >= 43 && y < h-30 {
+		kind = 0
+	} else if !layout18.HideProperties && absLayout18(x-(w-right)) <= 5 && y >= 43 && y < h-30 {
+		kind = 1
+	} else if !layout18.HideShelf && absLayout18(y-top) <= 5 && x > left+4 && x < w-right-4 {
+		kind = 2
+	}
+	if kind < 0 {
+		return false
+	}
+	layoutDrag18 = kind
+	layoutDragBefore18 = layout18
+	layoutDragWidth18 = w
+	return true
+}
+
+func updateLayoutDrag18(x, y int) {
+	if layoutDrag18 < 0 { return }
+	l := layoutDragBefore18
+	left, right, _ := l.PanelSizesFor18(layoutDragWidth18, 0)
+	switch layoutDrag18 {
+	case 0:
+		maxWidth := min(360, layoutDragWidth18-8-right-420)
+		l.LeftWidth = max(180, min(maxWidth, x))
+	case 1:
+		maxWidth := min(440, layoutDragWidth18-8-left-420)
+		l.RightWidth = max(240, min(maxWidth, layoutDragWidth18-x))
+	case 2:
+		l.TopHeight = max(158, min(240, y))
+	}
+	layout18 = l
+}
+
+func finishLayoutDrag18(commit bool) {
+	if layoutDrag18 < 0 { return }
+	l := layout18
+	before := layoutDragBefore18
+	layoutDrag18 = -1
+	layoutDragBefore18 = Layout18{}
+	if commit {
+		persistLayout18(l)
+	} else {
+		layout18 = before
+		setStatus("Panel resize cancelled")
+	}
+}
+
+func drawLayoutSplitters18(dc uintptr, w, h, left, right, top int) {
+	grip := uint32(0x46515e)
+	if !layout18.HideReferences {
+		fill(dc, R(left-2, 43, 4, h-73), 0x303842)
+		for y := h/2-12; y <= h/2+12; y += 6 {
+			fill(dc, R(left-1, y, 2, 2), grip)
+		}
+	}
+	if !layout18.HideProperties {
+		x := w-right
+		fill(dc, R(x-2, 43, 4, h-73), 0x303842)
+		for y := h/2-12; y <= h/2+12; y += 6 {
+			fill(dc, R(x-1, y, 2, 2), grip)
+		}
+	}
+	if !layout18.HideShelf {
+		fill(dc, R(left+4, top-2, max(0, w-left-right-8), 4), 0x303842)
+		centerX := left + max(0, w-left-right-8)/2
+		for x := centerX-12; x <= centerX+12; x += 6 {
+			fill(dc, R(x, top-1, 2, 2), grip)
+		}
+	}
+}
+
 func drawLayout18(dc uintptr, x, y, width int) {
 	labels := []string{"Refs", "Props", "Shelf", "Reset"}
 	active := []bool{!layout18.HideReferences, !layout18.HideProperties, !layout18.HideShelf, false}

@@ -833,7 +833,7 @@ func draw(dc uintptr, w, h int) {
 	button(dc, 843, 8, 104, 27, "4 Views PNG", false, exportFourViews)
 	button(dc, 953, 8, 83, 27, "Recover", false, restore17)
 
-	left, right, top := layout18.PanelSizes()
+	left, right, top := layout18.PanelSizesFor18(w, h)
 	vx, vy, vw, vh := left+4, top, w-left-right-8, h-top-32
 	if panel == "studio15" {
 		vh -= 58
@@ -1396,6 +1396,7 @@ func draw(dc uintptr, w, h int) {
 	fill(dc, R(0, h-30, w, 30), 0x1c2026)
 	txt(dc, 12, h-23, status, 0xc4d4e4, true)
 	drawLayout18(dc, w-218, h-28, 212)
+	drawLayoutSplitters18(dc, w, h, left, right, top)
 }
 func in(r rect, x, y int) bool { return x >= int(r.L) && x < int(r.R) && y >= int(r.T) && y < int(r.B) }
 func xy(v uintptr) (int, int)  { return int(int16(v & 65535)), int(int16((v >> 16) & 65535)) }
@@ -1571,6 +1572,13 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 	case 0x201, 0x204:
 		x, y := xy(l)
 		if m == 0x201 {
+			if beginLayoutDrag18(x, y) {
+				dragging = true
+				moved = false
+				lastX, lastY = x, y
+				u("SetCapture", h)
+				return 0
+			}
 			if startUV(x, y) {
 				dragging = true
 				lastX, lastY = x, y
@@ -1676,7 +1684,9 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 			dx, dy := x-lastX, y-lastY
 			if dx != 0 || dy != 0 {
 				moved = true
-				if sceneGizmoActive18 {
+				if layoutDrag18 >= 0 {
+					updateLayoutDrag18(x, y)
+				} else if sceneGizmoActive18 {
 					updateSceneGizmoDrag18(x, y)
 				} else if gizmoAxis >= 0 {
 					dragGizmo(dx, dy)
@@ -1720,6 +1730,9 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 		}
 		return 0
 	case 0x202, 0x205:
+		if layoutDrag18 >= 0 {
+			finishLayoutDrag18(true)
+		}
 		if sceneGizmoActive18 {
 			finishSceneGizmoDrag18(true)
 		}
@@ -1738,6 +1751,9 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 		}
 		return 0
 	case 0x215:
+		if layoutDrag18 >= 0 {
+			finishLayoutDrag18(false)
+		}
 		if sceneGizmoActive18 {
 			finishSceneGizmoDrag18(false)
 		}
@@ -1809,6 +1825,13 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 				panel = "edit"
 				invalidate()
 			case 0x1b:
+				if layoutDrag18 >= 0 {
+					finishLayoutDrag18(false)
+					dragging = false
+					u("ReleaseCapture")
+					invalidate()
+					return 0
+				}
 				if sceneGizmoActive18 {
 					finishSceneGizmoDrag18(false)
 					dragging = false
@@ -1866,7 +1889,7 @@ func main() {
 	}
 	font = g("CreateFontW", i32(-16), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
 	smallFont = g("CreateFontW", i32(-14), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
-	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-O | Interactive Scene Studio"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
+	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-P | Resizable Studio Workspace"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
 	if hwnd == 0 {
 		return
 	}

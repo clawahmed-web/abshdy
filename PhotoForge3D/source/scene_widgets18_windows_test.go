@@ -69,6 +69,16 @@ func Test18NativeSceneWidgets(t *testing.T) {
 		u("SendMessageW",hwnd,0x202,0,l)
 		refresh()
 	}
+	splitterDrag := func(x1, y1, x2, y2 int) {
+		t.Helper()
+		l1 := uintptr(uint32(uint16(x1)) | uint32(uint16(y1))<<16)
+		l2 := uintptr(uint32(uint16(x2)) | uint32(uint16(y2))<<16)
+		u("SendMessageW", hwnd, 0x201, 1, l1)
+		if layoutDrag18 < 0 { t.Fatalf("panel splitter did not capture at %d,%d", x1, y1) }
+		u("SendMessageW", hwnd, 0x200, 1, l2)
+		u("SendMessageW", hwnd, 0x202, 0, l2)
+		refresh()
+	}
 	dragPoint := func(x1, y1, x2, y2 int) {
 		t.Helper()
 		l1 := uintptr(uint32(uint16(x1)) | uint32(uint16(y1))<<16)
@@ -98,6 +108,21 @@ func Test18NativeSceneWidgets(t *testing.T) {
 	chars:=func(s string){for _,r:=range s{u("SendMessageW",hwnd,0x102,uintptr(r),0)};refresh()}
 	key:=func(k uintptr){u("SendMessageW",hwnd,0x100,k,0);refresh()}
 	check:=func(ok bool, what string){t.Helper();if !ok{t.Fatalf("%s: %s",what,status)}}
+	// Exercise left, right and top splitters through the actual HWND mouse path.
+	layout18 = DefaultLayout18()
+	refresh()
+	var client rect
+	u("GetClientRect", hwnd, ptr(&client))
+	clientW, clientH := int(client.R), int(client.B)
+	splitterDrag(layout18.LeftWidth, clientH/2, layout18.LeftWidth+24, clientH/2)
+	check(layout18.LeftWidth == 229, "left panel splitter persists width")
+	splitterDrag(clientW-layout18.RightWidth, clientH/2, clientW-layout18.RightWidth-20, clientH/2)
+	check(layout18.RightWidth == 290, "right panel splitter persists width")
+	splitterDrag(layout18.LeftWidth+100, layout18.TopHeight, layout18.LeftWidth+100, layout18.TopHeight+20)
+	check(layout18.TopHeight == 178, "top shelf splitter persists height")
+	toggleLayout18(3)
+	refresh()
+	check(layout18 == DefaultLayout18(), "layout reset restores defaults")
 	click("Animate",53)
 	click("Scene",184)
 	check(outlinerActive18(),"scene page")
