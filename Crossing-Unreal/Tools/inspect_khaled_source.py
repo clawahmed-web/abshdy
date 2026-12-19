@@ -28,8 +28,15 @@ def blender_script_arguments(argv):
         return forwarded
     for marker in ("--python", "-P"):
         if marker in argv:
-            return argv[argv.index(marker) + 2:]
-    return argv[1:]
+            forwarded = argv[argv.index(marker) + 2:]
+            # Blender may pass the target .py path as argv[0] after the runner.
+            if forwarded and forwarded[0].casefold().endswith(".py"):
+                forwarded = forwarded[1:]
+            return forwarded
+    forwarded = argv[1:]
+    if forwarded and forwarded[0].casefold().endswith(".py"):
+        forwarded = forwarded[1:]
+    return forwarded
 
 
 def main():
