@@ -6,7 +6,7 @@ R9's Qwen3-1.7B model passed build and unit checks but failed all four emulator 
 
 ## PATCH-068-R9 — candidate, not accepted
 
-R8 unified offline run passed cancellation and recovery; both Arabic answers failed and the strict emulator setup failed with Premature EOF. R9 pins Qwen3 1.7B INT4 and LiteRT-LM 0.18.0, validates bundle, offers explicit atomic legacy model upgrade without changing chat history, retries emulator download and expands bilingual test. CI pending; develop unchanged. See [PATCH-068-R9.md](patches/PATCH-068-R9.md).
+R8 unified offline run passed cancellation and recovery; both Arabic answers failed and the strict emulator setup failed with Premature EOF. R9 pins Qwen3-1.7B INT4 and LiteRT-LM 0.18.0. Node, backup, Android JVM tests, APK builds and model/package checks passed in run 50452432745, but emulator inference failed all four Arabic acceptance prompts. Do not promote; R10 benchmarks a larger model. See [PATCH-068-R9.md](patches/PATCH-068-R9.md).
 
 ## PATCH-068-R8 — candidate, not accepted
 
