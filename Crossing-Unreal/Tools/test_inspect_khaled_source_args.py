@@ -16,8 +16,8 @@ class BlenderArgumentForwardingTests(unittest.TestCase):
         self.assertEqual(blender_script_arguments(argv),["--input","a.fbx","--out","a.json"])
 
     def test_no_script_marker_falls_back_to_tail(self):
-        argv=["python","inspect.py","--input","a.fbx"]
-        self.assertEqual(blender_script_arguments(argv),["inspect.py","--input","a.fbx"])
+        argv=["inspect.py","--input","a.fbx","--out","a.json"]
+        self.assertEqual(blender_script_arguments(argv),["--input","a.fbx","--out","a.json"])
 
 
 if __name__=="__main__": unittest.main()
