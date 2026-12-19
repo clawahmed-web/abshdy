@@ -805,3 +805,8 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 - Explicitly excludes file contents, names, document IDs, URI strings, provider authorities, paths and MIME values from audit records.
 - Normalized provider failures into stable categories without exposing exception class names.
 - Android build/CI, unit tests and physical local/cloud-provider round trips remain unverified. See `patches/PATCH-068-H5.md`.
+
+## H5 follow-up — allowlisted audit data and tests
+
+- Added a fixed outcome allowlist and tests covering success, permission, size, unsupported-provider and provider-failure outcomes; path-like failure details collapse to `PROVIDER_ERROR`.
+- Audit operation and outcome fields are sanitized before storage. Android build/CI and device round trips remain unverified.
