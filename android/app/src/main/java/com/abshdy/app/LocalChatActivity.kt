@@ -1397,8 +1397,8 @@ class LocalChatActivity : Activity() {
             status.text="النموذج غير مرفق بهذه النسخة / No bundled model in this build"
             showRecommendedModel(); return
         }
-        if(filesDir.usableSpace<LocalModelCatalog.MIN_FREE_BYTES) {
-            status.text="يلزم نحو 2.8 GB مساحة إضافية لتجهيز النموذج. / Free about 2.8 GB storage."
+        if(filesDir.usableSpace<LocalModelCatalog.BUNDLED_BYTES+128L*1024*1024) {
+            status.text="يلزم نحو 1.11 GB مساحة إضافية لتجهيز النموذج المرفق. / Free about 1.11 GB storage."
             return
         }
         setBusy(true,"جارٍ تجهيز النموذج المحلي المرفق… / Preparing included model")
@@ -1406,12 +1406,12 @@ class LocalChatActivity : Activity() {
             try {
                 if(replaceLegacy){engine?.close();engine=null}
                 val ok=BundledModelInstaller.install(assets.open(LocalModelCatalog.BUNDLED_ASSET),model,
-                    LocalModelCatalog.APPROXIMATE_BYTES,LocalModelCatalog.BUNDLED_SHA256,{disposed},replaceExisting=replaceLegacy) { copied ->
+                    LocalModelCatalog.BUNDLED_BYTES,LocalModelCatalog.BUNDLED_SHA256,{disposed},replaceExisting=replaceLegacy) { copied ->
                     val percent=(copied*100/LocalModelCatalog.APPROXIMATE_BYTES).toInt()
                     runOnUiThread { if(!disposed)status.text="تجهيز النموذج / Preparing model: $percent%" }
                 }
                 check(ok || (!replaceLegacy && model.isFile))
-                if(ok)prefs.edit().putString("model_filename",LocalModelCatalog.RECOMMENDED_TEXT_FILENAME)
+                if(ok)prefs.edit().putString("model_filename",LocalModelCatalog.BUNDLED_TEXT_FILENAME)
                     .putBoolean("bundle_auto_disabled",false).apply()
                 runOnUiThread {
                     if(!disposed){
