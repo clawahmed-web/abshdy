@@ -272,3 +272,26 @@ Inserted [PATCH-068-A](PATCH-068-A.md): [~] Android local voice foundation; CI a
 
 
 G6 verification: Develop [49675952386](https://github.com/clawahmed-web/abshdy/actions/runs/49675952386) passed Node (257 passed, 2 skipped, 0 failed), both Android builds and unified APK publication. Real loopback TLS fixture test 158 passed. [Chromium 49675952389](https://github.com/clawahmed-web/abshdy/actions/runs/49675952389) and [OCR 49675952318](https://github.com/clawahmed-web/abshdy/actions/runs/49675952318) passed. [Unified release](https://github.com/clawahmed-web/abshdy/releases/tag/preview-ca827b261fec) includes a 397,259,947-byte APK. Physical handset, live Wikipedia and actual third-party assistant compatibility remain unverified; no automatic ChatGPT app integration.
+
+
+## Inserted PATCH-068-H3 — scoped device control (partial)
+
+[PATCH-068-H3](PATCH-068-H3.md): [~] Adds capability policy, a fail-closed reviewed-app launch gateway, and SAF-scoped file read/write/delete with 10 MiB limits and delete confirmation. The PR is draft; latest CI status and physical-device checks are not verified. UI wiring, reviewed non-financial package catalogue, and task execution remain open.
+
+
+## Inserted PATCH-068-H4 — selected-file tools UI (partial)
+
+[PATCH-068-H4](PATCH-068-H4.md): [~] Adds owner-controlled file read/write/delete toggles, text-file picker/preview, reviewed chat insertion, transcript export through Create Document, and separately confirmed deletion. SAF grants remain per-selected URI; 10 MiB bounds apply. CI and Android JVM tests passed in [run 50465117022](https://github.com/clawahmed-web/abshdy/actions/runs/50465117022); physical-device file round-trip is not verified.
+
+
+## Inserted PATCH-068-H5 — provider-safe file outcomes and operation audit (partial)
+
+[PATCH-068-H5](PATCH-068-H5.md): [~] Adds local operation-only audit logging for selected-file READ/WRITE/DELETE and normalized provider error categories. The log is bounded to 40 records and excludes file contents and identifying file/provider metadata. Build/CI and JVM unit tests passed in [run 50465117022](https://github.com/clawahmed-web/abshdy/actions/runs/50465117022); physical local/cloud-provider round trips remain unverified.
+
+
+H5 follow-up: allowlisted audit outcomes, sanitized persisted fields, and unit-test cases for privacy-safe error mapping added. Build/CI and physical provider round trips remain unverified.
+
+Device launch gate follow-up: app chooser and manual ChatGPT handoff now use the fail-closed gateway; only the reviewed ChatGPT package is allowlisted. Other apps remain blocked pending catalogue review.
+
+H5 adds a sanitized file activity viewer for the latest 40 operation-only records; no names, paths, URIs or provider details are displayed.
+\n\nH5 CI checkpoint: [run 50465117022](https://github.com/clawahmed-web/abshdy/actions/runs/50465117022) passed Node tests, backup verification, Android debug and unified builds, and Android JVM unit tests. The local APK permission check and unified APK identity/model checks passed. Physical handset and local/cloud SAF provider round trips remain pending.\n

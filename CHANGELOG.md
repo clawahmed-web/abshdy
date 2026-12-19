@@ -781,3 +781,42 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 
 
 G6 adds real loopback TLS integration regression using a generated ephemeral test certificate, reference bridge and mock local assistant API. Checks trust rejection, invalid token, capabilities, malformed JSON, extra tool fields, oversize payload, successful text task and expiry. Bridge rejects malformed JSON and rechecks expiry before dispatch. Develop [49675952386](https://github.com/clawahmed-web/abshdy/actions/runs/49675952386) passed Node (257 passed, 2 skipped, 0 failed), both Android builds and unified APK publication. Real loopback TLS fixture test 158 passed. [Chromium 49675952389](https://github.com/clawahmed-web/abshdy/actions/runs/49675952389) and [OCR 49675952318](https://github.com/clawahmed-web/abshdy/actions/runs/49675952318) passed. [Unified release](https://github.com/clawahmed-web/abshdy/releases/tag/preview-ca827b261fec) includes a 397,259,947-byte APK. Physical handset, live Wikipedia and actual third-party assistant compatibility remain unverified; no automatic ChatGPT app integration.
+
+
+## Inserted PATCH-068-H3 — scoped device-control foundation (partial)
+
+- Added independent operation permissions and confirmation gates for permanent deletion and external sharing.
+- Added a guarded Android app launcher: it opens only apps in a reviewed non-financial package catalogue; unknown apps fail closed and recognizable banking/payment markers are blocked.
+- Added a Storage Access Framework gateway limited to user-selected `content://` URIs, with 10 MiB read/write bounds and confirmed document deletion.
+- No UI wiring, package catalogue population, physical-device verification, or CI pass is claimed. See `patches/PATCH-068-H3.md` and draft PR #4.
+
+
+## Inserted PATCH-068-H4 — selected-file tools UI (partial)
+
+- Added file capability toggles in Settings, all disabled by default.
+- Added text-file selection and local preview, with explicit insertion into the chat composer (first 1,500 characters only).
+- Added user-selected chat transcript export and separately confirmed selected-document deletion.
+- Android build/CI and physical file-picker round-trip remain unverified. See `patches/PATCH-068-H4.md` and draft PR #4.
+
+
+## Inserted PATCH-068-H5 — provider-safe file outcomes and operation audit (partial)
+
+- Added a local bounded audit trail for selected-file READ/WRITE/DELETE operations, recording only operation, coarse outcome and timestamp (last 40 entries).
+- Explicitly excludes file contents, names, document IDs, URI strings, provider authorities, paths and MIME values from audit records.
+- Normalized provider failures into stable categories without exposing exception class names.
+- Android build/CI, unit tests and physical local/cloud-provider round trips remain unverified. See `patches/PATCH-068-H5.md`.
+
+## H5 follow-up — allowlisted audit data and tests
+
+- Added a fixed outcome allowlist and tests covering success, permission, size, unsupported-provider and provider-failure outcomes; path-like failure details collapse to `PROVIDER_ERROR`.
+- Audit operation and outcome fields are sanitized before storage. Android build/CI and device round trips remain unverified.
+
+## Device launch gate hardening
+
+- Routed the installed-app chooser and manual ChatGPT handoff through the fail-closed app-launch gateway. Only the individually reviewed ChatGPT package is allowlisted for now; unknown apps and financial apps are denied. No broader app automation is enabled.
+
+
+- Standalone Kotlin compiler smoke check passed for device permission policy and audit outcome mapping. This does not count as an Android Gradle build, repository JUnit run, or device test.
+
+- Added a Tools-page file activity viewer showing the last 40 operations with timestamp, operation and coarse outcome only.
+\n\n## 2026-12-19 — H5 CI verification correction\n\nGitHub Actions [run 50465117022](https://github.com/clawahmed-web/abshdy/actions/runs/50465117022) passed Node tests, backup verification, Android debug and unified APK builds, and Android JVM unit tests. The strict local APK no-INTERNET check and unified APK package/model checks passed. The H5 file audit viewer is present. Physical handset and local/cloud document-provider round trips remain unverified.\n

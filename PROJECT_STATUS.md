@@ -1,3 +1,11 @@
+## PATCH-068-H4 — selected-file tools UI (partial)
+
+The Tools page now exposes selected-file read, chat export, and selected-document deletion. Settings has separate opt-in switches for file read, file write, and file delete; they default off. Text files are previewed locally and only the first 1,500 characters are inserted into chat after review. Chat export uses Android Create Document and an extra confirmation; deletion uses a selected SAF document and explicit permanent-delete confirmation. SAF content URI scope and 10 MiB bounds remain. Candidate CI run [50465117022](https://github.com/clawahmed-web/abshdy/actions/runs/50465117022) passed Node, backup verification, Android builds and Android JVM unit tests. Physical device round-trip remains unverified. PDF/Office parsing, arbitrary directory scans, file indexing, and general document editing remain open. See `patches/PATCH-068-H4.md` and draft PR #4.
+
+## PATCH-068-H3 — scoped device-control foundation (partial)
+
+A draft candidate adds operation-level capability policy, a reviewed-non-financial-only app-launch gateway, and a Storage Access Framework gateway for user-selected content URIs. App launching is fail-closed for unknown packages; recognizable banking/payment apps are blocked. File reads/writes are bounded to 10 MiB; document deletion requires explicit confirmation. This does not grant unrestricted filesystem access or automate other apps. The reviewed app catalogue is not populated, UI wiring is absent, and launch/file gateways have not been tested on a physical phone. Candidate CI run [50465117022](https://github.com/clawahmed-web/abshdy/actions/runs/50465117022) passed Node, backup verification, Android builds and Android JVM unit tests. Physical device verification remains pending. See `patches/PATCH-068-H3.md` and draft PR #4. Next: H4 SAF picker/UI integration and physical file round-trip verification, while app launch stays disabled until financial-app exclusions are fully reviewed.
+
 # Abshdy AI V120 project status
 
 ## PATCH-068-H2 — encrypted chat transfer (pending verification)
@@ -629,3 +637,18 @@ Continue inserted 3D work before non-3D items. PATCH-065-M will add a local CPU 
 
 
 G6 adds real loopback TLS integration regression using a generated ephemeral test certificate, reference bridge and mock local assistant API. Checks trust rejection, invalid token, capabilities, malformed JSON, extra tool fields, oversize payload, successful text task and expiry. Bridge rejects malformed JSON and rechecks expiry before dispatch. Develop [49675952386](https://github.com/clawahmed-web/abshdy/actions/runs/49675952386) passed Node (257 passed, 2 skipped, 0 failed), both Android builds and unified APK publication. Real loopback TLS fixture test 158 passed. [Chromium 49675952389](https://github.com/clawahmed-web/abshdy/actions/runs/49675952389) and [OCR 49675952318](https://github.com/clawahmed-web/abshdy/actions/runs/49675952318) passed. [Unified release](https://github.com/clawahmed-web/abshdy/releases/tag/preview-ca827b261fec) includes a 397,259,947-byte APK. Physical handset, live Wikipedia and actual third-party assistant compatibility remain unverified; no automatic ChatGPT app integration.
+
+
+## Inserted PATCH-068-H5 — provider-safe file outcomes and operation audit (partial)
+
+[PATCH-068-H5](patches/PATCH-068-H5.md): [~] Adds a bounded local audit trail (operation, coarse outcome, timestamp only; last 40 events) and stable provider error categories. No file content, names, URIs, authorities, paths or MIME values are logged. Android build/CI, unit tests and physical local/cloud-provider checks remain unverified. PR #4 remains draft and unmerged.
+
+
+H5 follow-up: the audit trail now sanitizes operation/outcome values and uses a fixed outcome allowlist; unit-test cases cover all result categories and verify path-like failure details are not retained. Build/CI and physical local/cloud-provider tests are still unverified.
+
+Device launch review: closed the chooser/manual handoff bypass by routing assistant-triggered app launches through the reviewed-package gateway. The current allowlist contains ChatGPT only; all other packages remain blocked until reviewed. Build and handset verification remain pending.
+
+
+Standalone Kotlin smoke check passed for the permission policy and audit outcome mapping. This is not a substitute for the Android Gradle build/JUnit suite; GitHub Actions [run 50465117022](https://github.com/clawahmed-web/abshdy/actions/runs/50465117022) passed Node, backup verification, both Android builds and JVM unit tests; physical device testing remains pending.
+
+H5 now includes a Tools-page viewer for the last 40 file operations; it displays only timestamp, operation and allowlisted outcome, never file or provider identifiers. Android build/CI and physical provider round trips remain pending.
