@@ -228,3 +228,7 @@ User reported test passed after supplying a screenshot with disconnected/reverse
 
 ## Integrated Khaled review stage
 Added a real Blender rendering path for the assembled seven-part wardrobe/hair/accessory candidate with reversible facial morph comparison, 8 reference/candidate views and separate review blend/receipt. Hooked optional review into the existing full five-stage build. Original meshes and live game profile preserved; potential clothing/hair overlaps explicitly visible. No Blender execution or final game asset claimed. Story and previously launched preview unchanged.
+
+
+## P020 support — Khaled review-render integrity gate (partial)
+Added Tools/validate_khaled_review.py and six fixture tests. The gate validates all eight Reference/Candidate × four-view render records, PNG CRC/decompression, expected 900×1100 dimensions, visible subject occupancy/framing and SHA-256 provenance. It writes ReviewIntegrity.json but deliberately keeps approved=false; this is file/render integrity only, not aesthetic judgment, Blender acceptance, UE import or character approval. Executed locally: 6/6 Python unittest cases passed and py_compile passed. Current uploaded character remains an unapproved candidate; the eight actual renders still show provisional outfit/hair geometry and require art correction. No game assets modified. Next: improve candidate garment/hair fit, regenerate Blender review, pass render integrity, then inspect animation deformation and UE import; never auto-promote on integrity pass.
