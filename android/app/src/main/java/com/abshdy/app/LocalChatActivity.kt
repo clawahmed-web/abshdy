@@ -945,13 +945,23 @@ class LocalChatActivity : Activity() {
             .setNegativeButton("إلغاء / Cancel",null)
             .setPositiveButton("نسخ وفتح / Copy & open") { _,_ ->
                 if(!IntegrationSettingsPolicy.allowsChatGptCopy(integrationSettings(),value))return@setPositiveButton
-                val launch=packageManager.getLaunchIntentForPackage("com.openai.chatgpt")
-                if(launch==null) { status.text="تطبيق ChatGPT غير مثبت / ChatGPT app unavailable"; return@setPositiveButton }
+                val launchResult = deviceAppLauncher.launch(
+                    "com.openai.chatgpt",
+                    appLaunchEnabled = integrationSettings().appLaunch,
+                    reviewedNonFinancialPackages = reviewedNonFinancialPackages
+                )
+                if (launchResult != AppLaunchResult.LAUNCHED) {
+                    status.text = when (launchResult) {
+                        AppLaunchResult.BLOCKED_FINANCIAL_APP -> "التطبيق المالي محظور / Financial apps are blocked"
+                        AppLaunchResult.NOT_REVIEWED -> "التطبيق غير مراجع / App is not reviewed"
+                        else -> "تعذر فتح ChatGPT / Cannot open ChatGPT"
+                    }
+                    return@setPositiveButton
+                }
                 try {
                     val clipboard=getSystemService(android.content.ClipboardManager::class.java)
                     clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("Abshdy handoff",value))
-                    startActivity(launch)
-                } catch(_:Exception) { status.text="تعذر فتح ChatGPT / Cannot open ChatGPT" }
+                } catch(_:Exception) { status.text="تعذر النسخ / Clipboard unavailable" }
             }.show()
     }
     private fun showDialer() {
