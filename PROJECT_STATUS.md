@@ -647,3 +647,6 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 H5 follow-up: the audit trail now sanitizes operation/outcome values and uses a fixed outcome allowlist; unit-test cases cover all result categories and verify path-like failure details are not retained. Build/CI and physical local/cloud-provider tests are still unverified.
 
 Device launch review: closed the chooser/manual handoff bypass by routing assistant-triggered app launches through the reviewed-package gateway. The current allowlist contains ChatGPT only; all other packages remain blocked until reviewed. Build and handset verification remain pending.
+
+
+Standalone Kotlin smoke check passed for the permission policy and audit outcome mapping. This is not a substitute for the Android Gradle build/JUnit suite; GitHub Actions still returned no runs or status checks, and physical device testing remains pending.
