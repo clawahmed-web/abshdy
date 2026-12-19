@@ -1047,8 +1047,10 @@ func draw(dc uintptr, w, h int) {
 			tab := tab
 			offset, span := Slot18(right-24, len(PanelTabs18()), i)
 			tabButton18(dc, x+offset, 149, span, 27, tab.Label, panelTabActive18(tab.Key), func() {
+				focusedPanelTab18 = i
 				activatePanelTab18(tab.Key)
 			})
+			if focusedPanelTab18 == i { focusPanelTabOutline18(dc, x+offset, 149, span, 27) }
 		}
 		if panel == "generate" {
 			for i, key := range []string{"project", "shape", "trellis", "color", "local"} {
@@ -1798,9 +1800,20 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 			}
 			if u("GetKeyState", 0x10)&0x8000 != 0 && w >= '1' && w <= '6' {
 				if key, ok := PanelTabShortcut18(int(w-'1')); ok {
+					focusedPanelTab18 = int(w-'1')
 					activatePanelTab18(key)
 					return 0
 				}
+			}
+			if u("GetKeyState", 0x10)&0x8000 != 0 && (w == 0x25 || w == 0x27) {
+				focusedPanelTab18 = PanelTabStep18(activePanelTabIndex18(), map[uintptr]int{0x25:-1,0x27:1}[w], len(PanelTabs18()))
+				if key, ok := PanelTabShortcut18(focusedPanelTab18); ok { activatePanelTab18(key) }
+				return 0
+			}
+			if u("GetKeyState", 0x12)&0x8000 != 0 && (w == 0x25 || w == 0x27) {
+				current := ActiveWorkspace18(panel, toolMode, modelPage, preciseTab)
+				switchWorkspace18(WorkspaceStep18(current, map[uintptr]int{0x25:-1,0x27:1}[w], len(workspaces18)))
+				return 0
 			}
 			if w >= '1' && w <= '8' {
 				switchWorkspace18(int(w - '1'))
