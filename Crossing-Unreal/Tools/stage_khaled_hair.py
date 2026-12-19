@@ -43,8 +43,8 @@ def main():
                 raise ValueError('Nonfinite hair vertex')
             # Reduce the source shell's forward overhang at the forehead; keep
             # the crown and side volume fitted to the head rather than a visor.
-            if y > .40 and z < 1.60:
-                y = .40 + (y-.40)*.42
+            if y > .12 and z < 1.60:
+                y = .12 + (y-.12)*.15
             verts.append(eye+span*(left*x+forward*y+up*z))
         elif tokens[0]=='f':
             f=tuple(int(i)-1 for i in tokens[1:])
