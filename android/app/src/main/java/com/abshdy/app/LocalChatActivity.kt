@@ -22,6 +22,7 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -54,6 +55,7 @@ class LocalChatActivity : Activity() {
     private var peerSession:PeerSession?=null
     private var peerClient:PeerBridgeClient?=null
     private var peerName:String?=null
+    @Volatile private var privateFantasyUnlocked=false
     private val prefs by lazy { getSharedPreferences("local_chat", MODE_PRIVATE) }
     private val model by lazy { File(filesDir, "local-model.litertlm") }
     private var engine: Engine? = null
@@ -203,6 +205,7 @@ class LocalChatActivity : Activity() {
         status.maxLines=3
         root.addView(status)
         settingsPanel.addView(sectionLabel("مركز الإعدادات / Settings center",true))
+        settingsPanel.addView(button("Private Fantasy Chat / محادثة الخيالات الخاصة") { showPrivateFantasySettings() })
         settingsPanel.addView(button("حالة النموذج والتخزين / Model status & storage") { showModelStatus() })
         settingsPanel.addView(button("تقرير الأعطال / Diagnostics") { showDiagnostics() })
         if(BuildConfig.DIRECT_WEB_AVAILABLE)settingsPanel.addView(button("وضع الاتصال / Online or offline") { showNetworkMode() })
@@ -1271,6 +1274,103 @@ class LocalChatActivity : Activity() {
         dialog.show()
     }
 
+    private fun showPrivateFantasySettings() {
+        if (busy || disposed) return
+        if (privateFantasyUnlocked) {
+            AlertDialog.Builder(this).setTitle("Private Fantasy Chat — مفتوح")
+                .setMessage("الوضع مفتوح لهذه الجلسة فقط. القفل لا يغيّر صلاحيات الجهاز أو ربط المساعدين.")
+                .setNegativeButton("إغلاق", null)
+                .setPositiveButton("قفل الآن / Lock now") { _, _ ->
+                    privateFantasyUnlocked = false
+                    status.text = "تم قفل Private Fantasy Chat"
+                }.show()
+            return
+        }
+        val configured = prefs.getBoolean("private_fantasy_configured", false)
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(8))
+        }
+        val password = EditText(this).apply {
+            hint = if (configured) "كلمة المرور / Password" else "أنشئ كلمة مرور من 8 أحرف على الأقل"
+            setSingleLine(true)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            filters = arrayOf(android.text.InputFilter.LengthFilter(PrivateFantasyChatPolicy.MAX_PASSWORD_LENGTH))
+        }
+        panel.addView(password)
+        val confirm = if (configured) null else EditText(this).apply {
+            hint = "تأكيد كلمة المرور / Confirm password"
+            setSingleLine(true)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            filters = arrayOf(android.text.InputFilter.LengthFilter(PrivateFantasyChatPolicy.MAX_PASSWORD_LENGTH))
+        }
+        if (confirm != null) panel.addView(confirm)
+        val adultCheck = if (configured) null else CheckBox(this).apply {
+            text = "أؤكد أنني بالغ/ة (18 سنة أو أكثر)، وأن المحادثات ستكون بين بالغين وبالتراضي."
+        }
+        if (adultCheck != null) panel.addView(adultCheck)
+        panel.addView(TextView(this).apply {
+            text = "الوضع اختياري ويُقفل عند مغادرة التطبيق. كلمة المرور تُخزّن كبصمة مشتقة مع Salt، لا كنص. المحادثات نفسها تظل ضمن تخزين التطبيق المحلي المعتاد."
+            textSize = 13f
+        })
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(if (configured) "فتح Private Fantasy Chat" else "إعداد Private Fantasy Chat")
+            .setView(panel)
+            .setNegativeButton("إلغاء / Cancel") { _, _ -> password.text.clear(); confirm?.text?.clear() }
+            .setPositiveButton(if (configured) "فتح / Unlock" else "حفظ وفتح / Save & unlock", null)
+            .create()
+        dialog.setOnCancelListener { password.text.clear(); confirm?.text?.clear() }
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val entered = password.text.toString().toCharArray()
+            if (!PrivateFantasyChatPolicy.validPassword(entered)) {
+                entered.fill(0.toChar())
+                password.error = "استخدم 8–128 حرفًا غير تحكمي"
+                return@setOnClickListener
+            }
+            if (!configured) {
+                val repeated = confirm?.text?.toString()?.toCharArray() ?: charArrayOf()
+                if (adultCheck?.isChecked != true) {
+                    entered.fill(0.toChar()); repeated.fill(0.toChar())
+                    adultCheck?.error = "تأكيد السن مطلوب"
+                    return@setOnClickListener
+                }
+                if (!entered.contentEquals(repeated)) {
+                    entered.fill(0.toChar()); repeated.fill(0.toChar())
+                    confirm?.error = "كلمتا المرور غير متطابقتين"
+                    return@setOnClickListener
+                }
+                val credential = PrivateFantasyChatPolicy.create(entered)
+                entered.fill(0.toChar()); repeated.fill(0.toChar())
+                if (credential == null) {
+                    password.error = "تعذر إعداد كلمة المرور"
+                    return@setOnClickListener
+                }
+                prefs.edit()
+                    .putString("private_fantasy_salt", android.util.Base64.encodeToString(credential.salt, android.util.Base64.NO_WRAP))
+                    .putString("private_fantasy_hash", android.util.Base64.encodeToString(credential.hash, android.util.Base64.NO_WRAP))
+                    .putBoolean("private_fantasy_configured", true)
+                    .apply()
+                credential.salt.fill(0); credential.hash.fill(0)
+                privateFantasyUnlocked = true
+            } else {
+                val salt = runCatching { android.util.Base64.decode(prefs.getString("private_fantasy_salt", "") ?: "", android.util.Base64.NO_WRAP) }.getOrDefault(byteArrayOf())
+                val hash = runCatching { android.util.Base64.decode(prefs.getString("private_fantasy_hash", "") ?: "", android.util.Base64.NO_WRAP) }.getOrDefault(byteArrayOf())
+                val valid = try { PrivateFantasyChatPolicy.verify(entered, salt, hash) } finally {
+                    entered.fill(0.toChar()); salt.fill(0); hash.fill(0)
+                }
+                if (!valid) {
+                    password.error = "كلمة المرور غير صحيحة"
+                    return@setOnClickListener
+                }
+                privateFantasyUnlocked = true
+            }
+            password.text.clear(); confirm?.text?.clear()
+            dialog.dismiss()
+            status.text = "Private Fantasy Chat مفتوح لهذه الجلسة"
+        }
+    }
+
     private fun showDiagnostics(){
         val micGranted=checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED
         val stt=Build.VERSION.SDK_INT>=31 && runCatching { android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(this) }.getOrDefault(false)
@@ -1824,8 +1924,9 @@ class LocalChatActivity : Activity() {
             try {
                 val active=ensureEngine(false)
                 diagnosticStage="conversation-create"
+                val systemInstruction = PrivateFantasyChatPolicy.systemInstruction(privateFantasyUnlocked)
                 val config = ConversationConfig(
-                    systemInstruction = Contents.of("You are Abshdy, a helpful local assistant. Answer in the user's language, including Egyptian Arabic or English. Be concise unless detail is requested. Avoid repeating phrases. Do not invent facts."),
+                    systemInstruction = Contents.of(systemInstruction),
                     samplerConfig = SamplerConfig(topK=40,topP=0.9,temperature=0.5),
                     automaticToolCalling = false,
                     initialMessages = context.map { (role, value) ->
@@ -1909,6 +2010,7 @@ class LocalChatActivity : Activity() {
     }
 
     override fun onStop() {
+        privateFantasyUnlocked = false
         directWikiClient?.cancel()
         disconnectPeer()
         if(::avatar.isInitialized) avatar.setForegroundVisible(false)
