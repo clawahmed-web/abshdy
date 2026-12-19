@@ -43,4 +43,18 @@ class DeviceControlPolicyTest {
         assertTrue(DeviceControlPolicy.mayExecute(DeviceOperation.CREATE_OR_EDIT_LOCAL_DATA, setOf(DevicePermission.FILE_WRITE), false))
         assertTrue(DeviceControlPolicy.mayExecute(DeviceOperation.CHANGE_DEVICE_SETTING, setOf(DevicePermission.DEVICE_SETTINGS), false))
     }
+    @Test fun auditOutcomesAreFixedAndNeverExposeFailureDetails() {
+        assertEquals("SUCCESS", DeviceFileAuditPolicy.outcome(DeviceFileResult.Success))
+        assertEquals("SUCCESS", DeviceFileAuditPolicy.outcome(DeviceFileResult.Data(byteArrayOf(1))))
+        assertEquals("PERMISSION_DENIED", DeviceFileAuditPolicy.outcome(DeviceFileResult.MissingPermission))
+        assertEquals("INVALID_SELECTION", DeviceFileAuditPolicy.outcome(DeviceFileResult.InvalidUri))
+        assertEquals("SIZE_LIMIT", DeviceFileAuditPolicy.outcome(DeviceFileResult.TooLarge))
+        assertEquals("CONFIRMATION_REQUIRED", DeviceFileAuditPolicy.outcome(DeviceFileResult.ConfirmationRequired))
+        assertEquals("PROVIDER_UNSUPPORTED", DeviceFileAuditPolicy.outcome(DeviceFileResult.UnsupportedProvider))
+        assertEquals("PROVIDER_IO", DeviceFileAuditPolicy.outcome(DeviceFileResult.Failed("PROVIDER_IO")))
+        assertEquals("PROVIDER_REJECTED", DeviceFileAuditPolicy.outcome(DeviceFileResult.Failed("PROVIDER_REJECTED")))
+        assertEquals("PROVIDER_ERROR", DeviceFileAuditPolicy.outcome(DeviceFileResult.Failed("/private/user/document.txt")))
+        assertEquals(40, DeviceFileAuditPolicy.MAX_ENTRIES)
+    }
+
 }
