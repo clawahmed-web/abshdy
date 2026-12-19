@@ -625,7 +625,7 @@ class LocalChatActivity : Activity() {
             return
         }
         val formatter = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault())
-        val content = entries.asReversed().joinToString("\\n") { entry ->
+        val content = entries.asReversed().joinToString("\n") { entry ->
             val time = formatter.format(java.util.Date(entry.timestampMillis))
             time + "  |  " + entry.operation + "  |  " + entry.outcome
         }
