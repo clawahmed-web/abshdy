@@ -55,11 +55,72 @@ def relink_and_pack_images(bpy, texture_dir: Path, export_dir: Path):
         # Some source .blend datablocks retain stale/packed image state. Do not
         # trust reload() on that datablock: load a fresh FILE image from the
         # copied, hash-verified texture and remap every user to it.
-        fresh = bpy.data.images.load(str(texture_path), check_existing=False)
-        if not fresh.has_data or min(fresh.size) <= 0:
-            raise RuntimeError(
-                f"Texture decoded with no pixel data: {name} ({texture_path})"
-            )
+        fresh = None
+        try:
+            fresh = bpy.data.images.load(str(texture_path), check_existing=False)
+            # Force pixel access: some Blender builds defer decoding until pixels
+            # are read, so has_data alone is not a reliable readiness check.
+            if min(fresh.size) <= 0 or len(fresh.pixels) == 0:
+                raise RuntimeError("Blender image decoder returned no pixels")
+        except Exception as decode_error:
+            if fresh is not None:
+                bpy.data.images.remove(fresh)
+            # TGA fallback: decode common true-colour/grayscale and RLE variants
+            # without depending on Blender's image decoder.
+            import struct
+            from array import array
+            raw = texture_path.read_bytes()
+            if len(raw) < 18:
+                raise RuntimeError(f"Invalid TGA header for {name}: {decode_error}")
+            id_len, cmap_type, image_type = raw[0], raw[1], raw[2]
+            width, height, bpp = struct.unpack_from("<HHB", raw, 12)
+            descriptor = raw[17]
+            if cmap_type != 0 or image_type not in (2, 3, 10, 11) or bpp not in (8, 24, 32) or width < 1 or height < 1:
+                raise RuntimeError(f"Unsupported TGA layout for {name}: type={image_type}, bpp={bpp}, cmap={cmap_type}; Blender decoder: {decode_error}")
+            channels = bpp // 8
+            pos = 18 + id_len
+            total = width * height
+            samples = []
+            def read_pixel():
+                nonlocal_pos = None
+                nonlocal_dummy = 0
+                nonlocal pos
+                if pos + channels > len(raw):
+                    raise RuntimeError(f"Truncated TGA pixel data: {name}")
+                px = raw[pos:pos + channels]
+                pos += channels
+                if channels == 1:
+                    return (px[0], px[0], px[0], 255)
+                return (px[2], px[1], px[0], px[3] if channels == 4 else 255)
+            if image_type in (2, 3):
+                samples = [read_pixel() for _ in range(total)]
+            else:
+                while len(samples) < total:
+                    if pos >= len(raw):
+                        raise RuntimeError(f"Truncated TGA RLE stream: {name}")
+                    packet = raw[pos]; pos += 1
+                    count = (packet & 0x7f) + 1
+                    if len(samples) + count > total:
+                        raise RuntimeError(f"Invalid TGA RLE packet: {name}")
+                    if packet & 0x80:
+                        px = read_pixel()
+                        samples.extend([px] * count)
+                    else:
+                        samples.extend(read_pixel() for _ in range(count))
+            # TGA descriptor bit 5 = top origin; bit 4 = right origin.
+            top_origin, right_origin = bool(descriptor & 0x20), bool(descriptor & 0x10)
+            rgba = array("f", [0.0]) * (total * 4)
+            for i, px in enumerate(samples):
+                sx, sy = i % width, i // width
+                x = width - 1 - sx if right_origin else sx
+                y = sy if top_origin else height - 1 - sy
+                j = (y * width + x) * 4
+                rgba[j:j + 4] = array("f", (v / 255.0 for v in px))
+            fresh = bpy.data.images.new(name, width=width, height=height, alpha=True, float_buffer=False)
+            fresh.pixels.foreach_set(rgba)
+            fresh.update()
+            if not fresh.has_data or min(fresh.size) <= 0:
+                raise RuntimeError(f"Pure-Python TGA decoder failed for {name}; Blender decoder: {decode_error}")
         fresh.filepath = str(texture_path)
         fresh.filepath_raw = str(texture_path)
         fresh.pack()
