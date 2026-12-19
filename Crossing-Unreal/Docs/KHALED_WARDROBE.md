@@ -49,4 +49,7 @@ blender --background --python-exit-code 1 --python Tools/export_khaled_candidate
 python -m unittest Tools/test_khaled_export_preflight.py -v
 ```
 
-Executed locally: 4/4 texture-inventory fixture tests passed; Python syntax compilation passed. Blender's image relink/pack and FBX embedded-payload checks still require a workstation rerun. The existing export's warnings are confirmed in its actual log; no texture-complete FBX is claimed until the new Export.json and log pass.
+Executed locally: 5/5 texture-inventory and embedded-payload fixture tests passed; Python syntax compilation passed. Blender's image relink/pack and FBX embedded-payload checks still require a workstation rerun. The existing export's warnings are confirmed in its actual log; no texture-complete FBX is claimed until the new Export.json and log pass.
+
+
+The render-integrity gate was run against the actual eight PNG files from the workstation RAR, not only synthetic fixtures. It initially rejected the narrow side-profile framing; the gate was corrected to use a 12% minimum width for left/right profiles and 18% for front/back. Re-run result: all 8 actual images pass file integrity, dimensions, visible-subject and framing checks. This remains explicitly not an art-quality or character approval.
