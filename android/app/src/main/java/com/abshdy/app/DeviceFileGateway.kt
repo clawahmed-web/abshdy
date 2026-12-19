@@ -23,12 +23,32 @@ internal sealed class DeviceFileResult {
  * the user and granted to this app; it never scans arbitrary storage paths.
  */
 internal class DeviceFileGateway(private val context: Context) {
+    private val audit by lazy { DeviceFileAuditLog(context) }
+
+    private fun auditOutcome(result: DeviceFileResult): String = when (result) {
+        is DeviceFileResult.Data -> "SUCCESS"
+        DeviceFileResult.Success -> "SUCCESS"
+        DeviceFileResult.MissingPermission -> "PERMISSION_DENIED"
+        DeviceFileResult.InvalidUri -> "INVALID_SELECTION"
+        DeviceFileResult.TooLarge -> "SIZE_LIMIT"
+        DeviceFileResult.ConfirmationRequired -> "CONFIRMATION_REQUIRED"
+        DeviceFileResult.UnsupportedProvider -> "PROVIDER_UNSUPPORTED"
+        is DeviceFileResult.Failed -> result.reason
+    }
+
+    private fun audited(operation: String, result: DeviceFileResult): DeviceFileResult {
+        audit.record(operation, auditOutcome(result))
+        return result
+    }
     companion object {
         const val MAX_READ_BYTES = 10 * 1024 * 1024
         const val MAX_WRITE_BYTES = 10 * 1024 * 1024
     }
 
-    fun read(
+    fun read(uri: Uri, grantedPermissions: Set<DevicePermission>): DeviceFileResult =
+        audited("READ", readInternal(uri, grantedPermissions))
+
+    private fun readInternal(
         uri: Uri,
         grantedPermissions: Set<DevicePermission>
     ): DeviceFileResult {
@@ -59,13 +79,16 @@ internal class DeviceFileGateway(private val context: Context) {
         } catch (error: SecurityException) {
             DeviceFileResult.MissingPermission
         } catch (error: IOException) {
-            DeviceFileResult.Failed(error.javaClass.simpleName)
+            DeviceFileResult.Failed("PROVIDER_IO")
         } catch (error: RuntimeException) {
-            DeviceFileResult.Failed(error.javaClass.simpleName)
+            DeviceFileResult.Failed("PROVIDER_ERROR")
         }
     }
 
-    fun write(
+    fun write(uri: Uri, bytes: ByteArray, grantedPermissions: Set<DevicePermission>): DeviceFileResult =
+        audited("WRITE", writeInternal(uri, bytes, grantedPermissions))
+
+    private fun writeInternal(
         uri: Uri,
         bytes: ByteArray,
         grantedPermissions: Set<DevicePermission>
@@ -97,6 +120,12 @@ internal class DeviceFileGateway(private val context: Context) {
         uri: Uri,
         grantedPermissions: Set<DevicePermission>,
         explicitlyConfirmed: Boolean
+    ): DeviceFileResult = audited("DELETE", deleteInternal(uri, grantedPermissions, explicitlyConfirmed))
+
+    private fun deleteInternal(
+        uri: Uri,
+        grantedPermissions: Set<DevicePermission>,
+        explicitlyConfirmed: Boolean
     ): DeviceFileResult {
         if (!DeviceControlPolicy.mayExecute(
                 DeviceOperation.DELETE_LOCAL_DATA, grantedPermissions, explicitlyConfirmed
@@ -114,7 +143,7 @@ internal class DeviceFileGateway(private val context: Context) {
             if (DocumentsContract.deleteDocument(context.contentResolver, uri)) {
                 DeviceFileResult.Success
             } else {
-                DeviceFileResult.Failed("DeleteNotAccepted")
+                DeviceFileResult.Failed("PROVIDER_REJECTED")
             }
         } catch (error: SecurityException) {
             DeviceFileResult.MissingPermission
