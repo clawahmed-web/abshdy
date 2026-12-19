@@ -6,6 +6,8 @@ The 120 entries are focused completion items. Each actual patch commit adds a PA
 
 Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
+Inserted recovery patch R11: [~] emulator model-seed setup repair; candidate CI pending, no model inference/Arabic-quality or phone pass claimed. See [PATCH-068-R11.md](PATCH-068-R11.md).
+
 Inserted recovery patch R10: [~] pinned Qwen3-4B mixed-INT4 Arabic-quality benchmark as a separate file; first APK packaging attempt hit Gradle's >2 GB asset limit. Corrected CI keeps the 1.7B fallback APK and seeds 4B separately into emulator app storage; inference pending. R9 assertions unchanged. See [PATCH-068-R10.md](PATCH-068-R10.md).
 
 Inserted recovery patch R9: [~] Qwen3-1.7B model and explicit legacy upgrade; Node, backup, Android tests and APK builds passed, but emulator inference failed all four Arabic quality prompts. See [PATCH-068-R9.md](PATCH-068-R9.md) and R10.
