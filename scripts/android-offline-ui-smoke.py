@@ -94,15 +94,23 @@ def seed_candidate_model(model_path):
         raise AssertionError("R10 candidate model SHA-256 mismatch")
     remote="/data/local/tmp/abshdy-r10-model.litertlm"
     adb("push",str(path),remote,timeout=900)
-    preferences='<map><string name="model_filename">qwen3_4b_mixed_int4.litertlm</string></map>'
-    # run-as already starts in the app's private data directory. The top-level
-    # files/ and shared_prefs/ paths are relative to that directory; do not
-    # accidentally create nested app-data directories (which Android denies).
-    command="mkdir -p files shared_prefs && cp "+remote+" files/local-model.litertlm && printf '%s' '"+preferences+"' > shared_prefs/local_chat.xml"
-    seeded=adb("shell","run-as",PKG,"sh","-c",command,timeout=900)
-    adb("shell","run-as",PKG,"sh","-c","test -s files/local-model.litertlm && grep -q qwen3_4b_mixed_int4.litertlm shared_prefs/local_chat.xml")
+    preferences_path="smoke-evidence/local_chat.xml"
+    Path("smoke-evidence").mkdir(exist_ok=True)
+    Path(preferences_path).write_text('<map><string name="model_filename">qwen3_4b_mixed_int4.litertlm</string></map>',encoding="utf8")
+    preferences_remote="/data/local/tmp/abshdy-local-chat.xml"
+    adb("push",preferences_path,preferences_remote)
+    # Use run-as with one executable per call. Passing a compound shell
+    # command through run-as can be parsed as an empty argv by Android's
+    # run-as wrapper (observed as: mkdir: Needs 1 argument).
+    adb("shell","run-as",PKG,"mkdir","-p","files")
+    adb("shell","run-as",PKG,"mkdir","-p","shared_prefs")
+    adb("shell","run-as",PKG,"cp",remote,"files/local-model.litertlm",timeout=900)
+    adb("shell","run-as",PKG,"cp",preferences_remote,"shared_prefs/local_chat.xml")
+    adb("shell","run-as",PKG,"test","-s","files/local-model.litertlm")
+    adb("shell","run-as",PKG,"grep","-q","qwen3_4b_mixed_int4.litertlm","shared_prefs/local_chat.xml")
     adb("shell","rm",remote)
-    print("PASS: app-private model seed verified "+seeded,flush=True)
+    adb("shell","rm",preferences_remote)
+    print("PASS: app-private model seed verified (size/hash + private file + selected identity)",flush=True)
     print("PASS: seeded pinned R10 candidate into emulator app-private storage",flush=True)
 def dump_failure():
     Path("smoke-evidence").mkdir(exist_ok=True)
