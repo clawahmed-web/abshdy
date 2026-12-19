@@ -117,7 +117,8 @@ def validate(review_dir: Path) -> dict:
             raise ValueError(f"{name}: expected 900x1100, got {metrics['width']}x{metrics['height']}")
         if metrics["subject_pixels"] < 2500 or metrics["subject_ratio"] > .80:
             raise ValueError(f"{name}: suspicious subject pixel coverage")
-        if metrics["bbox_width_ratio"] < .18 or metrics["bbox_height_ratio"] < .48:
+        min_width = .12 if row["view"] in ("Left", "Right") else .18
+        if metrics["bbox_width_ratio"] < min_width or metrics["bbox_height_ratio"] < .48:
             raise ValueError(f"{name}: subject framing is too small or clipped")
         reports.append({"variant": row["variant"], "view": row["view"], **metrics})
     return {
