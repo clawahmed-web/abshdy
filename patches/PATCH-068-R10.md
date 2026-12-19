@@ -33,3 +33,12 @@ The upstream model card reports device-dependent memory/performance and does not
 ## Next
 
 Inspect R10 workflow results. If the APK cannot package/install, or the 6 GiB emulator cannot load the model, keep R9 and custom-model import available and test a non-bundled optional model path rather than reducing the Arabic quality gate. If inference runs but Arabic answers remain incorrect, benchmark a different supported multilingual model; do not change the expected answers to fit the model.
+
+
+## Follow-up 2 — app-UID streaming seed
+
+The previous follow-up's `chmod 644` on the file in `/data/local/tmp` did not solve the copy failure: the app UID still could not reliably traverse the shared staging directory. The emulator job log confirms the failing command was the app-UID `cp /data/local/tmp/...` operation; both emulator jobs stopped before inference. Replaced shared-directory staging with `adb exec-in run-as com.abshdy.app`, streaming the verified 2.66 GB model directly to `files/local-model.litertlm` under the app UID. The remote file is checked for exact byte count and SHA-256 before the model preference is written. This avoids changing shared-directory permissions and removes the intermediate world-readable file. Added a regression guard asserting the smoke script uses app-UID stdin streaming, performs remote hash verification, and does not use chmod or adb push.
+
+Candidate branch: `chatgpt/patch-068-r10-exec-in-seed`. Code commit: `767977f806b38d42d0d9288abef5038c1507d504`; test commit: `71a953e658b9e13ddd9970609065f64a817e7749`. CI for this follow-up has not yet completed. The prior run [50499023467](https://github.com/clawahmed-web/abshdy/actions/runs/50499023467) passed Node, backup, Android JVM/build, model size/hash, APK and permission checks; both emulator smoke jobs failed at the staging copy before inference. No inference or Arabic-quality result is claimed.
+
+Next: wait for the new branch CI; if app-UID stream succeeds, continue unchanged offline inference, cancellation/history and four Arabic assertions. If it fails, use the captured run-as stderr and app-private file verification to isolate the next boundary. Keep R10 unpromoted until all quality gates pass.
