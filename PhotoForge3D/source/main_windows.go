@@ -768,36 +768,38 @@ func txt(dc uintptr, x, y int, s string, c uint32, small bool) {
 }
 func R(x, y, w, h int) rect { return rect{int32(x), int32(y), int32(x + w), int32(y + h)} }
 func button(dc uintptr, x, y, w, h int, label string, active bool, fn func()) {
+	theme := DefaultTheme18()
 	r := R(x, y, w, h)
-	c := uint32(0x363b43)
+	fill(dc, r, theme.ButtonColor(active))
+	fill(dc, R(x, y, w, 1), theme.Border)
+	fill(dc, R(x, y+h-1, w, 1), theme.Border)
 	if active {
-		c = 0x25658b
+		fill(dc, R(x, y, 3, h), theme.Accent)
 	}
-	fill(dc, r, c)
-	txt(dc, x+8, y+(h-17)/2, label, 0xe2e8f0, true)
+	color := theme.Muted
+	if active { color = theme.Text }
+	txt(dc, x+8, y+(h-17)/2, label, color, true)
 	buttons = append(buttons, Button{r, label, fn, active})
 }
 func colorCard18(dc uintptr, x, y, w, h int, label string, color uint32, active bool, fn func()) {
 	r := R(x, y, w, h)
-	bg := uint32(0x303740)
-	if active {
-		bg = 0x245b78
-	}
-	fill(dc, r, bg)
+	theme := DefaultTheme18()
+	fill(dc, r, theme.ButtonColor(active))
+	fill(dc, R(x, y, w, 1), theme.Border)
+	if active { fill(dc, R(x, y, 3, h), theme.Accent) }
 	fill(dc, R(x+7, y+6, 25, h-12), color)
-	txt(dc, x+39, y+(h-17)/2, label, 0xf0f3f7, true)
+	txt(dc, x+39, y+(h-17)/2, label, theme.Text, true)
 	buttons = append(buttons, Button{r, label, fn, active})
 }
 func methodCard18(dc uintptr, x, y, w, h int, title, description, detail string, active bool, fn func()) {
 	r := R(x, y, w, h)
-	bg := uint32(0x303740)
-	if active {
-		bg = 0x245b78
-	}
-	fill(dc, r, bg)
-	txt(dc, x+8, y+3, title, 0xf0f3f7, false)
-	txt(dc, x+8, y+20, description, 0xc5d0dc, true)
-	txt(dc, x+8, y+36, detail, 0xaab9ca, true)
+	theme := DefaultTheme18()
+	fill(dc, r, theme.ButtonColor(active))
+	fill(dc, R(x, y, w, 1), theme.Border)
+	if active { fill(dc, R(x, y, 3, h), theme.Accent) }
+	txt(dc, x+8, y+3, title, theme.Text, false)
+	txt(dc, x+8, y+20, description, theme.Muted, true)
+	txt(dc, x+8, y+36, detail, theme.Muted, true)
 	buttons = append(buttons, Button{r, title, fn, active})
 }
 func dib(dc uintptr, x, y, w, h, sw, sh int, p []uint32) {
@@ -810,9 +812,12 @@ func dib(dc uintptr, x, y, w, h, sw, sh int, p []uint32) {
 }
 func draw(dc uintptr, w, h int) {
 	buttons = nil
-	fill(dc, R(0, 0, w, h), 0x24272d)
-	fill(dc, R(0, 0, w, 43), 0x1c2026)
-	txt(dc, 14, 12, "PHOTOFORGE  3D", 0xf0f3f7, false)
+	theme := DefaultTheme18()
+	fill(dc, R(0, 0, w, h), theme.Window)
+	fill(dc, R(0, 0, w, 43), theme.Topbar)
+	fill(dc, R(0, 42, w, 1), theme.Border)
+	fill(dc, R(14, 8, 3, 27), theme.Accent)
+	txt(dc, 24, 12, "PHOTOForge  3D", theme.Text, false)
 	button(dc, 180, 8, 72, 27, "Open", false, func() { projectFile(false) })
 	button(dc, 258, 8, 70, 27, "Save", false, func() { projectFile(true) })
 	button(dc, 334, 8, 82, 27, "Export", false, exportMesh)
@@ -843,9 +848,9 @@ func draw(dc uintptr, w, h int) {
 		return
 	}
 	viewport = R(vx, vy, vw, vh)
-	fill(dc, R(0, 43, left, h-75), 0x282d34)
-	fill(dc, R(w-right, 43, right, h-75), 0x282d34)
-	fill(dc, R(left+4, 47, vw, top-51), 0x242a31)
+	fill(dc, R(0, 43, left, h-75), theme.Panel)
+	fill(dc, R(w-right, 43, right, h-75), theme.Panel)
+	fill(dc, R(left+4, 47, vw, top-51), theme.Surface)
 	drawWorkspaces18(dc, vx+5, 53, vw-10)
 	if !layout18.HideShelf {
 		for k, t := range []string{"object", "edit", "sculpt", "paint"} {
@@ -1029,7 +1034,7 @@ func draw(dc uintptr, w, h int) {
 	}
 	if !layout18.HideProperties {
 		x := w - right + 12
-		txt(dc, x, 57, "SCENE / OUTLINER", 0x98b1c9, false)
+		txt(dc, x, 57, "WORKSPACE / INSPECTOR", theme.Muted, false)
 		txt(dc, x, 85, "  Collection", 0xc3cbd6, true)
 		button(dc, x+128, 82, 108, 25, "Studio / Anim", panel == "studio15", openStudio)
 		if len(mesh.V) > 0 {
@@ -1038,11 +1043,13 @@ func draw(dc uintptr, w, h int) {
 			txt(dc, x, 108, "    (empty)", 0x8c96a4, true)
 		}
 		fill(dc, R(x, 139, right-24, 1), 0x484d55)
-		button(dc, x, 149, 54, 27, "Gen", panel == "generate", func() { panel = "generate"; invalidate() })
-		button(dc, x+57, 149, 42, 27, "Edit", panel == "edit", func() { panel = "edit"; invalidate() })
-		button(dc, x+102, 149, 53, 27, "Layers", panel == "layers", func() { panel = "layers"; setTool("object"); photo = true; wire = false; invalidate() })
-		button(dc, x+158, 149, 43, 27, "Model", panel == "model", showModel)
-		button(dc, x+204, 149, 42, 27, "View", panel == "view", func() { panel = "view"; invalidate() })
+		for i, tab := range PanelTabs18() {
+			tab := tab
+			offset, span := Slot18(right-24, len(PanelTabs18()), i)
+			tabButton18(dc, x+offset, 149, span, 27, tab.Label, panelTabActive18(tab.Key), func() {
+				activatePanelTab18(tab.Key)
+			})
+		}
 		if panel == "generate" {
 			for i, key := range []string{"project", "shape", "trellis", "color", "local"} {
 				info := GenerationMethodInfo18(key)
@@ -1393,8 +1400,9 @@ func draw(dc uintptr, w, h int) {
 			})
 		}
 	}
-	fill(dc, R(0, h-30, w, 30), 0x1c2026)
-	txt(dc, 12, h-23, status, 0xc4d4e4, true)
+	fill(dc, R(0, h-30, w, 30), theme.Status)
+	fill(dc, R(0, h-30, w, 1), theme.Border)
+	txt(dc, 12, h-23, status, theme.Muted, true)
 	drawLayout18(dc, w-218, h-28, 212)
 	drawLayoutSplitters18(dc, w, h, left, right, top)
 }
@@ -1788,6 +1796,12 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 				toggleLayout18(int(w - 0x70))
 				return 0
 			}
+			if u("GetKeyState", 0x10)&0x8000 != 0 && w >= '1' && w <= '6' {
+				if key, ok := PanelTabShortcut18(int(w-'1')); ok {
+					activatePanelTab18(key)
+					return 0
+				}
+			}
 			if w >= '1' && w <= '8' {
 				switchWorkspace18(int(w - '1'))
 				return 0
@@ -1889,7 +1903,7 @@ func main() {
 	}
 	font = g("CreateFontW", i32(-16), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
 	smallFont = g("CreateFontW", i32(-14), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
-	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-P | Resizable Studio Workspace"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
+	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-Q | Professional Workspace"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
 	if hwnd == 0 {
 		return
 	}

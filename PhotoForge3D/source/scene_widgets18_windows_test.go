@@ -108,6 +108,13 @@ func Test18NativeSceneWidgets(t *testing.T) {
 	chars:=func(s string){for _,r:=range s{u("SendMessageW",hwnd,0x102,uintptr(r),0)};refresh()}
 	key:=func(k uintptr){u("SendMessageW",hwnd,0x100,k,0);refresh()}
 	check:=func(ok bool, what string){t.Helper();if !ok{t.Fatalf("%s: %s",what,status)}}
+	// Right-side workspace tabs are direct, keyboard-orderable panel entry points.
+	click("Scene",149)
+	check(panel == "studio15" && studioPage == 3, "Scene panel tab opens the scene outliner")
+	click("Edit",149)
+	check(panel == "edit", "Edit panel tab")
+	click("Gen",149)
+	check(panel == "generate", "Generate panel tab")
 	// Exercise left, right and top splitters through the actual HWND mouse path.
 	layout18 = DefaultLayout18()
 	refresh()
