@@ -63,5 +63,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: khaled-blender-4.0.2-smoke-evidence
-          path: /tmp/khaled-smoke/\n            /tmp/khaled-real-source/\n            /tmp/khaled-real-run/
+          path: |
+            /tmp/khaled-smoke/
+            /tmp/khaled-real-source/
+            /tmp/khaled-real-run/
           if-no-files-found: warn
