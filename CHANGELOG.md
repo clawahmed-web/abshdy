@@ -1,6 +1,6 @@
 # PATCH-068-R10 — Qwen3-4B Arabic-quality benchmark candidate
 
-R9's Qwen3-1.7B model passed build and unit checks but failed all four emulator Arabic answer assertions. R10 switches the candidate bundle to a pinned Qwen3-4B mixed-INT4 file with exact byte-count/SHA-256 verification, explicit exact-identity upgrade from recognized 0.6B/1.7B files, unchanged custom models/history, and a 2.8 GB setup-space warning. Model quality, 6 GiB emulator compatibility, and physical-phone behavior are pending. See [PATCH-068-R10.md](patches/PATCH-068-R10.md).
+R9's Qwen3-1.7B model passed build and unit checks but failed all four emulator Arabic answer assertions. R10 tests a pinned Qwen3-4B mixed-INT4 file with exact byte-count/SHA-256 verification, separate from the APK after Gradle failed to compress the >2 GB asset ('Required array size too large'). The APK retains its 1.7B fallback; CI seeds the 4B file into app-private storage on a fresh emulator. Model quality, emulator compatibility and physical-phone behavior are pending. See [PATCH-068-R10.md](patches/PATCH-068-R10.md).
 
 ## PATCH-068-ENGINE — scaffold implemented, verification pending\n\nAdded resumable patch-ledger status/checkpoint commands, local loopback Ollama diagnostics, focused tests, and cloud/Windows hybrid GitHub Actions verification. No autonomous source mutation, code execution, commit push or merge is enabled. CI and local-runner verification remain pending.\n\n# Changelog
 
