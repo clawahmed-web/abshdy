@@ -1,0 +1,113 @@
+"""Export a reversible Khaled candidate with verified, relinked texture maps."""
+import argparse
+import hashlib
+import json
+import shutil
+import sys
+from pathlib import Path
+
+REQUIRED_TEXTURES = (
+    "m002_body_color.tga", "m002_body_normal.tga", "m002_body_specular.tga",
+    "m002_head_color.tga", "m002_head_normal.tga", "m002_head_specular.tga",
+    "m002_opacity_color.tga",
+)
+
+
+def texture_inventory(directory: Path):
+    if not directory.is_dir():
+        raise RuntimeError(f"Texture directory missing: {directory}")
+    result = []
+    for name in REQUIRED_TEXTURES:
+        path = directory / name
+        if not path.is_file() or path.stat().st_size <= 0:
+            raise RuntimeError(f"Required texture missing or empty: {name}")
+        result.append({"name": name, "bytes": path.stat().st_size,
+                       "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+    return result
+
+
+def relink_and_pack_images(bpy, texture_dir: Path, export_dir: Path):
+    inventory = texture_inventory(texture_dir)
+    target_dir = export_dir / "Textures"
+    target_dir.mkdir(parents=True, exist_ok=False)
+    for row in inventory:
+        shutil.copy2(texture_dir / row["name"], target_dir / row["name"])
+    expected = {row["name"] for row in inventory}
+    matched = set()
+    for image in bpy.data.images:
+        names = {Path(image.name).name, Path(image.filepath).name}
+        name = next((n for n in expected if n in names), None)
+        if not name:
+            continue
+        image.filepath = str((target_dir / name).resolve())
+        image.reload()
+        if not image.has_data or min(image.size) <= 0:
+            raise RuntimeError(f"Texture failed to reload: {name}")
+        image.pack()
+        if image.packed_file is None:
+            raise RuntimeError(f"Texture failed to pack: {name}")
+        matched.add(name)
+    missing = expected - matched
+    if missing:
+        raise RuntimeError("No Blender image datablock references: " + ", ".join(sorted(missing)))
+    bpy.ops.file.pack_all()
+    return inventory, target_dir
+
+
+def main():
+    import bpy
+    p = argparse.ArgumentParser()
+    p.add_argument("--input", type=Path, required=True)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--textures", type=Path, required=True)
+    a = p.parse_args(sys.argv[sys.argv.index("--") + 1:])
+    blend = a.out.with_suffix(".blend")
+    if a.out.exists() or blend.exists():
+        raise RuntimeError("Refusing overwrite")
+    if not a.input.is_file():
+        raise RuntimeError("Review blend is missing")
+    bpy.ops.wm.open_mainfile(filepath=str(a.input.resolve()))
+    rigs = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"]
+    if len(rigs) != 1:
+        raise RuntimeError("Expected one armature")
+    rig = rigs[0]
+    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH" and
+              any(m.type == "ARMATURE" and m.object == rig for m in o.modifiers)]
+    if len(meshes) < 8:
+        raise RuntimeError("Missing source body or candidate pieces")
+    inventory, target_dir = relink_and_pack_images(bpy, a.textures, a.out.parent)
+    rig.hide_set(False)
+    rig.select_set(True)
+    for obj in meshes:
+        obj.hide_set(False)
+        obj.hide_render = False
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = rig
+    rig.data.pose_position = "REST"
+    rig.animation_data_clear()
+    bpy.ops.wm.save_as_mainfile(filepath=str(blend.resolve()))
+    result = bpy.ops.export_scene.fbx(
+        filepath=str(a.out.resolve()), use_selection=True,
+        object_types={"ARMATURE", "MESH"}, add_leaf_bones=False,
+        bake_anim=False, path_mode="COPY", embed_textures=True,
+    )
+    if "FINISHED" not in result or not a.out.is_file() or not a.out.stat().st_size:
+        raise RuntimeError("FBX export failed")
+    payload = a.out.read_bytes()
+    missing_names = [row["name"] for row in inventory if row["name"].encode("ascii") not in payload]
+    if missing_names:
+        raise RuntimeError("FBX does not contain expected texture references: " + ", ".join(missing_names))
+    report = {
+        "status": "candidate_exported", "approved": False,
+        "mesh_count": len(meshes), "bone_count": len(rig.data.bones),
+        "textures_supplied": len(inventory), "textures_relinked_and_packed": len(inventory),
+        "texture_inventory": inventory, "texture_directory": str(target_dir),
+        "material_binding_review_required": True, "original_meshes_preserved": True,
+        "fbx_sha256": hashlib.sha256(payload).hexdigest(),
+    }
+    (a.out.parent / "Export.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print("Candidate FBX exported with all seven texture maps relinked and packed; approval remains false.")
+
+
+if __name__ == "__main__":
+    main()
