@@ -151,3 +151,13 @@ Windows EXE: https://github.com/clawahmed-web/abshdy/releases/download/photoforg
 Source inventory: 110 files; five existing source files updated, no source files removed or added. Exact Git blob inventory is V018_SOURCE_GIT_BLOBS.txt.
 Limitations: panel resizing is not free-form docking; panel types cannot yet be tab-docked or detached into separate windows. No GPU benchmark or live AI inference was performed.
 Next: V0.18-Q — professional workspace visual redesign, tabbed/dockable panel groups and keyboard-accessible panel navigation.
+
+
+## V0.18-Q — Keyboard-accessible panel and workspace navigation (implementation pushed; CI pending)
+- Added a platform-independent, wraparound keyboard traversal model for inspector tabs and the eight primary workspaces, with regression tests for forward/backward movement, wraparound, large deltas and invalid indices.
+- Wired Ctrl+Shift+Left/Right to move between the six inspector tabs and Ctrl+Alt+Left/Right to move between primary workspaces; existing Ctrl+Shift+1..6 and Ctrl+1..8 shortcuts remain available.
+- Added a visible accent focus outline to the selected inspector tab, updated by mouse activation and keyboard navigation.
+- Extended the native Windows HWND integration test to inject modifier keys and actual WM_KEYDOWN messages through the production window procedure for both navigation paths.
+- Enabled the PhotoForge validation workflow on this isolated feature branch; the Windows build/native GUI tests run there, while release publication remains restricted to photoforge-3d.
+- This increment improves keyboard accessibility and navigation but does not yet implement detachable floating windows or arbitrary cross-docking between panel groups. Do not describe those capabilities as complete.
+- Acceptance pending: three Go regression runs, Python bridge tests, Windows x64 build and native keyboard interaction tests on GitHub Actions.
