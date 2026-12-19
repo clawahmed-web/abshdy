@@ -19,6 +19,7 @@ def main():
     p.add_argument('--check-only',action='store_true')
     p.add_argument('--start-animation',action='store_true')
     p.add_argument('--render-review',action='store_true',help='Render reference and integrated candidate from four sides')
+    p.add_argument('--source-fbx',type=Path,default=ROOT/'ThirdParty/Rocketbox/Khaled/Export/Male_Adult_01_facial.fbx',help='Original source FBX to inventory before modifying wardrobe')
     a=p.parse_args()
     run(['node',TOOLS/'verify_khaled_integrated.cjs'])
     run([sys.executable,TOOLS/'test_khaled_face_policy.py'])
@@ -28,6 +29,11 @@ def main():
     if a.start_animation and (ROOT/'Saved/OpeningRetargeted').exists():
         raise RuntimeError('Archive previous retarget output before starting a fresh batch')
     a.out.mkdir(parents=True)
+    audit=a.out/'SourceMeshAudit.json'
+    run([a.blender,'--background','--python-exit-code','1','--python',TOOLS/'inspect_khaled_source.py','--','--input',a.source_fbx,'--out',audit])
+    audit_data=json.loads(audit.read_text(encoding='utf-8'))
+    if audit_data.get('status')!='source_mesh_inventory_complete' or not audit_data.get('meshes'):
+        raise RuntimeError('Original source mesh inventory invalid')
     names=['Wardrobe','Face','Hair','Lower','Integrated']
     scripts=['stage_khaled_wardrobe.py','stage_khaled_face.py','stage_khaled_hair.py','stage_khaled_lower.py','stage_khaled_integrated.py']
     for i,(name,script) in enumerate(zip(names,scripts)):
