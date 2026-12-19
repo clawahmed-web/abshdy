@@ -20,3 +20,5 @@ Tests added for policy permission boundaries, fail-closed app selection, recogni
 ## Next
 
 H4: wire the scoped SAF picker/read/write flow into the Android Tools UI, with a visible permission state and per-file activity log; add focused tests and verify the file round-trip on a physical phone. Keep app launching disabled until the reviewed package catalogue and financial-app exclusion tests are complete.
+
+The Tools app chooser and ChatGPT handoff are now routed through `DeviceAppLaunchGateway`; only the individually reviewed ChatGPT package is currently allowlisted. Other apps fail closed until their non-financial status is reviewed and added to the catalogue. The OS-level app-info screen remains a manual settings handoff, not assistant interaction.
