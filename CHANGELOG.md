@@ -797,3 +797,11 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 - Added text-file selection and local preview, with explicit insertion into the chat composer (first 1,500 characters only).
 - Added user-selected chat transcript export and separately confirmed selected-document deletion.
 - Android build/CI and physical file-picker round-trip remain unverified. See `patches/PATCH-068-H4.md` and draft PR #4.
+
+
+## Inserted PATCH-068-H5 — provider-safe file outcomes and operation audit (partial)
+
+- Added a local bounded audit trail for selected-file READ/WRITE/DELETE operations, recording only operation, coarse outcome and timestamp (last 40 entries).
+- Explicitly excludes file contents, names, document IDs, URI strings, provider authorities, paths and MIME values from audit records.
+- Normalized provider failures into stable categories without exposing exception class names.
+- Android build/CI, unit tests and physical local/cloud-provider round trips remain unverified. See `patches/PATCH-068-H5.md`.
