@@ -73,8 +73,14 @@ func Test18NativeSceneWidgets(t *testing.T) {
 		t.Helper()
 		l1 := uintptr(uint32(uint16(x1)) | uint32(uint16(y1))<<16)
 		l2 := uintptr(uint32(uint16(x2)) | uint32(uint16(y2))<<16)
+		for _, b := range buttons {
+			if in(b.r, x1, y1) { t.Fatalf("gizmo handle overlaps button %q at %d,%d", b.label, x1, y1) }
+		}
+		if !in(viewport, x1, y1) { t.Fatalf("gizmo handle is outside viewport at %d,%d: %+v", x1, y1, viewport) }
 		u("SendMessageW", hwnd, 0x201, 1, l1)
-		if !sceneGizmoActive18 { t.Fatal("viewport gizmo did not capture the drag") }
+		if !sceneGizmoActive18 {
+			t.Fatalf("viewport gizmo did not capture drag at %d,%d: mode=%d rest=%v ready=%v active=%v status=%s", x1, y1, transformMode18, sceneRestActive18(), studioReady(), outlinerActive18(), status)
+		}
 		u("SendMessageW", hwnd, 0x200, 1, l2)
 		u("SendMessageW", hwnd, 0x202, 0, l2)
 		refresh()
@@ -144,6 +150,12 @@ func Test18NativeSceneWidgets(t *testing.T) {
 			ey = sy + (geom.Ends[axis].Y-geom.Origin.Y)*.35
 		}
 		beforeDrag := ObjectTransformAt18(studio, studioObject)
+		hitAxis, hit := SceneGizmoHit18(geom, mode, sx, sy)
+		if !hit { t.Fatalf("test cursor misses mode %d gizmo axis %d at %.1f,%.1f", mode, axis, sx, sy) }
+		t.Logf("Native gizmo drag mode=%d selected-axis=%d hit-axis=%d", mode, axis, hitAxis)
+		direct, directErr := BeginSceneGizmoDrag18(mesh, studio, camera, int(viewport.R-viewport.L), int(viewport.B-viewport.T), studioObject, mode, sx, sy, false)
+		if directErr != nil { t.Fatalf("direct gizmo begin mode=%d axis=%d: %v", mode, axis, directErr) }
+		_ = direct
 		dragPoint(int(viewport.L)+int(sx), int(viewport.T)+int(sy), int(viewport.L)+int(ex), int(viewport.T)+int(ey))
 		afterDrag := ObjectTransformAt18(studio, studioObject)
 		check(afterDrag != beforeDrag, fmt.Sprintf("native gizmo mode %d changed transform", mode))
