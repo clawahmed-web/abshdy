@@ -149,3 +149,7 @@ This file is a persistent handoff, not a live messaging channel. A commit cannot
 The web app can use Ollama running on the same computer. On the Lenovo Legion 5 profile reported by the owner (RTX 3060 with 4 GB VRAM, 16 GB RAM, 12th-gen i7), Qwen3 4B Q4 is an optional starting point: Ollama lists it at about 2.5 GB. This is a size-based suggestion, not a fit or speed guarantee; keep context modest if memory is tight. Model source: https://ollama.com/library/qwen3:4b.
 
 After Ollama is running and the model is installed, run `npm run verify:ollama`. The check contacts only loopback on this PC, confirms a real chat reply using a fixed non-private prompt, and prints the model and elapsed time without saving the prompt or answer. It does not download a model. The Android app has its own local LiteRT-LM path and does not require this PC to stay on.
+
+## Autonomous development engine
+
+A resumable ledger/checkpoint and hybrid verification foundation is documented in [AUTONOMOUS_ENGINE.md](AUTONOMOUS_ENGINE.md). Run `npm run engine -- status`, `npm run engine -- resume`, or `npm run engine -- doctor`. Cloud/local/hybrid GitHub Actions verification is available from the Actions tab after the workflow is enabled on the selected branch. Autonomous code writing and execution remain disabled until the local Docker boundary is reviewed and approved.
