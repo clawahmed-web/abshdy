@@ -41,6 +41,10 @@ def main():
             x,y,z=map(float,tokens[1:])
             if not all(math.isfinite(n) for n in (x,y,z)):
                 raise ValueError('Nonfinite hair vertex')
+            # Reduce the source shell's forward overhang at the forehead; keep
+            # the crown and side volume fitted to the head rather than a visor.
+            if y > .40 and z < 1.60:
+                y = .40 + (y-.40)*.42
             verts.append(eye+span*(left*x+forward*y+up*z))
         elif tokens[0]=='f':
             f=tuple(int(i)-1 for i in tokens[1:])
@@ -96,14 +100,6 @@ def main():
                   (x*.66, -.62, 1.56-.07*offset),
                   (x*.52, -1.02, 1.28-.04*offset)),
                  span*.085)
-    # Short front locks break the straight shell edge without covering the eyes.
-    for strand in range(7):
-        x = -0.62 + strand*(1.24/6.0)
-        add_lock(((x, .56, 1.52-.04*abs(x)),
-                  (x*.98, .68, 1.43-.05*abs(x)),
-                  (x*.94, .73, 1.34-.05*abs(x)),
-                  (x*.90, .73, 1.27-.05*abs(x)),
-                  (x*.86, .69, 1.22-.05*abs(x))), span*.050, forward)
     # Two short temple locks soften the hard cap edge around the ears.
     for sign in (-1.0, 1.0):
         add_lock(((sign*.88, .18, 1.27),
