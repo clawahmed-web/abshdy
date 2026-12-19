@@ -36,11 +36,11 @@ jobs:
       - name: Test TGA fallback inside Blender
         working-directory: Crossing-Unreal
         run: |
-          /opt/blender/blender --background --factory-startup --python Tools/verify_tga_blender_fallback.py -- --textures /tmp/khaled-smoke/Textures --out /tmp/khaled-smoke/Fallback.txt
+          /opt/blender/blender --background --factory-startup --python Tools/verify_tga_blender_fallback.py -- --textures /tmp/khaled-smoke/SourceTextures --out /tmp/khaled-smoke/Fallback.txt
       - name: Export FBX and verify embedded texture payloads
         working-directory: Crossing-Unreal
         run: |
-          /opt/blender/blender --background --python-exit-code 1 --python Tools/export_khaled_candidate.py -- --input /tmp/khaled-smoke/Input.blend --out /tmp/khaled-smoke/KhaledSmoke.fbx --textures /tmp/khaled-smoke/Textures
+          /opt/blender/blender --background --python-exit-code 1 --python Tools/export_khaled_candidate.py -- --input /tmp/khaled-smoke/Input.blend --out /tmp/khaled-smoke/KhaledSmoke.fbx --textures /tmp/khaled-smoke/SourceTextures
           test -s /tmp/khaled-smoke/KhaledSmoke.fbx
           python3 -c "import json; p=json.load(open('/tmp/khaled-smoke/Export.json')); assert p['status']=='candidate_exported' and p['approved'] is False and p['textures_relinked_and_packed']==7; print('FBX_EXPORT_PASS', p['fbx_sha256'])"
       - name: Upload smoke-test evidence
