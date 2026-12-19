@@ -1,3 +1,7 @@
+## PATCH-068-H3 — scoped device-control foundation (partial)
+
+A draft candidate adds operation-level capability policy, a reviewed-non-financial-only app-launch gateway, and a Storage Access Framework gateway for user-selected content URIs. App launching is fail-closed for unknown packages; recognizable banking/payment apps are blocked. File reads/writes are bounded to 10 MiB; document deletion requires explicit confirmation. This does not grant unrestricted filesystem access or automate other apps. The reviewed app catalogue is not populated, UI wiring is absent, and launch/file gateways have not been tested on a physical phone. CI status for the latest candidate was not returned; no build/test pass is claimed. See `patches/PATCH-068-H3.md` and draft PR #4. Next: H4 SAF picker/UI integration and physical file round-trip verification, while app launch stays disabled until financial-app exclusions are fully reviewed.
+
 # Abshdy AI V120 project status
 
 ## PATCH-068-H2 — encrypted chat transfer (pending verification)
