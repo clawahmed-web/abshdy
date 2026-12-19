@@ -51,17 +51,30 @@ jobs:
           packages: 'platform-tools'
       - name: Install Android SDK platform
         run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
-      - name: Fetch pinned offline text model (not committed)
+      - name: Fetch bundled fallback and separate R10 model candidate
         run: |
           set -euo pipefail
-          mkdir -p android/app/src/main/assets/models
-          target="android/app/src/main/assets/models/qwen3_4b_mixed_int4.litertlm"
+          mkdir -p android/app/src/main/assets/models "$RUNNER_TEMP/abshdy-r10-model"
+          bundled="android/app/src/main/assets/models/Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm"
           curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 600 \
-            "https://huggingface.co/litert-community/Qwen3-4B/resolve/17e74750b75b955e7f7efadecb0f145d73015ff5/qwen3_4b_mixed_int4.litertlm" -o "$target"
-          test "$(wc -c < "$target")" -eq 2659057664
-          echo "f0794bc77efeaaf4f7af815f04c483b19b8f2ae4a102cef1b7b760a25848a18e  $target" | sha256sum -c -
+            "https://huggingface.co/litert-community/Qwen3-1.7B/resolve/87603f0ff3fe74b9b77ed0477edb773b4b596f32/Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm" -o "$bundled"
+          test "$(wc -c < "$bundled")" -eq 977184032
+          echo "2a72330b504a6596d53a2c00923c57173b10f1b83e6a541213ffec08d1fc5de8  $bundled" | sha256sum -c -
           cp /usr/share/common-licenses/Apache-2.0 android/app/src/main/assets/models/LICENSE-Apache-2.0.txt
           cat > android/app/src/main/assets/models/NOTICE.txt <<'EOF'
+          Qwen3-1.7B INT4 LiteRT-LM conversion, litert-community.
+          Original model: Qwen team, https://huggingface.co/Qwen/Qwen3-1.7B
+          Conversion: https://huggingface.co/litert-community/Qwen3-1.7B
+          Revision: 87603f0ff3fe74b9b77ed0477edb773b4b596f32
+          Distributed under Apache License 2.0.
+          EOF
+          candidate="$RUNNER_TEMP/abshdy-r10-model/qwen3_4b_mixed_int4.litertlm"
+          curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 900 \
+            "https://huggingface.co/litert-community/Qwen3-4B/resolve/17e74750b75b955e7f7efadecb0f145d73015ff5/qwen3_4b_mixed_int4.litertlm" -o "$candidate"
+          test "$(wc -c < "$candidate")" -eq 2659057664
+          echo "f0794bc77efeaaf4f7af815f04c483b19b8f2ae4a102cef1b7b760a25848a18e  $candidate" | sha256sum -c -
+          cp /usr/share/common-licenses/Apache-2.0 "$RUNNER_TEMP/abshdy-r10-model/LICENSE-Apache-2.0.txt"
+          cat > "$RUNNER_TEMP/abshdy-r10-model/NOTICE.txt" <<'EOF'
           Qwen3-4B mixed INT4 LiteRT-LM conversion, litert-community.
           Original model: Qwen team, https://huggingface.co/Qwen/Qwen3-4B
           Conversion: https://huggingface.co/litert-community/Qwen3-4B
@@ -75,7 +88,7 @@ jobs:
         run: |
           set -euo pipefail
           apk=android/app/build/outputs/apk/debug/app-debug.apk
-          unzip -p "$apk" assets/models/qwen3_4b_mixed_int4.litertlm | sha256sum | grep -F "f0794bc77efeaaf4f7af815f04c483b19b8f2ae4a102cef1b7b760a25848a18e"
+          unzip -p "$apk" assets/models/Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm | sha256sum | grep -F "2a72330b504a6596d53a2c00923c57173b10f1b83e6a541213ffec08d1fc5de8"
           unzip -p "$apk" assets/models/LICENSE-Apache-2.0.txt | grep -F "Apache License"
       - name: Verify local APK has no Internet permission
         run: |
@@ -95,6 +108,15 @@ jobs:
           aapt="$ANDROID_HOME/build-tools/35.0.0/aapt"
           "$aapt" dump permissions "$apk" | grep -F android.permission.INTERNET
           "$aapt" dump badging "$apk" | grep -F "package: name='com.abshdy.app'"
+          unzip -p "$apk" assets/models/Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm | sha256sum | grep -F "2a72330b504a6596d53a2c00923c57173b10f1b83e6a541213ffec08d1fc5de8"
+      - name: Upload separate R10 model candidate for emulator-only runtime test
+        uses: actions/upload-artifact@v4
+        with:
+          name: Abshdy-Qwen3-4B-candidate-model
+          path: ${{ runner.temp }}/abshdy-r10-model/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload unified APK
         uses: actions/upload-artifact@v4
         with:
@@ -140,6 +162,10 @@ jobs:
         with:
           name: ${{ matrix.artifact }}
           path: smoke-apk
+      - uses: actions/download-artifact@v4
+        with:
+          name: Abshdy-Qwen3-4B-candidate-model
+          path: smoke-model
       - name: Launch clean emulator and test offline greeting
         shell: bash
         run: |
@@ -182,7 +208,7 @@ jobs:
           done
           test "$booted" = "1"
           adb shell input keyevent 82
-          python3 scripts/android-offline-ui-smoke.py "smoke-apk/${{ matrix.apk }}"
+          python3 scripts/android-offline-ui-smoke.py "smoke-apk/${{ matrix.apk }}" "smoke-model/qwen3_4b_mixed_int4.litertlm"
       - name: Capture emulator logs on failure
         if: failure()
         run: |
@@ -223,7 +249,7 @@ jobs:
           cat > release-notes.md <<'EOF'
           Test preview from the `develop` branch. This is the complete project source plus the current Android APK.
 
-          The Web app runs locally with Node.js 20 or later (`npm start`) at http://127.0.0.1:8787. It does not use a hosted inference service. The Android APK includes the pinned Qwen3-4B INT4 text model, prepared locally on first non-greeting request or explicit setup (requires about 2.8 GB additional free storage and several GB of runtime memory). It is text-only; vision needs a separately imported compatible model. The 3D Studio currently runs in the Web app.
+          The Web app runs locally with Node.js 20 or later (`npm start`) at http://127.0.0.1:8787. It does not use a hosted inference service. The Android APK bundles the Qwen3-1.7B INT4 fallback. A separately downloadable Qwen3-4B candidate is tested in CI and can be imported manually from its official model page; it requires about 2.8 GB additional free storage and several GB of runtime memory. It is text-only; vision needs a separately imported compatible model. The 3D Studio currently runs in the Web app.
 
           One unified Android APK (com.abshdy.app) includes local inference and optional online tools. The manifest has INTERNET permission, but direct network mode starts off on each activity creation, requires separate service grants and explicit per-request consent. Offline mode does not remove the manifest permission; external app/browser handoffs are separate. The strict no-INTERNET regression build is CI-only. No paid inference. Existing Connected installations use a different package ID; no automatic data migration. Debug-signed previews may require matching signing certificates for in-place update.
 
