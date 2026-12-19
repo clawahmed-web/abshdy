@@ -817,3 +817,5 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 
 
 - Standalone Kotlin compiler smoke check passed for device permission policy and audit outcome mapping. This does not count as an Android Gradle build, repository JUnit run, or device test.
+
+- Added a Tools-page file activity viewer showing the last 40 operations with timestamp, operation and coarse outcome only.
