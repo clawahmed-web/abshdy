@@ -41,7 +41,7 @@ Executed locally on synthetic PNG fixtures: 6/6 Python unittest cases passed (co
 
 The first workstation export log showed seven valid downloaded TGA maps but Blender FBX export attempted to embed them from stale upstream absolute paths under `D:\\temp\\Humans\\...`, producing seven "embedding file failed" warnings. The candidate FBX was therefore not accepted as texture-complete.
 
-`Tools/export_khaled_candidate.py` now copies the seven pinned maps beside the export, finds matching Blender image datablocks by filename, relinks each image to the local copy, reloads and packs it, refuses missing/unmatched maps, then exports with COPY/embed_textures. It verifies the exported FBX contains all seven expected map names and writes per-map SHA-256 provenance to Export.json. It remains an unapproved candidate and does not modify the game.
+`Tools/export_khaled_candidate.py` now copies the seven pinned maps beside the export, finds matching Blender image datablocks by filename, relinks each image to the local copy, reloads and packs it, refuses missing/unmatched maps, then exports with COPY/embed_textures. It verifies both each expected map name and a 256-byte sample of the actual TGA payload inside the exported FBX (filename-only references are rejected), and writes per-map SHA-256 provenance to Export.json. It remains an unapproved candidate and does not modify the game.
 
 Run from Blender 4.x:
 ```powershell
