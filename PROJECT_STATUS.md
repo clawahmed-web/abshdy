@@ -1,4 +1,4 @@
-# Abshdy AI V120 project status
+## PATCH-068-ENGINE — scaffold implemented, verification pending\n\nAdded ledger parsing, status/resume/doctor commands, a minimal persistent checkpoint, loopback-only Ollama diagnostics, focused unit tests, and cloud/Windows hybrid GitHub Actions workflow. The workflow is read-only and does not write or execute AI-generated code. CI, full test suite and Windows self-hosted runner verification remain pending. Code execution stays disabled until the Docker runner is reviewed and explicitly approved. See [PATCH-068-ENGINE.md](patches/PATCH-068-ENGINE.md).\n\n# Abshdy AI V120 project status
 
 ## PATCH-068-R9 — candidate, not accepted
 
