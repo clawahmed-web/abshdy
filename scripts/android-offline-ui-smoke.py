@@ -92,21 +92,25 @@ def seed_candidate_model(model_path):
             digest.update(chunk)
     if digest.hexdigest()!=expected_hash:
         raise AssertionError("R10 candidate model SHA-256 mismatch")
-    remote="/data/local/tmp/abshdy-r10-model.litertlm"
-    adb("push",str(path),remote,timeout=900)
-    # adb push creates a shell-owned file in /data/local/tmp; make the staged
-    # artifact readable by the debuggable app UID before run-as copies it.
-    adb("shell","chmod","644",remote)
+    # Stream bytes directly to a process running as the app UID. A chmod on
+    # the staged file is insufficient when /data/local/tmp itself is not
+    # traversable by that UID; never relax shared /data directory permissions.
     preferences='<map><string name="model_filename">qwen3_4b_mixed_int4.litertlm</string></map>'
-    # run-as already starts in the app's private data directory. The top-level
-    # files/ and shared_prefs/ paths are relative to that directory; do not
-    # accidentally create nested app-data directories (which Android denies).
-    command="mkdir -p files shared_prefs && cp "+remote+" files/local-model.litertlm && printf '%s' '"+preferences+"' > shared_prefs/local_chat.xml"
-    seeded=adb("shell","run-as",PKG,"sh","-c",command,timeout=900)
-    adb("shell","run-as",PKG,"sh","-c","test -s files/local-model.litertlm && grep -q qwen3_4b_mixed_int4.litertlm shared_prefs/local_chat.xml")
-    adb("shell","rm",remote)
-    print("PASS: app-private model seed verified "+seeded,flush=True)
-    print("PASS: seeded pinned R10 candidate into emulator app-private storage",flush=True)
+    write_command="mkdir -p files shared_prefs && cat > files/local-model.litertlm"
+    with path.open("rb") as source:
+        subprocess.run(
+            [ADB,"exec-in","run-as",PKG,"sh","-c",write_command],
+            stdin=source,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
+            timeout=900,check=True,
+        )
+    verify_command=(
+        "test \"$(wc -c < files/local-model.litertlm)\" -eq "+str(expected_bytes)
+        +" && test \"$(sha256sum files/local-model.litertlm | cut -d ' ' -f 1)\" = "+expected_hash
+        +" && printf '%s' '"+preferences+"' > shared_prefs/local_chat.xml"
+    )
+    adb("shell","run-as",PKG,"sh","-c",verify_command,timeout=120)
+    print("PASS: app-private model size and SHA-256 verified",flush=True)
+    print("PASS: streamed pinned R10 candidate directly into app-private storage",flush=True)
 def dump_failure():
     Path("smoke-evidence").mkdir(exist_ok=True)
     try: Path("smoke-evidence/ui.xml").write_text(adb("shell","cat","/sdcard/abshdy-smoke.xml"),encoding="utf8")
