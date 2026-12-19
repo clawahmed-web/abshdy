@@ -43,10 +43,25 @@ jobs:
           /opt/blender/blender --background --python-exit-code 1 --python Tools/export_khaled_candidate.py -- --input /tmp/khaled-smoke/Input.blend --out /tmp/khaled-smoke/KhaledSmoke.fbx --textures /tmp/khaled-smoke/SourceTextures
           test -s /tmp/khaled-smoke/KhaledSmoke.fbx
           python3 -c "import json; p=json.load(open('/tmp/khaled-smoke/Export.json')); assert p['status']=='candidate_exported' and p['approved'] is False and p['textures_relinked_and_packed']==7; print('FBX_EXPORT_PASS', p['fbx_sha256'])"
+      - name: Fetch pinned real Khaled source and texture maps
+        working-directory: Crossing-Unreal
+        run: |
+          python3 Tools/fetch_opening_characters.py --role Khaled --out /tmp/khaled-real-source
+      - name: Run full real Khaled staging and eight-view review
+        working-directory: Crossing-Unreal
+        run: |
+          /opt/blender/blender --background --python-exit-code 1 --python Tools/build_khaled_integrated.py -- --blender /opt/blender/blender --out /tmp/khaled-real-run --source-fbx /tmp/khaled-real-source/Khaled/Export/Male_Adult_01_facial.fbx --render-review
+      - name: Export real Khaled FBX with embedded textures
+        working-directory: Crossing-Unreal
+        run: |
+          mkdir -p /tmp/khaled-real-run/Export
+          /opt/blender/blender --background --python-exit-code 1 --python Tools/export_khaled_candidate.py -- --input /tmp/khaled-real-run/Integrated.blend --out /tmp/khaled-real-run/Export/Khaled.fbx --textures /tmp/khaled-real-source/Khaled/Textures
+          test -s /tmp/khaled-real-run/Export/Khaled.fbx
+          python3 -c "import json; p=json.load(open('/tmp/khaled-real-run/Export/Export.json')); assert p['status']=='candidate_exported' and p['approved'] is False and p['textures_relinked_and_packed']==7; print('REAL_KHALED_FBX_EXPORT_PASS', p['fbx_sha256'])"
       - name: Upload smoke-test evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: khaled-blender-4.0.2-smoke-evidence
-          path: /tmp/khaled-smoke/
+          path: /tmp/khaled-smoke/\n            /tmp/khaled-real-source/\n            /tmp/khaled-real-run/
           if-no-files-found: warn
