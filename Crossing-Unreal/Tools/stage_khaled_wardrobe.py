@@ -47,6 +47,20 @@ def main():
     if args.out.exists():
         raise RuntimeError('Refusing existing candidate')
     verts, faces, mats = read_obj(root/'ArtSource/Wardrobe/Khaled_Wardrobe.obj')
+    # Close the open front of the vest with a fitted inner-tunic panel. The
+    # original source body remains untouched; this panel only fills the visible
+    # triangular chest opening in the reversible candidate.
+    panel_rows = ((7.0, 4.6, 14.7), (15.0, 5.4, 14.8),
+                  (24.0, 6.4, 14.9), (34.0, 7.3, 14.5),
+                  (43.0, 7.0, 13.8))
+    base = len(verts)
+    for z, half_width, center_y in panel_rows:
+        for x in (-half_width, half_width):
+            verts.append((x, center_y - 0.018*x*x, z))
+    for row in range(len(panel_rows)-1):
+        a = base + row*2
+        faces.append((a, a+1, a+3, a+2))
+        mats.append('Cloth')
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.fbx(filepath=str(root/'ThirdParty/Rocketbox/Khaled/Export/Male_Adult_01_facial.fbx'),
                              automatic_bone_orientation=False)
