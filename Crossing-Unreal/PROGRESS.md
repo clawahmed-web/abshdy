@@ -248,3 +248,7 @@ Added Docs/AUTONOMOUS_HANDOFF.md with exact branch/acceptance state, actual work
 
 ## Khaled source-mesh audit — outfit correction preparation (partial)
 Added a non-destructive Blender source-FBX inventory that captures mesh/material names, topology counts, vertex groups, armature bindings and world-space bounds. The integrated batch now runs this inventory before the five candidate stages and validates the JSON report. Added four unit tests; 5/5 direct classification assertions passed locally. This is diagnostic source work only: no mesh was hidden/deleted, no art defect is claimed fixed, and Blender import must be rerun on the workstation. It is specifically intended to identify the original polo/hair meshes accurately before a reversible visibility correction.
+
+
+## Next Khaled correction increment — actionable source mesh report (partial)
+Added `Tools/summarize_khaled_source.py` and five regression tests. The integrated Blender batch now converts its source inventory into JSON and Markdown groups for likely clothing, hair, body and unclassified meshes, preserving all geometry and rig evidence. Each proposed row is explicitly manual-review-only; no source mesh is hidden or deleted based on heuristics. This provides the exact object/material names needed for a safe reversible polo/hair correction. Workstation Blender rerun remains required before selecting source objects.
