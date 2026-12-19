@@ -21,3 +21,17 @@ Original separate trouser-leg and boot shells (four components) in Khaled_Lower.
 Use `python Tools/build_khaled_integrated.py --blender <path-to-blender> --start-animation` to stage all five character steps and then start the full six-role retarget batch without repeated manual commands. It refuses existing output, checks exit codes and generated files and preserves the original body. New accessory OBJ/MTL, candidate planar UVs and procedural surface detail. All seven wardrobe objects remain hidden until review; the face keys remain inactive. The separate candidate is not the final appearance or a packaged game. Existing modern clothing, intersection correction, real UV unwrapping/texture baking, reviewed skinning and Unreal import still need engine/art validation.
 
 Independent JS geometry checks executed on all four committed wardrobe sources: 2544 vertices, 2556 faces, 5080 oriented manifold edges, 15 named pieces. The Blender batch and UE profile check are source only, not executed in this environment.
+
+
+## Review-render integrity gate (P020 support; not visual approval)
+
+After a successful `--render-review` run, execute:
+
+```powershell
+python Tools/validate_khaled_review.py --review-dir Saved/KhaledIntegrated/Review
+python -m unittest Tools/test_validate_khaled_review.py -v
+```
+
+The validator verifies the exact eight Reference/Candidate × Front/Left/Back/Right records, PNG chunk CRCs and decoded pixels, 900×1100 dimensions, visible subject occupancy and framing. It writes ReviewIntegrity.json with per-image SHA-256 and bounds. The status is deliberately `render_integrity_passed_visual_review_required`; it cannot judge realism, clipping against the original clothes, face quality, skinning, animation, or approve the character. Human visual review and UE import/PIE checks remain mandatory.
+
+Executed locally on synthetic PNG fixtures: 6/6 Python unittest cases passed (complete manifest, missing view, forbidden approval flag, bad dimensions, corrupt CRC and undersized framing). Python syntax compilation passed. No Blender render or Unreal test is claimed by this gate.
