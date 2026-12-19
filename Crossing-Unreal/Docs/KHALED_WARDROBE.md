@@ -53,3 +53,7 @@ Executed locally: 5/5 texture-inventory and embedded-payload fixture tests passe
 
 
 The render-integrity gate was run against the actual eight PNG files from the workstation RAR, not only synthetic fixtures. It initially rejected the narrow side-profile framing; the gate was corrected to use a 12% minimum width for left/right profiles and 18% for front/back. Re-run result: all 8 actual images pass file integrity, dimensions, visible-subject and framing checks. This remains explicitly not an art-quality or character approval.
+
+
+## Non-destructive original source mesh audit
+`Tools/inspect_khaled_source.py` imports the original Rocketbox FBX in a clean Blender scene and records every mesh's name, material slots, vertex/polygon counts, vertex groups, armature binding, world bounds and dimensions. Name/material classification is only a hint; the script explicitly warns against hiding or deleting source meshes from heuristics alone. `build_khaled_integrated.py` now runs this audit automatically before the five candidate stages and validates the JSON result. This is intended to identify the original polo/hair mesh precisely before a reversible visibility correction. Four unit tests were added; five direct classification assertions passed locally. Actual Blender import/audit is pending the next workstation run.
