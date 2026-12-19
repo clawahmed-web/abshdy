@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fresh emulator-only smoke: offline greeting, speech capability, model and history."""
-import os,re,subprocess,sys,time,shlex,xml.etree.ElementTree as ET
+import os,re,subprocess,sys,time,shlex,hashlib,xml.etree.ElementTree as ET
 from pathlib import Path
 from android_smoke_policy import answer_for_turn
 ADB=os.environ.get("ADB","adb")
@@ -80,6 +80,30 @@ def verify_history():
         x1,y1,x2,y2=map(int,re.findall(r"\d+",h["bounds"]))
         adb("shell","input","swipe",str((x1+x2)//2),str(y1+(y2-y1)//5),str((x1+x2)//2),str(y2-(y2-y1)//5),"400")
     raise AssertionError("Original greeting not visible after scrolling history")
+def seed_candidate_model(model_path):
+    path=Path(model_path)
+    expected_bytes=2659057664
+    expected_hash="f0794bc77efeaaf4f7af815f04c483b19b8f2ae4a102cef1b7b760a25848a18e"
+    if not path.is_file() or path.stat().st_size!=expected_bytes:
+        raise AssertionError("R10 candidate model has an unexpected file size")
+    digest=hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda:source.read(4*1024*1024),b""):
+            digest.update(chunk)
+    if digest.hexdigest()!=expected_hash:
+        raise AssertionError("R10 candidate model SHA-256 mismatch")
+    remote="/data/local/tmp/abshdy-r10-model.litertlm"
+    adb("push",str(path),remote,timeout=900)
+    preferences='<map><string name="model_filename">qwen3_4b_mixed_int4.litertlm</string></map>'
+    # run-as already starts in the app's private data directory. The top-level
+    # files/ and shared_prefs/ paths are relative to that directory; do not
+    # accidentally create nested app-data directories (which Android denies).
+    command="mkdir -p files shared_prefs && cp "+remote+" files/local-model.litertlm && printf '%s' '"+preferences+"' > shared_prefs/local_chat.xml"
+    seeded=adb("shell","run-as",PKG,"sh","-c",command,timeout=900)
+    adb("shell","run-as",PKG,"sh","-c","test -s files/local-model.litertlm && grep -q qwen3_4b_mixed_int4.litertlm shared_prefs/local_chat.xml")
+    adb("shell","rm",remote)
+    print("PASS: app-private model seed verified "+seeded,flush=True)
+    print("PASS: seeded pinned R10 candidate into emulator app-private storage",flush=True)
 def dump_failure():
     Path("smoke-evidence").mkdir(exist_ok=True)
     try: Path("smoke-evidence/ui.xml").write_text(adb("shell","cat","/sdcard/abshdy-smoke.xml"),encoding="utf8")
@@ -95,6 +119,8 @@ if adb("shell","getprop","ro.kernel.qemu")!="1":
     raise SystemExit("Refusing to clear data or change network on a non-emulator.")
 adb("install","-r",sys.argv[1],timeout=240)
 adb("shell","pm","clear",PKG)
+if len(sys.argv)>2:
+    seed_candidate_model(sys.argv[2])
 adb("logcat","-c")
 adb("shell","svc","wifi","disable")
 adb("shell","svc","data","disable")

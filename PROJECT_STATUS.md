@@ -1,3 +1,7 @@
+## PATCH-068-R10 — Qwen3-4B candidate, acceptance pending
+
+R9's Qwen3-1.7B candidate passed Node tests, Android JVM tests and APK builds, but the actual emulator model-quality gate failed all four Arabic prompts. R10 keeps those assertions unchanged and benchmarks a pinned Qwen3-4B mixed-INT4 model as a separate file, not an APK asset. First attempt [run 50475401608](https://github.com/clawahmed-web/abshdy/actions/runs/50475401608) passed Node/backup and model download/hash checks but failed Gradle compressDebugAssets with 'Required array size too large' because the model exceeds 2 GB. The workflow now keeps the 1.7B APK fallback and seeds the separately downloaded 4B file into app-private storage on fresh emulators. Corrected CI pending. The candidate is (2,659,057,664 bytes; SHA-256 f0794bc77efeaaf4f7af815f04c483b19b8f2ae4a102cef1b7b760a25848a18e). The model remains local CPU inference. The workflow checks the downloaded and packaged bytes, tests exact legacy-model upgrade identity/size, and requires about 2.8 GB additional free storage. Candidate CI and real phone acceptance pending. See [PATCH-068-R10.md](patches/PATCH-068-R10.md).
+
 ## PATCH-068-ENGINE — checkpoint continuity hardened; CI rerun pending
 
 Added resumable ledger/checkpoint status, branch/repository/SHA validation before resume, and continuity reporting that re-reads the current ledger. Cloud CI for the initial scaffold passed in [run 50465468515](https://github.com/clawahmed-web/abshdy/actions/runs/50465468515); local Windows runner was skipped. Checkpoint-continuity regressions and the full Node suite passed in [run 50467640089](https://github.com/clawahmed-web/abshdy/actions/runs/50467640089). Latest push workflow [50467656545](https://github.com/clawahmed-web/abshdy/actions/runs/50467656545) passed. V120 Node/backup/package steps passed in [50467656534](https://github.com/clawahmed-web/abshdy/actions/runs/50467656534); Android build and APK model/permission checks were still running at the latest inspection. Code-writing/execution remains disabled pending review and explicit approval of Docker isolation. See [PATCH-068-ENGINE.md](patches/PATCH-068-ENGINE.md).
@@ -6,7 +10,7 @@ Added resumable ledger/checkpoint status, branch/repository/SHA validation befor
 
 ## PATCH-068-R9 — candidate, not accepted
 
-R8 unified offline run passed cancellation and recovery; both Arabic answers failed and the strict emulator setup failed with Premature EOF. R9 pins Qwen3 1.7B INT4 and LiteRT-LM 0.18.0, validates bundle, offers explicit atomic legacy model upgrade without changing chat history, retries emulator download and expands bilingual test. CI pending; develop unchanged. See [PATCH-068-R9.md](patches/PATCH-068-R9.md).
+R8 unified offline run passed cancellation and recovery; Arabic answers failed. R9 pins Qwen3-1.7B INT4 and LiteRT-LM 0.18.0. Its candidate Node suite, backup, Android JVM tests and both APK builds passed, but fresh-emulator inference returned incorrect answers for all four Arabic acceptance prompts. No promotion; see R10. See [PATCH-068-R9.md](patches/PATCH-068-R9.md).
 
 ## PATCH-068-R8 — candidate, not accepted
 

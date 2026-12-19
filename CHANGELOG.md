@@ -1,8 +1,12 @@
+# PATCH-068-R10 — Qwen3-4B Arabic-quality benchmark candidate
+
+R9's Qwen3-1.7B model passed build and unit checks but failed all four emulator Arabic answer assertions. R10 tests a pinned Qwen3-4B mixed-INT4 file with exact byte-count/SHA-256 verification, separate from the APK after Gradle failed to compress the >2 GB asset ('Required array size too large'). The APK retains its 1.7B fallback; CI seeds the 4B file into app-private storage on a fresh emulator. Model quality, emulator compatibility and physical-phone behavior are pending. See [PATCH-068-R10.md](patches/PATCH-068-R10.md).
+
 ## PATCH-068-ENGINE — scaffold implemented, verification pending\n\nAdded resumable patch-ledger status/checkpoint commands, local loopback Ollama diagnostics, focused tests, and cloud/Windows hybrid GitHub Actions verification. No autonomous source mutation, code execution, commit push or merge is enabled. CI and local-runner verification remain pending.\n\n# Changelog
 
 ## PATCH-068-R9 — candidate, not accepted
 
-R8 unified offline run passed cancellation and recovery; both Arabic answers failed and the strict emulator setup failed with Premature EOF. R9 pins Qwen3 1.7B INT4 and LiteRT-LM 0.18.0, validates bundle, offers explicit atomic legacy model upgrade without changing chat history, retries emulator download and expands bilingual test. CI pending; develop unchanged. See [PATCH-068-R9.md](patches/PATCH-068-R9.md).
+R8 unified offline run passed cancellation and recovery; both Arabic answers failed and the strict emulator setup failed with Premature EOF. R9 pins Qwen3-1.7B INT4 and LiteRT-LM 0.18.0. Node, backup, Android JVM tests, APK builds and model/package checks passed in run 50452432745, but emulator inference failed all four Arabic acceptance prompts. Do not promote; R10 benchmarks a larger model. See [PATCH-068-R9.md](patches/PATCH-068-R9.md).
 
 ## PATCH-068-R8 — candidate, not accepted
 
