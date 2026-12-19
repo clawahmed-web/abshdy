@@ -814,3 +814,6 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 ## Device launch gate hardening
 
 - Routed the installed-app chooser and manual ChatGPT handoff through the fail-closed app-launch gateway. Only the individually reviewed ChatGPT package is allowlisted for now; unknown apps and financial apps are denied. No broader app automation is enabled.
+
+
+- Standalone Kotlin compiler smoke check passed for device permission policy and audit outcome mapping. This does not count as an Android Gradle build, repository JUnit run, or device test.
