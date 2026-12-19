@@ -819,3 +819,4 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 - Standalone Kotlin compiler smoke check passed for device permission policy and audit outcome mapping. This does not count as an Android Gradle build, repository JUnit run, or device test.
 
 - Added a Tools-page file activity viewer showing the last 40 operations with timestamp, operation and coarse outcome only.
+\n\n## 2026-12-19 — H5 CI verification correction\n\nGitHub Actions [run 50465117022](https://github.com/clawahmed-web/abshdy/actions/runs/50465117022) passed Node tests, backup verification, Android debug and unified APK builds, and Android JVM unit tests. The strict local APK no-INTERNET check and unified APK package/model checks passed. The H5 file audit viewer is present. Physical handset and local/cloud document-provider round trips remain unverified.\n
