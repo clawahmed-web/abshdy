@@ -18,6 +18,9 @@ func drawSceneGizmo18(dc uintptr) {
 	w, h := int(viewport.R-viewport.L), int(viewport.B-viewport.T)
 	geom, e := SceneGizmoGeometry18(mesh, studio, camera, w, h, studioObject, transformMode18, false)
 	if e != nil {
+		if e.Error() == "Selected object is outside the viewport; press F to frame it" {
+			txt(dc, int(viewport.L)+12, int(viewport.T)+58, "Press F to frame the selected object", 0xf2b16b, true)
+		}
 		return
 	}
 	state := g("SaveDC", dc)

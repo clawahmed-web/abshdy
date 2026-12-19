@@ -130,6 +130,9 @@ func Test18NativeSceneWidgets(t *testing.T) {
 	check(ObjectTransformAt18(studio,1).Move.X==0,"undo")
 	click("Redo 1",645)
 	check(ObjectTransformAt18(studio,1)==changed,"redo")
+	// Frame the selected shell before dragging its on-screen transform handles.
+	outlinerFrame18()
+	refresh()
 	// Exercise the actual production mouse-message path for all three gizmo modes.
 	for mode := 0; mode <= 2; mode++ {
 		transformMode18 = mode

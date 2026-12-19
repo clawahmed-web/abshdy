@@ -56,6 +56,9 @@ func SceneGizmoGeometry18(m Mesh, s StudioScene, c Camera, w, h, object, mode in
 	}
 	center = center.mul(1 / float64(len(used)))
 	out.Origin = project(center, c, w, h)
+	if !validScenePixel18(w, h, out.Origin.X, out.Origin.Y) {
+		return SceneGizmo18{}, errors.New("Selected object is outside the viewport; press F to frame it")
+	}
 	scale := float64(min(w, h)) * .36 * c.Zoom
 	if !finite(scale) || scale < 1e-6 {
 		return SceneGizmo18{}, errors.New("Viewport scale is invalid")
