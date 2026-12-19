@@ -50,7 +50,7 @@ jobs:
       - name: Run full real Khaled staging and eight-view review
         working-directory: Crossing-Unreal
         run: |
-          /opt/blender/blender --background --python-exit-code 1 --python Tools/build_khaled_integrated.py -- --blender /opt/blender/blender --out /tmp/khaled-real-run --source-fbx /tmp/khaled-real-source/Khaled/Export/Male_Adult_01_facial.fbx --render-review
+          python3 Tools/build_khaled_integrated.py --blender /opt/blender/blender --out /tmp/khaled-real-run --source-fbx /tmp/khaled-real-source/Khaled/Export/Male_Adult_01_facial.fbx --render-review
       - name: Export real Khaled FBX with embedded textures
         working-directory: Crossing-Unreal
         run: |
@@ -63,8 +63,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: khaled-blender-4.0.2-smoke-evidence
-          path: |
-            /tmp/khaled-smoke/
-            /tmp/khaled-real-source/
-            /tmp/khaled-real-run/
+          path: /tmp/khaled-real-run/
           if-no-files-found: warn
