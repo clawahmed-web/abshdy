@@ -650,3 +650,5 @@ Device launch review: closed the chooser/manual handoff bypass by routing assist
 
 
 Standalone Kotlin smoke check passed for the permission policy and audit outcome mapping. This is not a substitute for the Android Gradle build/JUnit suite; GitHub Actions still returned no runs or status checks, and physical device testing remains pending.
+
+H5 now includes a Tools-page viewer for the last 40 file operations; it displays only timestamp, operation and allowlisted outcome, never file or provider identifiers. Android build/CI and physical provider round trips remain pending.
