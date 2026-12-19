@@ -12,6 +12,14 @@ on:
           - hybrid
           - cloud
           - local
+  push:
+    branches:
+      - chatgpt/patch-068-engine
+    paths:
+      - 'scripts/autonomous-engine.mjs'
+      - 'test/autonomous-engine.test.mjs'
+      - '.github/workflows/autonomous-engine.yml'
+      - 'AUTONOMOUS_ENGINE.md'
   pull_request:
     branches:
       - chatgpt/patch-068-r9-model
