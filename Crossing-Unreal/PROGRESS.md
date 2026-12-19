@@ -264,3 +264,7 @@ The second workstation screenshot showed the same missing `--input/--out` error.
 
 ## Latest workstation run — character stages pass, FBX texture packing blocked
 Run `Run-20261219-170702-923108` used source commit `8dd00a70ce9a0e2ee00af2698cf690661105ebed`. Report confirms clone, checkout, pin, texture fetch, source mesh audit/review, Wardrobe, Face, Hair, Lower, Integrated, render, and review-integrity all passed. Only `11-export` failed while reloading `m002_head_specular.tga`; the traceback points to the stale Blender image datablock reload path. Updated exporter to load a fresh datablock from the copied/hash-verified TGA, validate decoded pixel data, pack it, and remap image users. Commit `ba784d2891eb0311013888ca72ad64d530693997`. This patch is source-complete, not workstation-verified; FBX export and Unreal import remain pending.
+
+
+## Latest export retry — TGA decoder fallback
+Run `Run-20261219-171216-338808` confirmed the V3 fresh-image strategy still failed because Blender 4.0.2 produced no decoded pixels for `m002_head_specular.tga` (see `11-export.log`). Added a pure-Python TGA fallback for uncompressed/RLE grayscale and true-colour 8/24/32-bit files, including origin handling, then builds and packs an RGBA Blender image datablock. Commit `c6b64ee6d71f3533069fed9e0bfe670dbfc99c29`. Python syntax check passed; actual TGA decode, FBX export, and Unreal import remain unverified.
