@@ -65,3 +65,7 @@ The 2026-12-19 workstation screenshot showed all eight texture files downloaded 
 
 ## Second workstation rerun — nested wrapper argument bug
 The next user screenshot reproduced the same parser error despite the previous patch. Inspection of the actual command line exposed the missing case: the launcher invokes `blender_script_runner.py`, which then forwards `inspect_khaled_source.py` as the first argument after Blender's `--` separator. The audit parser was still consuming that script filename as an option, so argparse never saw `--input`/ `--out`. Reworked the parser into a testable `blender_script_arguments()` helper that removes the forwarded target-script filename and handles direct `--python`/`-P` calls. The updated source is committed; the user's workstation must replace the old extracted script and rerun. No FBX audit has yet completed.
+
+
+## Export-stage failure — stale Blender image datablock
+The workstation completed clone, checkout, texture verification, source mesh audit/review, all five character staging steps, render review, and review-integrity checks. Export then stopped at `m002_head_specular.tga`: Blender's existing image datablock failed on `image.reload()`. The exporter now loads a fresh image datablock directly from the copied texture file, validates decoded pixel dimensions, packs it, and remaps existing material users before removing the stale datablock. This avoids relying on stale/packed image reload state. The fix is committed but still requires a workstation rerun; no FBX export or Unreal import is claimed.
