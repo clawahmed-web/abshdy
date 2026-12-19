@@ -34,6 +34,7 @@ def main():
     audit_data=json.loads(audit.read_text(encoding='utf-8'))
     if audit_data.get('status')!='source_mesh_inventory_complete' or not audit_data.get('meshes'):
         raise RuntimeError('Original source mesh inventory invalid')
+    run([sys.executable,TOOLS/'summarize_khaled_source.py','--input',audit,'--json',a.out/'SourceMeshReview.json','--markdown',a.out/'SourceMeshReview.md'])
     names=['Wardrobe','Face','Hair','Lower','Integrated']
     scripts=['stage_khaled_wardrobe.py','stage_khaled_face.py','stage_khaled_hair.py','stage_khaled_lower.py','stage_khaled_integrated.py']
     for i,(name,script) in enumerate(zip(names,scripts)):
