@@ -48,6 +48,5 @@ internal class DeviceFileAuditLog(context: Context) {
 
     private companion object {
         const val KEY_ENTRIES = "entries"
-        const val MAX_ENTRIES = 40
     }
 }
