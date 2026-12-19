@@ -94,6 +94,9 @@ def seed_candidate_model(model_path):
         raise AssertionError("R10 candidate model SHA-256 mismatch")
     remote="/data/local/tmp/abshdy-r10-model.litertlm"
     adb("push",str(path),remote,timeout=900)
+    # adb push creates a shell-owned file in /data/local/tmp; make the staged
+    # artifact readable by the debuggable app UID before run-as copies it.
+    adb("shell","chmod","644",remote)
     preferences='<map><string name="model_filename">qwen3_4b_mixed_int4.litertlm</string></map>'
     # run-as already starts in the app's private data directory. The top-level
     # files/ and shared_prefs/ paths are relative to that directory; do not
