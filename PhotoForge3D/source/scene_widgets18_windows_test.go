@@ -20,9 +20,16 @@ func Test18NativeSceneWidgets(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	if hwnd != 0 {t.Fatal("unexpected existing app window")}
-	oldGPU,oldRecovery:=gpu18Enabled,recoveryOn17
-	gpu18Enabled,recoveryOn17=false,false
-	defer func(){gpu18Enabled,recoveryOn17=oldGPU,oldRecovery}()
+	oldGPU, oldRecovery := gpu18Enabled, recoveryOn17
+	oldAdvanced, oldEngine, oldPaint := advancedShelf18, engineMode, paintIndex
+	oldModelPage, oldModelKind := modelPage, modelKind
+	gpu18Enabled, recoveryOn17 = false, false
+	advancedShelf18 = false
+	defer func() {
+		gpu18Enabled, recoveryOn17 = oldGPU, oldRecovery
+		advancedShelf18, engineMode, paintIndex = oldAdvanced, oldEngine, oldPaint
+		modelPage, modelKind = oldModelPage, oldModelKind
+	}()
 	p:=sceneFixture18M(t,0)
 	layout18=DefaultLayout18()
 	inst,_,_:=kernel.NewProc("GetModuleHandleW").Call(0)
@@ -137,5 +144,47 @@ func Test18NativeSceneWidgets(t *testing.T) {
 	check(n==0&&r==0&&!sceneRest18,"session-only state reset")
 	check(reflect.DeepEqual(studio,reopened.Studio),"scene restored")
 	t.Log("Native scene widgets: search, rename, visibility, isolate, move, undo/redo, rest guard, frame, viewport pick, region paint, save/reopen passed")
+
+	// The quick workflow must expose explanations, named colors and the new
+	// keychain part through the real HWND and production button handlers.
+	click("Generate", 53)
+	check(engineMode == "project", "recommended shape + photo method is the default")
+	for _, key := range []string{"project", "shape", "trellis", "color", "local"} {
+		label := GenerationMethodInfo18(key).Label
+		found := false
+		for _, b := range buttons {
+			if b.label == label {
+				found = true
+				break
+			}
+		}
+		check(found, "visible generation method card: "+key)
+	}
+	shapeMethod := GenerationMethodInfo18("shape")
+	click(shapeMethod.Label, 236)
+	check(engineMode == "shape", "visible generation method card selection")
+	click("More tools", 123)
+	check(advancedShelf18, "advanced tools toggle")
+	click("Basic", 123)
+	check(!advancedShelf18, "basic tools toggle")
+	click("Paint", 53)
+	check(toolMode == "paint", "paint workspace")
+	click("Yellow", 225)
+	check(paintIndex == 1, "named color swatch")
+	geometryBefore := append([]Vec(nil), mesh.V...)
+	faceCountBefore := len(mesh.F)
+	click("Fill whole model", 386)
+	check(len(mesh.F) == faceCountBefore && reflect.DeepEqual(mesh.V, geometryBefore), "fill color preserves geometry")
+	for _, f := range mesh.F {
+		check(f.Color == palette[1], "selected color applied to base faces")
+	}
+	click("Model", 53)
+	click("Add", 185)
+	click("Keychain ring (vertical loop)", 437)
+	beforeRing := len(mesh.F)
+	clickPoint(int(viewport.L+viewport.R)/2, int(viewport.T+viewport.B)/2)
+	check(len(mesh.F) > beforeRing, "keychain ring added to model")
+	check(InspectMesh(mesh) == (MeshHealth{}), "added keychain loop is closed and manifold")
+	t.Log("Native quick tools: method explanations, basic/advanced shelf, named color fill and keychain placement passed")
 	runtime.KeepAlive(name)
 }

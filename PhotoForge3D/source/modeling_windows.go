@@ -134,12 +134,12 @@ func modelUV(du, dv, scale, rot float64) {
 	}
 }
 func modelPanel(dc uintptr, x int) {
-	for k, label := range []string{"Mesh", "Copy", "UV", "Part", "Mods", "Tools", "Scene"} {
+	for k, label := range []string{"Mesh", "Add", "UV", "Part", "Mods", "Tools", "Scene"} {
 		k := k
 		button(dc, x+k*34, 185, 33, 27, label, modelPage == k, func() { modelPage = k; modPreview = nil; modelArmed = "select"; invalidate() })
 	}
-	txt(dc, x, 221, fmt.Sprintf("Face: %d | Tool: %s", modelFace+1, modelArmed), 0xd0d7e2, true)
-	button(dc, x, 245, 236, 27, "Select face (click viewport)", modelArmed == "select", func() { modelArmed = "select"; invalidate() })
+	txt(dc, x, 221, ModelPageHelp18(modelPage), 0xaab9ca, true)
+	button(dc, x, 245, 236, 27, "Select face: click the model", modelArmed == "select", func() { modelArmed = "select"; invalidate() })
 	switch modelPage {
 	case 0:
 		button(dc, x, 280, 114, 28, "Extrude +", false, func() { modelFaceStep(0, modelStep) })
@@ -186,12 +186,20 @@ func modelPanel(dc uintptr, x int) {
 			kind := kind
 			button(dc, x+(k%2)*120, 373+(k/2)*32, 114, 28, map[string]string{"cube": "Cube", "sphere": "Sphere", "cylinder": "Cylinder", "torus": "Ring / torus"}[kind], modelArmed == "primitive" && modelKind == kind, func() { modelKind = kind; modelArmed = "primitive"; invalidate() })
 		}
-		txt(dc, x, 442, fmt.Sprintf("Size %.2f | Z rotation %.0f", modelScale, modelRotation), 0xc5ced9, true)
-		button(dc, x, 465, 114, 28, "Size -", false, func() { modelScale = math.Max(.01, modelScale*.8); invalidate() })
-		button(dc, x+120, 465, 116, 28, "Size +", false, func() { modelScale = math.Min(5, modelScale*1.25); invalidate() })
-		button(dc, x, 499, 114, 28, "Rotate -", false, func() { modelRotation -= 15; invalidate() })
-		button(dc, x+120, 499, 116, 28, "Rotate +", false, func() { modelRotation += 15; invalidate() })
-		button(dc, x, 533, 236, 28, "Place at origin", false, func() {
+		button(dc, x, 437, 236, 28, "Keychain ring (vertical loop)", modelArmed == "primitive" && modelKind == "keyring", func() {
+			modelKind = "keyring"
+			modelScale = .35
+			modelRotation = 0
+			modelArmed = "primitive"
+			setStatus("Keychain ring selected; click the model to place it as a separate part")
+		})
+		txt(dc, x, 469, "Closed loop with a through-hole; separate shell.", 0xaab9ca, true)
+		txt(dc, x, 493, fmt.Sprintf("Size %.2f | Z rotation %.0f", modelScale, modelRotation), 0xc5ced9, true)
+		button(dc, x, 516, 114, 28, "Size -", false, func() { modelScale = math.Max(.01, modelScale*.8); invalidate() })
+		button(dc, x+120, 516, 116, 28, "Size +", false, func() { modelScale = math.Min(5, modelScale*1.25); invalidate() })
+		button(dc, x, 550, 114, 28, "Rotate -", false, func() { modelRotation -= 15; invalidate() })
+		button(dc, x+120, 550, 116, 28, "Rotate +", false, func() { modelRotation += 15; invalidate() })
+		button(dc, x, 584, 236, 28, "Place at origin", false, func() {
 			if busy {
 				return
 			}
@@ -209,7 +217,7 @@ func modelPanel(dc uintptr, x int) {
 				modelArmed = "select"
 			}
 		})
-		txt(dc, x, 569, "Click target to place. Shells not fused.", 0xaab9ca, true)
+		txt(dc, x, 620, "Click target to place. Parts stay separate.", 0xaab9ca, true)
 	case 2:
 		button(dc, x, 280, 114, 28, "UV left", false, func() { modelUV(-.025, 0, 1, 0) })
 		button(dc, x+120, 280, 116, 28, "UV right", false, func() { modelUV(.025, 0, 1, 0) })

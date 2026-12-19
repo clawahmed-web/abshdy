@@ -19,7 +19,7 @@ func primitiveMesh(t *testing.T, kind string) Mesh {
 	return m
 }
 func TestModelPrimitivesClosed(t *testing.T) {
-	for _, kind := range []string{"cube", "sphere", "cylinder", "torus"} {
+	for _, kind := range []string{"cube", "sphere", "cylinder", "torus", "keyring"} {
 		t.Run(kind, func(t *testing.T) {
 			m := primitiveMesh(t, kind)
 			if h := InspectMesh(m); h != (MeshHealth{}) {
@@ -35,6 +35,32 @@ func TestModelPrimitivesClosed(t *testing.T) {
 		})
 	}
 }
+func TestModelKeychainRingIsVerticalAndHollow(t *testing.T) {
+	m := primitiveMesh(t, "keyring")
+	minX, maxX := math.Inf(1), math.Inf(-1)
+	minY, maxY := math.Inf(1), math.Inf(-1)
+	minZ, maxZ := math.Inf(1), math.Inf(-1)
+	minRadial := math.Inf(1)
+	for _, v := range m.V {
+		minX, maxX = math.Min(minX, v.X), math.Max(maxX, v.X)
+		minY, maxY = math.Min(minY, v.Y), math.Max(maxY, v.Y)
+		minZ, maxZ = math.Min(minZ, v.Z), math.Max(maxZ, v.Z)
+		minRadial = math.Min(minRadial, math.Hypot(v.X, v.Z))
+	}
+	if maxX-minX < 1.8 || maxZ-minZ < 1.8 {
+		t.Fatal("keychain ring is not a full upright loop", maxX-minX, maxZ-minZ)
+	}
+	if maxY-minY > .25 || maxY-minY < .22 {
+		t.Fatal("keychain ring thickness is unexpected", maxY-minY)
+	}
+	if minRadial < .69 {
+		t.Fatal("keychain ring hole is not open", minRadial)
+	}
+	if h := InspectMesh(m); h != (MeshHealth{}) {
+		t.Fatal("keychain ring is not watertight", h)
+	}
+}
+
 func TestModelFaceStepClosed(t *testing.T) {
 	for _, q := range [][2]float64{{0, .2}, {.3, 0}, {.3, .2}, {0, -.1}} {
 		m := testAIShape()

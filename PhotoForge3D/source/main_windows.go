@@ -86,7 +86,8 @@ var mesh Mesh
 var refs []Ref
 var camera = Camera{Yaw: 25, Pitch: 18, Zoom: 1}
 var status = "Ready. AI setup runs automatically on first Generate or Import."
-var engineMode = "trellis"
+var engineMode = "project"
+var advancedShelf18 bool
 var layerIndex = 0
 var layerMode = "move"
 var materialRestore bool
@@ -424,9 +425,15 @@ func importModel() {
 	}
 }
 func openDemo() {
+	url := "https://huggingface.co/spaces/tencent/Hunyuan3D-2"
+	if engineMode == "trellis" {
+		url = "https://huggingface.co/spaces/microsoft/TRELLIS.2"
+	} else if engineMode == "color" {
+		url = "https://huggingface.co/spaces/tencent/Hunyuan3D-2.1"
+	}
 	sh := syscall.NewLazyDLL("shell32.dll")
-	sh.NewProc("ShellExecuteW").Call(hwnd, str("open"), str(map[bool]string{true: "https://huggingface.co/spaces/microsoft/TRELLIS.2", false: "https://huggingface.co/spaces/tencent/Hunyuan3D-2.1"}[engineMode == "trellis"]), 0, 0, 1)
-	setStatus("Generate in browser, export GLB, then click Import mesh.")
+	sh.NewProc("ShellExecuteW").Call(hwnd, str("open"), str(url), 0, 0, 1)
+	setStatus("Generate in the cloud demo, export GLB, then click Import mesh.")
 }
 func importMaterialDonor() {
 	if busy || len(mesh.F) == 0 {
@@ -498,7 +505,7 @@ func startJob(path, mode string) {
 	if mode == "donor_ai" || mode == "donor_import" {
 		target = mesh.Clone()
 	}
-	if mode == "project" {
+	if mode == "project" || mode == "color" || mode == "trellis" {
 		rr = projectionRefs()
 	}
 	go func() {
@@ -526,13 +533,34 @@ func startJob(path, mode string) {
 		}
 		m, e := runEngine(root, path, n, remoteMode, progress)
 		note := ""
+		if ShouldFallbackToShape18(mode, e) {
+			progress("Public AI rejected the 360s material request; retrying shape-only generation at reduced resolution.")
+			fallback, fe := runEngine(root, path, min(n, 256), "shape", progress)
+			if fe == nil {
+				m, e = fallback, nil
+				added := 0
+				for _, r := range rr {
+					if len(m.Layers) >= 16 {
+						break
+					}
+					if layer, le := NewPhotoLayer(r); le == nil {
+						m.Layers = append(m.Layers, layer)
+						added++
+					}
+				}
+				m.EstimateMissing = false
+				note = fmt.Sprintf("Shape-only fallback succeeded; %d editable photo correction layers added. AI 360-degree material was unavailable due to the remote GPU limit.", added)
+			} else {
+				e = fmt.Errorf("public AI rejected its 360s material request; shape-only fallback also failed: %w", fe)
+			}
+		}
 		if mode == "color" || mode == "trellis" {
-			if e == nil {
+			if e == nil && note == "" {
 				e = RequireNeuralTexture(m)
 			}
 			if e != nil {
-				e = fmt.Errorf("AI materials unavailable; previous model kept. No photo projection fallback: %w", e)
-			} else {
+				e = fmt.Errorf("AI materials unavailable; previous model kept: %w", e)
+			} else if note == "" {
 				m, e = SeparateMaterial(m)
 				note = "Neural 360 material is an independent 3D layer."
 			}
@@ -545,7 +573,7 @@ func startJob(path, mode string) {
 				}
 			}
 			m.EstimateMissing = false
-			note = "Manual photo corrections only; hidden surfaces unchanged"
+			note = "Shape generated with editable photo correction layers; hidden surfaces unchanged."
 		}
 
 		if e == nil && (mode == "donor_ai" || mode == "donor_import") {
@@ -749,6 +777,29 @@ func button(dc uintptr, x, y, w, h int, label string, active bool, fn func()) {
 	txt(dc, x+8, y+(h-17)/2, label, 0xe2e8f0, true)
 	buttons = append(buttons, Button{r, label, fn, active})
 }
+func colorCard18(dc uintptr, x, y, w, h int, label string, color uint32, active bool, fn func()) {
+	r := R(x, y, w, h)
+	bg := uint32(0x303740)
+	if active {
+		bg = 0x245b78
+	}
+	fill(dc, r, bg)
+	fill(dc, R(x+7, y+6, 25, h-12), color)
+	txt(dc, x+39, y+(h-17)/2, label, 0xf0f3f7, true)
+	buttons = append(buttons, Button{r, label, fn, active})
+}
+func methodCard18(dc uintptr, x, y, w, h int, title, description, detail string, active bool, fn func()) {
+	r := R(x, y, w, h)
+	bg := uint32(0x303740)
+	if active {
+		bg = 0x245b78
+	}
+	fill(dc, r, bg)
+	txt(dc, x+8, y+3, title, 0xf0f3f7, false)
+	txt(dc, x+8, y+20, description, 0xc5d0dc, true)
+	txt(dc, x+8, y+36, detail, 0xaab9ca, true)
+	buttons = append(buttons, Button{r, title, fn, active})
+}
 func dib(dc uintptr, x, y, w, h, sw, sh int, p []uint32) {
 	if len(p) == 0 || w <= 0 || h <= 0 {
 		return
@@ -766,12 +817,14 @@ func draw(dc uintptr, w, h int) {
 	button(dc, 258, 8, 70, 27, "Save", false, func() { projectFile(true) })
 	button(dc, 334, 8, 82, 27, "Export", false, exportMesh)
 	button(dc, 422, 8, 66, 27, "Undo", false, func(){if outlinerActive18(){sceneHistoryStep18(false)}else{undoMesh()}})
-	button(dc, 496, 8, 105, 27, "Turntable", spinning, func() {
+	button(dc, 496, 8, 105, 27, "Auto rotate", spinning, func() {
 		spinning = !spinning
 		if spinning {
 			u("SetTimer", hwnd, 1, 75, 0)
+			setStatus("Auto rotate affects the preview only; model geometry is unchanged")
 		} else {
 			u("KillTimer", hwnd, 1)
+			setStatus("Auto rotate stopped")
 		}
 		invalidate()
 	})
@@ -810,16 +863,37 @@ func draw(dc uintptr, w, h int) {
 		button(dc, left+464, 88, 72, 26, "GPU Auto", gpu18Enabled, func() { gpu18Enabled = !gpu18Enabled; invalidate() })
 
 		// Persistent editing shelf: direct manipulation tools and sculpt shortcuts.
-		tools := []string{"Orbit", "Move", "Rotate", "Scale", "Smooth", "Cut", "Grow", "Shrink"}
+		tools := ToolShelfLabels18(advancedShelf18)
 		bw := (vw - 12) / len(tools)
 		for k, label := range tools {
 			label := label
+			if label == "More tools" {
+				button(dc, vx+5+k*bw, 123, bw-3, 27, label, false, func() {
+					advancedShelf18 = true
+					setStatus("Advanced sculpt tools shown")
+				})
+				continue
+			}
+			if label == "Basic" {
+				button(dc, vx+5+k*bw, 123, bw-3, 27, label, false, func() {
+					advancedShelf18 = false
+					setStatus("Basic tools shown")
+				})
+				continue
+			}
 			mode := strings.ToLower(label)
 			active := dragMode == mode && (toolMode == "object" || toolMode == "edit") || toolMode == "sculpt" && brush == mode
-			if outlinerActive18() { active = (!transformPage18 && mode=="orbit") || (transformPage18 && mode==[]string{"move","rotate","scale"}[transformMode18]) }
+			if outlinerActive18() {
+				active = (!transformPage18 && mode == "orbit") || (transformPage18 && mode == []string{"move", "rotate", "scale"}[transformMode18])
+			}
 			button(dc, vx+5+k*bw, 123, bw-3, 27, label, active, func() {
 				if outlinerActive18() && (mode == "move" || mode == "rotate" || mode == "scale" || mode == "orbit") {
-					if mode=="orbit" {transformPage18=false;invalidate()} else {sceneTransformMode18(map[string]int{"move":0,"rotate":1,"scale":2}[mode])}
+					if mode == "orbit" {
+						transformPage18 = false
+						invalidate()
+					} else {
+						sceneTransformMode18(map[string]int{"move": 0, "rotate": 1, "scale": 2}[mode])
+					}
 					return
 				}
 				if mode == "smooth" || mode == "cut" || mode == "grow" || mode == "shrink" {
@@ -890,7 +964,7 @@ func draw(dc uintptr, w, h int) {
 	if len(mesh.V) == 0 {
 		txt(dc, vx+max(12, vw/2-110), vy+vh/2, "No model - add photo references", 0xe0e6ef, true)
 	}
-	txt(dc, vx+12, vy+vh-23, map[bool]string{true: "Left: brush | Right: orbit | Wheel: zoom", false: "Tool: " + dragMode + " | Right drag: pan | Wheel: zoom"}[toolMode == "sculpt" || toolMode == "paint"], 0xa3b0c1, true)
+	txt(dc, vx+12, vy+vh-23, ToolHint18(toolMode, dragMode, brush), 0xa3b0c1, true)
 	if !layout18.HideReferences {
 		txt(dc, 12, 57, "REFERENCE IMAGES", 0x98b1c9, false)
 		button(dc, 12, 84, 181, 30, "Angle: "+chosenAngle().Name, false, func() { angleIndex = (angleIndex + 1) % (len(angles) + 1); invalidate() })
@@ -969,34 +1043,25 @@ func draw(dc uintptr, w, h int) {
 		button(dc, x+158, 149, 43, 27, "Model", panel == "model", showModel)
 		button(dc, x+204, 149, 42, 27, "View", panel == "view", func() { panel = "view"; invalidate() })
 		if panel == "generate" {
-			button(dc, x, 182, 236, 29, map[string]string{"trellis": "AI 360 material (TRELLIS)", "project": "Shape + manual layers", "shape": "Quality shape (cloud)", "color": "AI 360 color (Hunyuan 2.1)", "local": "Local preview"}[engineMode], false, func() {
-				switch engineMode {
-				case "trellis":
-					engineMode = "color"
-				case "project":
-					engineMode = "local"
-				case "color":
-					engineMode = "shape"
-				case "shape":
-					engineMode = "project"
-				default:
-					engineMode = "trellis"
-				}
-				invalidate()
-			})
+			for i, key := range []string{"project", "shape", "trellis", "color", "local"} {
+				info := GenerationMethodInfo18(key)
+				key := key
+				methodCard18(dc, x, 182+i*54, 236, 50, info.Label, info.Description, info.Detail, engineMode == key, func() {
+					engineMode = key
+					setStatus("Generation method: " + info.Label)
+				})
+			}
 			lbl := "Generate model"
 			if busy {
 				lbl = "Processing..."
 			}
-			button(dc, x, 216, 236, 34, lbl, true, generate)
-			button(dc, x, 258, 236, 32, "Add manual correction layers", false, recolor)
-			txt(dc, x, 301, fmt.Sprintf("Vertices: %d", len(mesh.V)), 0xd0d7e2, true)
-			txt(dc, x, 322, fmt.Sprintf("Triangles: %d", len(mesh.F)), 0xd0d7e2, true)
-			txt(dc, x, 343, fmt.Sprintf("Texture maps: %d", len(mesh.Textures)), 0xd0d7e2, true)
-			txt(dc, x, 374, "AI modes: infer full materials.", 0xaab9ca, true)
-			txt(dc, x, 394, "Photo layers: manual corrections.", 0xaab9ca, true)
-			button(dc, x, 425, 236, 28, "Open cloud demo", false, openDemo)
-			button(dc, x, 462, 236, 28, fmt.Sprintf("Quality: %d", map[int]int{96: 256, 128: 320, 160: 384}[resolution]), false, func() {
+			button(dc, x, 456, 236, 34, lbl, true, generate)
+			button(dc, x, 496, 236, 30, "Add photo correction layers", false, recolor)
+			txt(dc, x, 536, fmt.Sprintf("Vertices: %d", len(mesh.V)), 0xd0d7e2, true)
+			txt(dc, x, 557, fmt.Sprintf("Triangles: %d", len(mesh.F)), 0xd0d7e2, true)
+			txt(dc, x, 578, fmt.Sprintf("Texture maps: %d", len(mesh.Textures)), 0xd0d7e2, true)
+			button(dc, x, 608, 236, 28, "Open cloud demo", false, openDemo)
+			button(dc, x, 642, 236, 28, fmt.Sprintf("Quality: %d", map[int]int{96: 256, 128: 320, 160: 384}[resolution]), false, func() {
 				if resolution == 96 {
 					resolution = 128
 				} else if resolution == 128 {
@@ -1006,7 +1071,7 @@ func draw(dc uintptr, w, h int) {
 				}
 				invalidate()
 			})
-			button(dc, x, 499, 236, 28, "Open runtime / logs folder", false, func() {
+			button(dc, x, 676, 236, 28, "Open runtime / logs folder", false, func() {
 				root, e := runtimeRoot()
 				if e != nil {
 					setStatus(e.Error())
@@ -1172,19 +1237,10 @@ func draw(dc uintptr, w, h int) {
 		} else if panel == "edit" {
 			button(dc, x, 185, 114, 27, "Undo", false, undoMesh)
 			button(dc, x+120, 185, 116, 27, "Redo", false, redoMesh)
-			if toolMode == "sculpt" || toolMode == "paint" {
-				if toolMode == "sculpt" {
-					for k, t := range []string{"inflate", "deflate", "smooth", "flatten"} {
-						t := t
-						button(dc, x+(k%2)*120, 225+(k/2)*32, 114, 28, strings.Title(t), brush == t, func() { brush = t; invalidate() })
-					}
-				} else {
-					for k, c := range palette {
-						k := k
-						c := c
-						button(dc, x+(k%4)*60, 225+(k/4)*36, 56, 30, "", paintIndex == k, func() { paintIndex = k; invalidate() })
-						fill(dc, R(x+(k%4)*60+7, 230+(k/4)*36, 42, 20), uint32(c.R)<<16|uint32(c.G)<<8|uint32(c.B))
-					}
+			if toolMode == "sculpt" {
+				for k, t := range []string{"inflate", "deflate", "smooth", "flatten"} {
+					t := t
+					button(dc, x+(k%2)*120, 225+(k/2)*32, 114, 28, strings.Title(t), brush == t, func() { brush = t; invalidate() })
 				}
 				txt(dc, x, 305, fmt.Sprintf("Brush radius: %.2f", brushRadius), 0xc5ced9, true)
 				button(dc, x, 328, 114, 28, "Radius -", false, func() { brushRadius = math.Max(.03, brushRadius*.8); invalidate() })
@@ -1192,13 +1248,48 @@ func draw(dc uintptr, w, h int) {
 				txt(dc, x, 367, fmt.Sprintf("Strength: %.3f", brushStrength), 0xc5ced9, true)
 				button(dc, x, 390, 114, 28, "Strength -", false, func() { brushStrength = math.Max(.005, brushStrength*.8); invalidate() })
 				button(dc, x+120, 390, 116, 28, "Strength +", false, func() { brushStrength = math.Min(.2, brushStrength*1.25); invalidate() })
-				txt(dc, x, 434, "Left drag: brush | Right: orbit", 0xaab9ca, true)
-				if toolMode == "sculpt" {
-					button(dc, x, 458, 236, 28, "Remove + cap (click)", brush == "cut", func() { brush = "cut"; invalidate() })
-					button(dc, x, 490, 114, 28, "Local grow", brush == "grow", func() { brush = "grow"; invalidate() })
-					button(dc, x+120, 490, 116, 28, "Local shrink", brush == "shrink", func() { brush = "shrink"; invalidate() })
-					txt(dc, x, 527, "Cut: small closed regions only", 0xaab9ca, true)
+				txt(dc, x, 434, "Left drag: sculpt | Right: orbit", 0xaab9ca, true)
+				button(dc, x, 458, 236, 28, "Remove + cap (click)", brush == "cut", func() { brush = "cut"; invalidate() })
+				button(dc, x, 490, 114, 28, "Local grow", brush == "grow", func() { brush = "grow"; invalidate() })
+				button(dc, x+120, 490, 116, 28, "Local shrink", brush == "shrink", func() { brush = "shrink"; invalidate() })
+				txt(dc, x, 527, "Cut: small closed regions only", 0xaab9ca, true)
+			} else if toolMode == "paint" {
+				for k, c := range palette {
+					k, c := k, c
+					colorCard18(dc, x+(k%2)*120, 225+(k/2)*32, 114, 28, PaletteName18(k), uint32(c.R)<<16|uint32(c.G)<<8|uint32(c.B), paintIndex == k, func() {
+						paintIndex = k
+						setStatus("Selected " + PaletteName18(k) + "; drag on the model to paint")
+					})
 				}
+				txt(dc, x, 365, "Selected: "+PaletteName18(paintIndex), 0xc5ced9, true)
+				button(dc, x, 386, 236, 30, "Fill whole model", false, func() {
+					if busy || len(mesh.F) == 0 {
+						setStatus("Generate or import a model first")
+						return
+					}
+					saveUndo()
+					c := palette[paintIndex]
+					if e := PaintAllFaces18(&mesh, c); e != nil {
+						setStatus(e.Error())
+						return
+					}
+					hidden := HideColorOverlays18(&mesh)
+					photo, wire, layerDirty = true, false, true
+					note := "Applied " + PaletteName18(paintIndex) + " to all base faces"
+					if hidden {
+						note += "; visible photo/3D layers hidden, not deleted"
+					}
+					setStatus(note)
+				})
+				txt(dc, x, 428, "Choose a swatch, then drag on the model.", 0xaab9ca, true)
+				txt(dc, x, 449, "Fill whole model colors every base face.", 0xaab9ca, true)
+				txt(dc, x, 478, fmt.Sprintf("Brush radius: %.2f", brushRadius), 0xc5ced9, true)
+				button(dc, x, 501, 114, 28, "Radius -", false, func() { brushRadius = math.Max(.03, brushRadius*.8); invalidate() })
+				button(dc, x+120, 501, 116, 28, "Radius +", false, func() { brushRadius = math.Min(1, brushRadius*1.25); invalidate() })
+				txt(dc, x, 542, "Left-drag paints | Right-drag orbits", 0xaab9ca, true)
+			}
+			if toolMode == "sculpt" || toolMode == "paint" {
+				// Brush workspace controls are intentionally grouped above.
 			} else {
 				button(dc, x, 225, 114, 28, "Smooth mesh", false, func() {
 					if len(mesh.V) > 0 && !busy {
@@ -1288,12 +1379,14 @@ func draw(dc uintptr, w, h int) {
 				a := a
 				button(dc, x+(k%2)*120, 225+k/2*32, 114, 28, a.Name, false, func() { camera.Yaw = a.Yaw; camera.Pitch = a.Pitch; invalidate() })
 			}
-			button(dc, x, 335, 236, 28, "Turntable", spinning, func() {
+			button(dc, x, 335, 236, 28, "Auto rotate preview", spinning, func() {
 				spinning = !spinning
 				if spinning {
 					u("SetTimer", hwnd, 1, 75, 0)
+					setStatus("Preview rotation only; model geometry is unchanged")
 				} else {
 					u("KillTimer", hwnd, 1)
+					setStatus("Auto rotate stopped")
 				}
 				invalidate()
 			})
@@ -1369,9 +1462,13 @@ func brushAt(x, y int) {
 			mesh.Sculpt(center, brushRadius, brushStrength, brush)
 		}
 	} else {
+		hidden := HideColorOverlays18(&mesh)
 		mesh.Paint(center, brushRadius, palette[paintIndex])
 		photo = true
 		wire = false
+		if hidden {
+			setStatus("Paint applied; visible photo/3D overlays hidden, not deleted")
+		}
 	}
 	selected = -1
 	layerDirty = true
@@ -1411,7 +1508,7 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 		res := <-results
 		busy = false
 		if res.e != nil {
-			setStatus(res.e.Error())
+			setStatus(FriendlyAIError18(res.e))
 		} else {
 			saveUndo()
 			mesh = res.m
@@ -1746,7 +1843,7 @@ func main() {
 	}
 	font = g("CreateFontW", i32(-16), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
 	smallFont = g("CreateFontW", i32(-14), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, str("Segoe UI"))
-	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-M | Scene Tools"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
+	hwnd = u("CreateWindowExW", 0, ptr(name), str("PhotoForge 3D v0.18-N | Simplified Studio"), 0x00cf0000, 100, 60, 1240, 820, 0, 0, inst, 0)
 	if hwnd == 0 {
 		return
 	}

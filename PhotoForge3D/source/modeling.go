@@ -259,6 +259,27 @@ func Primitive(kind string) (RegionCopy, error) {
 				add(a, d, e)
 			}
 		}
+	case "keyring":
+		// A vertical, closed keychain loop with a clear through-hole.
+		// The loop is intentionally a separate shell when placed on a model.
+		const n = 64
+		const k = 12
+		for i := 0; i < n; i++ {
+			a := 2 * math.Pi * float64(i) / n
+			for j := 0; j < k; j++ {
+				b := 2 * math.Pi * float64(j) / k
+				r := .82 + .12*math.Cos(b)
+				c.V = append(c.V, Vec{r * math.Cos(a), .12 * math.Sin(b), r * math.Sin(a)})
+			}
+		}
+		for i := 0; i < n; i++ {
+			for j := 0; j < k; j++ {
+				a, b, d, e := i*k+j, ((i+1)%n)*k+j, ((i+1)%n)*k+(j+1)%k, i*k+(j+1)%k
+				// This parameterization has the opposite orientation to the horizontal torus.
+				add(a, d, b)
+				add(a, e, d)
+			}
+		}
 	default:
 		return c, errors.New("Unknown primitive")
 	}
