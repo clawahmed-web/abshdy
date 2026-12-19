@@ -1,4 +1,8 @@
-## PATCH-068-ENGINE — scaffold implemented, verification pending\n\nAdded ledger parsing, status/resume/doctor commands, a minimal persistent checkpoint, loopback-only Ollama diagnostics, focused unit tests, and cloud/Windows hybrid GitHub Actions workflow. The workflow is read-only and does not write or execute AI-generated code. CI, full test suite and Windows self-hosted runner verification remain pending. Code execution stays disabled until the Docker runner is reviewed and explicitly approved. See [PATCH-068-ENGINE.md](patches/PATCH-068-ENGINE.md).\n\n# Abshdy AI V120 project status
+## PATCH-068-ENGINE — checkpoint continuity hardened; CI rerun pending
+
+Added resumable ledger/checkpoint status, branch/repository/SHA validation before resume, and continuity reporting that re-reads the current ledger. Cloud CI for the initial scaffold passed in [run 50465468515](https://github.com/clawahmed-web/abshdy/actions/runs/50465468515); local Windows runner was skipped. Two new continuity tests were added after that run and await CI. Code-writing/execution remains disabled pending review and explicit approval of Docker isolation. See [PATCH-068-ENGINE.md](patches/PATCH-068-ENGINE.md).
+
+# Abshdy AI V120 project status
 
 ## PATCH-068-R9 — candidate, not accepted
 
