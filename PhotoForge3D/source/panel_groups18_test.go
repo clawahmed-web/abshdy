@@ -26,7 +26,8 @@ func Test18PanelDockRejectsCorruptStatesAndOperations(t *testing.T) {
  if _,err:=MovePanelTab18(s,"missing","main",0);err==nil{t.Fatal("unknown tab moved")}
  if _,err:=MovePanelTab18(s,"edit","missing",0);err==nil{t.Fatal("unknown target accepted")}
  if _,err:=SplitPanelTab18(s,"generate","main");err==nil{t.Fatal("duplicate group ID accepted")}
- if _,err:=SplitPanelTab18(s,"generate","new");err==nil{t.Fatal("single-tab source split")}
+ solo,err:=SplitPanelTab18(s,"scene","solo");if err!=nil{t.Fatal(err)}
+ if _,err:=SplitPanelTab18(solo,"scene","new");err==nil{t.Fatal("single-tab source split")}
 }
 func Test18PanelDockActivationTracksFocusedGroup(t *testing.T) {
  s,err:=SplitPanelTab18(DefaultPanelDockState18(),"model","right");if err!=nil{t.Fatal(err)}
