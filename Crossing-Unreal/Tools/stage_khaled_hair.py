@@ -56,8 +56,9 @@ def main():
     # head rig and are part of the same reversible candidate mesh.
     original_vertex_count = len(verts)
     sides = 6
-    def add_lock(local_path, radius):
-        points = [eye + span*(left*x + forward*y + up*z) + up*span*.080
+    def add_lock(local_path, radius, offset_axis=None):
+        offset_axis = up if offset_axis is None else offset_axis
+        points = [eye + span*(left*x + forward*y + up*z) + offset_axis*span*.080
                   for x,y,z in local_path]
         taper = (0.22, 0.78, 1.0, 0.72, 0.12)
         rings = []
@@ -98,11 +99,11 @@ def main():
     # Short front locks break the straight shell edge without covering the eyes.
     for strand in range(7):
         x = -0.62 + strand*(1.24/6.0)
-        add_lock(((x, .50, 1.50-.04*abs(x)),
-                  (x*.98, .59, 1.47-.05*abs(x)),
-                  (x*.94, .62, 1.42-.05*abs(x)),
-                  (x*.90, .60, 1.38-.05*abs(x)),
-                  (x*.86, .55, 1.36-.05*abs(x))), span*.052)
+        add_lock(((x, .56, 1.52-.04*abs(x)),
+                  (x*.98, .68, 1.43-.05*abs(x)),
+                  (x*.94, .73, 1.34-.05*abs(x)),
+                  (x*.90, .73, 1.27-.05*abs(x)),
+                  (x*.86, .69, 1.22-.05*abs(x))), span*.050, forward)
     # Two short temple locks soften the hard cap edge around the ears.
     for sign in (-1.0, 1.0):
         add_lock(((sign*.88, .18, 1.27),
