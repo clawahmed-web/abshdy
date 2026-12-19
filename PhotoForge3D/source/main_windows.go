@@ -1793,24 +1793,24 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 		if outlinerKey18(w) {
 			return 0
 		}
-		if u("GetKeyState", 0x11)&0x8000 != 0 {
+		if u("GetAsyncKeyState", 0x11)&0x8000 != 0 {
 			if w >= 0x70 && w <= 0x73 {
 				toggleLayout18(int(w - 0x70))
 				return 0
 			}
-			if u("GetKeyState", 0x10)&0x8000 != 0 && w >= '1' && w <= '6' {
+			if u("GetAsyncKeyState", 0x10)&0x8000 != 0 && w >= '1' && w <= '6' {
 				if key, ok := PanelTabShortcut18(int(w-'1')); ok {
 					focusedPanelTab18 = int(w-'1')
 					activatePanelTab18(key)
 					return 0
 				}
 			}
-			if u("GetKeyState", 0x10)&0x8000 != 0 && (w == 0x25 || w == 0x27) {
+			if u("GetAsyncKeyState", 0x10)&0x8000 != 0 && (w == 0x25 || w == 0x27) {
 				focusedPanelTab18 = PanelTabStep18(activePanelTabIndex18(), map[uintptr]int{0x25:-1,0x27:1}[w], len(PanelTabs18()))
 				if key, ok := PanelTabShortcut18(focusedPanelTab18); ok { activatePanelTab18(key) }
 				return 0
 			}
-			if u("GetKeyState", 0x12)&0x8000 != 0 && (w == 0x25 || w == 0x27) {
+			if u("GetAsyncKeyState", 0x12)&0x8000 != 0 && (w == 0x25 || w == 0x27) {
 				current := ActiveWorkspace18(panel, toolMode, modelPage, preciseTab)
 				switchWorkspace18(WorkspaceStep18(current, map[uintptr]int{0x25:-1,0x27:1}[w], len(workspaces18)))
 				return 0
