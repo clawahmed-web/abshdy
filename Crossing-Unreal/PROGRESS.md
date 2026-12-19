@@ -256,3 +256,7 @@ Added `Tools/summarize_khaled_source.py` and five regression tests. The integrat
 
 ## Workstation audit failure — argument forwarding corrected
 User reran the launcher: all eight source texture downloads completed and verified, but Blender's source-mesh audit stopped before importing the FBX. Root cause: the audit parser only read arguments after Blender's `--` separator, while the launched invocation forwarded `--input/--out` directly after the script. Updated argument parsing to support both forms and added four regression tests. Three representative command forms passed locally. Re-run on Blender 4.0.2 is still required to generate SourceMeshAudit.json and SourceMeshReview.md. No wardrobe/hair mesh has been changed or accepted yet.
+
+
+## Reproduced launcher failure — nested script filename removed
+The second workstation screenshot showed the same missing `--input/--out` error. Root cause was more specific than the first fix: `blender_script_runner.py` forwards `inspect_khaled_source.py` immediately after Blender's `--`, and the audit parser treated that filename as an argparse token. Added a testable argument extraction helper that strips the forwarded script filename and supports both direct and wrapped Blender invocations. This supersedes the prior incomplete parser correction. Updated workstation run is required; source-mesh inventory is still not generated.
