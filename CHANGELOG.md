@@ -810,3 +810,7 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 
 - Added a fixed outcome allowlist and tests covering success, permission, size, unsupported-provider and provider-failure outcomes; path-like failure details collapse to `PROVIDER_ERROR`.
 - Audit operation and outcome fields are sanitized before storage. Android build/CI and device round trips remain unverified.
+
+## Device launch gate hardening
+
+- Routed the installed-app chooser and manual ChatGPT handoff through the fail-closed app-launch gateway. Only the individually reviewed ChatGPT package is allowlisted for now; unknown apps and financial apps are denied. No broader app automation is enabled.
