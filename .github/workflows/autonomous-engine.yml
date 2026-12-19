@@ -1,0 +1,73 @@
+name: Abshdy Autonomous Engine
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Where to run the verification pass
+        required: true
+        default: hybrid
+        type: choice
+        options:
+          - hybrid
+          - cloud
+          - local
+  pull_request:
+    branches:
+      - chatgpt/patch-068-r9-model
+    paths:
+      - 'scripts/autonomous-engine.mjs'
+      - 'test/autonomous-engine.test.mjs'
+      - '.github/workflows/autonomous-engine.yml'
+      - 'AUTONOMOUS_ENGINE.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: abshdy-autonomous-engine-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  cloud-verification:
+    if: github.event_name == 'pull_request' || inputs.target != 'local'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run project tests
+        run: npm test
+      - name: Generate engine checkpoint
+        run: node scripts/autonomous-engine.mjs status --json > autonomous-engine-report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: abshdy-autonomous-engine-cloud
+          path: autonomous-engine-report.json
+          if-no-files-found: error
+          retention-days: 14
+
+  local-verification:
+    if: github.event_name == 'workflow_dispatch' && inputs.target != 'cloud'
+    runs-on: [self-hosted, Windows, X64, abshdy-local]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check local runner and loopback Ollama
+        shell: pwsh
+        run: node scripts/autonomous-engine.mjs doctor --json | Tee-Object -FilePath autonomous-engine-local-report.json
+      - name: Run project tests
+        run: npm test
+      - name: Verify preserved V1 backup
+        run: npm run verify:backup
+      - uses: actions/upload-artifact@v4
+        with:
+          name: abshdy-autonomous-engine-local
+          path: autonomous-engine-local-report.json
+          if-no-files-found: error
+          retention-days: 14
