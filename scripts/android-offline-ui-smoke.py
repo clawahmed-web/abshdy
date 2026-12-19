@@ -95,9 +95,14 @@ def seed_candidate_model(model_path):
     remote="/data/local/tmp/abshdy-r10-model.litertlm"
     adb("push",str(path),remote,timeout=900)
     preferences='<map><string name="model_filename">qwen3_4b_mixed_int4.litertlm</string></map>'
+    # run-as already starts in the app's private data directory. The top-level
+    # files/ and shared_prefs/ paths are relative to that directory; do not
+    # accidentally create nested app-data directories (which Android denies).
     command="mkdir -p files shared_prefs && cp "+remote+" files/local-model.litertlm && printf '%s' '"+preferences+"' > shared_prefs/local_chat.xml"
-    adb("shell","run-as",PKG,"sh","-c",command,timeout=900)
+    seeded=adb("shell","run-as",PKG,"sh","-c",command,timeout=900)
+    adb("shell","run-as",PKG,"sh","-c","test -s files/local-model.litertlm && grep -q qwen3_4b_mixed_int4.litertlm shared_prefs/local_chat.xml")
     adb("shell","rm",remote)
+    print("PASS: app-private model seed verified "+seeded,flush=True)
     print("PASS: seeded pinned R10 candidate into emulator app-private storage",flush=True)
 def dump_failure():
     Path("smoke-evidence").mkdir(exist_ok=True)
