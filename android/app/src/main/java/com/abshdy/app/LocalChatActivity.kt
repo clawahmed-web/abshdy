@@ -2007,8 +2007,8 @@ class LocalChatActivity : Activity() {
                     if(wakeAwaitingReply)wakeHandler.post { wakeReply(answer) }
                 }
             } catch (e:Exception) {
-                diagnosticError=e.javaClass.simpleName;diagnosticStage="engine-error"
-                android.util.Log.w("AbshdyRuntime","stage=$diagnosticStage error=$diagnosticError")
+                diagnosticError="${e.javaClass.simpleName}: ${e.message ?: "no-message"}";diagnosticStage="engine-error"
+                android.util.Log.e("AbshdyRuntime","stage=$diagnosticStage error=$diagnosticError",e)
                 diagnosticTotalMs=android.os.SystemClock.elapsedRealtime()-diagnosticStarted
                 runCatching { engine?.close() };engine=null
                 finishWork("تعذر تشغيل النموذج / Model failed"){textRun=null;endWakeSession()}
