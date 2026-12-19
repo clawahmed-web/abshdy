@@ -34,7 +34,7 @@ python -m unittest Tools/test_validate_khaled_review.py -v
 
 The validator verifies the exact eight Reference/Candidate × Front/Left/Back/Right records, PNG chunk CRCs and decoded pixels, 900×1100 dimensions, visible subject occupancy and framing. It writes ReviewIntegrity.json with per-image SHA-256 and bounds. The status is deliberately `render_integrity_passed_visual_review_required`; it cannot judge realism, clipping against the original clothes, face quality, skinning, animation, or approve the character. Human visual review and UE import/PIE checks remain mandatory.
 
-Executed locally on synthetic PNG fixtures: 6/6 Python unittest cases passed (complete manifest, missing view, forbidden approval flag, bad dimensions, corrupt CRC and undersized framing). Python syntax compilation passed. No Blender render or Unreal test is claimed by this gate.
+Executed locally on synthetic PNG fixtures: 7/7 Python unittest cases passed (complete manifest, missing view, forbidden approval flag, bad dimensions, corrupt CRC, undersized framing and narrow side-profile acceptance). Python syntax compilation passed. No Blender render or Unreal test is claimed by this gate.
 
 
 ## FBX texture relinking correction (export integrity; visual acceptance pending)
