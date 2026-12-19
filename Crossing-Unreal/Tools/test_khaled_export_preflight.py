@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from export_khaled_candidate import REQUIRED_TEXTURES, texture_inventory
+from export_khaled_candidate import REQUIRED_TEXTURES, texture_inventory, verify_embedded_texture_payload
 
 
 class TexturePreflightTests(unittest.TestCase):
@@ -32,6 +32,17 @@ class TexturePreflightTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             with self.assertRaisesRegex(RuntimeError,'Texture directory missing'):
                 texture_inventory(Path(d)/'missing')
+
+    def test_embedded_bytes_required_not_just_filenames(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for i,name in enumerate(REQUIRED_TEXTURES): (root/name).write_bytes(bytes([i+1])*512)
+            rows=texture_inventory(root)
+            names_only=b''.join(name.encode('ascii') for name in REQUIRED_TEXTURES)
+            with self.assertRaisesRegex(RuntimeError,'embedded texture payloads'):
+                verify_embedded_texture_payload(names_only,root,rows)
+            payload=b''.join(name.encode('ascii')+(root/name).read_bytes() for name in REQUIRED_TEXTURES)
+            verify_embedded_texture_payload(payload,root,rows)
 
 
 if __name__=='__main__': unittest.main()
