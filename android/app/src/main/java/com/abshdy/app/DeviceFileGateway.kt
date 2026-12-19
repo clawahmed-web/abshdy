@@ -25,19 +25,8 @@ internal sealed class DeviceFileResult {
 internal class DeviceFileGateway(private val context: Context) {
     private val audit by lazy { DeviceFileAuditLog(context) }
 
-    private fun auditOutcome(result: DeviceFileResult): String = when (result) {
-        is DeviceFileResult.Data -> "SUCCESS"
-        DeviceFileResult.Success -> "SUCCESS"
-        DeviceFileResult.MissingPermission -> "PERMISSION_DENIED"
-        DeviceFileResult.InvalidUri -> "INVALID_SELECTION"
-        DeviceFileResult.TooLarge -> "SIZE_LIMIT"
-        DeviceFileResult.ConfirmationRequired -> "CONFIRMATION_REQUIRED"
-        DeviceFileResult.UnsupportedProvider -> "PROVIDER_UNSUPPORTED"
-        is DeviceFileResult.Failed -> result.reason
-    }
-
     private fun audited(operation: String, result: DeviceFileResult): DeviceFileResult {
-        audit.record(operation, auditOutcome(result))
+        audit.record(operation, DeviceFileAuditPolicy.outcome(result))
         return result
     }
     companion object {
