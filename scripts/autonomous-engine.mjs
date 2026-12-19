@@ -34,6 +34,32 @@ export function summarizeLedger(items) {
   return { ...counts, next };
 }
 
+
+export function reconcileCheckpoint(previous, current) {
+  if (!previous || typeof previous !== 'object' || Array.isArray(previous)) {
+    return { found: false, valid: false, resumed: false, reason: 'no-valid-prior-checkpoint' };
+  }
+  const valid = previous.schemaVersion === 1
+    && previous.repository === 'clawahmed-web/abshdy'
+    && typeof previous.branch === 'string'
+    && typeof previous.head === 'string'
+    && /^[a-f0-9]{40}$/i.test(previous.head);
+  if (!valid) return { found: true, valid: false, resumed: false, reason: 'checkpoint-schema-or-identity-mismatch' };
+  const sameBranch = previous.branch === current.branch;
+  const sameHead = previous.head === current.head;
+  return {
+    found: true,
+    valid: true,
+    resumed: sameBranch,
+    sameBranch,
+    sameHead,
+    changedSinceCheckpoint: sameBranch && !sameHead,
+    previousHead: previous.head,
+    previousNextItemId: Number.isInteger(previous.nextItemId) ? previous.nextItemId : null,
+    reason: sameBranch ? (sameHead ? 'same-branch-and-head' : 'same-branch-new-commit') : 'branch-changed'
+  };
+}
+
 export function extractNextAction(patchNote) {
   const lines = patchNote.split(/\r?\n/);
   const index = lines.findIndex(line => /^\s*Next:/i.test(line));
@@ -112,6 +138,7 @@ async function collectStatus({ doctor = false } = {}) {
   const previous = await readText(STATE_FILE);
   let previousState = null;
   try { previousState = previous ? JSON.parse(previous) : null; } catch {}
+  const continuity = reconcileCheckpoint(previousState, { branch, head });
   const checkpoint = {
     schemaVersion: 1,
     repository: 'clawahmed-web/abshdy',
@@ -127,7 +154,7 @@ async function collectStatus({ doctor = false } = {}) {
   const temp = STATE_FILE + '.tmp';
   await writeFile(temp, JSON.stringify(checkpoint, null, 2) + '\n', { mode: 0o600 });
   await rename(temp, STATE_FILE);
-  result.checkpoint = { path: STATE_FILE, previousHead: checkpoint.previousHead };
+  result.checkpoint = { path: STATE_FILE, previousHead: checkpoint.previousHead, continuity };
   return result;
 }
 
@@ -142,7 +169,7 @@ async function main() {
   const result = await collectStatus({ doctor: command === 'doctor' });
   if (command === 'resume') {
     result.resume = {
-      message: 'Checkpoint loaded and refreshed. Continue from the first non-verified ledger item after reviewing latestPatchNextAction.',
+      message: result.checkpoint.continuity.resumed ? 'A valid checkpoint for this branch was found. The ledger was re-read at the current commit; continue from the reported next item.' : 'No resumable checkpoint for this branch was found. A fresh checkpoint was written; continue from the current ledger next item.',
       nextItem: result.progress.next
     };
   }
