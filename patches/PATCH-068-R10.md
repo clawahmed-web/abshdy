@@ -1,3 +1,7 @@
+## Follow-up: emulator staging failure and fix
+
+Corrected R10 workflow [run 50475967234](https://github.com/clawahmed-web/abshdy/actions/runs/50475967234) passed Node tests, backup verification, Android JVM/build checks, both APK builds, separate 4B artifact size/hash checks, APK model checks, and offline-permission checks. Both emulator UI smoke jobs failed before inference at `run-as` while copying the staged model from `/data/local/tmp` into app-private storage. The model push itself completed; the failure is a test-fixture staging permission issue, not evidence that the model loaded or failed inference. The follow-up adds `chmod 644` to the shell-owned staged artifact before the app UID copies it. Submitted as draft [PR #8](https://github.com/clawahmed-web/abshdy/pull/8), based on the R10 candidate branch. Follow-up CI is pending. Do not claim Arabic quality, emulator inference, or handset acceptance until those gates actually complete.
+
 # PATCH-068-R10 — Qwen3-4B Arabic-quality benchmark candidate
 
 Status: candidate only; no model-quality or device-compatibility pass is claimed yet.

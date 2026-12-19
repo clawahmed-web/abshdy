@@ -1,3 +1,8 @@
+## PATCH-068-R10 follow-up — emulator staging permission fix
+
+- Corrected R10 CI [50475967234](https://github.com/clawahmed-web/abshdy/actions/runs/50475967234): Node/backup and Android build/model packaging passed; both emulator smoke jobs failed before inference while copying the staged model into app-private storage.
+- Added `chmod 644` to the shell-owned `/data/local/tmp` test artifact before `run-as` copies it. Follow-up draft [PR #8](https://github.com/clawahmed-web/abshdy/pull/8) is open; verification pending. No model-quality pass is claimed.
+
 # PATCH-068-R10 — Qwen3-4B Arabic-quality benchmark candidate
 
 R9's Qwen3-1.7B model passed build and unit checks but failed all four emulator Arabic answer assertions. R10 tests a pinned Qwen3-4B mixed-INT4 file with exact byte-count/SHA-256 verification, separate from the APK after Gradle failed to compress the >2 GB asset ('Required array size too large'). The APK retains its 1.7B fallback; CI seeds the 4B file into app-private storage on a fresh emulator. Model quality, emulator compatibility and physical-phone behavior are pending. See [PATCH-068-R10.md](patches/PATCH-068-R10.md).
