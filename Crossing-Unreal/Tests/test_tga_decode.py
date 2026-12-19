@@ -61,7 +61,7 @@ class TestTgaDecode(unittest.TestCase):
 
     def test_truncated_pixel_data(self):
         with self.assertRaises(ValueError):
-            decode(make_tga(1, 1, 24, 2, 0, b"\\x00"))
+            decode(make_tga(1, 1, 24, 2, 0, bytes([0])))
 
     def test_rle_packet_overrun(self):
         with self.assertRaises(ValueError):
@@ -69,7 +69,7 @@ class TestTgaDecode(unittest.TestCase):
 
     def test_reject_indexed_tga(self):
         with self.assertRaises(ValueError):
-            decode(make_tga(1, 1, 8, 2, 0, b"\\x00"))
+            decode(make_tga(1, 1, 8, 2, 0, bytes([0])))
 
 
 if __name__ == "__main__":
