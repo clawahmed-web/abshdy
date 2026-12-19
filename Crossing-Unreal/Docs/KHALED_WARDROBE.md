@@ -73,3 +73,7 @@ The workstation completed clone, checkout, texture verification, source mesh aud
 
 ## Texture decoder fallback
 The workstation's V3 run reached FBX export but Blender 4.0.2 returned an image datablock with no decoded pixels for `m002_head_specular.tga`. The exporter now forces pixel access and, if Blender's decoder still returns no pixels, falls back to a pure-Python TGA decoder for uncompressed/RLE true-colour and grayscale 8/24/32-bit images, respecting TGA origin flags. It builds a Blender image datablock from decoded RGBA pixels and packs it. This source fix is syntax-checked only; it still needs a workstation run and visual texture review.
+
+
+## Reproducible Blender 4.0.2 CI validation
+The root GitHub Actions workflow `.github/workflows/khaled-blender-smoke.yml` downloads the pinned Blender 4.0.2 runtime, runs the TGA decoder unit tests, creates a deterministic FBX fixture, tests RGBA decoding/packing inside Blender, fetches the pinned real Khaled Rocketbox FBX and seven TGA maps, executes the full five-stage candidate pipeline plus eight-view render, then exports a candidate FBX and verifies all seven embedded TGA payloads. The latest green real-source run is 50508570703; its artifact contains the review images, intermediate .blend files, source audit, Export.json and FBX. This proves the pipeline is executable with Blender 4.0.2 and the actual source asset. It does not prove the candidate is aesthetically acceptable, retargeted, imported into Unreal or playable. The current hair/outfit remain provisional and `approved=false`.
