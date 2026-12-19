@@ -13,19 +13,36 @@ internal class DeviceFileAuditLog(context: Context) {
 
     @Synchronized
     fun record(operation: String, outcome: String) {
+        val safeOperation = when (operation) {
+            "READ", "WRITE", "DELETE" -> operation
+            else -> "OTHER"
+        }
+        val safeOutcome = when (outcome) {
+            "SUCCESS", "PERMISSION_DENIED", "INVALID_SELECTION", "SIZE_LIMIT",
+            "CONFIRMATION_REQUIRED", "PROVIDER_UNSUPPORTED", "PROVIDER_IO",
+            "PROVIDER_REJECTED", "PROVIDER_ERROR" -> outcome
+            else -> "PROVIDER_ERROR"
+        }
         val entries = runCatching {
             JSONArray(preferences.getString(KEY_ENTRIES, "[]") ?: "[]")
         }.getOrElse { JSONArray() }
 
         entries.put(JSONObject().apply {
             put("at", System.currentTimeMillis())
-            put("operation", operation)
-            put("outcome", outcome)
+            put("operation", safeOperation)
+            put("outcome", safeOutcome)
         })
 
         val bounded = JSONArray()
-        val start = (entries.length() - MAX_ENTRIES).coerceAtLeast(0)
-        for (index in start until entries.length()) bounded.put(entries.getJSONObject(index))
+        val start = (entries.length() - DeviceFileAuditPolicy.MAX_ENTRIES).coerceAtLeast(0)
+        for (index in start until entries.length()) {
+            val entry = entries.optJSONObject(index) ?: continue
+            bounded.put(JSONObject().apply {
+                put("at", entry.optLong("at"))
+                put("operation", entry.optString("operation", "OTHER"))
+                put("outcome", entry.optString("outcome", "PROVIDER_ERROR"))
+            })
+        }
         preferences.edit().putString(KEY_ENTRIES, bounded.toString()).apply()
     }
 
