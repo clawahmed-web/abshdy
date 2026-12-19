@@ -182,7 +182,7 @@ func Test18NativeSceneWidgets(t *testing.T) {
 	click("Add", 185)
 	click("Keychain ring (vertical loop)", 437)
 	beforeRing := len(mesh.F)
-	clickPoint(int(viewport.L+viewport.R)/2, int(viewport.T+viewport.B)/2)
+	click("Place at origin", 584)
 	check(len(mesh.F) > beforeRing, "keychain ring added to model")
 	check(InspectMesh(mesh) == (MeshHealth{}), "added keychain loop is closed and manifold")
 	t.Log("Native quick tools: method explanations, basic/advanced shelf, named color fill and keychain placement passed")
