@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseLedger, summarizeLedger, extractNextAction } from '../scripts/autonomous-engine.mjs';
+import { parseLedger, summarizeLedger, extractNextAction, reconcileCheckpoint } from '../scripts/autonomous-engine.mjs';
 
 test('ledger parser preserves verified, partial and open states', () => {
   const items = parseLedger([
@@ -30,4 +30,26 @@ test('empty and fully verified ledgers have no next item', () => {
 test('next action is extracted from latest patch note without inventing one', () => {
   assert.equal(extractNextAction('# Patch\nNext: inspect the candidate and rerun checks.'), 'inspect the candidate and rerun checks.');
   assert.equal(extractNextAction('# Patch\nNo follow-up recorded.'), null);
+});
+
+test('checkpoint resumes only when repository identity and branch are valid', () => {
+  const prior = {
+    schemaVersion: 1,
+    repository: 'clawahmed-web/abshdy',
+    branch: 'feature/resume',
+    head: 'a'.repeat(40),
+    nextItemId: 68
+  };
+  const resumed = reconcileCheckpoint(prior, { branch: 'feature/resume', head: 'b'.repeat(40) });
+  assert.equal(resumed.resumed, true);
+  assert.equal(resumed.changedSinceCheckpoint, true);
+  assert.equal(resumed.previousNextItemId, 68);
+  assert.equal(reconcileCheckpoint(prior, { branch: 'other', head: 'b'.repeat(40) }).resumed, false);
+  assert.equal(reconcileCheckpoint({ ...prior, repository: 'other/repo' }, { branch: prior.branch, head: prior.head }).valid, false);
+  assert.equal(reconcileCheckpoint(null, { branch: prior.branch, head: prior.head }).found, false);
+});
+
+test('checkpoint rejects malformed commit identifiers', () => {
+  const malformed = { schemaVersion: 1, repository: 'clawahmed-web/abshdy', branch: 'main', head: 'not-a-sha' };
+  assert.equal(reconcileCheckpoint(malformed, { branch: 'main', head: 'a'.repeat(40) }).valid, false);
 });
