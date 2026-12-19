@@ -272,3 +272,8 @@ Inserted [PATCH-068-A](PATCH-068-A.md): [~] Android local voice foundation; CI a
 
 
 G6 verification: Develop [49675952386](https://github.com/clawahmed-web/abshdy/actions/runs/49675952386) passed Node (257 passed, 2 skipped, 0 failed), both Android builds and unified APK publication. Real loopback TLS fixture test 158 passed. [Chromium 49675952389](https://github.com/clawahmed-web/abshdy/actions/runs/49675952389) and [OCR 49675952318](https://github.com/clawahmed-web/abshdy/actions/runs/49675952318) passed. [Unified release](https://github.com/clawahmed-web/abshdy/releases/tag/preview-ca827b261fec) includes a 397,259,947-byte APK. Physical handset, live Wikipedia and actual third-party assistant compatibility remain unverified; no automatic ChatGPT app integration.
+
+
+## Inserted PATCH-068-H3 — scoped device control (partial)
+
+[PATCH-068-H3](PATCH-068-H3.md): [~] Adds capability policy, a fail-closed reviewed-app launch gateway, and SAF-scoped file read/write/delete with 10 MiB limits and delete confirmation. The PR is draft; latest CI status and physical-device checks are not verified. UI wiring, reviewed non-financial package catalogue, and task execution remain open.
