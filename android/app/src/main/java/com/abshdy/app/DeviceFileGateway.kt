@@ -110,9 +110,9 @@ internal class DeviceFileGateway(private val context: Context) {
         } catch (error: SecurityException) {
             DeviceFileResult.MissingPermission
         } catch (error: IOException) {
-            DeviceFileResult.Failed(error.javaClass.simpleName)
+            DeviceFileResult.Failed("PROVIDER_IO")
         } catch (error: RuntimeException) {
-            DeviceFileResult.Failed(error.javaClass.simpleName)
+            DeviceFileResult.Failed("PROVIDER_ERROR")
         }
     }
 
