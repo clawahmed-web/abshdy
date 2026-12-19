@@ -252,3 +252,7 @@ Added a non-destructive Blender source-FBX inventory that captures mesh/material
 
 ## Next Khaled correction increment — actionable source mesh report (partial)
 Added `Tools/summarize_khaled_source.py` and five regression tests. The integrated Blender batch now converts its source inventory into JSON and Markdown groups for likely clothing, hair, body and unclassified meshes, preserving all geometry and rig evidence. Each proposed row is explicitly manual-review-only; no source mesh is hidden or deleted based on heuristics. This provides the exact object/material names needed for a safe reversible polo/hair correction. Workstation Blender rerun remains required before selecting source objects.
+
+
+## Workstation audit failure — argument forwarding corrected
+User reran the launcher: all eight source texture downloads completed and verified, but Blender's source-mesh audit stopped before importing the FBX. Root cause: the audit parser only read arguments after Blender's `--` separator, while the launched invocation forwarded `--input/--out` directly after the script. Updated argument parsing to support both forms and added four regression tests. Three representative command forms passed locally. Re-run on Blender 4.0.2 is still required to generate SourceMeshAudit.json and SourceMeshReview.md. No wardrobe/hair mesh has been changed or accepted yet.
