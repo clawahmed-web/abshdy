@@ -22,3 +22,12 @@ The current engine is a resumable planner/checkpoint/verification foundation, no
 
 ## Next
 Review and run the cloud workflow first. Register the Windows self-hosted runner under a least-privilege account, then run the hybrid workflow. Review the existing Docker runner and approve its isolation boundary before implementing any patch-application adapter. Do not promote the R9 candidate until its bilingual offline runtime acceptance gate passes.
+
+
+## Checkpoint continuity hardening — 2026-12-19
+
+The first implementation wrote a checkpoint but did not distinguish a genuinely resumable checkpoint from a missing, malformed, foreign-repository or different-branch checkpoint. Added explicit schema/repository/branch/40-character commit validation and a continuity report. Resume now reports whether it reused a valid checkpoint for the same branch, whether HEAD advanced, and the prior next-item ID; the current ledger is still re-read so stale item counts are never trusted. Added focused regressions for valid continuation, branch mismatch, repository mismatch, missing state and malformed SHAs.
+
+Verification: cloud workflow run 50465468515 passed the initial engine scaffold (Node project suite and checkpoint generation); local Windows runner job was skipped because the workflow was a pull-request event. The two new checkpoint-continuity tests require a new CI run. No Windows runner, Docker isolation, Android device, or physical phone test is claimed.
+
+Next: verify the new tests in CI, then inspect the local Docker runner boundary and R9 runtime gate. Keep generated-code application disabled until the owner explicitly approves the reviewed isolation boundary.
