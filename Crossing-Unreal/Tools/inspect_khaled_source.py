@@ -18,24 +18,27 @@ def classify_names(object_name, material_names):
     return found or ["unclassified"]
 
 
+def blender_script_arguments(argv):
+    """Extract target-script options from direct or wrapped Blender invocations."""
+    if "--" in argv:
+        forwarded = argv[argv.index("--") + 1:]
+        # The launcher wrapper forwards target_script.py as the first argument.
+        if forwarded and forwarded[0].casefold().endswith(".py"):
+            forwarded = forwarded[1:]
+        return forwarded
+    for marker in ("--python", "-P"):
+        if marker in argv:
+            return argv[argv.index(marker) + 2:]
+    return argv[1:]
+
+
 def main():
     import bpy
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    argv = sys.argv
-    if "--" in argv:
-        forwarded = argv[argv.index("--") + 1:]
-        # The wrapper forwards the target script path before its options.
-        if forwarded and forwarded[0].casefold().endswith(".py"):
-            forwarded = forwarded[1:]
-    elif "--python" in argv or "-P" in argv:
-        marker = "--python" if "--python" in argv else "-P"
-        index = argv.index(marker)
-        forwarded = argv[index + 2:]
-    else:
-        forwarded = argv[1:]
-    args = parser.parse_args(forwarded)
+    args = parser.parse_args(blender_script_arguments(sys.argv))
+
     if not args.input.is_file() or args.out.exists():
         raise RuntimeError("Missing FBX input or refusing to overwrite audit output")
     bpy.ops.wm.read_factory_settings(use_empty=True)
