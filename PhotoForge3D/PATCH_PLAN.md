@@ -26,3 +26,13 @@ Next development increment after V0.18-H: V0.18-I loaded textured fixture functi
 
 ## Owner-approved competitive expansion (2026-12-17)
 500-patch roadmap approved. Original 001–200 foundation preserved; Patch 200 remains initial hardware compatibility/performance gate. 201–300 advanced AI, 301–400 professional studio, 401–500 competitive workflows and release evidence. Read ROADMAP_500.md, QUALITY_STANDARDS.md, COMPETITOR_BENCHMARKS.md. Numeric quality thresholds are proposed engineering targets, not achieved metrics. Competitor measurements NOT RUN. Continue the V0.18 lettered feature sequence independently of roadmap numbering; current next increment after V0.18-P is V0.18-Q. Do not reset or fabricate numbered patch counts.
+
+
+## V0.18-Q — Dockable workspace panels and keyboard navigation (implementation scope)
+- Continue from V0.18-P; do not reset patch numbering or replace the 500-patch roadmap.
+- Deliver a true tabbed panel-group model for the existing inspector pages, with active tab state independent of the underlying workspace; preserve existing panels and project files.
+- Add keyboard navigation and accessible focus order for panel tabs, workspace switching and existing controls; keep Ctrl+1..8 and Ctrl+Shift+1..6 mappings conflict-free.
+- Persist only user layout state in the existing runtime layout file, versioned and migrated; never write UI state into .pf3d model data.
+- Use native Windows message tests for the actual tab/focus interactions, and regression-test the Linux-independent state model.
+- Acceptance requires three Go test executions, Python bridge tests, Windows x64 build, native empty/loaded startup and actual native panel input tests. Do not claim free-form detached windows unless implemented and tested.
+- GPU hardware performance, live AI inference and broad cross-device certification remain NOT RUN and stay assigned to Patch 200 / later quality gates.
