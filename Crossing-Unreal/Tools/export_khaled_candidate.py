@@ -51,13 +51,23 @@ def relink_and_pack_images(bpy, texture_dir: Path, export_dir: Path):
         name = next((n for n in expected if n in names), None)
         if not name:
             continue
-        image.filepath = str((target_dir / name).resolve())
-        image.reload()
-        if not image.has_data or min(image.size) <= 0:
-            raise RuntimeError(f"Texture failed to reload: {name}")
-        image.pack()
-        if image.packed_file is None:
+        texture_path = (target_dir / name).resolve()
+        # Some source .blend datablocks retain stale/packed image state. Do not
+        # trust reload() on that datablock: load a fresh FILE image from the
+        # copied, hash-verified texture and remap every user to it.
+        fresh = bpy.data.images.load(str(texture_path), check_existing=False)
+        if not fresh.has_data or min(fresh.size) <= 0:
+            raise RuntimeError(
+                f"Texture decoded with no pixel data: {name} ({texture_path})"
+            )
+        fresh.filepath = str(texture_path)
+        fresh.filepath_raw = str(texture_path)
+        fresh.pack()
+        if fresh.packed_file is None:
             raise RuntimeError(f"Texture failed to pack: {name}")
+        image.user_remap(fresh)
+        if image.users == 0:
+            bpy.data.images.remove(image)
         matched.add(name)
     missing = expected - matched
     if missing:
