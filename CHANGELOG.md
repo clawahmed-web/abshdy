@@ -789,3 +789,11 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 - Added a guarded Android app launcher: it opens only apps in a reviewed non-financial package catalogue; unknown apps fail closed and recognizable banking/payment markers are blocked.
 - Added a Storage Access Framework gateway limited to user-selected `content://` URIs, with 10 MiB read/write bounds and confirmed document deletion.
 - No UI wiring, package catalogue population, physical-device verification, or CI pass is claimed. See `patches/PATCH-068-H3.md` and draft PR #4.
+
+
+## Inserted PATCH-068-H4 — selected-file tools UI (partial)
+
+- Added file capability toggles in Settings, all disabled by default.
+- Added text-file selection and local preview, with explicit insertion into the chat composer (first 1,500 characters only).
+- Added user-selected chat transcript export and separately confirmed selected-document deletion.
+- Android build/CI and physical file-picker round-trip remain unverified. See `patches/PATCH-068-H4.md` and draft PR #4.
