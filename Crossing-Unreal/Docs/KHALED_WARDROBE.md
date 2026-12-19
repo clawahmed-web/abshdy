@@ -69,3 +69,7 @@ The next user screenshot reproduced the same parser error despite the previous p
 
 ## Export-stage failure — stale Blender image datablock
 The workstation completed clone, checkout, texture verification, source mesh audit/review, all five character staging steps, render review, and review-integrity checks. Export then stopped at `m002_head_specular.tga`: Blender's existing image datablock failed on `image.reload()`. The exporter now loads a fresh image datablock directly from the copied texture file, validates decoded pixel dimensions, packs it, and remaps existing material users before removing the stale datablock. This avoids relying on stale/packed image reload state. The fix is committed but still requires a workstation rerun; no FBX export or Unreal import is claimed.
+
+
+## Texture decoder fallback
+The workstation's V3 run reached FBX export but Blender 4.0.2 returned an image datablock with no decoded pixels for `m002_head_specular.tga`. The exporter now forces pixel access and, if Blender's decoder still returns no pixels, falls back to a pure-Python TGA decoder for uncompressed/RLE true-colour and grayscale 8/24/32-bit images, respecting TGA origin flags. It builds a Blender image datablock from decoded RGBA pixels and packs it. This source fix is syntax-checked only; it still needs a workstation run and visual texture review.
