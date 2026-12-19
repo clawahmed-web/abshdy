@@ -50,17 +50,24 @@ def main():
     # Close the open front of the vest with a fitted inner-tunic panel. The
     # original source body remains untouched; this panel only fills the visible
     # triangular chest opening in the reversible candidate.
-    panel_rows = ((7.0, 5.8, 19.0), (15.0, 7.0, 19.2),
-                  (24.0, 8.2, 19.1), (34.0, 9.0, 18.8),
-                  (43.0, 8.0, 18.0))
+    panel_rows = ((7.0, 14.5, 12.5), (15.0, 15.5, 13.0),
+                  (24.0, 16.0, 13.5), (34.0, 17.0, 13.5),
+                  (43.0, 16.0, 12.8))
     base = len(verts)
-    for z, half_width, center_y in panel_rows:
-        for x in (-half_width, half_width):
-            verts.append((x, center_y - 0.012*x*x, z))
+    segments = 16
+    for z, radius_x, radius_y in panel_rows:
+        for segment in range(segments):
+            angle = 2.0*math.pi*segment/segments
+            verts.append((radius_x*math.cos(angle),
+                          radius_y*math.sin(angle), z))
     for row in range(len(panel_rows)-1):
-        a = base + row*2
-        faces.append((a, a+1, a+3, a+2))
-        mats.append('Cloth')
+        lower = base + row*segments
+        upper = lower + segments
+        for segment in range(segments):
+            nxt = (segment+1) % segments
+            faces.append((lower+segment, lower+nxt,
+                          upper+nxt, upper+segment))
+            mats.append('Cloth')
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.fbx(filepath=str(root/'ThirdParty/Rocketbox/Khaled/Export/Male_Adult_01_facial.fbx'),
                              automatic_bone_orientation=False)
