@@ -115,6 +115,20 @@ func Test18NativeSceneWidgets(t *testing.T) {
 	check(panel == "edit", "Edit panel tab")
 	click("Gen",149)
 	check(panel == "generate", "Generate panel tab")
+	// Ctrl+Shift+Arrow traverses inspector tabs and wraps at both ends.
+	u("keybd_event", 0x11, 0, 0, 0)
+	u("keybd_event", 0x10, 0, 0, 0)
+	key(0x27)
+	check(panel == "edit" && focusedPanelTab18 == PanelTabIndex18("edit"), "keyboard next inspector tab")
+	key(0x25)
+	check(panel == "generate" && focusedPanelTab18 == PanelTabIndex18("generate"), "keyboard previous inspector tab")
+	u("keybd_event", 0x10, 0, 2, 0)
+	// Ctrl+Alt+Arrow traverses the main workspace strip independently.
+	u("keybd_event", 0x12, 0, 0, 0)
+	key(0x27)
+	check(ActiveWorkspace18(panel, toolMode, modelPage, preciseTab) == 1, "keyboard next workspace")
+	u("keybd_event", 0x12, 0, 2, 0)
+	u("keybd_event", 0x11, 0, 2, 0)
 	// Exercise left, right and top splitters through the actual HWND mouse path.
 	layout18 = DefaultLayout18()
 	refresh()
