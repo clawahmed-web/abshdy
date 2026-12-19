@@ -260,3 +260,7 @@ User reran the launcher: all eight source texture downloads completed and verifi
 
 ## Reproduced launcher failure — nested script filename removed
 The second workstation screenshot showed the same missing `--input/--out` error. Root cause was more specific than the first fix: `blender_script_runner.py` forwards `inspect_khaled_source.py` immediately after Blender's `--`, and the audit parser treated that filename as an argparse token. Added a testable argument extraction helper that strips the forwarded script filename and supports both direct and wrapped Blender invocations. This supersedes the prior incomplete parser correction. Updated workstation run is required; source-mesh inventory is still not generated.
+
+
+## Latest workstation run — character stages pass, FBX texture packing blocked
+Run `Run-20261219-170702-923108` used source commit `8dd00a70ce9a0e2ee00af2698cf690661105ebed`. Report confirms clone, checkout, pin, texture fetch, source mesh audit/review, Wardrobe, Face, Hair, Lower, Integrated, render, and review-integrity all passed. Only `11-export` failed while reloading `m002_head_specular.tga`; the traceback points to the stale Blender image datablock reload path. Updated exporter to load a fresh datablock from the copied/hash-verified TGA, validate decoded pixel data, pack it, and remap image users. Commit `ba784d2891eb0311013888ca72ad64d530693997`. This patch is source-complete, not workstation-verified; FBX export and Unreal import remain pending.
