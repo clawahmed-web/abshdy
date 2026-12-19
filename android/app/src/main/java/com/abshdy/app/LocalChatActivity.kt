@@ -1407,7 +1407,7 @@ class LocalChatActivity : Activity() {
                 if(replaceLegacy){engine?.close();engine=null}
                 val ok=BundledModelInstaller.install(assets.open(LocalModelCatalog.BUNDLED_ASSET),model,
                     LocalModelCatalog.BUNDLED_BYTES,LocalModelCatalog.BUNDLED_SHA256,{disposed},replaceExisting=replaceLegacy) { copied ->
-                    val percent=(copied*100/LocalModelCatalog.APPROXIMATE_BYTES).toInt()
+                    val percent=(copied*100/LocalModelCatalog.BUNDLED_BYTES).toInt()
                     runOnUiThread { if(!disposed)status.text="تجهيز النموذج / Preparing model: $percent%" }
                 }
                 check(ok || (!replaceLegacy && model.isFile))
