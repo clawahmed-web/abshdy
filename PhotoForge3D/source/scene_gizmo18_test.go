@@ -20,7 +20,7 @@ func Test18SceneGizmoGeometryAndAxisHit(t *testing.T) {
 	m, s := sceneGizmoFixture18(t)
 	s, e := SetObjectTransform18(m, s, ObjectTransform18{Object: 1, Move: Vec{1, 0, 0}, Rotate: Vec{0, 15, 0}, Scale: 1.4})
 	if e != nil { t.Fatal(e) }
-	c := Camera{Yaw: 25, Pitch: 18, Zoom: 1}
+	c := Camera{Yaw: 25, Pitch: 18, Zoom: .5, PanX: -200}
 	for mode := 0; mode <= 2; mode++ {
 		g, e := SceneGizmoGeometry18(m, s, c, 800, 600, 1, mode, false)
 		if e != nil { t.Fatal(mode, e) }
@@ -46,7 +46,7 @@ func Test18SceneGizmoGeometryAndAxisHit(t *testing.T) {
 func Test18SceneGizmoDragMoveRotateScaleAndCancel(t *testing.T) {
 	m, s := sceneGizmoFixture18(t)
 	beforeMesh := m.Clone()
-	c := Camera{Yaw: 25, Pitch: 18, Zoom: 1}
+	c := Camera{Yaw: 25, Pitch: 18, Zoom: .5, PanX: -200}
 	w, h := 800, 600
 	for mode := 0; mode <= 2; mode++ {
 		g, e := SceneGizmoGeometry18(m, s, c, w, h, 1, mode, false)
@@ -76,7 +76,7 @@ func Test18SceneGizmoDragMoveRotateScaleAndCancel(t *testing.T) {
 
 func Test18SceneGizmoDragCommitAndGuards(t *testing.T) {
 	m, s := sceneGizmoFixture18(t)
-	c := Camera{Yaw: 25, Pitch: 18, Zoom: 1}
+	c := Camera{Yaw: 25, Pitch: 18, Zoom: .5, PanX: -200}
 	g, e := SceneGizmoGeometry18(m, s, c, 800, 600, 1, 0, false)
 	if e != nil { t.Fatal(e) }
 	axis := 0
