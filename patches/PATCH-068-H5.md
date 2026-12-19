@@ -6,6 +6,8 @@ H5 adds a bounded local audit trail around the SAF file gateway.
 - Keeps at most 40 entries; older entries are discarded.
 - Does not store file bytes, display names, document IDs, URI strings, provider authorities, filesystem paths or MIME values.
 - Normalizes provider failures to stable categories instead of exposing exception class names.
+- Adds an allowlisted audit outcome policy and unit-test cases for each outcome, including a malicious path-like failure string that must collapse to the generic provider error category.
+- Sanitizes operation/outcome fields before persistence; only READ/WRITE/DELETE and fixed outcome labels are stored.
 - Keeps SAF URI grants, operation permissions, 10 MiB limits and explicit delete confirmation unchanged.
 
 ## Verification and limitations
