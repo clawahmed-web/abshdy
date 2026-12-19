@@ -54,6 +54,7 @@ class LocalChatActivity : Activity() {
     private var peerSession:PeerSession?=null
     private var peerClient:PeerBridgeClient?=null
     private var peerName:String?=null
+    private val deviceFiles by lazy { DeviceFileGateway(this) }
     private val prefs by lazy { getSharedPreferences("local_chat", MODE_PRIVATE) }
     private val model by lazy { File(filesDir, "local-model.litertlm") }
     private var engine: Engine? = null
@@ -207,6 +208,7 @@ class LocalChatActivity : Activity() {
         settingsPanel.addView(button("تقرير الأعطال / Diagnostics") { showDiagnostics() })
         if(BuildConfig.DIRECT_WEB_AVAILABLE)settingsPanel.addView(button("وضع الاتصال / Online or offline") { showNetworkMode() })
         settingsPanel.addView(button("الخصوصية والربط / Privacy & integrations") { showIntegrationSettings() })
+        settingsPanel.addView(button("صلاحيات التحكم بالملفات / Device file permissions") { showDeviceFilePermissions() })
         settingsPanel.addView(button("صلاحيات التطبيق / Android permissions") { openOwnAppSettings() })
         settingsPanel.addView(button("صلاحيات أدوات التطبيقات / App action permissions") { showAppActionPermissions() })
         settingsPanel.addView(button("سجل تسليم المهام / App handoff log") { showAppActionAudit() })
@@ -353,6 +355,10 @@ class LocalChatActivity : Activity() {
         toolsPanel.addView(sectionLabel("أوامر الجهاز / Device commands",true))
         toolsPanel.addView(sectionLabel("اكتب أمرًا في المحادثة ثم اضغط تنفيذ أمر؛ لن يُنفذ شيء بمجرد فتح هذه الصفحة. / Enter an explicit command in chat, then tap Command."))
         toolsPanel.addView(button("فتح المحادثة لكتابة أمر / Open command composer") { navigate(AssistantPage.CHAT); question.requestFocus() })
+        toolsPanel.addView(sectionLabel("إدارة الملفات المحددة / Selected file access",true))
+        toolsPanel.addView(button("قراءة ملف نصي / Read selected text file") { chooseDeviceFileRead() })
+        toolsPanel.addView(button("تصدير المحادثة / Export chat to file") { chooseDeviceFileExport() })
+        toolsPanel.addView(button("حذف ملف محدد / Delete selected file") { chooseDeviceFileDelete() })
         toolsPanel.addView(commandHelp)
         toolsPanel.addView(sectionLabel("العمليات تعمل محليًا ضمن صلاحيات Android. / Local actions use Android permissions."))
         pages[AssistantPage.HOME]=buildDashboard()
@@ -587,6 +593,142 @@ class LocalChatActivity : Activity() {
                 "\nMicrophone: "+(if(micGranted)"Granted" else "Not granted")+"\nNetwork: "+networkMode.label+"; Wiki: "+(if(directWebEnabled())"enabled" else "off")+"; Peer: "+(if(peerEnabled())"enabled" else "off"))
             .setPositiveButton("إغلاق / Close",null).show()
     }
+    private fun deviceFileGrants(): Set<DevicePermission> =
+        DevicePermission.values().filter { prefs.getBoolean("device_file_" + it.name, false) }.toSet()
+
+    private fun showDeviceFilePermissions() {
+        val permissions = listOf(DevicePermission.FILE_READ, DevicePermission.FILE_WRITE, DevicePermission.FILE_DELETE)
+        val labels = arrayOf(
+            "قراءة الملفات التي أختارها / Read files I select",
+            "إنشاء أو تعديل الملفات التي أختارها / Create or edit selected files",
+            "حذف ملف أختاره بعد تأكيد / Delete a selected file after confirmation"
+        )
+        val values = BooleanArray(permissions.size) { permissions[it] in deviceFileGrants() }
+        AlertDialog.Builder(this).setTitle("صلاحيات الملفات / File capabilities")
+            .setMultiChoiceItems(labels, values) { _, index, checked -> values[index] = checked }
+            .setNegativeButton("إلغاء / Cancel", null)
+            .setNeutralButton("تعطيل الكل / Disable all") { _, _ ->
+                prefs.edit().also { edit -> permissions.forEach { edit.putBoolean("device_file_" + it.name, false) } }.apply()
+                status.text = "تم تعطيل صلاحيات الملفات / File access disabled"
+            }
+            .setPositiveButton("حفظ / Save") { _, _ ->
+                prefs.edit().also { edit ->
+                    permissions.forEachIndexed { index, permission -> edit.putBoolean("device_file_" + permission.name, values[index]) }
+                }.apply()
+                status.text = "تم حفظ صلاحيات الملفات المحددة / File capabilities saved"
+            }.show()
+    }
+
+    private fun chooseDeviceFileRead() {
+        if (DevicePermission.FILE_READ !in deviceFileGrants()) { showDeviceFilePermissions(); return }
+        launchDocumentPicker(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        }, 950)
+    }
+
+    private fun chooseDeviceFileExport() {
+        if (DevicePermission.FILE_WRITE !in deviceFileGrants()) { showDeviceFilePermissions(); return }
+        if (history.isEmpty()) { status.text = "لا توجد محادثة لتصديرها / No conversation to export"; return }
+        launchDocumentPicker(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TITLE, "Abshdy-chat-export.txt")
+            addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        }, 951)
+    }
+
+    private fun chooseDeviceFileDelete() {
+        if (DevicePermission.FILE_DELETE !in deviceFileGrants()) { showDeviceFilePermissions(); return }
+        launchDocumentPicker(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        }, 952)
+    }
+
+    private fun launchDocumentPicker(intent: Intent, requestCode: Int) {
+        try { startActivityForResult(intent, requestCode) }
+        catch (_: Exception) { status.text = "مدير الملفات غير متاح / File picker unavailable" }
+    }
+
+    private fun handleDeviceFileResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (resultCode != RESULT_OK) { status.text = "تم إلغاء اختيار الملف / File selection cancelled"; return }
+        val uri = data?.data
+        if (uri == null || uri.scheme != "content") { status.text = "اختيار ملف غير صالح / Invalid file selection"; return }
+        when (requestCode) {
+            950 -> {
+                val mime = contentResolver.getType(uri).orEmpty().lowercase()
+                val textLike = mime.startsWith("text/") || mime in setOf("application/json", "application/xml", "application/javascript")
+                if (!textLike) { status.text = "القراءة داخل المحادثة تدعم الملفات النصية فقط حاليًا / Text files only"; return }
+                when (val result = deviceFiles.read(uri, deviceFileGrants())) {
+                    is DeviceFileResult.Data -> {
+                        val text = String(result.bytes, Charsets.UTF_8)
+                        val preview = TextView(this).apply {
+                            this.text = text.take(20000) + if (text.length > 20000) "\n… preview truncated …" else ""
+                            textSize = 14f; setTextIsSelectable(true); setPadding(dp(12), dp(8), dp(12), dp(8))
+                        }
+                        val scrollView = ScrollView(this).apply { addView(preview) }
+                        AlertDialog.Builder(this).setTitle("مراجعة الملف / Review selected file")
+                            .setView(scrollView)
+                            .setMessage("تمت قراءة الملف محليًا. يمكنك إدراج أول 1500 حرف في المحادثة بعد المراجعة.")
+                            .setNegativeButton("إغلاق / Close", null)
+                            .setPositiveButton("إدراج في المحادثة / Insert into chat") { _, _ ->
+                                navigate(AssistantPage.CHAT); question.setText(text.take(1500)); question.setSelection(question.text.length)
+                            }.show()
+                    }
+                    DeviceFileResult.MissingPermission -> status.text = "صلاحية القراءة غير متاحة / Read permission missing"
+                    DeviceFileResult.InvalidUri -> status.text = "عنوان الملف غير صالح / Invalid file URI"
+                    DeviceFileResult.TooLarge -> status.text = "الملف أكبر من 10 MiB / File exceeds 10 MiB"
+                    DeviceFileResult.UnsupportedProvider -> status.text = "مصدر الملف لا يدعم القراءة / Provider cannot read"
+                    is DeviceFileResult.Failed -> status.text = "فشلت القراءة / Read failed: " + result.reason
+                    else -> status.text = "تعذرت قراءة الملف / Could not read file"
+                }
+            }
+            951 -> {
+                val exportText = history.joinToString("\n\n") { (role, message) -> "$role: $message" }
+                val bytes = exportText.toByteArray(Charsets.UTF_8)
+                if (bytes.size > DeviceFileGateway.MAX_WRITE_BYTES) { status.text = "المحادثة أكبر من حد التصدير 10 MiB / Export exceeds 10 MiB"; return }
+                AlertDialog.Builder(this).setTitle("تأكيد تصدير المحادثة / Confirm export")
+                    .setMessage("سيتم كتابة ${bytes.size} bytes في الملف الذي اخترته. لن يتم إرسالها إلى الإنترنت.")
+                    .setNegativeButton("إلغاء / Cancel", null)
+                    .setPositiveButton("تصدير / Export") { _, _ ->
+                        setBusy(true, "جارٍ تصدير الملف محليًا / Exporting locally")
+                        worker.execute {
+                            val result = deviceFiles.write(uri, bytes, deviceFileGrants())
+                            runOnUiThread {
+                                setBusy(false, when (result) {
+                                    DeviceFileResult.Success -> "تم تصدير المحادثة / Chat exported"
+                                    DeviceFileResult.TooLarge -> "الملف أكبر من 10 MiB / File exceeds 10 MiB"
+                                    DeviceFileResult.MissingPermission -> "صلاحية الكتابة غير متاحة / Write permission missing"
+                                    else -> "فشل التصدير / Export failed"
+                                })
+                            }
+                        }
+                    }.show()
+            }
+            952 -> {
+                AlertDialog.Builder(this).setTitle("حذف الملف المحدد؟ / Delete selected file?")
+                    .setMessage("سيُطلب من مزود الملفات حذف المستند الذي اخترته. لا يمكن التراجع عن الحذف.")
+                    .setNegativeButton("إلغاء / Cancel", null)
+                    .setPositiveButton("حذف نهائي / Delete permanently") { _, _ ->
+                        setBusy(true, "جارٍ حذف المستند المحدد / Deleting selected document")
+                        worker.execute {
+                            val result = deviceFiles.delete(uri, deviceFileGrants(), explicitlyConfirmed = true)
+                            runOnUiThread {
+                                setBusy(false, when (result) {
+                                    DeviceFileResult.Success -> "تم حذف المستند / Document deleted"
+                                    DeviceFileResult.MissingPermission -> "صلاحية الحذف غير متاحة / Delete permission missing"
+                                    else -> "تعذر حذف المستند / Could not delete document"
+                                })
+                            }
+                        }
+                    }.show()
+            }
+        }
+    }
+
     private fun openOwnAppSettings() {
         try { startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.fromParts("package",packageName,null))) }
         catch(_:Exception) { status.text="تعذر فتح الصلاحيات / Settings unavailable" }
@@ -1544,6 +1686,7 @@ class LocalChatActivity : Activity() {
     @Suppress("DEPRECATION")
     override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?) {
         super.onActivityResult(requestCode,resultCode,data)
+        if(requestCode in 950..952){handleDeviceFileResult(requestCode,resultCode,data);return}
         if(requestCode==942 || requestCode==943){finishChatTransfer(requestCode,resultCode,data);return}
         val vision = LocalVisionPolicy.fromCode(requestCode)
         if (vision != null) {
