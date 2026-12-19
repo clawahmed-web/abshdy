@@ -1,4 +1,6 @@
-Inserted infrastructure patch: [~] PATCH-068-ENGINE adds a resumable ledger/checkpoint engine and cloud/Windows hybrid verification workflow. Focused tests added; CI and local runner verification pending. See [PATCH-068-ENGINE.md](PATCH-068-ENGINE.md).\n\n# V120 patch sequence — 120 items
+Inserted infrastructure patch: [~] PATCH-068-ENGINE adds a resumable ledger/checkpoint engine, branch/repository/SHA validation before resume, and cloud/Windows hybrid verification. Initial cloud scaffold run passed; new checkpoint-continuity tests await CI. Local Windows runner remains unregistered. See [PATCH-068-ENGINE.md](PATCH-068-ENGINE.md).
+
+# V120 patch sequence — 120 items
 
 The 120 entries are focused completion items. Each actual patch commit adds a PATCH-NNN.md note describing verified work, checks, unfinished items, and the next ID. The list is a plan and progress ledger, not a claim that all 120 patches are done.
 
