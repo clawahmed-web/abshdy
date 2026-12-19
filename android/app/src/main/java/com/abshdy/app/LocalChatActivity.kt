@@ -55,6 +55,9 @@ class LocalChatActivity : Activity() {
     private var peerClient:PeerBridgeClient?=null
     private var peerName:String?=null
     private val deviceFiles by lazy { DeviceFileGateway(this) }
+    private val deviceAppLauncher by lazy { DeviceAppLaunchGateway(this) }
+    // Only individually reviewed non-financial packages may be launched by assistant UI.
+    private val reviewedNonFinancialPackages = setOf("com.openai.chatgpt")
     private val prefs by lazy { getSharedPreferences("local_chat", MODE_PRIVATE) }
     private val model by lazy { File(filesDir, "local-model.litertlm") }
     private var engine: Engine? = null
@@ -484,9 +487,16 @@ class LocalChatActivity : Activity() {
             .setNegativeButton("إلغاء / Cancel",null)
             .setNeutralButton("الموقع / Website") { _,_ -> openHttps("https://chatgpt.com/") }
             .setPositiveButton("فتح التطبيق / App") { _,_ ->
-                val launch=packageManager.getLaunchIntentForPackage("com.openai.chatgpt")
-                if(launch==null) { status.text="تطبيق ChatGPT غير متاح / ChatGPT app unavailable"; return@setPositiveButton }
-                try { startActivity(launch) } catch(_:Exception) { status.text="تعذر فتح التطبيق / Cannot open app" }
+                when (deviceAppLauncher.launch(
+                    "com.openai.chatgpt",
+                    appLaunchEnabled = integrationSettings().appLaunch,
+                    reviewedNonFinancialPackages = reviewedNonFinancialPackages
+                )) {
+                    AppLaunchResult.LAUNCHED -> status.text="تم فتح ChatGPT / ChatGPT opened"
+                    AppLaunchResult.BLOCKED_FINANCIAL_APP -> status.text="التطبيق المالي محظور / Financial apps are blocked"
+                    AppLaunchResult.NOT_REVIEWED -> status.text="التطبيق غير موجود في قائمة التطبيقات المراجعة / App is not reviewed"
+                    else -> status.text="تعذر فتح ChatGPT / Cannot open ChatGPT"
+                }
             }.show()
     }
     private fun showWebHandoff() {
@@ -535,10 +545,17 @@ class LocalChatActivity : Activity() {
                     }
                     .setNegativeButton("إلغاء / Cancel",null)
                     .setPositiveButton("فتح / Open") { _,_ ->
-                        try {
-                            startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-                                .setClassName(app.packageName,app.name))
-                        } catch(_:Exception) { status.text="تعذر فتح التطبيق / App unavailable" }
+                        when (deviceAppLauncher.launch(
+                            app.packageName,
+                            appLaunchEnabled = integrationSettings().appLaunch,
+                            reviewedNonFinancialPackages = reviewedNonFinancialPackages
+                        )) {
+                            AppLaunchResult.LAUNCHED -> status.text="تم فتح التطبيق / App opened"
+                            AppLaunchResult.BLOCKED_FINANCIAL_APP -> status.text="التطبيق المالي محظور / Financial apps are blocked"
+                            AppLaunchResult.NOT_REVIEWED -> status.text="التطبيق غير مراجع؛ تم منع فتحه / Unreviewed app blocked"
+                            AppLaunchResult.APP_NOT_FOUND -> status.text="التطبيق غير متاح / App unavailable"
+                            else -> status.text="تعذر فتح التطبيق / Cannot open app"
+                        }
                     }.show()
             }.show()
     }
