@@ -148,7 +148,7 @@ internal class DeviceFileGateway(private val context: Context) {
         } catch (error: SecurityException) {
             DeviceFileResult.MissingPermission
         } catch (error: Exception) {
-            DeviceFileResult.Failed(error.javaClass.simpleName)
+            DeviceFileResult.Failed("PROVIDER_ERROR")
         }
     }
 
