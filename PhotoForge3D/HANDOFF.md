@@ -86,3 +86,23 @@ Next: V0.18-O — professional visual/layout redesign, non-destructive viewport 
 
 ## V0.18-O continuation
 Continue from branch photoforge-3d, current source commit 434d1861a67b8d11c10b5e64dc4ebf8f2606af6c (documentation-only acceptance update may follow). Do not reset, recreate the repository, or alter main/develop. First inspect AGENTS.md, ROADMAP_500.md, QUALITY_STANDARDS.md, current source and latest release. Next priority is a visibly more professional responsive workspace and non-destructive viewport transform gizmos/drag transactions with correct object-space transforms and rig guards. Keep basic tools simple by default; all advanced controls need clear names and help. Preserve color fill, hidden-but-retained overlays, photo layers, keychain loop and save compatibility. Three Go regression runs, Python tests, Windows x64 build, native Windows widget tests and release artifact per accepted patch. Do not claim live cloud AI or hardware GPU success without real evidence.
+
+
+## V0.18-O — Interactive scene transform gizmos (functionally verified 2026-12-19)
+Implemented direct viewport transforms for the selected scene object:
+- Move: colored X/Y/Z axis handles.
+- Rotate: three projected axis rings.
+- Scale: colored axis handles applying positive uniform scale about the selected object's rest centroid.
+- Mouse drags are transactions: updates are based on the initial transform, mouse release commits exactly one undo entry, Ctrl+Z/Y use the existing scene history, Escape or lost mouse capture cancels without leaving partial state.
+- Gizmos follow the selected object's transformed centroid, respect the existing camera and viewport, and do not modify base mesh vertices, triangle indices, UVs, materials or photo layers.
+- Rest inspection, hidden objects, and rig-bound scenes reject gizmo edits. Rig-aware transforms remain unimplemented; the UI explains the guard. If the selected object is offscreen, the viewport asks the user to press F to frame it.
+- Native HWND tests now send real WM_LBUTTONDOWN/MOUSEMOVE/UP through the production window procedure for Move, Rotate and Scale, then verify one-step undo, and verify Escape cancellation.
+
+Source commit: 2a648b9228de118cdc976b3b7b7f7ca8ea6e1ab0. GitHub Actions run 50474644494 completed successfully. Linux Go regression: 176 distinct test/subtest names, 528 PASS lines over three runs; Python 10/10. Windows x64 build, empty-project startup/normal close, loaded-project GUI preview, native scene widget interactions and six persistence fixtures passed. Native Test18NativeSceneWidgets passed 3/3; each cycle logged successful Move, Rotate and Scale gizmo drags, scene history, Escape cancellation, quick tools, and keychain placement.
+Windows EXE: https://github.com/clawahmed-web/abshdy/releases/download/photoforge-build-2a648b9228de/PhotoForge3D.exe; 7,079,936 bytes; SHA256 905f5e9731665a383cb8c571a5b209800b8703d3069faff43f10eef3323fbb02. Release: https://github.com/clawahmed-web/abshdy/releases/tag/photoforge-build-2a648b9228de. CI evidence: https://github.com/clawahmed-web/abshdy/actions/runs/50474644494.
+Source inventory: 110 files; all previous 107 retained, three new files added (scene_gizmo18.go, scene_gizmo18_test.go, scene_gizmo18_windows.go); no source files removed. Exact Git blob inventory is V018_SOURCE_GIT_BLOBS.txt.
+Limitations: transform handles use projected screen-space axes/rings, uniform scaling only; no local-vs-world coordinate toggle, snapping, numeric drag readout, per-axis scaling or rig-aware transforms. The professional dockable/resizable workspace is still pending. No RTX/GPU performance benchmark or live neural inference was performed.
+Next: V0.18-P — resizable dock panels with persistent widths/heights, responsive minimum viewport constraints, splitter drag/cancel transactions and versioned layout migration.
+
+## V0.18-P continuation
+Continue on photoforge-3d from source commit 2a648b9228de118cdc976b3b7b7f7ca8ea6e1ab0 (documentation-only commit may follow). Read AGENTS.md, ROADMAP_500.md and QUALITY_STANDARDS.md first. Implement resizable left/right/top workspace panels with drag splitters, minimum viewport constraints, persistent layout widths/heights, version-1 settings migration, and native HWND splitter drag tests. Preserve the existing workspace, transform gizmos, color workflow, keychain primitive and project data. Keep panel resize preferences separate from .pf3d project files. Commit each patch separately, run Go tests three times, Python tests, Windows x64 build, native HWND tests and publish a separate PhotoForge release. Do not claim GPU or live AI quality.

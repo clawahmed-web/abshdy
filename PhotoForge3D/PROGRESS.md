@@ -119,3 +119,20 @@ Windows EXE: https://github.com/clawahmed-web/abshdy/releases/download/photoforg
 Source inventory: 107 blobs; all 105 previous source files retained, five modified and two added (ui18.go, ui18_test.go). Exact SHA inventory is V018_SOURCE_GIT_BLOBS.txt. No source files removed.
 Limits: public AI fallback has not been tested against live inference; no actual GPU acceleration/performance or RTX benchmark was performed; native CI automation does not replace physical mouse/screenshot review on the owner's desktop. The interface remains the existing native GDI framework with usability improvements, not a complete visual redesign or full Blender-equivalent dockable UI. Rig-aware object transforms and direct drag gizmos remain open. Patch 200 remains the cross-device hardware/performance gate; the approved 500-patch roadmap is unchanged.
 Next: V0.18-O — professional visual/layout redesign, non-destructive viewport transform gizmos and drag transactions, then rig-compatibility work.
+
+
+## V0.18-O — Interactive scene transform gizmos (functionally verified 2026-12-19)
+Implemented direct viewport transforms for the selected scene object:
+- Move: colored X/Y/Z axis handles.
+- Rotate: three projected axis rings.
+- Scale: colored axis handles applying positive uniform scale about the selected object's rest centroid.
+- Mouse drags are transactions: updates are based on the initial transform, mouse release commits exactly one undo entry, Ctrl+Z/Y use the existing scene history, Escape or lost mouse capture cancels without leaving partial state.
+- Gizmos follow the selected object's transformed centroid, respect the existing camera and viewport, and do not modify base mesh vertices, triangle indices, UVs, materials or photo layers.
+- Rest inspection, hidden objects, and rig-bound scenes reject gizmo edits. Rig-aware transforms remain unimplemented; the UI explains the guard. If the selected object is offscreen, the viewport asks the user to press F to frame it.
+- Native HWND tests now send real WM_LBUTTONDOWN/MOUSEMOVE/UP through the production window procedure for Move, Rotate and Scale, then verify one-step undo, and verify Escape cancellation.
+
+Source commit: 2a648b9228de118cdc976b3b7b7f7ca8ea6e1ab0. GitHub Actions run 50474644494 completed successfully. Linux Go regression: 176 distinct test/subtest names, 528 PASS lines over three runs; Python 10/10. Windows x64 build, empty-project startup/normal close, loaded-project GUI preview, native scene widget interactions and six persistence fixtures passed. Native Test18NativeSceneWidgets passed 3/3; each cycle logged successful Move, Rotate and Scale gizmo drags, scene history, Escape cancellation, quick tools, and keychain placement.
+Windows EXE: https://github.com/clawahmed-web/abshdy/releases/download/photoforge-build-2a648b9228de/PhotoForge3D.exe; 7,079,936 bytes; SHA256 905f5e9731665a383cb8c571a5b209800b8703d3069faff43f10eef3323fbb02. Release: https://github.com/clawahmed-web/abshdy/releases/tag/photoforge-build-2a648b9228de. CI evidence: https://github.com/clawahmed-web/abshdy/actions/runs/50474644494.
+Source inventory: 110 files; all previous 107 retained, three new files added (scene_gizmo18.go, scene_gizmo18_test.go, scene_gizmo18_windows.go); no source files removed. Exact Git blob inventory is V018_SOURCE_GIT_BLOBS.txt.
+Limitations: transform handles use projected screen-space axes/rings, uniform scaling only; no local-vs-world coordinate toggle, snapping, numeric drag readout, per-axis scaling or rig-aware transforms. The professional dockable/resizable workspace is still pending. No RTX/GPU performance benchmark or live neural inference was performed.
+Next: V0.18-P — resizable dock panels with persistent widths/heights, responsive minimum viewport constraints, splitter drag/cancel transactions and versioned layout migration.
