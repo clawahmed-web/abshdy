@@ -1,0 +1,52 @@
+name: Khaled Blender 4.0.2 export smoke test
+
+on:
+  push:
+    branches: [crossing-unreal]
+    paths:
+      - "Crossing-Unreal/Tools/**"
+      - "Crossing-Unreal/Tests/**"
+      - "Crossing-Unreal/.github/workflows/**"
+  workflow_dispatch:
+
+jobs:
+  blender-export-smoke:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libx11-6 libxi6 libxrender1 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libice6 libglib2.0-0
+      - name: Download pinned Blender 4.0.2
+        run: |
+          curl -fL --retry 3 https://download.blender.org/release/Blender4.0/blender-4.0.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p /opt/blender
+          tar -xJf /tmp/blender.tar.xz -C /opt/blender --strip-components=1
+          /opt/blender/blender --background --factory-startup --python-expr "import bpy; print('BLENDER_VERSION', bpy.app.version_string)"
+      - name: Run pure Python regression tests
+        working-directory: Crossing-Unreal
+        run: python3 -m unittest discover -s Tests -p "test_*.py" -v
+      - name: Create deterministic Blender export fixture
+        working-directory: Crossing-Unreal
+        run: |
+          mkdir -p /tmp/khaled-smoke
+          /opt/blender/blender --background --factory-startup --python Tools/make_blender_export_fixture.py -- --out /tmp/khaled-smoke/Input.blend --textures /tmp/khaled-smoke/Textures
+      - name: Test TGA fallback inside Blender
+        working-directory: Crossing-Unreal
+        run: |
+          /opt/blender/blender --background --factory-startup --python Tools/verify_tga_blender_fallback.py -- --textures /tmp/khaled-smoke/Textures --out /tmp/khaled-smoke/Fallback.txt
+      - name: Export FBX and verify embedded texture payloads
+        working-directory: Crossing-Unreal
+        run: |
+          /opt/blender/blender --background --python-exit-code 1 --python Tools/export_khaled_candidate.py -- --input /tmp/khaled-smoke/Input.blend --out /tmp/khaled-smoke/KhaledSmoke.fbx --textures /tmp/khaled-smoke/Textures
+          test -s /tmp/khaled-smoke/KhaledSmoke.fbx
+          python3 -c "import json; p=json.load(open('/tmp/khaled-smoke/Export.json')); assert p['status']=='candidate_exported' and p['approved'] is False and p['textures_relinked_and_packed']==7; print('FBX_EXPORT_PASS', p['fbx_sha256'])"
+      - name: Upload smoke-test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: khaled-blender-4.0.2-smoke-evidence
+          path: /tmp/khaled-smoke/
+          if-no-files-found: warn
