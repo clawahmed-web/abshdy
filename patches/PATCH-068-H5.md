@@ -22,3 +22,6 @@ H5 adds a bounded local audit trail around the SAF file gateway.
 Run the Android unit/build workflows and validate read/export/delete with both local storage and a cloud document provider. Inspect the audit store to confirm it contains only operation, outcome and timestamp. Keep app launching disabled until the financial-app exclusion catalogue is reviewed.
 
 A follow-up source review found and closed a direct app-launch path in the app chooser and manual ChatGPT handoff. Both now pass through the fail-closed launch gateway; the current reviewed allowlist contains only `com.openai.chatgpt`, and unknown or unreviewed apps are denied. This is source-level hardening; no Android build or device test is claimed.
+
+
+- A local isolated Kotlin compiler smoke check passed for the device permission policy and audit outcome mapping. This was a small standalone check, not the Android Gradle build and not execution of the repository's JUnit suite.
