@@ -1,4 +1,4 @@
-# Changelog
+## PATCH-068-ENGINE — scaffold implemented, verification pending\n\nAdded resumable patch-ledger status/checkpoint commands, local loopback Ollama diagnostics, focused tests, and cloud/Windows hybrid GitHub Actions verification. No autonomous source mutation, code execution, commit push or merge is enabled. CI and local-runner verification remain pending.\n\n# Changelog
 
 ## PATCH-068-R9 — candidate, not accepted
 
