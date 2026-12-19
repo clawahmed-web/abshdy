@@ -61,3 +61,7 @@ The render-integrity gate was run against the actual eight PNG files from the wo
 
 ## Workstation rerun — Blender argument-forwarding failure fixed
 The 2026-12-19 workstation screenshot showed all eight texture files downloaded and verified, then the source audit exited before FBX import because Blender delivered script arguments without the expected `--` separator. The inventory script previously discarded every argument when that separator was absent. Updated it to accept both the standard separator form and legacy direct arguments after `--python`/`-P`, and added four regression tests. Local argument-forwarding regression run: 3 representative Blender command forms passed. The workstation's source audit has not yet rerun; no source mesh data or art changes are claimed.
+
+
+## Second workstation rerun — nested wrapper argument bug
+The next user screenshot reproduced the same parser error despite the previous patch. Inspection of the actual command line exposed the missing case: the launcher invokes `blender_script_runner.py`, which then forwards `inspect_khaled_source.py` as the first argument after Blender's `--` separator. The audit parser was still consuming that script filename as an option, so argparse never saw `--input`/ `--out`. Reworked the parser into a testable `blender_script_arguments()` helper that removes the forwarded target-script filename and handles direct `--python`/`-P` calls. The updated source is committed; the user's workstation must replace the old extracted script and rerun. No FBX audit has yet completed.
