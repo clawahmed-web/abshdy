@@ -15,10 +15,10 @@ def make_png(path, width=900, height=1100, bad_crc=False):
     bg, fg = bytes((205,205,205)), bytes((170,130,90))
     rows = []
     for y in range(height):
-        row = b"\\x00" + (bg*300 + fg*300 + bg*(width-600) if 80 <= y < 1020 else bg*width)
+        row = b"\x00" + (bg*300 + fg*300 + bg*(width-600) if 80 <= y < 1020 else bg*width)
         rows.append(row)
     ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
-    data = b"\\x89PNG\\r\\n\\x1a\\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(b"".join(rows))) + chunk(b"IEND", b"")
+    data = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(b"".join(rows))) + chunk(b"IEND", b"")
     if bad_crc:
         data = data[:-5] + bytes([data[-5] ^ 1]) + data[-4:]
     path.write_bytes(data)
@@ -72,9 +72,9 @@ class ReviewTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d); self.build(root)
             bg,fg=bytes((205,205,205)),bytes((170,130,90))
-            rows=[b"\\x00"+(bg*440+fg*20+bg*440 if 500<=y<600 else bg*900) for y in range(1100)]
+            rows=[b"\x00"+(bg*440+fg*20+bg*440 if 500<=y<600 else bg*900) for y in range(1100)]
             ihdr=struct.pack(">IIBBBBB",900,1100,8,2,0,0,0)
-            png=b"\\x89PNG\\r\\n\\x1a\\n"+chunk(b"IHDR",ihdr)+chunk(b"IDAT",zlib.compress(b"".join(rows)))+chunk(b"IEND",b"")
+            png=b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",ihdr)+chunk(b"IDAT",zlib.compress(b"".join(rows)))+chunk(b"IEND",b"")
             (root/"Candidate_Front.png").write_bytes(png)
             with self.assertRaisesRegex(ValueError,"suspicious subject pixel coverage"): validate(root)
 
