@@ -1,0 +1,20 @@
+# PATCH-068-H5 — provider-safe file outcomes and operation audit (partial)
+
+H5 adds a bounded local audit trail around the SAF file gateway.
+
+- Records only operation (READ/WRITE/DELETE), coarse outcome and timestamp.
+- Keeps at most 40 entries; older entries are discarded.
+- Does not store file bytes, display names, document IDs, URI strings, provider authorities, filesystem paths or MIME values.
+- Normalizes provider failures to stable categories instead of exposing exception class names.
+- Keeps SAF URI grants, operation permissions, 10 MiB limits and explicit delete confirmation unchanged.
+
+## Verification and limitations
+
+- Source committed on the existing draft PR branch.
+- No Android build, unit-test run, CI result or physical-device/provider round-trip is claimed yet.
+- Audit storage is local app-private preferences; there is no audit viewer/export UI in this patch.
+- Provider metadata is not copied into the audit trail. Cloud providers may still reject writes/deletes or return unsupported operations.
+
+## Next
+
+Run the Android unit/build workflows and validate read/export/delete with both local storage and a cloud document provider. Inspect the audit store to confirm it contains only operation, outcome and timestamp. Keep app launching disabled until the financial-app exclusion catalogue is reviewed.
