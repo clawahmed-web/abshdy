@@ -34,3 +34,13 @@ func Test18PanelDockActivationTracksFocusedGroup(t *testing.T) {
  if s.Groups[0].Active!="scene"||s.FocusedGroup!="main"{t.Fatalf("%+v",s)}
  if _,err:=ActivatePanelTabInGroup18(s,"main","model");err==nil{t.Fatal("tab activated in wrong group")}
 }
+
+func Test18MoveWithinSingleTabGroupIsSafe(t *testing.T) {
+	s, err := SplitPanelTab18(DefaultPanelDockState18(), "scene", "solo")
+	if err != nil { t.Fatal(err) }
+	got, err := MovePanelTab18(s, "scene", "solo", 0)
+	if err != nil { t.Fatal(err) }
+	if len(got.Groups) != 2 || got.Groups[1].ID != "solo" || len(got.Groups[1].Tabs) != 1 || got.Groups[1].Tabs[0] != "scene" {
+		t.Fatalf("single-tab same-group move corrupted layout: %+v", got)
+	}
+}
