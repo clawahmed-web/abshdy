@@ -1,6 +1,6 @@
 # PATCH-068-ENGINE — hybrid autonomous development engine foundation
 
-Status: implemented scaffold; CI and local-runner verification pending.
+Status: implemented scaffold; cloud CI trigger branch created; local-runner verification pending.
 
 ## Implemented
 - Added a Node.js ledger reader for the V120 checklist, progress counts and first non-verified item.
