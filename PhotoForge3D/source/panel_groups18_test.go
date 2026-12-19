@@ -1,0 +1,36 @@
+package main
+
+import "testing"
+
+func Test18DefaultPanelDockStateIsComplete(t *testing.T) {
+ s:=DefaultPanelDockState18()
+ if err:=ValidatePanelDockState18(s);err!=nil{t.Fatal(err)}
+ if len(s.Groups)!=1||len(s.Groups[0].Tabs)!=6||s.FocusedGroup!="main"{t.Fatalf("%+v",s)}
+}
+func Test18SplitAndMovePanelTabsAcrossGroups(t *testing.T) {
+ base:=DefaultPanelDockState18(); s,err:=SplitPanelTab18(base,"layers","right");if err!=nil{t.Fatal(err)}
+ if len(s.Groups)!=2||s.Groups[1].Tabs[0]!="layers"||s.FocusedGroup!="right"{t.Fatalf("%+v",s)}
+ moved,err:=MovePanelTab18(s,"view","right",0);if err!=nil{t.Fatal(err)}
+ if len(moved.Groups)!=2||moved.Groups[1].Tabs[0]!="view"||moved.Groups[1].Tabs[1]!="layers"||moved.Groups[1].Active!="view"{t.Fatalf("%+v",moved)}
+ if err:=ValidatePanelDockState18(moved);err!=nil{t.Fatal(err)}
+ if len(base.Groups[0].Tabs)!=6{t.Fatal("operation mutated input state")}
+}
+func Test18MoveRemovesEmptySourceGroup(t *testing.T) {
+ s,err:=SplitPanelTab18(DefaultPanelDockState18(),"scene","split");if err!=nil{t.Fatal(err)}
+ for _,key:=range []string{"generate","edit","layers","model","view"}{s,err=MovePanelTab18(s,key,"split",-1);if err!=nil{t.Fatal(err)}}
+ if len(s.Groups)!=1||s.Groups[0].ID!="split"||len(s.Groups[0].Tabs)!=6{t.Fatalf("%+v",s)}
+}
+func Test18PanelDockRejectsCorruptStatesAndOperations(t *testing.T) {
+ s:=DefaultPanelDockState18();bad:=clonePanelDockState18(s);bad.Groups[0].Tabs[1]=bad.Groups[0].Tabs[0]
+ if ValidatePanelDockState18(bad)==nil{t.Fatal("duplicate tab accepted")}
+ if _,err:=MovePanelTab18(s,"missing","main",0);err==nil{t.Fatal("unknown tab moved")}
+ if _,err:=MovePanelTab18(s,"edit","missing",0);err==nil{t.Fatal("unknown target accepted")}
+ if _,err:=SplitPanelTab18(s,"generate","main");err==nil{t.Fatal("duplicate group ID accepted")}
+ if _,err:=SplitPanelTab18(s,"generate","new");err==nil{t.Fatal("single-tab source split")}
+}
+func Test18PanelDockActivationTracksFocusedGroup(t *testing.T) {
+ s,err:=SplitPanelTab18(DefaultPanelDockState18(),"model","right");if err!=nil{t.Fatal(err)}
+ s,err=ActivatePanelTabInGroup18(s,"main","scene");if err!=nil{t.Fatal(err)}
+ if s.Groups[0].Active!="scene"||s.FocusedGroup!="main"{t.Fatalf("%+v",s)}
+ if _,err:=ActivatePanelTabInGroup18(s,"main","model");err==nil{t.Fatal("tab activated in wrong group")}
+}
