@@ -6,7 +6,9 @@ The 120 entries are focused completion items. Each actual patch commit adds a PA
 
 Status key: [x] verified, [~] partial or pending verification, [ ] not started.
 
-Inserted recovery patch R9: [~] larger pinned multilingual model and explicit legacy upgrade; dual-APK CI pending. See [PATCH-068-R9.md](PATCH-068-R9.md).
+Inserted recovery patch R10: [~] pinned Qwen3-4B mixed-INT4 Arabic-quality benchmark candidate; size/hash and package/inference acceptance pending. Keeps all R9 Arabic assertions unchanged. See [PATCH-068-R10.md](PATCH-068-R10.md).
+
+Inserted recovery patch R9: [~] Qwen3-1.7B model and explicit legacy upgrade; Node, backup, Android tests and APK builds passed, but emulator inference failed all four Arabic quality prompts. See [PATCH-068-R9.md](PATCH-068-R9.md) and R10.
 
 Inserted recovery patch R8: [~] cumulative M02 candidate, Arabic prompt localization, wake-session lifecycle and dual-APK runtime quality gate; Python matcher 5/5, CI pending. [PATCH-068-R8.md](PATCH-068-R8.md). Final-patch expansion deferred.
 
