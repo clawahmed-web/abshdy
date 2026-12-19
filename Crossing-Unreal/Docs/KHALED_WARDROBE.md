@@ -35,3 +35,18 @@ python -m unittest Tools/test_validate_khaled_review.py -v
 The validator verifies the exact eight Reference/Candidate × Front/Left/Back/Right records, PNG chunk CRCs and decoded pixels, 900×1100 dimensions, visible subject occupancy and framing. It writes ReviewIntegrity.json with per-image SHA-256 and bounds. The status is deliberately `render_integrity_passed_visual_review_required`; it cannot judge realism, clipping against the original clothes, face quality, skinning, animation, or approve the character. Human visual review and UE import/PIE checks remain mandatory.
 
 Executed locally on synthetic PNG fixtures: 6/6 Python unittest cases passed (complete manifest, missing view, forbidden approval flag, bad dimensions, corrupt CRC and undersized framing). Python syntax compilation passed. No Blender render or Unreal test is claimed by this gate.
+
+
+## FBX texture relinking correction (export integrity; visual acceptance pending)
+
+The first workstation export log showed seven valid downloaded TGA maps but Blender FBX export attempted to embed them from stale upstream absolute paths under `D:\\temp\\Humans\\...`, producing seven "embedding file failed" warnings. The candidate FBX was therefore not accepted as texture-complete.
+
+`Tools/export_khaled_candidate.py` now copies the seven pinned maps beside the export, finds matching Blender image datablocks by filename, relinks each image to the local copy, reloads and packs it, refuses missing/unmatched maps, then exports with COPY/embed_textures. It verifies the exported FBX contains all seven expected map names and writes per-map SHA-256 provenance to Export.json. It remains an unapproved candidate and does not modify the game.
+
+Run from Blender 4.x:
+```powershell
+blender --background --python-exit-code 1 --python Tools/export_khaled_candidate.py -- --input <Review/Khaled_Review.blend> --out <Export/Khaled_Candidate.fbx> --textures <ThirdParty/Rocketbox/Khaled/Textures>
+python -m unittest Tools/test_khaled_export_preflight.py -v
+```
+
+Executed locally: 4/4 texture-inventory fixture tests passed; Python syntax compilation passed. Blender's image relink/pack and FBX embedded-payload checks still require a workstation rerun. The existing export's warnings are confirmed in its actual log; no texture-complete FBX is claimed until the new Export.json and log pass.
