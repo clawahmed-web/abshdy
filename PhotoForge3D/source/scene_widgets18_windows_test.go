@@ -182,7 +182,21 @@ func Test18NativeSceneWidgets(t *testing.T) {
 	click("Add", 185)
 	click("Keychain ring (vertical loop)", 437)
 	beforeRing := len(mesh.F)
-	click("Place at origin", 584)
+	viewW, viewH := int(viewport.R-viewport.L), int(viewport.B-viewport.T)
+	_, _, viewDir := basis(camera.Yaw, camera.Pitch)
+	placedOnSurface := false
+	for _, face := range mesh.F {
+		if faceNormal(mesh, face).dot(viewDir) <= 0 {
+			continue
+		}
+		screen := project(faceCenter(mesh, face), camera, viewW, viewH)
+		if _, _, ok := PickFace(mesh, camera, viewW, viewH, screen.X, screen.Y); ok {
+			clickPoint(int(viewport.L)+int(screen.X), int(viewport.T)+int(screen.Y))
+			placedOnSurface = true
+			break
+		}
+	}
+	check(placedOnSurface, "visible surface found for keychain placement")
 	check(len(mesh.F) > beforeRing, "keychain ring added to model")
 	check(InspectMesh(mesh) == (MeshHealth{}), "added keychain loop is closed and manifold")
 	t.Log("Native quick tools: method explanations, basic/advanced shelf, named color fill and keychain placement passed")
