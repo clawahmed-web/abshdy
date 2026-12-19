@@ -50,24 +50,18 @@ def main():
     # Close the open front of the vest with a fitted inner-tunic panel. The
     # original source body remains untouched; this panel only fills the visible
     # triangular chest opening in the reversible candidate.
-    panel_rows = ((7.0, 14.5, 12.5), (15.0, 15.5, 13.0),
-                  (24.0, 16.0, 13.5), (34.0, 17.0, 13.5),
-                  (43.0, 16.0, 12.8))
+    panel_rows = ((7.0, 5.5), (15.0, 6.5), (24.0, 7.5),
+                  (34.0, 8.5), (43.0, 7.5))
     base = len(verts)
-    segments = 16
-    for z, radius_x, radius_y in panel_rows:
-        for segment in range(segments):
-            angle = 2.0*math.pi*segment/segments
-            verts.append((radius_x*math.cos(angle),
-                          radius_y*math.sin(angle), z))
-    for row in range(len(panel_rows)-1):
-        lower = base + row*segments
-        upper = lower + segments
-        for segment in range(segments):
-            nxt = (segment+1) % segments
-            faces.append((lower+segment, lower+nxt,
-                          upper+nxt, upper+segment))
-            mats.append('Cloth')
+    for side in (-1.0, 1.0):
+        side_base = len(verts)
+        for z, half_width in panel_rows:
+            for x in (-half_width, half_width):
+                verts.append((x, side*24.0, z))
+        for row in range(len(panel_rows)-1):
+            lower = side_base + row*2
+            faces.append((lower, lower+1, lower+3, lower+2))
+            mats.append('InnerLinen')
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.fbx(filepath=str(root/'ThirdParty/Rocketbox/Khaled/Export/Male_Adult_01_facial.fbx'),
                              automatic_bone_orientation=False)
@@ -101,7 +95,7 @@ def main():
     from mathutils import Matrix
     obj.matrix_parent_inverse = Matrix.Identity(4)
     obj.matrix_basis = Matrix.Identity(4)
-    palette = {'Cloth':(.085,.22,.21,1), 'Trim':(.34,.24,.12,1), 'Leather':(.11,.055,.028,1)}
+    palette = {'Cloth':(.085,.22,.21,1), 'Trim':(.34,.24,.12,1), 'Leather':(.11,.055,.028,1), 'InnerLinen':(.34,.27,.18,1)}
     for name, color in palette.items():
         mat = bpy.data.materials.new(name)
         mat.diffuse_color = color
