@@ -142,6 +142,22 @@ func ActivatePanelTabInGroup18(state PanelDockState18, groupID, key string) (Pan
 
  
 // PanelDockTabStep18 traverses only the tabs in the currently focused group.
+// VisiblePanelDockGroups18 returns a stable window of groups that always includes
+// the focused group. Returned groups are cloned so callers cannot mutate state.
+func VisiblePanelDockGroups18(state PanelDockState18, maxVisible int) []PanelGroup18 {
+	if maxVisible <= 0 || ValidatePanelDockState18(state) != nil { return nil }
+	count := min(maxVisible, len(state.Groups))
+	start := 0
+	focused := panelGroupIndex18(state, state.FocusedGroup)
+	if focused >= count { start = focused-count+1 }
+	out := make([]PanelGroup18, count)
+	for i := 0; i < count; i++ {
+		g := state.Groups[start+i]
+		out[i] = PanelGroup18{ID:g.ID, Tabs:append([]string(nil), g.Tabs...), Active:g.Active}
+	}
+	return out
+}
+
 func PanelDockTabStep18(state PanelDockState18, current string, delta int) string {
 	i := panelGroupIndex18(state, state.FocusedGroup)
 	if i < 0 || delta == 0 { return current }
