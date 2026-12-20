@@ -83,9 +83,8 @@ type Button struct {
 var buttons []Button
 var hwnd uintptr
 var mainHWND18 uintptr
-var floatingWindow18 uintptr
-var floatingGroupID18 string
-var floatingButtons18 []Button
+type FloatingInspector18 struct { HWND uintptr; GroupID string; Buttons []Button }
+var floatingInspectors18 []*FloatingInspector18
 var floatingClassRegistered18 bool
 var mesh Mesh
 var refs []Ref
@@ -429,9 +428,25 @@ func finishPanelTabDrag18(x, y int) {
 	}
 }
 
+func floatingInspectorByHWND18(h uintptr) *FloatingInspector18 {
+	for _,window:=range floatingInspectors18{if window.HWND==h{return window}}
+	return nil
+}
+func floatingInspectorByGroup18(groupID string) *FloatingInspector18 {
+	for _,window:=range floatingInspectors18{if window.GroupID==groupID{return window}}
+	return nil
+}
+func removeFloatingInspector18(h uintptr) {
+	for i,window:=range floatingInspectors18{
+		if window.HWND==h{
+			floatingInspectors18=append(floatingInspectors18[:i],floatingInspectors18[i+1:]...)
+			return
+		}
+	}
+}
 func invalidate() {
 	if mainHWND18 != 0 { u("InvalidateRect", mainHWND18, 0, 0) } else if hwnd != 0 { u("InvalidateRect", hwnd, 0, 0) }
-	if floatingWindow18 != 0 { u("InvalidateRect", floatingWindow18, 0, 0) }
+	for _,window:=range floatingInspectors18{if window.HWND!=0{u("InvalidateRect",window.HWND,0,0)}}
 }
 func setStatus(s string) { status = s; invalidate() }
 func saveUndo() {
@@ -1776,14 +1791,14 @@ func drawInspectorContent18(dc uintptr, x int) {
 		}
 }
 
-func drawFloatingInspector18(dc uintptr,w,h int) {
+func drawFloatingInspector18(dc uintptr,w,h int,groupID string) {
 	theme:=DefaultTheme18()
 	fill(dc,R(0,0,w,h),theme.Window)
 	fill(dc,R(0,0,w,38),theme.Topbar)
 	fill(dc,R(0,37,w,1),theme.Border)
 	txt(dc,12,12,"FLOATING INSPECTOR",theme.Text,true)
 	button(dc,w-72,6,60,26,"Dock",false,dockFloatingPanelGroup18)
-	i:=panelGroupIndex18(layout18.Dock,floatingGroupID18)
+	i:=panelGroupIndex18(layout18.Dock,groupID)
 	if i<0 { txt(dc,12,82,"Panel group unavailable",theme.Muted,false); return }
 	group:=layout18.Dock.Groups[i]
 	labels:=map[string]string{"generate":"Gen","edit":"Edit","layers":"Layers","model":"Model","view":"View","scene":"Scene"}
@@ -1807,8 +1822,8 @@ func drawFloatingInspector18(dc uintptr,w,h int) {
 	txt(dc,10,h-19,status,theme.Muted,true)
 }
 
-func createFloatingInspector18() bool {
-	if floatingWindow18!=0 { return false }
+func createFloatingInspector18(groupID string) bool {
+	if floatingInspectorByGroup18(groupID)!=nil { return false }
 	if !floatingClassRegistered18 {
 		inst,_,_:=kernel.NewProc("GetModuleHandleW").Call(0)
 		name:=wide("PhotoForgeFloatingInspector18")
@@ -1818,38 +1833,41 @@ func createFloatingInspector18() bool {
 	}
 	inst,_,_:=kernel.NewProc("GetModuleHandleW").Call(0)
 	name:=wide("PhotoForgeFloatingInspector18")
-	floatingWindow18=u("CreateWindowExW",0x80,ptr(name),str("PhotoForge 3D — Floating Inspector"),0x00cf0000,880,90,330,820,mainHWND18,0,inst,0)
-	if floatingWindow18==0 { return false }
-	u("ShowWindow",floatingWindow18,5)
-	u("UpdateWindow",floatingWindow18)
+	h:=u("CreateWindowExW",0x80,ptr(name),str("PhotoForge 3D — Floating Inspector"),0x00cf0000,880,90,330,820,mainHWND18,0,inst,0)
+	if h==0 { return false }
+	ctx:=&FloatingInspector18{HWND:h,GroupID:groupID}
+	floatingInspectors18=append(floatingInspectors18,ctx)
+	u("ShowWindow",h,5)
+	u("UpdateWindow",h)
 	return true
 }
 
 func restoreFloatingInspector18() {
-	if floatingWindow18!=0 { return }
-	for _,group:=range layout18.Dock.Groups {
-		if !group.Detached { continue }
-		floatingGroupID18=group.ID
-		if !createFloatingInspector18() {
-			if restored,err:=DockPanelGroup18(layout18.Dock,group.ID);err==nil {
+	detachedIDs:=make([]string,0,DetachedPanelGroupCount18(layout18.Dock))
+	for _,group:=range layout18.Dock.Groups{if group.Detached{detachedIDs=append(detachedIDs,group.ID)}}
+	for _,groupID:=range detachedIDs{
+		if floatingInspectorByGroup18(groupID)!=nil{continue}
+		if !createFloatingInspector18(groupID) {
+			if restored,err:=DockPanelGroup18(layout18.Dock,groupID);err==nil {
 				layout18.Dock=restored
-				if i:=panelGroupIndex18(layout18.Dock,group.ID);i>=0 { activatePanelTab18(layout18.Dock.Groups[i].Active) }
+				if i:=panelGroupIndex18(layout18.Dock,groupID);i>=0 { activatePanelTab18(layout18.Dock.Groups[i].Active) }
 			}
-			floatingGroupID18=""
 			saveDockPreferences18()
 			setStatus("Saved floating panel could not be restored; it was re-docked")
 		} else {
-			setStatus("Restored floating "+group.Active+" panel")
+			i:=panelGroupIndex18(layout18.Dock,groupID)
+			if i>=0{setStatus("Restored floating "+layout18.Dock.Groups[i].Active+" panel")}
 		}
-		return
 	}
 }
 
 func floatingWnd18(h uintptr,m uint32,w,l uintptr) uintptr {
 	oldHWND,oldButtons:=hwnd,buttons
 	hwnd=h
+	ctx:=floatingInspectorByHWND18(h)
 	switch m {
 	case 0x0f:
+		if ctx==nil { result:=u("DefWindowProcW",h,uintptr(m),w,l);hwnd=oldHWND;buttons=oldButtons;return result }
 		var ps paint
 		dc:=u("BeginPaint",h,ptr(&ps))
 		var client rect
@@ -1860,8 +1878,8 @@ func floatingWnd18(h uintptr,m uint32,w,l uintptr) uintptr {
 			bm:=g("CreateCompatibleBitmap",dc,i32(ww),i32(hh))
 			old:=g("SelectObject",mem,bm)
 			buttons=nil
-			drawFloatingInspector18(mem,ww,hh)
-			floatingButtons18=append(floatingButtons18[:0],buttons...)
+			drawFloatingInspector18(mem,ww,hh,ctx.GroupID)
+			ctx.Buttons=append(ctx.Buttons[:0],buttons...)
 			g("BitBlt",dc,0,0,i32(ww),i32(hh),mem,0,0,0x00cc0020)
 			g("SelectObject",mem,old)
 			g("DeleteObject",bm)
@@ -1872,20 +1890,22 @@ func floatingWnd18(h uintptr,m uint32,w,l uintptr) uintptr {
 		hwnd=oldHWND
 		return 0
 	case 0x201:
-		x,y:=xy(l)
-		buttons=floatingButtons18
-		for _,b:=range buttons {
-			if in(b.r,x,y) { b.fn(); break }
+		if ctx!=nil {
+			x,y:=xy(l)
+			buttons=ctx.Buttons
+			for _,b:=range buttons{if in(b.r,x,y){b.fn();break}}
+			if current:=floatingInspectorByHWND18(h);current!=nil{current.Buttons=append(current.Buttons[:0],buttons...)}
 		}
-		if floatingWindow18!=0 { floatingButtons18=append(floatingButtons18[:0],buttons...) }
 		buttons=oldButtons
 		hwnd=oldHWND
 		return 0
 	case 0x100,0x102:
 		oldPanel:=panel
-		if i:=panelGroupIndex18(layout18.Dock,floatingGroupID18);i>=0 {
-			panel=layout18.Dock.Groups[i].Active
-			if panel=="scene" { panel="studio15" }
+		if ctx!=nil {
+			if i:=panelGroupIndex18(layout18.Dock,ctx.GroupID);i>=0 {
+				panel=layout18.Dock.Groups[i].Active
+				if panel=="scene" { panel="studio15" }
+			}
 		}
 		hwnd=mainHWND18
 		result:=wnd(mainHWND18,m,w,l)
@@ -1899,7 +1919,7 @@ func floatingWnd18(h uintptr,m uint32,w,l uintptr) uintptr {
 		buttons=oldButtons
 		return 0
 	case 0x10:
-		dockFloatingPanelGroup18()
+		if ctx!=nil { dockFloatingPanelGroup18(ctx.GroupID) }
 		hwnd=oldHWND
 		buttons=oldButtons
 		return 0
@@ -1913,8 +1933,7 @@ func floatingWnd18(h uintptr,m uint32,w,l uintptr) uintptr {
 		buttons=oldButtons
 		return 1
 	case 2:
-		if floatingWindow18==h { floatingWindow18=0 }
-		floatingButtons18=nil
+		removeFloatingInspector18(h)
 		hwnd=oldHWND
 		buttons=oldButtons
 		return 0
@@ -2382,7 +2401,7 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 		}
 		return 0
 	case 2:
-		if floatingWindow18!=0 { u("DestroyWindow",floatingWindow18) }
+		for _,window:=range append([]*FloatingInspector18(nil),floatingInspectors18...){if window.HWND!=0{u("DestroyWindow",window.HWND)}}
 		closeGPU18()
 		autosave17()
 		u("PostQuitMessage", 0)
