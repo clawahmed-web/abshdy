@@ -2099,6 +2099,11 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 			return 0
 		}
 		if u("GetAsyncKeyState", 0x11)&0x8000 != 0 {
+			if u("GetAsyncKeyState", 0x10)&0x8000 != 0 && (w == 0x26 || w == 0x28) {
+				nextGroup := PanelDockGroupStep18(layout18.Dock,layout18.Dock.FocusedGroup,map[uintptr]int{0x26:-1,0x28:1}[w])
+				if nextGroup != "" && nextGroup != layout18.Dock.FocusedGroup { focusDockGroup18(nextGroup) }
+				return 0
+			}
 			if u("GetAsyncKeyState", 0x10)&0x8000 != 0 && u("GetAsyncKeyState", 0x12)&0x8000 != 0 && (w == 0x25 || w == 0x27) {
 				next, key, err := MoveFocusedPanelToAdjacentGroup18(layout18.Dock, map[uintptr]int{0x25: -1, 0x27: 1}[w])
 				if err != nil {
