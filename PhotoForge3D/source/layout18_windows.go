@@ -74,11 +74,12 @@ func beginLayoutDrag18(x, y int) bool {
 	}
 	w, h := int(client.R), int(client.B)
 	left, right, top := layout18.PanelSizesFor18(w, h)
+	if dockColumns18 >= 2 && w < 1140 { left = min(left,180) }
 	if dockRenderedRightWidth18 > 0 { right = dockRenderedRightWidth18 }
 	kind := -1
 	if !layout18.HideReferences && absLayout18(x-left) <= 5 && y >= 43 && y < h-30 {
 		kind = 0
-	 } else if !layout18.HideProperties && absLayout18(x-(w-right)) <= 5 && y >= 43 && y < h-30 {
+	} else if !layout18.HideProperties && absLayout18(x-(w-right)) <= 5 && y >= 43 && y < h-30 {
 		kind = 1
 	} else if !layout18.HideShelf && absLayout18(y-top) <= 5 && x > left+4 && x < w-right-4 {
 		kind = 2
@@ -96,6 +97,7 @@ func updateLayoutDrag18(x, y int) {
 	if layoutDrag18 < 0 { return }
 	l := layoutDragBefore18
 	left, right, _ := l.PanelSizesFor18(layoutDragWidth18, 0)
+	if dockColumns18 >= 2 && layoutDragWidth18 < 1140 { left = min(left,180) }
 	switch layoutDrag18 {
 	case 0:
 		maxWidth := min(360, layoutDragWidth18-8-right-420)
