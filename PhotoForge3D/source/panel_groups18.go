@@ -41,6 +41,12 @@ func panelGroupIndex18(s PanelDockState18, id string) int {
 	return -1
 }
 
+func DetachedPanelGroupCount18(state PanelDockState18) int {
+	count:=0
+	for _,g:=range state.Groups{if g.Detached{count++}}
+	return count
+}
+
 func DockedPanelGroupCount18(state PanelDockState18) int {
 	count:=0
 	for _,g:=range state.Groups{if !g.Detached{count++}}
@@ -84,12 +90,9 @@ func ValidatePanelDockState18(s PanelDockState18) error {
 	if len(seenTabs) != len(panelGroupKeys18) { return errors.New("panel dock state is missing a panel") }
 	focused := panelGroupIndex18(s, s.FocusedGroup)
 	if focused < 0 || s.Groups[focused].Detached { return errors.New("focused panel group must be docked") }
-	docked, detached := 0, 0
-	for _, g := range s.Groups {
-		if g.Detached { detached++ } else { docked++ }
-	}
+	docked := 0
+	for _, g := range s.Groups { if !g.Detached { docked++ } }
 	if docked == 0 { return errors.New("panel dock must retain one docked group") }
-	if detached > 1 { return errors.New("only one floating inspector window is supported") }
 	return nil
 }
 
