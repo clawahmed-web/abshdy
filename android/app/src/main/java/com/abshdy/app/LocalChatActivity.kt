@@ -596,8 +596,12 @@ class LocalChatActivity : Activity() {
         val bytes=if(model.isFile)model.length()/1024/1024 else 0
         val micGranted=checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED
         val info=DashboardPolicy.readiness(model.isFile,isRecommendedTextOnlyModel()).label
+        val modelName=prefs.getString("model_filename",null) ?: if(model.isFile)"unknown/imported" else "none"
+        val arVoice=voice.offlineVoiceAvailability("ar")
+        val enVoice=voice.offlineVoiceAvailability("en")
         AlertDialog.Builder(this).setTitle("حالة الجهاز / Device status")
-            .setMessage(info+"\nModel: "+bytes+" MiB\nFree storage: "+free+" MiB\nBundled model: "+(if(bundledAvailable)"Available" else "Absent")+
+            .setMessage(info+"\nModel: "+modelName+" ("+bytes+" MiB)\nFree storage: "+free+" MiB\nBundled model: "+(if(bundledAvailable)"Available" else "Absent")+
+                "\nOffline TTS Arabic: "+arVoice+"\nOffline TTS English: "+enVoice+
                 "\nMicrophone: "+(if(micGranted)"Granted" else "Not granted")+"\nNetwork: "+networkMode.label+"; Wiki: "+(if(directWebEnabled())"enabled" else "off")+"; Peer: "+(if(peerEnabled())"enabled" else "off"))
             .setPositiveButton("إغلاق / Close",null).show()
     }
@@ -1364,6 +1368,8 @@ class LocalChatActivity : Activity() {
             "Model bytes: "+model.length(),"Bundled asset: "+bundledAvailable,"Free bytes: "+filesDir.usableSpace,
             "Microphone granted: "+micGranted,"On-device STT available: "+stt,
             voice.diagnostics(),
+            "Offline TTS Arabic: "+voice.offlineVoiceAvailability("ar"),
+            "Offline TTS English: "+voice.offlineVoiceAvailability("en"),
             "Stage: "+diagnosticStage,"Error class: "+diagnosticError,
             "First output ms: "+diagnosticFirstMs,"Total ms: "+diagnosticTotalMs,
             "Busy: "+busy).joinToString("\n")
