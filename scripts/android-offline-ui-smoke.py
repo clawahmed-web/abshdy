@@ -96,7 +96,10 @@ def seed_candidate_model(model_path):
     # the staged file is insufficient when /data/local/tmp itself is not
     # traversable by that UID; never relax shared /data directory permissions.
     preferences='<map><string name="model_filename">qwen3_4b_mixed_int4.litertlm</string></map>'
-    write_command="mkdir -p files shared_prefs && cat > files/local-model.litertlm"
+    app_data="/data/user/0/"+PKG
+    model_target=app_data+"/files/local-model.litertlm"
+    preferences_target=app_data+"/shared_prefs/local_chat.xml"
+    write_command="mkdir -p "+app_data+"/files "+app_data+"/shared_prefs && cat > "+model_target
     with path.open("rb") as source:
         subprocess.run(
             [ADB,"exec-in","run-as",PKG,"sh","-c",write_command],
@@ -104,12 +107,12 @@ def seed_candidate_model(model_path):
             timeout=900,check=True,
         )
     verify_script = (
-        "actual_bytes=$(wc -c < files/local-model.litertlm); "
-        "actual_hash=$(sha256sum files/local-model.litertlm | awk '{print $1}'); "
+        "actual_bytes=$(wc -c < "+model_target+"); "
+        "actual_hash=$(sha256sum "+model_target+" | awk '{print $1}'); "
         "printf 'bytes=%s\\nhash=%s\\n' \"$actual_bytes\" \"$actual_hash\"; "
         "test \"$actual_bytes\" -eq "+str(expected_bytes)
         +" && test \"$actual_hash\" = "+expected_hash
-        +" && printf '%s' '"+preferences+"' > shared_prefs/local_chat.xml"
+        +" && printf '%s' '"+preferences+"' > "+preferences_target
     )
     verification=subprocess.run(
         [ADB,"shell","run-as",PKG,"sh","-c",verify_script],
