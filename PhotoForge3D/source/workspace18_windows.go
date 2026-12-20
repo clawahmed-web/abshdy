@@ -20,6 +20,16 @@ func switchWorkspace18(i int) {
 	modelArmed = "select"
 	setTool(w.Tool)
 	panel = w.Panel
+	// Keep the dock's active tab synchronized with workspaces that map to an
+	// existing inspector page. Studio is represented by the Scene tab.
+	dockKey := w.Panel
+	if dockKey == "studio15" { dockKey = "scene" }
+	if dockKey == "generate" || dockKey == "edit" || dockKey == "model" || dockKey == "layers" || dockKey == "view" || dockKey == "scene" {
+		if next, err := ActivatePanelTabInGroup18(layout18.Dock, layout18.Dock.FocusedGroup, dockKey); err == nil {
+			layout18.Dock = next
+			saveDockPreferences18()
+		}
+	}
 	if panel == "model" {
 		modelPage, preciseTab = w.ModelPage, w.PreciseTab
 	}
