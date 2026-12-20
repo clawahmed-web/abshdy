@@ -68,18 +68,19 @@ jobs:
           Revision: 87603f0ff3fe74b9b77ed0477edb773b4b596f32
           Distributed under Apache License 2.0.
           EOF
+          # LiteRT-LM 0.18+ passes message content as typed parts; this pinned revision has the compatible Qwen3 chat template.
           candidate="$RUNNER_TEMP/abshdy-r10-model/qwen3_4b_mixed_int4.litertlm"
           curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 900 \
-            "https://huggingface.co/litert-community/Qwen3-4B/resolve/17e74750b75b955e7f7efadecb0f145d73015ff5/qwen3_4b_mixed_int4.litertlm" -o "$candidate"
-          test "$(wc -c < "$candidate")" -eq 2659057664
-          echo "f0794bc77efeaaf4f7af815f04c483b19b8f2ae4a102cef1b7b760a25848a18e  $candidate" | sha256sum -c -
+            "https://huggingface.co/litert-community/Qwen3-4B/resolve/2f7415b4e3a149c16b929659d146a6eaf6d99a34/qwen3_4b_mixed_int4.litertlm" -o "$candidate"
+          test "$(wc -c < "$candidate")" -eq 2659053760
+          echo "569fe029f51e55b6377f98ebd7f6d26431bc73e1d632034f5389f2fd720da701  $candidate" | sha256sum -c -
           cp /usr/share/common-licenses/Apache-2.0 "$RUNNER_TEMP/abshdy-r10-model/LICENSE-Apache-2.0.txt"
           cat > "$RUNNER_TEMP/abshdy-r10-model/NOTICE.txt" <<'EOF'
           Qwen3-4B mixed INT4 LiteRT-LM conversion, litert-community.
           Original model: Qwen team, https://huggingface.co/Qwen/Qwen3-4B
           Conversion: https://huggingface.co/litert-community/Qwen3-4B
-          Revision: 17e74750b75b955e7f7efadecb0f145d73015ff5
-          SHA-256: f0794bc77efeaaf4f7af815f04c483b19b8f2ae4a102cef1b7b760a25848a18e
+          Revision: 2f7415b4e3a149c16b929659d146a6eaf6d99a34
+          SHA-256: 569fe029f51e55b6377f98ebd7f6d26431bc73e1d632034f5389f2fd720da701
           Distributed under Apache License 2.0.
           EOF
       - name: Build debug APK
