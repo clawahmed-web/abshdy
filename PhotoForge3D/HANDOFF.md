@@ -165,3 +165,14 @@ Next: improve visibility/navigation for more than two groups and refine width er
 - Source commit 30fa583398c2f6ea1aaa31c6367684bc4123ba4c. Continue only on photoforge-3d-v018-q.
 
 Next: inspect native window ownership, message routing, layout persistence and focus restoration before implementing detached/floating inspector windows. Keep .pf3d unchanged. GPU benchmarks and broad hardware certification remain deferred to Patch 200.
+
+
+## V0.18-Q native floating inspector — accepted 2026-12-20
+- Float detaches the focused dock tab into a real Win32 owned window and renders its existing inspector controls. Dock button or title-bar close reattaches it. The source dock group activates its remaining tab.
+- Detached state persists in layout18.json. App exit destroys the owned window without clearing the detached flag; startup recreates it. If restore fails, it re-docks safely. .pf3d remains unchanged.
+- Model invariant: at least one docked group and at most one detached group (until independent per-window state exists). Floating IDs are unique.
+- Native Windows tests cover float, control rendering, Dock, close, persisted detach, simulated main-window destruction and startup restoration. Go/Python and Windows native suite passed.
+- CI 50603058403 passed Go x3, Python bridge, Windows x64 build, GUI smoke and loaded-project/widget/persistence suite across three cycles. Artifact 17356722042; SHA-256 c075fbdb4dd5ab20be1eb1cae60df4d64e9477297cbdf549b50b57439d5f026c. Release skipped on feature branch.
+- Source commit 6f5e20cdd4f15ab990f8152bacb0e2fa8a7e226b. Continue on photoforge-3d-v018-q only.
+
+Next: add multiple floating windows with isolated button/input contexts; do not reuse the global HWND/button list across simultaneous windows. Keep preferences in layout18.json and .pf3d unchanged.
