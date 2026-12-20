@@ -78,7 +78,7 @@ func Test18LayoutV2MigrationAndDockPersistence(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if !reflect.DeepEqual(loaded.Dock, DefaultPanelDockState18()) { t.Fatalf("default dock not persisted: %+v", loaded.Dock) }
 
-	dock, err := SplitPanelTab18(loaded.Dock, "scene", "secondary")
+	dock, err := DetachPanelTab18(loaded.Dock, "scene", "secondary")
 	if err != nil { t.Fatal(err) }
 	dock.Groups[0].Width, dock.Groups[1].Width = 285, 245
 	loaded.Dock = dock
