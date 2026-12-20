@@ -14,8 +14,11 @@ func loadLayout18() {
 		path := filepath.Join(root, "layout18.json")
 		if l, e := ReadLayout18(path); e == nil {
 			layout18 = l
-			// Persist a version-1 migration immediately, preserving visibility flags.
+			// Persist migrated v1/v2 preferences and normalized v3 dock defaults.
 			_ = SaveLayout18(path, l)
+			if i := panelGroupIndex18(layout18.Dock, layout18.Dock.FocusedGroup); i >= 0 {
+				activatePanelTab18(layout18.Dock.Groups[i].Active)
+			}
 		}
 	}
 }
