@@ -265,6 +265,23 @@ func panelTabDropGroup18(x, y int) string {
 	return ""
 }
 
+func panelTabDropPosition18(x, y int) (string, int) {
+	if y < 149 || y > 176 { return "", -1 }
+	groupIndex := panelGroupIndex18(layout18.Dock, layout18.Dock.FocusedGroup)
+	if groupIndex < 0 { return "", -1 }
+	group := layout18.Dock.Groups[groupIndex]
+	labels := map[string]string{"Gen":"generate", "Edit":"edit", "Layers":"layers", "Model":"model", "View":"view", "Scene":"scene"}
+	for _, b := range buttons {
+		if int(b.r.T) != 149 || !in(b.r, x, y) { continue }
+		key := labels[b.label]
+		at := panelGroupContains18(group, key)
+		if at < 0 { return "", -1 }
+		if x >= int(b.r.L+b.r.R)/2 { at++ }
+		return group.ID, at
+	}
+	return "", -1
+}
+
 func finishPanelTabDrag18(x, y int) {
 	if !panelTabDragActive18 { return }
 	key, source, moved := panelTabDragKey18, panelTabDragSource18, panelTabDragMoved18
@@ -282,11 +299,15 @@ func finishPanelTabDrag18(x, y int) {
 		return
 	}
 	target := panelTabDropGroup18(x, y)
-	if target == "" || target == source {
-		setStatus("Drop the dragged tab onto a different numbered group to move it")
+	position := -1
+	if target == "" {
+		target, position = panelTabDropPosition18(x, y)
+	}
+	if target == "" {
+		setStatus("Drop the tab onto another group or a tab position")
 		return
 	}
-	next, err := MovePanelTab18(layout18.Dock, key, target, -1)
+	next, err := MovePanelTab18(layout18.Dock, key, target, position)
 	if err != nil {
 		setStatus(err.Error())
 		return
@@ -294,7 +315,11 @@ func finishPanelTabDrag18(x, y int) {
 	layout18.Dock = next
 	saveDockPreferences18()
 	activatePanelTab18(key)
-	setStatus("Moved " + key + " panel to group " + target)
+	if source == target {
+		setStatus("Reordered " + key + " panel tab")
+	} else {
+		setStatus("Moved " + key + " panel to group " + target)
+	}
 }
 
 func invalidate() {
