@@ -290,3 +290,6 @@ Inserted [PATCH-068-A](PATCH-068-A.md): [~] Android local voice foundation; CI a
 
 
 G6 verification: Develop [49675952386](https://github.com/clawahmed-web/abshdy/actions/runs/49675952386) passed Node (257 passed, 2 skipped, 0 failed), both Android builds and unified APK publication. Real loopback TLS fixture test 158 passed. [Chromium 49675952389](https://github.com/clawahmed-web/abshdy/actions/runs/49675952389) and [OCR 49675952318](https://github.com/clawahmed-web/abshdy/actions/runs/49675952318) passed. [Unified release](https://github.com/clawahmed-web/abshdy/releases/tag/preview-ca827b261fec) includes a 397,259,947-byte APK. Physical handset, live Wikipedia and actual third-party assistant compatibility remain unverified; no automatic ChatGPT app integration.
+
+
+- PATCH-068-R14.md — improves Android local model import guidance and integrity visibility. The import is streamed to a temporary file, size/free-space bounded, SHA-256 hashed, then atomically moved. [GitHub Actions run 50603380760](https://github.com/clawahmed-web/abshdy/actions/runs/50603380760) passed Node, Android build/unit checks, and strict-offline/unified emulator smoke. Physical handset import remains unverified.

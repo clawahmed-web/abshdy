@@ -171,3 +171,8 @@
 118. [ ] مراجعة الإصدار الكامل ودمجه إلى main. لا يدمج قبل الاختبار والموافقة على إصدار V120.
 119. [x] إنشاء ZIP تراكمي وتقرير اختبارات وبصمات. الحالي: checkpoint 011 مع ملف ZIP وبصمة جانبية وبيان داخلي.
 120. [~] مراجعة نهائية للZIP والنسخة الأصلية والفروع وسلامة الملفات. البصمة ومطابقة backup واستعادة مؤقتة تحققت؛ مراجعة إصدار V120 النهائية ما زالت مفتوحة.
+
+
+### Inserted Android checkpoint R14
+
+[~] Local model import confirmation and integrity visibility: bilingual pre-import guidance, .litertlm/4 GiB/space boundaries, private-storage disclosure, streaming SHA-256 fingerprint, and atomic replacement after complete copy. CI run 50603380760 passed Node, Android build/unit checks, and strict-offline/unified emulator smoke. Physical handset and real imported-model compatibility checks remain open.
