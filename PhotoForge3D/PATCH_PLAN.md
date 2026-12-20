@@ -36,3 +36,9 @@ Next development increment after V0.18-H: V0.18-I loaded textured fixture functi
 - Use native Windows message tests for the actual tab/focus interactions, and regression-test the Linux-independent state model.
 - Acceptance requires three Go test executions, Python bridge tests, Windows x64 build, native empty/loaded startup and actual native panel input tests. Do not claim free-form detached windows unless implemented and tested.
 - GPU hardware performance, live AI inference and broad cross-device certification remain NOT RUN and stay assigned to Patch 200 / later quality gates.
+
+
+### V0.18-Q implementation checkpoint — 2026-12-20
+Accepted: two simultaneous side-by-side dock columns with focused two-group visibility window, group-specific tab/content input routing, Split/Move focus correctness, workspace-to-dock active-page synchronization, inter-group drag and same-group reorder. CI 50598757327 passed all Linux/Windows/native checks across three cycles; Windows artifact 17355061853 (SHA-256 13eb97819918862dc503589960d876c70e73f4dfd431ff9475aea6fd8d863e04).
+
+Next Q increment: resizable per-column widths persisted in layout18.json. Keep .pf3d untouched. Floating/detached windows remain unimplemented and must not be claimed until separately built and tested. Current two-column view threshold is 1040 px client width; narrower layouts fall back to one visible inspector group.
