@@ -1,3 +1,5 @@
+Inserted recovery patch R12: [x] Qwen3-4B candidate offline inference and candidate CI are verified on fresh emulators. English/Arabic/Egyptian-Arabic answer checks, history, cancellation/recovery, APK builds and policy tests passed. Physical ARM64, microphone, acoustic quality, and Arabic TTS remain unverified. See [PATCH-068-R12.md](PATCH-068-R12.md) and [run 50598189705](https://github.com/clawahmed-web/abshdy/actions/runs/50598189705).
+
 Inserted infrastructure patch: [~] PATCH-068-ENGINE adds a resumable ledger/checkpoint engine, branch/repository/SHA validation before resume, and cloud/Windows hybrid verification. Initial cloud scaffold run passed; new checkpoint-continuity tests await CI. Local Windows runner remains unregistered. See [PATCH-068-ENGINE.md](PATCH-068-ENGINE.md).
 
 # V120 patch sequence — 120 items
