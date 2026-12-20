@@ -1808,6 +1808,17 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 			return 0
 		}
 		if u("GetAsyncKeyState", 0x11)&0x8000 != 0 {
+			if u("GetAsyncKeyState", 0x10)&0x8000 != 0 && u("GetAsyncKeyState", 0x12)&0x8000 != 0 && (w == 0x25 || w == 0x27) {
+				next, key, err := MoveFocusedPanelToAdjacentGroup18(layout18.Dock, map[uintptr]int{0x25: -1, 0x27: 1}[w])
+				if err != nil {
+					setStatus(err.Error())
+				} else {
+					layout18.Dock = next
+					saveDockPreferences18()
+					activatePanelTab18(key)
+				}
+				return 0
+			}
 			if w >= 0x70 && w <= 0x73 {
 				toggleLayout18(int(w - 0x70))
 				return 0
