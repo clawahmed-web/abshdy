@@ -1771,6 +1771,7 @@ class LocalChatActivity : Activity() {
             // Release the current runtime before validating the candidate to avoid holding
             // two large model allocations. The current model file is not touched yet.
             engine?.close(); engine=null
+            runOnUiThread { if(!disposed) status.text="تم النسخ؛ جارٍ التحقق من توافق النموذج محليًا… / Copy complete; validating model compatibility locally…" }
             val candidate=Engine(EngineConfig(
                 modelPath=temp.absolutePath,
                 backend=Backend.CPU(),
@@ -1778,6 +1779,8 @@ class LocalChatActivity : Activity() {
                 cacheDir=cacheDir.absolutePath
             ))
             try { candidate.initialize() } finally { candidate.close() }
+            // Activity teardown during a long initialization must not commit a late import.
+            if(disposed) throw IllegalStateException("Import cancelled because the activity was destroyed")
 
             // Only a model that the installed LiteRT-LM runtime can initialize may replace
             // the existing model. The move is atomic, so a failed import keeps the old file.
