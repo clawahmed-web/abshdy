@@ -169,3 +169,5 @@ Next: V0.18-Q — professional workspace visual redesign, tabbed/dockable panel 
 - Added Go coverage for v2 migration, dock default creation, split-group persistence round trip, and existing layout validation; native Windows widget assertions now check pointer and keyboard selection update the dock state.
 - Source commits: 5dcb538, fc471c8, 2773dcc, fd4c6de, 50c260a, c8bab81. CI run 50572972923 is in progress; no acceptance claim until all verification and native Windows jobs complete.
 - Limitation: the panel-group model is persisted and selection is wired to it, but visual multi-region docking, drag/drop between groups, and floating windows are not implemented yet.
+
+- Follow-up UI increment: the inspector now shows numbered group selectors plus Split and Move controls; its tab strip displays only the focused group's tabs. Ctrl+Shift+Arrow now traverses tabs within that group rather than jumping to a tab assigned elsewhere. Native Windows coverage exercises creating a second group, switching focus, moving the active tab back, and removing the empty group. This newer UI increment is under CI run 50573127110; no Windows acceptance claim yet.
