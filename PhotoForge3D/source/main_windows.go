@@ -265,7 +265,7 @@ func panelTabDropGroup18(x, y int) string {
 	return ""
 }
 
-func panelTabDropPosition18(x, y int) (string, int) {
+func panelTabDropPosition18(x, y int, draggedKey string) (string, int) {
 	if y < 149 || y > 176 { return "", -1 }
 	groupIndex := panelGroupIndex18(layout18.Dock, layout18.Dock.FocusedGroup)
 	if groupIndex < 0 { return "", -1 }
@@ -278,7 +278,7 @@ func panelTabDropPosition18(x, y int) (string, int) {
 		if at < 0 { return "", -1 }
 		if x >= int(b.r.L+b.r.R)/2 { at++ }
 		// MovePanelTab18 receives the insertion index after source removal.
-		sourceAt := panelGroupContains18(group, panelTabDragKey18)
+		sourceAt := panelGroupContains18(group, draggedKey)
 		if sourceAt >= 0 && sourceAt < at { at-- }
 		return group.ID, at
 	}
@@ -304,7 +304,7 @@ func finishPanelTabDrag18(x, y int) {
 	target := panelTabDropGroup18(x, y)
 	position := -1
 	if target == "" {
-		target, position = panelTabDropPosition18(x, y)
+		target, position = panelTabDropPosition18(x, y, key)
 	}
 	if target == "" {
 		setStatus("Drop the tab onto another group or a tab position")
