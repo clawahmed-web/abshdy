@@ -246,8 +246,9 @@ check(dockColumns18 == 2 && len(dockVisibleGroupIDs18) == 2 && len(dockVisibleGr
 		u("SendMessageW",floatingWindow18,0x201,1,fl)
 	}
 	check(floatingWindow18==0 && DockedPanelGroupCount18(layout18.Dock)==2,"Dock action reattaches floating inspector")
-	layout18.Dock,err=DetachPanelTab18(DefaultPanelDockState18(),"scene","saved-floating-scene")
+	savedDock,err:=DetachPanelTab18(DefaultPanelDockState18(),"scene","saved-floating-scene")
 	if err!=nil { t.Fatal(err) }
+	layout18.Dock=savedDock
 	saveDockPreferences18()
 	restoreFloatingInspector18()
 	check(floatingWindow18!=0 && floatingGroupID18=="saved-floating-scene","saved detached panel restores after startup")
