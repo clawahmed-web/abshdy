@@ -41,6 +41,22 @@ func panelGroupIndex18(s PanelDockState18, id string) int {
 	return -1
 }
 
+func DockedPanelGroupCount18(state PanelDockState18) int {
+	count:=0
+	for _,g:=range state.Groups{if !g.Detached{count++}}
+	return count
+}
+
+func DockedPanelGroupIndex18(state PanelDockState18,id string) int {
+	index:=0
+	for _,g:=range state.Groups{
+		if g.Detached{continue}
+		if g.ID==id{return index}
+		index++
+	}
+	return -1
+}
+
 func panelGroupContains18(g PanelGroup18, key string) int {
 	for i, tab := range g.Tabs {
 		if tab == key { return i }
@@ -169,7 +185,7 @@ func SplitPanelTab18(state PanelDockState18, key, newGroupID string) (PanelDockS
 func ActivatePanelTabInGroup18(state PanelDockState18, groupID, key string) (PanelDockState18, error) {
 	if err := ValidatePanelDockState18(state); err != nil { return state, err }
 	i := panelGroupIndex18(state, groupID)
-	if i < 0 || panelGroupContains18(state.Groups[i], key) < 0 {
+	if i < 0 || state.Groups[i].Detached || panelGroupContains18(state.Groups[i], key) < 0 {
 		return state, errors.New("panel tab does not belong to the requested group")
 	}
 	out := clonePanelDockState18(state)
@@ -212,14 +228,13 @@ func VisiblePanelDockGroups18(state PanelDockState18, maxVisible int) []PanelGro
 // PanelDockGroupStep18 cycles focus between dock groups without moving tabs.
 func PanelDockGroupStep18(state PanelDockState18, current string, delta int) string {
 	if ValidatePanelDockState18(state) != nil || delta==0 { return "" }
-	docked:=make([]string,0,len(state.Groups))
-	for _,g:=range state.Groups{if !g.Detached{docked=append(docked,g.ID)}}
-	index:=-1
-	for i,id:=range docked{if id==current{index=i;break}}
-	if index<0||len(docked)==0{return ""}
-	next := (index+delta)%len(docked)
-	if next < 0 { next += len(docked) }
-	return docked[next]
+	index:=DockedPanelGroupIndex18(state,current)
+	count:=DockedPanelGroupCount18(state)
+	if index<0||count==0{return ""}
+	next := (index+delta)%count
+	if next < 0 { next += count }
+	for _,g:=range state.Groups{if !g.Detached{if next==0{return g.ID};next--}}
+	return ""
 }
 
 func PanelDockTabStep18(state PanelDockState18, current string, delta int) string {
@@ -240,10 +255,14 @@ func MoveFocusedPanelToAdjacentGroup18(state PanelDockState18, delta int) (Panel
 	if delta == 0 { return state, "", errors.New("panel group direction must be non-zero") }
 	source := panelGroupIndex18(state, state.FocusedGroup)
 	if source < 0 { return state, "", errors.New("focused panel group does not exist") }
-	target := source + delta
-	if target < 0 || target >= len(state.Groups) { return state, "", errors.New("no adjacent panel group in that direction") }
+	docked:=make([]PanelGroup18,0,len(state.Groups))
+	for _,g:=range state.Groups{if !g.Detached{docked=append(docked,g)}}
+	sourceDocked:=-1
+	for i,g:=range docked{if g.ID==state.FocusedGroup{sourceDocked=i;break}}
+	target := sourceDocked + delta
+	if sourceDocked<0||target < 0 || target >= len(docked) { return state, "", errors.New("no adjacent panel group in that direction") }
 	key := state.Groups[source].Active
-	next, err := MovePanelTab18(state, key, state.Groups[target].ID, -1)
+	next, err := MovePanelTab18(state, key, docked[target].ID, -1)
 	if err != nil { return state, "", err }
 	return next, key, nil
 }
