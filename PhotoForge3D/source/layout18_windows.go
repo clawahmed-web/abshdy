@@ -264,7 +264,11 @@ func floatActiveDockPanel18() {
 	i:=panelGroupIndex18(layout18.Dock,layout18.Dock.FocusedGroup)
 	if i<0 { return }
 	key:=layout18.Dock.Groups[i].Active
-	groupID:="floating-"+key
+	baseID:="floating-"+key
+	groupID:=baseID
+	for n:=2;panelGroupIndex18(layout18.Dock,groupID)>=0;n++ {
+		groupID=baseID+"-"+string(rune('0'+n))
+	}
 	next,err:=DetachPanelTab18(layout18.Dock,key,groupID)
 	if err!=nil { setStatus(err.Error()); return }
 	layout18.Dock=next
@@ -274,7 +278,12 @@ func floatActiveDockPanel18() {
 		activatePanelTab18(layout18.Dock.Groups[sourceIndex].Active)
 	}
 	if !createFloatingInspector18() {
-		if restored,e:=DockPanelGroup18(layout18.Dock,groupID);e==nil { layout18.Dock=restored }
+		if restored,e:=DockPanelGroup18(layout18.Dock,groupID);e==nil {
+			layout18.Dock=restored
+			if restoredIndex:=panelGroupIndex18(layout18.Dock,groupID);restoredIndex>=0 {
+				activatePanelTab18(layout18.Dock.Groups[restoredIndex].Active)
+			}
+		}
 		floatingGroupID18=""
 		saveDockPreferences18()
 		setStatus("Could not create floating inspector window")
