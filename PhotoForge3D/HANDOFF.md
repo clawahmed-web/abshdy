@@ -147,3 +147,12 @@ Next: implement adjustable per-column widths and persist them in layout18.json o
 - Source commit 2d594477674d90516b511e1679e73e8b34bb3b0f. Continue on photoforge-3d-v018-q only.
 
 Next: improve total dock-area resizing and navigation when more than two groups exist. Floating/detached windows remain unimplemented. Do not modify .pf3d for UI layout; keep preferences in layout18.json. Do not claim GPU benchmark or live AI inference.
+
+
+## V0.18-Q outer resize and direct tab drop — accepted
+- The outer Inspector edge splitter resizes the total two-column dock area proportionally while preserving at least 320 px for the 3D viewport. The internal divider redistributes adjacent group widths; group widths persist in layout18.json.
+- Tabs can now be dropped directly before/after tabs in another visible group, in addition to numbered group selectors. Native tests cover direct movement in both directions.
+- CI 50600178779 passed Go x3, Python bridge, Windows x64 build, GUI smoke, and native loaded-project/widget/persistence suite across three cycles. Artifact 17354884951; SHA-256 aaf43648915ccc761d31ff7b22d24a74b85400fe85e21447ae6c00c9e41556b7. Release skipped on feature branch.
+- Source commit 6255176e9f50ae760fb8e7659a862acffed114d6. Continue on photoforge-3d-v018-q only.
+
+Next: improve visibility/navigation for more than two groups and refine width ergonomics. Floating/detached windows remain unimplemented. Keep UI layout in layout18.json and leave .pf3d project data untouched.
