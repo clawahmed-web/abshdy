@@ -36,6 +36,24 @@ func Test18PanelDockActivationTracksFocusedGroup(t *testing.T) {
  if _,err:=ActivatePanelTabInGroup18(s,"main","model");err==nil{t.Fatal("tab activated in wrong group")}
 }
 
+func Test18MovePanelTabSameGroupBeforeAndAfter(t *testing.T) {
+	original := DefaultPanelDockState18()
+	after, err := MovePanelTab18(original, "edit", "main", 2)
+	if err != nil { t.Fatal(err) }
+	wantAfter := []string{"generate", "layers", "edit", "model", "view", "scene"}
+	if !reflect.DeepEqual(after.Groups[0].Tabs, wantAfter) {
+		t.Fatalf("move after target: got %v want %v", after.Groups[0].Tabs, wantAfter)
+	}
+	before, err := MovePanelTab18(after, "edit", "main", 1)
+	if err != nil { t.Fatal(err) }
+	if !reflect.DeepEqual(before.Groups[0].Tabs, original.Groups[0].Tabs) {
+		t.Fatalf("move before target did not restore order: got %v want %v", before.Groups[0].Tabs, original.Groups[0].Tabs)
+	}
+	if !reflect.DeepEqual(original.Groups[0].Tabs, []string{"generate", "edit", "layers", "model", "view", "scene"}) {
+		t.Fatalf("input state mutated: %v", original.Groups[0].Tabs)
+	}
+}
+
 func Test18MoveWithinSingleTabGroupIsSafe(t *testing.T) {
 	s, err := SplitPanelTab18(DefaultPanelDockState18(), "scene", "solo")
 	if err != nil { t.Fatal(err) }
