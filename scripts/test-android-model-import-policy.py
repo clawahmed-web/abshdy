@@ -14,6 +14,9 @@ class LocalModelImportPolicyTests(unittest.TestCase):
         replace = body.index("Files.move(temp.toPath(),model.toPath()")
         self.assertLess(validate, replace)
         self.assertIn("candidate.initialize()", body)
+        self.assertIn("if(disposed) throw IllegalStateException", body)
+        self.assertLess(body.index("if(disposed) throw IllegalStateException"), replace)
+        self.assertIn("validating model compatibility locally", body)
 
     def test_import_is_bounded_and_integrity_checked_before_validation(self):
         start = SOURCE.index("private fun importModel(uri:Uri)")
