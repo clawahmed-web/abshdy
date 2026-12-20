@@ -48,3 +48,9 @@ Next Q increment: resizable per-column widths persisted in layout18.json. Keep .
 Per-group widths are persisted in layout18.json (default 250 px, bounds 240–400 px), with migration for prior v3 files lacking the field. The visible inter-column divider resizes adjacent groups and persists the change; .pf3d remains untouched. Native resize and layout round-trip/migration tests pass.
 CI 50599551147 passed Go x3, Python bridge, Windows x64 build, native GUI smoke, and loaded-project/widget/persistence suite across three cycles. Artifact 17355246456; SHA-256 f137a66d51a5a35396fe9554c2e601bb805238d6d55e387db055bdb4892b759b.
 Remaining: expand total dock-area resizing range, improve navigation across >2 groups, and implement floating windows only as a separately tested feature.
+
+
+### V0.18-Q outer dock resize and direct tab drop — accepted
+The outer Inspector edge splitter adjusts total dock width proportionally while preserving a 320 px viewport minimum; the internal divider redistributes group widths. Tabs can be dropped directly before/after a tab in another visible group. Preferences remain in layout18.json; .pf3d is untouched.
+CI 50600178779 passed Go x3, Python bridge, Windows x64 build, GUI smoke, and native loaded-project/widget/persistence suite across three cycles. Artifact 17354884951; SHA-256 aaf43648915ccc761d31ff7b22d24a74b85400fe85e21447ae6c00c9e41556b7.
+Remaining: multi-group visibility/navigation beyond two simultaneous columns, width ergonomics, and floating windows as separately tested features.
