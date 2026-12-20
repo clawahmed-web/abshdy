@@ -118,10 +118,22 @@ func Test18NativeSceneWidgets(t *testing.T) {
 	check(panel == "generate", "Generate panel tab")
 	click("Split",112)
 	check(len(layout18.Dock.Groups) == 2 && layout18.Dock.FocusedGroup == "group-2", "Split creates and focuses a second dock group")
-check(dockColumns18 == 2 && len(dockVisibleGroupIDs18) == 2 && dockRegionWidth18 == 250, "two dock groups render in separate side-by-side regions")
+check(dockColumns18 == 2 && len(dockVisibleGroupIDs18) == 2 && len(dockVisibleGroupWidths18) == 2 && dockVisibleGroupWidths18[0] == 250 && dockVisibleGroupWidths18[1] == 250, "two dock groups render in separate side-by-side regions")
 	foundSecondContent := false
-	for _, b := range buttons { if b.label == "Generate model" && int(b.r.L) >= dockRegionStartX18+dockRegionWidth18 { foundSecondContent = true } }
+	for _, b := range buttons { if b.label == "Generate model" && int(b.r.L) >= dockRegionStartX18+dockVisibleGroupWidths18[0] { foundSecondContent = true } }
 	check(foundSecondContent, "second dock region renders its own active panel controls")
+	if len(dockDividerXs18) != 1 { t.Fatalf("expected one dock divider, got %v",dockDividerXs18) }
+	startLeftWidth,startRightWidth := layout18.Dock.Groups[0].Width,layout18.Dock.Groups[1].Width
+	dividerStart := dockDividerXs18[0]
+	dl1 := uintptr(uint32(uint16(dividerStart)) | uint32(uint16(220))<<16)
+	dl2 := uintptr(uint32(uint16(dividerStart+10)) | uint32(uint16(220))<<16)
+	u("SendMessageW",hwnd,0x201,1,dl1)
+	if !dockColumnResizeActive18 { t.Fatal("dock divider did not capture resize") }
+	u("SendMessageW",hwnd,0x200,1,dl2)
+	u("SendMessageW",hwnd,0x202,0,dl2)
+	refresh()
+	check(layout18.Dock.Groups[0].Width==startLeftWidth+10 && layout18.Dock.Groups[1].Width==startRightWidth-10, "dock divider resizes adjacent columns")
+	check(!dockColumnResizeActive18 && dockDividerXs18[0]==dividerStart+10, "dock divider releases capture and redraws")
 	click("Gen",149)
 	check(layout18.Dock.FocusedGroup == "group-2" && panel == "generate", "second dock region tab activates its own group")
 	click("Edit",149)
