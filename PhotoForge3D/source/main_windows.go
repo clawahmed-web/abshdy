@@ -222,6 +222,8 @@ var panelTabDragMoved18 bool
 var panelTabDragKey18 string
 var panelTabDragSource18 string
 var panelTabDragStartX18, panelTabDragStartY18 int
+var dockRegionStartX18, dockRegionWidth18, dockColumns18 = 0, 0, 1
+var dockVisibleGroupIDs18 []string
 var busy bool
 var font, smallFont uintptr
 var windowW, windowH int
@@ -935,6 +937,14 @@ func draw(dc uintptr, w, h int) {
 	button(dc, 953, 8, 83, 27, "Recover", false, restore17)
 
 	left, right, top := layout18.PanelSizesFor18(w, h)
+	dockColumns18 = 1
+	if !layout18.HideProperties && len(layout18.Dock.Groups) > 1 && w >= 1180 {
+		dockColumns18 = 2
+		right = max(right, 520)
+	} else {
+		dockRegionStartX18, dockRegionWidth18 = 0, 0
+		dockVisibleGroupIDs18 = dockVisibleGroupIDs18[:0]
+	}
 	vx, vy, vw, vh := left+4, top, w-left-right-8, h-top-32
 	if panel == "studio15" {
 		vh -= 58
@@ -1129,39 +1139,49 @@ func draw(dc uintptr, w, h int) {
 		}
 	}
 	if !layout18.HideProperties {
-		x := w - right + 12
-		txt(dc, x, 57, "WORKSPACE / INSPECTOR", theme.Muted, false)
-		txt(dc, x, 85, "  Collection", 0xc3cbd6, true)
-		button(dc, x+128, 82, 108, 25, "Studio / Anim", panel == "studio15", openStudio)
-		if len(mesh.V) > 0 {
-			txt(dc, x, 108, "    > PhotoMesh", 0xf2b16b, true)
-		} else {
-			txt(dc, x, 108, "    (empty)", 0x8c96a4, true)
-		}
-		groupIndex := panelGroupIndex18(layout18.Dock, layout18.Dock.FocusedGroup)
-		if groupIndex >= 0 {
-			groups := layout18.Dock.Groups
-			groupWidth := min(24, max(12, (right-24-92)/max(1, len(groups))))
-			for i, group := range groups {
-				i, group := i, group
-				button(dc, x+i*(groupWidth+2), 112, groupWidth, 22, string(rune('1'+i)), group.ID == layout18.Dock.FocusedGroup, func() { focusDockGroup18(group.ID) })
+		visibleGroups := VisiblePanelDockGroups18(layout18.Dock, dockColumns18)
+		if len(visibleGroups) == 0 { visibleGroups = []PanelGroup18{{ID:"main", Tabs:[]string{"generate","edit","layers","model","view","scene"}, Active:"generate"}} }
+		dockRegionStartX18 = w-right+12
+		dockRegionWidth18 = right/max(1,len(visibleGroups))
+		dockVisibleGroupIDs18 = dockVisibleGroupIDs18[:0]
+		for col, group := range visibleGroups {
+			columnWidth := right/max(1,len(visibleGroups))
+			x := dockRegionStartX18+col*columnWidth
+			right := columnWidth
+			panel = group.Active
+			dockVisibleGroupIDs18 = append(dockVisibleGroupIDs18,group.ID)
+			txt(dc,x,57,"WORKSPACE / INSPECTOR",theme.Muted,false)
+			txt(dc,x,85,"  Collection",0xc3cbd6,true)
+			button(dc,x+128,82,108,25,"Studio / Anim",panel=="studio15",openStudio)
+			if len(mesh.V)>0 { txt(dc,x,108,"    > PhotoMesh",0xf2b16b,true) } else { txt(dc,x,108,"    (empty)",0x8c96a4,true) }
+			groupIndex := panelGroupIndex18(layout18.Dock,group.ID)
+			if groupIndex >= 0 {
+				groups := layout18.Dock.Groups
+				if col == 0 {
+					groupWidth := min(24,max(12,(right-24-92)/max(1,len(groups))))
+					for i, candidate := range groups {
+						candidate := candidate
+						button(dc,x+i*(groupWidth+2),112,groupWidth,22,string(rune('1'+i)),candidate.ID==layout18.Dock.FocusedGroup,func(){focusDockGroup18(candidate.ID)})
+					}
+					button(dc,x+right-24-88,112,42,22,"Split",false,func(){focusDockGroup18(group.ID);splitActiveDockPanel18()})
+					button(dc,x+right-24-44,112,42,22,"Move",false,func(){focusDockGroup18(group.ID);moveActiveDockPanel18()})
+				} else {
+					txt(dc,x,112,fmt.Sprintf("DOCK GROUP %d",groupIndex+1),theme.Muted,true)
+				}
+				fill(dc,R(x,139,right-24,1),0x484d55)
+				for i,key := range group.Tabs {
+					key,i := key,i
+					label := map[string]string{"generate":"Gen","edit":"Edit","layers":"Layers","model":"Model","view":"View","scene":"Scene"}[key]
+					offset,span := Slot18(right-24,len(group.Tabs),i)
+					tabButton18(dc,x+offset,149,span,27,label,panelTabActive18(key),func(){
+						focusDockGroup18(group.ID)
+						focusedPanelTab18=PanelTabIndex18(key)
+						persistDockActivePanel18(key)
+						activatePanelTab18(key)
+					})
+					if focusedPanelTab18==PanelTabIndex18(key) && group.ID==layout18.Dock.FocusedGroup { focusPanelTabOutline18(dc,x+offset,149,span,27) }
+				}
 			}
-			button(dc, x+right-24-88, 112, 42, 22, "Split", false, splitActiveDockPanel18)
-			button(dc, x+right-24-44, 112, 42, 22, "Move", false, moveActiveDockPanel18)
-			fill(dc, R(x, 139, right-24, 1), 0x484d55)
-			group := groups[groupIndex]
-			for i, key := range group.Tabs {
-				key, i := key, i
-				label := map[string]string{"generate":"Gen", "edit":"Edit", "layers":"Layers", "model":"Model", "view":"View", "scene":"Scene"}[key]
-				offset, span := Slot18(right-24, len(group.Tabs), i)
-				tabButton18(dc, x+offset, 149, span, 27, label, panelTabActive18(key), func() {
-					focusedPanelTab18 = PanelTabIndex18(key)
-					persistDockActivePanel18(key)
-					activatePanelTab18(key)
-				})
-				if focusedPanelTab18 == PanelTabIndex18(key) { focusPanelTabOutline18(dc, x+offset, 149, span, 27) }
-			}
-		}
 		if panel == "generate" {
 			for i, key := range []string{"project", "shape", "trellis", "color", "local"} {
 				info := GenerationMethodInfo18(key)
@@ -1510,6 +1530,12 @@ func draw(dc uintptr, w, h int) {
 				}
 				invalidate()
 			})
+		}
+		}
+		focused := panelGroupIndex18(layout18.Dock,layout18.Dock.FocusedGroup)
+		if focused >= 0 {
+			panel = layout18.Dock.Groups[focused].Active
+			focusedPanelTab18 = PanelTabIndex18(panel)
 		}
 	}
 	fill(dc, R(0, h-30, w, 30), theme.Status)
