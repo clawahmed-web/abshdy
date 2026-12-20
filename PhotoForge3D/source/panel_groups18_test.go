@@ -67,6 +67,31 @@ func Test18DockGroupKeyboardFocusWraps(t *testing.T) {
 	if got:=PanelDockGroupStep18(s,"missing",1);got!=""{t.Fatalf("invalid focus=%q",got)}
 }
 
+func Test18DetachAndRedockPanelGroup(t *testing.T) {
+	base:=DefaultPanelDockState18()
+	detached,err:=DetachPanelTab18(base,"scene","floating-scene")
+	if err!=nil{t.Fatal(err)}
+	if detached.FocusedGroup!="main"||len(detached.Groups)!=2||!detached.Groups[1].Detached{t.Fatalf("detached state: %+v",detached)}
+	if err:=ValidatePanelDockState18(detached);err!=nil{t.Fatal(err)}
+	visible:=VisiblePanelDockGroups18(detached,2)
+	if len(visible)!=1||visible[0].ID!="main"{t.Fatalf("floating group leaked into dock columns: %+v",visible)}
+	if got:=PanelDockGroupStep18(detached,"main",1);got!="main"{t.Fatalf("group navigation entered floating group: %q",got)}
+	activated,err:=ActivatePanelTabInDetachedGroup18(detached,"floating-scene","scene")
+	if err!=nil{t.Fatal(err)}
+	if activated.FocusedGroup!="main"||activated.Groups[1].Active!="scene"{t.Fatalf("floating activation stole dock focus: %+v",activated)}
+	redocked,err:=DockPanelGroup18(activated,"floating-scene")
+	if err!=nil{t.Fatal(err)}
+	if redocked.FocusedGroup!="floating-scene"||redocked.Groups[1].Detached{t.Fatalf("redocked state: %+v",redocked)}
+	if got:=VisiblePanelDockGroups18(redocked,2);len(got)!=2||got[1].ID!="floating-scene"{t.Fatalf("redocked group not visible: %+v",got)}
+	if err:=ValidatePanelDockState18(redocked);err!=nil{t.Fatal(err)}
+}
+
+func Test18DockRejectsDetachingLastDockedGroup(t *testing.T) {
+	s:=DefaultPanelDockState18()
+	s.Groups[0].Detached=true
+	if ValidatePanelDockState18(s)==nil{t.Fatal("state with no docked group accepted")}
+}
+
 func Test18DockGroupWidthValidation(t *testing.T) {
 	s := DefaultPanelDockState18()
 	s.Groups[0].Width = 239
