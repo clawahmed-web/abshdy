@@ -237,7 +237,7 @@ type genResult struct {
 }
 
 func focusDockRegionAt18(x, y int) {
-	if dockRegionWidth18 <= 0 || y < 112 || x < dockRegionStartX18 { return }
+	if dockRegionWidth18 <= 0 || y < 139 || x < dockRegionStartX18 { return }
 	index := (x-dockRegionStartX18)/dockRegionWidth18
 	if index < 0 || index >= len(dockVisibleGroupIDs18) { return }
 	id := dockVisibleGroupIDs18[index]
@@ -1164,7 +1164,7 @@ func draw(dc uintptr, w, h int) {
 			dockVisibleGroupIDs18 = append(dockVisibleGroupIDs18,group.ID)
 			txt(dc,x,57,"WORKSPACE / INSPECTOR",theme.Muted,false)
 			txt(dc,x,85,"  Collection",0xc3cbd6,true)
-			button(dc,x+128,82,108,25,"Studio / Anim",panel=="studio15",openStudio)
+			button(dc,x+128,82,108,25,"Studio / Anim",panel=="studio15",func(){focusDockGroup18(group.ID);openStudio()})
 			if len(mesh.V)>0 { txt(dc,x,108,"    > PhotoMesh",0xf2b16b,true) } else { txt(dc,x,108,"    (empty)",0x8c96a4,true) }
 			groupIndex := panelGroupIndex18(layout18.Dock,group.ID)
 			if groupIndex >= 0 {
@@ -1175,8 +1175,8 @@ func draw(dc uintptr, w, h int) {
 						candidate := candidate
 						button(dc,x+i*(groupWidth+2),112,groupWidth,22,string(rune('1'+i)),candidate.ID==layout18.Dock.FocusedGroup,func(){focusDockGroup18(candidate.ID)})
 					}
-					button(dc,x+right-24-88,112,42,22,"Split",false,func(){focusDockGroup18(group.ID);splitActiveDockPanel18()})
-					button(dc,x+right-24-44,112,42,22,"Move",false,func(){focusDockGroup18(group.ID);moveActiveDockPanel18()})
+					button(dc,x+right-24-88,112,42,22,"Split",false,splitActiveDockPanel18)
+					button(dc,x+right-24-44,112,42,22,"Move",false,moveActiveDockPanel18)
 				} else {
 					txt(dc,x,112,fmt.Sprintf("DOCK GROUP %d",groupIndex+1),theme.Muted,true)
 				}
