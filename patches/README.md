@@ -302,3 +302,9 @@ G6 verification: Develop [49675952386](https://github.com/clawahmed-web/abshdy/a
 ## PATCH-068-R10 current checkpoint
 
 [~] R10 remains a candidate. Run 50570566215 passed Node tests (269 passed, 2 skipped) and Android APK/model/permission checks, but Python smoke compilation failed with a SyntaxError in the new app-private verifier; both emulator smoke jobs failed before inference. Follow-up 4 rewrites the verifier shell script and adds a focused regression assertion. New CI pending. No inference, Arabic quality, handset, or live provider pass is claimed.
+
+
+
+## PATCH-068-R10 follow-up 5 — absolute app-private paths
+
+CI [50602027176](https://github.com/clawahmed-web/abshdy/actions/runs/50602027176) passed Node (269 passed, 2 skipped), Python compile/policy, backup, Android builds, APK identity/permission and model artifact checks. Both emulator jobs failed before inference: run-as started in /, so relative files/local-model.litertlm resolved to /files/... and was not found. Follow-up branch chatgpt/patch-068-r10-absolute-appdata now uses explicit /data/user/0/com.abshdy.app/files/... and shared_prefs/... paths for stream, verification and preference write, with regression guards. CI pending; no inference or Arabic acceptance pass claimed.
