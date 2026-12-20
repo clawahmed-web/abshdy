@@ -162,6 +162,7 @@ func Test18NativeSceneWidgets(t *testing.T) {
 		refresh()
 	}
 	dragDockTabToTab("Edit", "Layers", true)
+	t.Logf("same-group drag after target tabs=%v status=%q", layout18.Dock.Groups[0].Tabs, status)
 	check(layout18.Dock.Groups[0].Tabs[1] == "layers" && layout18.Dock.Groups[0].Tabs[2] == "edit", "native drag reorders tab after target")
 	dragDockTabToTab("Edit", "Layers", false)
 	check(layout18.Dock.Groups[0].Tabs[1] == "edit" && layout18.Dock.Groups[0].Tabs[2] == "layers", "native drag reorders tab before target and restores order")
