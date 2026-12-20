@@ -1037,8 +1037,10 @@ func draw(dc uintptr, w, h int) {
 			dockVisibleGroupWidths18 = append(dockVisibleGroupWidths18,width)
 		}
 		if len(dockVisibleGroupWidths18) == 1 {
-			dockVisibleGroupWidths18[0] = max(right,dockVisibleGroupWidths18[0])
-			right = dockVisibleGroupWidths18[0]
+			width := max(right,dockVisibleGroupWidths18[0])
+			if w > 0 { width = min(width,max(240,w-left-8-320)) }
+			dockVisibleGroupWidths18[0] = width
+			right = width
 		} else {
 			maxDockWidth := max(480,w-left-8-320)
 			total := 0
