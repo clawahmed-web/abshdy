@@ -177,3 +177,55 @@ func persistDockActivePanel18(key string) {
 	}
 	setStatus("Panel is not assigned to a dock group")
 }
+
+ 
+func saveDockPreferences18() {
+	if root, err := runtimeRoot(); err == nil {
+		if err = SaveLayout18(filepath.Join(root, "layout18.json"), layout18); err != nil {
+			setStatus("Dock changed; preferences not saved: " + err.Error())
+		}
+	}
+}
+
+func focusDockGroup18(id string) {
+	i := panelGroupIndex18(layout18.Dock, id)
+	if i < 0 { return }
+	layout18.Dock.FocusedGroup = id
+	key := layout18.Dock.Groups[i].Active
+	saveDockPreferences18()
+	activatePanelTab18(key)
+}
+
+func splitActiveDockPanel18() {
+	i := panelGroupIndex18(layout18.Dock, layout18.Dock.FocusedGroup)
+	if i < 0 { return }
+	key := layout18.Dock.Groups[i].Active
+	newID := ""
+	for n := 2; n <= len(panelGroupKeys18)+1; n++ {
+		candidate := "group-" + string(rune('0'+n))
+		if panelGroupIndex18(layout18.Dock, candidate) < 0 { newID = candidate; break }
+	}
+	if newID == "" { setStatus("Maximum panel groups reached"); return }
+	next, err := SplitPanelTab18(layout18.Dock, key, newID)
+	if err != nil { setStatus(err.Error()); return }
+	layout18.Dock = next
+	saveDockPreferences18()
+	activatePanelTab18(key)
+}
+
+func moveActiveDockPanel18() {
+	i := panelGroupIndex18(layout18.Dock, layout18.Dock.FocusedGroup)
+	if i < 0 || len(layout18.Dock.Groups) < 2 {
+		setStatus("Create another panel group before moving tabs")
+		return
+	}
+	key := layout18.Dock.Groups[i].Active
+	target := 0
+	if layout18.Dock.Groups[i].ID == "main" { target = (i+1)%len(layout18.Dock.Groups) }
+	if target == i { setStatus("No other panel group available"); return }
+	next, err := MovePanelTab18(layout18.Dock, key, layout18.Dock.Groups[target].ID, -1)
+	if err != nil { setStatus(err.Error()); return }
+	layout18.Dock = next
+	saveDockPreferences18()
+	activatePanelTab18(key)
+}
