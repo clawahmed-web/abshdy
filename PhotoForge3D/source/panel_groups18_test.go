@@ -57,3 +57,23 @@ func Test18DockKeyboardTraversalStaysInsideFocusedGroup(t *testing.T) {
 	if got := PanelDockTabStep18(s, "view", 1); got != "scene" { t.Fatalf("next focused-group tab = %q", got) }
 	if got := PanelDockTabStep18(s, "scene", -1); got != "view" { t.Fatalf("previous focused-group tab = %q", got) }
 }
+
+ 
+func Test18MoveFocusedPanelToAdjacentGroupBothDirections(t *testing.T) {
+	s, err := SplitPanelTab18(DefaultPanelDockState18(), "scene", "secondary")
+	if err != nil { t.Fatal(err) }
+	s, err = ActivatePanelTabInGroup18(s, "main", "edit")
+	if err != nil { t.Fatal(err) }
+	moved, key, err := MoveFocusedPanelToAdjacentGroup18(s, 1)
+	if err != nil { t.Fatal(err) }
+	if key != "edit" || moved.FocusedGroup != "secondary" || panelGroupContains18(moved.Groups[1], "edit") < 0 {
+		t.Fatalf("forward adjacent move: key=%q state=%+v", key, moved)
+	}
+	back, key, err := MoveFocusedPanelToAdjacentGroup18(moved, -1)
+	if err != nil { t.Fatal(err) }
+	if key != "edit" || back.FocusedGroup != "main" || panelGroupContains18(back.Groups[0], "edit") < 0 {
+		t.Fatalf("backward adjacent move: key=%q state=%+v", key, back)
+	}
+	if _, _, err := MoveFocusedPanelToAdjacentGroup18(back, -1); err == nil { t.Fatal("moving left from first group should be rejected") }
+	if _, _, err := MoveFocusedPanelToAdjacentGroup18(back, 0); err == nil { t.Fatal("zero direction should be rejected") }
+}
