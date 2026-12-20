@@ -42,3 +42,12 @@ The previous follow-up's `chmod 644` on the file in `/data/local/tmp` did not so
 Candidate branch: `chatgpt/patch-068-r10-exec-in-seed`. Code commit: `767977f806b38d42d0d9288abef5038c1507d504`; test commit: `71a953e658b9e13ddd9970609065f64a817e7749`. CI for this follow-up has not yet completed. The prior run [50499023467](https://github.com/clawahmed-web/abshdy/actions/runs/50499023467) passed Node, backup, Android JVM/build, model size/hash, APK and permission checks; both emulator smoke jobs failed at the staging copy before inference. No inference or Arabic-quality result is claimed.
 
 Next: wait for the new branch CI; if app-UID stream succeeds, continue unchanged offline inference, cancellation/history and four Arabic assertions. If it fails, use the captured run-as stderr and app-private file verification to isolate the next boundary. Keep R10 unpromoted until all quality gates pass.
+
+
+## Follow-up 3 — CI regression and seed diagnostics (2026-12-20)
+
+The first app-UID streaming run [50536017059](https://github.com/clawahmed-web/abshdy/actions/runs/50536017059) completed Android compilation, APK identity/permission checks, model download/hash checks, and the full Node suite (269 passed, 2 skipped). It exposed two independent issues: the Python source-guard test incorrectly rejected the word `chmod` inside an explanatory comment, and both emulator jobs failed during app-private post-write verification. The workflow therefore did not reach model inference or Arabic acceptance.
+
+Follow-up changes narrow the guard to reject actual chmod/push command invocations, not explanatory prose, and make the app-private verification print the measured byte count and SHA-256 plus captured stderr on failure. The preference is written only after both exact checks pass. New CI is required; no successful seed, inference, Arabic quality, or handset result is claimed.
+
+Next: inspect the new Python guard result, then use the surfaced byte/hash/stderr diagnostics to correct the app-private write/verification boundary. Preserve the four Arabic assertions unchanged.
