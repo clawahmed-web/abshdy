@@ -1169,7 +1169,7 @@ func draw(dc uintptr, w, h int) {
 			if groupIndex >= 0 {
 				groups := layout18.Dock.Groups
 				if col == 0 {
-					groupWidth := min(24,max(12,(right-24-92)/max(1,len(groups))))
+					groupWidth := min(24,max(8,(right-24-92-2*(len(groups)-1))/max(1,len(groups))))
 					for i, candidate := range groups {
 						candidate := candidate
 						button(dc,x+i*(groupWidth+2),112,groupWidth,22,string(rune('1'+i)),candidate.ID==layout18.Dock.FocusedGroup,func(){focusDockGroup18(candidate.ID)})
