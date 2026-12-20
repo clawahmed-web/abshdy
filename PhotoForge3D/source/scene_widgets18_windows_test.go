@@ -118,6 +118,14 @@ func Test18NativeSceneWidgets(t *testing.T) {
 	check(panel == "generate", "Generate panel tab")
 	click("Split",112)
 	check(len(layout18.Dock.Groups) == 2 && layout18.Dock.FocusedGroup == "group-2", "Split creates and focuses a second dock group")
+	check(dockColumns18 == 2 && len(dockVisibleGroupIDs18) == 2 && dockRegionWidth18 == 260, "two dock groups render in separate side-by-side regions")
+	foundSecondContent := false
+	for _, b := range buttons { if b.label == "Generate model" && int(b.r.L) >= dockRegionStartX18+dockRegionWidth18 { foundSecondContent = true } }
+	check(foundSecondContent, "second dock region renders its own active panel controls")
+	click("Gen",149)
+	check(layout18.Dock.FocusedGroup == "group-2" && panel == "generate", "second dock region tab activates its own group")
+	click("Edit",149)
+	check(layout18.Dock.FocusedGroup == "main" && panel == "edit", "first dock region tab remains independently selectable")
 	click("1",112)
 	check(layout18.Dock.FocusedGroup == "main", "Group selector focuses the main tab group")
 	// Drag the Edit tab onto group 2, then back onto group 1 using production HWND messages.
