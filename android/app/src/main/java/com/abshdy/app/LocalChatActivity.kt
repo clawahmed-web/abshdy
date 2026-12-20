@@ -1731,7 +1731,6 @@ class LocalChatActivity : Activity() {
                     }, 901)
                 } catch (_: Exception) { status.text = "تعذر فتح مدير الملفات / File picker unavailable" }
             }
-        if (model.isFile) dialog.setNeutralButton("سيتم استبدال النموذج الحالي / Replace current model", null)
         dialog.show()
     }
 
@@ -1772,8 +1771,7 @@ class LocalChatActivity : Activity() {
             Files.move(temp.toPath(),model.toPath(),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING)
             prefs.edit().putString("model_filename",name).apply()
             val kind=if(LocalModelCatalog.isTextOnly(name)) "نموذج نصي؛ الصور وOCR غير مدعومين." else "التوافق سيُختبر عند أول تشغيل."
-            finishWork("تم الاستيراد: "+name+" • "+(count/1024/1024)+" MiB • SHA-256 "+sha256.take(16)+"…
-"+kind)
+            finishWork("تم الاستيراد: "+name+" • "+(count/1024/1024)+" MiB • SHA-256 "+sha256.take(16)+"…" + "\n" + kind)
         } catch (_:Exception) {
             finishWork("تعذر الاستيراد. استخدم ملف .litertlm متوافقًا ومساحة كافية.")
         } finally { temp.delete() }
