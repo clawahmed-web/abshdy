@@ -216,7 +216,7 @@ check(dockColumns18 == 2 && len(dockVisibleGroupIDs18) == 2 && len(dockVisibleGr
 	click("Split",112)
 	check(len(layout18.Dock.Groups)==3 && layout18.Dock.FocusedGroup=="group-3","third group created")
 	click("<",112)
-	check(layout18.Dock.FocusedGroup=="group-2" && len(dockVisibleGroupIDs18)==2 && dockVisibleGroupIDs18[0]=="group-2" && dockVisibleGroupIDs18[1]=="group-3","previous navigation scrolls visible window to groups two and three")
+	check(layout18.Dock.FocusedGroup=="group-2" && len(dockVisibleGroupIDs18)==2 && dockVisibleGroupIDs18[0]=="main" && dockVisibleGroupIDs18[1]=="group-2","previous navigation keeps focused middle group visible beside main")
 	click("<",112)
 	check(layout18.Dock.FocusedGroup=="main" && dockVisibleGroupIDs18[0]=="main" && dockVisibleGroupIDs18[1]=="group-2","previous navigation scrolls visible window to groups one and two")
 	click(">",112)
