@@ -266,7 +266,10 @@ check(dockColumns18 == 2 && len(dockVisibleGroupIDs18) == 2 && len(dockVisibleGr
 	check(floatingInspectorByGroup18("saved-floating-scene")==nil && floatingInspectorByGroup18("saved-floating-edit")!=nil,"closing one floating window leaves the other open")
 	if window:=floatingInspectorByGroup18("saved-floating-edit");window!=nil{u("SendMessageW",window.HWND,0x10,0,0)}
 	check(len(floatingInspectors18)==0 && DockedPanelGroupCount18(layout18.Dock)==3,"all restored floating panels can be re-docked independently")
-	focusDockGroup18("main")
+	// Reset the dock fixture: the restored groups intentionally changed tab ownership.
+	layout18.Dock=DefaultPanelDockState18()
+	saveDockPreferences18()
+	activatePanelTab18("generate")
 	refresh()
 	click("Float",112)
 	check(floatingInspectorByGroup18("floating-generate")!=nil,"first simultaneous floating inspector opens")
