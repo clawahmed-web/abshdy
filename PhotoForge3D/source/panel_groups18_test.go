@@ -86,13 +86,18 @@ func Test18DetachAndRedockPanelGroup(t *testing.T) {
 	if err:=ValidatePanelDockState18(redocked);err!=nil{t.Fatal(err)}
 }
 
-func Test18DockRejectsDetachingLastDockedGroup(t *testing.T) {
+func Test18DockRequiresOneDockedGroupAndSupportsMultipleFloats(t *testing.T) {
 	s:=DefaultPanelDockState18()
 	s.Groups[0].Detached=true
 	if ValidatePanelDockState18(s)==nil{t.Fatal("state with no docked group accepted")}
 	first,err:=DetachPanelTab18(DefaultPanelDockState18(),"generate","floating-generate")
 	if err!=nil{t.Fatal(err)}
-	if _,err:=DetachPanelTab18(first,"edit","floating-edit");err==nil{t.Fatal("second floating inspector accepted before multi-window support")}
+	second,err:=DetachPanelTab18(first,"edit","floating-edit")
+	if err!=nil{t.Fatal(err)}
+	if DetachedPanelGroupCount18(second)!=2||DockedPanelGroupCount18(second)!=1{t.Fatalf("multiple detached groups not retained: %+v",second)}
+	if err:=ValidatePanelDockState18(second);err!=nil{t.Fatal(err)}
+	if got:=PanelDockGroupStep18(second,"main",1);got!="main"{t.Fatalf("dock focus entered floating group: %q",got)}
+	if got:=VisiblePanelDockGroups18(second,2);len(got)!=1||got[0].ID!="main"{t.Fatalf("floating groups appeared in dock columns: %+v",got)}
 }
 
 func Test18DockGroupWidthValidation(t *testing.T) {
