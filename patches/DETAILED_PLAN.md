@@ -1,3 +1,18 @@
+## Latest Android import isolation and progress — PATCH-068-R17
+
+- [x] Give each import attempt a unique app-private temporary candidate so overlapping Activity lifetimes cannot share or truncate one fixed import path.
+- [x] Report bilingual copy progress every 32 MiB, using a percentage only when the document provider reports a size.
+- [x] Extend static import-policy checks for candidate isolation, cleanup and bounded progress reporting.
+- [~] Exact-head CI, overlapping Activity/document-provider integration, low-storage and memory-pressure behavior, and physical ARM64 acceptance remain open. See [PATCH-068-R17.md](PATCH-068-R17.md).
+
+## Latest Android import lifecycle hardening — PATCH-068-R16
+
+- [x] Import UI reports the local runtime-validation phase separately from file copying.
+- [x] Activity teardown during candidate initialization is checked before atomic replacement.
+- [x] Static policy test covers the teardown guard ordering.
+- [x] Exact-head workflow [50655391929](https://github.com/clawahmed-web/abshdy/actions/runs/50655391929) passed Node, Android builds/unit tests, import-policy checks and both emulator UI smoke jobs.
+- [~] Device-level lifecycle cancellation and memory-pressure testing remain open. See [PATCH-068-R16.md](PATCH-068-R16.md).
+
 ## Latest Android import lifecycle hardening — PATCH-068-R16
 
 - [x] Import UI reports the local runtime-validation phase separately from file copying.
