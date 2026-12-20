@@ -26,6 +26,9 @@ class ModelSeedSafetyTests(unittest.TestCase):
         self.assertIn('"exec-in","run-as",PKG',seed)
         self.assertIn('stdin=source',seed)
         self.assertIn('sha256sum files/local-model.litertlm',seed)
+        self.assertIn("verify_script",seed)
+        self.assertIn('"sh","-c",verify_script',seed)
+        self.assertIn("actual_bytes=$(wc -c",seed)
         # Ban actual shell permission changes, not explanatory comments.
         self.assertNotIn('adb("shell","chmod"',seed)
         self.assertNotIn('adb("push"',seed)
