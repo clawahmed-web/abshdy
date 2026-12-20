@@ -145,7 +145,7 @@ func Test18NativeSceneWidgets(t *testing.T) {
 	check(layout18.TopHeight == 178, "top shelf splitter persists height")
 	toggleLayout18(3)
 	refresh()
-	check(layout18 == DefaultLayout18(), "layout reset restores defaults")
+	check(reflect.DeepEqual(layout18, DefaultLayout18()), "layout reset restores defaults")
 	click("Animate",53)
 	click("Scene",184)
 	check(outlinerActive18(),"scene page")
