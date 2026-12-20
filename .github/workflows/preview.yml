@@ -72,15 +72,15 @@ jobs:
           candidate="$RUNNER_TEMP/abshdy-r10-model/qwen3_4b_mixed_int4.litertlm"
           curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 900 \
             "https://huggingface.co/litert-community/Qwen3-4B/resolve/2f7415b4e3a149c16b929659d146a6eaf6d99a34/qwen3_4b_mixed_int4.litertlm" -o "$candidate"
-          test "$(wc -c < "$candidate")" -eq 2659053760
-          echo "569fe029f51e55b6377f98ebd7f6d26431bc73e1d632034f5389f2fd720da701  $candidate" | sha256sum -c -
+          test "$(wc -c < "$candidate")" -eq 2659065884
+          echo "e7d85f39c120cfe57ad2c5c9cc318ff53a726e204d5a4d1b10f9e62d95a024d0  $candidate" | sha256sum -c -
           cp /usr/share/common-licenses/Apache-2.0 "$RUNNER_TEMP/abshdy-r10-model/LICENSE-Apache-2.0.txt"
           cat > "$RUNNER_TEMP/abshdy-r10-model/NOTICE.txt" <<'EOF'
           Qwen3-4B mixed INT4 LiteRT-LM conversion, litert-community.
           Original model: Qwen team, https://huggingface.co/Qwen/Qwen3-4B
           Conversion: https://huggingface.co/litert-community/Qwen3-4B
           Revision: 2f7415b4e3a149c16b929659d146a6eaf6d99a34
-          SHA-256: 569fe029f51e55b6377f98ebd7f6d26431bc73e1d632034f5389f2fd720da701
+          SHA-256: e7d85f39c120cfe57ad2c5c9cc318ff53a726e204d5a4d1b10f9e62d95a024d0
           Distributed under Apache License 2.0.
           EOF
       - name: Build debug APK
