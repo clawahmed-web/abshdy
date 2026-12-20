@@ -1,3 +1,11 @@
+## Latest Android runtime recovery — PATCH-068-R12
+
+- [x] Candidate CI run [50598189705](https://github.com/clawahmed-web/abshdy/actions/runs/50598189705) is fully green: Node suite, policy tests, backup, packaging, APK builds/manifest checks, and both emulator smoke jobs.
+- [x] Pinned Qwen3-4B mixed-INT4 candidate (2,659,053,760 bytes; SHA-256 `569fe029f51e55b6377f98ebd7f6d26431bc73e1d632034f5389f2fd720da701`) seeded into app-private emulator storage and verified.
+- [x] Actual offline inference passed English arithmetic, Arabic factual/capital prompts, Arabic arithmetic, and Egyptian Arabic; history after restart and cancellation/recovery passed in [run 50589202799](https://github.com/clawahmed-web/abshdy/actions/runs/50589202799).
+- [~] English TTS callback only; acoustic quality untested. Arabic offline TTS unavailable in the emulator image. Physical ARM64 handset, microphone, and production model-import UX remain unverified.
+- Candidate branch only; do not promote to `develop` or release before physical-device acceptance and review. See [PATCH-068-R12.md](PATCH-068-R12.md).
+
 # خريطة Abshdy V120 التفصيلية — 120 بندًا
 
 هذه خريطة العمل الكاملة، وليست إعلانًا بأن البنود كلها انتهت. الحالة بجانب كل بند مبنية على التنفيذ والتحقق الموجودين فعلًا: [x] متحقق، [~] جزئي أو ينتظر تحققًا، [ ] لم يبدأ. أرقام البنود تقسم نطاق المنتج والاختبار؛ أما ملفات PATCH-NNN.md فهي سجل تسليمات GitHub المتتابعة، وقد يحقق التسليم الواحد أكثر من بند. PATCH-011 أضاف اختبار استعادة آمنًا للأصل؛ ومراجعة إصدار V120 النهائية ما زالت مطلوبة.
