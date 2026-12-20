@@ -40,6 +40,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
 import java.util.concurrent.Executors
 import org.json.JSONArray
 import org.json.JSONObject
@@ -221,14 +222,7 @@ class LocalChatActivity : Activity() {
         settingsPanel.addView(button("لغة الإملاء المحلي / Voice language") { chooseVoicePreference() })
         settingsPanel.addView(sectionLabel("النموذج والتخصيص / Model & appearance",true))
         settingsPanel.addView(button("تخصيص الشخصية والواجهة / Appearance") { customizeAvatar() })
-        install = button("استيراد نموذج / Import model") {
-            @Suppress("DEPRECATION")
-            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                addCategory(Intent.CATEGORY_OPENABLE)
-                type = "*/*"
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }, 901)
-        }
+        install = button("استيراد نموذج / Import model") { confirmModelImport() }
         settingsPanel.addView(install)
         modelGuide = button("موديل نصي محلي مقترح") { showRecommendedModel() }
         settingsPanel.addView(modelGuide)
@@ -1722,6 +1716,25 @@ class LocalChatActivity : Activity() {
         setBusy(true,"جارٍ نسخ النموذج إلى التخزين الخاص…")
         worker.execute { importModel(uri) }
     }
+    private fun confirmModelImport() {
+        if (busy || disposed) return
+        val message = "اختر ملف LiteRT-LM بامتداد .litertlm فقط. الحد الأقصى 4 GiB، ويلزم ترك 128 MiB مساحة حرة أثناء النسخ. الملف يُنسخ إلى مساحة أبشدي الخاصة ولا يُرفع إلى الإنترنت. سيُستبدل النموذج الحالي فقط بعد اكتمال النسخ والتحقق من الحجم.\n\nChoose a compatible .litertlm file (up to 4 GiB). Keep at least 128 MiB free. The file stays in Abshdy's private storage; the current model is replaced only after a complete copy."
+        val dialog = AlertDialog.Builder(this).setTitle("استيراد نموذج محلي / Import local model")
+            .setMessage(message).setNegativeButton("إلغاء / Cancel", null)
+            .setPositiveButton("اختيار ملف / Choose file") { _, _ ->
+                @Suppress("DEPRECATION")
+                try {
+                    startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "*/*"
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }, 901)
+                } catch (_: Exception) { status.text = "تعذر فتح مدير الملفات / File picker unavailable" }
+            }
+        if (model.isFile) dialog.setNeutralButton("سيتم استبدال النموذج الحالي / Replace current model", null)
+        dialog.show()
+    }
+
     private fun importModel(uri:Uri) {
         val temp=File(filesDir,"local-model.import")
         try {
@@ -1737,7 +1750,9 @@ class LocalChatActivity : Activity() {
             }
             require(name?.endsWith(".litertlm",ignoreCase=true)==true)
             expected?.let { require(it in 1..maxModelBytes); require(filesDir.usableSpace>it+128*1024*1024) }
+            require(filesDir.usableSpace>128*1024*1024)
             var count=0L
+            val digest=MessageDigest.getInstance("SHA-256")
             contentResolver.openInputStream(uri)?.use { input ->
                 temp.outputStream().buffered().use { output ->
                     val buffer=ByteArray(256*1024)
@@ -1746,15 +1761,19 @@ class LocalChatActivity : Activity() {
                         val n=input.read(buffer); if(n<0)break
                         count+=n; require(count<=maxModelBytes)
                         require(filesDir.usableSpace>128*1024*1024)
+                        digest.update(buffer,0,n)
                         output.write(buffer,0,n)
                     }
                 }
             } ?: throw IllegalArgumentException()
-            require(count>0 && (expected==null || expected==count))
+            require(count in 1..maxModelBytes && (expected==null || expected==count))
+            val sha256=digest.digest().joinToString("") { "%02x".format(it) }
             engine?.close(); engine=null
             Files.move(temp.toPath(),model.toPath(),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING)
             prefs.edit().putString("model_filename",name).apply()
-            finishWork(if(LocalModelCatalog.isTextOnly(name)) "تم استيراد نموذج نصي محلي. هذا النموذج لا يدعم الصور أو OCR." else "تم استيراد النموذج. سيتم التحقق من توافقه عند أول إرسال.")
+            val kind=if(LocalModelCatalog.isTextOnly(name)) "نموذج نصي؛ الصور وOCR غير مدعومين." else "التوافق سيُختبر عند أول تشغيل."
+            finishWork("تم الاستيراد: "+name+" • "+(count/1024/1024)+" MiB • SHA-256 "+sha256.take(16)+"…
+"+kind)
         } catch (_:Exception) {
             finishWork("تعذر الاستيراد. استخدم ملف .litertlm متوافقًا ومساحة كافية.")
         } finally { temp.delete() }
