@@ -54,6 +54,19 @@ func Test18MovePanelTabSameGroupBeforeAndAfter(t *testing.T) {
 	}
 }
 
+func Test18DockGroupWidthValidation(t *testing.T) {
+	s := DefaultPanelDockState18()
+	s.Groups[0].Width = 239
+	if ValidatePanelDockState18(s) == nil { t.Fatal("dock width below minimum accepted") }
+	s = DefaultPanelDockState18()
+	s.Groups[0].Width = 401
+	if ValidatePanelDockState18(s) == nil { t.Fatal("dock width above maximum accepted") }
+	s = DefaultPanelDockState18()
+	s.Groups[0].Width = 0
+	if ValidatePanelDockState18(s) != nil { t.Fatal("legacy missing width should remain readable") }
+	if got:=NormalizePanelDockWidths18(s).Groups[0].Width; got != 250 { t.Fatalf("legacy width default=%d",got) }
+}
+
 func Test18VisibleDockGroupsAlwaysIncludeFocus(t *testing.T) {
 	s := DefaultPanelDockState18()
 	for _, key := range []string{"scene", "view", "model", "layers"} {
