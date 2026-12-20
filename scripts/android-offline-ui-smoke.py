@@ -103,19 +103,16 @@ def seed_candidate_model(model_path):
             stdin=source,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
             timeout=900,check=True,
         )
-    verify_command=(
-        "test \"$(wc -c < files/local-model.litertlm)\" -eq "+str(expected_bytes)
-        +" && test \"$(sha256sum files/local-model.litertlm | cut -d ' ' -f 1)\" = "+expected_hash
+    verify_script = (
+        "actual_bytes=$(wc -c < files/local-model.litertlm); "
+        "actual_hash=$(sha256sum files/local-model.litertlm | awk '{print $1}'); "
+        "printf 'bytes=%s\\nhash=%s\\n' \"$actual_bytes\" \"$actual_hash\"; "
+        "test \"$actual_bytes\" -eq "+str(expected_bytes)
+        +" && test \"$actual_hash\" = "+expected_hash
         +" && printf '%s' '"+preferences+"' > shared_prefs/local_chat.xml"
     )
     verification=subprocess.run(
-        [ADB,"shell","run-as",PKG,"sh","-c",
-         "actual_bytes=$(wc -c < files/local-model.litertlm); "
-         +"actual_hash=$(sha256sum files/local-model.litertlm | cut -d ' ' -f 1); "
-         +"printf 'bytes=%s\\nhash=%s\\n' \\"$actual_bytes\\" \\"$actual_hash\\"; "
-         +"test \\"$actual_bytes\\" -eq "+str(expected_bytes)
-         +" && test \\"$actual_hash\\" = "+expected_hash
-         +" && printf '%s' '"+preferences+"' > shared_prefs/local_chat.xml"],
+        [ADB,"shell","run-as",PKG,"sh","-c",verify_script],
         capture_output=True,text=True,timeout=120,
     )
     if verification.returncode:
