@@ -1735,7 +1735,13 @@ class LocalChatActivity : Activity() {
     }
 
     private fun importModel(uri:Uri) {
-        val temp=File(filesDir,"local-model.import")
+        // A unique candidate prevents an older Activity's still-running import from
+        // sharing/truncating the temporary file used by a newly created Activity.
+        val temp=try { File.createTempFile("local-model-", ".import", filesDir) }
+        catch(_:Exception) {
+            finishWork("تعذر إنشاء ملف مؤقت للاستيراد / Cannot create a temporary import file")
+            return
+        }
         try {
             var name:String?=null
             var expected:Long?=null
@@ -1751,6 +1757,7 @@ class LocalChatActivity : Activity() {
             expected?.let { require(it in 1..maxModelBytes); require(filesDir.usableSpace>it+128*1024*1024) }
             require(filesDir.usableSpace>128*1024*1024)
             var count=0L
+            var nextProgressBytes=32L*1024*1024
             val digest=MessageDigest.getInstance("SHA-256")
             contentResolver.openInputStream(uri)?.use { input ->
                 temp.outputStream().buffered().use { output ->
@@ -1762,6 +1769,16 @@ class LocalChatActivity : Activity() {
                         require(filesDir.usableSpace>128*1024*1024)
                         digest.update(buffer,0,n)
                         output.write(buffer,0,n)
+                        if(count>=nextProgressBytes) {
+                            val copied=count
+                            val total=expected
+                            val percent=total?.takeIf { it>0 }?.let { copied*100/it }
+                            val progress=if(percent!=null) "$percent%" else "${copied/1024/1024} MiB"
+                            runOnUiThread {
+                                if(!disposed) status.text="جارٍ نسخ النموذج: $progress • ${copied/1024/1024} MiB / Copying model: $progress • ${copied/1024/1024} MiB"
+                            }
+                            nextProgressBytes=(count/(32L*1024*1024)+1)*(32L*1024*1024)
+                        }
                     }
                 }
             } ?: throw IllegalArgumentException()
