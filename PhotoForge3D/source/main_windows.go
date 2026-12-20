@@ -236,6 +236,14 @@ type genResult struct {
 	preserveStudio bool
 }
 
+func focusDockRegionAt18(x, y int) {
+	if dockRegionWidth18 <= 0 || y < 112 || x < dockRegionStartX18 { return }
+	index := (x-dockRegionStartX18)/dockRegionWidth18
+	if index < 0 || index >= len(dockVisibleGroupIDs18) { return }
+	id := dockVisibleGroupIDs18[index]
+	if layout18.Dock.FocusedGroup != id { focusDockGroup18(id) }
+}
+
 func beginPanelTabDrag18(x, y int) bool {
 	if panelTabDragActive18 { return false }
 	groupIndex := panelGroupIndex18(layout18.Dock, layout18.Dock.FocusedGroup)
@@ -1718,6 +1726,7 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 	case 0x201, 0x204:
 		x, y := xy(l)
 		if m == 0x201 {
+			focusDockRegionAt18(x, y)
 			if beginPanelTabDrag18(x, y) { return 0 }
 			if beginLayoutDrag18(x, y) {
 				dragging = true
