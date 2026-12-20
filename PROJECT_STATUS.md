@@ -1,3 +1,15 @@
+## PATCH-068-R12 — Qwen3-4B offline inference verified; candidate CI green
+
+R12 reconciles the emulator seed-policy test with the exact pinned R10 candidate artifact (2,659,053,760 bytes; SHA-256 `569fe029f51e55b6377f98ebd7f6d26431bc73e1d632034f5389f2fd720da701`). The mismatch was in stale static assertions, not the downloaded model or runtime.
+
+Verification:
+- V120 workflow [run 50598189705](https://github.com/clawahmed-web/abshdy/actions/runs/50598189705): all jobs succeeded. Node syntax/tests, Android policy tests, backup verification, source packaging, both APK builds, APK model/identity/permission checks, and both fresh-emulator smoke jobs passed.
+- Prior full emulator run [50589202799](https://github.com/clawahmed-web/abshdy/actions/runs/50589202799) staged the pinned 4B candidate into app-private storage and completed actual offline inference. English arithmetic turns, persisted history after restart, cancellation/recovery, two Arabic factual answers, Arabic arithmetic, and Egyptian Arabic answer all passed.
+- English offline TTS completion callback passed; acoustic quality was not evaluated. Arabic TTS remains unverified because the emulator image has no installed offline Arabic voice.
+- These are emulator/CI results only. Physical ARM64 phone, microphone, acoustic speech quality, production model import UX, and broader human evaluation remain open.
+
+R12 is a candidate branch only. Do not merge to `develop` or publish as a release without explicit review and physical-device acceptance. Next: make the model/voice setup UX clear, then run a real ARM64 handset acceptance pass.
+
 ## PATCH-068-R11 — emulator seed-path repair, runtime gate running
 
 R11 fixes the emulator-only setup path after R10's Qwen3-4B candidate download/hash and APK checks passed but the first smoke failed while staging the model. The smoke now stages relative to the app-private `run-as` working directory and verifies both the non-empty model file and selected filename before removing the temporary copy. Added static policy tests for the private seed, pinned SHA-256/size and emulator-only guard. CI run [50494306357](https://github.com/clawahmed-web/abshdy/actions/runs/50494306357): Node suite, policy checks, backup verification, both APK builds and manifest/model checks passed; large candidate artifact upload and fresh-emulator inference are still running. No Qwen3-4B initialization, Arabic response quality, or physical-phone success is claimed yet. R10/R11 remain candidates, not accepted releases.
