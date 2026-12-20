@@ -74,10 +74,11 @@ func beginLayoutDrag18(x, y int) bool {
 	}
 	w, h := int(client.R), int(client.B)
 	left, right, top := layout18.PanelSizesFor18(w, h)
+	if dockRenderedRightWidth18 > 0 { right = dockRenderedRightWidth18 }
 	kind := -1
 	if !layout18.HideReferences && absLayout18(x-left) <= 5 && y >= 43 && y < h-30 {
 		kind = 0
-	} else if !layout18.HideProperties && absLayout18(x-(w-right)) <= 5 && y >= 43 && y < h-30 {
+	} else if !layout18.HideProperties && dockColumns18 < 2 && absLayout18(x-(w-right)) <= 5 && y >= 43 && y < h-30 {
 		kind = 1
 	} else if !layout18.HideShelf && absLayout18(y-top) <= 5 && x > left+4 && x < w-right-4 {
 		kind = 2
@@ -130,7 +131,7 @@ func drawLayoutSplitters18(dc uintptr, w, h, left, right, top int) {
 			fill(dc, R(left-1, y, 2, 2), grip)
 		}
 	}
-	if !layout18.HideProperties {
+	if !layout18.HideProperties && dockColumns18 < 2 {
 		x := w-right
 		fill(dc, R(x-2, 43, 4, h-73), 0x303842)
 		for y := h/2-12; y <= h/2+12; y += 6 {
