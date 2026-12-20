@@ -51,3 +51,10 @@ The first app-UID streaming run [50536017059](https://github.com/clawahmed-web/a
 Follow-up changes narrow the guard to reject actual chmod/push command invocations, not explanatory prose, and make the app-private verification print the measured byte count and SHA-256 plus captured stderr on failure. The preference is written only after both exact checks pass. New CI is required; no successful seed, inference, Arabic quality, or handset result is claimed.
 
 Next: inspect the new Python guard result, then use the surfaced byte/hash/stderr diagnostics to correct the app-private write/verification boundary. Preserve the four Arabic assertions unchanged.
+
+
+## R10 follow-up 4 — repair Python verifier syntax (2026-12-20)
+
+The latest push workflow [50570566215](https://github.com/clawahmed-web/abshdy/actions/runs/50570566215) exposed a Python SyntaxError in the newly added app-private verifier before the Python policy tests could run. Node tests passed (269 passed, 2 skipped), and Android APK builds, identity, permission, and model artifact checks passed. Both emulator jobs also failed; no model inference or Arabic acceptance was reached. Rewrote the verifier as one explicit shell script passed to adb shell run-as ... sh -c, with byte count and SHA-256 diagnostics before the preference write. Added a regression assertion for the verifier invocation. New CI is required; the app-private seed and runtime remain unverified. No physical handset or live file-provider test is claimed.
+
+Next: verify Python compilation and policy tests on the new HEAD, then inspect emulator seed output. Preserve the pinned model checksum and all four Arabic acceptance assertions unchanged.
