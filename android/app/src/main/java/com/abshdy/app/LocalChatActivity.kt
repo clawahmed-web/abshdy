@@ -1791,6 +1791,9 @@ class LocalChatActivity : Activity() {
             } ?: throw IllegalArgumentException()
             require(count in 1..maxModelBytes && (expected==null || expected==count))
             val sha256=digest.digest().joinToString("") { "%02x".format(it) }
+            // Do not close the current runtime or allocate a second model if this Activity
+            // was destroyed immediately after the document provider finished reading.
+            if(disposed) throw IllegalStateException("Import cancelled before model validation")
 
             // Release the current runtime before validating the candidate to avoid holding
             // two large model allocations. The current model file is not touched yet.
