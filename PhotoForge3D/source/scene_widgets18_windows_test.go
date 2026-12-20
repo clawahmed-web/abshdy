@@ -243,6 +243,8 @@ check(dockColumns18 == 2 && len(dockVisibleGroupIDs18) == 2 && len(dockVisibleGr
 		u("SendMessageW",floatingWindow18,0x201,1,fl)
 	}
 	check(floatingWindow18==0 && DockedPanelGroupCount18(layout18.Dock)==2,"Dock action reattaches floating inspector")
+	focusDockGroup18("main")
+	refresh()
 	click("Float",112)
 	check(floatingWindow18!=0,"floating inspector can be reopened")
 	u("SendMessageW",floatingWindow18,0x10,0,0)
