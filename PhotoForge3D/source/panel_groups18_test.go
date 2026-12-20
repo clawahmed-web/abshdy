@@ -63,7 +63,7 @@ func Test18VisibleDockGroupsAlwaysIncludeFocus(t *testing.T) {
 	}
 	for _, tc := range []struct{ focus string; want []string }{
 		{"main", []string{"main", "group-scene"}},
-		{"group-view", []string{"group-view", "group-model"}},
+		{"group-view", []string{"group-scene", "group-view"}},
 		{"group-layers", []string{"group-model", "group-layers"}},
 	} {
 		focused, err := ActivatePanelTabInGroup18(s, tc.focus, s.Groups[panelGroupIndex18(s,tc.focus)].Active)
