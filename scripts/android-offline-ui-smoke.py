@@ -108,7 +108,22 @@ def seed_candidate_model(model_path):
         +" && test \"$(sha256sum files/local-model.litertlm | cut -d ' ' -f 1)\" = "+expected_hash
         +" && printf '%s' '"+preferences+"' > shared_prefs/local_chat.xml"
     )
-    adb("shell","run-as",PKG,"sh","-c",verify_command,timeout=120)
+    verification=subprocess.run(
+        [ADB,"shell","run-as",PKG,"sh","-c",
+         "actual_bytes=$(wc -c < files/local-model.litertlm); "
+         +"actual_hash=$(sha256sum files/local-model.litertlm | cut -d ' ' -f 1); "
+         +"printf 'bytes=%s\\nhash=%s\\n' \\"$actual_bytes\\" \\"$actual_hash\\"; "
+         +"test \\"$actual_bytes\\" -eq "+str(expected_bytes)
+         +" && test \\"$actual_hash\\" = "+expected_hash
+         +" && printf '%s' '"+preferences+"' > shared_prefs/local_chat.xml"],
+        capture_output=True,text=True,timeout=120,
+    )
+    if verification.returncode:
+        raise RuntimeError(
+            "App-private model verification failed (exit "
+            +str(verification.returncode)+"): "
+            +(verification.stdout or "")+" "+(verification.stderr or "")
+        )
     print("PASS: app-private model size and SHA-256 verified",flush=True)
     print("PASS: streamed pinned R10 candidate directly into app-private storage",flush=True)
 def dump_failure():
