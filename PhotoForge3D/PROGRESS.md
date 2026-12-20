@@ -161,3 +161,11 @@ Next: V0.18-Q — professional workspace visual redesign, tabbed/dockable panel 
 - Enabled the PhotoForge validation workflow on this isolated feature branch; the Windows build/native GUI tests run there, while release publication remains restricted to photoforge-3d.
 - This increment improves keyboard accessibility and navigation but does not yet implement detachable floating windows or arbitrary cross-docking between panel groups. Do not describe those capabilities as complete.
 - Acceptance pending: three Go regression runs, Python bridge tests, Windows x64 build and native keyboard interaction tests on GitHub Actions.
+
+
+## V0.18-Q — dock-state persistence implementation (pending CI)
+- Added a version-3 app layout preference schema carrying the independent panel dock state. Existing version-1 visibility-only and version-2 splitter layouts migrate to a default dock group while retaining visibility and dimensions.
+- Saved inspector tab selection to the dock state's active tab for both pointer selection and Ctrl+Shift+Arrow / Ctrl+Shift+1..6 keyboard paths. The preference remains in runtime `layout18.json`, not in `.pf3d` project content.
+- Added Go coverage for v2 migration, dock default creation, split-group persistence round trip, and existing layout validation; native Windows widget assertions now check pointer and keyboard selection update the dock state.
+- Source commits: 5dcb538, fc471c8, 2773dcc, fd4c6de, 50c260a, c8bab81. CI run 50572972923 is in progress; no acceptance claim until all verification and native Windows jobs complete.
+- Limitation: the panel-group model is persisted and selection is wired to it, but visual multi-region docking, drag/drop between groups, and floating windows are not implemented yet.
