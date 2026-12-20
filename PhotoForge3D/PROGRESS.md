@@ -207,4 +207,15 @@ Next: V0.18-Q — professional workspace visual redesign, tabbed/dockable panel 
 - Source commit: 6255176e9f50ae760fb8e7659a862acffed114d6 on photoforge-3d-v018-q.
 - Direct tab drops between columns are supported: a tab can be dropped before/after another tab in the target group, not only onto a numbered group selector. Native tests cover cross-column tab drops in both directions.
 - Remaining limits: at most two groups are visible simultaneously; group widths remain bounded to 240–400 px. Floating/detached windows and broader hardware/AI validation remain unimplemented.
-- Next: improve navigation/visibility for more than two groups and refine width ergonomics, then separately scope floating windows. Keep .pf3d project data untouched.
+- Next: evaluate floating/detached inspector windows as a separately tested feature. Keep .pf3d project data untouched.
+
+
+## V0.18-Q — scalable navigation across multiple dock groups (accepted)
+- Replaced cramped per-group numbered buttons with compact Previous/Next controls and a current-group indicator (n / total). Navigation cycles through every dock group without requiring all group buttons to fit in one column.
+- The visible two-column window follows focus: group 1/2 displays groups 1 and 2; focusing group 3 displays groups 2 and 3. The focused group is always visible, and the compact one-column fallback remains for narrower windows.
+- Tab dragging can begin in either visible column; dropping onto a tab in the other column preserves before/after insertion semantics. Native tests exercise direct cross-column movement in both directions.
+- Native Windows regression creates three groups, navigates backward/forward through them, and verifies the visible group window. Existing drag, resize, Studio, loaded-project and persistence checks remain in the same suite.
+- CI run 50601484718 passed: three Go regression runs, Python bridge tests, Windows x64 build, native GUI smoke, and loaded-project/widget/persistence tests across three cycles. Artifact PhotoForge3D-Windows-x64, ID 17356410336, SHA-256 21a77bf2849e7ea6f7ca995213d40735ed1bf0b115569d59ae709d96a99258fd. Release publication correctly skipped on the feature branch.
+- Source commit: 30fa583398c2f6ea1aaa31c6367684bc4123ba4c on photoforge-3d-v018-q.
+- Remaining limits: maximum six logical groups, two simultaneously visible columns, no detached/floating windows. GPU benchmarking, live AI inference and broad hardware certification remain unperformed and deferred to Patch 200.
+- Next: inspect native window ownership/message routing and design a safe detachable inspector window lifecycle without modifying .pf3d project data.
