@@ -43,6 +43,14 @@ class LocalModelImportPolicyTests(unittest.TestCase):
         self.assertNotIn('File(filesDir,"local-model.import")', body)
         self.assertIn("finally { temp.delete() }", body)
 
+    def test_imports_are_serialized_across_activity_recreation(self):
+        start = SOURCE.index("private fun importModel(uri:Uri)")
+        end = SOURCE.index("private fun ensureEngine", start)
+        body = SOURCE[start:end]
+        self.assertIn("private val localModelImportLock=Any()", SOURCE)
+        self.assertIn("synchronized(localModelImportLock) { importModelLocked(uri) }", body)
+        self.assertLess(SOURCE.index("private val localModelImportLock=Any()"), start)
+
     def test_large_import_reports_bounded_copy_progress_before_runtime_validation(self):
         start = SOURCE.index("private fun importModel(uri:Uri)")
         end = SOURCE.index("private fun ensureEngine", start)
