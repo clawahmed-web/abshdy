@@ -124,3 +124,17 @@ Next: V0.18-Q — professional workspace visual redesign, tabbed/dockable panel 
 
 ## V0.18-Q continuation
 Continue on photoforge-3d from source commit bd0965e147f29fc08963ebfb7e47dd4b1277c48b (documentation-only commit may follow). Read AGENTS.md, ROADMAP_500.md, PATCH_PLAN.md and QUALITY_STANDARDS.md first. Next implement a clear professional workspace visual system, tabbed/dockable panel groups and keyboard-accessible panel navigation. Preserve resizable splitters and layout v2 migration, scene gizmos, color workflow, keychain part, project persistence and all previous features. Keep user layout settings outside .pf3d project data. Each patch must change code, be committed separately, run Go tests three times, Python tests, native Windows checks and publish a release. No unsupported GPU/AI claims.
+
+
+## V0.18-Q latest handoff — 2026-12-20
+Continue only on branch photoforge-3d-v018-q, current source head 573312b08a67da15154544d9baa1abd5a906307d. Keep PhotoForge3D isolated from Abshdy core and other repositories. No merge to photoforge-3d and no release publication until explicitly approved and acceptance criteria are met.
+
+Accepted in CI run 50598757327:
+- Three Go regression runs and Python bridge tests passed.
+- Windows x64 build and native GUI smoke passed.
+- Native loaded-project, panel widgets, workspace routing, and persistence suite passed across three cycles.
+- Two side-by-side Inspector regions render for client widths >=1040 px; each column has its own tabs and active panel. At most two groups are visible at once, with the focused group always included; smaller widths use one column.
+- Native tests cover second-column panel controls, tab activation in both columns, Split/Move selection, cross-group tab drag, same-group before/after reorder, keyboard movement, Studio and Paint workspace interactions, and prior scene/persistence behavior.
+- Artifact PhotoForge3D-Windows-x64: ID 17355061853; SHA-256 13eb97819918862dc503589960d876c70e73f4dfd431ff9475aea6fd8d863e04. Release was skipped correctly on the feature branch.
+
+Next: implement adjustable per-column widths and persist them in layout18.json only. Do not modify .pf3d project schema for UI layout. Floating/detached windows are not implemented. Do not claim GPU hardware benchmarking, live AI inference, or broad compatibility certification; those remain deferred to Patch 200 / later gates.
