@@ -54,6 +54,30 @@ func Test18MovePanelTabSameGroupBeforeAndAfter(t *testing.T) {
 	}
 }
 
+func Test18VisibleDockGroupsAlwaysIncludeFocus(t *testing.T) {
+	s := DefaultPanelDockState18()
+	for _, key := range []string{"scene", "view", "model", "layers"} {
+		var err error
+		s, err = SplitPanelTab18(s, key, "group-"+key)
+		if err != nil { t.Fatal(err) }
+	}
+	for _, tc := range []struct{ focus string; want []string }{
+		{"main", []string{"main", "group-scene"}},
+		{"group-view", []string{"group-view", "group-model"}},
+		{"group-layers", []string{"group-model", "group-layers"}},
+	} {
+		focused, err := ActivatePanelTabInGroup18(s, tc.focus, s.Groups[panelGroupIndex18(s,tc.focus)].Active)
+		if err != nil { t.Fatal(err) }
+		got := VisiblePanelDockGroups18(focused, 2)
+		ids := make([]string,len(got))
+		for i := range got { ids[i] = got[i].ID }
+		if !slices.Equal(ids,tc.want) { t.Fatalf("focus %s: got %v want %v",tc.focus,ids,tc.want) }
+		if len(got)>0 { got[0].Tabs[0] = "corrupted" }
+		if ValidatePanelDockState18(focused)!=nil { t.Fatal("visible group mutation corrupted source state") }
+	}
+	if got:=VisiblePanelDockGroups18(s,0);len(got)!=0 { t.Fatalf("zero visible limit returned %d groups",len(got)) }
+}
+
 func Test18MoveWithinSingleTabGroupIsSafe(t *testing.T) {
 	s, err := SplitPanelTab18(DefaultPanelDockState18(), "scene", "solo")
 	if err != nil { t.Fatal(err) }
