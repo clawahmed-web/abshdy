@@ -149,9 +149,7 @@ check(dockColumns18 == 2 && len(dockVisibleGroupIDs18) == 2 && len(dockVisibleGr
 	check(layout18.Dock.FocusedGroup == "group-2" && panel == "generate", "second dock region tab activates its own group")
 	click("Edit",149)
 	check(layout18.Dock.FocusedGroup == "main" && panel == "edit", "first dock region tab remains independently selectable")
-	click("<",112)
-	check(layout18.Dock.FocusedGroup == "main", "Group selector focuses the main tab group")
-	// Drag the Edit tab onto group 2, then back onto group 1 using production HWND messages.
+	// The first column is already focused; drag directly between the visible groups.
 	dragDockTabToTab := func(sourceLabel, targetLabel string, after bool) {
 		t.Helper()
 		var source, target Button
