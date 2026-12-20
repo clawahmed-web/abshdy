@@ -1821,8 +1821,16 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 				}
 			}
 			if u("GetAsyncKeyState", 0x10)&0x8000 != 0 && (w == 0x25 || w == 0x27) {
-				focusedPanelTab18 = PanelTabStep18(activePanelTabIndex18(), map[uintptr]int{0x25:-1,0x27:1}[w], len(PanelTabs18()))
-				if key, ok := PanelTabShortcut18(focusedPanelTab18); ok { persistDockActivePanel18(key); activatePanelTab18(key) }
+				groupIndex := panelGroupIndex18(layout18.Dock, layout18.Dock.FocusedGroup)
+				if groupIndex >= 0 {
+					current := layout18.Dock.Groups[groupIndex].Active
+					next := PanelDockTabStep18(layout18.Dock, current, map[uintptr]int{0x25:-1,0x27:1}[w])
+					if next != current {
+						persistDockActivePanel18(next)
+						focusedPanelTab18 = PanelTabIndex18(next)
+						activatePanelTab18(next)
+					}
+				}
 				return 0
 			}
 			if u("GetAsyncKeyState", 0x12)&0x8000 != 0 && (w == 0x25 || w == 0x27) {
