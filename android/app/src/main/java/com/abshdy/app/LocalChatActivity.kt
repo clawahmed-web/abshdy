@@ -45,6 +45,9 @@ import java.util.concurrent.Executors
 import org.json.JSONArray
 import org.json.JSONObject
 
+// Serialize large model imports across Activity recreation within this app process.
+private val localModelImportLock=Any()
+
 /** Local chat; optional, explicitly confirmed public lookup in the Connected build only. */
 class LocalChatActivity : Activity() {
     private val worker = Executors.newSingleThreadExecutor()
@@ -1735,6 +1738,10 @@ class LocalChatActivity : Activity() {
     }
 
     private fun importModel(uri:Uri) {
+        synchronized(localModelImportLock) { importModelLocked(uri) }
+    }
+
+    private fun importModelLocked(uri:Uri) {
         // A unique candidate prevents an older Activity's still-running import from
         // sharing/truncating the temporary file used by a newly created Activity.
         val temp=try { File.createTempFile("local-model-", ".import", filesDir) }
