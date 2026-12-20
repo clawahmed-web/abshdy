@@ -1324,6 +1324,103 @@ func draw(dc uintptr, w, h int) {
 					if focusedPanelTab18==PanelTabIndex18(key) && group.ID==layout18.Dock.FocusedGroup { focusPanelTabOutline18(dc,x+offset,149,span,27) }
 				}
 			}
+		drawInspectorContent18(dc,x)
+		columnOffset += columnWidth
+		if col < len(visibleGroups)-1 { dockDividerXs18 = append(dockDividerXs18,dockRegionStartX18+columnOffset) }
+		}
+		for _, dividerX := range dockDividerXs18 {
+			fill(dc,R(dividerX-2,139,4,h-169),theme.Border)
+			fill(dc,R(dividerX-1,139,2,h-169),theme.Accent)
+		}
+		focused := panelGroupIndex18(layout18.Dock,layout18.Dock.FocusedGroup)
+		if focused >= 0 { focusedPanelTab18 = PanelTabIndex18(layout18.Dock.Groups[focused].Active) }
+		panel = focusedWorkspacePanel
+	}
+	fill(dc, R(0, h-30, w, 30), theme.Status)
+	fill(dc, R(0, h-30, w, 1), theme.Border)
+	txt(dc, 12, h-23, status, theme.Muted, true)
+	drawLayout18(dc, w-218, h-28, 212)
+	drawLayoutSplitters18(dc, w, h, left, right, top)
+}
+func in(r rect, x, y int) bool { return x >= int(r.L) && x < int(r.R) && y >= int(r.T) && y < int(r.B) }
+func xy(v uintptr) (int, int)  { return int(int16(v & 65535)), int(int16((v >> 16) & 65535)) }
+func pick(x, y int) {
+	x -= int(viewport.L)
+	y -= int(viewport.T)
+	w, h := int(viewport.R-viewport.L), int(viewport.B-viewport.T)
+	best := 100.0
+	depth := -1e9
+	selected = -1
+	for i, v := range mesh.V {
+		p := project(v, camera, w, h)
+		d := (p.X-float64(x))*(p.X-float64(x)) + (p.Y-float64(y))*(p.Y-float64(y))
+		if d < best-1 || (d < best+1 && d < 100 && p.Z > depth) {
+			selected = i
+			best = d
+			depth = p.Z
+		}
+	}
+	if selected >= 0 {
+		setStatus(fmt.Sprintf("Vertex %d selected", selected))
+	} else {
+		setStatus("No vertex selected")
+	}
+}
+func cutAt(x, y int) {
+	if busy || len(mesh.F) == 0 {
+		return
+	}
+	center, ok := PickSurface(mesh, camera, int(viewport.R-viewport.L), int(viewport.B-viewport.T), float64(x-int(viewport.L)), float64(y-int(viewport.T)))
+	if !ok {
+		setStatus("No surface selected")
+		return
+	}
+	out, e := RemoveRegion(mesh, center, brushRadius)
+	if e != nil {
+		setStatus(e.Error())
+		return
+	}
+	saveUndo()
+	if modelAutoRelax {
+		RelaxCap(&out, .12)
+	}
+	mesh = out
+	selected = -1
+	modelFace = -1
+	setStatus("Region removed and capped; optional rim relaxation applied.")
+}
+func brushAt(x, y int) {
+	if busy || len(mesh.V) == 0 {
+		return
+	}
+	pick(x, y)
+	if selected < 0 {
+		return
+	}
+	center := mesh.V[selected]
+	if toolMode == "sculpt" {
+		switch brush {
+		case "grow":
+			mesh.ResizeRegion(center, brushRadius, 1+brushStrength*3)
+		case "shrink":
+			mesh.ResizeRegion(center, brushRadius, 1-brushStrength*3)
+		default:
+			mesh.Sculpt(center, brushRadius, brushStrength, brush)
+		}
+	} else {
+		hidden := HideColorOverlays18(&mesh)
+		mesh.Paint(center, brushRadius, palette[paintIndex])
+		photo = true
+		wire = false
+		if hidden {
+			setStatus("Paint applied; visible photo/3D overlays hidden, not deleted")
+		}
+	}
+	selected = -1
+	layerDirty = true
+	invalidate()
+}
+func drawInspectorContent18(dc uintptr, x int) {
 		if panel == "generate" {
 			for i, key := range []string{"project", "shape", "trellis", "color", "local"} {
 				info := GenerationMethodInfo18(key)
@@ -1673,101 +1770,8 @@ func draw(dc uintptr, w, h int) {
 				invalidate()
 			})
 		}
-		columnOffset += columnWidth
-		if col < len(visibleGroups)-1 { dockDividerXs18 = append(dockDividerXs18,dockRegionStartX18+columnOffset) }
-		}
-		for _, dividerX := range dockDividerXs18 {
-			fill(dc,R(dividerX-2,139,4,h-169),theme.Border)
-			fill(dc,R(dividerX-1,139,2,h-169),theme.Accent)
-		}
-		focused := panelGroupIndex18(layout18.Dock,layout18.Dock.FocusedGroup)
-		if focused >= 0 { focusedPanelTab18 = PanelTabIndex18(layout18.Dock.Groups[focused].Active) }
-		panel = focusedWorkspacePanel
-	}
-	fill(dc, R(0, h-30, w, 30), theme.Status)
-	fill(dc, R(0, h-30, w, 1), theme.Border)
-	txt(dc, 12, h-23, status, theme.Muted, true)
-	drawLayout18(dc, w-218, h-28, 212)
-	drawLayoutSplitters18(dc, w, h, left, right, top)
 }
-func in(r rect, x, y int) bool { return x >= int(r.L) && x < int(r.R) && y >= int(r.T) && y < int(r.B) }
-func xy(v uintptr) (int, int)  { return int(int16(v & 65535)), int(int16((v >> 16) & 65535)) }
-func pick(x, y int) {
-	x -= int(viewport.L)
-	y -= int(viewport.T)
-	w, h := int(viewport.R-viewport.L), int(viewport.B-viewport.T)
-	best := 100.0
-	depth := -1e9
-	selected = -1
-	for i, v := range mesh.V {
-		p := project(v, camera, w, h)
-		d := (p.X-float64(x))*(p.X-float64(x)) + (p.Y-float64(y))*(p.Y-float64(y))
-		if d < best-1 || (d < best+1 && d < 100 && p.Z > depth) {
-			selected = i
-			best = d
-			depth = p.Z
-		}
-	}
-	if selected >= 0 {
-		setStatus(fmt.Sprintf("Vertex %d selected", selected))
-	} else {
-		setStatus("No vertex selected")
-	}
-}
-func cutAt(x, y int) {
-	if busy || len(mesh.F) == 0 {
-		return
-	}
-	center, ok := PickSurface(mesh, camera, int(viewport.R-viewport.L), int(viewport.B-viewport.T), float64(x-int(viewport.L)), float64(y-int(viewport.T)))
-	if !ok {
-		setStatus("No surface selected")
-		return
-	}
-	out, e := RemoveRegion(mesh, center, brushRadius)
-	if e != nil {
-		setStatus(e.Error())
-		return
-	}
-	saveUndo()
-	if modelAutoRelax {
-		RelaxCap(&out, .12)
-	}
-	mesh = out
-	selected = -1
-	modelFace = -1
-	setStatus("Region removed and capped; optional rim relaxation applied.")
-}
-func brushAt(x, y int) {
-	if busy || len(mesh.V) == 0 {
-		return
-	}
-	pick(x, y)
-	if selected < 0 {
-		return
-	}
-	center := mesh.V[selected]
-	if toolMode == "sculpt" {
-		switch brush {
-		case "grow":
-			mesh.ResizeRegion(center, brushRadius, 1+brushStrength*3)
-		case "shrink":
-			mesh.ResizeRegion(center, brushRadius, 1-brushStrength*3)
-		default:
-			mesh.Sculpt(center, brushRadius, brushStrength, brush)
-		}
-	} else {
-		hidden := HideColorOverlays18(&mesh)
-		mesh.Paint(center, brushRadius, palette[paintIndex])
-		photo = true
-		wire = false
-		if hidden {
-			setStatus("Paint applied; visible photo/3D overlays hidden, not deleted")
-		}
-	}
-	selected = -1
-	layerDirty = true
-	invalidate()
-}
+
 func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 	switch m {
 	case 0x8004:
