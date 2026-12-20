@@ -187,7 +187,6 @@ check(dockColumns18 == 2 && len(dockVisibleGroupIDs18) == 2 && len(dockVisibleGr
 	dragDockTabToTab("Edit","View",false)
 	check(panelGroupContains18(layout18.Dock.Groups[0], "edit") >= 0 && panelGroupContains18(layout18.Dock.Groups[1], "edit") < 0 && layout18.Dock.FocusedGroup == "main", "drag moves tab back to original dock group")
 	// Ctrl+Shift+Up/Down changes group focus without moving the active tab.
-	click("<",112)
 	mainActiveBefore,secondActiveBefore := layout18.Dock.Groups[0].Active,layout18.Dock.Groups[1].Active
 	u("keybd_event",0x11,0,0,0)
 	u("keybd_event",0x10,0,0,0)
