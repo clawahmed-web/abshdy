@@ -1162,12 +1162,16 @@ func draw(dc uintptr, w, h int) {
 			x := dockRegionStartX18+col*columnWidth
 			right := columnWidth
 			panel = group.Active
+			if group.ID == layout18.Dock.FocusedGroup && focusedWorkspacePanel != "" { panel = focusedWorkspacePanel }
 			if panel == "scene" { panel = "studio15" }
-			if group.ID == layout18.Dock.FocusedGroup && focusedWorkspacePanel == "studio15" && group.Active != "scene" { panel = "studio15" }
 			dockVisibleGroupIDs18 = append(dockVisibleGroupIDs18,group.ID)
 			txt(dc,x,57,"WORKSPACE / INSPECTOR",theme.Muted,false)
 			txt(dc,x,85,"  Collection",0xc3cbd6,true)
-			button(dc,x+128,82,108,25,"Studio / Anim",panel=="studio15",func(){focusDockGroup18(group.ID);openStudio()})
+			button(dc,x+128,82,108,25,"Studio / Anim",panel=="studio15",func(){
+				focusDockGroup18(group.ID)
+				if next,err:=ActivatePanelTabInGroup18(layout18.Dock,group.ID,"scene");err==nil{layout18.Dock=next;saveDockPreferences18()}
+				openStudio()
+			})
 			if len(mesh.V)>0 { txt(dc,x,108,"    > PhotoMesh",0xf2b16b,true) } else { txt(dc,x,108,"    (empty)",0x8c96a4,true) }
 			groupIndex := panelGroupIndex18(layout18.Dock,group.ID)
 			if groupIndex >= 0 {
