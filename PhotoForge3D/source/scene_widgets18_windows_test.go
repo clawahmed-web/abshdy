@@ -229,6 +229,28 @@ check(dockColumns18 == 2 && len(dockVisibleGroupIDs18) == 2 && len(dockVisibleGr
 	saveDockPreferences18()
 	activatePanelTab18("generate")
 	refresh()
+	click("Float",112)
+	check(floatingWindow18!=0 && floatingGroupID18=="floating-generate","Float opens a native inspector window")
+	check(DockedPanelGroupCount18(layout18.Dock)==1 && len(VisiblePanelDockGroups18(layout18.Dock,2))==1,"floating panel is excluded from dock columns")
+	check(len(floatingButtons18)>0,"floating inspector renders its own controls")
+	floatDockButton:=Button{}
+	foundFloatDock:=false
+	for _,b:=range floatingButtons18{if b.label=="Dock"{floatDockButton=b;foundFloatDock=true}}
+	check(foundFloatDock,"floating inspector exposes a Dock action")
+	if foundFloatDock {
+		fx,fy:=int(floatDockButton.r.L+floatDockButton.r.R)/2,int(floatDockButton.r.T+floatDockButton.r.B)/2
+		fl:=uintptr(uint32(uint16(fx))|uint32(uint16(fy))<<16)
+		u("SendMessageW",floatingWindow18,0x201,1,fl)
+	}
+	check(floatingWindow18==0 && DockedPanelGroupCount18(layout18.Dock)==2,"Dock action reattaches floating inspector")
+	click("Float",112)
+	check(floatingWindow18!=0,"floating inspector can be reopened")
+	u("SendMessageW",floatingWindow18,0x10,0,0)
+	check(floatingWindow18==0 && DockedPanelGroupCount18(layout18.Dock)==2,"closing floating window re-docks its panel")
+	layout18.Dock = DefaultPanelDockState18()
+	saveDockPreferences18()
+	activatePanelTab18("generate")
+	refresh()
 	// Ctrl+Shift+Arrow traverses inspector tabs and wraps at both ends.
 	u("keybd_event", 0x11, 0, 0, 0)
 	u("keybd_event", 0x10, 0, 0, 0)
