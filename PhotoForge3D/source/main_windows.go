@@ -277,6 +277,9 @@ func panelTabDropPosition18(x, y int) (string, int) {
 		at := panelGroupContains18(group, key)
 		if at < 0 { return "", -1 }
 		if x >= int(b.r.L+b.r.R)/2 { at++ }
+		// MovePanelTab18 receives the insertion index after source removal.
+		sourceAt := panelGroupContains18(group, panelTabDragKey18)
+		if sourceAt >= 0 && sourceAt < at { at-- }
 		return group.ID, at
 	}
 	return "", -1
