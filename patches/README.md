@@ -2,8 +2,6 @@ Inserted recovery patch R17: [~] model import now uses a unique app-private temp
 
 Inserted recovery patch R16: [x] Activity teardown during candidate initialization is guarded before atomic replacement; exact-head run [50655391929](https://github.com/clawahmed-web/abshdy/actions/runs/50655391929) passed Node, Android builds/unit tests and both emulator UI smoke jobs. Physical lifecycle/memory-pressure acceptance remains open. See [PATCH-068-R16.md](PATCH-068-R16.md).
 
-Inserted recovery patch R16: [~] model import now aborts before atomic replacement if the Activity is destroyed during candidate initialization; focused policy test covers the guard. Physical-device lifecycle and memory-pressure acceptance remain open. See [PATCH-068-R16.md](PATCH-068-R16.md).
-
 Inserted recovery patch R15: [~] local model import validates the temporary candidate with LiteRT-LM before atomic replacement; failed candidates preserve the previous model. Focused static policy test is wired into CI; physical ARM64 acceptance remains open. See [PATCH-068-R15.md](PATCH-068-R15.md).
 
 Inserted recovery patch R12: [x] Qwen3-4B candidate offline inference and candidate CI are verified on fresh emulators. English/Arabic/Egyptian-Arabic answer checks, history, cancellation/recovery, APK builds and policy tests passed. Physical ARM64, microphone, acoustic quality, and Arabic TTS remain unverified. See [PATCH-068-R12.md](PATCH-068-R12.md) and [run 50598189705](https://github.com/clawahmed-web/abshdy/actions/runs/50598189705).
