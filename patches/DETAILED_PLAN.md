@@ -1,3 +1,10 @@
+## Latest Android runtime recovery — PATCH-068-R15
+
+- [x] Local model import streams to a private temporary file with size, free-space, expected-length and SHA-256 checks.
+- [x] The temporary candidate is initialized by the installed LiteRT-LM CPU runtime before the current model file is replaced.
+- [x] Replacement remains atomic; failed candidate initialization leaves the previous model file intact and cleans up the temporary file.
+- [~] Focused static policy test is wired into preview CI; physical ARM64 import, memory pressure and import duration remain open. See [PATCH-068-R15.md](PATCH-068-R15.md).
+
 ## Latest Android runtime recovery — PATCH-068-R12
 
 - [x] Candidate CI run [50598189705](https://github.com/clawahmed-web/abshdy/actions/runs/50598189705) is fully green: Node suite, policy tests, backup, packaging, APK builds/manifest checks, and both emulator smoke jobs.
