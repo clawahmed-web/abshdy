@@ -205,6 +205,17 @@ check(dockColumns18 == 2 && len(dockVisibleGroupIDs18) == 2 && len(dockVisibleGr
 	// The destination group is focused after the drop, so its Edit tab is visible for the return drag.
 	dragDockTab("Edit", "1")
 	check(panelGroupContains18(layout18.Dock.Groups[0], "edit") >= 0 && panelGroupContains18(layout18.Dock.Groups[1], "edit") < 0 && layout18.Dock.FocusedGroup == "main", "drag moves tab back to original dock group")
+	// Ctrl+Shift+Up/Down changes group focus without moving the active tab.
+	click("1",112)
+	mainActiveBefore,secondActiveBefore := layout18.Dock.Groups[0].Active,layout18.Dock.Groups[1].Active
+	u("keybd_event",0x11,0,0,0)
+	u("keybd_event",0x10,0,0,0)
+	key(0x28)
+	check(layout18.Dock.FocusedGroup=="group-2" && layout18.Dock.Groups[1].Active==secondActiveBefore, "keyboard focuses next dock group without moving its active tab")
+	key(0x26)
+	check(layout18.Dock.FocusedGroup=="main" && layout18.Dock.Groups[0].Active==mainActiveBefore, "keyboard focuses previous dock group without moving its active tab")
+	u("keybd_event",0x10,0,2,0)
+	u("keybd_event",0x11,0,2,0)
 	// Ctrl+Shift+Alt+Arrow moves the active tab across adjacent dock groups.
 	u("keybd_event", 0x11, 0, 0, 0)
 	u("keybd_event", 0x10, 0, 0, 0)
