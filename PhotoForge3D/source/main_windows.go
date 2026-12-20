@@ -255,6 +255,68 @@ func focusDockRegionAt18(x, y int) {
 	if layout18.Dock.FocusedGroup != id { focusDockGroup18(id) }
 }
 
+func dockGroupIndexByID18(id string) int {
+	return panelGroupIndex18(layout18.Dock,id)
+}
+
+func beginDockColumnResize18(x,y int) bool {
+	if y < 139 || y > windowH-30 { return false }
+	for i, divider := range dockDividerXs18 {
+		if abs(x-divider) > 5 || i+1 >= len(dockVisibleGroupIDs18) { continue }
+		leftIndex := dockGroupIndexByID18(dockVisibleGroupIDs18[i])
+		rightIndex := dockGroupIndexByID18(dockVisibleGroupIDs18[i+1])
+		if leftIndex < 0 || rightIndex < 0 { return false }
+		dockColumnResizeActive18 = true
+		dockColumnResizeStartX18 = x
+		dockColumnResizeLeftStart18 = dockVisibleGroupWidths18[i]
+		dockColumnResizeRightStart18 = dockVisibleGroupWidths18[i+1]
+		dockColumnResizeLeftID18 = layout18.Dock.Groups[leftIndex].ID
+		dockColumnResizeRightID18 = layout18.Dock.Groups[rightIndex].ID
+		u("SetCapture",hwnd)
+		return true
+	}
+	return false
+}
+
+func updateDockColumnResize18(x int) {
+	if !dockColumnResizeActive18 { return }
+	total := dockColumnResizeLeftStart18+dockColumnResizeRightStart18
+	left := max(240,min(400,dockColumnResizeLeftStart18+x-dockColumnResizeStartX18))
+	right := total-left
+	if right < 240 { right=240; left=total-right }
+	if right > 400 { right=400; left=total-right }
+	li,ri := dockGroupIndexByID18(dockColumnResizeLeftID18),dockGroupIndexByID18(dockColumnResizeRightID18)
+	if li<0||ri<0 { return }
+	layout18.Dock.Groups[li].Width=left
+	layout18.Dock.Groups[ri].Width=right
+	for i,id := range dockVisibleGroupIDs18 {
+		if id==dockColumnResizeLeftID18 { dockVisibleGroupWidths18[i]=left }
+		if id==dockColumnResizeRightID18 { dockVisibleGroupWidths18[i]=right }
+	}
+	offset:=0
+	for i:=0;i<len(dockDividerXs18);i++ {
+		offset+=dockVisibleGroupWidths18[i]
+		dockDividerXs18[i]=dockRegionStartX18+offset
+	}
+	invalidate()
+}
+
+func finishDockColumnResize18(commit bool) {
+	if !dockColumnResizeActive18 { return }
+	dockColumnResizeActive18=false
+	u("ReleaseCapture")
+	if !commit {
+		li,ri:=dockGroupIndexByID18(dockColumnResizeLeftID18),dockGroupIndexByID18(dockColumnResizeRightID18)
+		if li>=0 { layout18.Dock.Groups[li].Width=dockColumnResizeLeftStart18 }
+		if ri>=0 { layout18.Dock.Groups[ri].Width=dockColumnResizeRightStart18 }
+	} else {
+		saveDockPreferences18()
+		setStatus("Dock column widths saved")
+	}
+	dockColumnResizeLeftID18,dockColumnResizeRightID18="", ""
+	invalidate()
+}
+
 func beginPanelTabDrag18(x, y int) bool {
 	if panelTabDragActive18 { return false }
 	groupIndex := panelGroupIndex18(layout18.Dock, layout18.Dock.FocusedGroup)
@@ -1773,6 +1835,7 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 	case 0x201, 0x204:
 		x, y := xy(l)
 		if m == 0x201 {
+			if beginDockColumnResize18(x,y) { return 0 }
 			focusDockRegionAt18(x, y)
 			if beginPanelTabDrag18(x, y) { return 0 }
 			if beginLayoutDrag18(x, y) {
@@ -1882,6 +1945,11 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 		}
 		return 0
 	case 0x200:
+		if dockColumnResizeActive18 {
+			x,_:=xy(l)
+			updateDockColumnResize18(x)
+			return 0
+		}
 		if panelTabDragActive18 {
 			x, y := xy(l)
 			if math.Abs(float64(x-panelTabDragStartX18))+math.Abs(float64(y-panelTabDragStartY18)) >= 5 { panelTabDragMoved18 = true }
@@ -1938,6 +2006,10 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 		}
 		return 0
 	case 0x202, 0x205:
+		if dockColumnResizeActive18 {
+			finishDockColumnResize18(true)
+			return 0
+		}
 		if panelTabDragActive18 {
 			x, y := xy(l)
 			finishPanelTabDrag18(x, y)
@@ -1964,6 +2036,7 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 		}
 		return 0
 	case 0x215:
+		if dockColumnResizeActive18 { finishDockColumnResize18(false) }
 		if panelTabDragActive18 {
 			panelTabDragActive18 = false
 			panelTabDragMoved18 = false
