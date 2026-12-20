@@ -321,7 +321,8 @@ func finishDockColumnResize18(commit bool) {
 
 func beginPanelTabDrag18(x, y int) bool {
 	if panelTabDragActive18 { return false }
-	groupIndex := panelGroupIndex18(layout18.Dock, layout18.Dock.FocusedGroup)
+	sourceID := dockGroupIDAtX18(x)
+	groupIndex := panelGroupIndex18(layout18.Dock, sourceID)
 	if groupIndex < 0 { return false }
 	labels := map[string]string{"Gen":"generate", "Edit":"edit", "Layers":"layers", "Model":"model", "View":"view", "Scene":"scene"}
 	for _, b := range buttons {
