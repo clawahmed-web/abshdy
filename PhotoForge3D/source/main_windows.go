@@ -1042,16 +1042,29 @@ func draw(dc uintptr, w, h int) {
 		} else {
 			txt(dc, x, 108, "    (empty)", 0x8c96a4, true)
 		}
-		fill(dc, R(x, 139, right-24, 1), 0x484d55)
-		for i, tab := range PanelTabs18() {
-			tab := tab
-			offset, span := Slot18(right-24, len(PanelTabs18()), i)
-			tabButton18(dc, x+offset, 149, span, 27, tab.Label, panelTabActive18(tab.Key), func() {
-				focusedPanelTab18 = i
-				persistDockActivePanel18(tab.Key)
-				activatePanelTab18(tab.Key)
-			})
-			if focusedPanelTab18 == i { focusPanelTabOutline18(dc, x+offset, 149, span, 27) }
+		groupIndex := panelGroupIndex18(layout18.Dock, layout18.Dock.FocusedGroup)
+		if groupIndex >= 0 {
+			groups := layout18.Dock.Groups
+			groupWidth := min(24, max(12, (right-24-92)/max(1, len(groups))))
+			for i, group := range groups {
+				i, group := i, group
+				button(dc, x+i*(groupWidth+2), 112, groupWidth, 22, string(rune('1'+i)), group.ID == layout18.Dock.FocusedGroup, func() { focusDockGroup18(group.ID) })
+			}
+			button(dc, x+right-24-88, 112, 42, 22, "Split", false, splitActiveDockPanel18)
+			button(dc, x+right-24-44, 112, 42, 22, "Move", false, moveActiveDockPanel18)
+			fill(dc, R(x, 139, right-24, 1), 0x484d55)
+			group := groups[groupIndex]
+			for i, key := range group.Tabs {
+				key, i := key, i
+				label := map[string]string{"generate":"Gen", "edit":"Edit", "layers":"Layers", "model":"Model", "view":"View", "scene":"Scene"}[key]
+				offset, span := Slot18(right-24, len(group.Tabs), i)
+				tabButton18(dc, x+offset, 149, span, 27, label, panelTabActive18(key), func() {
+					focusedPanelTab18 = PanelTabIndex18(key)
+					persistDockActivePanel18(key)
+					activatePanelTab18(key)
+				})
+				if focusedPanelTab18 == PanelTabIndex18(key) { focusPanelTabOutline18(dc, x+offset, 149, span, 27) }
+			}
 		}
 		if panel == "generate" {
 			for i, key := range []string{"project", "shape", "trellis", "color", "local"} {
