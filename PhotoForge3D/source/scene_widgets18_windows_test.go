@@ -49,7 +49,7 @@ func Test18NativeSceneWidgets(t *testing.T) {
 	if hwnd==0 {t.Fatal("create native HWND")}
 	mainHWND18=hwnd
 	defer func(){
-		if floatingGroupID18!="" { dockFloatingPanelGroup18() }
+		for _,window:=range append([]*FloatingInspector18(nil),floatingInspectors18...){dockFloatingPanelGroup18(window.GroupID)}
 		mainHWND18=0
 		u("DestroyWindow",hwnd)
 		hwnd=0
@@ -233,38 +233,59 @@ check(dockColumns18 == 2 && len(dockVisibleGroupIDs18) == 2 && len(dockVisibleGr
 	activatePanelTab18("generate")
 	refresh()
 	click("Float",112)
-	check(floatingWindow18!=0 && floatingGroupID18=="floating-generate","Float opens a native inspector window")
-	check(DockedPanelGroupCount18(layout18.Dock)==1 && len(VisiblePanelDockGroups18(layout18.Dock,2))==1,"floating panel is excluded from dock columns")
-	check(len(floatingButtons18)>0,"floating inspector renders its own controls")
-	floatDockButton:=Button{}
-	foundFloatDock:=false
-	for _,b:=range floatingButtons18{if b.label=="Dock"{floatDockButton=b;foundFloatDock=true}}
-	check(foundFloatDock,"floating inspector exposes a Dock action")
-	if foundFloatDock {
-		fx,fy:=int(floatDockButton.r.L+floatDockButton.r.R)/2,int(floatDockButton.r.T+floatDockButton.r.B)/2
-		fl:=uintptr(uint32(uint16(fx))|uint32(uint16(fy))<<16)
-		u("SendMessageW",floatingWindow18,0x201,1,fl)
+	firstFloat:=floatingInspectorByGroup18("floating-generate")
+	check(firstFloat!=nil,"Float opens a native inspector window")
+	check(DockedPanelGroupCount18(layout18.Dock)==1 && DetachedPanelGroupCount18(layout18.Dock)==1,"floating panel is excluded from dock columns")
+	check(firstFloat!=nil&&len(firstFloat.Buttons)>0,"floating inspector renders independent controls")
+	if firstFloat!=nil {
+		dockButton:=Button{}
+		found:=false
+		for _,b:=range firstFloat.Buttons{if b.label=="Dock"{dockButton=b;found=true}}
+		check(found,"floating inspector exposes a Dock action")
+		if found {
+			fx,fy:=int(dockButton.r.L+dockButton.r.R)/2,int(dockButton.r.T+dockButton.r.B)/2
+			fl:=uintptr(uint32(uint16(fx))|uint32(uint16(fy))<<16)
+			u("SendMessageW",firstFloat.HWND,0x201,1,fl)
+		}
 	}
-	check(floatingWindow18==0 && DockedPanelGroupCount18(layout18.Dock)==2,"Dock action reattaches floating inspector")
+	check(floatingInspectorByGroup18("floating-generate")==nil && DockedPanelGroupCount18(layout18.Dock)==2,"Dock action reattaches floating inspector")
 	savedDock,err:=DetachPanelTab18(DefaultPanelDockState18(),"scene","saved-floating-scene")
+	if err!=nil { t.Fatal(err) }
+	savedDock,err=DetachPanelTab18(savedDock,"edit","saved-floating-edit")
 	if err!=nil { t.Fatal(err) }
 	layout18.Dock=savedDock
 	saveDockPreferences18()
 	restoreFloatingInspector18()
-	check(floatingWindow18!=0 && floatingGroupID18=="saved-floating-scene","saved detached panel restores after startup")
-	u("DestroyWindow",floatingWindow18)
-	check(floatingWindow18==0 && layout18.Dock.Groups[1].Detached,"app shutdown leaves detached preference persisted")
+	check(floatingInspectorByGroup18("saved-floating-scene")!=nil && floatingInspectorByGroup18("saved-floating-edit")!=nil,"startup restores multiple saved floating inspectors")
+	check(len(floatingInspectors18)==2 && DetachedPanelGroupCount18(layout18.Dock)==2,"each restored window owns independent context")
+	for _,window:=range append([]*FloatingInspector18(nil),floatingInspectors18...){u("DestroyWindow",window.HWND)}
+	check(len(floatingInspectors18)==0 && DetachedPanelGroupCount18(layout18.Dock)==2,"app shutdown preserves multiple detached preferences")
 	restoreFloatingInspector18()
-	check(floatingWindow18!=0 && floatingGroupID18=="saved-floating-scene","persisted floating panel restores after window recreation")
-	u("SendMessageW",floatingWindow18,0x10,0,0)
-	check(floatingWindow18==0 && DockedPanelGroupCount18(layout18.Dock)==2,"restored floating panel can be docked")
+	check(len(floatingInspectors18)==2,"multiple floating inspectors restore after window recreation")
+	if window:=floatingInspectorByGroup18("saved-floating-scene");window!=nil{u("SendMessageW",window.HWND,0x10,0,0)}
+	check(floatingInspectorByGroup18("saved-floating-scene")==nil && floatingInspectorByGroup18("saved-floating-edit")!=nil,"closing one floating window leaves the other open")
+	if window:=floatingInspectorByGroup18("saved-floating-edit");window!=nil{u("SendMessageW",window.HWND,0x10,0,0)}
+	check(len(floatingInspectors18)==0 && DockedPanelGroupCount18(layout18.Dock)==3,"all restored floating panels can be re-docked independently")
 	focusDockGroup18("main")
 	refresh()
 	click("Float",112)
-	check(floatingWindow18!=0,"floating inspector can be reopened")
-	u("SendMessageW",floatingWindow18,0x10,0,0)
-	check(floatingWindow18==0,"closing floating window destroys the native window")
-	check(DockedPanelGroupCount18(layout18.Dock)==3,"closing floating window re-docks its panel")
+	check(floatingInspectorByGroup18("floating-generate")!=nil,"first simultaneous floating inspector opens")
+	click("Float",112)
+	check(floatingInspectorByGroup18("floating-edit")!=nil && len(floatingInspectors18)==2,"second floating inspector opens with isolated context")
+	if window:=floatingInspectorByGroup18("floating-generate");window!=nil{u("SendMessageW",window.HWND,0x10,0,0)}
+	check(floatingInspectorByGroup18("floating-generate")==nil && floatingInspectorByGroup18("floating-edit")!=nil,"closing one float does not close the other")
+	if window:=floatingInspectorByGroup18("floating-edit");window!=nil{
+		dockButton:=Button{}
+		found:=false
+		for _,b:=range window.Buttons{if b.label=="Dock"{dockButton=b;found=true}}
+		if found {
+			fx,fy:=int(dockButton.r.L+dockButton.r.R)/2,int(dockButton.r.T+dockButton.r.B)/2
+			fl:=uintptr(uint32(uint16(fx))|uint32(uint16(fy))<<16)
+			u("SendMessageW",window.HWND,0x201,1,fl)
+		}
+	}
+	check(len(floatingInspectors18)==0 && DockedPanelGroupCount18(layout18.Dock)==5,"second float docks independently")
+
 	layout18.Dock = DefaultPanelDockState18()
 	saveDockPreferences18()
 	activatePanelTab18("generate")
