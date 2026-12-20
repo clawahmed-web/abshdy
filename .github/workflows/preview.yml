@@ -21,7 +21,7 @@ jobs:
           node-version: '22'
       - run: node --check server.mjs && node --check web/app.js
       - run: npm test
-      - run: python3 -m py_compile scripts/android-offline-ui-smoke.py && python3 scripts/test-android-smoke-policy.py && python3 scripts/test-android-seed-policy.py
+      - run: python3 -m py_compile scripts/android-offline-ui-smoke.py && python3 scripts/test-android-smoke-policy.py && python3 scripts/test-android-seed-policy.py && python3 scripts/test-android-model-import-policy.py
       - run: npm run verify:backup
       - name: Package the full Web and Android source
         run: |
