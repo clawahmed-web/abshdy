@@ -222,7 +222,7 @@ var panelTabDragMoved18 bool
 var panelTabDragKey18 string
 var panelTabDragSource18 string
 var panelTabDragStartX18, panelTabDragStartY18 int
-var dockRegionStartX18, dockColumns18 = 0, 1
+var dockRegionStartX18, dockColumns18, dockRenderedRightWidth18 = 0, 1, 0
 var dockVisibleGroupIDs18 []string
 var dockVisibleGroupWidths18, dockDividerXs18 []int
 var dockColumnResizeActive18 bool
@@ -1059,6 +1059,7 @@ func draw(dc uintptr, w, h int) {
 		dockRegionStartX18 = 0
 		dockVisibleGroupIDs18 = dockVisibleGroupIDs18[:0]
 	}
+	dockRenderedRightWidth18 = right
 	vx, vy, vw, vh := left+4, top, w-left-right-8, h-top-32
 	if panel == "studio15" {
 		vh -= 58
