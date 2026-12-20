@@ -88,6 +88,10 @@ func ReadLayout18(path string) (Layout18, error) {
 		// Tolerate a partially written v3 layout by restoring only dock defaults.
 		out.Dock = DefaultPanelDockState18()
 	}
+	if out.Version == 3 {
+		// Width was absent from earlier v3 panel-group records.
+		out.Dock = NormalizePanelDockWidths18(out.Dock)
+	}
 
 	if !validLayout18(out) {
 		return l, errors.New("Unsupported or invalid layout settings")
@@ -96,6 +100,7 @@ func ReadLayout18(path string) (Layout18, error) {
 }
 
 func SaveLayout18(path string, l Layout18) error {
+	l.Dock = NormalizePanelDockWidths18(l.Dock)
 	if !validLayout18(l) { return errors.New("Invalid layout settings") }
 	b, e := json.Marshal(l)
 	if e != nil { return e }
