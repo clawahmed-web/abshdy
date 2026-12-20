@@ -2,7 +2,7 @@
 
 - [x] Give each import attempt a unique app-private temporary candidate and serialize import attempts process-wide so overlapping Activity lifetimes cannot share files or initialize two large candidates at once.
 - [x] Report bilingual copy progress every 32 MiB, using a percentage only when the document provider reports a size.
-- [x] Extend static import-policy checks for candidate isolation, cleanup and bounded progress reporting.
+- [x] Extend static import-policy checks for candidate isolation, cross-Activity serialization, early teardown, cleanup and bounded progress reporting.
 - [~] Exact-head CI, overlapping Activity/document-provider integration, low-storage and memory-pressure behavior, and physical ARM64 acceptance remain open. See [PATCH-068-R17.md](PATCH-068-R17.md).
 
 ## Latest Android import lifecycle hardening — PATCH-068-R16
