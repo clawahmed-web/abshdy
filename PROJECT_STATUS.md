@@ -1,3 +1,7 @@
+## PATCH-068-R10 follow-up 3 — source-guard correction and seed diagnostics (CI pending)
+
+Latest app-UID streaming CI [50536017059](https://github.com/clawahmed-web/abshdy/actions/runs/50536017059) passed Android builds, APK/model/permission checks and Node tests (269 passed, 2 skipped). Python smoke-policy tests failed because the regression assertion matched the word `chmod` in an explanatory comment rather than an invoked command. Both emulator jobs also failed after streaming, during app-private size/hash verification; inference did not start. The next candidate narrows the policy assertion to actual chmod/push invocations and prints measured bytes/hash plus captured stderr when app-private verification fails. New CI pending. No inference, Arabic-quality or physical-device pass is claimed. See [PATCH-068-R10.md](patches/PATCH-068-R10.md).
+
 ## PATCH-068-R10 follow-up — emulator staging fix submitted; CI pending
 
 The corrected R10 workflow [run 50475967234](https://github.com/clawahmed-web/abshdy/actions/runs/50475967234) passed Node tests, backup verification, Android JVM/build checks, both APK builds, exact model download/hash verification, and APK model/permission checks. Both strict-offline and unified emulator smoke jobs then failed before model inference: the 2,659,057,664-byte file was pushed to `/data/local/tmp`, but the app UID could not copy it through `run-as`. The failure was in test staging, not an observed model-quality result. Added an explicit `chmod 644` on the staged test artifact before the app-private copy. Follow-up is isolated in [PR #8](https://github.com/clawahmed-web/abshdy/pull/8), based on R10; CI pending. No Arabic inference pass or handset test is claimed.
@@ -666,3 +670,17 @@ Continue inserted 3D work before non-3D items. PATCH-065-M will add a local CPU 
 
 
 G6 adds real loopback TLS integration regression using a generated ephemeral test certificate, reference bridge and mock local assistant API. Checks trust rejection, invalid token, capabilities, malformed JSON, extra tool fields, oversize payload, successful text task and expiry. Bridge rejects malformed JSON and rechecks expiry before dispatch. Develop [49675952386](https://github.com/clawahmed-web/abshdy/actions/runs/49675952386) passed Node (257 passed, 2 skipped, 0 failed), both Android builds and unified APK publication. Real loopback TLS fixture test 158 passed. [Chromium 49675952389](https://github.com/clawahmed-web/abshdy/actions/runs/49675952389) and [OCR 49675952318](https://github.com/clawahmed-web/abshdy/actions/runs/49675952318) passed. [Unified release](https://github.com/clawahmed-web/abshdy/releases/tag/preview-ca827b261fec) includes a 397,259,947-byte APK. Physical handset, live Wikipedia and actual third-party assistant compatibility remain unverified; no automatic ChatGPT app integration.
+
+
+## PATCH-068-R10 follow-up — 2026-12-19
+
+The latest PR #8 CI [50499023467](https://github.com/clawahmed-web/abshdy/actions/runs/50499023467) passed Node tests, backup verification, Android JVM/build, both APKs, model artifact integrity and permission checks. Both emulator smoke jobs failed before inference: `run-as` could not copy from `/data/local/tmp`; changing only the file mode to 644 did not address directory traversal/ownership. A second safe candidate now streams the model via `adb exec-in run-as` directly into app-private storage and verifies exact size plus SHA-256 there. Regression test added. New branch `chatgpt/patch-068-r10-exec-in-seed`; latest code/test commit `71a953e658b9e13ddd9970609065f64a817e7749`. New CI pending. No model inference, Arabic quality, or physical handset pass is claimed.
+
+Next: verify new CI, then resume the four unchanged Arabic prompts only after app-private seed verification passes.
+
+
+## R10 follow-up 4 — repair Python verifier syntax (2026-12-20)
+
+The latest push workflow [50570566215](https://github.com/clawahmed-web/abshdy/actions/runs/50570566215) exposed a Python SyntaxError in the newly added app-private verifier before the Python policy tests could run. Node tests passed (269 passed, 2 skipped), and Android APK builds, identity, permission, and model artifact checks passed. Both emulator jobs also failed; no model inference or Arabic acceptance was reached. Rewrote the verifier as one explicit shell script passed to adb shell run-as ... sh -c, with byte count and SHA-256 diagnostics before the preference write. Added a regression assertion for the verifier invocation. New CI is required; the app-private seed and runtime remain unverified. No physical handset or live file-provider test is claimed.
+
+Next: verify Python compilation and policy tests on the new HEAD, then inspect emulator seed output. Preserve the pinned model checksum and all four Arabic acceptance assertions unchanged.

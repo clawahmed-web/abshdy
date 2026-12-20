@@ -33,3 +33,28 @@ The upstream model card reports device-dependent memory/performance and does not
 ## Next
 
 Inspect R10 workflow results. If the APK cannot package/install, or the 6 GiB emulator cannot load the model, keep R9 and custom-model import available and test a non-bundled optional model path rather than reducing the Arabic quality gate. If inference runs but Arabic answers remain incorrect, benchmark a different supported multilingual model; do not change the expected answers to fit the model.
+
+
+## Follow-up 2 — app-UID streaming seed
+
+The previous follow-up's `chmod 644` on the file in `/data/local/tmp` did not solve the copy failure: the app UID still could not reliably traverse the shared staging directory. The emulator job log confirms the failing command was the app-UID `cp /data/local/tmp/...` operation; both emulator jobs stopped before inference. Replaced shared-directory staging with `adb exec-in run-as com.abshdy.app`, streaming the verified 2.66 GB model directly to `files/local-model.litertlm` under the app UID. The remote file is checked for exact byte count and SHA-256 before the model preference is written. This avoids changing shared-directory permissions and removes the intermediate world-readable file. Added a regression guard asserting the smoke script uses app-UID stdin streaming, performs remote hash verification, and does not use chmod or adb push.
+
+Candidate branch: `chatgpt/patch-068-r10-exec-in-seed`. Code commit: `767977f806b38d42d0d9288abef5038c1507d504`; test commit: `71a953e658b9e13ddd9970609065f64a817e7749`. CI for this follow-up has not yet completed. The prior run [50499023467](https://github.com/clawahmed-web/abshdy/actions/runs/50499023467) passed Node, backup, Android JVM/build, model size/hash, APK and permission checks; both emulator smoke jobs failed at the staging copy before inference. No inference or Arabic-quality result is claimed.
+
+Next: wait for the new branch CI; if app-UID stream succeeds, continue unchanged offline inference, cancellation/history and four Arabic assertions. If it fails, use the captured run-as stderr and app-private file verification to isolate the next boundary. Keep R10 unpromoted until all quality gates pass.
+
+
+## Follow-up 3 — CI regression and seed diagnostics (2026-12-20)
+
+The first app-UID streaming run [50536017059](https://github.com/clawahmed-web/abshdy/actions/runs/50536017059) completed Android compilation, APK identity/permission checks, model download/hash checks, and the full Node suite (269 passed, 2 skipped). It exposed two independent issues: the Python source-guard test incorrectly rejected the word `chmod` inside an explanatory comment, and both emulator jobs failed during app-private post-write verification. The workflow therefore did not reach model inference or Arabic acceptance.
+
+Follow-up changes narrow the guard to reject actual chmod/push command invocations, not explanatory prose, and make the app-private verification print the measured byte count and SHA-256 plus captured stderr on failure. The preference is written only after both exact checks pass. New CI is required; no successful seed, inference, Arabic quality, or handset result is claimed.
+
+Next: inspect the new Python guard result, then use the surfaced byte/hash/stderr diagnostics to correct the app-private write/verification boundary. Preserve the four Arabic assertions unchanged.
+
+
+## R10 follow-up 4 — repair Python verifier syntax (2026-12-20)
+
+The latest push workflow [50570566215](https://github.com/clawahmed-web/abshdy/actions/runs/50570566215) exposed a Python SyntaxError in the newly added app-private verifier before the Python policy tests could run. Node tests passed (269 passed, 2 skipped), and Android APK builds, identity, permission, and model artifact checks passed. Both emulator jobs also failed; no model inference or Arabic acceptance was reached. Rewrote the verifier as one explicit shell script passed to adb shell run-as ... sh -c, with byte count and SHA-256 diagnostics before the preference write. Added a regression assertion for the verifier invocation. New CI is required; the app-private seed and runtime remain unverified. No physical handset or live file-provider test is claimed.
+
+Next: verify Python compilation and policy tests on the new HEAD, then inspect emulator seed output. Preserve the pinned model checksum and all four Arabic acceptance assertions unchanged.

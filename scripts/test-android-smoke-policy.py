@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 from android_smoke_policy import answer_for_turn
 
 def user(s):
@@ -17,6 +18,20 @@ class TurnAnswerTests(unittest.TestCase):
         self.assertEqual(answer_for_turn([user("ما؟"),answer("ثمانية")],"ما؟"),"ثمانية")
     def test_orphan(self):
         self.assertIsNone(answer_for_turn([answer("old")],"missing"))
+
+class ModelSeedSafetyTests(unittest.TestCase):
+    def test_seed_streams_as_app_uid_without_relaxing_shared_tmp(self):
+        source=Path(__file__).with_name("android-offline-ui-smoke.py").read_text(encoding="utf8")
+        seed=source.split("def seed_candidate_model",1)[1].split("\ndef dump_failure",1)[0]
+        self.assertIn('"exec-in","run-as",PKG',seed)
+        self.assertIn('stdin=source',seed)
+        self.assertIn('sha256sum files/local-model.litertlm',seed)
+        self.assertIn("verify_script",seed)
+        self.assertIn('"sh","-c",verify_script',seed)
+        self.assertIn("actual_bytes=$(wc -c",seed)
+        # Ban actual shell permission changes, not explanatory comments.
+        self.assertNotIn('adb("shell","chmod"',seed)
+        self.assertNotIn('adb("push"',seed)
 
 if __name__=="__main__":
     unittest.main()

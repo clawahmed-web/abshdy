@@ -1,3 +1,5 @@
+Inserted recovery patch R10 follow-up 3: [~] corrects the Python seed-policy matcher (it previously matched an explanatory comment) and adds byte/hash/stderr diagnostics for app-private seed verification. Run 50536017059 passed Node (269 passed, 2 skipped) and Android builds/model/APK/permission checks, but policy test and both emulator seed-verification jobs failed before inference. New CI required. See [PATCH-068-R10.md](PATCH-068-R10.md).
+
 Inserted infrastructure patch: [~] PATCH-068-ENGINE adds a resumable ledger/checkpoint engine, branch/repository/SHA validation before resume, and cloud/Windows hybrid verification. Initial cloud scaffold run passed; new checkpoint-continuity tests await CI. Local Windows runner remains unregistered. See [PATCH-068-ENGINE.md](PATCH-068-ENGINE.md).
 
 # V120 patch sequence — 120 items
@@ -286,3 +288,17 @@ Inserted [PATCH-068-A](PATCH-068-A.md): [~] Android local voice foundation; CI a
 
 
 G6 verification: Develop [49675952386](https://github.com/clawahmed-web/abshdy/actions/runs/49675952386) passed Node (257 passed, 2 skipped, 0 failed), both Android builds and unified APK publication. Real loopback TLS fixture test 158 passed. [Chromium 49675952389](https://github.com/clawahmed-web/abshdy/actions/runs/49675952389) and [OCR 49675952318](https://github.com/clawahmed-web/abshdy/actions/runs/49675952318) passed. [Unified release](https://github.com/clawahmed-web/abshdy/releases/tag/preview-ca827b261fec) includes a 397,259,947-byte APK. Physical handset, live Wikipedia and actual third-party assistant compatibility remain unverified; no automatic ChatGPT app integration.
+
+
+## Latest inserted patch — PATCH-068-R10 seed follow-up (2026-12-19)
+
+- Replaced ineffective chmod-on-shared-temp staging with binary stdin streaming through `adb exec-in run-as com.abshdy.app` directly into app-private storage.
+- Verifies exact 2,659,057,664-byte size and pinned SHA-256 inside app storage before selecting the model.
+- Added a regression test guarding against reintroducing shared-temp chmod/push staging.
+- Prior run [50499023467](https://github.com/clawahmed-web/abshdy/actions/runs/50499023467): Node/backup/Android/model/APK/permission jobs passed; both emulator smoke jobs failed before inference during app-UID copy from shared temp. New CI pending.
+- Branch: `chatgpt/patch-068-r10-exec-in-seed`; latest code/test commit: `71a953e658b9e13ddd9970609065f64a817e7749`. No inference or Arabic acceptance result claimed. Next: verify app-private streaming seed, then run unchanged runtime and Arabic gates.
+
+
+## PATCH-068-R10 current checkpoint
+
+[~] R10 remains a candidate. Run 50570566215 passed Node tests (269 passed, 2 skipped) and Android APK/model/permission checks, but Python smoke compilation failed with a SyntaxError in the new app-private verifier; both emulator smoke jobs failed before inference. Follow-up 4 rewrites the verifier shell script and adds a focused regression assertion. New CI pending. No inference, Arabic quality, handset, or live provider pass is claimed.

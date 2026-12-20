@@ -815,3 +815,8 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 ## 2026-12-19 — PATCH-068-ENGINE checkpoint continuity
 
 Checkpoint resume now validates schema, repository identity, branch and full commit SHA, and reports whether it is resuming the same branch or starting fresh. Added regressions for missing/malformed/foreign checkpoints and branch changes. Engine cloud verification passed in [run 50467640089](https://github.com/clawahmed-web/abshdy/actions/runs/50467640089) and push verification passed in [run 50467656545](https://github.com/clawahmed-web/abshdy/actions/runs/50467656545). The V120 Node tests, backup verification and source packaging passed in [run 50467656534](https://github.com/clawahmed-web/abshdy/actions/runs/50467656534); its Android build and APK checks were still in progress at this checkpoint. Local Windows runner remains unavailable/skipped. No code execution adapter or auto-merge was enabled.
+
+- 2026-12-19: PATCH-068-R10 emulator staging follow-up now streams the pinned model directly to app-private storage with `adb exec-in run-as`, then verifies remote size/hash. Added a regression guard. CI pending; previous emulator jobs failed before inference at shared-temp copy. See `patches/PATCH-068-R10.md`.
+
+
+- 2026-12-20: R10 follow-up 4 fixes the malformed Python verifier block reported by CI 50570566215 and adds a regression assertion. Node and Android packaging checks passed in that run; Python compilation failed and emulator jobs did not reach inference. New CI pending.
