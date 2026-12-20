@@ -241,8 +241,12 @@ type genResult struct {
 }
 
 func focusDockRegionAt18(x, y int) {
-	if dockRegionWidth18 <= 0 || y < 139 || x < dockRegionStartX18 { return }
-	index := (x-dockRegionStartX18)/dockRegionWidth18
+	if len(dockVisibleGroupWidths18) == 0 || y < 139 || x < dockRegionStartX18 { return }
+	offset, index := 0, -1
+	for i, width := range dockVisibleGroupWidths18 {
+		if x >= dockRegionStartX18+offset && x < dockRegionStartX18+offset+width { index = i; break }
+		offset += width
+	}
 	if index < 0 || index >= len(dockVisibleGroupIDs18) { return }
 	id := dockVisibleGroupIDs18[index]
 	// The Studio workspace owns its focused column's interior controls; only
