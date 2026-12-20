@@ -222,8 +222,12 @@ var panelTabDragMoved18 bool
 var panelTabDragKey18 string
 var panelTabDragSource18 string
 var panelTabDragStartX18, panelTabDragStartY18 int
-var dockRegionStartX18, dockRegionWidth18, dockColumns18 = 0, 0, 1
+var dockRegionStartX18, dockColumns18 = 0, 1
 var dockVisibleGroupIDs18 []string
+var dockVisibleGroupWidths18, dockDividerXs18 []int
+var dockColumnResizeActive18 bool
+var dockColumnResizeStartX18, dockColumnResizeLeftStart18, dockColumnResizeRightStart18 int
+var dockColumnResizeLeftID18, dockColumnResizeRightID18 string
 var busy bool
 var font, smallFont uintptr
 var windowW, windowH int
@@ -949,12 +953,40 @@ func draw(dc uintptr, w, h int) {
 
 	left, right, top := layout18.PanelSizesFor18(w, h)
 	dockColumns18 = 1
-	if !layout18.HideProperties && len(layout18.Dock.Groups) > 1 && w >= 1040 {
-		dockColumns18 = 2
-		right = max(right, 500)
-		if w < 1140 { left = min(left, 180) }
+	visibleDockGroups18 := []PanelGroup18(nil)
+	dockVisibleGroupWidths18 = dockVisibleGroupWidths18[:0]
+	dockDividerXs18 = dockDividerXs18[:0]
+	if !layout18.HideProperties {
+		if len(layout18.Dock.Groups) > 1 && w >= 1040 {
+			dockColumns18 = 2
+			if w < 1140 { left = min(left, 180) }
+		}
+		visibleDockGroups18 = VisiblePanelDockGroups18(layout18.Dock, dockColumns18)
+		if len(visibleDockGroups18) == 0 { visibleDockGroups18 = []PanelGroup18{{ID:"main", Tabs:[]string{"generate","edit","layers","model","view","scene"}, Active:"generate", Width:250}} }
+		for _, group := range visibleDockGroups18 {
+			width := group.Width
+			if width == 0 { width = 250 }
+			dockVisibleGroupWidths18 = append(dockVisibleGroupWidths18,width)
+		}
+		if len(dockVisibleGroupWidths18) == 1 {
+			dockVisibleGroupWidths18[0] = max(right,dockVisibleGroupWidths18[0])
+			right = dockVisibleGroupWidths18[0]
+		} else {
+			maxDockWidth := max(480,w-left-8-320)
+			total := 0
+			for _, width := range dockVisibleGroupWidths18 { total += width }
+			excess := max(0,total-maxDockWidth)
+			for i:=len(dockVisibleGroupWidths18)-1;i>=0&&excess>0;i-- {
+				reduce := min(excess,max(0,dockVisibleGroupWidths18[i]-240))
+				dockVisibleGroupWidths18[i] -= reduce
+				excess -= reduce
+			}
+			right = 0
+			for _, width := range dockVisibleGroupWidths18 { right += width }
+		}
+		dockRegionStartX18 = w-right+12
 	} else {
-		dockRegionStartX18, dockRegionWidth18 = 0, 0
+		dockRegionStartX18 = 0
 		dockVisibleGroupIDs18 = dockVisibleGroupIDs18[:0]
 	}
 	vx, vy, vw, vh := left+4, top, w-left-right-8, h-top-32
@@ -1151,15 +1183,15 @@ func draw(dc uintptr, w, h int) {
 		}
 	}
 	if !layout18.HideProperties {
-		visibleGroups := VisiblePanelDockGroups18(layout18.Dock, dockColumns18)
-		if len(visibleGroups) == 0 { visibleGroups = []PanelGroup18{{ID:"main", Tabs:[]string{"generate","edit","layers","model","view","scene"}, Active:"generate"}} }
+		visibleGroups := visibleDockGroups18
 		dockRegionStartX18 = w-right+12
-		dockRegionWidth18 = right/max(1,len(visibleGroups))
 		dockVisibleGroupIDs18 = dockVisibleGroupIDs18[:0]
+		dockDividerXs18 = dockDividerXs18[:0]
 		focusedWorkspacePanel := panel
+		columnOffset := 0
 		for col, group := range visibleGroups {
-			columnWidth := right/max(1,len(visibleGroups))
-			x := dockRegionStartX18+col*columnWidth
+			columnWidth := dockVisibleGroupWidths18[col]
+			x := dockRegionStartX18+columnOffset
 			right := columnWidth
 			panel = group.Active
 			if group.ID == layout18.Dock.FocusedGroup && focusedWorkspacePanel != "" { panel = focusedWorkspacePanel }
@@ -1550,6 +1582,8 @@ func draw(dc uintptr, w, h int) {
 				invalidate()
 			})
 		}
+		columnOffset += columnWidth
+		if col < len(visibleGroups)-1 { dockDividerXs18 = append(dockDividerXs18,dockRegionStartX18+columnOffset) }
 		}
 		focused := panelGroupIndex18(layout18.Dock,layout18.Dock.FocusedGroup)
 		if focused >= 0 { focusedPanelTab18 = PanelTabIndex18(layout18.Dock.Groups[focused].Active) }
