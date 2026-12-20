@@ -1293,11 +1293,17 @@ func draw(dc uintptr, w, h int) {
 			if groupIndex >= 0 {
 				groups := layout18.Dock.Groups
 				if col == 0 {
-					groupWidth := min(24,max(8,(right-24-92-2*(len(groups)-1))/max(1,len(groups))))
-					for i, candidate := range groups {
-						candidate := candidate
-						button(dc,x+i*(groupWidth+2),112,groupWidth,22,string(rune('1'+i)),candidate.ID==layout18.Dock.FocusedGroup,func(){focusDockGroup18(candidate.ID)})
-					}
+					groupIndex := panelGroupIndex18(layout18.Dock,layout18.Dock.FocusedGroup)
+					if groupIndex < 0 { groupIndex = 0 }
+					button(dc,x+2,112,28,22,"<",false,func(){
+						next := PanelDockGroupStep18(layout18.Dock,layout18.Dock.FocusedGroup,-1)
+						if next != "" { focusDockGroup18(next) }
+					})
+					button(dc,x+32,112,28,22,">",false,func(){
+						next := PanelDockGroupStep18(layout18.Dock,layout18.Dock.FocusedGroup,1)
+						if next != "" { focusDockGroup18(next) }
+					})
+					txt(dc,x+66,128,fmt.Sprintf("%d / %d",groupIndex+1,len(groups)),theme.Muted,true)
 					button(dc,x+right-24-88,112,42,22,"Split",false,splitActiveDockPanel18)
 					button(dc,x+right-24-44,112,42,22,"Move",false,moveActiveDockPanel18)
 				} else {
