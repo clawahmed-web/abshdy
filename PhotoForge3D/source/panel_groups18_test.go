@@ -45,3 +45,15 @@ func Test18MoveWithinSingleTabGroupIsSafe(t *testing.T) {
 		t.Fatalf("single-tab same-group move corrupted layout: %+v", got)
 	}
 }
+
+ 
+func Test18DockKeyboardTraversalStaysInsideFocusedGroup(t *testing.T) {
+	s, err := SplitPanelTab18(DefaultPanelDockState18(), "scene", "secondary")
+	if err != nil { t.Fatal(err) }
+	if got := PanelDockTabStep18(s, "scene", 1); got != "scene" { t.Fatalf("single tab group moved to %q", got) }
+	if got := PanelDockTabStep18(s, "generate", 1); got != "generate" { t.Fatalf("ignored invalid current tab: %q", got) }
+	s, err = MovePanelTab18(s, "view", "secondary", 0)
+	if err != nil { t.Fatal(err) }
+	if got := PanelDockTabStep18(s, "view", 1); got != "scene" { t.Fatalf("next focused-group tab = %q", got) }
+	if got := PanelDockTabStep18(s, "scene", -1); got != "view" { t.Fatalf("previous focused-group tab = %q", got) }
+}
