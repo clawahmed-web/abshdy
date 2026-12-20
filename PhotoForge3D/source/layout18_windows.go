@@ -78,7 +78,7 @@ func beginLayoutDrag18(x, y int) bool {
 	kind := -1
 	if !layout18.HideReferences && absLayout18(x-left) <= 5 && y >= 43 && y < h-30 {
 		kind = 0
-	} else if !layout18.HideProperties && dockColumns18 < 2 && absLayout18(x-(w-right)) <= 5 && y >= 43 && y < h-30 {
+	 } else if !layout18.HideProperties && absLayout18(x-(w-right)) <= 5 && y >= 43 && y < h-30 {
 		kind = 1
 	} else if !layout18.HideShelf && absLayout18(y-top) <= 5 && x > left+4 && x < w-right-4 {
 		kind = 2
@@ -101,8 +101,30 @@ func updateLayoutDrag18(x, y int) {
 		maxWidth := min(360, layoutDragWidth18-8-right-420)
 		l.LeftWidth = max(180, min(maxWidth, x))
 	case 1:
-		maxWidth := min(440, layoutDragWidth18-8-left-420)
-		l.RightWidth = max(240, min(maxWidth, layoutDragWidth18-x))
+		if dockColumns18 >= 2 && len(dockVisibleGroupIDs18) >= 2 {
+			maxDock := max(480,layoutDragWidth18-left-8-320)
+			total := max(480,min(maxDock,layoutDragWidth18-x))
+			li := panelGroupIndex18(l.Dock,dockVisibleGroupIDs18[0])
+			ri := panelGroupIndex18(l.Dock,dockVisibleGroupIDs18[1])
+			if li >= 0 && ri >= 0 {
+				leftStart,rightStart := l.Dock.Groups[li].Width,l.Dock.Groups[ri].Width
+				if leftStart == 0 { leftStart=250 }
+				if rightStart == 0 { rightStart=250 }
+				startTotal := leftStart+rightStart
+				leftWidth := leftStart*total/max(1,startTotal)
+				leftWidth = max(240,min(400,leftWidth))
+				rightWidth := total-leftWidth
+				if rightWidth < 240 { rightWidth=240; leftWidth=total-rightWidth }
+				if rightWidth > 400 { rightWidth=400; leftWidth=total-rightWidth }
+				if leftWidth < 240 { leftWidth=240; rightWidth=total-leftWidth }
+				if leftWidth > 400 { leftWidth=400; rightWidth=total-leftWidth }
+				l.Dock.Groups[li].Width=leftWidth
+				l.Dock.Groups[ri].Width=rightWidth
+			}
+		} else {
+			maxWidth := min(440, layoutDragWidth18-8-left-420)
+			l.RightWidth = max(240, min(maxWidth, layoutDragWidth18-x))
+		}
 	case 2:
 		l.TopHeight = max(158, min(240, y))
 	}
@@ -131,7 +153,7 @@ func drawLayoutSplitters18(dc uintptr, w, h, left, right, top int) {
 			fill(dc, R(left-1, y, 2, 2), grip)
 		}
 	}
-	if !layout18.HideProperties && dockColumns18 < 2 {
+	if !layout18.HideProperties {
 		x := w-right
 		fill(dc, R(x-2, 43, 4, h-73), 0x303842)
 		for y := h/2-12; y <= h/2+12; y += 6 {
