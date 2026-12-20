@@ -31,7 +31,18 @@ internal class LocalVoice(
     private var activeSpeech: String? = null
     private var speechCompletion: ((Boolean)->Unit)?=null
     private var lastEvent="idle"
-    fun diagnostics():String = "TTS ready: $ready; speech event: $lastEvent" 
+    fun diagnostics():String = "TTS ready: $ready; speech event: $lastEvent"
+    fun offlineVoiceAvailability(language:String):String {
+        val engine=tts ?: return "not initialized"
+        if(!ready)return "engine not ready"
+        return runCatching {
+            engine.voices.orEmpty().filter {
+                it.locale.language==language && !it.isNetworkConnectionRequired &&
+                    !it.features.orEmpty().contains("notInstalled")
+            }.sortedByDescending { it.quality }.firstOrNull()?.let { "available (${it.locale.toLanguageTag()})" }
+                ?: "not installed"
+        }.getOrDefault("status unavailable")
+    }
     private fun clearSpeechState(){
         speechTimeout?.let { main.removeCallbacks(it) };speechTimeout=null
         activeSpeech=null;speechCompletion=null;utterances.clear()
