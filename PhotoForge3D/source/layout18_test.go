@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -84,4 +85,16 @@ func Test18LayoutV2MigrationAndDockPersistence(t *testing.T) {
 	reloaded, err := ReadLayout18(p)
 	if err != nil { t.Fatal(err) }
 	if !reflect.DeepEqual(reloaded.Dock, dock) { t.Fatalf("dock state did not round-trip: %+v", reloaded.Dock) }
+
+	// Older v3 files have no per-group Width field; reading them supplies defaults.
+	legacy := reloaded
+	for i := range legacy.Dock.Groups { legacy.Dock.Groups[i].Width = 0 }
+	legacyBytes, err := json.Marshal(legacy)
+	if err != nil { t.Fatal(err) }
+	if err := os.WriteFile(p, legacyBytes, 0600); err != nil { t.Fatal(err) }
+	migrated, err := ReadLayout18(p)
+	if err != nil { t.Fatal(err) }
+	for _, group := range migrated.Dock.Groups {
+		if group.Width != 250 { t.Fatalf("legacy group width was not defaulted: %+v", group) }
+	}
 }
