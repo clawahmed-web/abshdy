@@ -220,9 +220,13 @@ func moveActiveDockPanel18() {
 		return
 	}
 	key := layout18.Dock.Groups[i].Active
-	target := 0
-	if layout18.Dock.Groups[i].ID == "main" { target = (i+1)%len(layout18.Dock.Groups) }
-	if target == i { setStatus("No other panel group available"); return }
+	target := -1
+	for j, group := range layout18.Dock.Groups {
+		if j == i { continue }
+		if target < 0 || group.ID == "main" { target = j }
+		if group.ID == "main" { break }
+	}
+	if target < 0 { setStatus("No other panel group available"); return }
 	next, err := MovePanelTab18(layout18.Dock, key, layout18.Dock.Groups[target].ID, -1)
 	if err != nil { setStatus(err.Error()); return }
 	layout18.Dock = next
