@@ -3,13 +3,14 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 )
 
 func Test18LayoutSizes(t *testing.T) {
 	l := DefaultLayout18()
 	a, b, c := l.PanelSizes()
-	if a != 205 || b != 270 || c != 158 || l.Version != 2 {
+	if a != 205 || b != 270 || c != 158 || l.Version != 3 {
 		t.Fatal(a, b, c, l.Version)
 	}
 	l.LeftWidth, l.RightWidth, l.TopHeight = 320, 390, 210
@@ -41,24 +42,46 @@ func Test18LayoutPersistenceAndVersionOneMigration(t *testing.T) {
 	l.LeftWidth, l.RightWidth, l.TopHeight = 245, 315, 188
 	if e := SaveLayout18(p, l); e != nil { t.Fatal(e) }
 	got, e := ReadLayout18(p)
-	if e != nil || got != l { t.Fatal(got, e) }
+	if e != nil || !reflect.DeepEqual(got, l) { t.Fatal(got, e) }
 
 	if e = os.WriteFile(p, []byte(`{"Version":1,"HideReferences":true,"HideProperties":false,"HideShelf":true}`), 0600); e != nil { t.Fatal(e) }
 	got, e = ReadLayout18(p)
 	want := DefaultLayout18()
 	want.HideReferences, want.HideShelf = true, true
-	if e != nil || got != want { t.Fatal(got, want, e) }
+	if e != nil || !reflect.DeepEqual(got, want) { t.Fatal(got, want, e) }
 
 	if e = os.WriteFile(p, []byte(`{"Version":9}`), 0600); e != nil { t.Fatal(e) }
 	got, e = ReadLayout18(p)
-	if e == nil || got != DefaultLayout18() { t.Fatal(got, e) }
+	if e == nil || !reflect.DeepEqual(got, DefaultLayout18()) { t.Fatal(got, e) }
 }
 
 func Test18LayoutRejectsUnsafePanelWidths(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "layout.json")
-	if e := SaveLayout18(p, Layout18{Version:2, LeftWidth:1, RightWidth:270, TopHeight:158}); e == nil {
+	if e := SaveLayout18(p, Layout18{Version:3, LeftWidth:1, RightWidth:270, TopHeight:158}); e == nil {
 		t.Fatal("invalid panel width accepted")
 	}
-	if e := os.WriteFile(p, []byte(`{"Version":2,"LeftWidth":9999,"RightWidth":270,"TopHeight":158}`), 0600); e != nil { t.Fatal(e) }
+	if e := os.WriteFile(p, []byte(`{"Version":3,"LeftWidth":9999,"RightWidth":270,"TopHeight":158}`), 0600); e != nil { t.Fatal(e) }
 	if _, e := ReadLayout18(p); e == nil { t.Fatal("unsafe persisted layout accepted") }
+}
+
+func Test18LayoutV2MigrationAndDockPersistence(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "layout.json")
+	if err := os.WriteFile(p, []byte(`{"Version":2,"HideProperties":true,"LeftWidth":250,"RightWidth":330,"TopHeight":190}`), 0600); err != nil { t.Fatal(err) }
+	got, err := ReadLayout18(p)
+	if err != nil { t.Fatal(err) }
+	if got.Version != 3 || !got.HideProperties || got.LeftWidth != 250 || got.RightWidth != 330 || got.TopHeight != 190 {
+		t.Fatalf("v2 migration lost preferences: %+v", got)
+	}
+	if err := SaveLayout18(p, got); err != nil { t.Fatal(err) }
+	loaded, err := ReadLayout18(p)
+	if err != nil { t.Fatal(err) }
+	if !reflect.DeepEqual(loaded.Dock, DefaultPanelDockState18()) { t.Fatalf("default dock not persisted: %+v", loaded.Dock) }
+
+	dock, err := SplitPanelTab18(loaded.Dock, "scene", "secondary")
+	if err != nil { t.Fatal(err) }
+	loaded.Dock = dock
+	if err := SaveLayout18(p, loaded); err != nil { t.Fatal(err) }
+	reloaded, err := ReadLayout18(p)
+	if err != nil { t.Fatal(err) }
+	if !reflect.DeepEqual(reloaded.Dock, dock) { t.Fatalf("dock state did not round-trip: %+v", reloaded.Dock) }
 }
