@@ -60,3 +60,9 @@ Remaining: multi-group visibility/navigation beyond two simultaneous columns, wi
 Previous/Next group controls replace cramped numbered selectors; a current-group index/total is shown. The two-column visible window always contains the focused group and scrolls across a three-group native test. Tabs can be dragged from either visible column and dropped directly before/after another tab.
 CI 50601484718 passed Go x3, Python bridge, Windows x64 build, GUI smoke, and loaded-project/widget/persistence suite across three cycles. Artifact 17356410336; SHA-256 21a77bf2849e7ea6f7ca995213d40735ed1bf0b115569d59ae709d96a99258fd.
 Next: investigate native detached/floating inspector windows and their ownership, focus, close/re-dock, and persistence lifecycle. Keep layout preferences in layout18.json and .pf3d unchanged.
+
+
+### V0.18-Q native floating inspector — accepted
+Float detaches the focused tab into an owned Win32 window rendering the same inspector controls. Dock button and title-bar close reattach it. Detached state persists in layout18.json; app shutdown preserves it and startup recreates the window. Failed restoration safely re-docks. The model currently permits one floating group/window, with at least one docked group always retained. .pf3d is unchanged.
+CI 50603058403 passed Go x3, Python bridge, Windows x64 build, GUI smoke and native loaded-project/widget/persistence tests across three cycles. Artifact 17356722042; SHA-256 c075fbdb4dd5ab20be1eb1cae60df4d64e9477297cbdf549b50b57439d5f026c.
+Next: isolate per-window button/input/HWND state and support multiple floating inspector windows/tabs; then verify close, re-dock and startup restoration for several windows.
