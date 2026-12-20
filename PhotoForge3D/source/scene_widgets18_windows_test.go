@@ -227,6 +227,10 @@ check(dockColumns18 == 2 && len(dockVisibleGroupIDs18) == 2 && len(dockVisibleGr
 	check(layout18.Dock.FocusedGroup=="group-3" && dockVisibleGroupIDs18[0]=="group-2" && dockVisibleGroupIDs18[1]=="group-3","next navigation scrolls visible window to groups two and three")
 	click("<",112)
 	click("<",112)
+	layout18.Dock = DefaultPanelDockState18()
+	saveDockPreferences18()
+	activatePanelTab18("generate")
+	refresh()
 	// Ctrl+Shift+Arrow traverses inspector tabs and wraps at both ends.
 	u("keybd_event", 0x11, 0, 0, 0)
 	u("keybd_event", 0x10, 0, 0, 0)
