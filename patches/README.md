@@ -297,3 +297,8 @@ G6 verification: Develop [49675952386](https://github.com/clawahmed-web/abshdy/a
 - Added a regression test guarding against reintroducing shared-temp chmod/push staging.
 - Prior run [50499023467](https://github.com/clawahmed-web/abshdy/actions/runs/50499023467): Node/backup/Android/model/APK/permission jobs passed; both emulator smoke jobs failed before inference during app-UID copy from shared temp. New CI pending.
 - Branch: `chatgpt/patch-068-r10-exec-in-seed`; latest code/test commit: `71a953e658b9e13ddd9970609065f64a817e7749`. No inference or Arabic acceptance result claimed. Next: verify app-private streaming seed, then run unchanged runtime and Arabic gates.
+
+
+## PATCH-068-R10 current checkpoint
+
+[~] R10 remains a candidate. Run 50570566215 passed Node tests (269 passed, 2 skipped) and Android APK/model/permission checks, but Python smoke compilation failed with a SyntaxError in the new app-private verifier; both emulator smoke jobs failed before inference. Follow-up 4 rewrites the verifier shell script and adds a focused regression assertion. New CI pending. No inference, Arabic quality, handset, or live provider pass is claimed.
