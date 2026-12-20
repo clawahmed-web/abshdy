@@ -46,10 +46,10 @@ func Test18MovePanelTabSameGroupBeforeAndAfter(t *testing.T) {
 	}
 	before, err := MovePanelTab18(after, "edit", "main", 1)
 	if err != nil { t.Fatal(err) }
-	if !reflect.DeepEqual(before.Groups[0].Tabs, original.Groups[0].Tabs) {
+	if !slices.Equal(before.Groups[0].Tabs, original.Groups[0].Tabs) {
 		t.Fatalf("move before target did not restore order: got %v want %v", before.Groups[0].Tabs, original.Groups[0].Tabs)
 	}
-	if !reflect.DeepEqual(original.Groups[0].Tabs, []string{"generate", "edit", "layers", "model", "view", "scene"}) {
+	if !slices.Equal(original.Groups[0].Tabs, []string{"generate", "edit", "layers", "model", "view", "scene"}) {
 		t.Fatalf("input state mutated: %v", original.Groups[0].Tabs)
 	}
 }
