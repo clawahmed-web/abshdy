@@ -139,3 +139,16 @@ func ActivatePanelTabInGroup18(state PanelDockState18, groupID, key string) (Pan
 	out.FocusedGroup = groupID
 	return out, nil
 }
+
+ 
+// PanelDockTabStep18 traverses only the tabs in the currently focused group.
+func PanelDockTabStep18(state PanelDockState18, current string, delta int) string {
+	i := panelGroupIndex18(state, state.FocusedGroup)
+	if i < 0 || delta == 0 { return current }
+	tabs := state.Groups[i].Tabs
+	at := panelGroupContains18(state.Groups[i], current)
+	if at < 0 || len(tabs) == 0 { return current }
+	next := (at + delta%len(tabs)) % len(tabs)
+	if next < 0 { next += len(tabs) }
+	return tabs[next]
+}
