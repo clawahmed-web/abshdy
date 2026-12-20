@@ -169,6 +169,16 @@ func VisiblePanelDockGroups18(state PanelDockState18, maxVisible int) []PanelGro
 	return out
 }
 
+// PanelDockGroupStep18 cycles focus between dock groups without moving tabs.
+func PanelDockGroupStep18(state PanelDockState18, current string, delta int) string {
+	if ValidatePanelDockState18(state) != nil || len(state.Groups) == 0 { return "" }
+	index := panelGroupIndex18(state,current)
+	if index < 0 { return "" }
+	next := (index+delta)%len(state.Groups)
+	if next < 0 { next += len(state.Groups) }
+	return state.Groups[next].ID
+}
+
 func PanelDockTabStep18(state PanelDockState18, current string, delta int) string {
 	i := panelGroupIndex18(state, state.FocusedGroup)
 	if i < 0 || delta == 0 { return current }
