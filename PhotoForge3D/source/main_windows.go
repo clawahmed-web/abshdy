@@ -946,9 +946,9 @@ func draw(dc uintptr, w, h int) {
 
 	left, right, top := layout18.PanelSizesFor18(w, h)
 	dockColumns18 = 1
-	if !layout18.HideProperties && len(layout18.Dock.Groups) > 1 && w >= 1180 {
+	if !layout18.HideProperties && len(layout18.Dock.Groups) > 1 && w >= 1040 {
 		dockColumns18 = 2
-		right = max(right, 520)
+		right = max(right, 500)
 	} else {
 		dockRegionStartX18, dockRegionWidth18 = 0, 0
 		dockVisibleGroupIDs18 = dockVisibleGroupIDs18[:0]
