@@ -1159,6 +1159,7 @@ func draw(dc uintptr, w, h int) {
 			right := columnWidth
 			panel = group.Active
 			if panel == "scene" { panel = "studio15" }
+			if group.ID == layout18.Dock.FocusedGroup && focusedWorkspacePanel == "studio15" && group.Active != "scene" { panel = "studio15" }
 			dockVisibleGroupIDs18 = append(dockVisibleGroupIDs18,group.ID)
 			txt(dc,x,57,"WORKSPACE / INSPECTOR",theme.Muted,false)
 			txt(dc,x,85,"  Collection",0xc3cbd6,true)
@@ -1183,7 +1184,7 @@ func draw(dc uintptr, w, h int) {
 					key,i := key,i
 					label := map[string]string{"generate":"Gen","edit":"Edit","layers":"Layers","model":"Model","view":"View","scene":"Scene"}[key]
 					offset,span := Slot18(right-24,len(group.Tabs),i)
-					tabButton18(dc,x+offset,149,span,27,label,panelTabActive18(key),func(){
+					tabButton18(dc,x+offset,149,span,27,label,key==group.Active,func(){
 						focusDockGroup18(group.ID)
 						focusedPanelTab18=PanelTabIndex18(key)
 						persistDockActivePanel18(key)
