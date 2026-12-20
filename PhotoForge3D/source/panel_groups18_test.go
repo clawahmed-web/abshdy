@@ -54,6 +54,19 @@ func Test18MovePanelTabSameGroupBeforeAndAfter(t *testing.T) {
 	}
 }
 
+func Test18DockGroupKeyboardFocusWraps(t *testing.T) {
+	s := DefaultPanelDockState18()
+	s,err:=SplitPanelTab18(s,"scene","second")
+	if err!=nil { t.Fatal(err) }
+	s,err=SplitPanelTab18(s,"view","third")
+	if err!=nil { t.Fatal(err) }
+	if got:=PanelDockGroupStep18(s,"main",1);got!="second"{t.Fatalf("next group=%q",got)}
+	if got:=PanelDockGroupStep18(s,"second",1);got!="third"{t.Fatalf("third group=%q",got)}
+	if got:=PanelDockGroupStep18(s,"third",1);got!="main"{t.Fatalf("forward wrap=%q",got)}
+	if got:=PanelDockGroupStep18(s,"main",-1);got!="third"{t.Fatalf("backward wrap=%q",got)}
+	if got:=PanelDockGroupStep18(s,"missing",1);got!=""{t.Fatalf("invalid focus=%q",got)}
+}
+
 func Test18DockGroupWidthValidation(t *testing.T) {
 	s := DefaultPanelDockState18()
 	s.Groups[0].Width = 239
