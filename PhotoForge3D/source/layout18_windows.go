@@ -260,7 +260,6 @@ func moveActiveDockPanel18() {
 }
 
 func floatActiveDockPanel18() {
-	if floatingWindow18 != 0 { setStatus("Only one floating inspector window is supported currently"); return }
 	i:=panelGroupIndex18(layout18.Dock,layout18.Dock.FocusedGroup)
 	if i<0 { return }
 	key:=layout18.Dock.Groups[i].Active
@@ -272,19 +271,17 @@ func floatActiveDockPanel18() {
 	next,err:=DetachPanelTab18(layout18.Dock,key,groupID)
 	if err!=nil { setStatus(err.Error()); return }
 	layout18.Dock=next
-	floatingGroupID18=groupID
 	saveDockPreferences18()
 	if sourceIndex:=panelGroupIndex18(layout18.Dock,layout18.Dock.FocusedGroup);sourceIndex>=0 {
 		activatePanelTab18(layout18.Dock.Groups[sourceIndex].Active)
 	}
-	if !createFloatingInspector18() {
+	if !createFloatingInspector18(groupID) {
 		if restored,e:=DockPanelGroup18(layout18.Dock,groupID);e==nil {
 			layout18.Dock=restored
 			if restoredIndex:=panelGroupIndex18(layout18.Dock,groupID);restoredIndex>=0 {
 				activatePanelTab18(layout18.Dock.Groups[restoredIndex].Active)
 			}
 		}
-		floatingGroupID18=""
 		saveDockPreferences18()
 		setStatus("Could not create floating inspector window")
 		return
@@ -292,16 +289,14 @@ func floatActiveDockPanel18() {
 	setStatus("Detached "+key+" panel into a floating window")
 }
 
-func dockFloatingPanelGroup18() {
-	if floatingGroupID18=="" { return }
-	groupID:=floatingGroupID18
+func dockFloatingPanelGroup18(groupID string) {
+	if groupID=="" { return }
 	next,err:=DockPanelGroup18(layout18.Dock,groupID)
 	if err!=nil { setStatus(err.Error()); return }
 	layout18.Dock=next
-	floatingGroupID18=""
 	saveDockPreferences18()
 	i:=panelGroupIndex18(layout18.Dock,groupID)
 	if i>=0 { activatePanelTab18(layout18.Dock.Groups[i].Active) }
-	if floatingWindow18!=0 { u("DestroyWindow",floatingWindow18) }
+	if window:=floatingInspectorByGroup18(groupID);window!=nil { u("DestroyWindow",window.HWND) }
 	setStatus("Floating inspector docked")
 }
