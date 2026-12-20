@@ -142,7 +142,7 @@ func Test18NativeSceneWidgets(t *testing.T) {
 	}
 	dragDockTab("Edit", "2")
 	check(panelGroupContains18(layout18.Dock.Groups[0], "edit") < 0 && panelGroupContains18(layout18.Dock.Groups[1], "edit") >= 0 && layout18.Dock.FocusedGroup == "group-2", "drag moves tab into target dock group")
-	click("1",112)
+	// The destination group is focused after the drop, so its Edit tab is visible for the return drag.
 	dragDockTab("Edit", "1")
 	check(panelGroupContains18(layout18.Dock.Groups[0], "edit") >= 0 && panelGroupContains18(layout18.Dock.Groups[1], "edit") < 0 && layout18.Dock.FocusedGroup == "main", "drag moves tab back to original dock group")
 	// Ctrl+Shift+Alt+Arrow moves the active tab across adjacent dock groups.
