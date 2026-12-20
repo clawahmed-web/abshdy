@@ -140,6 +140,31 @@ func Test18NativeSceneWidgets(t *testing.T) {
 		u("SendMessageW", hwnd, 0x202, 0, l2)
 		refresh()
 	}
+	dragDockTabToTab := func(sourceLabel, targetLabel string, after bool) {
+		t.Helper()
+		var source, target Button
+		foundSource, foundTarget := false, false
+		for _, b := range buttons {
+			if b.label == sourceLabel && int(b.r.T) == 149 { source, foundSource = b, true }
+			if b.label == targetLabel && int(b.r.T) == 149 { target, foundTarget = b, true }
+		}
+		if !foundSource || !foundTarget { t.Fatalf("tab reorder source/target missing: %q -> %q", sourceLabel, targetLabel) }
+		x1, y1 := int(source.r.L+source.r.R)/2, int(source.r.T+source.r.B)/2
+		x2 := int(target.r.L+target.r.R)/2
+		if after { x2 = int(target.r.R)-2 } else { x2 = int(target.r.L)+2 }
+		y2 := int(target.r.T+target.r.B)/2
+		l1 := uintptr(uint32(uint16(x1)) | uint32(uint16(y1))<<16)
+		l2 := uintptr(uint32(uint16(x2)) | uint32(uint16(y2))<<16)
+		u("SendMessageW", hwnd, 0x201, 1, l1)
+		if !panelTabDragActive18 { t.Fatal("tab reorder did not capture source") }
+		u("SendMessageW", hwnd, 0x200, 1, l2)
+		u("SendMessageW", hwnd, 0x202, 0, l2)
+		refresh()
+	}
+	dragDockTabToTab("Edit", "Layers", true)
+	check(layout18.Dock.Groups[0].Tabs[1] == "layers" && layout18.Dock.Groups[0].Tabs[2] == "edit", "native drag reorders tab after target")
+	dragDockTabToTab("Edit", "Layers", false)
+	check(layout18.Dock.Groups[0].Tabs[1] == "edit" && layout18.Dock.Groups[0].Tabs[2] == "layers", "native drag reorders tab before target and restores order")
 	dragDockTab("Edit", "2")
 	check(panelGroupContains18(layout18.Dock.Groups[0], "edit") < 0 && panelGroupContains18(layout18.Dock.Groups[1], "edit") >= 0 && layout18.Dock.FocusedGroup == "group-2", "drag moves tab into target dock group")
 	// The destination group is focused after the drop, so its Edit tab is visible for the return drag.
