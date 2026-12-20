@@ -7,6 +7,7 @@ type PanelGroup18 struct {
 	Tabs []string `json:"tabs"`
 	Active string `json:"active"`
 	Width int `json:"width,omitempty"`
+	Detached bool `json:"detached,omitempty"`
 }
 
 type PanelDockState18 struct {
@@ -28,7 +29,7 @@ func DefaultPanelDockState18() PanelDockState18 {
 func clonePanelDockState18(s PanelDockState18) PanelDockState18 {
 	out := PanelDockState18{Version: s.Version, FocusedGroup: s.FocusedGroup, Groups: make([]PanelGroup18, len(s.Groups))}
 	for i, g := range s.Groups {
-		out.Groups[i] = PanelGroup18{ID: g.ID, Active: g.Active, Tabs: append([]string(nil), g.Tabs...), Width: g.Width}
+		out.Groups[i] = PanelGroup18{ID: g.ID, Active: g.Active, Tabs: append([]string(nil), g.Tabs...), Width: g.Width, Detached: g.Detached}
 	}
 	return out
 }
@@ -65,7 +66,11 @@ func ValidatePanelDockState18(s PanelDockState18) error {
 		}
 	}
 	if len(seenTabs) != len(panelGroupKeys18) { return errors.New("panel dock state is missing a panel") }
-	if panelGroupIndex18(s, s.FocusedGroup) < 0 { return errors.New("focused panel group does not exist") }
+	focused := panelGroupIndex18(s, s.FocusedGroup)
+	if focused < 0 || s.Groups[focused].Detached { return errors.New("focused panel group must be docked") }
+	docked := 0
+	for _, g := range s.Groups { if !g.Detached { docked++ } }
+	if docked == 0 { return errors.New("panel dock must retain one docked group") }
 	return nil
 }
 
@@ -109,6 +114,38 @@ func MovePanelTab18(state PanelDockState18, key, targetID string, position int) 
 	group.Active = key
 	out.FocusedGroup = group.ID
 	return out, ValidatePanelDockState18(out)
+}
+
+// DetachPanelTab18 moves one tab into a new floating group while keeping the source docked.
+func DetachPanelTab18(state PanelDockState18, key, newGroupID string) (PanelDockState18, error) {
+	next, err := SplitPanelTab18(state,key,newGroupID)
+	if err != nil { return state,err }
+	i := panelGroupIndex18(next,newGroupID)
+	if i < 0 { return state,errors.New("detached panel group was not created") }
+	next.Groups[i].Detached = true
+	if err := ValidatePanelDockState18(next); err != nil { return state,err }
+	return next,nil
+}
+
+// DockPanelGroup18 reattaches a floating group and focuses it.
+func DockPanelGroup18(state PanelDockState18, groupID string) (PanelDockState18,error) {
+	if err:=ValidatePanelDockState18(state);err!=nil{return state,err}
+	i:=panelGroupIndex18(state,groupID)
+	if i<0||!state.Groups[i].Detached{return state,errors.New("floating panel group does not exist")}
+	out:=clonePanelDockState18(state)
+	out.Groups[i].Detached=false
+	out.FocusedGroup=groupID
+	return out,ValidatePanelDockState18(out)
+}
+
+// ActivatePanelTabInDetachedGroup18 changes a floating group's active tab without stealing dock focus.
+func ActivatePanelTabInDetachedGroup18(state PanelDockState18, groupID,key string)(PanelDockState18,error){
+	if err:=ValidatePanelDockState18(state);err!=nil{return state,err}
+	i:=panelGroupIndex18(state,groupID)
+	if i<0||!state.Groups[i].Detached||panelGroupContains18(state.Groups[i],key)<0{return state,errors.New("panel tab does not belong to a floating group")}
+	out:=clonePanelDockState18(state)
+	out.Groups[i].Active=key
+	return out,nil
 }
 
 func SplitPanelTab18(state PanelDockState18, key, newGroupID string) (PanelDockState18, error) {
@@ -157,26 +194,32 @@ func NormalizePanelDockWidths18(state PanelDockState18) PanelDockState18 {
 
 func VisiblePanelDockGroups18(state PanelDockState18, maxVisible int) []PanelGroup18 {
 	if maxVisible <= 0 || ValidatePanelDockState18(state) != nil { return nil }
-	count := min(maxVisible, len(state.Groups))
+	docked:=make([]PanelGroup18,0,len(state.Groups))
+	for _,g:=range state.Groups{if !g.Detached{docked=append(docked,g)}}
+	count := min(maxVisible, len(docked))
 	start := 0
-	focused := panelGroupIndex18(state, state.FocusedGroup)
+	focused := -1
+	for i,g:=range docked{if g.ID==state.FocusedGroup{focused=i;break}}
 	if focused >= count { start = focused-count+1 }
 	out := make([]PanelGroup18, count)
 	for i := 0; i < count; i++ {
-		g := state.Groups[start+i]
-		out[i] = PanelGroup18{ID:g.ID, Tabs:append([]string(nil), g.Tabs...), Active:g.Active, Width:g.Width}
+		g := docked[start+i]
+		out[i] = PanelGroup18{ID:g.ID, Tabs:append([]string(nil), g.Tabs...), Active:g.Active, Width:g.Width, Detached:g.Detached}
 	}
 	return out
 }
 
 // PanelDockGroupStep18 cycles focus between dock groups without moving tabs.
 func PanelDockGroupStep18(state PanelDockState18, current string, delta int) string {
-	if ValidatePanelDockState18(state) != nil || len(state.Groups) == 0 { return "" }
-	index := panelGroupIndex18(state,current)
-	if index < 0 { return "" }
-	next := (index+delta)%len(state.Groups)
-	if next < 0 { next += len(state.Groups) }
-	return state.Groups[next].ID
+	if ValidatePanelDockState18(state) != nil || delta==0 { return "" }
+	docked:=make([]string,0,len(state.Groups))
+	for _,g:=range state.Groups{if !g.Detached{docked=append(docked,g.ID)}}
+	index:=-1
+	for i,id:=range docked{if id==current{index=i;break}}
+	if index<0||len(docked)==0{return ""}
+	next := (index+delta)%len(docked)
+	if next < 0 { next += len(docked) }
+	return docked[next]
 }
 
 func PanelDockTabStep18(state PanelDockState18, current string, delta int) string {
