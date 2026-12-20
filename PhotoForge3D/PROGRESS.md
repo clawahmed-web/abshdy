@@ -195,4 +195,15 @@ Next: V0.18-Q — professional workspace visual redesign, tabbed/dockable panel 
 - Native Windows coverage verifies two-column rendering, panel controls in the second column, independent tab activation, Split/Move, inter-group drag, same-group reorder, keyboard navigation, Studio outliner, Paint swatches, and existing loaded-project/persistence checks.
 - CI run 50598757327 passed: three Go regression runs, Python bridge tests, Windows x64 build, native GUI smoke, and loaded-project/widget/persistence tests across three cycles. Artifact PhotoForge3D-Windows-x64, ID 17355061853, SHA-256 13eb97819918862dc503589960d876c70e73f4dfd431ff9475aea6fd8d863e04. Release publication correctly skipped on the feature branch.
 - Source head: 573312b08a67da15154544d9baa1abd5a906307d on photoforge-3d-v018-q.
-- Next increment: add adjustable per-column dock widths with layout-file persistence; floating windows remain a later, separately tested feature. .pf3d project data remains untouched.
+- Per-column dock resizing is now implemented and accepted in the V0.18-Q entry below. Floating windows remain a later, separately tested feature. .pf3d project data remains untouched.
+
+
+## V0.18-Q — adjustable dock column widths (accepted)
+- Each dock group stores its own Width in layout18.json, default 250 px and validated to 240–400 px. Older v3 layouts without Width are normalized to 250 px on read; save also normalizes legacy zero values.
+- The divider between two visible groups is draggable. Resizing updates both adjacent group widths, redraws the divider, and persists the result in application layout preferences. The .pf3d project format is unchanged.
+- The native Windows test drags the divider by 10 px and verifies both group widths and the new divider position. Layout tests cover width round-trip, legacy migration, and invalid width bounds.
+- The outer Inspector splitter is disabled while two columns are visible so it cannot steal clicks from the first column's header controls; the per-column divider handles resizing. Single-column mode retains the outer splitter.
+- CI run 50599551147 passed: three Go regression runs, Python bridge tests, Windows x64 build, native GUI smoke, and loaded-project/widget/persistence tests across three cycles. Artifact PhotoForge3D-Windows-x64, ID 17355246456, SHA-256 f137a66d51a5a35396fe9554c2e601bb805238d6d55e387db055bdb4892b759b. Release publication correctly skipped on the feature branch.
+- Source commit: 2d594477674d90516b511e1679e73e8b34bb3b0f on photoforge-3d-v018-q.
+- Remaining limits: at most two groups are visible simultaneously; group widths remain bounded to 240–400 px and the current divider preserves combined dock width. Floating/detached windows and broader hardware/AI validation remain unimplemented.
+- Next: improve total dock-area resizing and multi-group navigation, then separately scope floating windows. Keep .pf3d project data untouched.
