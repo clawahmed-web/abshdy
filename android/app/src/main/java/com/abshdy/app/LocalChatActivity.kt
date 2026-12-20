@@ -1767,13 +1767,26 @@ class LocalChatActivity : Activity() {
             } ?: throw IllegalArgumentException()
             require(count in 1..maxModelBytes && (expected==null || expected==count))
             val sha256=digest.digest().joinToString("") { "%02x".format(it) }
+
+            // Release the current runtime before validating the candidate to avoid holding
+            // two large model allocations. The current model file is not touched yet.
             engine?.close(); engine=null
+            val candidate=Engine(EngineConfig(
+                modelPath=temp.absolutePath,
+                backend=Backend.CPU(),
+                visionBackend=null,
+                cacheDir=cacheDir.absolutePath
+            ))
+            try { candidate.initialize() } finally { candidate.close() }
+
+            // Only a model that the installed LiteRT-LM runtime can initialize may replace
+            // the existing model. The move is atomic, so a failed import keeps the old file.
             Files.move(temp.toPath(),model.toPath(),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING)
             prefs.edit().putString("model_filename",name).apply()
-            val kind=if(LocalModelCatalog.isTextOnly(name)) "نموذج نصي؛ الصور وOCR غير مدعومين." else "التوافق سيُختبر عند أول تشغيل."
-            finishWork("تم الاستيراد: "+name+" • "+(count/1024/1024)+" MiB • SHA-256 "+sha256.take(16)+"…" + "\n" + kind)
+            val kind=if(LocalModelCatalog.isTextOnly(name)) "نموذج نصي؛ الصور وOCR غير مدعومين." else "تم التحقق من تحميل النموذج؛ دعم الرؤية يُختبر عند الاستخدام."
+            finishWork("تم الاستيراد والتحقق: "+name+" • "+(count/1024/1024)+" MiB • SHA-256 "+sha256.take(16)+"…" + "\n" + kind)
         } catch (_:Exception) {
-            finishWork("تعذر الاستيراد. استخدم ملف .litertlm متوافقًا ومساحة كافية.")
+            finishWork("فشل نسخ النموذج أو تحميله. النموذج السابق لم يُستبدل؛ تحقق من توافق ملف .litertlm والمساحة.")
         } finally { temp.delete() }
     }
     private fun ensureEngine(vision:Boolean):Engine {
