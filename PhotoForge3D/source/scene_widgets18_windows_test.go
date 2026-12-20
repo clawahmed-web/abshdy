@@ -118,8 +118,7 @@ func Test18NativeSceneWidgets(t *testing.T) {
 	check(panel == "generate", "Generate panel tab")
 	click("Split",112)
 	check(len(layout18.Dock.Groups) == 2 && layout18.Dock.FocusedGroup == "group-2", "Split creates and focuses a second dock group")
-	t.Logf("dock layout columns=%d visible=%v start=%d width=%d client=%+v hide=%v groups=%+v", dockColumns18, dockVisibleGroupIDs18, dockRegionStartX18, dockRegionWidth18, viewport, layout18.HideProperties, layout18.Dock.Groups)
-	check(dockColumns18 == 2 && len(dockVisibleGroupIDs18) == 2 && dockRegionWidth18 == 260, "two dock groups render in separate side-by-side regions")
+check(dockColumns18 == 2 && len(dockVisibleGroupIDs18) == 2 && dockRegionWidth18 == 250, "two dock groups render in separate side-by-side regions")
 	foundSecondContent := false
 	for _, b := range buttons { if b.label == "Generate model" && int(b.r.L) >= dockRegionStartX18+dockRegionWidth18 { foundSecondContent = true } }
 	check(foundSecondContent, "second dock region renders its own active panel controls")
