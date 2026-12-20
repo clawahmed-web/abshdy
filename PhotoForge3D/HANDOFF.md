@@ -156,3 +156,12 @@ Next: improve total dock-area resizing and navigation when more than two groups 
 - Source commit 6255176e9f50ae760fb8e7659a862acffed114d6. Continue on photoforge-3d-v018-q only.
 
 Next: improve visibility/navigation for more than two groups and refine width ergonomics. Floating/detached windows remain unimplemented. Keep UI layout in layout18.json and leave .pf3d project data untouched.
+
+
+## V0.18-Q scalable dock group navigation — accepted 2026-12-20
+- Replaced tiny numbered group buttons with Previous/Next controls and a current-group index/total. The visible two-column window always includes the focused group; at group 3 it shows groups 2 and 3.
+- Tabs can be dragged from either visible column and dropped before/after a tab in the other column. Native tests cover three-group creation/navigation and cross-column tab movement.
+- CI 50601484718 passed Go x3, Python bridge, Windows x64 build, native GUI smoke and loaded-project/widget/persistence suite across three cycles. Artifact 17356410336; SHA-256 21a77bf2849e7ea6f7ca995213d40735ed1bf0b115569d59ae709d96a99258fd. Release skipped on feature branch.
+- Source commit 30fa583398c2f6ea1aaa31c6367684bc4123ba4c. Continue only on photoforge-3d-v018-q.
+
+Next: inspect native window ownership, message routing, layout persistence and focus restoration before implementing detached/floating inspector windows. Keep .pf3d unchanged. GPU benchmarks and broad hardware certification remain deferred to Patch 200.
