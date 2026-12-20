@@ -1,3 +1,7 @@
+Inserted recovery patch R17: [~] model import now uses a unique app-private temporary candidate per attempt and reports bounded bilingual copy progress every 32 MiB. Focused static policy checks added; exact-head CI and physical-device acceptance pending. See [PATCH-068-R17.md](PATCH-068-R17.md).
+
+Inserted recovery patch R16: [x] Activity teardown during candidate initialization is guarded before atomic replacement; exact-head run [50655391929](https://github.com/clawahmed-web/abshdy/actions/runs/50655391929) passed Node, Android builds/unit tests and both emulator UI smoke jobs. Physical lifecycle/memory-pressure acceptance remains open. See [PATCH-068-R16.md](PATCH-068-R16.md).
+
 Inserted recovery patch R16: [~] model import now aborts before atomic replacement if the Activity is destroyed during candidate initialization; focused policy test covers the guard. Physical-device lifecycle and memory-pressure acceptance remain open. See [PATCH-068-R16.md](PATCH-068-R16.md).
 
 Inserted recovery patch R15: [~] local model import validates the temporary candidate with LiteRT-LM before atomic replacement; failed candidates preserve the previous model. Focused static policy test is wired into CI; physical ARM64 acceptance remains open. See [PATCH-068-R15.md](PATCH-068-R15.md).
