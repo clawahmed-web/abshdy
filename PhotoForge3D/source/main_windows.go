@@ -1796,7 +1796,7 @@ func drawFloatingInspector18(dc uintptr,w,h int) {
 			if err!=nil { setStatus(err.Error()); return }
 			layout18.Dock=next
 			saveDockPreferences18()
-			activatePanelTab18(key)
+			setStatus("Floating panel: "+labels[key])
 		})
 	}
 	oldPanel:=panel
@@ -1863,8 +1863,14 @@ func floatingWnd18(h uintptr,m uint32,w,l uintptr) uintptr {
 		hwnd=oldHWND
 		return 0
 	case 0x100,0x102:
+		oldPanel:=panel
+		if i:=panelGroupIndex18(layout18.Dock,floatingGroupID18);i>=0 {
+			panel=layout18.Dock.Groups[i].Active
+			if panel=="scene" { panel="studio15" }
+		}
 		hwnd=mainHWND18
 		result:=wnd(mainHWND18,m,w,l)
+		panel=oldPanel
 		hwnd=oldHWND
 		buttons=oldButtons
 		return result
@@ -2357,6 +2363,7 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 		}
 		return 0
 	case 2:
+		if floatingWindow18!=0 { dockFloatingPanelGroup18() }
 		closeGPU18()
 		autosave17()
 		u("PostQuitMessage", 0)
