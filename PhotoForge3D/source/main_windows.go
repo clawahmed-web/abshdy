@@ -1294,9 +1294,8 @@ func draw(dc uintptr, w, h int) {
 				openStudio()
 			})
 			if len(mesh.V)>0 { txt(dc,x,108,"    > PhotoMesh",0xf2b16b,true) } else { txt(dc,x,108,"    (empty)",0x8c96a4,true) }
-			groupIndex := panelGroupIndex18(layout18.Dock,group.ID)
+			groupIndex := DockedPanelGroupIndex18(layout18.Dock,group.ID)
 			if groupIndex >= 0 {
-				groups := layout18.Dock.Groups
 				if col == 0 {
 					groupIndex := DockedPanelGroupIndex18(layout18.Dock,layout18.Dock.FocusedGroup)
 					if groupIndex < 0 { groupIndex = 0 }
