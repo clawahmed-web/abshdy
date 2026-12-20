@@ -154,3 +154,23 @@ func drawLayout18(dc uintptr, x, y, width int) {
 		}
 	}
 }
+
+ 
+// persistDockActivePanel18 keeps the selected inspector tab in app preferences,
+// independently from .pf3d project data. Existing groups are respected.
+func persistDockActivePanel18(key string) {
+	for _, group := range layout18.Dock.Groups {
+		if panelGroupContains18(group, key) >= 0 {
+			next, err := ActivatePanelTabInGroup18(layout18.Dock, group.ID, key)
+			if err != nil { setStatus("Panel selection not saved: " + err.Error()); return }
+			layout18.Dock = next
+			if root, e := runtimeRoot(); e == nil {
+				if e = SaveLayout18(filepath.Join(root, "layout18.json"), layout18); e != nil {
+					setStatus("Panel selection changed; preferences not saved: " + e.Error())
+				}
+			}
+			return
+		}
+	}
+	setStatus("Panel is not assigned to a dock group")
+}
