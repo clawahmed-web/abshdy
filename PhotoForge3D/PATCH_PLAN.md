@@ -42,3 +42,9 @@ Next development increment after V0.18-H: V0.18-I loaded textured fixture functi
 Accepted: two simultaneous side-by-side dock columns with focused two-group visibility window, group-specific tab/content input routing, Split/Move focus correctness, workspace-to-dock active-page synchronization, inter-group drag and same-group reorder. CI 50598757327 passed all Linux/Windows/native checks across three cycles; Windows artifact 17355061853 (SHA-256 13eb97819918862dc503589960d876c70e73f4dfd431ff9475aea6fd8d863e04).
 
 Next Q increment: resizable per-column widths persisted in layout18.json. Keep .pf3d untouched. Floating/detached windows remain unimplemented and must not be claimed until separately built and tested. Current two-column view threshold is 1040 px client width; narrower layouts fall back to one visible inspector group.
+
+
+### V0.18-Q adjustable dock widths — accepted
+Per-group widths are persisted in layout18.json (default 250 px, bounds 240–400 px), with migration for prior v3 files lacking the field. The visible inter-column divider resizes adjacent groups and persists the change; .pf3d remains untouched. Native resize and layout round-trip/migration tests pass.
+CI 50599551147 passed Go x3, Python bridge, Windows x64 build, native GUI smoke, and loaded-project/widget/persistence suite across three cycles. Artifact 17355246456; SHA-256 f137a66d51a5a35396fe9554c2e601bb805238d6d55e387db055bdb4892b759b.
+Remaining: expand total dock-area resizing range, improve navigation across >2 groups, and implement floating windows only as a separately tested feature.
