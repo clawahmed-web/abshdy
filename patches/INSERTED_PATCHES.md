@@ -443,3 +443,13 @@ Replaced shared `/data/local/tmp` file staging with an app-UID stdin stream via 
 The latest push workflow [50570566215](https://github.com/clawahmed-web/abshdy/actions/runs/50570566215) exposed a Python SyntaxError in the newly added app-private verifier before the Python policy tests could run. Node tests passed (269 passed, 2 skipped), and Android APK builds, identity, permission, and model artifact checks passed. Both emulator jobs also failed; no model inference or Arabic acceptance was reached. Rewrote the verifier as one explicit shell script passed to adb shell run-as ... sh -c, with byte count and SHA-256 diagnostics before the preference write. Added a regression assertion for the verifier invocation. New CI is required; the app-private seed and runtime remain unverified. No physical handset or live file-provider test is claimed.
 
 Next: verify Python compilation and policy tests on the new HEAD, then inspect emulator seed output. Preserve the pinned model checksum and all four Arabic acceptance assertions unchanged.
+
+
+
+## Inserted PATCH-068-R10 follow-up 5 — absolute app-private storage paths (2026-12-20)
+
+- Inspected failed emulator job logs from [50602027176](https://github.com/clawahmed-web/abshdy/actions/runs/50602027176): run-as shell executed with / as its working directory, making the relative files/local-model.litertlm verifier target resolve to /files/....
+- Updated the emulator-only seed helper to write, measure, hash and select the model using explicit /data/user/0/com.abshdy.app/files/local-model.litertlm and /data/user/0/com.abshdy.app/shared_prefs/local_chat.xml paths. Shared storage permissions remain untouched.
+- Extended the policy regression test to require the absolute app-data target and verify/hash/preference paths.
+- Run 50602027176 passed Node (269 passed, 2 skipped), Python compile/policy, backup, Android builds, APK identity/permissions and model artifact checks; emulator jobs failed before inference. New branch CI pending. No model inference, Arabic quality, physical handset or live provider test is claimed.
+- Branch: chatgpt/patch-068-r10-absolute-appdata. Resume by checking CI, then confirm exact app-private byte count and SHA before running unchanged inference and four Arabic acceptance prompts.
