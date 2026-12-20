@@ -1152,11 +1152,13 @@ func draw(dc uintptr, w, h int) {
 		dockRegionStartX18 = w-right+12
 		dockRegionWidth18 = right/max(1,len(visibleGroups))
 		dockVisibleGroupIDs18 = dockVisibleGroupIDs18[:0]
+		focusedWorkspacePanel := panel
 		for col, group := range visibleGroups {
 			columnWidth := right/max(1,len(visibleGroups))
 			x := dockRegionStartX18+col*columnWidth
 			right := columnWidth
 			panel = group.Active
+			if panel == "scene" { panel = "studio15" }
 			dockVisibleGroupIDs18 = append(dockVisibleGroupIDs18,group.ID)
 			txt(dc,x,57,"WORKSPACE / INSPECTOR",theme.Muted,false)
 			txt(dc,x,85,"  Collection",0xc3cbd6,true)
@@ -1541,10 +1543,8 @@ func draw(dc uintptr, w, h int) {
 		}
 		}
 		focused := panelGroupIndex18(layout18.Dock,layout18.Dock.FocusedGroup)
-		if focused >= 0 {
-			panel = layout18.Dock.Groups[focused].Active
-			focusedPanelTab18 = PanelTabIndex18(panel)
-		}
+		if focused >= 0 { focusedPanelTab18 = PanelTabIndex18(layout18.Dock.Groups[focused].Active) }
+		panel = focusedWorkspacePanel
 	}
 	fill(dc, R(0, h-30, w, 30), theme.Status)
 	fill(dc, R(0, h-30, w, 1), theme.Border)
