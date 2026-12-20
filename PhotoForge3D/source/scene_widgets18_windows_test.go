@@ -198,6 +198,10 @@ check(dockColumns18 == 2 && len(dockVisibleGroupIDs18) == 2 && len(dockVisibleGr
 	check(layout18.Dock.Groups[0].Tabs[0] == "edit" && layout18.Dock.Groups[0].Tabs[1] == "layers", "native drag reorders tab before target and restores order")
 	dragDockTab("Edit", "2")
 	check(panelGroupContains18(layout18.Dock.Groups[0], "edit") < 0 && panelGroupContains18(layout18.Dock.Groups[1], "edit") >= 0 && layout18.Dock.FocusedGroup == "group-2", "drag moves tab into target dock group")
+	dragDockTabToTab("Layers","Gen",true)
+	check(panelGroupContains18(layout18.Dock.Groups[0],"layers") < 0 && panelGroupContains18(layout18.Dock.Groups[1],"layers") >= 0, "drag tab directly onto another column's tab")
+	dragDockTabToTab("Layers","View",false)
+	check(panelGroupContains18(layout18.Dock.Groups[0],"layers") >= 0 && panelGroupContains18(layout18.Dock.Groups[1],"layers") < 0, "drag tab directly back to the first column")
 	// The destination group is focused after the drop, so its Edit tab is visible for the return drag.
 	dragDockTab("Edit", "1")
 	check(panelGroupContains18(layout18.Dock.Groups[0], "edit") >= 0 && panelGroupContains18(layout18.Dock.Groups[1], "edit") < 0 && layout18.Dock.FocusedGroup == "main", "drag moves tab back to original dock group")
