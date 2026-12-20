@@ -1825,6 +1825,26 @@ func createFloatingInspector18() bool {
 	return true
 }
 
+func restoreFloatingInspector18() {
+	if floatingWindow18!=0 { return }
+	for _,group:=range layout18.Dock.Groups {
+		if !group.Detached { continue }
+		floatingGroupID18=group.ID
+		if !createFloatingInspector18() {
+			if restored,err:=DockPanelGroup18(layout18.Dock,group.ID);err==nil {
+				layout18.Dock=restored
+				if i:=panelGroupIndex18(layout18.Dock,group.ID);i>=0 { activatePanelTab18(layout18.Dock.Groups[i].Active) }
+			}
+			floatingGroupID18=""
+			saveDockPreferences18()
+			setStatus("Saved floating panel could not be restored; it was re-docked")
+		} else {
+			setStatus("Restored floating "+group.Active+" panel")
+		}
+		return
+	}
+}
+
 func floatingWnd18(h uintptr,m uint32,w,l uintptr) uintptr {
 	oldHWND,oldButtons:=hwnd,buttons
 	hwnd=h
@@ -2362,7 +2382,7 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 		}
 		return 0
 	case 2:
-		if floatingWindow18!=0 { dockFloatingPanelGroup18() }
+		if floatingWindow18!=0 { u("DestroyWindow",floatingWindow18) }
 		closeGPU18()
 		autosave17()
 		u("PostQuitMessage", 0)
@@ -2401,6 +2421,7 @@ func main() {
 	}
 	u("ShowWindow", hwnd, 5)
 	u("UpdateWindow", hwnd)
+	restoreFloatingInspector18()
 	if path != "" {
 		u("SetWindowTextW", hwnd, str(fmt.Sprintf("PhotoForge 3D | %s | %d triangles | %s", filepath.Base(path), len(mesh.F), gpu18State)))
 	}
