@@ -270,6 +270,9 @@ func floatActiveDockPanel18() {
 	layout18.Dock=next
 	floatingGroupID18=groupID
 	saveDockPreferences18()
+	if sourceIndex:=panelGroupIndex18(layout18.Dock,layout18.Dock.FocusedGroup);sourceIndex>=0 {
+		activatePanelTab18(layout18.Dock.Groups[sourceIndex].Active)
+	}
 	if !createFloatingInspector18() {
 		if restored,e:=DockPanelGroup18(layout18.Dock,groupID);e==nil { layout18.Dock=restored }
 		floatingGroupID18=""
