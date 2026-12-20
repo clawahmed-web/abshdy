@@ -35,6 +35,14 @@ class LocalModelImportPolicyTests(unittest.TestCase):
         self.assertIn("finally { temp.delete() }", body)
         self.assertIn("StandardCopyOption.ATOMIC_MOVE", body)
 
+    def test_destroyed_activity_skips_candidate_allocation(self):
+        start = SOURCE.index("private fun importModel(uri:Uri)")
+        end = SOURCE.index("private fun ensureEngine", start)
+        body = SOURCE[start:end]
+        guard = body.index('if(disposed) throw IllegalStateException("Import cancelled before model validation")')
+        self.assertLess(guard, body.index("engine?.close(); engine=null"))
+        self.assertLess(guard, body.index("candidate.initialize()"))
+
     def test_each_import_uses_an_isolated_temporary_candidate(self):
         start = SOURCE.index("private fun importModel(uri:Uri)")
         end = SOURCE.index("private fun ensureEngine", start)
