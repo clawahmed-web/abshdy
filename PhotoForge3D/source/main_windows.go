@@ -350,22 +350,35 @@ func panelTabDropGroup18(x, y int) string {
 	return ""
 }
 
+func dockGroupIDAtX18(x int) string {
+	offset := 0
+	for i, width := range dockVisibleGroupWidths18 {
+		if i < len(dockVisibleGroupIDs18) && x >= dockRegionStartX18+offset && x < dockRegionStartX18+offset+width {
+			return dockVisibleGroupIDs18[i]
+		}
+		offset += width
+	}
+	return ""
+}
+
 func panelTabDropPosition18(x, y int, draggedKey string) (string, int) {
 	if y < 149 || y > 176 { return "", -1 }
-	groupIndex := panelGroupIndex18(layout18.Dock, layout18.Dock.FocusedGroup)
-	if groupIndex < 0 { return "", -1 }
-	group := layout18.Dock.Groups[groupIndex]
+	targetID := dockGroupIDAtX18(x)
+	targetIndex := panelGroupIndex18(layout18.Dock,targetID)
+	if targetIndex < 0 { return "", -1 }
+	group := layout18.Dock.Groups[targetIndex]
 	labels := map[string]string{"Gen":"generate", "Edit":"edit", "Layers":"layers", "Model":"model", "View":"view", "Scene":"scene"}
 	for _, b := range buttons {
 		if int(b.r.T) != 149 || !in(b.r, x, y) { continue }
-		key := labels[b.label]
-		at := panelGroupContains18(group, key)
+		targetKey := labels[b.label]
+		if targetKey == "" { return "", -1 }
+		at := panelGroupContains18(group,targetKey)
 		if at < 0 { return "", -1 }
 		if x >= int(b.r.L+b.r.R)/2 { at++ }
 		// MovePanelTab18 receives the insertion index after source removal.
-		sourceAt := panelGroupContains18(group, draggedKey)
+		sourceAt := panelGroupContains18(group,draggedKey)
 		if sourceAt >= 0 && sourceAt < at { at-- }
-		return group.ID, at
+		return group.ID,at
 	}
 	return "", -1
 }
