@@ -1797,7 +1797,7 @@ func drawFloatingInspector18(dc uintptr,w,h int,groupID string) {
 	fill(dc,R(0,0,w,38),theme.Topbar)
 	fill(dc,R(0,37,w,1),theme.Border)
 	txt(dc,12,12,"FLOATING INSPECTOR",theme.Text,true)
-	button(dc,w-72,6,60,26,"Dock",false,dockFloatingPanelGroup18)
+	button(dc,w-72,6,60,26,"Dock",false,func(){dockFloatingPanelGroup18(groupID)})
 	i:=panelGroupIndex18(layout18.Dock,groupID)
 	if i<0 { txt(dc,12,82,"Panel group unavailable",theme.Muted,false); return }
 	group:=layout18.Dock.Groups[i]
