@@ -82,6 +82,11 @@ type Button struct {
 
 var buttons []Button
 var hwnd uintptr
+var mainHWND18 uintptr
+var floatingWindow18 uintptr
+var floatingGroupID18 string
+var floatingButtons18 []Button
+var floatingClassRegistered18 bool
 var mesh Mesh
 var refs []Ref
 var camera = Camera{Yaw: 25, Pitch: 18, Zoom: 1}
@@ -425,9 +430,8 @@ func finishPanelTabDrag18(x, y int) {
 }
 
 func invalidate() {
-	if hwnd != 0 {
-		u("InvalidateRect", hwnd, 0, 0)
-	}
+	if mainHWND18 != 0 { u("InvalidateRect", mainHWND18, 0, 0) } else if hwnd != 0 { u("InvalidateRect", hwnd, 0, 0) }
+	if floatingWindow18 != 0 { u("InvalidateRect", floatingWindow18, 0, 0) }
 }
 func setStatus(s string) { status = s; invalidate() }
 func saveUndo() {
@@ -1039,7 +1043,7 @@ func draw(dc uintptr, w, h int) {
 	dockVisibleGroupWidths18 = dockVisibleGroupWidths18[:0]
 	dockDividerXs18 = dockDividerXs18[:0]
 	if !layout18.HideProperties {
-		if len(layout18.Dock.Groups) > 1 && w >= 1040 {
+		if DockedPanelGroupCount18(layout18.Dock) > 1 && w >= 1040 {
 			dockColumns18 = 2
 			if w < 1140 { left = min(left, 180) }
 		}
@@ -1294,7 +1298,7 @@ func draw(dc uintptr, w, h int) {
 			if groupIndex >= 0 {
 				groups := layout18.Dock.Groups
 				if col == 0 {
-					groupIndex := panelGroupIndex18(layout18.Dock,layout18.Dock.FocusedGroup)
+					groupIndex := DockedPanelGroupIndex18(layout18.Dock,layout18.Dock.FocusedGroup)
 					if groupIndex < 0 { groupIndex = 0 }
 					button(dc,x+2,112,28,22,"<",false,func(){
 						next := PanelDockGroupStep18(layout18.Dock,layout18.Dock.FocusedGroup,-1)
@@ -1304,9 +1308,10 @@ func draw(dc uintptr, w, h int) {
 						next := PanelDockGroupStep18(layout18.Dock,layout18.Dock.FocusedGroup,1)
 						if next != "" { focusDockGroup18(next) }
 					})
-					txt(dc,x+66,128,fmt.Sprintf("%d / %d",groupIndex+1,len(groups)),theme.Muted,true)
-					button(dc,x+right-24-88,112,42,22,"Split",false,splitActiveDockPanel18)
-					button(dc,x+right-24-44,112,42,22,"Move",false,moveActiveDockPanel18)
+					txt(dc,x+62,128,fmt.Sprintf("%d/%d",groupIndex+1,DockedPanelGroupCount18(layout18.Dock)),theme.Muted,true)
+					button(dc,x+right-24-122,112,38,22,"Split",false,splitActiveDockPanel18)
+					button(dc,x+right-24-82,112,38,22,"Move",false,moveActiveDockPanel18)
+					button(dc,x+right-24-42,112,40,22,"Float",false,floatActiveDockPanel18)
 				} else {
 					txt(dc,x,112,fmt.Sprintf("DOCK GROUP %d",groupIndex+1),theme.Muted,true)
 				}
