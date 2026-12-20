@@ -138,3 +138,12 @@ Accepted in CI run 50598757327:
 - Artifact PhotoForge3D-Windows-x64: ID 17355061853; SHA-256 13eb97819918862dc503589960d876c70e73f4dfd431ff9475aea6fd8d863e04. Release was skipped correctly on the feature branch.
 
 Next: implement adjustable per-column widths and persist them in layout18.json only. Do not modify .pf3d project schema for UI layout. Floating/detached windows are not implemented. Do not claim GPU hardware benchmarking, live AI inference, or broad compatibility certification; those remain deferred to Patch 200 / later gates.
+
+
+## V0.18-Q resizable dock columns — accepted 2026-12-20
+- Per-group Width is persisted in layout18.json (default 250 px; allowed range 240–400 px). Older v3 layout records without Width migrate to 250 px.
+- Dragging the divider between two visible dock groups changes both adjacent widths and saves preferences. Native Windows test verifies a 10 px resize; layout tests verify round-trip, legacy migration, and validation.
+- CI 50599551147 passed Go x3, Python bridge, Windows x64 build, GUI smoke, and native loaded-project/widget/persistence suite across three cycles. Artifact 17355246456, SHA-256 f137a66d51a5a35396fe9554c2e601bb805238d6d55e387db055bdb4892b759b. Release skipped on feature branch.
+- Source commit 2d594477674d90516b511e1679e73e8b34bb3b0f. Continue on photoforge-3d-v018-q only.
+
+Next: improve total dock-area resizing and navigation when more than two groups exist. Floating/detached windows remain unimplemented. Do not modify .pf3d for UI layout; keep preferences in layout18.json. Do not claim GPU benchmark or live AI inference.
