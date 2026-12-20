@@ -1048,6 +1048,7 @@ func draw(dc uintptr, w, h int) {
 			offset, span := Slot18(right-24, len(PanelTabs18()), i)
 			tabButton18(dc, x+offset, 149, span, 27, tab.Label, panelTabActive18(tab.Key), func() {
 				focusedPanelTab18 = i
+				persistDockActivePanel18(tab.Key)
 				activatePanelTab18(tab.Key)
 			})
 			if focusedPanelTab18 == i { focusPanelTabOutline18(dc, x+offset, 149, span, 27) }
@@ -1801,13 +1802,14 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 			if u("GetAsyncKeyState", 0x10)&0x8000 != 0 && w >= '1' && w <= '6' {
 				if key, ok := PanelTabShortcut18(int(w-'1')); ok {
 					focusedPanelTab18 = int(w-'1')
+					persistDockActivePanel18(key)
 					activatePanelTab18(key)
 					return 0
 				}
 			}
 			if u("GetAsyncKeyState", 0x10)&0x8000 != 0 && (w == 0x25 || w == 0x27) {
 				focusedPanelTab18 = PanelTabStep18(activePanelTabIndex18(), map[uintptr]int{0x25:-1,0x27:1}[w], len(PanelTabs18()))
-				if key, ok := PanelTabShortcut18(focusedPanelTab18); ok { activatePanelTab18(key) }
+				if key, ok := PanelTabShortcut18(focusedPanelTab18); ok { persistDockActivePanel18(key); activatePanelTab18(key) }
 				return 0
 			}
 			if u("GetAsyncKeyState", 0x12)&0x8000 != 0 && (w == 0x25 || w == 0x27) {
