@@ -47,7 +47,10 @@ func Test18NativeSceneWidgets(t *testing.T) {
 	defer func(){g("DeleteObject",font);g("DeleteObject",smallFont);font,smallFont=0,0}()
 	hwnd=u("CreateWindowExW",0,ptr(name),str("PhotoForge widget test"),0x00cf0000,20,20,1280,850,0,0,inst,0)
 	if hwnd==0 {t.Fatal("create native HWND")}
+	mainHWND18=hwnd
 	defer func(){
+		if floatingGroupID18!="" { dockFloatingPanelGroup18() }
+		mainHWND18=0
 		u("DestroyWindow",hwnd)
 		hwnd=0
 		var m msg
