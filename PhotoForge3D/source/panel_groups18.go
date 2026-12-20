@@ -6,6 +6,7 @@ type PanelGroup18 struct {
 	ID string `json:"id"`
 	Tabs []string `json:"tabs"`
 	Active string `json:"active"`
+	Width int `json:"width,omitempty"`
 }
 
 type PanelDockState18 struct {
@@ -19,7 +20,7 @@ var panelGroupKeys18 = []string{"generate", "edit", "layers", "model", "view", "
 func DefaultPanelDockState18() PanelDockState18 {
 	return PanelDockState18{
 		Version: 1,
-		Groups: []PanelGroup18{{ID: "main", Tabs: append([]string(nil), panelGroupKeys18...), Active: "generate"}},
+		Groups: []PanelGroup18{{ID: "main", Tabs: append([]string(nil), panelGroupKeys18...), Active: "generate", Width: 250}},
 		FocusedGroup: "main",
 	}
 }
@@ -27,7 +28,7 @@ func DefaultPanelDockState18() PanelDockState18 {
 func clonePanelDockState18(s PanelDockState18) PanelDockState18 {
 	out := PanelDockState18{Version: s.Version, FocusedGroup: s.FocusedGroup, Groups: make([]PanelGroup18, len(s.Groups))}
 	for i, g := range s.Groups {
-		out.Groups[i] = PanelGroup18{ID: g.ID, Active: g.Active, Tabs: append([]string(nil), g.Tabs...)}
+		out.Groups[i] = PanelGroup18{ID: g.ID, Active: g.Active, Tabs: append([]string(nil), g.Tabs...), Width: g.Width}
 	}
 	return out
 }
@@ -55,7 +56,7 @@ func ValidatePanelDockState18(s PanelDockState18) error {
 	seenTabs := make(map[string]bool, len(panelGroupKeys18))
 	seenGroups := make(map[string]bool, len(s.Groups))
 	for _, g := range s.Groups {
-		if g.ID == "" || seenGroups[g.ID] || len(g.Tabs) == 0 { return errors.New("invalid or empty panel group") }
+		if g.ID == "" || seenGroups[g.ID] || len(g.Tabs) == 0 || (g.Width != 0 && (g.Width < 240 || g.Width > 400)) { return errors.New("invalid or empty panel group") }
 		seenGroups[g.ID] = true
 		if panelGroupContains18(g, g.Active) < 0 { return errors.New("active panel is not in its group") }
 		for _, key := range g.Tabs {
@@ -123,7 +124,7 @@ func SplitPanelTab18(state PanelDockState18, key, newGroupID string) (PanelDockS
 	out := clonePanelDockState18(state)
 	out.Groups[source].Tabs = append(out.Groups[source].Tabs[:at], out.Groups[source].Tabs[at+1:]...)
 	if out.Groups[source].Active == key { out.Groups[source].Active = out.Groups[source].Tabs[min(at, len(out.Groups[source].Tabs)-1)] }
-	out.Groups = append(out.Groups, PanelGroup18{ID: newGroupID, Tabs: []string{key}, Active: key})
+	out.Groups = append(out.Groups, PanelGroup18{ID: newGroupID, Tabs: []string{key}, Active: key, Width: 250})
 	out.FocusedGroup = newGroupID
 	return out, ValidatePanelDockState18(out)
 }
@@ -144,6 +145,16 @@ func ActivatePanelTabInGroup18(state PanelDockState18, groupID, key string) (Pan
 // PanelDockTabStep18 traverses only the tabs in the currently focused group.
 // VisiblePanelDockGroups18 returns a stable window of groups that always includes
 // the focused group. Returned groups are cloned so callers cannot mutate state.
+// NormalizePanelDockWidths18 migrates older v3 dock preferences that predate
+// per-group widths. Zero is the on-disk legacy value; new layouts use 250 px.
+func NormalizePanelDockWidths18(state PanelDockState18) PanelDockState18 {
+	out := clonePanelDockState18(state)
+	for i := range out.Groups {
+		if out.Groups[i].Width == 0 { out.Groups[i].Width = 250 }
+	}
+	return out
+}
+
 func VisiblePanelDockGroups18(state PanelDockState18, maxVisible int) []PanelGroup18 {
 	if maxVisible <= 0 || ValidatePanelDockState18(state) != nil { return nil }
 	count := min(maxVisible, len(state.Groups))
@@ -153,7 +164,7 @@ func VisiblePanelDockGroups18(state PanelDockState18, maxVisible int) []PanelGro
 	out := make([]PanelGroup18, count)
 	for i := 0; i < count; i++ {
 		g := state.Groups[start+i]
-		out[i] = PanelGroup18{ID:g.ID, Tabs:append([]string(nil), g.Tabs...), Active:g.Active}
+		out[i] = PanelGroup18{ID:g.ID, Tabs:append([]string(nil), g.Tabs...), Active:g.Active, Width:g.Width}
 	}
 	return out
 }
