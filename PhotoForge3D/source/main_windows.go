@@ -241,6 +241,9 @@ func focusDockRegionAt18(x, y int) {
 	index := (x-dockRegionStartX18)/dockRegionWidth18
 	if index < 0 || index >= len(dockVisibleGroupIDs18) { return }
 	id := dockVisibleGroupIDs18[index]
+	// The Studio workspace owns its focused column's interior controls; only
+	// crossing into another dock column should change focus while Studio is open.
+	if panel == "studio15" && id == layout18.Dock.FocusedGroup && y >= 182 { return }
 	if layout18.Dock.FocusedGroup != id { focusDockGroup18(id) }
 }
 
