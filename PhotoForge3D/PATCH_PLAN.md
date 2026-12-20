@@ -54,3 +54,9 @@ Remaining: expand total dock-area resizing range, improve navigation across >2 g
 The outer Inspector edge splitter adjusts total dock width proportionally while preserving a 320 px viewport minimum; the internal divider redistributes group widths. Tabs can be dropped directly before/after a tab in another visible group. Preferences remain in layout18.json; .pf3d is untouched.
 CI 50600178779 passed Go x3, Python bridge, Windows x64 build, GUI smoke, and native loaded-project/widget/persistence suite across three cycles. Artifact 17354884951; SHA-256 aaf43648915ccc761d31ff7b22d24a74b85400fe85e21447ae6c00c9e41556b7.
 Remaining: multi-group visibility/navigation beyond two simultaneous columns, width ergonomics, and floating windows as separately tested features.
+
+
+### V0.18-Q scalable multi-group navigation — accepted
+Previous/Next group controls replace cramped numbered selectors; a current-group index/total is shown. The two-column visible window always contains the focused group and scrolls across a three-group native test. Tabs can be dragged from either visible column and dropped directly before/after another tab.
+CI 50601484718 passed Go x3, Python bridge, Windows x64 build, GUI smoke, and loaded-project/widget/persistence suite across three cycles. Artifact 17356410336; SHA-256 21a77bf2849e7ea6f7ca995213d40735ed1bf0b115569d59ae709d96a99258fd.
+Next: investigate native detached/floating inspector windows and their ownership, focus, close/re-dock, and persistence lifecycle. Keep layout preferences in layout18.json and .pf3d unchanged.
