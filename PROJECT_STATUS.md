@@ -1,3 +1,7 @@
+## PATCH-068-R15 — transactional model import candidate
+
+The import flow now validates the temporary `.litertlm` candidate with the installed LiteRT-LM CPU runtime before atomically replacing the current model. Size, free-space, expected-length and SHA-256 checks remain in place. Failed candidate initialization leaves the previous model file untouched and removes the temporary file. A focused static policy test is wired into preview CI. Physical ARM64 import, low-memory behavior and large-model timing remain unverified; see [PATCH-068-R15.md](patches/PATCH-068-R15.md).
+
 ## PATCH-068-R12 — Qwen3-4B offline inference verified; candidate CI green
 
 R12 reconciles the emulator seed-policy test with the exact pinned R10 candidate artifact (2,659,053,760 bytes; SHA-256 `569fe029f51e55b6377f98ebd7f6d26431bc73e1d632034f5389f2fd720da701`). The mismatch was in stale static assertions, not the downloaded model or runtime.
