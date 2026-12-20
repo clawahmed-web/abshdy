@@ -262,7 +262,9 @@ func dockGroupIndexByID18(id string) int {
 func beginDockColumnResize18(x,y int) bool {
 	if y < 139 || y > windowH-30 { return false }
 	for i, divider := range dockDividerXs18 {
-		if abs(x-divider) > 5 || i+1 >= len(dockVisibleGroupIDs18) { continue }
+		delta := x-divider
+		if delta < 0 { delta = -delta }
+		if delta > 5 || i+1 >= len(dockVisibleGroupIDs18) { continue }
 		leftIndex := dockGroupIndexByID18(dockVisibleGroupIDs18[i])
 		rightIndex := dockGroupIndexByID18(dockVisibleGroupIDs18[i+1])
 		if leftIndex < 0 || rightIndex < 0 { return false }
