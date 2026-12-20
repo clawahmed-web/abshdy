@@ -287,7 +287,7 @@ check(dockColumns18 == 2 && len(dockVisibleGroupIDs18) == 2 && len(dockVisibleGr
 			u("SendMessageW",window.HWND,0x201,1,fl)
 		}
 	}
-	check(len(floatingInspectors18)==0 && DockedPanelGroupCount18(layout18.Dock)==5,"second float docks independently")
+	check(len(floatingInspectors18)==0 && DockedPanelGroupCount18(layout18.Dock)==6,"second float docks independently and restores every panel")
 
 	layout18.Dock = DefaultPanelDockState18()
 	saveDockPreferences18()
