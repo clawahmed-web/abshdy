@@ -82,8 +82,8 @@ def verify_history():
     raise AssertionError("Original greeting not visible after scrolling history")
 def seed_candidate_model(model_path):
     path=Path(model_path)
-    expected_bytes=2659057664
-    expected_hash="f0794bc77efeaaf4f7af815f04c483b19b8f2ae4a102cef1b7b760a25848a18e"
+    expected_bytes=2659053760
+    expected_hash="569fe029f51e55b6377f98ebd7f6d26431bc73e1d632034f5389f2fd720da701"
     if not path.is_file() or path.stat().st_size!=expected_bytes:
         raise AssertionError("R10 candidate model has an unexpected file size")
     digest=hashlib.sha256()
