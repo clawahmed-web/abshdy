@@ -19,8 +19,8 @@ class ModelSeedPolicyTests(unittest.TestCase):
         self.assertIn('adb("push",preferences_path,preferences_remote)', SOURCE)
 
     def test_candidate_digest_is_pinned_before_transfer(self):
-        self.assertIn('expected_bytes=2659057664', SOURCE)
-        self.assertIn('f0794bc77efeaaf4f7af815f04c483b19b8f2ae4a102cef1b7b760a25848a18e', SOURCE)
+        self.assertIn('expected_bytes=2659053760', SOURCE)
+        self.assertIn('569fe029f51e55b6377f98ebd7f6d26431bc73e1d632034f5389f2fd720da701', SOURCE)
         self.assertIn('if digest.hexdigest()!=expected_hash:', SOURCE)
 
     def test_non_emulator_is_refused_before_data_clear(self):
