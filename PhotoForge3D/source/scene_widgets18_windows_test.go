@@ -111,6 +111,7 @@ func Test18NativeSceneWidgets(t *testing.T) {
 	// Right-side workspace tabs are direct, keyboard-orderable panel entry points.
 	click("Scene",149)
 	check(panel == "studio15" && studioPage == 3, "Scene panel tab opens the scene outliner")
+	check(layout18.Dock.Groups[0].Active == "scene", "Scene tab selection persists in dock state")
 	click("Edit",149)
 	check(panel == "edit", "Edit panel tab")
 	click("Gen",149)
@@ -120,6 +121,7 @@ func Test18NativeSceneWidgets(t *testing.T) {
 	u("keybd_event", 0x10, 0, 0, 0)
 	key(0x27)
 	check(panel == "edit" && focusedPanelTab18 == PanelTabIndex18("edit"), "keyboard next inspector tab")
+	check(layout18.Dock.Groups[0].Active == "edit", "keyboard selection updates persisted dock state")
 	key(0x25)
 	check(panel == "generate" && focusedPanelTab18 == PanelTabIndex18("generate"), "keyboard previous inspector tab")
 	u("keybd_event", 0x10, 0, 2, 0)
