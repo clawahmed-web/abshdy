@@ -1,3 +1,7 @@
+## PATCH-068-R16 — import lifecycle cancellation
+
+The model-import flow now shows a distinct local compatibility-validation phase and refuses to atomically replace the current model if the Activity is destroyed while the candidate runtime is initializing. The temporary file is cleaned by the existing `finally` path. A static policy assertion covers the teardown guard ordering. Real-device lifecycle and memory-pressure tests remain open; see [PATCH-068-R16.md](patches/PATCH-068-R16.md).
+
 ## PATCH-068-R15 — transactional model import candidate
 
 The import flow now validates the temporary `.litertlm` candidate with the installed LiteRT-LM CPU runtime before atomically replacing the current model. Size, free-space, expected-length and SHA-256 checks remain in place. Failed candidate initialization leaves the previous model file untouched and removes the temporary file. A focused static policy test is wired into preview CI. Physical ARM64 import, low-memory behavior and large-model timing remain unverified; see [PATCH-068-R15.md](patches/PATCH-068-R15.md).
