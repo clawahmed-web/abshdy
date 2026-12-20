@@ -217,6 +217,11 @@ var viewport rect
 var dragging, pan bool
 var lastX, lastY int
 var moved bool
+var panelTabDragActive18 bool
+var panelTabDragMoved18 bool
+var panelTabDragKey18 string
+var panelTabDragSource18 string
+var panelTabDragStartX18, panelTabDragStartY18 int
 var busy bool
 var font, smallFont uintptr
 var windowW, windowH int
@@ -227,6 +232,69 @@ type genResult struct {
 	e              error
 	note           string
 	preserveStudio bool
+}
+
+func beginPanelTabDrag18(x, y int) bool {
+	if panelTabDragActive18 { return false }
+	groupIndex := panelGroupIndex18(layout18.Dock, layout18.Dock.FocusedGroup)
+	if groupIndex < 0 { return false }
+	labels := map[string]string{"Gen":"generate", "Edit":"edit", "Layers":"layers", "Model":"model", "View":"view", "Scene":"scene"}
+	for _, b := range buttons {
+		if int(b.r.T) != 149 || !in(b.r, x, y) { continue }
+		key := labels[b.label]
+		if key == "" || panelGroupContains18(layout18.Dock.Groups[groupIndex], key) < 0 { return false }
+		panelTabDragActive18 = true
+		panelTabDragMoved18 = false
+		panelTabDragKey18 = key
+		panelTabDragSource18 = layout18.Dock.Groups[groupIndex].ID
+		panelTabDragStartX18, panelTabDragStartY18 = x, y
+		u("SetCapture", hwnd)
+		return true
+	}
+	return false
+}
+
+func panelTabDropGroup18(x, y int) string {
+	if y < 112 || y > 134 { return "" }
+	for i, group := range layout18.Dock.Groups {
+		label := string(rune('1' + i))
+		for _, b := range buttons {
+			if b.label == label && int(b.r.T) == 112 && in(b.r, x, y) { return group.ID }
+		}
+	}
+	return ""
+}
+
+func finishPanelTabDrag18(x, y int) {
+	if !panelTabDragActive18 { return }
+	key, source, moved := panelTabDragKey18, panelTabDragSource18, panelTabDragMoved18
+	panelTabDragActive18 = false
+	panelTabDragMoved18 = false
+	panelTabDragKey18 = ""
+	panelTabDragSource18 = ""
+	u("ReleaseCapture")
+	if !moved {
+		if next, err := ActivatePanelTabInGroup18(layout18.Dock, source, key); err == nil {
+			layout18.Dock = next
+			saveDockPreferences18()
+			activatePanelTab18(key)
+		}
+		return
+	}
+	target := panelTabDropGroup18(x, y)
+	if target == "" || target == source {
+		setStatus("Drop the dragged tab onto a different numbered group to move it")
+		return
+	}
+	next, err := MovePanelTab18(layout18.Dock, key, target, -1)
+	if err != nil {
+		setStatus(err.Error())
+		return
+	}
+	layout18.Dock = next
+	saveDockPreferences18()
+	activatePanelTab18(key)
+	setStatus("Moved " + key + " panel to group " + target)
 }
 
 func invalidate() {
@@ -1596,6 +1664,7 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 	case 0x201, 0x204:
 		x, y := xy(l)
 		if m == 0x201 {
+			if beginPanelTabDrag18(x, y) { return 0 }
 			if beginLayoutDrag18(x, y) {
 				dragging = true
 				moved = false
@@ -1703,6 +1772,11 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 		}
 		return 0
 	case 0x200:
+		if panelTabDragActive18 {
+			x, y := xy(l)
+			if abs(x-panelTabDragStartX18)+abs(y-panelTabDragStartY18) >= 5 { panelTabDragMoved18 = true }
+			return 0
+		}
 		if dragging {
 			x, y := xy(l)
 			dx, dy := x-lastX, y-lastY
@@ -1754,6 +1828,11 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 		}
 		return 0
 	case 0x202, 0x205:
+		if panelTabDragActive18 {
+			x, y := xy(l)
+			finishPanelTabDrag18(x, y)
+			return 0
+		}
 		if layoutDrag18 >= 0 {
 			finishLayoutDrag18(true)
 		}
@@ -1775,6 +1854,13 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 		}
 		return 0
 	case 0x215:
+		if panelTabDragActive18 {
+			panelTabDragActive18 = false
+			panelTabDragMoved18 = false
+			panelTabDragKey18 = ""
+			panelTabDragSource18 = ""
+			u("ReleaseCapture")
+		}
 		if layoutDrag18 >= 0 {
 			finishLayoutDrag18(false)
 		}
