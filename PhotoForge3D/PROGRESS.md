@@ -218,4 +218,15 @@ Next: V0.18-Q — professional workspace visual redesign, tabbed/dockable panel 
 - CI run 50601484718 passed: three Go regression runs, Python bridge tests, Windows x64 build, native GUI smoke, and loaded-project/widget/persistence tests across three cycles. Artifact PhotoForge3D-Windows-x64, ID 17356410336, SHA-256 21a77bf2849e7ea6f7ca995213d40735ed1bf0b115569d59ae709d96a99258fd. Release publication correctly skipped on the feature branch.
 - Source commit: 30fa583398c2f6ea1aaa31c6367684bc4123ba4c on photoforge-3d-v018-q.
 - Remaining limits: maximum six logical groups, two simultaneously visible columns, no detached/floating windows. GPU benchmarking, live AI inference and broad hardware certification remain unperformed and deferred to Patch 200.
-- Next: inspect native window ownership/message routing and design a safe detachable inspector window lifecycle without modifying .pf3d project data.
+- Next: extend the single floating inspector to multiple independent floating windows with per-window input/button state, while keeping .pf3d project data untouched.
+
+
+## V0.18-Q — native floating inspector and restart restoration (accepted)
+- Added a real Win32 floating inspector window. The Float action detaches the focused dock tab into a separate owned window and renders that page's existing inspector controls; the main workspace continues with the source group's remaining active tab.
+- Dock button and native title-bar close both reattach the group and restore dock focus. Detached state is persisted in layout18.json; app shutdown closes the owned HWND without clearing the detached preference, and startup recreates the floating window. If restoration fails, the panel is safely re-docked and preferences are saved.
+- The model validates that at least one docked group remains and limits detached groups to one until independent per-window state exists. Floating group IDs are generated uniquely. .pf3d project data remains unchanged.
+- Native Windows tests cover Float, independent floating controls, Dock button, title-bar close, saved detached state, simulated app-window destruction, startup restoration, and re-docking. Go model/layout tests cover detached state validation, single-window limit, visibility, focus invariants and persistence round-trip.
+- CI run 50603058403 passed: three Go regression runs, Python bridge tests, Windows x64 build, native GUI smoke, and loaded-project/widget/persistence tests across three cycles. Artifact PhotoForge3D-Windows-x64, ID 17356722042, SHA-256 c075fbdb4dd5ab20be1eb1cae60df4d64e9477297cbdf549b50b57439d5f026c. Release publication correctly skipped on the feature branch.
+- Source commit: 6f5e20cdd4f15ab990f8152bacb0e2fa8a7e226b on photoforge-3d-v018-q.
+- Remaining limits: one floating window at a time, one detached tab per window, two visible dock columns. Multi-window ownership/input isolation and broader hardware/AI validation remain unimplemented; Patch 200 remains the benchmark/compatibility gate.
+- Next: design independent floating-window contexts and support multiple detached tabs/windows without sharing the global button list or HWND state.
