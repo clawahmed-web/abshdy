@@ -1777,6 +1777,129 @@ func drawInspectorContent18(dc uintptr, x int) {
 		}
 }
 
+func drawFloatingInspector18(dc uintptr,w,h int) {
+	theme:=DefaultTheme18()
+	fill(dc,R(0,0,w,h),theme.Window)
+	fill(dc,R(0,0,w,38),theme.Topbar)
+	fill(dc,R(0,37,w,1),theme.Border)
+	txt(dc,12,12,"FLOATING INSPECTOR",theme.Text,true)
+	button(dc,w-72,6,60,26,"Dock",false,dockFloatingPanelGroup18)
+	i:=panelGroupIndex18(layout18.Dock,floatingGroupID18)
+	if i<0 { txt(dc,12,82,"Panel group unavailable",theme.Muted,false); return }
+	group:=layout18.Dock.Groups[i]
+	labels:=map[string]string{"generate":"Gen","edit":"Edit","layers":"Layers","model":"Model","view":"View","scene":"Scene"}
+	for n,key:=range group.Tabs {
+		key:=key
+		offset,span:=Slot18(w-24,len(group.Tabs),n)
+		tabButton18(dc,12+offset,48,span,28,labels[key],key==group.Active,func(){
+			next,err:=ActivatePanelTabInDetachedGroup18(layout18.Dock,group.ID,key)
+			if err!=nil { setStatus(err.Error()); return }
+			layout18.Dock=next
+			saveDockPreferences18()
+			activatePanelTab18(key)
+		})
+	}
+	oldPanel:=panel
+	panel=group.Active
+	if panel=="scene" { panel="studio15" }
+	drawInspectorContent18(dc,12)
+	panel=oldPanel
+	fill(dc,R(0,h-26,w,26),theme.Status)
+	txt(dc,10,h-19,status,theme.Muted,true)
+}
+
+func createFloatingInspector18() bool {
+	if floatingWindow18!=0 { return false }
+	if !floatingClassRegistered18 {
+		inst,_,_:=kernel.NewProc("GetModuleHandleW").Call(0)
+		name:=wide("PhotoForgeFloatingInspector18")
+		wc:=wndclass{Size:uint32(unsafe.Sizeof(wndclass{})),Style:3,Proc:syscall.NewCallback(floatingWnd18),Instance:inst,Cursor:u("LoadCursorW",0,32512),Class:ptr(name)}
+		if u("RegisterClassExW",ptr(&wc))==0 { return false }
+		floatingClassRegistered18=true
+	}
+	inst,_,_:=kernel.NewProc("GetModuleHandleW").Call(0)
+	name:=wide("PhotoForgeFloatingInspector18")
+	floatingWindow18=u("CreateWindowExW",0x80,ptr(name),str("PhotoForge 3D — Floating Inspector"),0x00cf0000,880,90,330,820,mainHWND18,0,inst,0)
+	if floatingWindow18==0 { return false }
+	u("ShowWindow",floatingWindow18,5)
+	u("UpdateWindow",floatingWindow18)
+	return true
+}
+
+func floatingWnd18(h uintptr,m uint32,w,l uintptr) uintptr {
+	oldHWND,oldButtons:=hwnd,buttons
+	hwnd=h
+	switch m {
+	case 0x0f:
+		var ps paint
+		dc:=u("BeginPaint",h,ptr(&ps))
+		var client rect
+		u("GetClientRect",h,ptr(&client))
+		ww,hh:=int(client.R),int(client.B)
+		if ww>0&&hh>0 {
+			mem:=g("CreateCompatibleDC",dc)
+			bm:=g("CreateCompatibleBitmap",dc,i32(ww),i32(hh))
+			old:=g("SelectObject",mem,bm)
+			buttons=nil
+			drawFloatingInspector18(mem,ww,hh)
+			floatingButtons18=append(floatingButtons18[:0],buttons...)
+			g("BitBlt",dc,0,0,i32(ww),i32(hh),mem,0,0,0x00cc0020)
+			g("SelectObject",mem,old)
+			g("DeleteObject",bm)
+			g("DeleteDC",mem)
+		}
+		u("EndPaint",h,ptr(&ps))
+		buttons=oldButtons
+		hwnd=oldHWND
+		return 0
+	case 0x201:
+		x,y:=xy(l)
+		buttons=floatingButtons18
+		for _,b:=range buttons {
+			if in(b.r,x,y) { b.fn(); break }
+		}
+		if floatingWindow18!=0 { floatingButtons18=append(floatingButtons18[:0],buttons...) }
+		buttons=oldButtons
+		hwnd=oldHWND
+		return 0
+	case 0x100,0x102:
+		hwnd=mainHWND18
+		result:=wnd(mainHWND18,m,w,l)
+		hwnd=oldHWND
+		buttons=oldButtons
+		return result
+	case 0x113:
+		if spinning { camera.Yaw=math.Mod(camera.Yaw+2,360); invalidate() }
+		hwnd=oldHWND
+		buttons=oldButtons
+		return 0
+	case 0x10:
+		dockFloatingPanelGroup18()
+		hwnd=oldHWND
+		buttons=oldButtons
+		return 0
+	case 0x5:
+		invalidate()
+		hwnd=oldHWND
+		buttons=oldButtons
+		return 0
+	case 0x14:
+		hwnd=oldHWND
+		buttons=oldButtons
+		return 1
+	case 2:
+		if floatingWindow18==h { floatingWindow18=0 }
+		floatingButtons18=nil
+		hwnd=oldHWND
+		buttons=oldButtons
+		return 0
+	}
+	result:=u("DefWindowProcW",h,uintptr(m),w,l)
+	hwnd=oldHWND
+	buttons=oldButtons
+	return result
+}
+
 func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 	switch m {
 	case 0x8004:
@@ -2266,6 +2389,7 @@ func main() {
 	if hwnd == 0 {
 		return
 	}
+	mainHWND18 = hwnd
 	if path != "" {
 		applyProject17(startup)
 	}
