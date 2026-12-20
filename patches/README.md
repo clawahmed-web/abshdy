@@ -1,3 +1,5 @@
+Inserted recovery patch R10 follow-up 3: [~] corrects the Python seed-policy matcher (it previously matched an explanatory comment) and adds byte/hash/stderr diagnostics for app-private seed verification. Run 50536017059 passed Node (269 passed, 2 skipped) and Android builds/model/APK/permission checks, but policy test and both emulator seed-verification jobs failed before inference. New CI required. See [PATCH-068-R10.md](PATCH-068-R10.md).
+
 Inserted infrastructure patch: [~] PATCH-068-ENGINE adds a resumable ledger/checkpoint engine, branch/repository/SHA validation before resume, and cloud/Windows hybrid verification. Initial cloud scaffold run passed; new checkpoint-continuity tests await CI. Local Windows runner remains unregistered. See [PATCH-068-ENGINE.md](PATCH-068-ENGINE.md).
 
 # V120 patch sequence — 120 items
