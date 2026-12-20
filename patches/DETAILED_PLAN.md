@@ -1,3 +1,10 @@
+## Latest Android import lifecycle hardening — PATCH-068-R16
+
+- [x] Import UI reports the local runtime-validation phase separately from file copying.
+- [x] Activity teardown during candidate initialization is checked before atomic replacement, preventing a late background import from committing after the screen is destroyed.
+- [x] Static policy test covers the teardown guard ordering.
+- [~] Device-level lifecycle cancellation and memory-pressure testing remain open. See [PATCH-068-R16.md](PATCH-068-R16.md).
+
 ## Latest Android runtime recovery — PATCH-068-R15
 
 - [x] Local model import streams to a private temporary file with size, free-space, expected-length and SHA-256 checks.
