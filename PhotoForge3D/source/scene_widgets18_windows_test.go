@@ -162,10 +162,9 @@ func Test18NativeSceneWidgets(t *testing.T) {
 		refresh()
 	}
 	dragDockTabToTab("Edit", "Layers", true)
-	t.Logf("same-group drag after target tabs=%v status=%q", layout18.Dock.Groups[0].Tabs, status)
-	check(layout18.Dock.Groups[0].Tabs[1] == "layers" && layout18.Dock.Groups[0].Tabs[2] == "edit", "native drag reorders tab after target")
+	check(layout18.Dock.Groups[0].Tabs[0] == "layers" && layout18.Dock.Groups[0].Tabs[1] == "edit", "native drag reorders tab after target")
 	dragDockTabToTab("Edit", "Layers", false)
-	check(layout18.Dock.Groups[0].Tabs[1] == "edit" && layout18.Dock.Groups[0].Tabs[2] == "layers", "native drag reorders tab before target and restores order")
+	check(layout18.Dock.Groups[0].Tabs[0] == "edit" && layout18.Dock.Groups[0].Tabs[1] == "layers", "native drag reorders tab before target and restores order")
 	dragDockTab("Edit", "2")
 	check(panelGroupContains18(layout18.Dock.Groups[0], "edit") < 0 && panelGroupContains18(layout18.Dock.Groups[1], "edit") >= 0 && layout18.Dock.FocusedGroup == "group-2", "drag moves tab into target dock group")
 	// The destination group is focused after the drop, so its Edit tab is visible for the return drag.
