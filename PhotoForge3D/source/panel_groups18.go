@@ -134,11 +134,15 @@ func MovePanelTab18(state PanelDockState18, key, targetID string, position int) 
 
 // DetachPanelTab18 moves one tab into a new floating group while keeping the source docked.
 func DetachPanelTab18(state PanelDockState18, key, newGroupID string) (PanelDockState18, error) {
+	sourceID:=""
+	for _,g:=range state.Groups{if panelGroupContains18(g,key)>=0{sourceID=g.ID;break}}
+	if sourceID==""{return state,errors.New("panel tab does not exist")}
 	next, err := SplitPanelTab18(state,key,newGroupID)
 	if err != nil { return state,err }
 	i := panelGroupIndex18(next,newGroupID)
 	if i < 0 { return state,errors.New("detached panel group was not created") }
 	next.Groups[i].Detached = true
+	next.FocusedGroup=sourceID
 	if err := ValidatePanelDockState18(next); err != nil { return state,err }
 	return next,nil
 }
