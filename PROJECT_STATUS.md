@@ -1,3 +1,7 @@
+## PATCH-068-R17 — isolated model-import candidates and progress
+
+Each model import now writes to its own unique app-private temporary file. This prevents a still-running import worker from an older Activity from colliding with a new Activity's import. Large copies report bilingual progress every 32 MiB, with a percentage when the document provider supplies a size. The SHA-256, size/free-space checks, LiteRT-LM candidate initialization and final atomic replacement remain unchanged. Two focused static policy checks cover unique candidates and bounded progress. R17 exact-head CI is pending; overlapping Activity, real document-provider, low-storage/memory-pressure and physical ARM64 acceptance remain open. See [PATCH-068-R17.md](patches/PATCH-068-R17.md).
+
 ## PATCH-068-R16 — import lifecycle cancellation
 
 The model-import flow now shows a distinct local compatibility-validation phase and refuses to atomically replace the current model if the Activity is destroyed while the candidate runtime is initializing. The temporary file is cleaned by the existing `finally` path. A static policy assertion covers the teardown guard ordering. Real-device lifecycle and memory-pressure tests remain open; see [PATCH-068-R16.md](patches/PATCH-068-R16.md).
