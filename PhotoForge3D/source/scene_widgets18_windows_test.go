@@ -134,6 +134,17 @@ check(dockColumns18 == 2 && len(dockVisibleGroupIDs18) == 2 && len(dockVisibleGr
 	refresh()
 	check(layout18.Dock.Groups[0].Width==startLeftWidth+10 && layout18.Dock.Groups[1].Width==startRightWidth-10, "dock divider resizes adjacent columns")
 	check(!dockColumnResizeActive18 && dockDividerXs18[0]==dividerStart+10, "dock divider releases capture and redraws")
+	outerWidthStart := dockRenderedRightWidth18
+	outerDividerStart := dockRegionStartX18-12
+	ol1 := uintptr(uint32(uint16(outerDividerStart)) | uint32(uint16(220))<<16)
+	ol2 := uintptr(uint32(uint16(outerDividerStart-20)) | uint32(uint16(220))<<16)
+	u("SendMessageW",hwnd,0x201,1,ol1)
+	if layoutDrag18 != 1 { t.Fatalf("outer dock splitter did not capture resize: kind=%d",layoutDrag18) }
+	u("SendMessageW",hwnd,0x200,1,ol2)
+	u("SendMessageW",hwnd,0x202,0,ol2)
+	refresh()
+	check(dockRenderedRightWidth18==outerWidthStart+20, "outer dock splitter expands total dock area")
+	check(layout18.Dock.Groups[0].Width+layout18.Dock.Groups[1].Width==outerWidthStart+20, "outer dock resize persists proportional group widths")
 	click("Gen",149)
 	check(layout18.Dock.FocusedGroup == "group-2" && panel == "generate", "second dock region tab activates its own group")
 	click("Edit",149)
