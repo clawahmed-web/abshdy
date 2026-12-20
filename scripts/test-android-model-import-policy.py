@@ -35,5 +35,23 @@ class LocalModelImportPolicyTests(unittest.TestCase):
         self.assertIn("finally { temp.delete() }", body)
         self.assertIn("StandardCopyOption.ATOMIC_MOVE", body)
 
+    def test_each_import_uses_an_isolated_temporary_candidate(self):
+        start = SOURCE.index("private fun importModel(uri:Uri)")
+        end = SOURCE.index("private fun ensureEngine", start)
+        body = SOURCE[start:end]
+        self.assertIn('File.createTempFile("local-model-", ".import", filesDir)', body)
+        self.assertNotIn('File(filesDir,"local-model.import")', body)
+        self.assertIn("finally { temp.delete() }", body)
+
+    def test_large_import_reports_bounded_copy_progress_before_runtime_validation(self):
+        start = SOURCE.index("private fun importModel(uri:Uri)")
+        end = SOURCE.index("private fun ensureEngine", start)
+        body = SOURCE[start:end]
+        self.assertIn("nextProgressBytes=32L*1024*1024", body)
+        self.assertIn("Copying model:", body)
+        self.assertIn("جارٍ نسخ النموذج:", body)
+        self.assertLess(body.index("Copying model:"), body.index("candidate.initialize()"))
+        self.assertLess(body.index("candidate.initialize()"), body.index("Files.move(temp.toPath(),model.toPath()"))
+
 if __name__ == "__main__":
     unittest.main()
