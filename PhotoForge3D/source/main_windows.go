@@ -1651,6 +1651,10 @@ func draw(dc uintptr, w, h int) {
 		columnOffset += columnWidth
 		if col < len(visibleGroups)-1 { dockDividerXs18 = append(dockDividerXs18,dockRegionStartX18+columnOffset) }
 		}
+		for _, dividerX := range dockDividerXs18 {
+			fill(dc,R(dividerX-2,139,4,h-169),theme.Border)
+			fill(dc,R(dividerX-1,139,2,h-169),theme.Accent)
+		}
 		focused := panelGroupIndex18(layout18.Dock,layout18.Dock.FocusedGroup)
 		if focused >= 0 { focusedPanelTab18 = PanelTabIndex18(layout18.Dock.Groups[focused].Active) }
 		panel = focusedWorkspacePanel
