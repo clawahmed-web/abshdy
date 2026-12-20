@@ -1,6 +1,6 @@
 package main
 
-import "testing"
+import ("slices"; "testing")
 
 func Test18DefaultPanelDockStateIsComplete(t *testing.T) {
  s:=DefaultPanelDockState18()
@@ -41,7 +41,7 @@ func Test18MovePanelTabSameGroupBeforeAndAfter(t *testing.T) {
 	after, err := MovePanelTab18(original, "edit", "main", 2)
 	if err != nil { t.Fatal(err) }
 	wantAfter := []string{"generate", "layers", "edit", "model", "view", "scene"}
-	if !reflect.DeepEqual(after.Groups[0].Tabs, wantAfter) {
+	if !slices.Equal(after.Groups[0].Tabs, wantAfter) {
 		t.Fatalf("move after target: got %v want %v", after.Groups[0].Tabs, wantAfter)
 	}
 	before, err := MovePanelTab18(after, "edit", "main", 1)
