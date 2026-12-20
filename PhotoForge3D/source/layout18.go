@@ -11,14 +11,15 @@ type Layout18 struct {
 	Version int
 	HideReferences, HideProperties, HideShelf bool
 	LeftWidth, RightWidth, TopHeight int
+	Dock PanelDockState18 `json:"Dock,omitempty"`
 }
 
 func DefaultLayout18() Layout18 {
-	return Layout18{Version: 2, LeftWidth: 205, RightWidth: 270, TopHeight: 158}
+	return Layout18{Version: 3, LeftWidth: 205, RightWidth: 270, TopHeight: 158, Dock: DefaultPanelDockState18()}
 }
 
 func validLayout18(l Layout18) bool {
-	return l.Version == 2 &&
+	return l.Version == 3 && ValidatePanelDockState18(l.Dock) == nil &&
 		l.LeftWidth >= 180 && l.LeftWidth <= 360 &&
 		l.RightWidth >= 240 && l.RightWidth <= 440 &&
 		l.TopHeight >= 158 && l.TopHeight <= 240
@@ -72,10 +73,22 @@ func ReadLayout18(path string) (Layout18, error) {
 	if e = json.Unmarshal(b, &out); e != nil { return l, e }
 	if out.Version == 1 {
 		// Migrate the original visibility-only layout without losing user choices.
-		out.Version = 2
+		out.Version = 3
 		out.LeftWidth, out.RightWidth, out.TopHeight = 205, 270, 158
+		out.Dock = DefaultPanelDockState18()
 		return out, nil
 	}
+	if out.Version == 2 {
+		// Version 2 stored splitter sizes but had no panel-group model.
+		out.Version = 3
+		out.Dock = DefaultPanelDockState18()
+		return out, nil
+	}
+	if out.Version == 3 && out.Dock.Version == 0 {
+		// Tolerate a partially written v3 layout by restoring only dock defaults.
+		out.Dock = DefaultPanelDockState18()
+	}
+
 	if !validLayout18(out) {
 		return l, errors.New("Unsupported or invalid layout settings")
 	}
