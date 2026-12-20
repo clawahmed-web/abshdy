@@ -90,6 +90,9 @@ func Test18DockRejectsDetachingLastDockedGroup(t *testing.T) {
 	s:=DefaultPanelDockState18()
 	s.Groups[0].Detached=true
 	if ValidatePanelDockState18(s)==nil{t.Fatal("state with no docked group accepted")}
+	first,err:=DetachPanelTab18(DefaultPanelDockState18(),"generate","floating-generate")
+	if err!=nil{t.Fatal(err)}
+	if _,err:=DetachPanelTab18(first,"edit","floating-edit");err==nil{t.Fatal("second floating inspector accepted before multi-window support")}
 }
 
 func Test18DockGroupWidthValidation(t *testing.T) {
