@@ -1774,7 +1774,7 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 	case 0x200:
 		if panelTabDragActive18 {
 			x, y := xy(l)
-			if abs(x-panelTabDragStartX18)+abs(y-panelTabDragStartY18) >= 5 { panelTabDragMoved18 = true }
+			if math.Abs(float64(x-panelTabDragStartX18))+math.Abs(float64(y-panelTabDragStartY18)) >= 5 { panelTabDragMoved18 = true }
 			return 0
 		}
 		if dragging {
