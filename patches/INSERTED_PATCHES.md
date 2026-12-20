@@ -436,3 +436,10 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 ### PATCH-068-R10 seed follow-up (2026-12-19)
 
 Replaced shared `/data/local/tmp` file staging with an app-UID stdin stream via `adb exec-in run-as`; the app-private model is checked for exact size and SHA-256 before use. Added a regression guard against chmod/push staging. Prior CI passed Node, backup, Android builds, model integrity and APK permission checks but both emulator jobs failed before inference at the shared-temp copy. New CI pending. Candidate branch `chatgpt/patch-068-r10-exec-in-seed`; current code/test SHA `71a953e658b9e13ddd9970609065f64a817e7749`. No inference/Arabic/device pass claimed.
+
+
+## R10 follow-up 4 — repair Python verifier syntax (2026-12-20)
+
+The latest push workflow [50570566215](https://github.com/clawahmed-web/abshdy/actions/runs/50570566215) exposed a Python SyntaxError in the newly added app-private verifier before the Python policy tests could run. Node tests passed (269 passed, 2 skipped), and Android APK builds, identity, permission, and model artifact checks passed. Both emulator jobs also failed; no model inference or Arabic acceptance was reached. Rewrote the verifier as one explicit shell script passed to adb shell run-as ... sh -c, with byte count and SHA-256 diagnostics before the preference write. Added a regression assertion for the verifier invocation. New CI is required; the app-private seed and runtime remain unverified. No physical handset or live file-provider test is claimed.
+
+Next: verify Python compilation and policy tests on the new HEAD, then inspect emulator seed output. Preserve the pinned model checksum and all four Arabic acceptance assertions unchanged.
