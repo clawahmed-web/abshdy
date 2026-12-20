@@ -25,7 +25,10 @@ class ModelSeedSafetyTests(unittest.TestCase):
         seed=source.split("def seed_candidate_model",1)[1].split("\ndef dump_failure",1)[0]
         self.assertIn('"exec-in","run-as",PKG',seed)
         self.assertIn('stdin=source',seed)
-        self.assertIn('sha256sum files/local-model.litertlm',seed)
+        self.assertIn('"/data/user/0/"+PKG',seed)
+        self.assertIn('actual_bytes=$(wc -c < "+model_target+',seed)
+        self.assertIn('sha256sum "+model_target+',seed)
+        self.assertIn('preferences_target',seed)
         self.assertIn("verify_script",seed)
         self.assertIn('"sh","-c",verify_script',seed)
         self.assertIn("actual_bytes=$(wc -c",seed)
