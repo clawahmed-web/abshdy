@@ -152,3 +152,18 @@ func PanelDockTabStep18(state PanelDockState18, current string, delta int) strin
 	if next < 0 { next += len(tabs) }
 	return tabs[next]
 }
+
+ 
+// MoveFocusedPanelToAdjacentGroup18 moves the active tab to the neighboring group.
+func MoveFocusedPanelToAdjacentGroup18(state PanelDockState18, delta int) (PanelDockState18, string, error) {
+	if err := ValidatePanelDockState18(state); err != nil { return state, "", err }
+	if delta == 0 { return state, "", errors.New("panel group direction must be non-zero") }
+	source := panelGroupIndex18(state, state.FocusedGroup)
+	if source < 0 { return state, "", errors.New("focused panel group does not exist") }
+	target := source + delta
+	if target < 0 || target >= len(state.Groups) { return state, "", errors.New("no adjacent panel group in that direction") }
+	key := state.Groups[source].Active
+	next, err := MovePanelTab18(state, key, state.Groups[target].ID, -1)
+	if err != nil { return state, "", err }
+	return next, key, nil
+}
