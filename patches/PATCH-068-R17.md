@@ -8,7 +8,8 @@
 
 ## Verification
 - PATCH-068-R16 exact-head workflow [50655391929](https://github.com/clawahmed-web/abshdy/actions/runs/50655391929) completed successfully: Node tests, Android builds/unit tests, import-policy checks, and strict-offline plus unified emulator UI smoke tests all passed.
-- PATCH-068-R17 exact-head CI is pending. Static policy checks are not a substitute for testing two overlapping Activity lifetimes, Android document providers, physical ARM64 import, or low-storage/memory-pressure behavior.
+- PATCH-068-R17 exact-head workflow [50687893417](https://github.com/clawahmed-web/abshdy/actions/runs/50687893417) completed successfully. `node-tests` passed syntax, full `npm test`, Python compilation, Android smoke/seed/model-import policy tests, backup verification and source packaging. `android-preview` passed debug and unified APK builds, bundled-model, identity, permission checks and model-candidate upload. Both strict-offline and unified fresh-emulator UI smoke jobs passed. Preview publishing was correctly skipped for this candidate.
+- This validates CI/emulator behavior, not two real overlapping Activity lifetimes, live Android document providers, physical ARM64 import, or low-storage/memory-pressure behavior.
 
 ## Scope
 Candidate branch only. No changes to `develop` or `main`; do not promote before exact-head CI and physical-device acceptance.
