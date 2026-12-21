@@ -1,3 +1,7 @@
+## PATCH-068-R19 — shared fail-closed offline TTS eligibility (CI pending)
+
+The device voice list and actual speech selection now share one pure eligibility predicate: requested language must match, the voice must not require network, and Android's `notInstalled` marker must be absent. Added JVM cases for accepted local voices and rejection of mismatched, network-only, uninstalled, case-varied marker, and blank-language inputs. R19 exact-head CI pending. R18 run [50714762779](https://github.com/clawahmed-web/abshdy/actions/runs/50714762779) passed Node/policy/backup/package, Android builds and JVM tests, and strict-offline UI smoke; unified UI smoke hit a Pixel Launcher ANR before the Chat node was available. Retry pending. No acoustic, microphone, physical ARM64 or live SAF result claimed. See [PATCH-068-R19.md](patches/PATCH-068-R19.md).
+
 ## PATCH-068-R18 — model and offline voice setup guidance (CI pending)
 
 The recommended model dialog now shows the expected 2.66 GB file, approximately 2.8 GB import-space requirement, pinned SHA-256, and separate live device-reported Arabic/English offline TTS availability. It clarifies that voices are supplied by Android, Qwen3-4B is text-only, and device memory/performance vary. JVM regression tests cover mixed and absent voice availability. Exact-head CI pending; no acoustic, microphone, physical ARM64 or live-provider result claimed. See [PATCH-068-R18.md](patches/PATCH-068-R18.md).
