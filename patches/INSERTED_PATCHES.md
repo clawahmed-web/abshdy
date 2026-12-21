@@ -1,3 +1,9 @@
+## PATCH-068-R18 — model and offline voice setup guidance (candidate CI pending)
+
+- Recommended-model guidance now displays expected model size, free-storage requirement, pinned SHA-256, and separately detected Arabic/English offline TTS voices. It explicitly distinguishes text inference from Android-provided speech voices and states that the model does not support images/OCR.
+- Added JVM tests for mixed and missing offline-voice availability. Exact-head CI pending.
+- No physical ARM64, microphone/acoustic, or live document-provider validation is claimed. Candidate only; no promotion or merge.
+
 ## PATCH-068-R17 — isolated model imports and bounded bilingual progress (candidate CI verified)
 
 - Each import uses a unique app-private candidate; a process-wide lock serializes LiteRT-LM candidate initialization across Activity recreation. Teardown is checked before allocating/initializing the candidate, and the existing model remains protected until the final atomic replacement.
