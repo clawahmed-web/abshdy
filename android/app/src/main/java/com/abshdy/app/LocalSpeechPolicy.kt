@@ -15,14 +15,15 @@ internal object LocalSpeechPolicy {
 
     /**
      * Pick the dominant supported script for one TTS utterance.
-     * Arabic wins when it contributes at least one third of supported letters;
-     * this keeps short Arabic names in mostly-English replies from forcing Arabic TTS.
+     * Arabic wins when it contributes at least one third of supported letters.
+     *
+     * Arabic block membership is checked before Character.isLetter because the
+     * JDK bundled with some Android/CI toolchains may predate Arabic Extended-B.
      */
     fun languageFor(text: String): String {
         var arabicLetters = 0
         var latinLetters = 0
         text.forEach { character ->
-            if (!character.isLetter()) return@forEach
             when {
                 character in '\u0600'..'\u06FF' ||
                     character in '\u0750'..'\u077F' ||
