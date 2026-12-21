@@ -1,3 +1,10 @@
+## PATCH-068-R17 — isolated model imports and bounded bilingual progress (candidate CI verified)
+
+- Each import uses a unique app-private candidate; a process-wide lock serializes LiteRT-LM candidate initialization across Activity recreation. Teardown is checked before allocating/initializing the candidate, and the existing model remains protected until the final atomic replacement.
+- Copy progress is throttled and reported in Arabic/English every 32 MiB, with percentage only when the provider supplies a reliable size.
+- Exact-head workflow [50687893417](https://github.com/clawahmed-web/abshdy/actions/runs/50687893417) passed all jobs: Node and static import-policy tests, backup verification, source packaging, debug/unified APK builds and model/identity/permission checks, and both fresh-emulator UI smoke jobs.
+- Still unverified: two real overlapping Activity lifetimes, real SAF document providers, low-storage/memory-pressure behavior, and physical ARM64 import. This remains a candidate; no promotion or merge.
+
 # Owner instructions — inserted patches
 
 2026-12-03
