@@ -13,15 +13,33 @@ internal object LocalSpeechPolicy {
             !requiresNetwork &&
             features.none { it.equals("notInstalled", ignoreCase = true) }
 
-    fun languageFor(text: String): String =
-        if (text.any { it.isLetter() && (it in '\u0600'..'\u06FF' || it in '\u0750'..'\u077F' || it in '\u08A0'..'\u08FF') }) "ar" else "en"
+    /**
+     * Pick the dominant supported script for one TTS utterance.
+     * Arabic wins when it contributes at least one third of supported letters;
+     * this keeps short Arabic names in mostly-English replies from forcing Arabic TTS.
+     */
+    fun languageFor(text: String): String {
+        var arabicLetters = 0
+        var latinLetters = 0
+        text.forEach { character ->
+            if (!character.isLetter()) return@forEach
+            when {
+                character in '\u0600'..'\u06FF' ||
+                    character in '\u0750'..'\u077F' ||
+                    character in '\u0870'..'\u089F' ||
+                    character in '\u08A0'..'\u08FF' -> arabicLetters++
+                character in 'A'..'Z' || character in 'a'..'z' -> latinLetters++
+            }
+        }
+        return if (arabicLetters > 0 && arabicLetters * 2 >= latinLetters) "ar" else "en"
+    }
 
     fun recognitionError(code:Int):String = when(code){
         6,7 -> "لم يتم سماع كلام واضح. حاول مجددًا / No clear speech detected"
         8 -> "محرك التعرف مشغول. حاول مجددًا / Recognizer busy"
         9 -> "صلاحية الميكروفون غير متاحة / Microphone permission unavailable"
         12,13 -> "لغة التعرف غير مدعومة أو غير مثبتة محليًا. راجع إعدادات اللغة / Offline recognition language unsupported or not installed"
-        1,2 -> "خدمة التعرف المحلية غير متاحة دون اتصال على هذا الجهاز / On-device recognition service unavailable"
+        1,2 -> "خدمة التعرف المحلية غير متاحة دون اتصال على هذا الجهاز / On-device speech recognition service unavailable"
         else -> "تعذر التعرف المحلي / Local recognition failed ($code)"
     }
 
