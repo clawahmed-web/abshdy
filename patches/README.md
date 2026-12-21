@@ -305,3 +305,6 @@ G6 verification: Develop [49675952386](https://github.com/clawahmed-web/abshdy/a
 
 
 - PATCH-068-R14.md — improves Android local model import guidance and integrity visibility. The import is streamed to a temporary file, size/free-space bounded, SHA-256 hashed, then atomically moved. [GitHub Actions run 50603380760](https://github.com/clawahmed-web/abshdy/actions/runs/50603380760) passed Node, Android build/unit checks, and strict-offline/unified emulator smoke. Physical handset import remains unverified.
+
+
+- PATCH-068-R21.md — corrects mixed-script TTS scoring so Arabic punctuation and Arabic-Indic digits are not counted as letters. Regression tests added; exact-head CI pending. R20 run [50773854042](https://github.com/clawahmed-web/abshdy/actions/runs/50773854042) failed 2 JVM tests; no APK verification completed.
