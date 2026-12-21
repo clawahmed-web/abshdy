@@ -25,14 +25,25 @@ internal object LocalSpeechPolicy {
         var latinLetters = 0
         text.forEach { character ->
             when {
-                character in '\u0600'..'\u06FF' ||
-                    character in '\u0750'..'\u077F' ||
-                    character in '\u0870'..'\u089F' ||
-                    character in '\u08A0'..'\u08FF' -> arabicLetters++
+                isArabicLetter(character) -> arabicLetters++
                 character in 'A'..'Z' || character in 'a'..'z' -> latinLetters++
             }
         }
         return if (arabicLetters > 0 && arabicLetters * 2 >= latinLetters) "ar" else "en"
+    }
+
+    private fun isArabicLetter(character: Char): Boolean {
+        val inArabicBlock =
+            character in '\u0600'..'\u06FF' ||
+                character in '\u0750'..'\u077F' ||
+                character in '\u0870'..'\u089F' ||
+                character in '\u08A0'..'\u08FF'
+        if (!inArabicBlock) return false
+
+        // Older Android/CI JDKs may not know Extended-B assignments yet.
+        // Limit the compatibility fallback to the assigned letter range.
+        if (character in '\u0870'..'\u088E') return true
+        return Character.isLetter(character)
     }
 
     fun recognitionError(code:Int):String = when(code){

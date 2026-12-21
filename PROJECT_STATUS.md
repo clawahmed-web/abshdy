@@ -705,3 +705,8 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 ## Android local model import — R14
 
 The Android import flow now explains accepted `.litertlm` files, the 4 GiB limit, required free space, private app storage, and replacement behavior before opening the picker. Imports are streamed to a temporary file, bounded by size/free-space checks, hashed with SHA-256, and atomically moved only after the copy completes. Commit `c444debca47c887a6de91a606da974ed550ec4b2`; GitHub Actions [run 50603380760](https://github.com/clawahmed-web/abshdy/actions/runs/50603380760) passed Node, Android build/unit checks, and both strict-offline and unified emulator smoke jobs. Physical handset import and real-model compatibility remain unverified.
+
+
+## PATCH-068-R21 — Arabic letter-only script counts (CI pending)
+
+R20 CI run [50773854042](https://github.com/clawahmed-web/abshdy/actions/runs/50773854042) exposed two JVM failures: Arabic punctuation and Arabic-Indic digits were counted as Arabic letters, skewing mixed-script selection. R21 now counts Arabic characters only when they are letters, with an explicit U+0870–U+088E compatibility range for older JDKs. Added regression coverage for punctuation/digits while retaining mixed-language and Extended-B cases. Exact-head CI pending; no acoustic or physical-device claim. See [PATCH-068-R21.md](patches/PATCH-068-R21.md).

@@ -458,3 +458,10 @@ Manual text chat transfer; candidate CI passed; device QA pending.
 
 ## PATCH-068-H2
 H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, random 12-byte nonce, PBKDF2-HMAC-SHA256 at 600,000 iterations and authenticated fixed version header. Shared binary .abchat format; passphrase 12–128 printable ASCII characters for Android/Web consistency, never intentionally persisted or sent. Old plaintext import remains possible after explicit warning. Android merge accepts identical histories or exact prefix extensions only; conflicts leave local history untouched. Web import still creates a new conversation. Independent Python-generated interop vector is tested on both implementations, plus tamper/wrong-passphrase and merge checks. No cloud sync or real handset validation yet. Candidate CI pending.
+
+
+## PATCH-068-R21 — Arabic letter-only TTS script counts (candidate CI pending)
+
+- R20 CI [50773854042](https://github.com/clawahmed-web/abshdy/actions/runs/50773854042) failed two JVM assertions because punctuation and Arabic-Indic digits in Arabic blocks were counted as Arabic letters.
+- R21 now counts Arabic letters only, while retaining an explicit Extended-B compatibility range for older Android/CI JDKs. Tests cover Arabic punctuation/digits and preserve mixed-script/Extended-B regression coverage.
+- Exact-head CI pending. No acoustic, physical ARM64 or live SAF-provider result claimed. Candidate only; no merge or preview release.

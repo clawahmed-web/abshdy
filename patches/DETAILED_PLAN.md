@@ -198,3 +198,11 @@
 ### Inserted Android checkpoint R14
 
 [~] Local model import confirmation and integrity visibility: bilingual pre-import guidance, .litertlm/4 GiB/space boundaries, private-storage disclosure, streaming SHA-256 fingerprint, and atomic replacement after complete copy. CI run 50603380760 passed Node, Android build/unit checks, and strict-offline/unified emulator smoke. Physical handset and real imported-model compatibility checks remain open.
+
+
+## PATCH-068-R21 — mixed-script TTS classification correction
+
+- [x] Count Arabic letters rather than all code units in Arabic Unicode blocks.
+- [x] Preserve compatibility for Arabic Extended-B U+0870–U+088E on older JDK Unicode tables.
+- [x] Add regression tests proving Arabic punctuation and Arabic-Indic digits do not bias language selection.
+- [~] Exact-head CI pending. R20 run [50773854042](https://github.com/clawahmed-web/abshdy/actions/runs/50773854042) failed 2/95 JVM tests; Node/policy/backup/package passed and APK stages were skipped. See [PATCH-068-R21.md](PATCH-068-R21.md).
