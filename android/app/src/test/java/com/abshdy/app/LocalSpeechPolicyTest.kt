@@ -28,6 +28,12 @@ class LocalSpeechPolicyTest {
         assertEquals("ar", LocalSpeechPolicy.languageFor("أهلاً بكم في Abshdy"))
     }
 
+    @Test fun arabicPunctuationAndDigitsDoNotBiasLanguageSelection() {
+        assertEquals("en", LocalSpeechPolicy.languageFor("Hello، ١٢٣"))
+        assertEquals("en", LocalSpeechPolicy.languageFor("English text؟ ٤٥٦"))
+        assertEquals("ar", LocalSpeechPolicy.languageFor("مرحبا، ١٢٣"))
+    }
+
     @Test fun arabicExtendedBLettersAreRecognized() {
         assertEquals("ar", LocalSpeechPolicy.languageFor("\u0870\u0870"))
     }
