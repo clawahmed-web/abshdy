@@ -34,7 +34,7 @@ internal object LocalModelCatalog {
             "Offline TTS Arabic: $arabicVoice\n" +
             "Offline TTS English: $englishVoice\n\n" +
             "بعد الاستيراد والتحقق يعمل النموذج محليًا دون إرسال المحادثات إلى خادم. النموذج لا يدعم الصور أو OCR.\n\n" +
-            "Qwen3-4B INT4 is text-only. Keep at least about 2.8 GB free during import. Verify the SHA-256 before use. " +
+            "Qwen3-4B INT4 is text-only and does not support images or OCR. Keep at least about 2.8 GB free during import. Verify the SHA-256 before use. " +
             "Offline speech voices are supplied separately by Android; this model does not include speech.\n" +
             "The model is intended for on-device inference; no chat content is uploaded by this local path."
 }
