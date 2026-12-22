@@ -446,3 +446,12 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 - Worker enrollment and runtime share strict URL validation: remote endpoints require HTTPS; only explicit loopback HTTP is allowed; embedded credentials and URL paths/query/fragments are rejected.
 - Worker-to-server requests refuse redirects so one-time invites, device tokens, and request bodies cannot be forwarded to downgrade or cross-origin targets.
 - Automated tests cover proxy trust, URL policy, redirect refusal, and existing TLS certificate validation fixtures. A real public-certificate reverse-proxy deployment still needs operator verification.
+
+
+## PATCH-077 follow-up — worker heartbeat recovery
+
+- Extracted the worker heartbeat scheduler into `lib/worker-heartbeat.mjs`. It sends immediately, schedules the normal cadence after success, retries transient failures after 5 seconds, prevents overlapping requests, and cancels future attempts on stop.
+- Integrated the scheduler into `workers/ollama-worker.mjs`; failed scheduler heartbeats are no longer swallowed until the next fixed 20-second interval.
+- Added real loopback HTTP tests using the production `workerFetch` wrapper for a 503-then-success recovery, single-flight behavior when requests are slow, and cancellation of a pending retry.
+- This remains a controlled scheduler/HTTP fixture, not a spawned full worker process, a second device, live Ollama, or a physical handset.
+- Exact-head CI for this follow-up is pending. Continue PATCH-077 with worker-process lifecycle coverage only if a safe injectable entry point can be added without triggering token-file reads on import; then proceed to PATCH-078.
