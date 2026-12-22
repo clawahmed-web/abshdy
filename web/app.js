@@ -11,6 +11,7 @@ import { exportThreeMfPackage } from "./mesh-3mf.js";
 import { exportStlBundle } from "./mesh-stl-bundle.js";
 import { reviewSql } from "./sql-review.js";
 import { diagnoseDatabaseError, reviewExecutionPlan } from "./db-diagnostics.js";
+import { resolveModelSelection } from "./model-selection.js";
 import {
   appendMeshObject, applyMeshBoolean, combineMeshObjects, createMeshObject, createPrimitiveMesh,
   getBoxDimensions, getSphereDimensions, getCylinderDimensions,
@@ -32,10 +33,15 @@ let meshRenderScheduled = false;
 const meshPointers = new Map();
 let meshPinchDistance = 0;
 const $ = id => document.getElementById(id);
+function readPreferredModel() {
+  try { return localStorage.getItem("abshdy.preferredModel") || ""; }
+  catch { return ""; }
+}
+
 const state = {
   lang: "ar", view: "home", mode: "chat", user: null, workspaceOnline: false, workspaceModelCount: 0,
   conversations: [], projects: [], currentProjectId: "all", currentId: null, currentUpdatedAt: null, currentContinuation: null, currentArchivedAt: null, showArchived: false, image: null, imagePreviewUrl: "",
-  hardware: null, busy: false, controller: null, syncingConversation: false, retryPending: false, lastRequest: null,
+  hardware: null, preferredModel: readPreferredModel(), modelSelectionSource: "recommendation", busy: false, controller: null, syncingConversation: false, retryPending: false, lastRequest: null,
   mesh: {
     rx: -0.25, ry: 0.52, rz: 0.35, dragging: false, vertexDragging: false, vertexDragContext: null,
     vertexEditMode: false, objectMoveMode: false, objectDragging: false, objectDragChanged: false, objectDragContext: null,
@@ -921,12 +927,41 @@ async function refreshStatus() {
       modelSelect.add(option);
     } else {
       data.models.forEach(item => modelSelect.add(new Option(item.name, item.name)));
-      if (data.recommendation) modelSelect.value = data.models.some(m => m.name === current) ? current : data.recommendation;
+      const selection = resolveModelSelection({
+        models: data.models, preferredModel: state.preferredModel,
+        currentModel: current, recommendation: data.recommendation
+      });
+      if (state.preferredModel && !selection.preferredModelAvailable) {
+        state.preferredModel = "";
+        try { localStorage.removeItem("abshdy.preferredModel"); } catch {}
+      }
+      state.modelSelectionSource = selection.source;
+      modelSelect.value = selection.model;
     }
+    const fit = data.recommendationFit || {};
+    const fitBasis = fit.basis === "gpu-vram" ? (state.lang === "ar" ? "ذاكرة كارت الشاشة VRAM" : "GPU VRAM") :
+      fit.basis === "system-ram" ? (state.lang === "ar" ? "ذاكرة الجهاز RAM" : "system RAM") :
+      (state.lang === "ar" ? "موارد غير مكتملة" : "unknown resources");
+    const selectedLabel = state.modelSelectionSource === "user" ?
+      (state.lang === "ar" ? "اختيارك اليدوي" : "your saved choice") :
+      state.modelSelectionSource === "current" ?
+      (state.lang === "ar" ? "اختيارك الحالي" : "your current choice") :
+      (state.lang === "ar" ? "الترشيح التلقائي" : "automatic suggestion");
     $("model-note").textContent = !data.online ? t("ollamaOfflineHint") :
       !hasModels ? t("ollamaNoModelsHint") : data.recommendation ?
-        (state.lang === "ar" ? "اقتراح حسب الذاكرة: " : "Memory-based suggestion: ") + data.recommendation :
-        (state.lang === "ar" ? "توصية الحجم تقريبية فقط." : "Model fit is only an estimate.");
+        (state.lang === "ar" ?
+          "الترشيح: " + data.recommendation + " حسب " + fitBasis + "، مع هامش أمان " + (fit.headroomPercent ?? 0) +
+          "%. المحدد: " + (modelSelect.value || "—") + " (" + selectedLabel + "). الترشيح تقريبي واختيارك اليدوي له الأولوية." :
+          "Suggested: " + data.recommendation + " based on " + fitBasis + " with " + (fit.headroomPercent ?? 0) +
+          "% headroom. Selected: " + (modelSelect.value || "—") + " (" + selectedLabel + "). This is advisory; your manual choice wins.") :
+        (state.lang === "ar" ?
+          "لا يوجد ترشيح ضمن حد الذاكرة المحافظ؛ يمكنك اختيار أي موديل مثبت يدويًا." :
+          "No installed model fits the conservative memory estimate; you can still choose any installed model manually.");
+    const resetModelChoice = $("model-use-recommendation");
+    if (resetModelChoice) {
+      resetModelChoice.hidden = !state.preferredModel;
+      resetModelChoice.textContent = state.lang === "ar" ? "استخدم الترشيح" : "Use suggestion";
+    }
     renderTripoSRNote();
     document.documentElement.style.setProperty("--accent", data.settings.accent || "#72d9d1");
     document.title = data.settings.appName || "Abshdy AI";
@@ -945,7 +980,23 @@ async function refreshStatus() {
   }
 }
 
-$("model").addEventListener("change", updateSendButton);
+$("model").addEventListener("change", () => {
+  state.preferredModel = $("model").value;
+  try {
+    if (state.preferredModel) localStorage.setItem("abshdy.preferredModel", state.preferredModel);
+    else localStorage.removeItem("abshdy.preferredModel");
+  } catch {}
+  state.modelSelectionSource = "user";
+  updateSendButton();
+  refreshStatus();
+});
+$("model-use-recommendation").addEventListener("click", () => {
+  state.preferredModel = "";
+  state.modelSelectionSource = "recommendation";
+  try { localStorage.removeItem("abshdy.preferredModel"); } catch {}
+  $("model").value = "";
+  refreshStatus();
+});
 
 async function loadConversations() {
   if (!state.user) return;
