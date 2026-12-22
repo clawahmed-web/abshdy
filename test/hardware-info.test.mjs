@@ -193,3 +193,28 @@ test("measured NVIDIA VRAM takes precedence on supported hosts", async () => {
     vendor: "nvidia", memoryType: "dedicated", reportedVramGb: 6, unifiedMemoryGb: null, source: "nvidia-smi"
   });
 });
+
+
+test("low-end and high-end hardware fixtures select only models within the advisory ceiling", () => {
+  const installed = [
+    { name: "tiny", sizeBytes: 2 * GiB },
+    { name: "compact", sizeBytes: 3 * GiB },
+    { name: "boundary-plus", sizeBytes: Math.floor(3.2 * GiB) + 1 },
+    { name: "large", sizeBytes: 9 * GiB },
+    { name: "high-boundary-plus", sizeBytes: Math.floor(9.6 * GiB) + 1 }
+  ];
+
+  const low = estimateLocalModelMemoryBudget({ vramGb: 4, totalRamGb: 16 });
+  assert.equal(low.basis, "gpu-vram");
+  assert.equal(chooseLocalModelRecommendation(installed, low.budgetBytes)?.name, "compact");
+
+  const high = estimateLocalModelMemoryBudget({ vramGb: 12, totalRamGb: 32 });
+  assert.equal(high.basis, "gpu-vram");
+  assert.equal(chooseLocalModelRecommendation(installed, high.budgetBytes)?.name, "large");
+
+  const ramFallback = estimateLocalModelMemoryBudget({ vramGb: null, totalRamGb: 32 });
+  assert.equal(ramFallback.basis, "system-ram");
+  assert.equal(chooseLocalModelRecommendation(installed, ramFallback.budgetBytes)?.name, "large");
+  assert.equal(chooseLocalModelRecommendation(installed, 0), null);
+  assert.deepEqual(installed.map(model => model.name), ["tiny", "compact", "boundary-plus", "large", "high-boundary-plus"]);
+});
