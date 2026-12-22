@@ -22,3 +22,11 @@
 - Device tokens and invite tokens remain hash-only in persistent storage.
 - Revocation does not revoke an already-enrolled device; device revocation remains a separate operation.
 - No remote inference or new Android permission is introduced.
+
+## Follow-up — save recovery and timestamp edge cases
+
+- A failed atomic store write no longer poisons the serialized save queue; later saves recover while preserving write order.
+- Integration fault injection exercises failed enrollment and revocation writes, verifies rollback and raw-token secrecy, restores the store, and verifies successful retry.
+- Invitation consumption and revocation now consistently treat any non-null `usedAt`/`revokedAt` value—including numeric zero—as already used/revoked. Unit tests cover both zero-timestamp boundaries.
+- Baseline Android preview and Node CI passed on the earlier exact head; follow-up exact-head CI for the save-recovery and timestamp changes is pending.
+- Concurrency is guaranteed only within one server process. Multi-process deployments still require storage-level locking/transactions.
