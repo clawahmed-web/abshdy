@@ -1,3 +1,7 @@
+## Unreleased — PATCH-077
+
+- Added scheduler integration coverage for authenticated worker heartbeat routing-profile persistence and normalization. Worker-process reconnect/retry verification remains pending.
+
 ## PATCH-070 — low/high hardware recommendation fixtures (candidate; CI pending)
 
 - Add deterministic low-end 4 GiB GPU, high-end 12 GiB GPU, and 32 GiB RAM-fallback fixtures for the existing advisory model-fit policy.
