@@ -281,3 +281,6 @@ G6 verification: Develop [49675952386](https://github.com/clawahmed-web/abshdy/a
 - Add owner-only `POST /api/admin/device-invites/revoke` accepting the raw invite token; it revokes only an active, unused, unexpired invite and persists the change. The raw token is never stored.
 - Focused tests cover hash-only storage, exactly-once consumption, 32 concurrent claims, expiry boundary, malformed tokens/records, revocation, and used-invite rejection.
 - This remains a candidate until exact-head CI and route-level owner/unauthorized/persistence-failure tests pass. No multi-process transaction guarantee is claimed; deployments must remain single-writer unless storage locking is added.
+
+
+- PATCH-071 follow-up: recovered the serialized store-save queue after a failed atomic write and added integration fault injection for enrollment/revocation rollback plus successful retry. Baseline CI 51069902395 (Node, backup, Android) and Chromium 51069902397 passed before this follow-up; exact-head CI for the new regression is pending. Multi-process transaction safety remains open.
