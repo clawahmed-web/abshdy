@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
 import { estimateLocalModelMemoryBudget, getHardwareResources, getNvidiaVramGb } from "../lib/hardware-info.mjs";
 import { normalizeWorkerRoutingProfile } from "../lib/local-job-routing.mjs";
 import { localOllamaBase } from "../lib/local-ollama-url.mjs";
+import { parseWorkerServerUrl } from "../lib/worker-server-url.mjs";
 
 const dataDir = process.env.ABSHDY_DATA_DIR || path.resolve("data");
 const tokenPath = path.join(dataDir, "worker-token.json");
@@ -15,12 +16,7 @@ try {
   console.error("Device is not enrolled. Run workers/enroll.mjs first.");
   process.exit(2);
 }
-const serverUrl = new URL(token.serverUrl);
-const local = ["127.0.0.1", "[::1]"].includes(serverUrl.hostname);
-if (serverUrl.protocol !== "https:" && !local) {
-  console.error("Remote worker connections require HTTPS.");
-  process.exit(2);
-}
+const serverUrl = parseWorkerServerUrl(token.serverUrl);
 const ollamaUrl = localOllamaBase();
 const authHeaders = { "Content-Type": "application/json", "Authorization": "Bearer " + token.deviceToken };
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
