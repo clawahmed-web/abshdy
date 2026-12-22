@@ -110,7 +110,7 @@
 74. [x] تشفير محتوى المهمة والنتيجة عند التخزين. التحقق: اختبار عدم وجود النص الصريح في الملف.
 75. [x] طابور تسجيل وحجز وإرجاع نتيجة مهمة. التحقق: صلاحيات المالك والجهاز وحالات المهمة.
 76. [~] تشغيل عميل Ollama على جهاز عامل. المتبقي: تشغيل جهاز ثانٍ متصل بالخادم الحقيقي.
-77. [ ] اختبار heartbeat وإعادة الاتصال. المطلوب: انقطاع الشبكة والعودة وتحديث الحالة دون فقد مهمة.
+77. [~] اختبار heartbeat وإعادة الاتصال. أضيفت استعادة heartbeat بعد HTTP 503، ومنع التداخل وإلغاء إعادة المحاولة؛ اختبار دورة حياة العامل وفقد المهمة ما زال مطلوبًا.
 78. [ ] اختبار عدة عمال والمهل والمحاولات والإلغاء. المطلوب: حمل متزامن ومنع تسليم المهمة مرتين.
 79. [ ] اختبار تدوير هوية العامل وإبطالها. المطلوب: رفض الرموز القديمة وإلغاء المهمات التابعة.
 80. [ ] مراجعة نشر TLS والبيئة الإنتاجية. المطلوب: إعداد proxy وتخزين الأسرار والسجلات والاستعادة.
@@ -168,3 +168,12 @@
 ## PATCH-077 progress — heartbeat integration
 
 Added API-level coverage for authenticated worker heartbeat persistence and strict normalization of routing inventory. This advances item 77 but does not complete worker-process reconnect/retry integration; keep the item partial until a controlled worker-process fixture proves recovery after a dropped connection. Exact-head CI is pending.
+
+
+## PATCH-077 follow-up — worker heartbeat recovery
+
+- Extracted the worker heartbeat scheduler into `lib/worker-heartbeat.mjs`. It sends immediately, schedules the normal cadence after success, retries transient failures after 5 seconds, prevents overlapping requests, and cancels future attempts on stop.
+- Integrated the scheduler into `workers/ollama-worker.mjs`; failed scheduler heartbeats are no longer swallowed until the next fixed 20-second interval.
+- Added real loopback HTTP tests using the production `workerFetch` wrapper for a 503-then-success recovery, single-flight behavior when requests are slow, and cancellation of a pending retry.
+- This remains a controlled scheduler/HTTP fixture, not a spawned full worker process, a second device, live Ollama, or a physical handset.
+- Exact-head CI for this follow-up is pending. Continue PATCH-077 with worker-process lifecycle coverage only if a safe injectable entry point can be added without triggering token-file reads on import; then proceed to PATCH-078.
