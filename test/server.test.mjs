@@ -2361,6 +2361,8 @@ test("device invitation and enrollment state roll back after persistence failure
   const storePath = path.join(dataDir, "store.json");
   const tempPath = storePath + ".tmp";
   const backupPath = storePath + ".fault-injection-backup";
+  const initialStore = JSON.parse(await readFile(storePath, "utf8"));
+  const initialDeviceCount = initialStore.devices.length;
 
   async function withStoreWriteFailure(action) {
     await fs.rename(storePath, backupPath);
@@ -2386,7 +2388,7 @@ test("device invitation and enrollment state roll back after persistence failure
   assert.ok(afterFailedEnrollment.invites.some(item =>
     item.tokenHash && item.usedAt == null && item.revokedAt == null
   ));
-  assert.equal(afterFailedEnrollment.devices.length, 0);
+  assert.equal(afterFailedEnrollment.devices.length, initialDeviceCount);
   assert.equal(JSON.stringify(afterFailedEnrollment).includes(enrollmentInvite), false);
 
   const retriedEnrollment = await jsonRequest("/api/devices/enroll", "POST", {
@@ -2395,7 +2397,7 @@ test("device invitation and enrollment state roll back after persistence failure
   assert.equal(retriedEnrollment.status, 201);
   const enrolled = await retriedEnrollment.json();
   const afterRetry = JSON.parse(await readFile(storePath, "utf8"));
-  assert.equal(afterRetry.devices.length, 1);
+  assert.equal(afterRetry.devices.length, initialDeviceCount + 1);
   assert.equal(JSON.stringify(afterRetry).includes(enrollmentInvite), false);
   assert.equal(JSON.stringify(afterRetry).includes(enrolled.deviceToken), false);
 
