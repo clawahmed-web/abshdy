@@ -662,3 +662,12 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 - Apply one shared worker-server URL policy to enrollment and the worker runtime: remote hosts require HTTPS; HTTP is limited to explicit loopback names/addresses; embedded credentials and URL paths/query/fragments are rejected, and worker-to-server requests refuse redirects to prevent credential/body forwarding.
 - Automated unit tests cover proxy allowlists, loopback trust, spoofed forwarded headers, protocol ambiguity, worker HTTP/HTTPS policy, IPv6 loopback, and malformed origins, and redirect rejection before credentials or bodies reach the redirect target.
 - Existing TLS bridge integration tests exercise certificate validation with a generated CA fixture. A live reverse-proxy deployment with a publicly trusted certificate remains an operator verification item.
+
+
+## PATCH-077 — worker heartbeat routing-profile regression (partial)
+
+- Added a scheduler integration assertion that an authenticated heartbeat persists only the normalized routing-profile shape.
+- Covers duplicate/invalid model names, invalid model byte counts, bounded capability strings, and removal of unknown profile fields.
+- The API-level test does not launch the worker process or prove retry/reconnect after network loss. Worker-process integration remains open.
+- Candidate branch: `chatgpt/patch-077-heartbeat-reconnect-tests`; test commit `27606d9872af6178ad325345732955433ac70d63`; note commit `754c09a651cf34459665860bba0258cfe7a3e337`.
+- Exact-head CI pending. No physical handset, live Ollama, remote worker, or production TLS deployment is claimed.
