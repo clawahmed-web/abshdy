@@ -671,3 +671,12 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 - The API-level test does not launch the worker process or prove retry/reconnect after network loss. Worker-process integration remains open.
 - Candidate branch: `chatgpt/patch-077-heartbeat-reconnect-tests`; test commit `27606d9872af6178ad325345732955433ac70d63`; note commit `754c09a651cf34459665860bba0258cfe7a3e337`.
 - Exact-head CI pending. No physical handset, live Ollama, remote worker, or production TLS deployment is claimed.
+
+
+## PATCH-077 follow-up — worker heartbeat recovery
+
+- Extracted the worker heartbeat scheduler into `lib/worker-heartbeat.mjs`. It sends immediately, schedules the normal cadence after success, retries transient failures after 5 seconds, prevents overlapping requests, and cancels future attempts on stop.
+- Integrated the scheduler into `workers/ollama-worker.mjs`; failed scheduler heartbeats are no longer swallowed until the next fixed 20-second interval.
+- Added real loopback HTTP tests using the production `workerFetch` wrapper for a 503-then-success recovery, single-flight behavior when requests are slow, and cancellation of a pending retry.
+- This remains a controlled scheduler/HTTP fixture, not a spawned full worker process, a second device, live Ollama, or a physical handset.
+- Exact-head CI for this follow-up is pending. Continue PATCH-077 with worker-process lifecycle coverage only if a safe injectable entry point can be added without triggering token-file reads on import; then proceed to PATCH-078.
