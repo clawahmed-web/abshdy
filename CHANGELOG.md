@@ -810,3 +810,11 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 
 - Treat any non-null `usedAt` and `revokedAt` timestamp as terminal, including numeric zero, in both consume and revoke paths.
 - Added unit tests for zero-valued used/revoked timestamps. Exact-head CI is pending.
+
+## PATCH-073 — trusted reverse-proxy and worker URL guard (candidate)
+
+- Do not trust `X-Forwarded-Proto` merely because `ABSHDY_TRUST_PROXY=true`: that setting now trusts loopback peers only. Non-loopback proxies must be listed as exact comma-separated peer IPs.
+- Require one unambiguous `X-Forwarded-Proto: https` value from a trusted peer; reject comma-separated chains and untrusted senders.
+- Apply one shared worker-server URL policy to enrollment and the worker runtime: remote hosts require HTTPS; HTTP is limited to explicit loopback names/addresses; embedded credentials and URL paths/query/fragments are rejected.
+- Automated unit tests cover proxy allowlists, loopback trust, spoofed forwarded headers, protocol ambiguity, worker HTTP/HTTPS policy, IPv6 loopback, and malformed origins.
+- Existing TLS bridge integration tests exercise certificate validation with a generated CA fixture. A live reverse-proxy deployment with a publicly trusted certificate remains an operator verification item.
