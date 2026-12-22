@@ -284,3 +284,5 @@ G6 verification: Develop [49675952386](https://github.com/clawahmed-web/abshdy/a
 
 
 - PATCH-071 follow-up: recovered the serialized store-save queue after a failed atomic write and added integration fault injection for enrollment/revocation rollback plus successful retry. Baseline CI 51069902395 (Node, backup, Android) and Chromium 51069902397 passed before this follow-up; exact-head CI for the new regression is pending. Multi-process transaction safety remains open.
+
+- PATCH-071 follow-up: fixed zero-valued used/revoked timestamp handling in the shared invitation lifecycle helper and added boundary tests. Exact-head CI for this latest change is pending; the earlier save-queue recovery/fault-injection CI passed Node and Android, with Chromium pending for that earlier follow-up SHA.
