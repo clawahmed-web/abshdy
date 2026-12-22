@@ -8,7 +8,7 @@
 
 ## Verification
 
-- Added one focused Node test to `test/hardware-info.test.mjs`.
+- Added focused Node fixtures for low system RAM, low/high GPU VRAM, GPU-over-RAM precedence, exact fit/one-byte-over boundaries, unknown hardware, and malformed model metadata.
 - Exact-head GitHub Actions has not completed at this handoff. Do not mark item 70 verified until Node tests and required CI jobs pass.
 - No physical hardware measurement or model inference was performed.
 
