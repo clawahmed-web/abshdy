@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { resolveModelSelection } from "../lib/model-selection.mjs";
+import { resolveModelSelection } from "../web/model-selection.js";
 
 const models = [{ name: "small" }, { name: "medium" }, { name: "large" }];
 
