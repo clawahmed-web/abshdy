@@ -1,3 +1,10 @@
+## PATCH-068-R19 — shared fail-closed offline voice eligibility (candidate CI pending)
+
+- Setup availability and actual TTS playback now use the same pure predicate. A voice is eligible only when its language matches, it does not require network, and its feature set does not contain Android's `notInstalled` marker.
+- JVM tests cover valid local voices and rejection of language mismatch, network-required voices, uninstalled marker (including case variation), and blank language.
+- R18 run [50714762779](https://github.com/clawahmed-web/abshdy/actions/runs/50714762779) passed Node/policy/backup/package, Android builds/JVM tests, and strict-offline UI smoke. Unified UI smoke failed on a Pixel Launcher ANR before finding Chat; retry pending. R19 exact-head CI pending.
+- No acoustic, microphone, physical ARM64, or live SAF-provider validation is claimed. Speech remains explicitly user-triggered and on-device only.
+
 ## PATCH-068-R18 — model and offline voice setup guidance (candidate CI pending)
 
 - Recommended-model guidance now displays expected model size, free-storage requirement, pinned SHA-256, and separately detected Arabic/English offline TTS voices. It explicitly distinguishes text inference from Android-provided speech voices and states that the model does not support images/OCR.

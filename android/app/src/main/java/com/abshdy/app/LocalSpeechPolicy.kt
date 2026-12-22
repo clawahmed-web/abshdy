@@ -1,6 +1,18 @@
 package com.abshdy.app
 
 internal object LocalSpeechPolicy {
+    /** One fail-closed predicate shared by setup reporting and actual TTS selection. */
+    fun isInstalledOfflineVoice(
+        requestedLanguage: String,
+        voiceLanguage: String,
+        requiresNetwork: Boolean,
+        features: Set<String>
+    ): Boolean =
+        requestedLanguage.isNotBlank() &&
+            voiceLanguage.equals(requestedLanguage, ignoreCase = true) &&
+            !requiresNetwork &&
+            features.none { it.equals("notInstalled", ignoreCase = true) }
+
     fun languageFor(text: String): String =
         if (text.any { it.isLetter() && (it in '\u0600'..'\u06FF' || it in '\u0750'..'\u077F' || it in '\u08A0'..'\u08FF') }) "ar" else "en"
 

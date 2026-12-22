@@ -1,3 +1,7 @@
+## PATCH-068-R19 — shared offline voice eligibility
+
+The Android setup guide and TTS playback now share a fail-closed predicate for language match, offline-only voices, and installation state. Added JVM regression coverage. Exact-head CI pending; see [PATCH-068-R19.md](patches/PATCH-068-R19.md).
+
 # PATCH-068-R10 — Qwen3-4B Arabic-quality benchmark candidate
 
 R9's Qwen3-1.7B model passed build and unit checks but failed all four emulator Arabic answer assertions. R10 tests a pinned Qwen3-4B mixed-INT4 file with exact byte-count/SHA-256 verification, separate from the APK after Gradle failed to compress the >2 GB asset ('Required array size too large'). The APK retains its 1.7B fallback; CI seeds the 4B file into app-private storage on a fresh emulator. Model quality, emulator compatibility and physical-phone behavior are pending. See [PATCH-068-R10.md](patches/PATCH-068-R10.md).

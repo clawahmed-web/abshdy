@@ -37,8 +37,9 @@ internal class LocalVoice(
         if(!ready)return "engine not ready"
         return runCatching {
             engine.voices.orEmpty().filter {
-                it.locale.language==language && !it.isNetworkConnectionRequired &&
-                    !it.features.orEmpty().contains("notInstalled")
+                LocalSpeechPolicy.isInstalledOfflineVoice(
+                    language, it.locale.language, it.isNetworkConnectionRequired, it.features.orEmpty()
+                )
             }.sortedByDescending { it.quality }.firstOrNull()?.let { "available (${it.locale.toLanguageTag()})" }
                 ?: "not installed"
         }.getOrDefault("status unavailable")
@@ -159,8 +160,9 @@ internal class LocalVoice(
         try {
             val language = LocalSpeechPolicy.languageFor(text)
             val candidates = engine.voices.orEmpty().filter {
-                it.locale.language == language && !it.isNetworkConnectionRequired &&
-                    !it.features.orEmpty().contains("notInstalled")
+                LocalSpeechPolicy.isInstalledOfflineVoice(
+                    language, it.locale.language, it.isNetworkConnectionRequired, it.features.orEmpty()
+                )
             }
             val selected = candidates.sortedWith(compareByDescending<android.speech.tts.Voice> {
                 it.locale.country == if (language == "ar") "EG" else "US"

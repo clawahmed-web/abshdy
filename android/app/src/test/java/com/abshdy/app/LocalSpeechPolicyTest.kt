@@ -4,6 +4,16 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class LocalSpeechPolicyTest {
+    @Test fun offlineVoiceEligibilityFailsClosedForWrongLanguageNetworkAndUninstalledVoices() {
+        assertTrue(LocalSpeechPolicy.isInstalledOfflineVoice("ar", "ar", false, emptySet()))
+        assertTrue(LocalSpeechPolicy.isInstalledOfflineVoice("en", "EN", false, setOf("quality")))
+        assertFalse(LocalSpeechPolicy.isInstalledOfflineVoice("ar", "en", false, emptySet()))
+        assertFalse(LocalSpeechPolicy.isInstalledOfflineVoice("en", "en", true, emptySet()))
+        assertFalse(LocalSpeechPolicy.isInstalledOfflineVoice("ar", "ar", false, setOf("notInstalled")))
+        assertFalse(LocalSpeechPolicy.isInstalledOfflineVoice("ar", "ar", false, setOf("NOTINSTALLED")))
+        assertFalse(LocalSpeechPolicy.isInstalledOfflineVoice("", "ar", false, emptySet()))
+    }
+
     @Test fun arabicAndEnglish() {
         assertEquals("ar", LocalSpeechPolicy.languageFor("مرحبا Abshdy"))
         assertEquals("en", LocalSpeechPolicy.languageFor("Hello Abshdy"))
