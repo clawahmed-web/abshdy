@@ -805,3 +805,8 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 - Add owner-only `POST /api/admin/device-invites/revoke` accepting the raw invite token; it revokes only an active, unused, unexpired invite and persists the change. The raw token is never stored.
 - Focused tests cover hash-only storage, exactly-once consumption, 32 concurrent claims, expiry boundary, malformed tokens/records, revocation, and used-invite rejection.
 - This remains a candidate until exact-head CI and route-level owner/unauthorized/persistence-failure tests pass. No multi-process transaction guarantee is claimed; deployments must remain single-writer unless storage locking is added.
+
+## PATCH-071 follow-up — invitation lifecycle edge cases
+
+- Treat any non-null `usedAt` and `revokedAt` timestamp as terminal, including numeric zero, in both consume and revoke paths.
+- Added unit tests for zero-valued used/revoked timestamps. Exact-head CI is pending.
