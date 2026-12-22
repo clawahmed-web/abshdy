@@ -1,3 +1,10 @@
+## PATCH-070 — low/high hardware recommendation fixtures (candidate; CI pending)
+
+- Add deterministic low-end 4 GiB GPU, high-end 12 GiB GPU, and 32 GiB RAM-fallback fixtures for the existing advisory model-fit policy.
+- Assert exact budget selection, one-byte-over rejection, unknown-resource fail-closed behavior, and no mutation of the installed model list.
+- This validates recommendation boundaries only; it does not establish runtime fit, inference speed, GPU offload, or device measurements.
+- Stacked on PATCH-069; exact-head GitHub Actions pending.
+
 # Changelog
 
 ## PATCH-069 — persistent manual local-model choice (candidate; browser QA pending)

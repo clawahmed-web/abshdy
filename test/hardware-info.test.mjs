@@ -193,3 +193,70 @@ test("measured NVIDIA VRAM takes precedence on supported hosts", async () => {
     vendor: "nvidia", memoryType: "dedicated", reportedVramGb: 6, unifiedMemoryGb: null, source: "nvidia-smi"
   });
 });
+
+
+test("low-end and high-end hardware fixtures select only models within the advisory ceiling", () => {
+  const installed = [
+    { name: "tiny", sizeBytes: 2 * GiB },
+    { name: "compact", sizeBytes: 3 * GiB },
+    { name: "boundary-plus", sizeBytes: Math.floor(3.2 * GiB) + 1 },
+    { name: "large", sizeBytes: 9 * GiB },
+    { name: "high-boundary-plus", sizeBytes: Math.floor(9.6 * GiB) + 1 }
+  ];
+
+  const low = estimateLocalModelMemoryBudget({ vramGb: 4, totalRamGb: 16 });
+  assert.equal(low.basis, "gpu-vram");
+  assert.equal(chooseLocalModelRecommendation(installed, low.budgetBytes)?.name, "compact");
+
+  const high = estimateLocalModelMemoryBudget({ vramGb: 12, totalRamGb: 32 });
+  assert.equal(high.basis, "gpu-vram");
+  assert.equal(chooseLocalModelRecommendation(installed, high.budgetBytes)?.name, "large");
+
+  const ramFallback = estimateLocalModelMemoryBudget({ vramGb: null, totalRamGb: 32 });
+  assert.equal(ramFallback.basis, "system-ram");
+  assert.equal(chooseLocalModelRecommendation(installed, ramFallback.budgetBytes)?.name, "high-boundary-plus", "the larger RAM fallback budget admits the next model above the GPU-only ceiling");
+  assert.equal(chooseLocalModelRecommendation(installed, 0), null);
+  assert.deepEqual(installed.map(model => model.name), ["tiny", "compact", "boundary-plus", "large", "high-boundary-plus"]);
+});
+
+
+test("low-RAM fixtures use the conservative system-memory budget", () => {
+  const installed = [
+    { name: "tiny-q4", sizeBytes: 1.8 * GiB },
+    { name: "compact-q4", sizeBytes: 2.75 * GiB },
+    { name: "balanced-q4", sizeBytes: 3.1 * GiB }
+  ];
+  const low = estimateLocalModelMemoryBudget({ totalRamGb: 8, vramGb: null });
+  assert.equal(low.basis, "system-ram");
+  assert.equal(chooseLocalModelRecommendation(installed, low.budgetBytes)?.name, "compact-q4");
+  const veryLow = estimateLocalModelMemoryBudget({ totalRamGb: 6, vramGb: null });
+  assert.equal(veryLow.basis, "system-ram");
+  assert.equal(chooseLocalModelRecommendation(installed, veryLow.budgetBytes)?.name, "tiny-q4");
+});
+
+test("GPU fixtures prefer VRAM over host RAM and enforce exact fit boundaries", () => {
+  const installed = [
+    { name: "small", sizeBytes: 2.4 * GiB },
+    { name: "edge-fit", sizeBytes: Math.floor(3.2 * GiB) },
+    { name: "one-byte-over", sizeBytes: Math.floor(3.2 * GiB) + 1 },
+    { name: "large", sizeBytes: 8.5 * GiB }
+  ];
+  const lowVram = estimateLocalModelMemoryBudget({ totalRamGb: 64, vramGb: 4 });
+  assert.equal(lowVram.basis, "gpu-vram");
+  assert.equal(chooseLocalModelRecommendation(installed, lowVram.budgetBytes)?.name, "edge-fit");
+  const highVram = estimateLocalModelMemoryBudget({ totalRamGb: 8, vramGb: 12 });
+  assert.equal(highVram.basis, "gpu-vram");
+  assert.equal(chooseLocalModelRecommendation(installed, highVram.budgetBytes)?.name, "large");
+  assert.equal(installed[2].sizeBytes > lowVram.budgetBytes, true);
+});
+
+test("unknown hardware and malformed model metadata fail closed", () => {
+  const unknown = estimateLocalModelMemoryBudget({});
+  assert.equal(chooseLocalModelRecommendation([{ name: "model", sizeBytes: GiB }], unknown.budgetBytes), null);
+  assert.equal(chooseLocalModelRecommendation([
+    null, {}, { name: "nan", sizeBytes: Number.NaN },
+    { name: "negative", sizeBytes: -GiB }, { name: "zero", sizeBytes: 0 }
+  ], 10 * GiB), null);
+  assert.equal(chooseLocalModelRecommendation("not-a-list", 10 * GiB), null);
+  assert.equal(chooseLocalModelRecommendation([{ name: "model", sizeBytes: GiB }], Infinity), null);
+});

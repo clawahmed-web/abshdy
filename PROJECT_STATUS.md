@@ -1,3 +1,7 @@
+## PATCH-070 — low/high hardware recommendation fixtures (candidate; CI pending)
+
+Added deterministic fixtures for a 4 GiB GPU, 12 GiB GPU, 32 GiB RAM fallback, exact budget ceilings, one-byte-over candidates, and unknown resources. Tests verify the largest installed model under the advisory budget is selected without reordering the source list. These are synthetic policy fixtures only; they do not measure device hardware, inference speed, or successful model loading. Stacked on PATCH-069 candidate; exact-head CI pending.
+
 # Abshdy AI V120 project status
 
 ## PATCH-069 — manual model selection (candidate; verification pending)
