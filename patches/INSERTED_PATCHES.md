@@ -1,15 +1,21 @@
-## PATCH-068-R19 — shared fail-closed offline voice eligibility (candidate CI pending)
+## PATCH-068-R20 — dominant-script mixed-language TTS (exact code CI passed; docs-head CI pending)
 
-- Setup availability and actual TTS playback now use the same pure predicate. A voice is eligible only when its language matches, it does not require network, and its feature set does not contain Android's `notInstalled` marker.
-- JVM tests cover valid local voices and rejection of language mismatch, network-required voices, uninstalled marker (including case variation), and blank language.
-- R18 run [50714762779](https://github.com/clawahmed-web/abshdy/actions/runs/50714762779) passed Node/policy/backup/package, Android builds/JVM tests, and strict-offline UI smoke. Unified UI smoke failed on a Pixel Launcher ANR before finding Chat; retry pending. R19 exact-head CI pending.
-- No acoustic, microphone, physical ARM64, or live SAF-provider validation is claimed. Speech remains explicitly user-triggered and on-device only.
+- Selects TTS language using supported Arabic and ASCII-Latin letter counts; a short Arabic phrase no longer forces Arabic voice for a mostly-English reply.
+- Arabic is selected when it contributes at least one third of supported letters; Arabic punctuation/digits are excluded and Extended-B letter ranges are explicit for older JDKs.
+- Exact code head passed run [50841913560](https://github.com/clawahmed-web/abshdy/actions/runs/50841913560), including APK checks and both emulator UI smoke jobs. The docs-only rebase has a fresh workflow pending.
+- No acoustic/physical-device claim. See [PATCH-068-R20.md](PATCH-068-R20.md).
 
-## PATCH-068-R18 — model and offline voice setup guidance (candidate CI pending)
+## PATCH-068-R19 — shared fail-closed offline voice eligibility (exact code CI passed; docs-head CI pending)
 
-- Recommended-model guidance now displays expected model size, free-storage requirement, pinned SHA-256, and separately detected Arabic/English offline TTS voices. It explicitly distinguishes text inference from Android-provided speech voices and states that the model does not support images/OCR.
-- Added JVM tests for mixed and missing offline-voice availability. Exact-head CI pending.
-- No physical ARM64, microphone/acoustic, or live document-provider validation is claimed. Candidate only; no promotion or merge.
+- Setup availability and actual TTS playback use the same fail-closed predicate for language/network/install-state eligibility.
+- Exact code head passed run [50761709282](https://github.com/clawahmed-web/abshdy/actions/runs/50761709282), including Android builds/JVM tests and both emulator UI smoke jobs.
+- No acoustic, microphone, physical ARM64, or live SAF-provider validation is claimed. See [PATCH-068-R19.md](PATCH-068-R19.md).
+
+## PATCH-068-R18 — model and offline voice setup guidance (exact code CI passed; docs-head CI pending)
+
+- The recommended-model guide displays expected model size, free-storage requirement, pinned SHA-256, and separate Arabic/English offline TTS availability.
+- Exact code head passed run [50714762779](https://github.com/clawahmed-web/abshdy/actions/runs/50714762779), including Android builds/JVM tests and both strict-offline and unified emulator UI smoke jobs.
+- No physical ARM64, microphone/acoustic, or live document-provider validation is claimed. See [PATCH-068-R18.md](PATCH-068-R18.md).
 
 ## PATCH-068-R17 — isolated model imports and bounded bilingual progress (candidate CI verified)
 

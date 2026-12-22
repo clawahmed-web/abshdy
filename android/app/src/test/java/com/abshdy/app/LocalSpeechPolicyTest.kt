@@ -20,6 +20,23 @@ class LocalSpeechPolicyTest {
         assertEquals("en",LocalSpeechPolicy.languageFor("Hello، ١٢٣"))
         assertEquals("ar",LocalSpeechPolicy.languageFor("أهلا"))
     }
+
+    @Test fun mixedScriptTtsUsesTheDominantSupportedScript() {
+        assertEquals("ar", LocalSpeechPolicy.languageFor("أهلاً بك يا Abshdy"))
+        assertEquals("en", LocalSpeechPolicy.languageFor("Hello Abshdy، أهلاً"))
+        assertEquals("en", LocalSpeechPolicy.languageFor("Hello, this is a longer English response with أهلاً"))
+        assertEquals("ar", LocalSpeechPolicy.languageFor("أهلاً بكم في Abshdy"))
+    }
+
+    @Test fun mixedScriptTtsHonorsExactOneThirdBoundary() {
+        assertEquals("ar", LocalSpeechPolicy.languageFor("اAB"))
+        assertEquals("en", LocalSpeechPolicy.languageFor("اABC"))
+    }
+
+    @Test fun arabicExtendedBLettersAreRecognized() {
+        assertEquals("ar", LocalSpeechPolicy.languageFor("\u0870\u0870"))
+    }
+
     @Test fun chunksPreserveContentAndLimit() {
         val text = "أهلا بكم في أبشدي " + "example ".repeat(20)
         val parts = LocalSpeechPolicy.chunks(text, 12)

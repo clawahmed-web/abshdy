@@ -1,6 +1,10 @@
-## PATCH-068-R19 — shared offline voice eligibility
+## PATCH-068-R20 — dominant-script mixed-language TTS (exact code CI passed)
 
-The Android setup guide and TTS playback now share a fail-closed predicate for language match, offline-only voices, and installation state. Added JVM regression coverage. Exact-head CI pending; see [PATCH-068-R19.md](patches/PATCH-068-R19.md).
+TTS language selection counts supported Arabic and ASCII-Latin letters instead of switching to Arabic because of one Arabic character. Arabic wins when it represents at least one third of supported letters. Arabic punctuation and Arabic-Indic digits are excluded; Extended-B letter ranges are handled explicitly for older JDKs. Exact code head passed run [50841913560](https://github.com/clawahmed-web/abshdy/actions/runs/50841913560), including both APK builds/checks and strict-offline plus unified emulator UI smoke. The later docs-only rebase is undergoing a fresh CI run. No acoustic or physical-device claim. See [PATCH-068-R20.md](patches/PATCH-068-R20.md).
+
+## PATCH-068-R19 — shared offline voice eligibility (exact code CI passed)
+
+The Android setup guide and TTS playback share a fail-closed predicate for language match, offline-only voices, and installation state. Exact code head passed run [50761709282](https://github.com/clawahmed-web/abshdy/actions/runs/50761709282), including Android builds, JVM tests, model/permission checks, and both emulator UI smoke jobs. No acoustic, microphone, physical ARM64 or live SAF-provider test claimed; see [PATCH-068-R19.md](patches/PATCH-068-R19.md).
 
 # PATCH-068-R10 — Qwen3-4B Arabic-quality benchmark candidate
 
