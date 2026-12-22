@@ -9,7 +9,7 @@ Added deterministic fixtures for a 4 GiB GPU, 12 GiB GPU, 32 GiB RAM fallback, e
 - The baseline PATCH-071 exact-head Node/backup/Android run 51069902395 passed; Chromium run 51069902397 passed. These runs predate the persistence-failure follow-up below.
 - Fixed a poisoned persistence queue: a failed atomic store write no longer causes every later save in the same process to fail. Subsequent writes recover the queue while preserving serialization.
 - Added an integration fault-injection test for enrollment and invitation revocation. It temporarily makes the store destination unreplaceable, verifies that device/invite state rolls back, restores the store, then verifies a later save succeeds. The test also checks that raw invitation and device tokens are absent from persisted JSON.
-- Follow-up exact-head CI is required; no result is claimed yet. The single-process concurrency guarantee remains limited to one server process; multi-process storage locking/transactions are not implemented.
+- Follow-up head `2c239c05a0297f76234c873377096d39aa74c6ea` adds zero-timestamp lifecycle tests and fixes the matching revocation guard. Exact-head CI is running/pending. The single-process concurrency guarantee remains limited to one server process; multi-process storage locking/transactions are not implemented.
 
 
 ## PATCH-069 — manual model selection (candidate; verification pending)
