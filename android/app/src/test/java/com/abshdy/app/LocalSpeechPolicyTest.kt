@@ -28,6 +28,11 @@ class LocalSpeechPolicyTest {
         assertEquals("ar", LocalSpeechPolicy.languageFor("أهلاً بكم في Abshdy"))
     }
 
+    @Test fun mixedScriptTtsHonorsExactOneThirdBoundary() {
+        assertEquals("ar", LocalSpeechPolicy.languageFor("اAB"))
+        assertEquals("en", LocalSpeechPolicy.languageFor("اABC"))
+    }
+
     @Test fun arabicExtendedBLettersAreRecognized() {
         assertEquals("ar", LocalSpeechPolicy.languageFor("\u0870\u0870"))
     }
