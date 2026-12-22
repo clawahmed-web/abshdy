@@ -959,7 +959,7 @@ async function refreshStatus() {
           "No installed model fits the conservative memory estimate; you can still choose any installed model manually.");
     const resetModelChoice = $("model-use-recommendation");
     if (resetModelChoice) {
-      resetModelChoice.hidden = !state.preferredModel;
+      resetModelChoice.hidden = !state.preferredModel || !data.recommendation;
       resetModelChoice.textContent = state.lang === "ar" ? "استخدم الترشيح" : "Use suggestion";
     }
     renderTripoSRNote();
