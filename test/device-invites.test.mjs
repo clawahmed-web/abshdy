@@ -42,3 +42,11 @@ test("used invitations cannot be revoked and invalid records are ignored", () =>
   const malformed = [{ tokenHash: "not-a-hash", expiresAt: 500 }];
   assert.equal(consumeDeviceInvite(malformed, used.token, 100), null);
 });
+test("zero-valued timestamps still represent consumed or revoked invitations", () => {
+  const used = fixture();
+  used.invites[0].usedAt = 0;
+  assert.equal(consumeDeviceInvite(used.invites, used.token, 100), null);
+  const revoked = fixture();
+  revoked.invites[0].revokedAt = 0;
+  assert.equal(consumeDeviceInvite(revoked.invites, revoked.token, 100), null);
+});
