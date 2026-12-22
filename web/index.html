@@ -163,7 +163,8 @@
         <div class="model-row">
           <label for="model" data-i18n="model">الموديل المحلي</label>
           <select id="model"></select>
-          <span class="model-note" id="model-note"></span>
+          <button class="quiet" id="model-use-recommendation" type="button" hidden>استخدم الترشيح</button>
+          <span class="model-note" id="model-note" aria-live="polite"></span>
         </div>
         <section id="dba-review-tools" class="runner-card sql-review-card" hidden>
           <h2 data-i18n="sqlReviewTitle">مراجعة SQL محلية</h2>
