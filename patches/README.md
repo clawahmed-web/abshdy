@@ -294,3 +294,9 @@ G6 verification: Develop [49675952386](https://github.com/clawahmed-web/abshdy/a
 - Apply one shared worker-server URL policy to enrollment and the worker runtime: remote hosts require HTTPS; HTTP is limited to explicit loopback names/addresses; embedded credentials and URL paths/query/fragments are rejected, and worker-to-server requests refuse redirects to prevent credential/body forwarding.
 - Automated unit tests cover proxy allowlists, loopback trust, spoofed forwarded headers, protocol ambiguity, worker HTTP/HTTPS policy, IPv6 loopback, and malformed origins, and redirect rejection before credentials or bodies reach the redirect target.
 - Existing TLS bridge integration tests exercise certificate validation with a generated CA fixture. A live reverse-proxy deployment with a publicly trusted certificate remains an operator verification item.
+
+
+## PATCH-077 — worker heartbeat routing-profile regression (partial)
+
+- Added integration coverage for authenticated heartbeat persistence and routing-profile normalization, including duplicate/invalid model metadata, byte-count validation, bounded capabilities, and ignored fields.
+- Exact-head CI pending. Worker process reconnect/retry after network loss remains open; no live worker or physical-device test is claimed. See [PATCH-077.md](PATCH-077.md).
