@@ -150,7 +150,7 @@ Inserted [PATCH-068-A](PATCH-068-A.md): [~] Android local voice foundation; CI a
 67. [~] [Apple and AMD graphics reporting](PATCH-067.md) distinguishes Apple Silicon unified memory and driver-reported AMD VRAM. AMD Windows adapter detection and the existing NVIDIA path are covered. Focused tests 14/14, CI, OCR, and preview passed. Physical Apple/AMD checks remain open.
 68. [~] [TripoSR model size and disk-space check](PATCH-068.md) blocks the Windows model download when space is insufficient and reuses files matching official SHA-256. Node tests 15/15, Windows fixtures, actual checkpoint reuse, CI, OCR, and preview passed. Other model download flows remain open.
 69. [ ] User override and routing explanation.
-70. [ ] Test recommendations across low/high hardware fixtures.
+70. [~] Added low-RAM, low/high-VRAM, exact-fit boundary, unknown-hardware, and malformed-model fixtures. Branch CI is pending; real-device performance remains outside these deterministic tests.
 
 ## Secure multi-device scheduler (071–080)
 
