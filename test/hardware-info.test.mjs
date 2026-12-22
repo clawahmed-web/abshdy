@@ -50,6 +50,58 @@ test("model recommendation chooses the largest installed model under the advisor
   assert.equal(models[0].name, "medium", "the source model list is not reordered");
 });
 
+test("low-memory hardware fixtures recommend only models within the conservative RAM ceiling", () => {
+  const fixtures = [
+    { ram: 8, vram: null, expectedBudget: 2.8, expected: "compact-q4" },
+    { ram: 6, vram: null, expectedBudget: 2.1, expected: "tiny-q4" }
+  ];
+  const installed = [
+    { name: "tiny-q4", sizeBytes: 1.8 * GiB },
+    { name: "compact-q4", sizeBytes: 2.75 * GiB },
+    { name: "balanced-q4", sizeBytes: 3.1 * GiB },
+    { name: "large-q4", sizeBytes: 7.5 * GiB }
+  ];
+  for (const fixture of fixtures) {
+    const budget = estimateLocalModelMemoryBudget({ totalRamGb: fixture.ram, vramGb: fixture.vram });
+    assert.equal(budget.basis, "system-ram");
+    assert.equal(budget.budgetBytes, Math.floor(fixture.expectedBudget * GiB));
+    const recommendation = chooseLocalModelRecommendation(installed, budget.budgetBytes);
+    assert.equal(recommendation?.name, fixture.expected);
+  }
+});
+
+test("GPU-backed fixtures use VRAM rather than host RAM and respect the exact fit boundary", () => {
+  const installed = [
+    { name: "small", sizeBytes: 2.4 * GiB },
+    { name: "edge-fit", sizeBytes: 3.2 * GiB },
+    { name: "over-limit", sizeBytes: 3.2001 * GiB },
+    { name: "large", sizeBytes: 8.5 * GiB }
+  ];
+  const lowVram = estimateLocalModelMemoryBudget({ totalRamGb: 64, vramGb: 4 });
+  assert.equal(lowVram.basis, "gpu-vram");
+  assert.equal(lowVram.budgetBytes, Math.floor(3.2 * GiB));
+  assert.equal(chooseLocalModelRecommendation(installed, lowVram.budgetBytes)?.name, "edge-fit");
+
+  const highVram = estimateLocalModelMemoryBudget({ totalRamGb: 8, vramGb: 12 });
+  assert.equal(highVram.basis, "gpu-vram");
+  assert.equal(highVram.budgetBytes, Math.floor(9.6 * GiB));
+  assert.equal(chooseLocalModelRecommendation(installed, highVram.budgetBytes)?.name, "large");
+});
+
+test("unknown hardware and malformed model metadata never produce an unsafe recommendation", () => {
+  const unknown = estimateLocalModelMemoryBudget({});
+  assert.equal(chooseLocalModelRecommendation([
+    { name: "model", sizeBytes: GiB }
+  ], unknown.budgetBytes), null);
+  assert.equal(chooseLocalModelRecommendation([
+    null, {}, { name: "nan", sizeBytes: Number.NaN },
+    { name: "negative", sizeBytes: -GiB }, { name: "zero", sizeBytes: 0 }
+  ], 10 * GiB), null);
+  assert.equal(chooseLocalModelRecommendation("not-a-list", 10 * GiB), null);
+  assert.equal(chooseLocalModelRecommendation([{ name: "model", sizeBytes: GiB }], Infinity), null);
+});
+
+
 test("cgroup v2 limits cap reported RAM and CPU threads", async () => {
   const values = new Map([
     ["/sys/fs/cgroup/memory.max", String(8 * GiB)],
