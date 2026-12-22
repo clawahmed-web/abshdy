@@ -1,0 +1,24 @@
+# PATCH-071 — one-time device invitation lifecycle hardening
+
+## Scope
+- Centralize SHA-256 invitation hashing, validation, expiration, one-time claiming, and revocation.
+- Compare stored hashes with constant-time equality and reject malformed tokens/records.
+- Claim the invitation synchronously before the enrollment route's first await. Within one server process, only one concurrent request can claim a token.
+- Roll back the in-memory claim and newly added device if persistence fails.
+- Add owner-only `POST /api/admin/device-invites/revoke`. The owner supplies the raw invitation token; only an active, unused, unexpired invitation can be revoked. The raw token is never written to storage.
+
+## Tests added
+- Focused unit tests cover hash-only storage, exactly-once use, 32 concurrent claims, expiry boundary, malformed tokens/records, revocation, and rejection of already-used invitations.
+- Server integration tests cover unauthenticated revocation rejection, owner revocation, rejection of revoked-token enrollment, 16 parallel enrollment attempts with exactly one success, replay rejection, and absence of raw tokens in `store.json`.
+
+## Verification status
+- Candidate branch: `chatgpt/patch-071-invite-hardening`.
+- Stacked PR #18 on PR #16, itself stacked on PR #15.
+- Exact-head Node, backup, Android, and Chromium CI are pending.
+- Persistence-failure rollback is implemented but is not yet fault-injected by an integration test.
+- No multi-process transaction guarantee is claimed; concurrent claims are serialized only within one server process. Multi-process deployments need storage-level locking/transactions before relying on this guarantee.
+
+## Safety
+- Device tokens and invite tokens remain hash-only in persistent storage.
+- Revocation does not revoke an already-enrolled device; device revocation remains a separate operation.
+- No remote inference or new Android permission is introduced.
