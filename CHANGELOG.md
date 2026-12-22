@@ -1,5 +1,13 @@
 # Changelog
 
+## PATCH-070 — hardware recommendation boundary fixtures (candidate; CI pending)
+
+- Add deterministic low-system-RAM fixtures using the RAM-only conservative budget.
+- Add low- and high-VRAM fixtures proving GPU VRAM takes precedence over host RAM.
+- Verify exact-fit models are eligible while a model just over the budget is rejected.
+- Verify unknown hardware, invalid lists, and malformed/non-positive model sizes do not yield a recommendation.
+- These tests validate selection policy only; they do not claim runtime performance or model inference success on physical devices.
+
 ## PATCH-068-H2 — encrypted chat transfer (pending verification)
 
 H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, random 12-byte nonce, PBKDF2-HMAC-SHA256 at 600,000 iterations and authenticated fixed version header. Shared binary .abchat format; passphrase 12–128 printable ASCII characters for Android/Web consistency, never intentionally persisted or sent. Old plaintext import remains possible after explicit warning. Android merge accepts identical histories or exact prefix extensions only; conflicts leave local history untouched. Web import still creates a new conversation. Independent Python-generated interop vector is tested on both implementations, plus tamper/wrong-passphrase and merge checks. No cloud sync or real handset validation yet. Candidate CI pending.
