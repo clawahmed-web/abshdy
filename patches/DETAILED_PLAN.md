@@ -163,3 +163,8 @@
 118. [ ] مراجعة الإصدار الكامل ودمجه إلى main. لا يدمج قبل الاختبار والموافقة على إصدار V120.
 119. [x] إنشاء ZIP تراكمي وتقرير اختبارات وبصمات. الحالي: checkpoint 011 مع ملف ZIP وبصمة جانبية وبيان داخلي.
 120. [~] مراجعة نهائية للZIP والنسخة الأصلية والفروع وسلامة الملفات. البصمة ومطابقة backup واستعادة مؤقتة تحققت؛ مراجعة إصدار V120 النهائية ما زالت مفتوحة.
+
+
+## PATCH-077 progress — heartbeat integration
+
+Added API-level coverage for authenticated worker heartbeat persistence and strict normalization of routing inventory. This advances item 77 but does not complete worker-process reconnect/retry integration; keep the item partial until a controlled worker-process fixture proves recovery after a dropped connection. Exact-head CI is pending.
