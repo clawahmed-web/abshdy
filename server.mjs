@@ -15,6 +15,7 @@ import { reviewSql } from "./lib/sql-review.mjs";
 import { validateImagePayload } from "./lib/image-validation.mjs";
 import { validatePdfPayload } from "./lib/pdf-validation.mjs";
 import { localOllamaBase } from "./lib/local-ollama-url.mjs";
+import { isSecureRequest } from "./lib/proxy-security.mjs";
 import { consumeDeviceInvite, revokeDeviceInvite } from "./lib/device-invites.mjs";
 import {
   chooseLocalModelRecommendation, classifyHardwareResources, estimateLocalModelMemoryBudget,
@@ -272,9 +273,7 @@ function isLoopback(address = "") {
 }
 
 function isSecure(req) {
-  if (req.socket.encrypted) return true;
-  return process.env.ABSHDY_TRUST_PROXY === "true" &&
-    req.headers["x-forwarded-proto"] === "https";
+  return isSecureRequest(req);
 }
 
 function assertSameOrigin(req) {
