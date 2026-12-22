@@ -2323,3 +2323,34 @@ test("does not follow redirects returned by the loopback Ollama endpoint", async
     await new Promise(resolve => target.close(resolve));
   }
 });
+
+test("owner can revoke an unused enrollment invitation and revoked tokens cannot enroll", async () => {
+  const denied = await jsonRequest("/api/admin/device-invites/revoke", "POST", { inviteToken: "x".repeat(43) }, false);
+  assert.equal(denied.status, 401);
+  const created = await jsonRequest("/api/admin/device-invites", "POST", {});
+  assert.equal(created.status, 201);
+  const inviteToken = (await created.json()).inviteToken;
+  const revoked = await jsonRequest("/api/admin/device-invites/revoke", "POST", { inviteToken });
+  assert.equal(revoked.status, 200);
+  const repeated = await jsonRequest("/api/admin/device-invites/revoke", "POST", { inviteToken });
+  assert.equal(repeated.status, 404);
+  const enroll = await jsonRequest("/api/devices/enroll", "POST", { invite: inviteToken, name: "Revoked fixture" }, false);
+  assert.equal(enroll.status, 401);
+  const disk = await readFile(path.join(dataDir, "store.json"), "utf8");
+  assert.equal(disk.includes(inviteToken), false);
+});
+
+test("parallel enrollment requests can consume a one-time invitation only once", async () => {
+  const created = await jsonRequest("/api/admin/device-invites", "POST", {});
+  assert.equal(created.status, 201);
+  const invite = (await created.json()).inviteToken;
+  const attempts = await Promise.all(Array.from({ length: 16 }, () =>
+    jsonRequest("/api/devices/enroll", "POST", { invite, name: "Concurrent fixture" }, false)
+  ));
+  assert.equal(attempts.filter(response => response.status === 201).length, 1);
+  assert.equal(attempts.filter(response => response.status === 401).length, 15);
+  const replay = await jsonRequest("/api/devices/enroll", "POST", { invite, name: "Replay fixture" }, false);
+  assert.equal(replay.status, 401);
+  const disk = await readFile(path.join(dataDir, "store.json"), "utf8");
+  assert.equal(disk.includes(invite), false);
+});
