@@ -223,7 +223,8 @@ async function loadRuntime(dataDir) {
   store.settings.paidConfig = null;
   let saveQueue = Promise.resolve();
   const save = () => {
-    saveQueue = saveQueue.then(async () => {
+    // A failed write must not permanently poison later persistence attempts.
+    saveQueue = saveQueue.catch(() => {}).then(async () => {
       const tempPath = storePath + ".tmp";
       await fs.writeFile(tempPath, JSON.stringify(store, null, 2));
       await fs.rename(tempPath, storePath);
