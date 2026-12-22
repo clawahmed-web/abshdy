@@ -14,8 +14,8 @@
 ## Verification status
 - Candidate branch: `chatgpt/patch-071-invite-hardening`.
 - Stacked PR #18 on PR #16, itself stacked on PR #15.
-- Exact-head Node, backup, Android, and Chromium CI are pending.
-- Persistence-failure rollback is implemented but is not yet fault-injected by an integration test.
+- Baseline exact-head CI `51069902395` passed Node (279 passed, 2 skipped), backup, and Android preview; Chromium `51069902397` passed. The follow-up persistence-fault regression has been added after that baseline and requires a new exact-head CI run.
+- Added an integration fault-injection test that makes the store target unwritable during enrollment and revocation, verifies in-memory rollback, restores the store, and confirms a subsequent save succeeds without leaking raw tokens.
 - No multi-process transaction guarantee is claimed; concurrent claims are serialized only within one server process. Multi-process deployments need storage-level locking/transactions before relying on this guarantee.
 
 ## Safety
