@@ -439,3 +439,10 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 - Integration fault injection makes the store destination unreplaceable during enrollment and invitation revocation, verifies rollback, restores the store, and checks that subsequent writes succeed. Persisted JSON is checked for absence of raw invite/device tokens.
 - Baseline PATCH-071 run 51069902395 passed Node, backup, and Android; Chromium 51069902397 passed. These are pre-follow-up results; exact-head CI is pending.
 - Multi-process transaction/locking is not implemented. No production multi-instance guarantee is claimed.
+
+## PATCH-073 — trusted reverse-proxy and worker HTTPS guard
+
+- Forwarded HTTPS is trusted only from loopback when `ABSHDY_TRUST_PROXY=true`, or from exact proxy peer IPs in the allowlist. Spoofed and ambiguous forwarded-protocol headers fail closed.
+- Worker enrollment and runtime share strict URL validation: remote endpoints require HTTPS; only explicit loopback HTTP is allowed; embedded credentials and URL paths/query/fragments are rejected.
+- Worker-to-server requests refuse redirects so one-time invites, device tokens, and request bodies cannot be forwarded to downgrade or cross-origin targets.
+- Automated tests cover proxy trust, URL policy, redirect refusal, and existing TLS certificate validation fixtures. A real public-certificate reverse-proxy deployment still needs operator verification.

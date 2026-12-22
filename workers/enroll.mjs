@@ -1,7 +1,8 @@
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import crypto from "node:crypto";
+import { parseWorkerServerUrl } from "../lib/worker-server-url.mjs";
+import { workerFetch } from "../lib/worker-http.mjs";
 
 const serverUrl = process.argv[2];
 const invite = process.argv[3];
@@ -10,13 +11,8 @@ if (!serverUrl || !invite) {
   console.error("Usage: node workers/enroll.mjs <server-url> <one-time-invite> [device-name]");
   process.exit(2);
 }
-const endpoint = new URL(serverUrl);
-const local = ["localhost", "127.0.0.1", "::1"].includes(endpoint.hostname);
-if (endpoint.protocol !== "https:" && !local) {
-  console.error("Remote device enrollment requires HTTPS.");
-  process.exit(2);
-}
-const response = await fetch(new URL("/api/devices/enroll", endpoint), {
+const endpoint = parseWorkerServerUrl(serverUrl);
+const response = await workerFetch(new URL("/api/devices/enroll", endpoint), {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ invite, name, capabilities: ["ollama-chat", "code-assistance", "vision"] })

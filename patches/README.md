@@ -286,3 +286,11 @@ G6 verification: Develop [49675952386](https://github.com/clawahmed-web/abshdy/a
 - PATCH-071 follow-up: recovered the serialized store-save queue after a failed atomic write and added integration fault injection for enrollment/revocation rollback plus successful retry. Baseline CI 51069902395 (Node, backup, Android) and Chromium 51069902397 passed before this follow-up; exact-head CI for the new regression is pending. Multi-process transaction safety remains open.
 
 - PATCH-071 follow-up: fixed zero-valued used/revoked timestamp handling in the shared invitation lifecycle helper and added boundary tests. Exact-head CI for this latest change is pending; the earlier save-queue recovery/fault-injection CI passed Node and Android, with Chromium pending for that earlier follow-up SHA.
+
+## PATCH-073 — trusted reverse-proxy and worker URL guard (candidate)
+
+- Do not trust `X-Forwarded-Proto` merely because `ABSHDY_TRUST_PROXY=true`: that setting now trusts loopback peers only. Non-loopback proxies must be listed as exact comma-separated peer IPs.
+- Require one unambiguous `X-Forwarded-Proto: https` value from a trusted peer; reject comma-separated chains and untrusted senders.
+- Apply one shared worker-server URL policy to enrollment and the worker runtime: remote hosts require HTTPS; HTTP is limited to explicit loopback names/addresses; embedded credentials and URL paths/query/fragments are rejected, and worker-to-server requests refuse redirects to prevent credential/body forwarding.
+- Automated unit tests cover proxy allowlists, loopback trust, spoofed forwarded headers, protocol ambiguity, worker HTTP/HTTPS policy, IPv6 loopback, and malformed origins, and redirect rejection before credentials or bodies reach the redirect target.
+- Existing TLS bridge integration tests exercise certificate validation with a generated CA fixture. A live reverse-proxy deployment with a publicly trusted certificate remains an operator verification item.

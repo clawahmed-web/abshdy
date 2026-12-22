@@ -5,6 +5,8 @@ import { spawnSync } from "node:child_process";
 import { estimateLocalModelMemoryBudget, getHardwareResources, getNvidiaVramGb } from "../lib/hardware-info.mjs";
 import { normalizeWorkerRoutingProfile } from "../lib/local-job-routing.mjs";
 import { localOllamaBase } from "../lib/local-ollama-url.mjs";
+import { parseWorkerServerUrl } from "../lib/worker-server-url.mjs";
+import { workerFetch } from "../lib/worker-http.mjs";
 
 const dataDir = process.env.ABSHDY_DATA_DIR || path.resolve("data");
 const tokenPath = path.join(dataDir, "worker-token.json");
@@ -15,12 +17,7 @@ try {
   console.error("Device is not enrolled. Run workers/enroll.mjs first.");
   process.exit(2);
 }
-const serverUrl = new URL(token.serverUrl);
-const local = ["127.0.0.1", "[::1]"].includes(serverUrl.hostname);
-if (serverUrl.protocol !== "https:" && !local) {
-  console.error("Remote worker connections require HTTPS.");
-  process.exit(2);
-}
+const serverUrl = parseWorkerServerUrl(token.serverUrl);
 const ollamaUrl = localOllamaBase();
 const authHeaders = { "Content-Type": "application/json", "Authorization": "Bearer " + token.deviceToken };
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -30,7 +27,7 @@ const systemPrompt = mode => mode === "code" ?
     "You are Abshdy. Reply in the user's language, including Egyptian Arabic.";
 
 async function sendResult(jobId, output, error) {
-  const response = await fetch(new URL("/api/devices/jobs/" + encodeURIComponent(jobId) + "/result", serverUrl), {
+  const response = await workerFetch(new URL("/api/devices/jobs/" + encodeURIComponent(jobId) + "/result", serverUrl), {
     method: "POST", headers: authHeaders,
     body: JSON.stringify({ output: String(output || "").slice(0, 50000), error: error ? String(error).slice(0, 500) : null })
   });
@@ -56,7 +53,7 @@ async function sendRoutingHeartbeat() {
     const available = Array.isArray(inventory?.models);
     const models = available ? inventory.models.slice(0, 128).map(model => ({ name: model?.name, sizeBytes: model?.size })) : [];
     const routingProfile = normalizeWorkerRoutingProfile({ available, models, memoryBudgetBytes });
-    const response = await fetch(new URL("/api/devices/heartbeat", serverUrl), {
+    const response = await workerFetch(new URL("/api/devices/heartbeat", serverUrl), {
       method: "POST", headers: authHeaders, redirect: "error",
       body: JSON.stringify({ routingProfile }), signal: AbortSignal.timeout(5000)
     });
@@ -73,7 +70,7 @@ setInterval(sendRoutingHeartbeat, 20000).unref();
 console.log("Abshdy worker online as " + token.deviceName + ".");
 while (true) {
   try {
-    const response = await fetch(new URL("/api/devices/next", serverUrl), {
+    const response = await workerFetch(new URL("/api/devices/next", serverUrl), {
       method: "POST", headers: authHeaders, body: "{}"
     });
     if (!response.ok) throw new Error("Scheduler returned HTTP " + response.status);
