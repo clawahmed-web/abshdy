@@ -1,14 +1,17 @@
 # PATCH-068-R18 — clarify model and offline voice setup
 
 ## Changes
-- The recommended Qwen3-4B setup dialog now reports the pinned expected file size, minimum free-space guidance, and exact SHA-256 value.
-- It reports Arabic and English offline TTS availability independently using the device's currently installed offline voices. It explicitly states that speech voices are supplied by Android and are not bundled with the text model.
+- The recommended Qwen3-4B setup dialog reports the pinned expected file size, minimum free-space guidance, and exact SHA-256 value.
+- It reports Arabic and English offline TTS availability independently using the device's currently installed offline voices. Speech voices are supplied by Android and are not bundled with the text model.
 - The guide clarifies that this model is text-only (no images/OCR), local inference does not upload chat content, and runtime memory/speed vary by device.
-- Added JVM tests for both mixed voice availability and the case where neither offline voice is installed.
+- Added JVM tests for mixed voice availability and the case where neither offline voice is installed.
 
 ## Verification
-- PATCH-068-R17 exact-head CI [50687893417](https://github.com/clawahmed-web/abshdy/actions/runs/50687893417) passed Node/policy/backup/package, Android debug+unified builds and both emulator UI smoke jobs.
-- R18 changed Kotlin source and JVM tests; exact-head CI is pending. No new test result is claimed yet.
+- Exact-head run [50714762779](https://github.com/clawahmed-web/abshdy/actions/runs/50714762779) completed successfully.
+- Node/policy/backup/source packaging passed.
+- Android debug and unified APK builds, JVM tests, model checks, and package/permission checks passed.
+- Both emulator UI smoke jobs passed: strict-offline and unified.
+- The earlier failure-evidence artifact belongs to an earlier failed attempt; the successful rerun supersedes it.
 
 ## Limitations
 - Voice availability is a device-reported capability, not an acoustic quality test.
