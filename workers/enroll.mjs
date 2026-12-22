@@ -1,7 +1,6 @@
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import crypto from "node:crypto";
 import { parseWorkerServerUrl } from "../lib/worker-server-url.mjs";
 import { workerFetch } from "../lib/worker-http.mjs";
 
