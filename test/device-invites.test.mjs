@@ -50,3 +50,14 @@ test("zero-valued timestamps still represent consumed or revoked invitations", (
   revoked.invites[0].revokedAt = 0;
   assert.equal(consumeDeviceInvite(revoked.invites, revoked.token, 100), null);
 });
+test("zero-valued used timestamp prevents revocation", () => {
+  const used = fixture();
+  used.invites[0].usedAt = 0;
+  assert.equal(revokeDeviceInvite(used.invites, used.token, 100), null);
+});
+
+test("zero-valued revoked timestamp prevents a second revocation", () => {
+  const revoked = fixture();
+  revoked.invites[0].revokedAt = 0;
+  assert.equal(revokeDeviceInvite(revoked.invites, revoked.token, 100), null);
+});
