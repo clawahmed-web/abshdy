@@ -141,9 +141,6 @@ Inserted [PATCH-068-A](PATCH-068-A.md): [~] Android local voice foundation; CI a
 
 ## Hardware and model routing (061–070)
 
-69. [~] الاختيار اليدوي للموديل يُحفظ محليًا في المتصفح ويظل له أولوية على الترشيح، مع عرض أساس الترشيح وهامش الأمان وزر للعودة إليه. اختبارات الوحدة مضافة؛ مراجعة واجهة فعلية ما زالت مطلوبة.
-
-
 61. [~] CPU/RAM reporting considers Linux cgroup v1/v2 limits, nested process paths, and visible Windows/system resources; the API exposes effective RAM and CPU limits. Focused hardware/mesh/print tests passed 42/42; CI [47603703176](https://github.com/clawahmed-web/abshdy/actions/runs/47603703176), OCR [47603703157](https://github.com/clawahmed-web/abshdy/actions/runs/47603703157), and preview [preview-634e91e42906](https://github.com/clawahmed-web/abshdy/releases/tag/preview-634e91e42906) passed. Cgroup cases are simulated and Lenovo measurements remain open.
 62. [~] NVIDIA memory parsing converts nvidia-smi MiB to GiB and leaves failed/missing probes unknown; multiple cards are not added together. Focused hardware/mesh/print tests passed 44/44; CI [47604210290](https://github.com/clawahmed-web/abshdy/actions/runs/47604210290), OCR [47604210237](https://github.com/clawahmed-web/abshdy/actions/runs/47604210237), and preview [preview-0e67846708d5](https://github.com/clawahmed-web/abshdy/releases/tag/preview-0e67846708d5) passed. No target-GPU measurement or TripoSR inference was run.
 63. [~] Host-RAM model profiles are separate from image-to-3D VRAM readiness. A 4 GB GPU is below TripoSR's approximate 6 GB reference even with 16 GB host RAM; 6 GB or more does not guarantee inference. The focused 3D/hardware suite passed 80/81; its sole failure was a loopback API call blocked by Windows EACCES. Hardware/UI checks passed 18/18 and syntax checks passed. CI [47606237453](https://github.com/clawahmed-web/abshdy/actions/runs/47606237453), OCR [47606237490](https://github.com/clawahmed-web/abshdy/actions/runs/47606237490), and preview [preview-279ce44ca0db](https://github.com/clawahmed-web/abshdy/releases/tag/preview-279ce44ca0db) passed. No target GPU or inference was tested.
@@ -152,7 +149,7 @@ Inserted [PATCH-068-A](PATCH-068-A.md): [~] Android local voice foundation; CI a
 66. [~] [Automatic local text job routing](PATCH-066.md) selects an online enrolled worker with a compatible installed model, an advisory memory fit, and a shorter queue. Focused tests 3/3, loopback worker smoke, CI, OCR, and Preview passed. Physical multi-device inference remains open.
 67. [~] [Apple and AMD graphics reporting](PATCH-067.md) distinguishes Apple Silicon unified memory and driver-reported AMD VRAM. AMD Windows adapter detection and the existing NVIDIA path are covered. Focused tests 14/14, CI, OCR, and preview passed. Physical Apple/AMD checks remain open.
 68. [~] [TripoSR model size and disk-space check](PATCH-068.md) blocks the Windows model download when space is insufficient and reuses files matching official SHA-256. Node tests 15/15, Windows fixtures, actual checkpoint reuse, CI, OCR, and preview passed. Other model download flows remain open.
-69. [ ] User override and routing explanation.
+69. [~] الاختيار اليدوي للموديل يُحفظ محليًا في المتصفح ويظل له أولوية على الترشيح، مع عرض أساس الترشيح وهامش الأمان وزر للعودة إليه. اختبارات الوحدة مضافة؛ مراجعة واجهة فعلية ما زالت مطلوبة.
 70. [ ] Test recommendations across low/high hardware fixtures.
 
 ## Secure multi-device scheduler (071–080)
