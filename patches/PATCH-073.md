@@ -5,6 +5,7 @@
 - `X-Forwarded-Proto` is accepted only as one exact HTTPS value from a trusted proxy. Ambiguous comma-separated values fail closed.
 - Server cookie/security checks use the same trusted-proxy policy.
 - Worker enrollment and the worker runtime share a URL parser: remote hosts require HTTPS; HTTP is allowed only for explicit loopback hosts, including IPv6 loopback. URL userinfo, non-root paths, query strings, and fragments are rejected.
+- Every worker-to-server request uses a shared fetch wrapper with `redirect: "error"`, so invite/device credentials and request bodies cannot be forwarded through HTTP downgrade or cross-origin redirects.
 
 ## Tests
 - Proxy tests cover encrypted sockets, loopback-only boolean trust, exact IP allowlists, spoofed forwarded headers, protocol ambiguity, and disabled trust.
