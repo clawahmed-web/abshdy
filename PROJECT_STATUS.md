@@ -4,6 +4,14 @@ Added deterministic fixtures for a 4 GiB GPU, 12 GiB GPU, 32 GiB RAM fallback, e
 
 # Abshdy AI V120 project status
 
+## PATCH-071 follow-up — persistence failure regression (2026-12-22)
+
+- The baseline PATCH-071 exact-head Node/backup/Android run 51069902395 passed; Chromium run 51069902397 passed. These runs predate the persistence-failure follow-up below.
+- Fixed a poisoned persistence queue: a failed atomic store write no longer causes every later save in the same process to fail. Subsequent writes recover the queue while preserving serialization.
+- Added an integration fault-injection test for enrollment and invitation revocation. It temporarily makes the store destination unreplaceable, verifies that device/invite state rolls back, restores the store, then verifies a later save succeeds. The test also checks that raw invitation and device tokens are absent from persisted JSON.
+- Follow-up exact-head CI is required; no result is claimed yet. The single-process concurrency guarantee remains limited to one server process; multi-process storage locking/transactions are not implemented.
+
+
 ## PATCH-069 — manual model selection (candidate; verification pending)
 
 The Web model picker now persists an explicit installed-model choice in the current browser, prioritizes it over the hardware suggestion, explains the recommendation basis and memory headroom, and offers a reset to the current suggestion. Unit tests are added. Browser QA, Android behavior, and exact-head CI are pending; no release or merge is claimed.
