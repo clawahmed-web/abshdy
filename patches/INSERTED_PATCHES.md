@@ -1,3 +1,10 @@
+## PATCH-068-R20 — dominant-script mixed-language TTS (candidate CI pending)
+
+- Selects TTS language using supported Arabic and Latin letter counts; a short Arabic phrase no longer forces Arabic voice for a mostly-English reply.
+- Arabic is selected when it contributes at least one third of supported letters; Arabic punctuation/digits are excluded and Extended-B letter ranges are explicit for older JDKs.
+- JVM tests cover both mixed-script directions and Extended-B. Existing R19 voice eligibility tests remain.
+- Two failed CI runs exposed and then guided fixes for Unicode classification; exact-head CI is pending. No acoustic/physical-device claim; candidate only.
+
 ## PATCH-068-R19 — shared fail-closed offline voice eligibility (candidate CI pending)
 
 - Setup availability and actual TTS playback now use the same pure predicate. A voice is eligible only when its language matches, it does not require network, and its feature set does not contain Android's `notInstalled` marker.

@@ -1,3 +1,7 @@
+## PATCH-068-R20 — dominant-script mixed-language TTS (CI pending)
+
+TTS now selects Arabic or English from supported-script counts rather than any single Arabic character. Arabic wins when it contributes at least one third of supported letters; Arabic punctuation and Arabic-Indic digits are excluded from letter counts; Extended-B letter ranges are explicit for older JDKs. Initial CI exposed two regressions (Arabic digits/punctuation counted as letters), now corrected. R19 offline voice eligibility remains unchanged. Exact-head CI pending; no acoustic/physical-device result claimed. See [PATCH-068-R20.md](patches/PATCH-068-R20.md).
+
 ## PATCH-068-R19 — shared fail-closed offline TTS eligibility (CI pending)
 
 The device voice list and actual speech selection now share one pure eligibility predicate: requested language must match, the voice must not require network, and Android's `notInstalled` marker must be absent. Added JVM cases for accepted local voices and rejection of mismatched, network-only, uninstalled, case-varied marker, and blank-language inputs. R19 exact-head CI pending. R18 run [50714762779](https://github.com/clawahmed-web/abshdy/actions/runs/50714762779) passed Node/policy/backup/package, Android builds and JVM tests, and strict-offline UI smoke; unified UI smoke hit a Pixel Launcher ANR before the Chat node was available. Retry pending. No acoustic, microphone, physical ARM64 or live SAF result claimed. See [PATCH-068-R19.md](patches/PATCH-068-R19.md).
