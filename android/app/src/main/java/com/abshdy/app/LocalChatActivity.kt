@@ -1428,12 +1428,16 @@ class LocalChatActivity : Activity() {
         }
     }
     private fun showRecommendedModel() {
-        val message = "النموذج المقترح الآن Qwen3-4B INT4 بصيغة LiteRT-LM، حجمه نحو 2.66 GB وترخيصه Apache 2.0. هذا نموذج أكبر لتحسين جودة الإجابات، لكنه قد يحتاج عدة GB من الذاكرة أثناء التشغيل؛ الأداء واستهلاك الذاكرة يختلفان حسب الهاتف ولم يتم التحقق منهما على جهازك بعد. هو للمحادثة النصية فقط ولا يدعم الصور أو OCR.\n\nيمكنك تنزيله اختياريًا من صفحة الملفات ثم استيراده من الإعدادات. بعد الاستيراد تعمل المحادثة دون إنترنت أو كمبيوتر؛ لا تُرسل المحادثات إلى خادم. راجع الترخيص وبصمة الملف في المصدر قبل الاستخدام."
-        AlertDialog.Builder(this).setTitle("نموذج محلي خفيف").setMessage(message)
-            .setNegativeButton("إغلاق",null)
-            .setPositiveButton("فتح مصدر النموذج") { _,_ ->
+        val message = LocalModelCatalog.recommendedSetupMessage(
+            voice.offlineVoiceAvailability("ar"),
+            voice.offlineVoiceAvailability("en")
+        ) + "\n\nترخيص النموذج Apache 2.0. قد يحتاج التشغيل إلى ذاكرة كبيرة؛ الأداء يختلف حسب الهاتف ولم يُختبر على جهازك بعد.\n" +
+            "Apache 2.0 model license. Runtime memory and speed vary by device and are not guaranteed."
+        AlertDialog.Builder(this).setTitle("إعداد النموذج والصوت / Model & voice setup").setMessage(message)
+            .setNegativeButton("إغلاق / Close",null)
+            .setPositiveButton("فتح مصدر النموذج / Open model source") { _,_ ->
                 runCatching { startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(LocalModelCatalog.MODEL_FILES_URL))) }
-                    .onFailure { status.text="تعذر فتح صفحة النموذج؛ يمكنك مراجعة رابط المصدر في دليل أبشدي." }
+                    .onFailure { status.text="تعذر فتح صفحة النموذج؛ راجع رابط المصدر في دليل أبشدي. / Model source unavailable." }
             }.show()
     }
     private fun button(label:String, action:()->Unit) = Button(this).apply {

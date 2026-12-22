@@ -17,6 +17,23 @@ class LocalModelCatalogTest {
         assertFalse(LocalModelCatalog.isTextOnly("another-model.litertlm"))
     }
 
+    @Test fun recommendedSetupExplainsStorageIntegrityAndIndependentOfflineVoices() {
+        val message = LocalModelCatalog.recommendedSetupMessage("available (ar-EG)", "not installed")
+        assertTrue(message.contains("2.66 GB"))
+        assertTrue(message.contains("2.8 GB"))
+        assertTrue(message.contains(LocalModelCatalog.RECOMMENDED_SHA256))
+        assertTrue(message.contains("Offline TTS Arabic: available (ar-EG)"))
+        assertTrue(message.contains("Offline TTS English: not installed"))
+        assertTrue(message.contains("does not include speech"))
+        assertTrue(message.contains("does not support images or OCR"))
+    }
+
+    @Test fun recommendedSetupDoesNotClaimMissingVoiceIsAvailable() {
+        val message = LocalModelCatalog.recommendedSetupMessage("not installed", "not installed")
+        assertTrue(message.contains("Offline TTS Arabic: not installed"))
+        assertTrue(message.contains("Offline TTS English: not installed"))
+    }
+
     @Test fun onlyOffersBundledUpgradeForExactLegacyModelNameAndSize() {
         assertTrue(LocalModelCatalog.canOfferLegacyUpgrade(LocalModelCatalog.LEGACY_TEXT_FILENAME, LocalModelCatalog.LEGACY_BYTES))
         assertFalse(LocalModelCatalog.canOfferLegacyUpgrade(LocalModelCatalog.LEGACY_TEXT_FILENAME, 123))
