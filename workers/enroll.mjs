@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { parseWorkerServerUrl } from "../lib/worker-server-url.mjs";
+import { workerFetch } from "../lib/worker-http.mjs";
 
 const serverUrl = process.argv[2];
 const invite = process.argv[3];
@@ -12,7 +13,7 @@ if (!serverUrl || !invite) {
   process.exit(2);
 }
 const endpoint = parseWorkerServerUrl(serverUrl);
-const response = await fetch(new URL("/api/devices/enroll", endpoint), {
+const response = await workerFetch(new URL("/api/devices/enroll", endpoint), {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ invite, name, capabilities: ["ollama-chat", "code-assistance", "vision"] })
