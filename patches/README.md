@@ -160,7 +160,7 @@ Inserted [PATCH-068-A](PATCH-068-A.md): [~] Android local voice foundation; CI a
 74. [x] Encrypted job payload/result storage.
 75. [x] Job queue, claim and result API.
 76. [~] Local Ollama worker client.
-77. [ ] Device heartbeat/reconnect integration tests.
+77. [~] Device heartbeat retry/reconnect scheduler and loopback HTTP tests; full worker-process/task-retention test remains.
 78. [ ] Multi-worker load, timeout, retry and cancellation.
 79. [ ] Worker identity rotation and revocation tests.
 80. [ ] Production TLS proxy and deployment review.
@@ -300,3 +300,12 @@ G6 verification: Develop [49675952386](https://github.com/clawahmed-web/abshdy/a
 
 - Added integration coverage for authenticated heartbeat persistence and routing-profile normalization, including duplicate/invalid model metadata, byte-count validation, bounded capabilities, and ignored fields.
 - Exact-head CI pending. Worker process reconnect/retry after network loss remains open; no live worker or physical-device test is claimed. See [PATCH-077.md](PATCH-077.md).
+
+
+## PATCH-077 follow-up — worker heartbeat recovery
+
+- Extracted the worker heartbeat scheduler into `lib/worker-heartbeat.mjs`. It sends immediately, schedules the normal cadence after success, retries transient failures after 5 seconds, prevents overlapping requests, and cancels future attempts on stop.
+- Integrated the scheduler into `workers/ollama-worker.mjs`; failed scheduler heartbeats are no longer swallowed until the next fixed 20-second interval.
+- Added real loopback HTTP tests using the production `workerFetch` wrapper for a 503-then-success recovery, single-flight behavior when requests are slow, and cancellation of a pending retry.
+- This remains a controlled scheduler/HTTP fixture, not a spawned full worker process, a second device, live Ollama, or a physical handset.
+- Exact-head CI for this follow-up is pending. Continue PATCH-077 with worker-process lifecycle coverage only if a safe injectable entry point can be added without triggering token-file reads on import; then proceed to PATCH-078.
