@@ -214,7 +214,7 @@ test("low-end and high-end hardware fixtures select only models within the advis
 
   const ramFallback = estimateLocalModelMemoryBudget({ vramGb: null, totalRamGb: 32 });
   assert.equal(ramFallback.basis, "system-ram");
-  assert.equal(chooseLocalModelRecommendation(installed, ramFallback.budgetBytes)?.name, "large");
+  assert.equal(chooseLocalModelRecommendation(installed, ramFallback.budgetBytes)?.name, "high-boundary-plus", "the larger RAM fallback budget admits the next model above the GPU-only ceiling");
   assert.equal(chooseLocalModelRecommendation(installed, 0), null);
   assert.deepEqual(installed.map(model => model.name), ["tiny", "compact", "boundary-plus", "large", "high-boundary-plus"]);
 });
