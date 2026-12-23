@@ -2330,24 +2330,7 @@ test("owner can revoke an unused enrollment invitation and revoked tokens cannot
   const created = await jsonRequest("/api/admin/device-invites", "POST", {});
   assert.equal(created.status, 201);
   const inviteToken = (await created.json()).inviteToken;
-  const memberPassword = "abshdy-invite-guard-member-password";
-  const memberCreated = await jsonRequest("/api/admin/users", "POST", {
-    name: "Invite Guard Member", username: "invite.guard.member", password: memberPassword
-  });
-  assert.equal(memberCreated.status, 201);
-  const memberLogin = await fetch(baseUrl + "/api/auth/login", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username: "invite.guard.member", password: memberPassword })
-  });
-  assert.equal(memberLogin.status, 200);
-  const memberCookie = memberLogin.headers.get("set-cookie").split(";")[0];
-  const memberRevoke = await fetch(baseUrl + "/api/admin/device-invites/revoke", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Cookie: memberCookie },
-    body: JSON.stringify({ inviteToken })
-  });
-  assert.equal(memberRevoke.status, 403);
+
   const revoked = await jsonRequest("/api/admin/device-invites/revoke", "POST", { inviteToken });
   assert.equal(revoked.status, 200);
   const repeated = await jsonRequest("/api/admin/device-invites/revoke", "POST", { inviteToken });
@@ -2356,6 +2339,47 @@ test("owner can revoke an unused enrollment invitation and revoked tokens cannot
   assert.equal(enroll.status, 401);
   const disk = await readFile(path.join(dataDir, "store.json"), "utf8");
   assert.equal(disk.includes(inviteToken), false);
+});
+
+test("regular member cannot revoke an enrollment invitation", async () => {
+  const fs = await import("node:fs/promises");
+  const root = await mkdtemp(path.join(os.tmpdir(), "abshdy-invite-member-"));
+  const isolated = await startServer({ dataDir: root, host: "127.0.0.1", port: 0 });
+  const url = "http://127.0.0.1:" + isolated.address.port;
+  const send = (pathname, method, body, session = "") => fetch(url + pathname, {
+    method,
+    headers: {
+      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      ...(session ? { Cookie: session } : {})
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) })
+  });
+  try {
+    const ownerSetup = await send("/api/auth/setup", "POST", {
+      name: "Invite Owner", username: "invite.owner", password: "abshdy-invite-owner-password"
+    });
+    assert.equal(ownerSetup.status, 201);
+    const ownerCookie = ownerSetup.headers.get("set-cookie").split(";")[0];
+    const inviteResponse = await send("/api/admin/device-invites", "POST", {}, ownerCookie);
+    assert.equal(inviteResponse.status, 201);
+    const inviteToken = (await inviteResponse.json()).inviteToken;
+    const memberResponse = await send("/api/admin/users", "POST", {
+      name: "Invite Member", username: "invite.member", password: "abshdy-invite-member-password"
+    }, ownerCookie);
+    assert.equal(memberResponse.status, 201);
+    const memberLogin = await send("/api/auth/login", "POST", {
+      username: "invite.member", password: "abshdy-invite-member-password"
+    });
+    assert.equal(memberLogin.status, 200);
+    const memberCookie = memberLogin.headers.get("set-cookie").split(";")[0];
+    const denied = await send("/api/admin/device-invites/revoke", "POST", { inviteToken }, memberCookie);
+    assert.equal(denied.status, 403);
+    const ownerRevoke = await send("/api/admin/device-invites/revoke", "POST", { inviteToken }, ownerCookie);
+    assert.equal(ownerRevoke.status, 200);
+  } finally {
+    if (isolated.server.listening) await new Promise(resolve => isolated.server.close(resolve));
+    await fs.rm(root, { recursive: true, force: true });
+  }
 });
 
 test("parallel owner invitation issuance preserves every independently created token", async () => {
