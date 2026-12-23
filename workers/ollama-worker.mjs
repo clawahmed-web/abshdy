@@ -2,108 +2,45 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { spawnSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
 import { estimateLocalModelMemoryBudget, getHardwareResources, getNvidiaVramGb } from "../lib/hardware-info.mjs";
-import { normalizeWorkerRoutingProfile } from "../lib/local-job-routing.mjs";
 import { localOllamaBase } from "../lib/local-ollama-url.mjs";
-import { parseWorkerServerUrl } from "../lib/worker-server-url.mjs";
-import { workerFetch } from "../lib/worker-http.mjs";
-import { startWorkerHeartbeat } from "../lib/worker-heartbeat.mjs";
+import { runWorker } from "../lib/worker-runtime.mjs";
 
-const dataDir = process.env.ABSHDY_DATA_DIR || path.resolve("data");
-const tokenPath = path.join(dataDir, "worker-token.json");
-let token;
-try {
-  token = JSON.parse(await fs.readFile(tokenPath, "utf8"));
-} catch {
-  console.error("Device is not enrolled. Run workers/enroll.mjs first.");
-  process.exit(2);
-}
-const serverUrl = parseWorkerServerUrl(token.serverUrl);
-const ollamaUrl = localOllamaBase();
-const authHeaders = { "Content-Type": "application/json", "Authorization": "Bearer " + token.deviceToken };
-const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-const systemPrompt = mode => mode === "code" ?
-  "You are Abshdy, a multilingual programming and database assistant. Explain risks; do not claim execution." :
-  mode === "vision" ? "You are Abshdy. Describe visible evidence and uncertainty." :
-    "You are Abshdy. Reply in the user's language, including Egyptian Arabic.";
-
-async function sendResult(jobId, output, error) {
-  const response = await workerFetch(new URL("/api/devices/jobs/" + encodeURIComponent(jobId) + "/result", serverUrl), {
-    method: "POST", headers: authHeaders,
-    body: JSON.stringify({ output: String(output || "").slice(0, 50000), error: error ? String(error).slice(0, 500) : null })
-  });
-  if (!response.ok) throw new Error("Could not submit job result (" + response.status + ").");
-}
-
-const hardware = await getHardwareResources({
-  platform: process.platform,
-  hostMemoryBytes: os.totalmem(),
-  visibleCpuThreads: os.availableParallelism()
-}).catch(() => ({}));
-const vramGb = getNvidiaVramGb(spawnSync("nvidia-smi", ["--query-gpu=memory.total", "--format=csv,noheader,nounits"],
-  { encoding: "utf8", timeout: 3000, windowsHide: true }));
-const memoryBudgetBytes = estimateLocalModelMemoryBudget({ ...hardware, vramGb }).budgetBytes;
-async function sendRoutingHeartbeat() {
-  const inventory = await fetch(ollamaUrl + "/api/tags", {
-    signal: AbortSignal.timeout(5000), redirect: "error"
-  }).then(response => response.ok ? response.json() : null).catch(() => null);
-  const available = Array.isArray(inventory?.models);
-  const models = available ? inventory.models.slice(0, 128).map(model => ({ name: model?.name, sizeBytes: model?.size })) : [];
-  const routingProfile = normalizeWorkerRoutingProfile({ available, models, memoryBudgetBytes });
-  const response = await workerFetch(new URL("/api/devices/heartbeat", serverUrl), {
-    method: "POST", headers: authHeaders, redirect: "error",
-    body: JSON.stringify({ routingProfile }), signal: AbortSignal.timeout(5000)
-  });
-  if (!response.ok) throw new Error("Scheduler returned HTTP " + response.status);
-}
-
-startWorkerHeartbeat({
-  send: sendRoutingHeartbeat,
-  intervalMs: 20000,
-  retryMs: 5000,
-  onError: error => console.error("Worker heartbeat problem: " + error.message)
-});
-
-console.log("Abshdy worker online as " + token.deviceName + ".");
-while (true) {
+async function main() {
+  const dataDir = process.env.ABSHDY_DATA_DIR || path.resolve("data");
+  const tokenPath = path.join(dataDir, "worker-token.json");
+  let token;
   try {
-    const response = await workerFetch(new URL("/api/devices/next", serverUrl), {
-      method: "POST", headers: authHeaders, body: "{}"
+    token = JSON.parse(await fs.readFile(tokenPath, "utf8"));
+  } catch {
+    console.error("Device is not enrolled. Run workers/enroll.mjs first.");
+    process.exitCode = 2;
+    return;
+  }
+
+  const hardware = await getHardwareResources({
+    platform: process.platform,
+    hostMemoryBytes: os.totalmem(),
+    visibleCpuThreads: os.availableParallelism()
+  }).catch(() => ({}));
+  const vramGb = getNvidiaVramGb(spawnSync("nvidia-smi", [
+    "--query-gpu=memory.total", "--format=csv,noheader,nounits"
+  ], { encoding: "utf8", timeout: 3000, windowsHide: true }));
+  const memoryBudgetBytes = estimateLocalModelMemoryBudget({ ...hardware, vramGb }).budgetBytes;
+
+  try {
+    await runWorker({
+      token,
+      ollamaUrl: localOllamaBase(),
+      memoryBudgetBytes,
+      env: process.env
     });
-    if (!response.ok) throw new Error("Scheduler returned HTTP " + response.status);
-    const data = await response.json();
-    if (!data.job) {
-      await wait(data.pollAfterMs || 3000);
-      continue;
-    }
-    const job = data.job;
-    try {
-      const model = job.payload.model || process.env.OLLAMA_MODEL;
-      if (!model) throw new Error("Set OLLAMA_MODEL or choose a model when queuing the job.");
-      const resultResponse = await fetch(ollamaUrl + "/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model,
-          messages: [
-            { role: "system", content: systemPrompt(job.payload.mode) },
-            { role: "user", content: job.payload.prompt }
-          ],
-          stream: false
-        }),
-        signal: AbortSignal.timeout(180000),
-        redirect: "error"
-      });
-      const result = await resultResponse.json().catch(() => ({}));
-      if (!resultResponse.ok) throw new Error(result.error || "Ollama returned HTTP " + resultResponse.status);
-      await sendResult(job.id, result.message?.content || "");
-      console.log("Finished job " + job.id.slice(0, 8) + ".");
-    } catch (error) {
-      await sendResult(job.id, "", error.message).catch(() => {});
-      console.error("Job failed: " + error.message);
-    }
   } catch (error) {
-    console.error("Worker connection problem: " + error.message);
-    await wait(5000);
+    console.error("Worker could not start: " + error.message);
+    process.exitCode = 1;
   }
 }
+
+const invokedPath = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : "";
+if (import.meta.url === invokedPath) await main();
