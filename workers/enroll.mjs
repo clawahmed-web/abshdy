@@ -7,7 +7,12 @@ import { workerFetch } from "../lib/worker-http.mjs";
 
 const serverUrl = process.argv[2];
 const invite = process.argv[3];
-const name = process.argv[4] || os.hostname();
+const requestedName = process.argv[4] || os.hostname();
+const name = String(requestedName).trim().slice(0, 60);
+if (!name || /[\\u0000-\\u001f\\u007f]/.test(name)) {
+  console.error("Device name must contain 1–60 printable characters.");
+  process.exit(2);
+}
 if (!serverUrl || !invite) {
   console.error("Usage: node workers/enroll.mjs <server-url> <one-time-invite> [device-name]");
   process.exit(2);
