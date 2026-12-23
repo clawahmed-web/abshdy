@@ -15,6 +15,7 @@ import { reviewSql } from "./lib/sql-review.mjs";
 import { validateImagePayload } from "./lib/image-validation.mjs";
 import { validatePdfPayload } from "./lib/pdf-validation.mjs";
 import { localOllamaBase } from "./lib/local-ollama-url.mjs";
+import { consumeDeviceInvite, revokeDeviceInvite } from "./lib/device-invites.mjs";
 import {
   chooseLocalModelRecommendation, classifyHardwareResources, estimateLocalModelMemoryBudget,
   detectGraphicsProfile, getHardwareResources, getNvidiaVramGb
@@ -222,7 +223,8 @@ async function loadRuntime(dataDir) {
   store.settings.paidConfig = null;
   let saveQueue = Promise.resolve();
   const save = () => {
-    saveQueue = saveQueue.then(async () => {
+    // A failed write must not permanently poison later persistence attempts.
+    saveQueue = saveQueue.catch(() => {}).then(async () => {
       const tempPath = storePath + ".tmp";
       await fs.writeFile(tempPath, JSON.stringify(store, null, 2));
       await fs.rename(tempPath, storePath);
@@ -1054,11 +1056,8 @@ function makeApp(options = {}) {
         return json(res, 403, { error: "Remote devices require HTTPS." });
       }
       if (method === "POST" && pathname === "/api/devices/enroll") {
-        const inviteHash = crypto.createHash("sha256").update(String(body.invite || "")).digest("hex");
-        const invite = runtime.store.invites.find(item => item.tokenHash === inviteHash &&
-          item.expiresAt > Date.now() && !item.usedAt);
-        if (!invite) return json(res, 401, { error: "Enrollment invite is invalid or expired." });
-        invite.usedAt = Date.now();
+        const invite = consumeDeviceInvite(runtime.store.invites, body.invite, Date.now());
+        if (!invite) return json(res, 401, { error: "Enrollment invite is invalid, expired, used, or revoked." });
         const token = crypto.randomBytes(32).toString("base64url");
         const device = {
           id: crypto.randomUUID(),
@@ -1070,7 +1069,13 @@ function makeApp(options = {}) {
           revokedAt: null
         };
         runtime.store.devices.push(device);
-        await runtime.save();
+        try {
+          await runtime.save();
+        } catch (error) {
+          runtime.store.devices = runtime.store.devices.filter(item => item.id !== device.id);
+          invite.usedAt = null;
+          throw error;
+        }
         return json(res, 201, { deviceId: device.id, deviceToken: token });
       }
       const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
@@ -1762,16 +1767,38 @@ function makeApp(options = {}) {
 
     if (method === "POST" && pathname === "/api/admin/device-invites") {
       if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
+      const now = Date.now();
       const inviteToken = crypto.randomBytes(32).toString("base64url");
-      runtime.store.invites = runtime.store.invites.filter(item => item.expiresAt > Date.now() && !item.usedAt);
-      runtime.store.invites.push({
+      const invite = {
         tokenHash: crypto.createHash("sha256").update(inviteToken).digest("hex"),
-        createdAt: Date.now(),
-        expiresAt: Date.now() + 10 * 60 * 1000,
-        usedAt: null
-      });
-      await runtime.save();
+        createdAt: now,
+        expiresAt: now + 10 * 60 * 1000,
+        usedAt: null,
+        revokedAt: null
+      };
+      // Keep the shared array identity stable: other enrollment/revocation
+      // requests may be mutating different invite records concurrently.
+      runtime.store.invites.push(invite);
+      try {
+        await runtime.save();
+      } catch (error) {
+        const index = runtime.store.invites.indexOf(invite);
+        if (index >= 0) runtime.store.invites.splice(index, 1);
+        throw error;
+      }
       return json(res, 201, { inviteToken, expiresInSeconds: 600 });
+    }
+    if (method === "POST" && pathname === "/api/admin/device-invites/revoke") {
+      if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
+      const invite = revokeDeviceInvite(runtime.store.invites, body.inviteToken, Date.now());
+      if (!invite) return json(res, 404, { error: "Active enrollment invite not found." });
+      try {
+        await runtime.save();
+      } catch (error) {
+        invite.revokedAt = null;
+        throw error;
+      }
+      return json(res, 200, { ok: true, revoked: true });
     }
     if (method === "GET" && pathname === "/api/admin/devices") {
       if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });

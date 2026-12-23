@@ -4,6 +4,14 @@ Added deterministic fixtures for a 4 GiB GPU, 12 GiB GPU, 32 GiB RAM fallback, e
 
 # Abshdy AI V120 project status
 
+## PATCH-071 follow-up — persistence failure regression and authorization (2026-12-23)
+
+- The baseline PATCH-071 exact-head Node/backup/Android run 51069902395 passed; Chromium run 51069902397 passed. These runs predate the persistence-failure follow-up below.
+- Fixed a poisoned persistence queue: a failed atomic store write no longer causes every later save in the same process to fail. Subsequent writes recover the queue while preserving serialization.
+- Added an integration fault-injection test for enrollment and invitation revocation. It temporarily makes the store destination unreplaceable, verifies that device/invite state rolls back, restores the store, then verifies a later save succeeds. The test also checks that raw invitation and device tokens are absent from persisted JSON.
+- Follow-up head `2c239c05a0297f76234c873377096d39aa74c6ea` adds zero-timestamp lifecycle tests and fixes the matching revocation guard. Exact-head CI is running/pending. The single-process concurrency guarantee remains limited to one server process; multi-process storage locking/transactions are not implemented.
+
+
 ## PATCH-069 — manual model selection (candidate; verification pending)
 
 The Web model picker now persists an explicit installed-model choice in the current browser, prioritizes it over the hardware suggestion, explains the recommendation basis and memory headroom, and offers a reset to the current suggestion. Unit tests are added. Browser QA, Android behavior, and exact-head CI are pending; no release or merge is claimed.
@@ -637,3 +645,30 @@ Continue inserted 3D work before non-3D items. PATCH-065-M will add a local CPU 
 
 
 G6 adds real loopback TLS integration regression using a generated ephemeral test certificate, reference bridge and mock local assistant API. Checks trust rejection, invalid token, capabilities, malformed JSON, extra tool fields, oversize payload, successful text task and expiry. Bridge rejects malformed JSON and rechecks expiry before dispatch. Develop [49675952386](https://github.com/clawahmed-web/abshdy/actions/runs/49675952386) passed Node (257 passed, 2 skipped, 0 failed), both Android builds and unified APK publication. Real loopback TLS fixture test 158 passed. [Chromium 49675952389](https://github.com/clawahmed-web/abshdy/actions/runs/49675952389) and [OCR 49675952318](https://github.com/clawahmed-web/abshdy/actions/runs/49675952318) passed. [Unified release](https://github.com/clawahmed-web/abshdy/releases/tag/preview-ca827b261fec) includes a 397,259,947-byte APK. Physical handset, live Wikipedia and actual third-party assistant compatibility remain unverified; no automatic ChatGPT app integration.
+
+
+## PATCH-071 — one-time device invitation lifecycle hardening (candidate)
+
+- Centralize invitation hashing, expiry checks, single-use claiming, and revocation in `lib/device-invites.mjs`. Only SHA-256 hashes are stored; comparisons use constant-time equality.
+- Enrollment claims an invite synchronously before its first await, so concurrent requests in one server process cannot both claim it. If persistence fails, the in-memory device and claim are rolled back.
+- Add owner-only `POST /api/admin/device-invites/revoke` accepting the raw invite token; it revokes only an active, unused, unexpired invite and persists the change. The raw token is never stored.
+- Focused tests cover hash-only storage, exactly-once consumption, 32 concurrent claims, expiry boundary, malformed tokens/records, revocation, and used-invite rejection.
+- This remains a candidate until exact-head CI and route-level owner/unauthorized/persistence-failure tests pass. No multi-process transaction guarantee is claimed; deployments must remain single-writer unless storage locking is added.
+
+
+## PATCH-071 latest follow-up — issuance rollback and member authorization
+
+- Invite creation now filters expired, used, and revoked invitations with null-aware checks and rolls back the in-memory invitation collection if persistence fails.
+- Added a regular-member 403 integration test for the owner-only revocation endpoint.
+- Fault-injection coverage now includes invite creation as well as enrollment and revocation persistence failures. Exact-head CI for this latest addition is pending.
+- This remains a stacked Draft candidate; no PR merge, release, or physical-device test is claimed.
+
+
+## PATCH-071 — final exact-head CI verification (2026-12-23)
+
+- Candidate head `edccc3c7adf52f8a2955d7d7e9dbacde8b7922be` passed V120 run [51298194133](https://github.com/clawahmed-web/abshdy/actions/runs/51298194133).
+- Node: **286 total; 284 passed, 0 failed, 2 skipped**. Syntax checks, backup restore drill, and complete source packaging passed.
+- Android preview: debug build, offline model-in-APK verification, strict offline no-INTERNET permission check, unified APK build/tests, unified identity/permission/model verification, and artifact uploads all passed.
+- Chromium [51297654117](https://github.com/clawahmed-web/abshdy/actions/runs/51297654117) passed on code-identical parent `2b3db87f81344204229ac8a6ed1526fc4001e2c1`; the only later change was README documentation.
+- PR #18 remains Draft/Open/Unmerged and stacked on PR #16, itself stacked on PR #15. No release or physical-device test is claimed.
+- Single-use invitation concurrency remains a single-process guarantee; multi-process locking/transactions and bounded invite-history compaction remain open.

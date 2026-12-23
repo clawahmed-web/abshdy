@@ -46,7 +46,7 @@ The complete source ZIP contains the Web app and Android project. Run the Web ap
 
 1. Open Admin and create a one-time device invite on an owner-controlled server.
 2. On the worker computer, install Node.js 20 and Ollama, pull the selected model, and keep Ollama bound to that worker's loopback address. Use only a private owner-controlled HTTPS server; do not use a hosted third-party service.
-3. From the project folder, enroll the worker. The one-time invite is stored as a hashed value on the server; the device token is saved under the ignored local data directory.
+3. From the project folder, enroll the worker. The one-time invite is stored as a hashed value on the server; the device token is saved under the ignored local data directory. Invites expire after 10 minutes and can be used once. Before enrollment, an owner can revoke an invite with `POST /api/admin/device-invites/revoke` and JSON body `{"inviteToken":"..." }` using the authenticated owner session; expired, used, or already-revoked invites are rejected.
 
 ~~~sh
 npm run worker:enroll -- https://your-abshdy-host.example INVITE_TOKEN worker-name

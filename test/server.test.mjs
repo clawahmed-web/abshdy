@@ -2323,3 +2323,164 @@ test("does not follow redirects returned by the loopback Ollama endpoint", async
     await new Promise(resolve => target.close(resolve));
   }
 });
+
+test("owner can revoke an unused enrollment invitation and revoked tokens cannot enroll", async () => {
+  const denied = await jsonRequest("/api/admin/device-invites/revoke", "POST", { inviteToken: "x".repeat(43) }, false);
+  assert.equal(denied.status, 401);
+  const created = await jsonRequest("/api/admin/device-invites", "POST", {});
+  assert.equal(created.status, 201);
+  const inviteToken = (await created.json()).inviteToken;
+
+  const revoked = await jsonRequest("/api/admin/device-invites/revoke", "POST", { inviteToken });
+  assert.equal(revoked.status, 200);
+  const repeated = await jsonRequest("/api/admin/device-invites/revoke", "POST", { inviteToken });
+  assert.equal(repeated.status, 404);
+  const enroll = await jsonRequest("/api/devices/enroll", "POST", { invite: inviteToken, name: "Revoked fixture" }, false);
+  assert.equal(enroll.status, 401);
+  const disk = await readFile(path.join(dataDir, "store.json"), "utf8");
+  assert.equal(disk.includes(inviteToken), false);
+});
+
+test("regular member cannot revoke an enrollment invitation", async () => {
+  const fs = await import("node:fs/promises");
+  const root = await mkdtemp(path.join(os.tmpdir(), "abshdy-invite-member-"));
+  const isolated = await startServer({ dataDir: root, host: "127.0.0.1", port: 0 });
+  const url = "http://127.0.0.1:" + isolated.address.port;
+  const send = (pathname, method, body, session = "") => fetch(url + pathname, {
+    method,
+    headers: {
+      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      ...(session ? { Cookie: session } : {})
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) })
+  });
+  try {
+    const ownerSetup = await send("/api/auth/setup", "POST", {
+      name: "Invite Owner", username: "invite.owner", password: "abshdy-invite-owner-password"
+    });
+    assert.equal(ownerSetup.status, 201);
+    const ownerCookie = ownerSetup.headers.get("set-cookie").split(";")[0];
+    const inviteResponse = await send("/api/admin/device-invites", "POST", {}, ownerCookie);
+    assert.equal(inviteResponse.status, 201);
+    const inviteToken = (await inviteResponse.json()).inviteToken;
+    const memberResponse = await send("/api/admin/users", "POST", {
+      name: "Invite Member", username: "invite.member", password: "abshdy-invite-member-password"
+    }, ownerCookie);
+    assert.equal(memberResponse.status, 201);
+    const memberLogin = await send("/api/auth/login", "POST", {
+      username: "invite.member", password: "abshdy-invite-member-password"
+    });
+    assert.equal(memberLogin.status, 200);
+    const memberCookie = memberLogin.headers.get("set-cookie").split(";")[0];
+    const denied = await send("/api/admin/device-invites/revoke", "POST", { inviteToken }, memberCookie);
+    assert.equal(denied.status, 403);
+    const ownerRevoke = await send("/api/admin/device-invites/revoke", "POST", { inviteToken }, ownerCookie);
+    assert.equal(ownerRevoke.status, 200);
+  } finally {
+    if (isolated.server.listening) await new Promise(resolve => isolated.server.close(resolve));
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
+test("parallel owner invitation issuance preserves every independently created token", async () => {
+  const issued = await Promise.all(Array.from({ length: 12 }, () =>
+    jsonRequest("/api/admin/device-invites", "POST", {})
+  ));
+  assert.equal(issued.filter(response => response.status === 201).length, 12);
+  const tokens = await Promise.all(issued.map(async response => (await response.json()).inviteToken));
+  assert.equal(new Set(tokens).size, 12);
+  const revocations = await Promise.all(tokens.map(inviteToken =>
+    jsonRequest("/api/admin/device-invites/revoke", "POST", { inviteToken })
+  ));
+  assert.equal(revocations.filter(response => response.status === 200).length, 12);
+});
+
+test("parallel enrollment requests can consume a one-time invitation only once", async () => {
+  const created = await jsonRequest("/api/admin/device-invites", "POST", {});
+  assert.equal(created.status, 201);
+  const invite = (await created.json()).inviteToken;
+  const attempts = await Promise.all(Array.from({ length: 16 }, () =>
+    jsonRequest("/api/devices/enroll", "POST", { invite, name: "Concurrent fixture" }, false)
+  ));
+  assert.equal(attempts.filter(response => response.status === 201).length, 1);
+  assert.equal(attempts.filter(response => response.status === 401).length, 15);
+  const replay = await jsonRequest("/api/devices/enroll", "POST", { invite, name: "Replay fixture" }, false);
+  assert.equal(replay.status, 401);
+  const disk = await readFile(path.join(dataDir, "store.json"), "utf8");
+  assert.equal(disk.includes(invite), false);
+});
+
+
+test("device invitation and enrollment state roll back after persistence failures", async () => {
+  const fs = await import("node:fs/promises");
+  const storePath = path.join(dataDir, "store.json");
+  const tempPath = storePath + ".tmp";
+  const backupPath = storePath + ".fault-injection-backup";
+  const initialStore = JSON.parse(await readFile(storePath, "utf8"));
+  const initialDeviceCount = initialStore.devices.length;
+
+  async function withStoreWriteFailure(action) {
+    await fs.rename(storePath, backupPath);
+    await fs.mkdir(storePath);
+    try {
+      const response = await action();
+      assert.equal(response.status, 500);
+    } finally {
+      await fs.rm(storePath, { recursive: true, force: true });
+      await fs.rm(tempPath, { force: true });
+      await fs.rename(backupPath, storePath);
+    }
+  }
+
+  const inviteCountBeforeFailedCreation = initialStore.invites.length;
+  await withStoreWriteFailure(() => jsonRequest("/api/admin/device-invites", "POST", {}));
+  const afterFailedCreation = JSON.parse(await readFile(storePath, "utf8"));
+  assert.equal(afterFailedCreation.invites.length, inviteCountBeforeFailedCreation);
+  assert.equal(JSON.stringify(afterFailedCreation).includes("inviteToken"), false);
+
+  const enrollmentInviteResponse = await jsonRequest("/api/admin/device-invites", "POST", {});
+  assert.equal(enrollmentInviteResponse.status, 201);
+  const enrollmentInvite = (await enrollmentInviteResponse.json()).inviteToken;
+  await withStoreWriteFailure(() => jsonRequest("/api/devices/enroll", "POST", {
+    invite: enrollmentInvite, name: "Persistence rollback fixture"
+  }, false));
+
+  const afterFailedEnrollment = JSON.parse(await readFile(storePath, "utf8"));
+  assert.ok(afterFailedEnrollment.invites.some(item =>
+    item.tokenHash && item.usedAt == null && item.revokedAt == null
+  ));
+  assert.equal(afterFailedEnrollment.devices.length, initialDeviceCount);
+  assert.equal(JSON.stringify(afterFailedEnrollment).includes(enrollmentInvite), false);
+
+  const retriedEnrollment = await jsonRequest("/api/devices/enroll", "POST", {
+    invite: enrollmentInvite, name: "Persistence retry fixture"
+  }, false);
+  assert.equal(retriedEnrollment.status, 201);
+  const enrolled = await retriedEnrollment.json();
+  const afterRetry = JSON.parse(await readFile(storePath, "utf8"));
+  assert.equal(afterRetry.devices.length, initialDeviceCount + 1);
+  assert.equal(JSON.stringify(afterRetry).includes(enrollmentInvite), false);
+  assert.equal(JSON.stringify(afterRetry).includes(enrolled.deviceToken), false);
+
+  const revokeInviteResponse = await jsonRequest("/api/admin/device-invites", "POST", {});
+  assert.equal(revokeInviteResponse.status, 201);
+  const revokeInvite = (await revokeInviteResponse.json()).inviteToken;
+  await withStoreWriteFailure(() => jsonRequest("/api/admin/device-invites/revoke", "POST", {
+    inviteToken: revokeInvite
+  }));
+
+  const afterFailedRevocation = JSON.parse(await readFile(storePath, "utf8"));
+  assert.ok(afterFailedRevocation.invites.some(item =>
+    item.tokenHash && item.revokedAt == null && item.usedAt == null
+  ));
+  assert.equal(JSON.stringify(afterFailedRevocation).includes(revokeInvite), false);
+
+  const retriedRevocation = await jsonRequest("/api/admin/device-invites/revoke", "POST", {
+    inviteToken: revokeInvite
+  });
+  assert.equal(retriedRevocation.status, 200);
+  const rejectedEnrollment = await jsonRequest("/api/devices/enroll", "POST", {
+    invite: revokeInvite, name: "Must remain revoked"
+  }, false);
+  assert.equal(rejectedEnrollment.status, 401);
+});

@@ -796,3 +796,35 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 
 
 G6 adds real loopback TLS integration regression using a generated ephemeral test certificate, reference bridge and mock local assistant API. Checks trust rejection, invalid token, capabilities, malformed JSON, extra tool fields, oversize payload, successful text task and expiry. Bridge rejects malformed JSON and rechecks expiry before dispatch. Develop [49675952386](https://github.com/clawahmed-web/abshdy/actions/runs/49675952386) passed Node (257 passed, 2 skipped, 0 failed), both Android builds and unified APK publication. Real loopback TLS fixture test 158 passed. [Chromium 49675952389](https://github.com/clawahmed-web/abshdy/actions/runs/49675952389) and [OCR 49675952318](https://github.com/clawahmed-web/abshdy/actions/runs/49675952318) passed. [Unified release](https://github.com/clawahmed-web/abshdy/releases/tag/preview-ca827b261fec) includes a 397,259,947-byte APK. Physical handset, live Wikipedia and actual third-party assistant compatibility remain unverified; no automatic ChatGPT app integration.
+
+
+## PATCH-071 — one-time device invitation lifecycle hardening (candidate)
+
+- Centralize invitation hashing, expiry checks, single-use claiming, and revocation in `lib/device-invites.mjs`. Only SHA-256 hashes are stored; comparisons use constant-time equality.
+- Enrollment claims an invite synchronously before its first await, so concurrent requests in one server process cannot both claim it. If persistence fails, the in-memory device and claim are rolled back.
+- Add owner-only `POST /api/admin/device-invites/revoke` accepting the raw invite token; it revokes only an active, unused, unexpired invite and persists the change. The raw token is never stored.
+- Focused tests cover hash-only storage, exactly-once consumption, 32 concurrent claims, expiry boundary, malformed tokens/records, revocation, and used-invite rejection.
+- This remains a candidate until exact-head CI and route-level owner/unauthorized/persistence-failure tests pass. No multi-process transaction guarantee is claimed; deployments must remain single-writer unless storage locking is added.
+
+## PATCH-071 follow-up — invitation lifecycle edge cases
+
+- Treat any non-null `usedAt` and `revokedAt` timestamp as terminal, including numeric zero, in both consume and revoke paths.
+- Added unit tests for zero-valued used/revoked timestamps. Exact-head CI is pending.
+
+
+## PATCH-071 follow-up — invite issuance rollback and authorization
+
+- Invitation issuance appends a single record without replacing the shared invitation array, avoiding lost updates when different invitations are created/enrolled/revoked concurrently. A failed write removes only the exact newly appended record.
+- Added route-level coverage that a regular member receives 403 when attempting owner-only revocation, plus 12 parallel invite creations followed by 12 independent revocations.
+- Extended persistence fault injection to failed invite creation, enrollment, and revocation; each failed write is checked for rollback and later retry behavior.
+- Expired/used/revoked invitation history is retained for now rather than pruned during concurrent request handling; safe bounded compaction is a separate follow-up.
+- Exact-head CI for these additional changes is pending.
+
+
+## 2026-12-23 — PATCH-071 exact-head verification
+
+- Verified exact candidate head `edccc3c7adf52f8a2955d7d7e9dbacde8b7922be` in V120 run [51298194133](https://github.com/clawahmed-web/abshdy/actions/runs/51298194133).
+- Node: 286 total, 284 passed, 0 failed, 2 skipped. Syntax, backup restore, and source package checks passed.
+- Android preview passed debug build, bundled model verification, strict offline no-INTERNET permission check, unified APK build/tests/identity/permission/model verification, and artifact uploads.
+- Chromium run [51297654117](https://github.com/clawahmed-web/abshdy/actions/runs/51297654117) passed on code-identical parent `2b3db87f81344204229ac8a6ed1526fc4001e2c1`; only README documentation changed after that run.
+- PR #18 remains Draft/Open/Unmerged in its dependency chain. No physical-device QA or release is claimed. Invitation single-use concurrency remains process-local; multi-process locking and safe history compaction remain open.

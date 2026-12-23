@@ -104,7 +104,7 @@
 
 ## جدولة آمنة لأجهزة متعددة (071–080)
 
-71. [~] دعوة تسجيل تستخدم مرة واحدة وتنتهي. المتبقي: اختبار الانتهاء والتزامن وإبطال الدعوة.
+71. [~] PATCH-071 يوحد hash/expiry/claim/revoke للدعوات، ويمنع الاستهلاك المزدوج داخل عملية الخادم ويضيف إبطالًا للمالك؛ اختبارات المسار والصلاحيات، وfault-injection لفشل إنشاء الدعوة والتسجيل والإبطال، والتراجع وإعادة المحاولة، ورفض العضو العادي (403)، و12 إنشاء دعوة متزامنًا ثم إبطال كل دعوة بصورة مستقلة، واختبارات timestamp=0 مضافة. لا تُنظف سجلات الدعوات القديمة أثناء الطلبات المتزامنة؛ ضغط/تنظيف السجل يحتاج آلية آمنة منفصلة. CI على exact head الأخير مطلوب قبل الاعتماد. ضمان المعاملات متعدد العمليات ونشر عدة نسخ ما زال مفتوحًا.
 72. [x] حفظ تجزئة رمز الجهاز بدل الرمز نفسه. التحقق: قراءة ملف التخزين لا تكشف الرمز.
 73. [~] فرض HTTPS على العمال البعيدين. المتبقي: اختبار reverse proxy وشهادات TLS حقيقية.
 74. [x] تشفير محتوى المهمة والنتيجة عند التخزين. التحقق: اختبار عدم وجود النص الصريح في الملف.
@@ -163,3 +163,8 @@
 118. [ ] مراجعة الإصدار الكامل ودمجه إلى main. لا يدمج قبل الاختبار والموافقة على إصدار V120.
 119. [x] إنشاء ZIP تراكمي وتقرير اختبارات وبصمات. الحالي: checkpoint 011 مع ملف ZIP وبصمة جانبية وبيان داخلي.
 120. [~] مراجعة نهائية للZIP والنسخة الأصلية والفروع وسلامة الملفات. البصمة ومطابقة backup واستعادة مؤقتة تحققت؛ مراجعة إصدار V120 النهائية ما زالت مفتوحة.
+
+
+## PATCH-071 verification checkpoint (2026-12-23)
+
+PATCH-071 candidate head `edccc3c7adf52f8a2955d7d7e9dbacde8b7922be` passed V120 run [51298194133](https://github.com/clawahmed-web/abshdy/actions/runs/51298194133): Node 286 total / 284 passed / 0 failed / 2 skipped, syntax checks, backup restore drill, source packaging, Android debug/unified APK builds, bundled model verification, strict offline no-INTERNET permission verification, unified identity/permission/model checks, and artifact uploads. Chromium [51297654117](https://github.com/clawahmed-web/abshdy/actions/runs/51297654117) passed on code-identical parent `2b3db87f81344204229ac8a6ed1526fc4001e2c1`; the only later change was README documentation. This does not establish physical Android QA or multi-process invitation transactions. PR #18 remains Draft and unmerged in the stacked PR chain.

@@ -431,3 +431,29 @@ Manual text chat transfer; candidate CI passed; device QA pending.
 
 ## PATCH-068-H2
 H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, random 12-byte nonce, PBKDF2-HMAC-SHA256 at 600,000 iterations and authenticated fixed version header. Shared binary .abchat format; passphrase 12–128 printable ASCII characters for Android/Web consistency, never intentionally persisted or sent. Old plaintext import remains possible after explicit warning. Android merge accepts identical histories or exact prefix extensions only; conflicts leave local history untouched. Web import still creates a new conversation. Independent Python-generated interop vector is tested on both implementations, plus tamper/wrong-passphrase and merge checks. No cloud sync or real handset validation yet. Candidate CI pending.
+
+
+## PATCH-071 follow-up — persistence failure rollback regression
+
+- The serialized save queue now recovers after a rejected write instead of remaining permanently rejected for the lifetime of the process.
+- Integration fault injection makes the store destination unreplaceable during enrollment and invitation revocation, verifies rollback, restores the store, and checks that subsequent writes succeed. Persisted JSON is checked for absence of raw invite/device tokens.
+- Baseline PATCH-071 run 51069902395 passed Node, backup, and Android; Chromium 51069902397 passed. These are pre-follow-up results; exact-head CI is pending.
+- Multi-process transaction/locking is not implemented. No production multi-instance guarantee is claimed.
+
+
+## PATCH-071 follow-up — invite issuance rollback and authorization
+
+- Invitation issuance appends a single record without replacing the shared invitation array, avoiding lost updates when different invitations are created/enrolled/revoked concurrently. A failed write removes only the exact newly appended record.
+- Added route-level coverage that a regular member receives 403 when attempting owner-only revocation, plus 12 parallel invite creations followed by 12 independent revocations.
+- Extended persistence fault injection to failed invite creation, enrollment, and revocation; each failed write is checked for rollback and later retry behavior.
+- Expired/used/revoked invitation history is retained for now rather than pruned during concurrent request handling; safe bounded compaction is a separate follow-up.
+- Exact-head CI for these additional changes is pending.
+
+
+## PATCH-071 — final exact-head CI verification (2026-12-23)
+
+- Exact candidate head `edccc3c7adf52f8a2955d7d7e9dbacde8b7922be` passed V120 run [51298194133](https://github.com/clawahmed-web/abshdy/actions/runs/51298194133): Node **286 total, 284 passed, 0 failed, 2 skipped**, backup restore drill, syntax checks, and source packaging.
+- Android preview passed all build and verification steps: bundled model, strict offline APK permission check, unified APK tests/identity/permission/model checks, and artifact uploads.
+- Chromium [51297654117](https://github.com/clawahmed-web/abshdy/actions/runs/51297654117) passed on code-identical parent `2b3db87f81344204229ac8a6ed1526fc4001e2c1`; only README documentation changed afterward.
+- This supersedes the preceding pending-CI statements. PR #18 remains Draft/Open/Unmerged and stacked on PR #16 -> PR #15. No physical-device test or release is claimed.
+- Multi-process invitation transaction guarantees and safe bounded history compaction remain out of scope.
