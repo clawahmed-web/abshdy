@@ -314,3 +314,8 @@ G6 verification: Develop [49675952386](https://github.com/clawahmed-web/abshdy/a
 ## Latest worker patch
 
 [PATCH-079](PATCH-079.md) adds owner-only device credential rotation. A fresh bearer token is returned once, only its SHA-256 hash is persisted, old credentials are rejected, and queued/running jobs for that device are failed. Persistence failure rolls back the in-memory change. Exact-head CI pending; no physical worker test is claimed.
+
+
+## PATCH-080 — production TLS/proxy deployment review
+
+Adds deploy/nginx/abshdy.conf.example, docs/PRODUCTION_DEPLOYMENT.md, and static checks for HTTPS redirection, TLS listeners, overwritten forwarding headers, loopback-only upstream, and unbuffered streams. This does not prove a live deployment, public certificate, DNS, firewall, external worker, backup restore, or secret-manager integration. See patches/PATCH-080.md.
