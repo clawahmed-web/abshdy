@@ -34,7 +34,14 @@
 
 ## PATCH-071 follow-up — invite issuance rollback and authorization
 
-- Invitation issuance now removes expired, used, and revoked records using null-aware state checks (including timestamp zero), and restores the previous in-memory invitation list if persistence fails.
-- Added route-level coverage that a regular member receives 403 when attempting owner-only revocation.
-- Extended persistence fault injection to failed invite creation, alongside failed enrollment and revocation; each failed write is checked for rollback and subsequent retry behavior.
-- Exact-head CI for these additional changes is pending. The earlier exact-head run passed Node and Android, but does not verify these newest edits.
+- Invitation issuance appends a single record without replacing the shared invitation array, avoiding lost updates when different invitations are created/enrolled/revoked concurrently. A failed write removes only the exact newly appended record.
+- Added route-level coverage that a regular member receives 403 when attempting owner-only revocation, plus 12 parallel invite creations followed by 12 independent revocations.
+- Extended persistence fault injection to failed invite creation, enrollment, and revocation; each failed write is checked for rollback and later retry behavior.
+- Expired/used/revoked invitation history is retained for now rather than pruned during concurrent request handling; safe bounded compaction is a separate follow-up.
+- Exact-head CI for these additional changes is pending.
+
+
+## Concurrency note
+- Invitation issuance no longer replaces the shared invite array. It appends one record and removes only that exact record if its persistence fails, so concurrent operations on other invitations are not rolled back accidentally.
+- Added a route regression that creates 12 invitations concurrently and revokes all 12 independently.
+- Expired/used/revoked records are intentionally retained for now; safe bounded history compaction is not part of this patch.
