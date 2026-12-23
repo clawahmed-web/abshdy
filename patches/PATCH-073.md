@@ -22,3 +22,14 @@
 - Candidate branch: `chatgpt/patch-073-proxy-tls-guard`.
 - Stacked on PATCH-071 PR #18. Exact-head CI is pending.
 - No live public TLS endpoint, remote worker, or production reverse-proxy deployment is claimed.
+
+
+## Verification update — 2026-12-23
+
+The earlier pending-CI note above is superseded for the code-bearing candidate:
+
+- V120 run [51119298033](https://github.com/clawahmed-web/abshdy/actions/runs/51119298033) passed on documentation checkpoint `491ccfa9be590771fe1632bf6f74057f8586b88e`: Node **293 total, 291 passed, 0 failed, 2 skipped**, syntax checks, backup restore drill, and source packaging.
+- Android preview passed the debug build, offline model verification, strict offline no-INTERNET check, unified APK build/tests/identity/permission/model verification, and artifact uploads.
+- Chromium run [51118970292](https://github.com/clawahmed-web/abshdy/actions/runs/51118970292) passed on code-bearing commit `68a7f0779f066a048cc0e3c4bd38ca936d04763f`.
+- The V120 CI result is tied to the recorded candidate branch and is not evidence of a public production reverse-proxy deployment or a physical worker device.
+- PR #19 remains Draft/Open/Unmerged and stacked on PATCH-071 PR #18. No merge or release is claimed.
