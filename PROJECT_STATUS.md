@@ -705,3 +705,11 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 - Android preview passed debug/unified APK builds, offline model and permission checks, unified identity/permission/model verification, and artifact uploads. Preview publication was skipped by workflow conditions.
 - Nginx checks are static configuration assertions only. Live Nginx, public DNS/certificate, firewall, remote worker, and off-host backup/restore remain unverified.
 - PR #23 remains Draft/Open/Unmerged, stacked on PATCH-079 PR #22. Do not mark production deployment complete.
+
+
+## PATCH-081 — injectable worker runtime (candidate; CI pending)
+
+- Extracted worker polling, heartbeat, local Ollama inference, and result reporting into `lib/worker-runtime.mjs` with injectable network, delay, heartbeat and abort dependencies.
+- Kept token-file access and hardware probing inside the CLI-only entrypoint. Importing `workers/ollama-worker.mjs` no longer reads credentials, starts network work, or launches the worker loop.
+- Added controlled lifecycle regressions for scheduler failure/retry, job success, local inference failure reporting, heartbeat stop, redirect refusal, invalid server URL rejection before network access, and import safety.
+- Candidate branch: `chatgpt/patch-081-worker-process-lifecycle`; exact-head CI pending. This is an in-process injected runtime test, not a spawned OS process, live Ollama, remote worker, second device, or physical handset test.
