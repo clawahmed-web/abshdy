@@ -156,3 +156,40 @@ test("worker delay resolves promptly when its abort signal fires", async () => {
   await pending;
   assert.ok(Date.now() - started < 1000, "abort should not wait for the full polling delay");
 });
+
+
+test("worker cancellation during local inference does not report a model failure", async () => {
+  const controller = new AbortController();
+  const calls = [];
+  const logs = [];
+  let stopped = 0;
+  const fetchImpl = async (input, options = {}) => {
+    const url = String(input);
+    calls.push({ url, options });
+    if (url.endsWith("/api/devices/next")) {
+      return response(200, {
+        job: { id: "job-cancelled", payload: { model: "qwen3:4b", prompt: "long task" } }
+      });
+    }
+    if (url.endsWith("/api/chat")) {
+      controller.abort();
+      throw new DOMException("The operation was aborted.", "AbortError");
+    }
+    if (url.endsWith("/api/devices/jobs/job-cancelled/result")) {
+      throw new Error("A cancelled job must not submit a result.");
+    }
+    throw new Error("Unexpected worker request: " + url);
+  };
+  const result = await runWorker({
+    token: { serverUrl: "http://127.0.0.1:8787", deviceToken: "fixture-token", deviceName: "fixture-worker" },
+    fetchImpl,
+    signal: controller.signal,
+    startHeartbeat: () => () => { stopped += 1; },
+    logger: { log: message => logs.push(message), error: message => logs.push(message) }
+  });
+
+  assert.deepEqual(result, { pollAttempts: 1, completedJobs: 0 });
+  assert.equal(calls.filter(call => call.url.endsWith("/api/devices/jobs/job-cancelled/result")).length, 0);
+  assert.equal(stopped, 1, "heartbeat must stop when the runtime is cancelled");
+  assert.equal(logs.some(message => message.includes("Job failed:")), false);
+});
