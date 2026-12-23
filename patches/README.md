@@ -286,3 +286,6 @@ G6 verification: Develop [49675952386](https://github.com/clawahmed-web/abshdy/a
 - PATCH-071 follow-up: recovered the serialized store-save queue after a failed atomic write and added integration fault injection for enrollment/revocation rollback plus successful retry. Baseline CI 51069902395 (Node, backup, Android) and Chromium 51069902397 passed before this follow-up; exact-head CI for the new regression is pending. Multi-process transaction safety remains open.
 
 - PATCH-071 follow-up: fixed zero-valued used/revoked timestamp handling in the shared invitation lifecycle helper and added boundary tests. Exact-head CI for this latest change is pending; the earlier save-queue recovery/fault-injection CI passed Node and Android, with Chromium pending for that earlier follow-up SHA.
+
+
+- PATCH-071 final exact-head CI: `edccc3c7adf52f8a2955d7d7e9dbacde8b7922be`, V120 run [51298194133](https://github.com/clawahmed-web/abshdy/actions/runs/51298194133) passed Node (286 total; 284 passed, 0 failed, 2 skipped), backup, packaging, and all Android preview build/model/permission/unified-APK checks. Chromium [51297654117](https://github.com/clawahmed-web/abshdy/actions/runs/51297654117) passed on the code-identical parent; only README docs changed afterward. PR #18 remains Draft and unmerged. Physical handset and multi-process storage transaction tests remain open.
