@@ -1,3 +1,10 @@
+## PATCH-074 — worker credential validation and atomic storage (candidate; CI pending)
+
+- Validate worker credential schema, server URL, UUID device ID, base64url bearer-token shape, device name, and timestamp before use.
+- Reject unexpected fields and malformed/truncated credential JSON.
+- Save enrollment credentials through a same-directory exclusive temporary file, flush, and atomic rename; enforce POSIX mode 0600.
+- The worker validates credentials before creating Authorization headers. No encryption-at-rest or Windows ACL guarantee is claimed.
+
 ## PATCH-070 — low/high hardware recommendation fixtures (candidate; CI pending)
 
 - Add deterministic low-end 4 GiB GPU, high-end 12 GiB GPU, and 32 GiB RAM-fallback fixtures for the existing advisory model-fit policy.
