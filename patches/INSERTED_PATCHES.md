@@ -462,3 +462,11 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 - Added simultaneous authenticated poll coverage for a single queued job; exactly one poll must receive it and the other must receive an empty result.
 - Same-process API regression only. Multi-process worker fleets, lease expiry, timeout/retry/cancellation and second-device testing remain open.
 - Exact-head CI pending; see [PATCH-078.md](PATCH-078.md).
+
+
+## PATCH-079 — worker identity rotation
+
+- Added owner-only token rotation for active enrolled devices; old token rejected, replacement token returned once, only hash persisted.
+- Queued/running jobs for the device are failed on successful rotation; persistence errors restore the prior in-memory state.
+- Integration tests cover credential invalidation, replacement acceptance and no plaintext token at rest.
+- Exact-head GitHub Actions pending; no physical worker or live Ollama test claimed.
