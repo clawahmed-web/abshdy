@@ -2399,6 +2399,7 @@ test("device invitation and enrollment state roll back after persistence failure
   await withStoreWriteFailure(() => jsonRequest("/api/admin/device-invites", "POST", {}));
   const afterFailedCreation = JSON.parse(await readFile(storePath, "utf8"));
   assert.equal(afterFailedCreation.invites.length, inviteCountBeforeFailedCreation);
+  assert.equal(JSON.stringify(afterFailedCreation).includes("inviteToken"), false);
 
   const enrollmentInviteResponse = await jsonRequest("/api/admin/device-invites", "POST", {});
   assert.equal(enrollmentInviteResponse.status, 201);
