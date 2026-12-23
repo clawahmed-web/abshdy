@@ -9,7 +9,7 @@
 
 ## Verification
 - Added integration coverage for successful rotation, old-token rejection, new-token acceptance, and hash-only persistence.
-- Exact-head GitHub Actions is required before treating this patch as verified.
+- Exact-head V120 Actions run 51286992758 passed Node tests and Android preview; preview publication was skipped by workflow conditions.
 - No physical worker, second device, or live Ollama test is claimed.
 
 ## Safety
