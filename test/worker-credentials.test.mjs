@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { readWorkerCredential, validateWorkerCredential, writeWorkerCredential } from "../lib/worker-credentials.mjs";
@@ -59,6 +59,20 @@ test("rejects malformed or truncated credential files without returning partial 
   try {
     await writeFile(file, "{", "utf8");
     await assert.rejects(readWorkerCredential(file), /missing or unreadable/);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+
+test("cleans the temporary credential file when atomic replacement fails", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "abshdy-worker-credential-"));
+  const targetDirectory = path.join(directory, "worker-token.json");
+  try {
+    await mkdir(targetDirectory);
+    await assert.rejects(writeWorkerCredential(targetDirectory, credential()), /Could not safely save/);
+    assert.deepEqual(await readdir(directory), ["worker-token.json"]);
+    assert.deepEqual(await readdir(targetDirectory), []);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
