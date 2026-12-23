@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, readdir, rm, stat } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { readWorkerCredential, validateWorkerCredential, writeWorkerCredential } from "../lib/worker-credentials.mjs";
@@ -8,7 +8,7 @@ import { readWorkerCredential, validateWorkerCredential, writeWorkerCredential }
 const credential = () => ({
   serverUrl: "https://worker.example",
   deviceId: "123e4567-e89b-42d3-a456-426614174000",
-  deviceToken: "A".repeat(43),
+  deviceToken: Buffer.alloc(32).toString("base64url"),
   deviceName: "Test worker",
   createdAt: "2026-12-23T10:00:00.000Z"
 });
@@ -17,11 +17,14 @@ test("validates the exact worker credential shape and token format", () => {
   assert.equal(validateWorkerCredential(credential()).deviceId, credential().deviceId);
   for (const mutate of [
     value => { value.deviceToken = "short"; },
+    value => { value.deviceToken = value.deviceToken.slice(0, -1) + "B"; },
     value => { value.deviceId = "../outside"; },
     value => { value.serverUrl = "http://worker.example"; },
     value => { value.deviceName = " "; },
+    value => { value.deviceName = "bad\nname"; },
     value => { value.extra = "unexpected"; },
-    value => { value.createdAt = "not-a-date"; }
+    value => { value.createdAt = "not-a-date"; },
+    value => { value.createdAt = "2026-12-23"; }
   ]) {
     const value = credential();
     mutate(value);
@@ -43,6 +46,8 @@ test("writes worker credentials atomically with restrictive POSIX permissions", 
     await writeWorkerCredential(file, { ...credential(), deviceName: "Updated worker" });
     assert.equal((await readWorkerCredential(file)).deviceName, "Updated worker");
     assert.deepEqual(await readdir(directory), ["worker-token.json"]);
+    const stored = await readFile(file, "utf8");
+    assert.match(stored, /"deviceToken"/);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
@@ -52,7 +57,7 @@ test("rejects malformed or truncated credential files without returning partial 
   const directory = await mkdtemp(path.join(os.tmpdir(), "abshdy-worker-credential-"));
   const file = path.join(directory, "worker-token.json");
   try {
-    await import("node:fs/promises").then(({ writeFile }) => writeFile(file, "{", "utf8"));
+    await writeFile(file, "{", "utf8");
     await assert.rejects(readWorkerCredential(file), /missing or unreadable/);
   } finally {
     await rm(directory, { recursive: true, force: true });
