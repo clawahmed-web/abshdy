@@ -1,3 +1,7 @@
+## PATCH-079 — worker device token rotation (candidate; CI pending)
+
+Added an owner-only credential-rotation endpoint for active enrolled devices. It returns a fresh bearer token once, stores only its SHA-256 hash, rejects the old token, and fails queued/running jobs tied to the rotated identity. Persistence failure restores the previous in-memory credential and affected job states. Integration tests cover old-token rejection, new-token acceptance and hash-only storage. Exact-head CI is required; no physical worker or live Ollama test is claimed. Resume: PATCH-080 TLS/proxy deployment review after CI.
+
 ## PATCH-070 — low/high hardware recommendation fixtures (candidate; CI pending)
 
 Added deterministic fixtures for a 4 GiB GPU, 12 GiB GPU, 32 GiB RAM fallback, exact budget ceilings, one-byte-over candidates, and unknown resources. Tests verify the largest installed model under the advisory budget is selected without reordering the source list. These are synthetic policy fixtures only; they do not measure device hardware, inference speed, or successful model loading. Stacked on PATCH-069 candidate; exact-head CI pending.

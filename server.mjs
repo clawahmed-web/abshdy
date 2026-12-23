@@ -1852,6 +1852,38 @@ function makeApp(options = {}) {
         }
       });
     }
+    const rotateDeviceRoute = pathname.match(/^\/api\/admin\/devices\/([0-9a-f-]+)\/rotate-token$/i);
+    if (method === "POST" && rotateDeviceRoute) {
+      if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
+      const device = runtime.store.devices.find(item => item.id === rotateDeviceRoute[1]);
+      if (!device || device.revokedAt) return json(res, 404, { error: "Active device not found." });
+      const previousHash = device.tokenHash;
+      const previousLastSeen = device.lastSeen;
+      const affectedJobs = runtime.store.jobs
+        .filter(item => item.deviceId === device.id && ["queued", "running"].includes(item.status))
+        .map(item => ({ item, status: item.status, error: item.error, completedAt: item.completedAt }));
+      const replacementToken = crypto.randomBytes(32).toString("base64url");
+      device.tokenHash = crypto.createHash("sha256").update(replacementToken).digest("hex");
+      device.lastSeen = new Date().toISOString();
+      for (const entry of affectedJobs) {
+        entry.item.status = "failed";
+        entry.item.error = "Device credentials were rotated.";
+        entry.item.completedAt = device.lastSeen;
+      }
+      try {
+        await runtime.save();
+      } catch (error) {
+        device.tokenHash = previousHash;
+        device.lastSeen = previousLastSeen;
+        for (const entry of affectedJobs) {
+          entry.item.status = entry.status;
+          entry.item.error = entry.error;
+          entry.item.completedAt = entry.completedAt;
+        }
+        throw error;
+      }
+      return json(res, 200, { ok: true, deviceId: device.id, deviceToken: replacementToken });
+    }
     const revokeDeviceRoute = pathname.match(/^\/api\/admin\/devices\/([0-9a-f-]+)\/revoke$/i);
     if (method === "POST" && revokeDeviceRoute) {
       if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });

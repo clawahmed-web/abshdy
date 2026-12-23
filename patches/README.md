@@ -309,3 +309,8 @@ G6 verification: Develop [49675952386](https://github.com/clawahmed-web/abshdy/a
 - Added real loopback HTTP tests using the production `workerFetch` wrapper for a 503-then-success recovery, single-flight behavior when requests are slow, and cancellation of a pending retry.
 - This remains a controlled scheduler/HTTP fixture, not a spawned full worker process, a second device, live Ollama, or a physical handset.
 - Exact-head CI for this follow-up is pending. Continue PATCH-077 with worker-process lifecycle coverage only if a safe injectable entry point can be added without triggering token-file reads on import; then proceed to PATCH-078.
+
+
+## Latest worker patch
+
+[PATCH-079](PATCH-079.md) adds owner-only device credential rotation. A fresh bearer token is returned once, only its SHA-256 hash is persisted, old credentials are rejected, and queued/running jobs for that device are failed. Persistence failure rolls back the in-memory change. Exact-head CI pending; no physical worker test is claimed.
