@@ -484,3 +484,10 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 - Exact head `ce9983f42243d41ab3066a8cb1de9e779d43b09b` passed V120 run [51356914450](https://github.com/clawahmed-web/abshdy/actions/runs/51356914450): Node **300 total; 298 passed, 0 failed, 2 skipped**, syntax, backup restore, and source packaging.
 - Android debug/unified APK builds, model and permission checks, unified identity/permission/model verification, and artifact uploads passed. Preview publication was skipped by workflow conditions.
 - Static config assertions do not establish live Nginx, public certificate/DNS, firewall, remote worker, or off-host backup/restore readiness. PR #23 remains Draft and unmerged.
+
+
+## PATCH-081 — injectable worker runtime and lifecycle regression (candidate)
+
+- Added an import-safe CLI entrypoint and an injectable worker runtime for polling, heartbeat, local model execution, result reporting and abort-aware shutdown.
+- Added controlled tests for transient scheduler recovery, successful job completion, local model failure reporting, heartbeat stop, redirect rejection, invalid URL fail-closed behavior, and import safety.
+- Exact-head CI pending. These are injected in-process fixtures, not a spawned worker process, live Ollama, remote device or physical handset test.

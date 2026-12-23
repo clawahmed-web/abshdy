@@ -182,3 +182,8 @@ Added API-level coverage for authenticated worker heartbeat persistence and stri
 ## PATCH-080 deployment-template checkpoint (2026-12-23)
 
 Candidate head `ce9983f42243d41ab3066a8cb1de9e779d43b09b` passed V120 run [51356914450](https://github.com/clawahmed-web/abshdy/actions/runs/51356914450): Node 300 total / 298 passed / 0 failed / 2 skipped, syntax, backup restore, and source packaging; Android debug/unified APK builds, bundled model and permission checks, unified APK identity/permission/model checks, and artifact uploads also passed. The workflow skipped preview publication. This patch provides a reviewed Nginx example and static checks only; live Nginx/TLS/DNS/firewall, remote worker and off-host backup/restore acceptance remain open.
+
+
+## PATCH-081 worker runtime lifecycle candidate
+
+An injectable worker runtime now separates polling, heartbeat, local inference and result reporting from CLI-only credential loading and hardware detection. Controlled tests cover scheduler retry, job completion, model failure reporting, heartbeat shutdown, redirect refusal, invalid server URL rejection and side-effect-free CLI import. Exact-head CI is pending. This does not establish a spawned process, real worker, live Ollama, multi-device fleet, or physical Android acceptance.
