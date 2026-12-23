@@ -470,3 +470,10 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 - Queued/running jobs for the device are failed on successful rotation; persistence errors restore the prior in-memory state.
 - Integration tests cover credential invalidation, replacement acceptance and no plaintext token at rest.
 - Exact-head GitHub Actions pending; no physical worker or live Ollama test claimed.
+
+
+## PATCH-080 — production TLS/proxy deployment review
+
+- Added a same-host Nginx example that redirects HTTP to HTTPS, terminates TLS 1.2/1.3, overwrites forwarding headers, proxies only to 127.0.0.1:8787, and disables response buffering for streams.
+- Added static configuration tests and an operator checklist for proxy trust, certificate renewal, firewall boundaries, secrets, logs, backups and recovery.
+- PATCH-080 exact-head CI pending. The tests inspect the template only; no live Nginx, public certificate, DNS, firewall, remote worker, or production backup/restore is claimed.
