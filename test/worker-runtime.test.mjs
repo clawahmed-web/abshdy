@@ -126,3 +126,33 @@ test("worker CLI entrypoint is safe to import without an enrolled token file", a
   const imported = await import("../workers/ollama-worker.mjs?import-safety-check");
   assert.equal(imported, await import("../workers/ollama-worker.mjs?import-safety-check"));
 });
+
+
+test("an already-aborted worker exits without logging online, starting heartbeat, or polling", async () => {
+  const controller = new AbortController();
+  controller.abort();
+  let requests = 0;
+  let heartbeats = 0;
+  const logs = [];
+  const result = await runWorker({
+    token: { serverUrl: "http://127.0.0.1:8787", deviceToken: "fixture-token", deviceName: "fixture-worker" },
+    fetchImpl: async () => { requests += 1; throw new Error("network must not be used"); },
+    signal: controller.signal,
+    startHeartbeat: () => { heartbeats += 1; return () => {}; },
+    logger: { log: message => logs.push(message), error: message => logs.push(message) }
+  });
+  assert.deepEqual(result, { pollAttempts: 0, completedJobs: 0 });
+  assert.equal(requests, 0);
+  assert.equal(heartbeats, 0);
+  assert.equal(logs.some(message => message.includes("worker online")), false);
+});
+
+test("worker delay resolves promptly when its abort signal fires", async () => {
+  const { waitForWorkerDelay } = await import("../lib/worker-runtime.mjs");
+  const controller = new AbortController();
+  const started = Date.now();
+  const pending = waitForWorkerDelay(60000, controller.signal);
+  controller.abort();
+  await pending;
+  assert.ok(Date.now() - started < 1000, "abort should not wait for the full polling delay");
+});
