@@ -446,3 +446,12 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 - Worker enrollment and runtime share strict URL validation: remote endpoints require HTTPS; only explicit loopback HTTP is allowed; embedded credentials and URL paths/query/fragments are rejected.
 - Worker-to-server requests refuse redirects so one-time invites, device tokens, and request bodies cannot be forwarded to downgrade or cross-origin targets.
 - Automated tests cover proxy trust, URL policy, redirect refusal, and existing TLS certificate validation fixtures. A real public-certificate reverse-proxy deployment still needs operator verification.
+
+
+## PATCH-074 — worker credential validation and atomic local storage
+
+- Validate the exact credential shape and reject invalid server URLs, IDs, token formats, names, timestamps, and unexpected fields before using worker bearer credentials.
+- Enrollment writes to an exclusive temporary file in the same directory, flushes, and atomically renames; POSIX file permissions are restricted to 0600.
+- Worker startup validates the file before creating authorization headers. Truncated/malformed JSON fails closed.
+- Tests cover invalid schema values, read-back, atomic replacement, temporary-file cleanup, and POSIX permissions.
+- Plaintext bearer-token storage remains necessary for this implementation; encryption-at-rest, OS keychain, and Windows ACL verification are not included. CI pending.
