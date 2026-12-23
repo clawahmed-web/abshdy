@@ -1,3 +1,8 @@
+## Unreleased — PATCH-080
+
+- Add a same-host Nginx TLS termination example that keeps Abshdy bound to loopback, overwrites forwarded headers, and preserves streamed responses.
+- Add static regression checks and an operator checklist. No live deployment or public-certificate validation is claimed.
+
 ## Unreleased — PATCH-078
 
 - Added a regression asserting simultaneous authenticated worker polls cannot receive the same queued job twice.
