@@ -697,3 +697,11 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 - Candidate branch: `chatgpt/patch-078-worker-concurrency-tests`; test commit `8d4d13a10c9d9270f6cebba193021c8beba78dd3`.
 - Exact-head GitHub Actions is pending. No local test, physical device, live worker or Ollama run is claimed.
 - Resume: wait for exact-head CI; then PATCH-079 device-token rotation/revocation coverage.
+
+
+## PATCH-080 — exact-head CI verified; deployment remains untested (2026-12-23)
+
+- Exact head `ce9983f42243d41ab3066a8cb1de9e779d43b09b`; V120 run [51356914450](https://github.com/clawahmed-web/abshdy/actions/runs/51356914450) passed Node **300 total; 298 passed, 0 failed, 2 skipped**, syntax, backup restore, and source packaging.
+- Android preview passed debug/unified APK builds, offline model and permission checks, unified identity/permission/model verification, and artifact uploads. Preview publication was skipped by workflow conditions.
+- Nginx checks are static configuration assertions only. Live Nginx, public DNS/certificate, firewall, remote worker, and off-host backup/restore remain unverified.
+- PR #23 remains Draft/Open/Unmerged, stacked on PATCH-079 PR #22. Do not mark production deployment complete.
