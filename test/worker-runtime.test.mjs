@@ -1,0 +1,122 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { runWorker } from "../lib/worker-runtime.mjs";
+
+function response(status, body = {}) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => body
+  };
+}
+
+test("worker runtime recovers from a scheduler failure, completes a job, and stops heartbeat", async () => {
+  const controller = new AbortController();
+  const calls = [];
+  const logs = [];
+  let polls = 0;
+  let stopped = 0;
+  let heartbeatPromise;
+  const fetchImpl = async (input, options = {}) => {
+    const url = String(input);
+    calls.push({ url, options });
+    assert.equal(options.redirect, "error", "all worker network requests must reject redirects");
+
+    if (url.endsWith("/api/tags")) {
+      return response(200, { models: [{ name: "qwen3:4b", size: 1024 }, { name: "qwen3:4b", size: 1024 }] });
+    }
+    if (url.endsWith("/api/devices/heartbeat")) return response(204);
+    if (url.endsWith("/api/devices/next")) {
+      polls += 1;
+      if (polls === 1) return response(503);
+      if (polls === 2) return response(200, {
+        job: { id: "job-12345678", payload: { model: "qwen3:4b", mode: "chat", prompt: "hello" } }
+      });
+      controller.abort();
+      return response(200, {});
+    }
+    if (url.endsWith("/api/chat")) {
+      assert.equal(JSON.parse(options.body).model, "qwen3:4b");
+      return response(200, { message: { content: "hello from local model" } });
+    }
+    if (url.endsWith("/api/devices/jobs/job-12345678/result")) {
+      const result = JSON.parse(options.body);
+      assert.equal(result.output, "hello from local model");
+      assert.equal(result.error, null);
+      controller.abort();
+      return response(204);
+    }
+    throw new Error("Unexpected worker request: " + url);
+  };
+  const result = await runWorker({
+    token: { serverUrl: "http://127.0.0.1:8787", deviceToken: "fixture-token", deviceName: "fixture-worker" },
+    ollamaUrl: "http://127.0.0.1:11434",
+    memoryBudgetBytes: 4096,
+    fetchImpl,
+    signal: controller.signal,
+    wait: async ms => { logs.push("wait:" + ms); },
+    startHeartbeat: ({ send }) => {
+      heartbeatPromise = send();
+      return () => { stopped += 1; };
+    },
+    logger: { log: message => logs.push(message), error: message => logs.push(message) }
+  });
+  await heartbeatPromise;
+
+  assert.deepEqual(result, { pollAttempts: 2, completedJobs: 1 });
+  assert.equal(polls, 2);
+  assert.equal(stopped, 1);
+  assert.ok(logs.includes("wait:5000"), "a transient scheduler failure must enter retry delay");
+  assert.equal(calls.filter(call => call.url.endsWith("/api/devices/heartbeat")).length, 1);
+  assert.equal(calls.filter(call => call.url.endsWith("/api/devices/jobs/job-12345678/result")).length, 1);
+});
+
+test("worker runtime reports local model failures to the scheduler and continues polling", async () => {
+  const controller = new AbortController();
+  const calls = [];
+  let polls = 0;
+  const fetchImpl = async (input, options = {}) => {
+    const url = String(input);
+    calls.push({ url, options });
+    if (url.endsWith("/api/tags")) return response(200, { models: [] });
+    if (url.endsWith("/api/devices/heartbeat")) return response(204);
+    if (url.endsWith("/api/devices/next")) {
+      polls += 1;
+      if (polls === 1) return response(200, {
+        job: { id: "job-failure", payload: { model: "missing-model", prompt: "hello" } }
+      });
+      controller.abort();
+      return response(200, {});
+    }
+    if (url.endsWith("/api/chat")) return response(503, { error: "local model unavailable" });
+    if (url.endsWith("/api/devices/jobs/job-failure/result")) {
+      const result = JSON.parse(options.body);
+      assert.equal(result.output, "");
+      assert.match(result.error, /local model unavailable/);
+      return response(204);
+    }
+    throw new Error("Unexpected worker request: " + url);
+  };
+  const result = await runWorker({
+    token: { serverUrl: "http://127.0.0.1:8787", deviceToken: "fixture-token", deviceName: "fixture-worker" },
+    fetchImpl,
+    signal: controller.signal,
+    wait: async () => {},
+    startHeartbeat: () => () => {},
+    logger: { log() {}, error() {} }
+  });
+  assert.equal(result.completedJobs, 0);
+  assert.equal(polls, 2);
+  assert.equal(calls.filter(call => call.url.endsWith("/api/devices/jobs/job-failure/result")).length, 1);
+});
+
+test("worker runtime validates enrollment token and server URL before network access", async () => {
+  let requests = 0;
+  await assert.rejects(runWorker({
+    token: { serverUrl: "http://remote.example", deviceToken: "fixture-token", deviceName: "fixture" },
+    fetchImpl: async () => { requests += 1; },
+    startHeartbeat: () => () => {},
+    logger: { log() {}, error() {} }
+  }), /HTTPS/);
+  assert.equal(requests, 0);
+});
