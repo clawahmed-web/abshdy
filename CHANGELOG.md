@@ -848,3 +848,10 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 - V120 run [51356914450](https://github.com/clawahmed-web/abshdy/actions/runs/51356914450) passed on `ce9983f42243d41ab3066a8cb1de9e779d43b09b`: Node 300 total / 298 passed / 0 failed / 2 skipped, syntax, backup restore and source packaging.
 - Android debug and unified APK builds, bundled model, strict offline permission, unified APK identity/permission/model checks and artifact uploads passed. Preview publication was skipped.
 - Nginx configuration checks are static only; no live Nginx, public DNS/certificate, firewall, remote worker or off-host backup verification is claimed. PR #23 remains Draft and unmerged.
+
+
+## PATCH-081 — injectable worker runtime (candidate)
+
+- Extracted worker polling, heartbeat, local inference and result reporting into an injectable runtime, leaving credential-file reads and hardware detection in the CLI entrypoint.
+- Added controlled lifecycle tests for retry after scheduler failure, successful job completion, reporting model failures, heartbeat shutdown, redirect safety, invalid server URL rejection, and side-effect-free CLI import.
+- Exact-head CI is pending; no spawned process, live Ollama, remote worker, multi-device or physical handset test is claimed.
