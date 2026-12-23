@@ -45,3 +45,16 @@
 - Invitation issuance no longer replaces the shared invite array. It appends one record and removes only that exact record if its persistence fails, so concurrent operations on other invitations are not rolled back accidentally.
 - Added a route regression that creates 12 invitations concurrently and revokes all 12 independently.
 - Expired/used/revoked records are intentionally retained for now; safe bounded history compaction is not part of this patch.
+
+
+## Final exact-head verification — 2026-12-23
+
+This section supersedes earlier pending-CI notes in this file.
+
+- Exact candidate head: `edccc3c7adf52f8a2955d7d7e9dbacde8b7922be`.
+- V120 run [51298194133](https://github.com/clawahmed-web/abshdy/actions/runs/51298194133): Node suite **286 total, 284 passed, 0 failed, 2 skipped**; syntax checks, backup restore drill, and full source packaging passed.
+- Android preview job passed: debug APK build, bundled offline model verification, strict offline APK no-INTERNET permission check, unified APK build/tests, unified APK identity/permission/model verification, and artifact uploads.
+- Chromium run [51297654117](https://github.com/clawahmed-web/abshdy/actions/runs/51297654117) passed on code-identical parent `2b3db87f81344204229ac8a6ed1526fc4001e2c1`; the only subsequent change to the exact candidate head was README documentation.
+- Artifacts were created for Android preview, strict offline regression APK, and V120 source. These are CI artifacts, not a claim of physical-device testing.
+- PR #18 remains Draft/Open and unmerged. It is stacked on PR #16, which is stacked on PR #15; preserve that order.
+- The invitation single-use guarantee is process-local. Multi-process storage locking/transactions and safe bounded history compaction remain future work. Physical Android testing remains outstanding.
