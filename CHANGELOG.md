@@ -819,3 +819,12 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 - Extended persistence fault injection to failed invite creation, enrollment, and revocation; each failed write is checked for rollback and later retry behavior.
 - Expired/used/revoked invitation history is retained for now rather than pruned during concurrent request handling; safe bounded compaction is a separate follow-up.
 - Exact-head CI for these additional changes is pending.
+
+
+## 2026-12-23 — PATCH-071 exact-head verification
+
+- Verified exact candidate head `edccc3c7adf52f8a2955d7d7e9dbacde8b7922be` in V120 run [51298194133](https://github.com/clawahmed-web/abshdy/actions/runs/51298194133).
+- Node: 286 total, 284 passed, 0 failed, 2 skipped. Syntax, backup restore, and source package checks passed.
+- Android preview passed debug build, bundled model verification, strict offline no-INTERNET permission check, unified APK build/tests/identity/permission/model verification, and artifact uploads.
+- Chromium run [51297654117](https://github.com/clawahmed-web/abshdy/actions/runs/51297654117) passed on code-identical parent `2b3db87f81344204229ac8a6ed1526fc4001e2c1`; only README documentation changed after that run.
+- PR #18 remains Draft/Open/Unmerged in its dependency chain. No physical-device QA or release is claimed. Invitation single-use concurrency remains process-local; multi-process locking and safe history compaction remain open.
