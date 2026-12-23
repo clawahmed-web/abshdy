@@ -1,3 +1,8 @@
+## Unreleased — PATCH-078
+
+- Added a regression asserting simultaneous authenticated worker polls cannot receive the same queued job twice.
+- Runtime scheduler behavior is unchanged; broader fleet/load/timeout/retry/cancellation work remains open.
+
 ## Unreleased — PATCH-077
 
 - Added scheduler integration coverage for authenticated worker heartbeat routing-profile persistence and normalization. Worker-process reconnect/retry verification remains pending.
