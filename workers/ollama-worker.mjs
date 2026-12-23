@@ -1,23 +1,22 @@
-import { promises as fs } from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { spawnSync } from "node:child_process";
 import { estimateLocalModelMemoryBudget, getHardwareResources, getNvidiaVramGb } from "../lib/hardware-info.mjs";
 import { normalizeWorkerRoutingProfile } from "../lib/local-job-routing.mjs";
 import { localOllamaBase } from "../lib/local-ollama-url.mjs";
-import { parseWorkerServerUrl } from "../lib/worker-server-url.mjs";
+import { readWorkerCredential } from "../lib/worker-credentials.mjs";
 import { workerFetch } from "../lib/worker-http.mjs";
 
 const dataDir = process.env.ABSHDY_DATA_DIR || path.resolve("data");
 const tokenPath = path.join(dataDir, "worker-token.json");
 let token;
 try {
-  token = JSON.parse(await fs.readFile(tokenPath, "utf8"));
-} catch {
-  console.error("Device is not enrolled. Run workers/enroll.mjs first.");
+  token = await readWorkerCredential(tokenPath);
+} catch (error) {
+  console.error(error.message + " Run workers/enroll.mjs again or restore the credential file.");
   process.exit(2);
 }
-const serverUrl = parseWorkerServerUrl(token.serverUrl);
+const serverUrl = new URL(token.serverUrl);
 const ollamaUrl = localOllamaBase();
 const authHeaders = { "Content-Type": "application/json", "Authorization": "Bearer " + token.deviceToken };
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));

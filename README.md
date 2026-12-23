@@ -60,7 +60,7 @@ npm run worker
 
 In Admin, choose **Choose a local device automatically** to route a text task to an online enrolled worker. If you name a model, it must appear in the worker's current installed model list. With an empty model field, automatic routing chooses an eligible installed model based on the worker's estimated memory budget. Update and restart older worker processes so they report their installed models. You can also continue selecting a device directly.
 
-The worker processes text inference only. It does not execute code or run database commands.
+The worker processes text inference only. It does not execute code or run database commands. Enrollment credentials are schema-validated and written via an atomic same-directory replacement; on POSIX systems the file is restricted to mode 0600. The device bearer token remains plaintext in that local file, so protect the data directory and backups with account-level permissions. On Windows, ensure the directory ACL permits access only to the intended account; the POSIX mode-bit setting is not a substitute for Windows ACL management.
 
 ### Reverse-proxy HTTPS configuration
 
