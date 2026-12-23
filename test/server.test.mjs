@@ -2330,6 +2330,24 @@ test("owner can revoke an unused enrollment invitation and revoked tokens cannot
   const created = await jsonRequest("/api/admin/device-invites", "POST", {});
   assert.equal(created.status, 201);
   const inviteToken = (await created.json()).inviteToken;
+  const memberPassword = "abshdy-invite-guard-member-password";
+  const memberCreated = await jsonRequest("/api/admin/users", "POST", {
+    name: "Invite Guard Member", username: "invite.guard.member", password: memberPassword
+  });
+  assert.equal(memberCreated.status, 201);
+  const memberLogin = await fetch(baseUrl + "/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: "invite.guard.member", password: memberPassword })
+  });
+  assert.equal(memberLogin.status, 200);
+  const memberCookie = memberLogin.headers.get("set-cookie").split(";")[0];
+  const memberRevoke = await fetch(baseUrl + "/api/admin/device-invites/revoke", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: memberCookie },
+    body: JSON.stringify({ inviteToken })
+  });
+  assert.equal(memberRevoke.status, 403);
   const revoked = await jsonRequest("/api/admin/device-invites/revoke", "POST", { inviteToken });
   assert.equal(revoked.status, 200);
   const repeated = await jsonRequest("/api/admin/device-invites/revoke", "POST", { inviteToken });
@@ -2376,6 +2394,11 @@ test("device invitation and enrollment state roll back after persistence failure
       await fs.rename(backupPath, storePath);
     }
   }
+
+  const inviteCountBeforeFailedCreation = initialStore.invites.length;
+  await withStoreWriteFailure(() => jsonRequest("/api/admin/device-invites", "POST", {}));
+  const afterFailedCreation = JSON.parse(await readFile(storePath, "utf8"));
+  assert.equal(afterFailedCreation.invites.length, inviteCountBeforeFailedCreation);
 
   const enrollmentInviteResponse = await jsonRequest("/api/admin/device-invites", "POST", {});
   assert.equal(enrollmentInviteResponse.status, 201);
