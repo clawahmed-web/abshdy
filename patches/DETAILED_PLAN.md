@@ -113,7 +113,7 @@
 77. [~] اختبار heartbeat وإعادة الاتصال. أضيفت استعادة heartbeat بعد HTTP 503، ومنع التداخل وإلغاء إعادة المحاولة؛ اختبار دورة حياة العامل وفقد المهمة ما زال مطلوبًا.
 78. [~] اختبار تنافس طلبَي استلام المهمة؛ أضيف اختبار HTTP متزامن يثبت تسليم المهمة مرة واحدة فقط. حمل عدة عمال والمهل والمحاولات والإلغاء ما زالت مفتوحة.
 79. [~] تدوير رمز العامل من المالك فقط؛ الرمز القديم يُرفض والجديد يُقبل، وتُلغى المهام الجارية/المعلقة التابعة للهوية بعد التدوير. اختبارات التكامل مضافة؛ exact-head CI مطلوب.
-80. [ ] مراجعة نشر TLS والبيئة الإنتاجية. المطلوب: إعداد proxy وتخزين الأسرار والسجلات والاستعادة.
+80. [~] مراجعة نشر TLS والبيئة الإنتاجية. أضيف مثال Nginx آمن واختبارات ثابتة وقائمة تشغيل؛ المتبقي نشر فعلي بشهادة عامة وتجديدها وجدار ناري ومراجعة الأسرار والسجلات والنسخ والاستعادة واختبار عامل بعيد.
 
 ## الإدارة ومزودو النماذج (081–090)
 
@@ -177,3 +177,8 @@ Added API-level coverage for authenticated worker heartbeat persistence and stri
 - Added real loopback HTTP tests using the production `workerFetch` wrapper for a 503-then-success recovery, single-flight behavior when requests are slow, and cancellation of a pending retry.
 - This remains a controlled scheduler/HTTP fixture, not a spawned full worker process, a second device, live Ollama, or a physical handset.
 - Exact-head CI for this follow-up is pending. Continue PATCH-077 with worker-process lifecycle coverage only if a safe injectable entry point can be added without triggering token-file reads on import; then proceed to PATCH-078.
+
+
+## PATCH-080 deployment-template checkpoint (2026-12-23)
+
+Candidate head `ce9983f42243d41ab3066a8cb1de9e779d43b09b` passed V120 run [51356914450](https://github.com/clawahmed-web/abshdy/actions/runs/51356914450): Node 300 total / 298 passed / 0 failed / 2 skipped, syntax, backup restore, and source packaging; Android debug/unified APK builds, bundled model and permission checks, unified APK identity/permission/model checks, and artifact uploads also passed. The workflow skipped preview publication. This patch provides a reviewed Nginx example and static checks only; live Nginx/TLS/DNS/firewall, remote worker and off-host backup/restore acceptance remain open.

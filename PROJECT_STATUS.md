@@ -1,6 +1,10 @@
-## PATCH-079 — worker device token rotation (candidate; CI pending)
+## PATCH-080 — production TLS/proxy deployment review (candidate; exact-head CI pending)
 
-Added an owner-only credential-rotation endpoint for active enrolled devices. It returns a fresh bearer token once, stores only its SHA-256 hash, rejects the old token, and fails queued/running jobs tied to the rotated identity. Persistence failure restores the previous in-memory credential and affected job states. Integration tests cover old-token rejection, new-token acceptance and hash-only storage. Exact-head CI is required; no physical worker or live Ollama test is claimed. Resume: PATCH-080 TLS/proxy deployment review after CI.
+Added an Nginx same-host TLS termination example, static configuration regression checks, and an operator checklist for proxy trust, firewall boundaries, certificate renewal, secret/data permissions, log redaction, backups and restore. Configuration guidance only: no public certificate, DNS, firewall, production proxy, or remote worker was tested. Trust proxy boolean is safe only for a loopback proxy; a separate proxy host requires exact peer-IP allowlisting. Exact-head CI pending.
+
+## PATCH-079 — worker device token rotation (exact-head CI verified)
+
+Added an owner-only credential-rotation endpoint for active enrolled devices. It returns a fresh bearer token once, stores only its SHA-256 hash, rejects the old token, and fails queued/running jobs tied to the rotated identity. Persistence failure restores the previous in-memory credential and affected job states. Integration tests cover old-token rejection, new-token acceptance and hash-only storage. Exact-head V120 CI run 51286992758 passed: Node tests and Android preview; preview publication was skipped by workflow conditions. No physical worker or live Ollama test is claimed. Resume: PATCH-080 production TLS/proxy deployment review.
 
 ## PATCH-070 — low/high hardware recommendation fixtures (candidate; CI pending)
 
@@ -693,3 +697,11 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 - Candidate branch: `chatgpt/patch-078-worker-concurrency-tests`; test commit `8d4d13a10c9d9270f6cebba193021c8beba78dd3`.
 - Exact-head GitHub Actions is pending. No local test, physical device, live worker or Ollama run is claimed.
 - Resume: wait for exact-head CI; then PATCH-079 device-token rotation/revocation coverage.
+
+
+## PATCH-080 — exact-head CI verified; deployment remains untested (2026-12-23)
+
+- Exact head `ce9983f42243d41ab3066a8cb1de9e779d43b09b`; V120 run [51356914450](https://github.com/clawahmed-web/abshdy/actions/runs/51356914450) passed Node **300 total; 298 passed, 0 failed, 2 skipped**, syntax, backup restore, and source packaging.
+- Android preview passed debug/unified APK builds, offline model and permission checks, unified identity/permission/model verification, and artifact uploads. Preview publication was skipped by workflow conditions.
+- Nginx checks are static configuration assertions only. Live Nginx, public DNS/certificate, firewall, remote worker, and off-host backup/restore remain unverified.
+- PR #23 remains Draft/Open/Unmerged, stacked on PATCH-079 PR #22. Do not mark production deployment complete.
