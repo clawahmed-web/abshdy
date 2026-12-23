@@ -1767,16 +1767,26 @@ function makeApp(options = {}) {
 
     if (method === "POST" && pathname === "/api/admin/device-invites") {
       if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
+      const now = Date.now();
       const inviteToken = crypto.randomBytes(32).toString("base64url");
-      runtime.store.invites = runtime.store.invites.filter(item => item.expiresAt > Date.now() && !item.usedAt);
+      const previousInvites = runtime.store.invites;
+      runtime.store.invites = previousInvites.filter(item =>
+        Number.isFinite(item.expiresAt) && item.expiresAt > now &&
+        item.usedAt == null && item.revokedAt == null
+      );
       runtime.store.invites.push({
         tokenHash: crypto.createHash("sha256").update(inviteToken).digest("hex"),
-        createdAt: Date.now(),
-        expiresAt: Date.now() + 10 * 60 * 1000,
+        createdAt: now,
+        expiresAt: now + 10 * 60 * 1000,
         usedAt: null,
         revokedAt: null
       });
-      await runtime.save();
+      try {
+        await runtime.save();
+      } catch (error) {
+        runtime.store.invites = previousInvites;
+        throw error;
+      }
       return json(res, 201, { inviteToken, expiresInSeconds: 600 });
     }
     if (method === "POST" && pathname === "/api/admin/device-invites/revoke") {
