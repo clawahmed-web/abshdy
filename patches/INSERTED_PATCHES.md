@@ -455,3 +455,10 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 - Added real loopback HTTP tests using the production `workerFetch` wrapper for a 503-then-success recovery, single-flight behavior when requests are slow, and cancellation of a pending retry.
 - This remains a controlled scheduler/HTTP fixture, not a spawned full worker process, a second device, live Ollama, or a physical handset.
 - Exact-head CI for this follow-up is pending. Continue PATCH-077 with worker-process lifecycle coverage only if a safe injectable entry point can be added without triggering token-file reads on import; then proceed to PATCH-078.
+
+
+## PATCH-078 — concurrent worker claim regression
+
+- Added simultaneous authenticated poll coverage for a single queued job; exactly one poll must receive it and the other must receive an empty result.
+- Same-process API regression only. Multi-process worker fleets, lease expiry, timeout/retry/cancellation and second-device testing remain open.
+- Exact-head CI pending; see [PATCH-078.md](PATCH-078.md).
