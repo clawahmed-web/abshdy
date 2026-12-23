@@ -841,3 +841,10 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 - Added real loopback HTTP tests using the production `workerFetch` wrapper for a 503-then-success recovery, single-flight behavior when requests are slow, and cancellation of a pending retry.
 - This remains a controlled scheduler/HTTP fixture, not a spawned full worker process, a second device, live Ollama, or a physical handset.
 - Exact-head CI for this follow-up is pending. Continue PATCH-077 with worker-process lifecycle coverage only if a safe injectable entry point can be added without triggering token-file reads on import; then proceed to PATCH-078.
+
+
+## 2026-12-23 — PATCH-080 exact-head verification
+
+- V120 run [51356914450](https://github.com/clawahmed-web/abshdy/actions/runs/51356914450) passed on `ce9983f42243d41ab3066a8cb1de9e779d43b09b`: Node 300 total / 298 passed / 0 failed / 2 skipped, syntax, backup restore and source packaging.
+- Android debug and unified APK builds, bundled model, strict offline permission, unified APK identity/permission/model checks and artifact uploads passed. Preview publication was skipped.
+- Nginx configuration checks are static only; no live Nginx, public DNS/certificate, firewall, remote worker or off-host backup verification is claimed. PR #23 remains Draft and unmerged.
