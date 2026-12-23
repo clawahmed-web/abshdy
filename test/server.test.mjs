@@ -2358,6 +2358,19 @@ test("owner can revoke an unused enrollment invitation and revoked tokens cannot
   assert.equal(disk.includes(inviteToken), false);
 });
 
+test("parallel owner invitation issuance preserves every independently created token", async () => {
+  const issued = await Promise.all(Array.from({ length: 12 }, () =>
+    jsonRequest("/api/admin/device-invites", "POST", {})
+  ));
+  assert.equal(issued.filter(response => response.status === 201).length, 12);
+  const tokens = await Promise.all(issued.map(async response => (await response.json()).inviteToken));
+  assert.equal(new Set(tokens).size, 12);
+  const revocations = await Promise.all(tokens.map(inviteToken =>
+    jsonRequest("/api/admin/device-invites/revoke", "POST", { inviteToken })
+  ));
+  assert.equal(revocations.filter(response => response.status === 200).length, 12);
+});
+
 test("parallel enrollment requests can consume a one-time invitation only once", async () => {
   const created = await jsonRequest("/api/admin/device-invites", "POST", {});
   assert.equal(created.status, 201);
