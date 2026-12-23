@@ -4,7 +4,7 @@ Added deterministic fixtures for a 4 GiB GPU, 12 GiB GPU, 32 GiB RAM fallback, e
 
 # Abshdy AI V120 project status
 
-## PATCH-071 follow-up — persistence failure regression (2026-12-22)
+## PATCH-071 follow-up — persistence failure regression and authorization (2026-12-23)
 
 - The baseline PATCH-071 exact-head Node/backup/Android run 51069902395 passed; Chromium run 51069902397 passed. These runs predate the persistence-failure follow-up below.
 - Fixed a poisoned persistence queue: a failed atomic store write no longer causes every later save in the same process to fail. Subsequent writes recover the queue while preserving serialization.
@@ -654,3 +654,11 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 - Add owner-only `POST /api/admin/device-invites/revoke` accepting the raw invite token; it revokes only an active, unused, unexpired invite and persists the change. The raw token is never stored.
 - Focused tests cover hash-only storage, exactly-once consumption, 32 concurrent claims, expiry boundary, malformed tokens/records, revocation, and used-invite rejection.
 - This remains a candidate until exact-head CI and route-level owner/unauthorized/persistence-failure tests pass. No multi-process transaction guarantee is claimed; deployments must remain single-writer unless storage locking is added.
+
+
+## PATCH-071 latest follow-up — issuance rollback and member authorization
+
+- Invite creation now filters expired, used, and revoked invitations with null-aware checks and rolls back the in-memory invitation collection if persistence fails.
+- Added a regular-member 403 integration test for the owner-only revocation endpoint.
+- Fault-injection coverage now includes invite creation as well as enrollment and revocation persistence failures. Exact-head CI for this latest addition is pending.
+- This remains a stacked Draft candidate; no PR merge, release, or physical-device test is claimed.
