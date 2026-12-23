@@ -662,3 +662,13 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 - Added a regular-member 403 integration test for the owner-only revocation endpoint.
 - Fault-injection coverage now includes invite creation as well as enrollment and revocation persistence failures. Exact-head CI for this latest addition is pending.
 - This remains a stacked Draft candidate; no PR merge, release, or physical-device test is claimed.
+
+
+## PATCH-071 — final exact-head CI verification (2026-12-23)
+
+- Candidate head `edccc3c7adf52f8a2955d7d7e9dbacde8b7922be` passed V120 run [51298194133](https://github.com/clawahmed-web/abshdy/actions/runs/51298194133).
+- Node: **286 total; 284 passed, 0 failed, 2 skipped**. Syntax checks, backup restore drill, and complete source packaging passed.
+- Android preview: debug build, offline model-in-APK verification, strict offline no-INTERNET permission check, unified APK build/tests, unified identity/permission/model verification, and artifact uploads all passed.
+- Chromium [51297654117](https://github.com/clawahmed-web/abshdy/actions/runs/51297654117) passed on code-identical parent `2b3db87f81344204229ac8a6ed1526fc4001e2c1`; the only later change was README documentation.
+- PR #18 remains Draft/Open/Unmerged and stacked on PR #16, itself stacked on PR #15. No release or physical-device test is claimed.
+- Single-use invitation concurrency remains a single-process guarantee; multi-process locking/transactions and bounded invite-history compaction remain open.
