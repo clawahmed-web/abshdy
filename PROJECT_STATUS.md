@@ -1,3 +1,11 @@
+## PATCH-074 — worker credential validation and atomic local storage (candidate; CI pending)
+
+- Added strict validation for worker credential files: exact schema, safe worker server URL, UUID device ID, 32-byte base64url token format, bounded device name, and valid timestamp.
+- Enrollment now writes credentials through an exclusive same-directory temporary file, flushes it, then atomically renames it. POSIX permissions are set to 0600.
+- Worker startup validates credentials before using the device bearer token; malformed/truncated files fail closed.
+- Added focused tests for validation, malformed data, atomic replacement, temporary-file cleanup, read-back, and POSIX permissions.
+- The bearer token remains plaintext in the local credential file; encryption-at-rest/keychain support and Windows ACL hardening remain future work. Exact-head CI pending.
+
 ## PATCH-070 — low/high hardware recommendation fixtures (candidate; CI pending)
 
 Added deterministic fixtures for a 4 GiB GPU, 12 GiB GPU, 32 GiB RAM fallback, exact budget ceilings, one-byte-over candidates, and unknown resources. Tests verify the largest installed model under the advisory budget is selected without reordering the source list. These are synthetic policy fixtures only; they do not measure device hardware, inference speed, or successful model loading. Stacked on PATCH-069 candidate; exact-head CI pending.
