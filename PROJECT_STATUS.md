@@ -680,3 +680,12 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 - Added real loopback HTTP tests using the production `workerFetch` wrapper for a 503-then-success recovery, single-flight behavior when requests are slow, and cancellation of a pending retry.
 - This remains a controlled scheduler/HTTP fixture, not a spawned full worker process, a second device, live Ollama, or a physical handset.
 - Exact-head CI for this follow-up is pending. Continue PATCH-077 with worker-process lifecycle coverage only if a safe injectable entry point can be added without triggering token-file reads on import; then proceed to PATCH-078.
+
+
+## PATCH-078 — concurrent worker claim regression (candidate)
+
+- Added a two-request simultaneous authenticated poll assertion: exactly one request receives the queued job and the other observes an empty queue.
+- Test-only change; scheduler runtime is unchanged. This covers same-process concurrent HTTP handling only, not multi-process/fleet concurrency, lease expiry, timeout recovery, retries or cancellation.
+- Candidate branch: `chatgpt/patch-078-worker-concurrency-tests`; test commit `8d4d13a10c9d9270f6cebba193021c8beba78dd3`.
+- Exact-head GitHub Actions is pending. No local test, physical device, live worker or Ollama run is claimed.
+- Resume: wait for exact-head CI; then PATCH-079 device-token rotation/revocation coverage.

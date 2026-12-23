@@ -1136,9 +1136,16 @@ test("enrolls a device once and encrypts queued job payload and result", async (
   });
   assert.equal(queuedResponse.status, 201);
   const jobId = (await queuedResponse.json()).job.id;
-  const claimedResponse = await jsonRequest("/api/devices/next", "POST", {}, false, deviceHeaders);
-  const claimed = await claimedResponse.json();
-  assert.equal(claimed.job.id, jobId);
+  const claimResponses = await Promise.all([
+    jsonRequest("/api/devices/next", "POST", {}, false, deviceHeaders),
+    jsonRequest("/api/devices/next", "POST", {}, false, deviceHeaders)
+  ]);
+  const claims = await Promise.all(claimResponses.map(response => response.json()));
+  const delivered = claims.filter(item => item.job?.id === jobId);
+  const empty = claims.filter(item => item.job === null);
+  assert.equal(delivered.length, 1, "a queued job must be delivered to only one concurrent poll");
+  assert.equal(empty.length, 1, "the competing poll must observe the job as already claimed");
+  const claimed = delivered[0];
   assert.equal(claimed.job.payload.prompt, "Explain a safe SQL migration.");
   const resultResponse = await jsonRequest(
     "/api/devices/jobs/" + jobId + "/result", "POST", { output: "Use a transaction and backup." }, false, deviceHeaders
