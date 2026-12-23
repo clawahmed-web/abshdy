@@ -439,3 +439,11 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 - Integration fault injection makes the store destination unreplaceable during enrollment and invitation revocation, verifies rollback, restores the store, and checks that subsequent writes succeed. Persisted JSON is checked for absence of raw invite/device tokens.
 - Baseline PATCH-071 run 51069902395 passed Node, backup, and Android; Chromium 51069902397 passed. These are pre-follow-up results; exact-head CI is pending.
 - Multi-process transaction/locking is not implemented. No production multi-instance guarantee is claimed.
+
+
+## PATCH-071 follow-up — invite issuance rollback and authorization
+
+- Invitation issuance now removes expired, used, and revoked records using null-aware state checks (including timestamp zero), and restores the previous in-memory invitation list if persistence fails.
+- Added route-level coverage that a regular member receives 403 when attempting owner-only revocation.
+- Extended persistence fault injection to failed invite creation, alongside failed enrollment and revocation; each failed write is checked for rollback and subsequent retry behavior.
+- Exact-head CI for these additional changes is pending. The earlier exact-head run passed Node and Android, but does not verify these newest edits.
