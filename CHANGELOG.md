@@ -810,3 +810,11 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 
 - Treat any non-null `usedAt` and `revokedAt` timestamp as terminal, including numeric zero, in both consume and revoke paths.
 - Added unit tests for zero-valued used/revoked timestamps. Exact-head CI is pending.
+
+
+## PATCH-071 follow-up — invite issuance rollback and authorization
+
+- Invitation issuance now removes expired, used, and revoked records using null-aware state checks (including timestamp zero), and restores the previous in-memory invitation list if persistence fails.
+- Added route-level coverage that a regular member receives 403 when attempting owner-only revocation.
+- Extended persistence fault injection to failed invite creation, alongside failed enrollment and revocation; each failed write is checked for rollback and subsequent retry behavior.
+- Exact-head CI for these additional changes is pending. The earlier exact-head run passed Node and Android, but does not verify these newest edits.
