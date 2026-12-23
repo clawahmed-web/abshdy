@@ -27,3 +27,13 @@ No public DNS, public certificate, production Nginx instance, firewall, cloud se
 
 ## Resume
 Verify exact-head PATCH-080 Node and Android jobs. If they pass, continue operational acceptance gaps under item 080; do not mark item 080 complete until real deployment and restore evidence exists.
+
+
+## Exact-head CI verification — 2026-12-23
+
+- Exact branch head: `ce9983f42243d41ab3066a8cb1de9e779d43b09b`.
+- V120 push run [51356914450](https://github.com/clawahmed-web/abshdy/actions/runs/51356914450) passed: Node **300 total; 298 passed, 0 failed, 2 skipped**; syntax checks, backup restore drill, and full source packaging passed.
+- Android preview passed debug APK build, bundled offline model verification, strict offline no-INTERNET permission check, unified APK build/tests/identity/permission/model verification, and artifact uploads.
+- Preview publication was skipped by workflow conditions; no release was published.
+- Static regression validates the Nginx example text only. It does not execute Nginx, issue a public certificate, test DNS/firewall rules, or validate a live TLS handshake.
+- PR #23 remains Draft/Open/Unmerged and stacked on PR #22. No production deployment is claimed.
