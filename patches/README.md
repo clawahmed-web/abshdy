@@ -161,7 +161,7 @@ Inserted [PATCH-068-A](PATCH-068-A.md): [~] Android local voice foundation; CI a
 75. [x] Job queue, claim and result API.
 76. [~] Local Ollama worker client.
 77. [~] Device heartbeat retry/reconnect scheduler and loopback HTTP tests; full worker-process/task-retention test remains.
-78. [ ] Multi-worker load, timeout, retry and cancellation.
+78. [~] Concurrent worker poll regression proves one-time delivery to a single poll; fleet load, timeout, retry and cancellation remain open.
 79. [ ] Worker identity rotation and revocation tests.
 80. [ ] Production TLS proxy and deployment review.
 
