@@ -1769,22 +1769,21 @@ function makeApp(options = {}) {
       if (user.role !== "owner") return json(res, 403, { error: "Owner access required." });
       const now = Date.now();
       const inviteToken = crypto.randomBytes(32).toString("base64url");
-      const previousInvites = runtime.store.invites;
-      runtime.store.invites = previousInvites.filter(item =>
-        Number.isFinite(item.expiresAt) && item.expiresAt > now &&
-        item.usedAt == null && item.revokedAt == null
-      );
-      runtime.store.invites.push({
+      const invite = {
         tokenHash: crypto.createHash("sha256").update(inviteToken).digest("hex"),
         createdAt: now,
         expiresAt: now + 10 * 60 * 1000,
         usedAt: null,
         revokedAt: null
-      });
+      };
+      // Keep the shared array identity stable: other enrollment/revocation
+      // requests may be mutating different invite records concurrently.
+      runtime.store.invites.push(invite);
       try {
         await runtime.save();
       } catch (error) {
-        runtime.store.invites = previousInvites;
+        const index = runtime.store.invites.indexOf(invite);
+        if (index >= 0) runtime.store.invites.splice(index, 1);
         throw error;
       }
       return json(res, 201, { inviteToken, expiresInSeconds: 600 });
