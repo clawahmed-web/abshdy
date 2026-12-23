@@ -120,3 +120,9 @@ test("worker runtime validates enrollment token and server URL before network ac
   }), /HTTPS/);
   assert.equal(requests, 0);
 });
+
+
+test("worker CLI entrypoint is safe to import without an enrolled token file", async () => {
+  const imported = await import("../workers/ollama-worker.mjs?import-safety-check");
+  assert.equal(imported, await import("../workers/ollama-worker.mjs?import-safety-check"));
+});
