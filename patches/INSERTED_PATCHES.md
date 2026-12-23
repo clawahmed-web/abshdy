@@ -443,7 +443,8 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 
 ## PATCH-071 follow-up — invite issuance rollback and authorization
 
-- Invitation issuance now removes expired, used, and revoked records using null-aware state checks (including timestamp zero), and restores the previous in-memory invitation list if persistence fails.
-- Added route-level coverage that a regular member receives 403 when attempting owner-only revocation.
-- Extended persistence fault injection to failed invite creation, alongside failed enrollment and revocation; each failed write is checked for rollback and subsequent retry behavior.
-- Exact-head CI for these additional changes is pending. The earlier exact-head run passed Node and Android, but does not verify these newest edits.
+- Invitation issuance appends a single record without replacing the shared invitation array, avoiding lost updates when different invitations are created/enrolled/revoked concurrently. A failed write removes only the exact newly appended record.
+- Added route-level coverage that a regular member receives 403 when attempting owner-only revocation, plus 12 parallel invite creations followed by 12 independent revocations.
+- Extended persistence fault injection to failed invite creation, enrollment, and revocation; each failed write is checked for rollback and later retry behavior.
+- Expired/used/revoked invitation history is retained for now rather than pruned during concurrent request handling; safe bounded compaction is a separate follow-up.
+- Exact-head CI for these additional changes is pending.
