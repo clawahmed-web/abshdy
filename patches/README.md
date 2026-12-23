@@ -319,3 +319,6 @@ G6 verification: Develop [49675952386](https://github.com/clawahmed-web/abshdy/a
 ## PATCH-080 — production TLS/proxy deployment review
 
 Adds deploy/nginx/abshdy.conf.example, docs/PRODUCTION_DEPLOYMENT.md, and static checks for HTTPS redirection, TLS listeners, overwritten forwarding headers, loopback-only upstream, and unbuffered streams. This does not prove a live deployment, public certificate, DNS, firewall, external worker, backup restore, or secret-manager integration. See patches/PATCH-080.md.
+
+
+- PATCH-080 exact-head CI: `ce9983f42243d41ab3066a8cb1de9e779d43b09b`, V120 run [51356914450](https://github.com/clawahmed-web/abshdy/actions/runs/51356914450) passed Node (300 total; 298 passed, 0 failed, 2 skipped), syntax, backup restore and source packaging; Android debug/unified build, bundled model, permission and unified identity checks passed. Static Nginx config assertions only; no live deployment or public certificate is claimed.
