@@ -2,6 +2,7 @@ import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { parseWorkerServerUrl } from "../lib/worker-server-url.mjs";
+import { validateWorkerCredential, writeWorkerCredential } from "../lib/worker-credentials.mjs";
 import { workerFetch } from "../lib/worker-http.mjs";
 
 const serverUrl = process.argv[2];
@@ -25,12 +26,20 @@ if (!response.ok) {
 const dataDir = process.env.ABSHDY_DATA_DIR || path.resolve("data");
 await fs.mkdir(dataDir, { recursive: true });
 const tokenFile = path.join(dataDir, "worker-token.json");
-await fs.writeFile(tokenFile, JSON.stringify({
-  serverUrl: endpoint.origin,
-  deviceId: result.deviceId,
-  deviceToken: result.deviceToken,
-  deviceName: name,
-  createdAt: new Date().toISOString()
-}, null, 2), { mode: 0o600 });
-console.log("Enrolled device " + name + " (" + result.deviceId + ").");
+let credential;
+try {
+  credential = validateWorkerCredential({
+    serverUrl: endpoint.origin,
+    deviceId: result.deviceId,
+    deviceToken: result.deviceToken,
+    deviceName: name,
+    createdAt: new Date().toISOString()
+  });
+  await writeWorkerCredential(tokenFile, credential);
+} catch (error) {
+  console.error("Enrollment succeeded remotely, but local credential storage failed: " + error.message);
+  console.error("Revoke this device from the owner panel before retrying enrollment.");
+  process.exit(1);
+}
+console.log("Enrolled device " + credential.deviceName + " (" + credential.deviceId + ").");
 console.log("Credential stored locally in " + tokenFile + "; this file is excluded from Git.");
