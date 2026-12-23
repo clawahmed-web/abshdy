@@ -448,3 +448,12 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 - Extended persistence fault injection to failed invite creation, enrollment, and revocation; each failed write is checked for rollback and later retry behavior.
 - Expired/used/revoked invitation history is retained for now rather than pruned during concurrent request handling; safe bounded compaction is a separate follow-up.
 - Exact-head CI for these additional changes is pending.
+
+
+## PATCH-071 — final exact-head CI verification (2026-12-23)
+
+- Exact candidate head `edccc3c7adf52f8a2955d7d7e9dbacde8b7922be` passed V120 run [51298194133](https://github.com/clawahmed-web/abshdy/actions/runs/51298194133): Node **286 total, 284 passed, 0 failed, 2 skipped**, backup restore drill, syntax checks, and source packaging.
+- Android preview passed all build and verification steps: bundled model, strict offline APK permission check, unified APK tests/identity/permission/model checks, and artifact uploads.
+- Chromium [51297654117](https://github.com/clawahmed-web/abshdy/actions/runs/51297654117) passed on code-identical parent `2b3db87f81344204229ac8a6ed1526fc4001e2c1`; only README documentation changed afterward.
+- This supersedes the preceding pending-CI statements. PR #18 remains Draft/Open/Unmerged and stacked on PR #16 -> PR #15. No physical-device test or release is claimed.
+- Multi-process invitation transaction guarantees and safe bounded history compaction remain out of scope.
