@@ -477,3 +477,10 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 - Added a same-host Nginx example that redirects HTTP to HTTPS, terminates TLS 1.2/1.3, overwrites forwarding headers, proxies only to 127.0.0.1:8787, and disables response buffering for streams.
 - Added static configuration tests and an operator checklist for proxy trust, certificate renewal, firewall boundaries, secrets, logs, backups and recovery.
 - PATCH-080 exact-head CI pending. The tests inspect the template only; no live Nginx, public certificate, DNS, firewall, remote worker, or production backup/restore is claimed.
+
+
+## PATCH-080 — production TLS/proxy deployment example (exact-head CI verified)
+
+- Exact head `ce9983f42243d41ab3066a8cb1de9e779d43b09b` passed V120 run [51356914450](https://github.com/clawahmed-web/abshdy/actions/runs/51356914450): Node **300 total; 298 passed, 0 failed, 2 skipped**, syntax, backup restore, and source packaging.
+- Android debug/unified APK builds, model and permission checks, unified identity/permission/model verification, and artifact uploads passed. Preview publication was skipped by workflow conditions.
+- Static config assertions do not establish live Nginx, public certificate/DNS, firewall, remote worker, or off-host backup/restore readiness. PR #23 remains Draft and unmerged.
