@@ -187,3 +187,10 @@ Candidate head `ce9983f42243d41ab3066a8cb1de9e779d43b09b` passed V120 run [51356
 ## PATCH-081 worker runtime lifecycle candidate
 
 An injectable worker runtime now separates polling, heartbeat, local inference and result reporting from CLI-only credential loading and hardware detection. Controlled tests cover scheduler retry, job completion, model failure reporting, heartbeat shutdown, redirect refusal, invalid server URL rejection and side-effect-free CLI import. Exact-head CI is pending. This does not establish a spawned process, real worker, live Ollama, multi-device fleet, or physical Android acceptance.
+
+
+## PATCH-082 — pre-aborted worker shutdown
+
+- A pre-cancelled runtime now exits without announcing itself online, starting heartbeat, or polling the scheduler.
+- Tests cover zero network/heartbeat side effects on pre-aborted startup and prompt abort-aware delay completion.
+- Controlled in-process tests only; OS signal delivery, lease recovery and physical worker behavior remain unverified.

@@ -325,3 +325,9 @@ Adds deploy/nginx/abshdy.conf.example, docs/PRODUCTION_DEPLOYMENT.md, and static
 
 
 - PATCH-081 candidate: extracted an injectable worker runtime and made the CLI entrypoint safe to import; added controlled scheduler retry/job completion/model failure/heartbeat shutdown/redirect/import-safety tests. Exact-head CI pending; no spawned worker process or live remote worker is claimed.
+
+
+## PATCH-082 — pre-aborted worker shutdown
+
+- The injected worker runtime now handles an already-aborted signal as a no-op shutdown: no online log, heartbeat startup, or scheduler request.
+- Regression tests also verify that the worker's long polling delay resolves promptly after cancellation. No physical worker or live Ollama test is claimed.

@@ -713,3 +713,11 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 - Kept token-file access and hardware probing inside the CLI-only entrypoint. Importing `workers/ollama-worker.mjs` no longer reads credentials, starts network work, or launches the worker loop.
 - Added controlled lifecycle regressions for scheduler failure/retry, job success, local inference failure reporting, heartbeat stop, redirect refusal, invalid server URL rejection before network access, and import safety.
 - Candidate branch: `chatgpt/patch-081-worker-process-lifecycle`; exact-head CI pending. This is an in-process injected runtime test, not a spawned OS process, live Ollama, remote worker, second device, or physical handset test.
+
+
+## PATCH-082 — pre-aborted worker shutdown regression (2026-12-23)
+
+- Fixed the injectable worker runtime so a run whose AbortSignal is already cancelled exits without emitting a misleading online log. It also does not start heartbeat or issue a scheduler poll.
+- Added regression coverage for pre-aborted startup and prompt cancellation of the exported worker delay helper.
+- This is an in-process cancellation contract only. It does not test process signals on a physical worker, scheduler lease recovery, remote devices, or live Ollama.
+- Candidate commit: pending GitHub Actions. Resume by checking the exact-head V120 workflow, then continue the next incomplete security/runtime item without treating hardware QA as complete.

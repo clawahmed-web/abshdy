@@ -491,3 +491,10 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 - Added an import-safe CLI entrypoint and an injectable worker runtime for polling, heartbeat, local model execution, result reporting and abort-aware shutdown.
 - Added controlled tests for transient scheduler recovery, successful job completion, local model failure reporting, heartbeat stop, redirect rejection, invalid URL fail-closed behavior, and import safety.
 - Exact-head CI pending. These are injected in-process fixtures, not a spawned worker process, live Ollama, remote device or physical handset test.
+
+
+## PATCH-082 — pre-aborted worker shutdown
+
+- Prevents misleading online status and background heartbeat/poll activity when the runtime starts with an already-cancelled AbortSignal.
+- Adds tests for side-effect-free pre-aborted startup and prompt abort-aware delay completion.
+- In-process fixture only; process-signal delivery, scheduler lease cleanup, live Ollama and physical device behavior remain open.
