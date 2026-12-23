@@ -1,5 +1,5 @@
 import { after, before, test } from "node:test";
-import { scrypt, timingSafeEqual } from "node:crypto";
+import { createHash, scrypt, timingSafeEqual } from "node:crypto";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createServer } from "node:http";
@@ -1159,6 +1159,26 @@ test("enrolls a device once and encrypts queued job payload and result", async (
   assert.equal(disk.includes("Explain a safe SQL migration."), false);
   assert.equal(disk.includes("Use a transaction and backup."), false);
   assert.equal(disk.includes(deviceToken), false);
+  const oldDeviceToken = deviceToken;
+  const rotatedResponse = await jsonRequest("/api/admin/devices/" + deviceId + "/rotate-token", "POST", {});
+  assert.equal(rotatedResponse.status, 200);
+  const rotated = await rotatedResponse.json();
+  assert.equal(rotated.deviceId, deviceId);
+  assert.ok(rotated.deviceToken);
+  assert.notEqual(rotated.deviceToken, oldDeviceToken);
+  const oldCredential = await jsonRequest("/api/devices/heartbeat", "POST", {}, false, {
+    Authorization: "Bearer " + oldDeviceToken
+  });
+  assert.equal(oldCredential.status, 401);
+  const newCredential = await jsonRequest("/api/devices/heartbeat", "POST", {}, false, {
+    Authorization: "Bearer " + rotated.deviceToken
+  });
+  assert.equal(newCredential.status, 200);
+  const rotatedStore = JSON.parse(await readFile(path.join(dataDir, "store.json"), "utf8"));
+  const rotatedDevice = rotatedStore.devices.find(item => item.id === deviceId);
+  assert.equal(rotatedDevice.tokenHash, createHash("sha256").update(rotated.deviceToken).digest("hex"));
+  assert.equal(JSON.stringify(rotatedStore).includes(rotated.deviceToken), false);
+  deviceToken = rotated.deviceToken;
   const replay = await jsonRequest("/api/devices/enroll", "POST", { invite }, false);
   assert.equal(replay.status, 401);
 });
