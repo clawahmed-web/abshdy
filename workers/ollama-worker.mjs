@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 import { estimateLocalModelMemoryBudget, getHardwareResources, getNvidiaVramGb } from "../lib/hardware-info.mjs";
 import { localOllamaBase } from "../lib/local-ollama-url.mjs";
 import { runWorker } from "../lib/worker-runtime.mjs";
+import { installWorkerProcessSignalHandlers } from "../lib/worker-process-signals.mjs";
 
 async function main() {
   const dataDir = process.env.ABSHDY_DATA_DIR || path.resolve("data");
@@ -29,16 +30,21 @@ async function main() {
   ], { encoding: "utf8", timeout: 3000, windowsHide: true }));
   const memoryBudgetBytes = estimateLocalModelMemoryBudget({ ...hardware, vramGb }).budgetBytes;
 
+  const controller = new AbortController();
+  const removeSignalHandlers = installWorkerProcessSignalHandlers({ controller });
   try {
     await runWorker({
       token,
       ollamaUrl: localOllamaBase(),
       memoryBudgetBytes,
-      env: process.env
+      env: process.env,
+      signal: controller.signal
     });
   } catch (error) {
     console.error("Worker could not start: " + error.message);
     process.exitCode = 1;
+  } finally {
+    removeSignalHandlers();
   }
 }
 
