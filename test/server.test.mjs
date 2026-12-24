@@ -1104,8 +1104,33 @@ test("enrolls a device once and encrypts queued job payload and result", async (
   deviceId = enrolled.deviceId;
   deviceToken = enrolled.deviceToken;
   const deviceHeaders = { Authorization: "Bearer " + deviceToken };
-  const heartbeat = await jsonRequest("/api/devices/heartbeat", "POST", {}, false, deviceHeaders);
+  const heartbeat = await jsonRequest("/api/devices/heartbeat", "POST", {
+    capabilities: ["ollama-chat", "ollama-chat", "", "x".repeat(90)],
+    routingProfile: {
+      available: true,
+      models: [
+        { name: "qwen3:4b", sizeBytes: 4000000000 },
+        { name: "qwen3:4b", sizeBytes: 9000000000 },
+        { name: "bad model", sizeBytes: 1 },
+        { name: "llama3:8b", sizeBytes: -1 }
+      ],
+      memoryBudgetBytes: 6000000000,
+      ignored: "must-not-persist"
+    }
+  }, false, deviceHeaders);
   assert.equal(heartbeat.status, 200);
+  const heartbeatStore = JSON.parse(await readFile(path.join(dataDir, "store.json"), "utf8"));
+  const heartbeatDevice = heartbeatStore.devices.find(item => item.id === deviceId);
+  assert.deepEqual(heartbeatDevice.capabilities, ["ollama-chat", "ollama-chat", "", "x".repeat(40)]);
+  assert.deepEqual(heartbeatDevice.routingProfile, {
+    available: true,
+    models: [
+      { name: "qwen3:4b", sizeBytes: 4000000000 },
+      { name: "llama3:8b", sizeBytes: null }
+    ],
+    memoryBudgetBytes: 6000000000
+  });
+  assert.equal(heartbeatDevice.routingProfile.ignored, undefined);
   const queuedResponse = await jsonRequest("/api/admin/jobs", "POST", {
     deviceId, model: "local-test", mode: "code", prompt: "Explain a safe SQL migration."
   });

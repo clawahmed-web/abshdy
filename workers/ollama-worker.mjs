@@ -7,6 +7,7 @@ import { normalizeWorkerRoutingProfile } from "../lib/local-job-routing.mjs";
 import { localOllamaBase } from "../lib/local-ollama-url.mjs";
 import { parseWorkerServerUrl } from "../lib/worker-server-url.mjs";
 import { workerFetch } from "../lib/worker-http.mjs";
+import { startWorkerHeartbeat } from "../lib/worker-heartbeat.mjs";
 
 const dataDir = process.env.ABSHDY_DATA_DIR || path.resolve("data");
 const tokenPath = path.join(dataDir, "worker-token.json");
@@ -42,30 +43,26 @@ const hardware = await getHardwareResources({
 const vramGb = getNvidiaVramGb(spawnSync("nvidia-smi", ["--query-gpu=memory.total", "--format=csv,noheader,nounits"],
   { encoding: "utf8", timeout: 3000, windowsHide: true }));
 const memoryBudgetBytes = estimateLocalModelMemoryBudget({ ...hardware, vramGb }).budgetBytes;
-let heartbeatPending = false;
 async function sendRoutingHeartbeat() {
-  if (heartbeatPending) return;
-  heartbeatPending = true;
-  try {
-    const inventory = await fetch(ollamaUrl + "/api/tags", {
-      signal: AbortSignal.timeout(5000), redirect: "error"
-    }).then(response => response.ok ? response.json() : null).catch(() => null);
-    const available = Array.isArray(inventory?.models);
-    const models = available ? inventory.models.slice(0, 128).map(model => ({ name: model?.name, sizeBytes: model?.size })) : [];
-    const routingProfile = normalizeWorkerRoutingProfile({ available, models, memoryBudgetBytes });
-    const response = await workerFetch(new URL("/api/devices/heartbeat", serverUrl), {
-      method: "POST", headers: authHeaders, redirect: "error",
-      body: JSON.stringify({ routingProfile }), signal: AbortSignal.timeout(5000)
-    });
-    if (!response.ok) throw new Error("Scheduler returned HTTP " + response.status);
-  } catch (error) {
-    console.error("Worker heartbeat problem: " + error.message);
-  } finally {
-    heartbeatPending = false;
-  }
+  const inventory = await fetch(ollamaUrl + "/api/tags", {
+    signal: AbortSignal.timeout(5000), redirect: "error"
+  }).then(response => response.ok ? response.json() : null).catch(() => null);
+  const available = Array.isArray(inventory?.models);
+  const models = available ? inventory.models.slice(0, 128).map(model => ({ name: model?.name, sizeBytes: model?.size })) : [];
+  const routingProfile = normalizeWorkerRoutingProfile({ available, models, memoryBudgetBytes });
+  const response = await workerFetch(new URL("/api/devices/heartbeat", serverUrl), {
+    method: "POST", headers: authHeaders, redirect: "error",
+    body: JSON.stringify({ routingProfile }), signal: AbortSignal.timeout(5000)
+  });
+  if (!response.ok) throw new Error("Scheduler returned HTTP " + response.status);
 }
-void sendRoutingHeartbeat();
-setInterval(sendRoutingHeartbeat, 20000).unref();
+
+startWorkerHeartbeat({
+  send: sendRoutingHeartbeat,
+  intervalMs: 20000,
+  retryMs: 5000,
+  onError: error => console.error("Worker heartbeat problem: " + error.message)
+});
 
 console.log("Abshdy worker online as " + token.deviceName + ".");
 while (true) {

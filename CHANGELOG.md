@@ -1,3 +1,7 @@
+## Unreleased — PATCH-077
+
+- Added scheduler integration coverage for authenticated worker heartbeat routing-profile persistence and normalization. Worker-process reconnect/retry verification remains pending.
+
 ## PATCH-070 — low/high hardware recommendation fixtures (candidate; CI pending)
 
 - Add deterministic low-end 4 GiB GPU, high-end 12 GiB GPU, and 32 GiB RAM-fallback fixtures for the existing advisory model-fit policy.
@@ -818,3 +822,12 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 - Apply one shared worker-server URL policy to enrollment and the worker runtime: remote hosts require HTTPS; HTTP is limited to explicit loopback names/addresses; embedded credentials and URL paths/query/fragments are rejected, and worker-to-server requests refuse redirects to prevent credential/body forwarding.
 - Automated unit tests cover proxy allowlists, loopback trust, spoofed forwarded headers, protocol ambiguity, worker HTTP/HTTPS policy, IPv6 loopback, and malformed origins, and redirect rejection before credentials or bodies reach the redirect target.
 - Existing TLS bridge integration tests exercise certificate validation with a generated CA fixture. A live reverse-proxy deployment with a publicly trusted certificate remains an operator verification item.
+
+
+## PATCH-077 follow-up — worker heartbeat recovery
+
+- Extracted the worker heartbeat scheduler into `lib/worker-heartbeat.mjs`. It sends immediately, schedules the normal cadence after success, retries transient failures after 5 seconds, prevents overlapping requests, and cancels future attempts on stop.
+- Integrated the scheduler into `workers/ollama-worker.mjs`; failed scheduler heartbeats are no longer swallowed until the next fixed 20-second interval.
+- Added real loopback HTTP tests using the production `workerFetch` wrapper for a 503-then-success recovery, single-flight behavior when requests are slow, and cancellation of a pending retry.
+- This remains a controlled scheduler/HTTP fixture, not a spawned full worker process, a second device, live Ollama, or a physical handset.
+- Exact-head CI for this follow-up is pending. Continue PATCH-077 with worker-process lifecycle coverage only if a safe injectable entry point can be added without triggering token-file reads on import; then proceed to PATCH-078.
