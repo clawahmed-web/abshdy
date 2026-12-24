@@ -17,3 +17,11 @@
 
 ## Safety
 - No Android permissions or app-control behavior changed. No financial-app automation, lock bypass, accessibility control, or physical-device test is claimed.
+
+## Handoff checkpoint
+
+- Lease module/test code checkpoint: `5a69222c45b289369da49374c409490164ff4f60`.
+- V120 workflow for that checkpoint: [51604931884](https://github.com/clawahmed-web/abshdy/actions/runs/51604931884), queued at handoff.
+- Chromium workflow for that checkpoint: [51604931874](https://github.com/clawahmed-web/abshdy/actions/runs/51604931874), in progress at handoff.
+- The preceding push-triggered run 51604862263 was cancelled by a later push before completion; do not use it as verification.
+- Resume from this branch and first inspect the newest workflow runs. Then integrate the lease token into the scheduler claim/result protocol; the present helper is not production-integrated.
