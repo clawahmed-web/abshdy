@@ -343,3 +343,8 @@ Adds deploy/nginx/abshdy.conf.example, docs/PRODUCTION_DEPLOYMENT.md, and static
 - Adds `test/worker-process-signals.integration.test.mjs`, which launches a real Node child process, waits for handler readiness, sends SIGINT and SIGTERM, and verifies AbortSignal cleanup and clean exit.
 - POSIX signal integration only; the cases skip on Windows. This is a controlled child fixture, not a spawned production worker, live Ollama, scheduler or handset test.
 - Exact-head CI pending. See [PATCH-085.md](PATCH-085.md).
+
+
+## PATCH-086 — worker job lease state machine
+
+[~] Added an isolated pure lease state machine and tests for claim, bounded expiry, reclaim, stale owner rejection, and terminal cleanup. It is not yet connected to `/api/devices/next` or result submission; production lease recovery remains open. Exact-head CI pending.
