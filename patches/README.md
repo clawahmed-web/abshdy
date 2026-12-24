@@ -331,3 +331,8 @@ Adds deploy/nginx/abshdy.conf.example, docs/PRODUCTION_DEPLOYMENT.md, and static
 
 - The injected worker runtime now handles an already-aborted signal as a no-op shutdown: no online log, heartbeat startup, or scheduler request.
 - Regression tests also verify that the worker's long polling delay resolves promptly after cancellation. No physical worker or live Ollama test is claimed.
+
+
+## PATCH-084 — graceful process shutdown
+
+[~] The worker CLI now converts SIGINT/SIGTERM into the runtime AbortSignal and removes process listeners after shutdown. EventEmitter unit tests cover both signal names and cleanup. OS-level process delivery and real worker/Ollama operation remain unverified; exact-head CI pending. See [PATCH-084.md](PATCH-084.md).

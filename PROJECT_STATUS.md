@@ -721,3 +721,8 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 - Added regression coverage for pre-aborted startup and prompt cancellation of the exported worker delay helper.
 - This is an in-process cancellation contract only. It does not test process signals on a physical worker, scheduler lease recovery, remote devices, or live Ollama.
 - Candidate commit: pending GitHub Actions. Resume by checking the exact-head V120 workflow, then continue the next incomplete security/runtime item without treating hardware QA as complete.
+
+
+## PATCH-084 — graceful worker process-signal shutdown (candidate; CI pending)
+
+The executable worker now maps SIGINT and SIGTERM to its injected AbortController, allowing the existing runtime cancellation path to stop polling/inference and execute heartbeat cleanup. Signal listeners are removed in a finally block. Added isolated EventEmitter tests for both signals, idempotent cleanup, single abort delivery, and invalid dependency rejection. This is a unit-level signal bridge test: no OS-delivered signal, spawned worker process, live Ollama, remote scheduler, or physical device is claimed. Exact-head V120 CI is pending. Resume by checking this branch's Node, backup/source packaging and Android jobs, then continue worker lease-expiry/recovery coverage.

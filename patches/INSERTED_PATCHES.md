@@ -498,3 +498,11 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 - Prevents misleading online status and background heartbeat/poll activity when the runtime starts with an already-cancelled AbortSignal.
 - Adds tests for side-effect-free pre-aborted startup and prompt abort-aware delay completion.
 - In-process fixture only; process-signal delivery, scheduler lease cleanup, live Ollama and physical device behavior remain open.
+
+
+## PATCH-084 — graceful worker process-signal shutdown
+
+- Added a side-effect-free signal-handler installer. The executable worker maps SIGINT and SIGTERM to its AbortController and unregisters both listeners in finally.
+- Added EventEmitter tests for SIGINT, SIGTERM, single abort delivery, idempotent cleanup, and invalid dependencies.
+- Unit-level only: no OS-delivered signal, spawned worker, live Ollama, remote scheduler or physical handset test is claimed. Exact-head V120 CI pending.
+- Next: verify exact-head CI, then implement a controlled spawned-process shutdown test if the CI environment supports it; keep scheduler lease expiry/recovery explicitly separate.

@@ -855,3 +855,9 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 - Extracted worker polling, heartbeat, local inference and result reporting into an injectable runtime, leaving credential-file reads and hardware detection in the CLI entrypoint.
 - Added controlled lifecycle tests for retry after scheduler failure, successful job completion, reporting model failures, heartbeat shutdown, redirect safety, invalid server URL rejection, and side-effect-free CLI import.
 - Exact-head CI is pending; no spawned process, live Ollama, remote worker, multi-device or physical handset test is claimed.
+
+
+## Unreleased — PATCH-084
+
+- Connect SIGINT/SIGTERM from the worker CLI to the runtime AbortSignal so cancellation follows the existing heartbeat cleanup path.
+- Add isolated tests for signal mapping, idempotent listener cleanup and invalid dependencies. OS-level signal delivery and live worker execution remain unverified.
