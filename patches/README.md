@@ -336,3 +336,10 @@ Adds deploy/nginx/abshdy.conf.example, docs/PRODUCTION_DEPLOYMENT.md, and static
 ## PATCH-084 — graceful process shutdown
 
 [~] The worker CLI now converts SIGINT/SIGTERM into the runtime AbortSignal and removes process listeners after shutdown. EventEmitter unit tests cover both signal names and cleanup. OS-level process delivery and real worker/Ollama operation remain unverified; exact-head CI pending. See [PATCH-084.md](PATCH-084.md).
+
+
+## PATCH-085 — spawned-process signal integration (candidate; CI pending)
+
+- Adds `test/worker-process-signals.integration.test.mjs`, which launches a real Node child process, waits for handler readiness, sends SIGINT and SIGTERM, and verifies AbortSignal cleanup and clean exit.
+- POSIX signal integration only; the cases skip on Windows. This is a controlled child fixture, not a spawned production worker, live Ollama, scheduler or handset test.
+- Exact-head CI pending. See [PATCH-085.md](PATCH-085.md).
