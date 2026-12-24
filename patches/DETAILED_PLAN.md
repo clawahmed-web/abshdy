@@ -194,3 +194,8 @@ An injectable worker runtime now separates polling, heartbeat, local inference a
 - A pre-cancelled runtime now exits without announcing itself online, starting heartbeat, or polling the scheduler.
 - Tests cover zero network/heartbeat side effects on pre-aborted startup and prompt abort-aware delay completion.
 - Controlled in-process tests only; OS signal delivery, lease recovery and physical worker behavior remain unverified.
+
+
+### Worker lifecycle continuation — PATCH-084
+
+[~] Bridge SIGINT/SIGTERM in the executable worker entrypoint to the injected AbortController so active requests receive cancellation and the runtime's finally block stops heartbeat activity. Unit tests use an EventEmitter and do not prove OS signal delivery or spawned-process behavior. Next: process-level test harness and scheduler lease-expiry/recovery semantics, without claiming exactly-once execution across processes.
