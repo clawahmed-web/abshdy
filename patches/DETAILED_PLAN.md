@@ -199,3 +199,8 @@ An injectable worker runtime now separates polling, heartbeat, local inference a
 ### Worker lifecycle continuation — PATCH-084
 
 [~] Bridge SIGINT/SIGTERM in the executable worker entrypoint to the injected AbortController so active requests receive cancellation and the runtime's finally block stops heartbeat activity. Unit tests use an EventEmitter and do not prove OS signal delivery or spawned-process behavior. Next: process-level test harness and scheduler lease-expiry/recovery semantics, without claiming exactly-once execution across processes.
+
+
+### Worker lifecycle continuation — PATCH-085
+
+[~] Added spawned-child integration coverage for actual SIGINT/SIGTERM delivery to the shared signal bridge. CI must confirm behavior on the hosted runner. Next independent gap: scheduler lease expiry/reclaim semantics; do not imply exactly-once behavior across server processes.

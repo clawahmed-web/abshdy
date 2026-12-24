@@ -506,3 +506,10 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 - Added EventEmitter tests for SIGINT, SIGTERM, single abort delivery, idempotent cleanup, and invalid dependencies.
 - Unit-level only: no OS-delivered signal, spawned worker, live Ollama, remote scheduler or physical handset test is claimed. Exact-head V120 CI pending.
 - Next: verify exact-head CI, then implement a controlled spawned-process shutdown test if the CI environment supports it; keep scheduler lease expiry/recovery explicitly separate.
+
+
+## PATCH-085 — spawned-process signal integration (candidate; CI pending)
+
+- Adds an OS-level signal-delivery test using a child Node process for SIGINT and SIGTERM. The child installs the production signal bridge and exits only after AbortSignal cleanup.
+- POSIX-only; Windows skips due to different signal semantics. Does not claim full worker, Ollama, scheduler, or physical-device coverage.
+- Candidate branch: `chatgpt/patch-085-os-signal-process-tests`; based on PATCH-084. Exact-head CI pending.

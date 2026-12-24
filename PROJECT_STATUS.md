@@ -726,3 +726,11 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 ## PATCH-084 — graceful worker process-signal shutdown (candidate; CI pending)
 
 The executable worker now maps SIGINT and SIGTERM to its injected AbortController, allowing the existing runtime cancellation path to stop polling/inference and execute heartbeat cleanup. Signal listeners are removed in a finally block. Added isolated EventEmitter tests for both signals, idempotent cleanup, single abort delivery, and invalid dependency rejection. This is a unit-level signal bridge test: no OS-delivered signal, spawned worker process, live Ollama, remote scheduler, or physical device is claimed. Exact-head V120 CI is pending. Resume by checking this branch's Node, backup/source packaging and Android jobs, then continue worker lease-expiry/recovery coverage.
+
+
+## PATCH-085 — spawned-process signal integration (candidate; CI pending)
+
+- Added a POSIX-only Node integration test that starts a real child Node process, installs the same SIGINT/SIGTERM bridge used by the worker CLI, sends each operating-system signal, and asserts the child receives AbortSignal cancellation, removes handlers, and exits cleanly.
+- Windows skips these two cases because Node's signal emulation there is not equivalent to POSIX delivery. This test exercises OS delivery to a controlled child fixture, not the full worker CLI, Ollama, scheduler, or a physical device.
+- Candidate branch `chatgpt/patch-085-os-signal-process-tests`, based on PATCH-084 head `b687b888a1be234fb4ffa29c10dab090cd9b2fef`; test commit `f47db74bd99318670bd0e1a4dbfa7319eaf30441`. Exact-head GitHub Actions not yet confirmed.
+- Resume: verify this test in CI; then add lease-expiry/reclaim tests separately. Do not infer multi-process exactly-once execution from process-signal coverage.
