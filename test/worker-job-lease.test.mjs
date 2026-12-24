@@ -39,5 +39,5 @@ test("invalid lease parameters and terminal transitions fail closed", () => {
   assert.throws(() => claimJobLease({ status: "queued" }, "", 0, 1000), TypeError);
   assert.throws(() => claimJobLease({ status: "queued" }, "worker", 0, 0), RangeError);
   assert.throws(() => finishJobLease({}, "lease", "worker", "queued"), TypeError);
-  assert.deepEqual(reclaimExpiredJobLeases(null, 0), []);
+  assert.throws(() => reclaimExpiredJobLeases(null, 0), TypeError);
 });
