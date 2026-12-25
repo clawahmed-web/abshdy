@@ -531,3 +531,10 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 - Claim/completion persistence errors restore the prior in-memory job object.
 - Tests assert claim lease metadata, reject missing-lease submissions, and accept the matching lease.
 - Single-process persistence only; multi-process atomicity, live Ollama, remote worker, and physical handset remain unverified.
+
+
+## PATCH-088 — HTTP lease expiry and stale-result regression
+
+- Added loopback HTTP coverage for lease expiry and reclaim through `/api/devices/next`.
+- Confirms a replacement lease is distinct, stale result submission returns HTTP 409, and the current lease completes the job.
+- Exact-head CI pending; single-process fixture only. Cross-process locking, live Ollama, remote worker and physical handset remain unverified.
