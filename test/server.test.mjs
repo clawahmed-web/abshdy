@@ -2516,3 +2516,62 @@ test("device invitation and enrollment state roll back after persistence failure
   }, false);
   assert.equal(rejectedEnrollment.status, 401);
 });
+
+
+test("worker lease claim and completion roll back after persistence failures", async () => {
+  const fs = await import("node:fs/promises");
+  const storePath = path.join(dataDir, "store.json");
+  const tempPath = storePath + ".tmp";
+  const backupPath = storePath + ".lease-rollback-backup";
+  const deviceHeaders = { Authorization: "Bearer " + deviceToken };
+
+  async function withStoreWriteFailure(action) {
+    await fs.rename(storePath, backupPath);
+    await fs.mkdir(storePath);
+    try {
+      const response = await action();
+      assert.equal(response.status, 500);
+    } finally {
+      await fs.rm(storePath, { recursive: true, force: true });
+      await fs.rm(tempPath, { force: true });
+      await fs.rename(backupPath, storePath);
+    }
+  }
+
+  const queuedResponse = await jsonRequest("/api/admin/jobs", "POST", {
+    deviceId, model: "local-test", mode: "code", prompt: "lease persistence rollback"
+  });
+  assert.equal(queuedResponse.status, 201);
+  const jobId = (await queuedResponse.json()).job.id;
+
+  await withStoreWriteFailure(() => jsonRequest("/api/devices/next", "POST", {}, false, deviceHeaders));
+  const afterFailedClaim = JSON.parse(await readFile(storePath, "utf8"));
+  const queued = afterFailedClaim.jobs.find(item => item.id === jobId);
+  assert.equal(queued.status, "queued");
+  assert.equal(queued.leaseId, undefined);
+  assert.equal(queued.leaseWorkerId, undefined);
+  assert.equal(queued.leaseExpiresAt, undefined);
+
+  const retryClaim = await jsonRequest("/api/devices/next", "POST", {}, false, deviceHeaders);
+  assert.equal(retryClaim.status, 200);
+  const claimed = await retryClaim.json();
+  assert.equal(claimed.job.id, jobId);
+  assert.ok(claimed.lease.id);
+
+  await withStoreWriteFailure(() => jsonRequest("/api/devices/jobs/" + jobId + "/result", "POST", {
+    leaseId: claimed.lease.id, output: "must remain retryable"
+  }, false, deviceHeaders));
+  const afterFailedCompletion = JSON.parse(await readFile(storePath, "utf8"));
+  const running = afterFailedCompletion.jobs.find(item => item.id === jobId);
+  assert.equal(running.status, "running");
+  assert.equal(running.leaseId, claimed.lease.id);
+  assert.equal(running.result, undefined);
+
+  const retryResult = await jsonRequest("/api/devices/jobs/" + jobId + "/result", "POST", {
+    leaseId: claimed.lease.id, output: "retry completed"
+  }, false, deviceHeaders);
+  assert.equal(retryResult.status, 200);
+  const completed = JSON.parse(await readFile(storePath, "utf8")).jobs.find(item => item.id === jobId);
+  assert.equal(completed.status, "completed");
+  assert.equal(completed.leaseId, undefined);
+});
