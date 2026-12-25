@@ -1191,6 +1191,39 @@ test("enrolls a device once and encrypts queued job payload and result", async (
   assert.equal(replay.status, 401);
 });
 
+test("reclaims an expired HTTP lease and rejects the previous worker result", async () => {
+  await new Promise(resolve => app.server.close(resolve));
+  app = await startServer({ dataDir, host: "127.0.0.1", port: 0, workerLeaseMs: 25 });
+  baseUrl = "http://127.0.0.1:" + app.address.port;
+  const deviceHeaders = { Authorization: "Bearer " + deviceToken };
+  const queued = await jsonRequest("/api/admin/jobs", "POST", {
+    deviceId, model: "local-test", mode: "code", prompt: "lease expiry regression"
+  });
+  assert.equal(queued.status, 201);
+  const jobId = (await queued.json()).job.id;
+  const firstResponse = await jsonRequest("/api/devices/next", "POST", {}, false, deviceHeaders);
+  assert.equal(firstResponse.status, 200);
+  const first = await firstResponse.json();
+  assert.equal(first.job.id, jobId);
+  assert.ok(first.lease.expiresAt > Date.now());
+  await new Promise(resolve => setTimeout(resolve, 40));
+  const secondResponse = await jsonRequest("/api/devices/next", "POST", {}, false, deviceHeaders);
+  assert.equal(secondResponse.status, 200);
+  const second = await secondResponse.json();
+  assert.equal(second.job.id, jobId);
+  assert.notEqual(second.lease.id, first.lease.id);
+  const stale = await jsonRequest("/api/devices/jobs/" + jobId + "/result", "POST", {
+    leaseId: first.lease.id, output: "must be rejected"
+  }, false, deviceHeaders);
+  assert.equal(stale.status, 409);
+  const current = await jsonRequest("/api/devices/jobs/" + jobId + "/result", "POST", {
+    leaseId: second.lease.id, output: "current lease accepted"
+  }, false, deviceHeaders);
+  assert.equal(current.status, 200);
+  const detail = await request("/api/admin/jobs/" + jobId);
+  assert.equal((await detail.json()).job.status, "completed");
+});
+
 test("saved conversations survive a server restart", async () => {
   await new Promise(resolve => app.server.close(resolve));
   app = await startServer({ dataDir, host: "127.0.0.1", port: 0 });
