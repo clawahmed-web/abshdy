@@ -5,7 +5,7 @@
 - Return a unique lease ID and expiry with every claimed job.
 - Reclaim expired leases before selecting queued work.
 - Require the current lease ID for both success and failure results; reject missing or stale IDs with HTTP 409.
-- Propagate the lease ID through worker runtime.
+- Propagate the lease ID through worker runtime; refuse to start inference if a scheduler response omits the lease.
 - Restore in-memory job state if claim/completion persistence fails.
 
 ## Tests
@@ -21,6 +21,6 @@
 
 ## Handoff
 - Base commit: f7888740610ebb352801fe2474fd853ded8fd64a
-- Implementation checkpoint: 109f6ceda37197b5f7f068a631c5c91f3a659e3d
+- Implementation checkpoint: 8fe7f074db73d7529ba2088c5f235fb34707e843
 - Branch: chatgpt/patch-087-lease-http-integration
 - Resume: inspect exact-head Actions, then add deterministic expiry/reclaim and persistence-failure integration tests before claiming production readiness.
