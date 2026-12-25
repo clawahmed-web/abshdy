@@ -743,3 +743,8 @@ The executable worker now maps SIGINT and SIGTERM to its injected AbortControlle
 ## PATCH-086 — worker lease state machine (integration pending)
 
 Added a pure, isolated lease transition module with unique lease IDs, worker ownership, bounded expiry, expired-lease reclaim, stale-owner rejection, and terminal metadata cleanup. Focused tests were added. This is not yet integrated into the HTTP scheduler or worker protocol; production lease recovery is not claimed. Exact-head CI pending. Resume: integrate lease IDs into job claim/result routes and add persistence/concurrency regressions.
+
+
+## PATCH-088 — HTTP lease expiry regression (candidate; exact-head CI pending)
+
+Added a loopback HTTP test that claims a worker job, waits for its short lease to expire, reclaims it through authenticated polling, verifies a fresh lease ID, rejects the stale result with HTTP 409, and accepts the current lease result. This covers one server process only. Exact-head CI pending; no cross-process atomicity, live Ollama, remote worker, or physical handset is claimed.
