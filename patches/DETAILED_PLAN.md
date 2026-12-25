@@ -219,3 +219,8 @@ An injectable worker runtime now separates polling, heartbeat, local inference a
 ## PATCH-086 — worker lease state machine (isolated groundwork)
 
 [~] Added `lib/worker-job-lease.mjs` and deterministic tests for exclusive claim, expiry, reclaim, stale lease rejection, terminal completion and invalid inputs. Not wired into scheduler routes or worker protocol yet. Next: integrate lease IDs into claim and result requests, then test stale-result rejection and persistence rollback. Do not claim production lease recovery from this module alone.
+
+
+## PATCH-088 — worker lease expiry over HTTP
+
+[~] Added deterministic loopback HTTP coverage for claim, expiry, reclaim, stale lease rejection (409), and completion with the replacement lease. This validates the protocol within one server process; multi-process locking and crash-durable transactions remain open. Exact-head CI pending.
