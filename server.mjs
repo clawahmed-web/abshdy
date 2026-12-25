@@ -1100,19 +1100,33 @@ function makeApp(options = {}) {
         return json(res, 200, { ok: true, deviceId: device.id, serverTime: device.lastSeen });
       }
       if (method === "POST" && pathname === "/api/devices/next") {
+        const reclaimSnapshots = runtime.store.jobs
+          .filter(item => item.status === "running" &&
+            Number.isSafeInteger(item.leaseExpiresAt) && item.leaseExpiresAt <= now())
+          .map(item => [item, { ...item }]);
         const reclaimed = reclaimExpiredJobLeases(runtime.store.jobs, now());
         const job = runtime.store.jobs.find(item => item.deviceId === device.id && item.status === "queued");
         if (!job) {
-          if (reclaimed.length) await runtime.save();
+          if (reclaimed.length) {
+            try { await runtime.save(); }
+            catch (error) {
+              for (const [item, previous] of reclaimSnapshots) Object.assign(item, previous);
+              throw error;
+            }
+          }
           return json(res, 200, { job: null, pollAfterMs: 3000 });
         }
         const previous = { ...job };
         const lease = claimJobLease(job, device.id, now(), options.workerLeaseMs ?? 60_000);
-        if (!lease) return json(res, 200, { job: null, pollAfterMs: 3000 });
+        if (!lease) {
+          for (const [item, snapshot] of reclaimSnapshots) Object.assign(item, snapshot);
+          return json(res, 200, { job: null, pollAfterMs: 3000 });
+        }
         try {
           await runtime.save();
         } catch (error) {
           Object.assign(job, previous);
+          for (const [item, snapshot] of reclaimSnapshots) Object.assign(item, snapshot);
           throw error;
         }
         return json(res, 200, {
