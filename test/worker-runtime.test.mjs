@@ -30,7 +30,8 @@ test("worker runtime recovers from a scheduler failure, completes a job, and sto
       polls += 1;
       if (polls === 1) return response(503);
       if (polls === 2) return response(200, {
-        job: { id: "job-12345678", payload: { model: "qwen3:4b", mode: "chat", prompt: "hello" } }
+        job: { id: "job-12345678", payload: { model: "qwen3:4b", mode: "chat", prompt: "hello" } },
+        lease: { id: "lease-success-123", expiresAt: Date.now() + 60000 }
       });
       controller.abort();
       return response(200, {});
@@ -41,6 +42,7 @@ test("worker runtime recovers from a scheduler failure, completes a job, and sto
     }
     if (url.endsWith("/api/devices/jobs/job-12345678/result")) {
       const result = JSON.parse(options.body);
+      assert.equal(result.leaseId, "lease-success-123");
       assert.equal(result.output, "hello from local model");
       assert.equal(result.error, null);
       controller.abort();
@@ -83,7 +85,8 @@ test("worker runtime reports local model failures to the scheduler and continues
     if (url.endsWith("/api/devices/next")) {
       polls += 1;
       if (polls === 1) return response(200, {
-        job: { id: "job-failure", payload: { model: "missing-model", prompt: "hello" } }
+        job: { id: "job-failure", payload: { model: "missing-model", prompt: "hello" } },
+        lease: { id: "lease-failure-123", expiresAt: Date.now() + 60000 }
       });
       controller.abort();
       return response(200, {});
@@ -91,6 +94,7 @@ test("worker runtime reports local model failures to the scheduler and continues
     if (url.endsWith("/api/chat")) return response(503, { error: "local model unavailable" });
     if (url.endsWith("/api/devices/jobs/job-failure/result")) {
       const result = JSON.parse(options.body);
+      assert.equal(result.leaseId, "lease-failure-123");
       assert.equal(result.output, "");
       assert.match(result.error, /local model unavailable/);
       return response(204);
@@ -168,7 +172,8 @@ test("worker cancellation during local inference does not report a model failure
     calls.push({ url, options });
     if (url.endsWith("/api/devices/next")) {
       return response(200, {
-        job: { id: "job-cancelled", payload: { model: "qwen3:4b", prompt: "long task" } }
+        job: { id: "job-cancelled", payload: { model: "qwen3:4b", prompt: "long task" } },
+        lease: { id: "lease-cancel-123", expiresAt: Date.now() + 60000 }
       });
     }
     if (url.endsWith("/api/chat")) {
@@ -192,4 +197,37 @@ test("worker cancellation during local inference does not report a model failure
   assert.equal(calls.filter(call => call.url.endsWith("/api/devices/jobs/job-cancelled/result")).length, 0);
   assert.equal(stopped, 1, "heartbeat must stop when the runtime is cancelled");
   assert.equal(logs.some(message => message.includes("Job failed:")), false);
+});
+
+test("worker refuses to run a job when the scheduler omits its lease", async () => {
+  const controller = new AbortController();
+  const calls = [];
+  const logs = [];
+  let polls = 0;
+  const fetchImpl = async (input, options = {}) => {
+    const url = String(input);
+    calls.push(url);
+    if (url.endsWith("/api/devices/next")) {
+      polls += 1;
+      if (polls === 1) return response(200, {
+        job: { id: "job-without-lease", payload: { model: "qwen3:4b", prompt: "must not run" } }
+      });
+      controller.abort();
+      return response(200, {});
+    }
+    if (url.endsWith("/api/chat")) throw new Error("inference must not start without a lease");
+    if (url.endsWith("/api/tags")) return response(200, { models: [] });
+    if (url.endsWith("/api/devices/heartbeat")) return response(204);
+    throw new Error("Unexpected worker request: " + url);
+  };
+  await runWorker({
+    token: { serverUrl: "http://127.0.0.1:8787", deviceToken: "fixture-token", deviceName: "fixture-worker" },
+    fetchImpl,
+    signal: controller.signal,
+    wait: async () => { controller.abort(); },
+    startHeartbeat: () => () => {},
+    logger: { log() {}, error: message => logs.push(message) }
+  });
+  assert.equal(calls.some(url => url.endsWith("/api/chat")), false);
+  assert.ok(logs.some(message => String(message).includes("omitted the required job lease")));
 });
