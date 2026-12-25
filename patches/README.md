@@ -352,3 +352,10 @@ Adds deploy/nginx/abshdy.conf.example, docs/PRODUCTION_DEPLOYMENT.md, and static
 ## PATCH-086 — worker job lease state machine
 
 [~] Added an isolated pure lease state machine and tests for claim, bounded expiry, reclaim, stale owner rejection, and terminal cleanup. It is not yet connected to `/api/devices/next` or result submission; production lease recovery remains open. Exact-head CI pending.
+
+
+## PATCH-088 — HTTP lease expiry regression (candidate)
+
+- Adds a loopback HTTP test with a short lease duration. The first claim expires; a later poll receives a fresh lease; the old lease is rejected with HTTP 409 and the new lease completes the job.
+- Uses the temporary test store and enrolled fixture device. No external worker, live Ollama, multi-process server or physical handset is involved.
+- Exact-head CI pending. See [PATCH-088.md](PATCH-088.md).
