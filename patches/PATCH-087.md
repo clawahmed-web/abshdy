@@ -21,5 +21,6 @@
 
 ## Handoff
 - Base commit: f7888740610ebb352801fe2474fd853ded8fd64a
+- Implementation checkpoint: 109f6ceda37197b5f7f068a631c5c91f3a659e3d
 - Branch: chatgpt/patch-087-lease-http-integration
 - Resume: inspect exact-head Actions, then add deterministic expiry/reclaim and persistence-failure integration tests before claiming production readiness.
