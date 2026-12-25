@@ -1107,12 +1107,11 @@ function makeApp(options = {}) {
         const reclaimed = reclaimExpiredJobLeases(runtime.store.jobs, now());
         const job = runtime.store.jobs.find(item => item.deviceId === device.id && item.status === "queued");
         if (!job) {
-          if (reclaimed.length) {
-            try { await runtime.save(); }
-            catch (error) {
-              for (const [item, previous] of reclaimSnapshots) Object.assign(item, previous);
-              throw error;
-            }
+          try {
+            await runtime.save();
+          } catch (error) {
+            for (const [item, previous] of reclaimSnapshots) Object.assign(item, previous);
+            throw error;
           }
           return json(res, 200, { job: null, pollAfterMs: 3000 });
         }
