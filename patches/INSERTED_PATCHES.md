@@ -513,3 +513,10 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 - Adds an OS-level signal-delivery test using a child Node process for SIGINT and SIGTERM. The child installs the production signal bridge and exits only after AbortSignal cleanup.
 - POSIX-only; Windows skips due to different signal semantics. Does not claim full worker, Ollama, scheduler, or physical-device coverage.
 - Candidate branch: `chatgpt/patch-085-os-signal-process-tests`; based on PATCH-084. Exact-head CI pending.
+
+
+## PATCH-086 — isolated worker job lease state machine (candidate)
+
+- Added unique lease IDs, worker ownership, bounded expiry, expiry reclaim, stale-owner rejection, and terminal lease metadata cleanup in a pure module.
+- Tests cover exclusive claim, non-expired protection, reclaim, stale worker rejection, successful current-owner completion, and invalid inputs.
+- This is groundwork only: server claim/result routes and worker protocol are not integrated yet. No production lease recovery or multi-process guarantee is claimed. Exact-head CI pending.

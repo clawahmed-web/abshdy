@@ -734,3 +734,8 @@ The executable worker now maps SIGINT and SIGTERM to its injected AbortControlle
 - Windows skips these two cases because Node's signal emulation there is not equivalent to POSIX delivery. This test exercises OS delivery to a controlled child fixture, not the full worker CLI, Ollama, scheduler, or a physical device.
 - Candidate branch `chatgpt/patch-085-os-signal-process-tests`, based on PATCH-084 head `b687b888a1be234fb4ffa29c10dab090cd9b2fef`; test commit `f47db74bd99318670bd0e1a4dbfa7319eaf30441`. Exact-head GitHub Actions not yet confirmed.
 - Resume: verify this test in CI; then add lease-expiry/reclaim tests separately. Do not infer multi-process exactly-once execution from process-signal coverage.
+
+
+## PATCH-086 — worker lease state machine (integration pending)
+
+Added a pure, isolated lease transition module with unique lease IDs, worker ownership, bounded expiry, expired-lease reclaim, stale-owner rejection, and terminal metadata cleanup. Focused tests were added. This is not yet integrated into the HTTP scheduler or worker protocol; production lease recovery is not claimed. Exact-head CI pending. Resume: integrate lease IDs into job claim/result routes and add persistence/concurrency regressions.

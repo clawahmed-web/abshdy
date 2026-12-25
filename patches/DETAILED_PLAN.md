@@ -204,3 +204,8 @@ An injectable worker runtime now separates polling, heartbeat, local inference a
 ### Worker lifecycle continuation — PATCH-085
 
 [~] Added spawned-child integration coverage for actual SIGINT/SIGTERM delivery to the shared signal bridge. CI must confirm behavior on the hosted runner. Next independent gap: scheduler lease expiry/reclaim semantics; do not imply exactly-once behavior across server processes.
+
+
+## PATCH-086 — worker lease state machine (isolated groundwork)
+
+[~] Added `lib/worker-job-lease.mjs` and deterministic tests for exclusive claim, expiry, reclaim, stale lease rejection, terminal completion and invalid inputs. Not wired into scheduler routes or worker protocol yet. Next: integrate lease IDs into claim and result requests, then test stale-result rejection and persistence rollback. Do not claim production lease recovery from this module alone.
