@@ -748,3 +748,11 @@ Added a pure, isolated lease transition module with unique lease IDs, worker own
 ## PATCH-088 — HTTP lease expiry regression (candidate; exact-head CI pending)
 
 Added a loopback HTTP test that claims a worker job, waits for its short lease to expire, reclaims it through authenticated polling, verifies a fresh lease ID, rejects the stale result with HTTP 409, and accepts the current lease result. This covers one server process only. Exact-head CI pending; no cross-process atomicity, live Ollama, remote worker, or physical handset is claimed.
+
+
+## PATCH-089 — worker lease persistence rollback (candidate; exact-head CI pending)
+
+- Added an HTTP integration regression that injects a store-write failure during job claim and verifies the lease transition rolls back to queued on disk and in memory.
+- The same test injects a persistence failure during result completion, verifies the current running lease remains intact and no result is committed, then retries successfully with the same lease.
+- Exercises the existing serialized single-process store and recovery of its save queue; it does not establish cross-process locking, crash-durable distributed transactions, or exactly-once inference.
+- Exact-head Node, backup/source packaging, Android, and Chromium checks are pending. No live Ollama, remote worker, or physical handset is claimed.
