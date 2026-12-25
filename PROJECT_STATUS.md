@@ -1,3 +1,7 @@
+## PATCH-087 — scheduler lease integration (candidate; exact-head CI pending)
+
+The HTTP scheduler now issues a bounded lease ID with each job claim, persists ownership/expiry, reclaims expired leases before polling, and requires the current lease ID for result submission. Stale or missing lease IDs are rejected with HTTP 409. The worker carries the lease ID into both success and failure submissions. Claim and completion mutations restore the in-memory job snapshot if persistence fails. This remains a single-process store guarantee; no cross-process transaction/locking is claimed. Exact-head CI is pending; no live Ollama, remote worker, or handset test is claimed.
+
 ## PATCH-080 — production TLS/proxy deployment review (candidate; exact-head CI pending)
 
 Added an Nginx same-host TLS termination example, static configuration regression checks, and an operator checklist for proxy trust, firewall boundaries, certificate renewal, secret/data permissions, log redaction, backups and restore. Configuration guidance only: no public certificate, DNS, firewall, production proxy, or remote worker was tested. Trust proxy boolean is safe only for a loopback proxy; a separate proxy host requires exact peer-IP allowlisting. Exact-head CI pending.

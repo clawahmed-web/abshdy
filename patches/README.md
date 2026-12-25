@@ -1,3 +1,7 @@
+## PATCH-087 — worker lease HTTP integration (candidate; CI pending)
+
+The scheduler returns a lease ID and expiry with claimed jobs. Result submission requires that current lease; missing/expired/stale lease IDs receive HTTP 409. Worker success and error paths forward the lease ID. Persistence failures restore the pre-mutation job snapshot. Single-process only; no multi-process guarantee.
+
 # V120 patch sequence — 120 items
 
 The 120 entries are focused completion items. Each actual patch commit adds a PATCH-NNN.md note describing verified work, checks, unfinished items, and the next ID. The list is a plan and progress ledger, not a claim that all 120 patches are done.
