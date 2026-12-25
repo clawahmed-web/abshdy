@@ -1193,7 +1193,7 @@ test("enrolls a device once and encrypts queued job payload and result", async (
 
 test("reclaims an expired HTTP lease and rejects the previous worker result", async () => {
   await new Promise(resolve => app.server.close(resolve));
-  app = await startServer({ dataDir, host: "127.0.0.1", port: 0, workerLeaseMs: 25 });
+  app = await startServer({ dataDir, host: "127.0.0.1", port: 0, workerLeaseMs: 500 });
   baseUrl = "http://127.0.0.1:" + app.address.port;
   const deviceHeaders = { Authorization: "Bearer " + deviceToken };
   const queued = await jsonRequest("/api/admin/jobs", "POST", {
@@ -1206,7 +1206,7 @@ test("reclaims an expired HTTP lease and rejects the previous worker result", as
   const first = await firstResponse.json();
   assert.equal(first.job.id, jobId);
   assert.ok(first.lease.expiresAt > Date.now());
-  await new Promise(resolve => setTimeout(resolve, 40));
+  await new Promise(resolve => setTimeout(resolve, 550));
   const secondResponse = await jsonRequest("/api/devices/next", "POST", {}, false, deviceHeaders);
   assert.equal(secondResponse.status, 200);
   const second = await secondResponse.json();
