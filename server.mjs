@@ -17,6 +17,7 @@ import { validatePdfPayload } from "./lib/pdf-validation.mjs";
 import { localOllamaBase } from "./lib/local-ollama-url.mjs";
 import { isSecureRequest } from "./lib/proxy-security.mjs";
 import { consumeDeviceInvite, revokeDeviceInvite } from "./lib/device-invites.mjs";
+import { claimJobLease, finishJobLease, ownsJobLease, reclaimExpiredJobLeases } from "./lib/worker-job-lease.mjs";
 import {
   chooseLocalModelRecommendation, classifyHardwareResources, estimateLocalModelMemoryBudget,
   detectGraphicsProfile, getHardwareResources, getNvidiaVramGb
@@ -1099,27 +1100,62 @@ function makeApp(options = {}) {
         return json(res, 200, { ok: true, deviceId: device.id, serverTime: device.lastSeen });
       }
       if (method === "POST" && pathname === "/api/devices/next") {
+        const reclaimSnapshots = runtime.store.jobs
+          .filter(item => item.status === "running" &&
+            Number.isSafeInteger(item.leaseExpiresAt) && item.leaseExpiresAt <= now())
+          .map(item => [item, { ...item }]);
+        const reclaimed = reclaimExpiredJobLeases(runtime.store.jobs, now());
         const job = runtime.store.jobs.find(item => item.deviceId === device.id && item.status === "queued");
         if (!job) {
-          await runtime.save();
+          try {
+            await runtime.save();
+          } catch (error) {
+            for (const [item, previous] of reclaimSnapshots) Object.assign(item, previous);
+            throw error;
+          }
           return json(res, 200, { job: null, pollAfterMs: 3000 });
         }
-        job.status = "running";
-        job.startedAt = new Date().toISOString();
-        await runtime.save();
-        return json(res, 200, { job: { id: job.id, payload: runtime.decrypt(job.payload) } });
+        const previous = { ...job };
+        const lease = claimJobLease(job, device.id, now(), options.workerLeaseMs ?? 60_000);
+        if (!lease) {
+          for (const [item, snapshot] of reclaimSnapshots) Object.assign(item, snapshot);
+          return json(res, 200, { job: null, pollAfterMs: 3000 });
+        }
+        try {
+          await runtime.save();
+        } catch (error) {
+          Object.assign(job, previous);
+          for (const [item, snapshot] of reclaimSnapshots) Object.assign(item, snapshot);
+          throw error;
+        }
+        return json(res, 200, {
+          job: { id: job.id, payload: runtime.decrypt(job.payload) },
+          lease: { id: lease.id, expiresAt: lease.expiresAt }
+        });
       }
       const resultRoute = pathname.match(/^\/api\/devices\/jobs\/([0-9a-f-]+)\/result$/i);
       if (method === "POST" && resultRoute) {
         const job = runtime.store.jobs.find(item => item.id === resultRoute[1] && item.deviceId === device.id);
         if (!job || job.status !== "running") return json(res, 404, { error: "Running job not found for this device." });
+        const leaseId = typeof body.leaseId === "string" ? body.leaseId : "";
+        if (!ownsJobLease(job, leaseId, device.id, now())) {
+          return json(res, 409, { error: "A current job lease is required." });
+        }
         const output = String(body.output || "");
         if (output.length > 50000) return json(res, 413, { error: "Job result exceeds 50,000 characters." });
+        const previous = { ...job };
         job.result = runtime.encrypt({ output });
-        job.status = body.error ? "failed" : "completed";
         job.error = body.error ? String(body.error).slice(0, 500) : null;
-        job.completedAt = new Date().toISOString();
-        await runtime.save();
+        if (!finishJobLease(job, leaseId, device.id, body.error ? "failed" : "completed", now())) {
+          Object.assign(job, previous);
+          return json(res, 409, { error: "The job lease expired before completion." });
+        }
+        try {
+          await runtime.save();
+        } catch (error) {
+          Object.assign(job, previous);
+          throw error;
+        }
         return json(res, 200, { ok: true, status: job.status });
       }
       return json(res, 404, { error: "Device endpoint not found." });

@@ -1147,8 +1147,16 @@ test("enrolls a device once and encrypts queued job payload and result", async (
   assert.equal(empty.length, 1, "the competing poll must observe the job as already claimed");
   const claimed = delivered[0];
   assert.equal(claimed.job.payload.prompt, "Explain a safe SQL migration.");
+  assert.equal(typeof claimed.lease.id, "string");
+  assert.ok(claimed.lease.id.length > 20);
+  assert.ok(claimed.lease.expiresAt > Date.now());
+  const missingLease = await jsonRequest(
+    "/api/devices/jobs/" + jobId + "/result", "POST", { output: "stale result" }, false, deviceHeaders
+  );
+  assert.equal(missingLease.status, 409);
   const resultResponse = await jsonRequest(
-    "/api/devices/jobs/" + jobId + "/result", "POST", { output: "Use a transaction and backup." }, false, deviceHeaders
+    "/api/devices/jobs/" + jobId + "/result", "POST",
+    { leaseId: claimed.lease.id, output: "Use a transaction and backup." }, false, deviceHeaders
   );
   assert.equal(resultResponse.status, 200);
   const detail = await request("/api/admin/jobs/" + jobId);

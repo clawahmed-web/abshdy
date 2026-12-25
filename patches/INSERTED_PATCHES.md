@@ -520,3 +520,14 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 - Added unique lease IDs, worker ownership, bounded expiry, expiry reclaim, stale-owner rejection, and terminal lease metadata cleanup in a pure module.
 - Tests cover exclusive claim, non-expired protection, reclaim, stale worker rejection, successful current-owner completion, and invalid inputs.
 - This is groundwork only: server claim/result routes and worker protocol are not integrated yet. No production lease recovery or multi-process guarantee is claimed. Exact-head CI pending.
+
+
+## PATCH-087 — worker lease HTTP integration (candidate; exact-head CI pending)
+
+- Integrated the PATCH-086 lease state machine into device polling and result submission.
+- Device polling reclaims expired leases, issues a fresh lease ID and expiry, and persists the claim before returning the payload.
+- Result submission requires the current lease ID; missing, expired, or stale lease IDs are rejected with HTTP 409.
+- Worker runtime forwards the lease ID for both successful and failed model results.
+- Claim/completion persistence errors restore the prior in-memory job object.
+- Tests assert claim lease metadata, reject missing-lease submissions, and accept the matching lease.
+- Single-process persistence only; multi-process atomicity, live Ollama, remote worker, and physical handset remain unverified.

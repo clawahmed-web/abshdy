@@ -1,3 +1,13 @@
+## PATCH-087 — worker lease HTTP integration (candidate; exact-head CI pending)
+
+- Wire the lease state machine into the authenticated device polling and result endpoints.
+- Include lease ID and expiry in the claim response; require the current lease ID for result writes.
+- Reclaim expired leases on worker polling and reject stale/missing lease submissions.
+- Propagate lease IDs through worker success and failure paths.
+- Roll back in-memory job mutations if persistence fails.
+- Limitation: persistence remains serialized within one server process; multi-process locking/transactions are not implemented.
+- Verification: exact-head Node/Android/Chromium Actions pending. No live Ollama, remote scheduler, or physical handset test is claimed.
+
 # خريطة Abshdy V120 التفصيلية — 120 بندًا
 
 هذه خريطة العمل الكاملة، وليست إعلانًا بأن البنود كلها انتهت. الحالة بجانب كل بند مبنية على التنفيذ والتحقق الموجودين فعلًا: [x] متحقق، [~] جزئي أو ينتظر تحققًا، [ ] لم يبدأ. أرقام البنود تقسم نطاق المنتج والاختبار؛ أما ملفات PATCH-NNN.md فهي سجل تسليمات GitHub المتتابعة، وقد يحقق التسليم الواحد أكثر من بند. PATCH-011 أضاف اختبار استعادة آمنًا للأصل؛ ومراجعة إصدار V120 النهائية ما زالت مطلوبة.
