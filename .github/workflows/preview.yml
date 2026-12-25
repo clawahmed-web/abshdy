@@ -1,0 +1,148 @@
+name: V120 checks and Android preview
+on:
+  push:
+    branches:
+      - develop
+      - 'chatgpt/patch-*'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: abshdy-preview-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check server.mjs && node --check web/app.js
+      - run: npm test
+      - run: npm run verify:backup
+      - name: Package the full Web and Android source
+        run: |
+          mkdir -p dist
+          git archive --format=zip --output dist/Abshdy-V120-source.zip "$GITHUB_SHA"
+      - name: Upload full project source
+        uses: actions/upload-artifact@v4
+        with:
+          name: Abshdy-V120-source
+          path: dist/Abshdy-V120-source.zip
+          if-no-files-found: error
+          retention-days: 7
+  android-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - name: Install Android SDK platform
+        run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - name: Fetch pinned offline text model (not committed)
+        run: |
+          set -euo pipefail
+          mkdir -p android/app/src/main/assets/models
+          target="android/app/src/main/assets/models/qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm"
+          curl --fail --location --retry 4 --retry-all-errors --connect-timeout 20 --max-time 300 \
+            "https://huggingface.co/litert-community/Qwen3-0.6B-int4/resolve/6aa2daf8aba4aa456797fb8040b36a3948bcfda7/qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm" -o "$target"
+          test "$(wc -c < "$target")" -eq 347251840
+          echo "2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139  $target" | sha256sum -c -
+          cp /usr/share/common-licenses/Apache-2.0 android/app/src/main/assets/models/LICENSE-Apache-2.0.txt
+          cat > android/app/src/main/assets/models/NOTICE.txt <<'EOF'
+          Qwen3-0.6B INT4 LiteRT-LM conversion, litert-community.
+          Original model: Qwen team, https://huggingface.co/Qwen/Qwen3-0.6B
+          Conversion: https://huggingface.co/litert-community/Qwen3-0.6B-int4
+          Revision: 6aa2daf8aba4aa456797fb8040b36a3948bcfda7
+          Distributed under Apache License 2.0; weights are unchanged.
+          EOF
+      - name: Build debug APK
+        run: gradle --no-daemon -p android :app:testDebugUnitTest :app:assembleDebug
+      - name: Verify bundled model in APK
+        run: |
+          set -euo pipefail
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          unzip -p "$apk" assets/models/qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm | sha256sum | grep -F "2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139"
+          unzip -p "$apk" assets/models/LICENSE-Apache-2.0.txt | grep -F "Apache License"
+      - name: Verify local APK has no Internet permission
+        run: |
+          set -euo pipefail
+          permissions="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions android/app/build/outputs/apk/debug/app-debug.apk)"
+          printf '%s\n' "$permissions"
+          if grep -q 'android.permission.INTERNET' <<< "$permissions"; then
+            echo "Local APK unexpectedly has Internet permission"
+            exit 1
+          fi
+      - name: Build unified APK and tests
+        run: gradle --no-daemon -p android :app:testConnectedUnitTest :app:assembleConnected
+      - name: Verify unified APK identity, Internet permission and bundled model
+        run: |
+          set -euo pipefail
+          apk=android/app/build/outputs/apk/connected/app-connected.apk
+          aapt="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          "$aapt" dump permissions "$apk" | grep -F android.permission.INTERNET
+          "$aapt" dump badging "$apk" | grep -F "package: name='com.abshdy.app'"
+          unzip -p "$apk" assets/models/qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm | sha256sum | grep -F "2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139"
+      - name: Upload unified APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Abshdy-Android-preview
+          path: android/app/build/outputs/apk/connected/app-connected.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload strict offline regression APK (CI only)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Abshdy-Android-offline-regression
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+  publish-preview:
+    if: github.ref == 'refs/heads/develop'
+    needs: [node-tests, android-preview]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Abshdy-Android-preview
+          path: release-assets
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: Abshdy-V120-source
+          path: release-assets
+          merge-multiple: true
+      - name: Create checksums and publish a permanent preview release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mv release-assets/app-connected.apk release-assets/Abshdy-Android-preview.apk
+          sha256sum release-assets/Abshdy-Android-preview.apk release-assets/Abshdy-V120-source.zip > release-assets/SHA256SUMS.txt
+          cat > release-notes.md <<'EOF'
+          Test preview from the `develop` branch. This is the complete project source plus the current Android APK.
+
+          The Web app runs locally with Node.js 20 or later (`npm start`) at http://127.0.0.1:8787. It does not use a hosted inference service. The Android APK includes the pinned Qwen3-0.6B INT4 text model, extracted locally on first launch (requires additional free storage). It is text-only; vision needs a separately imported compatible model. The 3D Studio currently runs in the Web app.
+
+          One unified Android APK (com.abshdy.app) includes local inference and optional online tools. The manifest has INTERNET permission, but direct network mode starts off on each activity creation, requires separate service grants and explicit per-request consent. Offline mode does not remove the manifest permission; external app/browser handoffs are separate. The strict no-INTERNET regression build is CI-only. No paid inference. Existing Connected installations use a different package ID; no automatic data migration. Debug-signed previews may require matching signing certificates for in-place update.
+
+          Install the APK only if you want to test this preview. Verify downloaded files with `SHA256SUMS.txt`.
+          EOF
+          tag="preview-${GITHUB_SHA:0:12}"
+          gh release create "$tag" release-assets/Abshdy-Android-preview.apk release-assets/Abshdy-V120-source.zip release-assets/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Abshdy V120 preview (${GITHUB_SHA:0:7})" \
+            --notes-file release-notes.md --latest
