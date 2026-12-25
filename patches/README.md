@@ -359,3 +359,11 @@ Adds deploy/nginx/abshdy.conf.example, docs/PRODUCTION_DEPLOYMENT.md, and static
 - Adds a loopback HTTP test with a short lease duration. The first claim expires; a later poll receives a fresh lease; the old lease is rejected with HTTP 409 and the new lease completes the job.
 - Uses the temporary test store and enrolled fixture device. No external worker, live Ollama, multi-process server or physical handset is involved.
 - Exact-head CI pending. See [PATCH-088.md](PATCH-088.md).
+
+
+## PATCH-089 — worker lease persistence rollback (candidate; exact-head CI pending)
+
+- Adds an HTTP regression for a failed lease claim write: the job remains queued and a later poll can claim it.
+- Adds a failed result-completion write regression: the job remains running with its original lease, no result is committed, and a later result retry succeeds.
+- Uses the existing temporary store and enrolled test worker. No multi-process, live Ollama, remote worker, or handset behavior is claimed.
+- Exact-head CI pending. See [PATCH-089.md](PATCH-089.md).
