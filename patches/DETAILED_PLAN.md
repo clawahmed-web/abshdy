@@ -224,3 +224,8 @@ An injectable worker runtime now separates polling, heartbeat, local inference a
 ## PATCH-088 — worker lease expiry over HTTP
 
 [~] Added deterministic loopback HTTP coverage for claim, expiry, reclaim, stale lease rejection (409), and completion with the replacement lease. This validates the protocol within one server process; multi-process locking and crash-durable transactions remain open. Exact-head CI pending.
+
+
+## PATCH-089 — worker lease persistence rollback
+
+[~] Add route-level fault injection for claim and completion writes. Acceptance: failed claim leaves the job queued without lease metadata; failed completion leaves the same valid running lease and no result; subsequent saves and retries succeed. This is single-process persistence rollback only. Multi-process locking and durable distributed transactions remain separate work.
