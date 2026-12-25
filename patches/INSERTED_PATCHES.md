@@ -538,3 +538,11 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 - Added loopback HTTP coverage for lease expiry and reclaim through `/api/devices/next`.
 - Confirms a replacement lease is distinct, stale result submission returns HTTP 409, and the current lease completes the job.
 - Exact-head CI pending; single-process fixture only. Cross-process locking, live Ollama, remote worker and physical handset remain unverified.
+
+
+## PATCH-089 — worker lease persistence rollback (candidate)
+
+- Injects storage replacement failures during `/api/devices/next` and `/api/devices/jobs/:id/result`.
+- Verifies claim rollback removes the tentative lease, completion rollback preserves the still-valid lease and avoids committing a result, and retries succeed after storage is restored.
+- Single-process HTTP fixture only; no cross-process locking, crash-durable distributed transaction, live worker, Ollama, or physical handset claim.
+- Exact-head CI pending.
