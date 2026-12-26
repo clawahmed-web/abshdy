@@ -2575,3 +2575,40 @@ test("worker lease claim and completion roll back after persistence failures", a
   assert.equal(completed.status, "completed");
   assert.equal(completed.leaseId, undefined);
 });
+
+
+test("worker job lease and completion survive a server restart", async () => {
+  const deviceHeaders = { Authorization: "Bearer " + deviceToken };
+  const queuedResponse = await jsonRequest("/api/admin/jobs", "POST", {
+    deviceId, model: "local-test", mode: "code", prompt: "restart lease recovery"
+  });
+  assert.equal(queuedResponse.status, 201);
+  const jobId = (await queuedResponse.json()).job.id;
+
+  const claimResponse = await jsonRequest("/api/devices/next", "POST", {}, false, deviceHeaders);
+  assert.equal(claimResponse.status, 200);
+  const claim = await claimResponse.json();
+  assert.equal(claim.job.id, jobId);
+  assert.ok(claim.lease.id);
+
+  await new Promise((resolve, reject) => app.server.close(error => error ? reject(error) : resolve()));
+  app = await startServer({ dataDir, host: "127.0.0.1", port: 0 });
+  baseUrl = "http://127.0.0.1:" + app.address.port;
+
+  const afterRestartPoll = await jsonRequest("/api/devices/next", "POST", {}, false, deviceHeaders);
+  assert.equal(afterRestartPoll.status, 200);
+  assert.equal((await afterRestartPoll.json()).job, null);
+
+  const completion = await jsonRequest("/api/devices/jobs/" + jobId + "/result", "POST", {
+    leaseId: claim.lease.id, output: "completed after restart"
+  }, false, deviceHeaders);
+  assert.equal(completion.status, 200);
+
+  const persisted = JSON.parse(await readFile(path.join(dataDir, "store.json"), "utf8"));
+  const completed = persisted.jobs.find(item => item.id === jobId);
+  assert.equal(completed.status, "completed");
+  assert.equal(completed.result, "completed after restart");
+  assert.equal(completed.leaseId, undefined);
+  assert.equal(completed.leaseWorkerId, undefined);
+  assert.equal(completed.leaseExpiresAt, undefined);
+});
