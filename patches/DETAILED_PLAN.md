@@ -229,3 +229,8 @@ An injectable worker runtime now separates polling, heartbeat, local inference a
 ## PATCH-089 — worker lease persistence rollback
 
 [~] Add route-level fault injection for claim and completion writes. Acceptance: failed claim leaves the job queued without lease metadata; failed completion leaves the same valid running lease and no result; subsequent saves and retries succeed. This is single-process persistence rollback only. Multi-process locking and durable distributed transactions remain separate work.
+
+
+## PATCH-090 verification note
+
+Worker job lease recovery is now covered across an orderly server restart using the existing persistent JSON store. A still-valid running lease must not be reissued on the next poll, and the original worker may complete with that lease after restart. Exact-head CI is pending. This does not establish crash durability or multi-process locking.

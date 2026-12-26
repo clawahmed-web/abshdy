@@ -367,3 +367,5 @@ Adds deploy/nginx/abshdy.conf.example, docs/PRODUCTION_DEPLOYMENT.md, and static
 - Adds a failed result-completion write regression: the job remains running with its original lease, no result is committed, and a later result retry succeeds.
 - Uses the existing temporary store and enrolled test worker. No multi-process, live Ollama, remote worker, or handset behavior is claimed.
 - Exact-head CI pending. See [PATCH-089.md](PATCH-089.md).
+
+- PATCH-090 — adds an HTTP integration regression for a claimed worker lease surviving an orderly server restart, preventing duplicate redelivery and permitting completion with the original lease ID. Exact-head CI pending; no crash/power-loss or multi-process guarantee is claimed.

@@ -756,3 +756,11 @@ Added a loopback HTTP test that claims a worker job, waits for its short lease t
 - The same test injects a persistence failure during result completion, verifies the current running lease remains intact and no result is committed, then retries successfully with the same lease.
 - Exercises the existing serialized single-process store and recovery of its save queue; it does not establish cross-process locking, crash-durable distributed transactions, or exactly-once inference.
 - Exact-head Node, backup/source packaging, Android, and Chromium checks are pending. No live Ollama, remote worker, or physical handset is claimed.
+
+
+## PATCH-090 — worker lease recovery after orderly server restart (candidate; exact-head CI pending)
+
+- Added a loopback HTTP integration test that creates and claims a job, restarts the server against the same data directory, verifies the still-valid lease is not reissued to another poll, then accepts completion using the original lease ID.
+- Confirms completed status/result persist and terminal lease metadata is cleared.
+- This covers orderly single-process restart only; it does not prove crash/power-loss durability, multi-process coordination, distributed transactions, or exactly-once inference.
+- Exact-head Node, backup/source packaging, Android and Chromium CI must pass before verification. No live Ollama, remote worker, or physical handset is claimed.

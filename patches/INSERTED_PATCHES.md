@@ -546,3 +546,9 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 - Verifies claim rollback removes the tentative lease, completion rollback preserves the still-valid lease and avoids committing a result, and retries succeed after storage is restored.
 - Single-process HTTP fixture only; no cross-process locking, crash-durable distributed transaction, live worker, Ollama, or physical handset claim.
 - Exact-head CI pending.
+
+
+## PATCH-090 — worker lease restart recovery (candidate)
+
+- Added a loopback HTTP test that claims a job, restarts the server against the same data directory, confirms the valid lease is not redelivered, and completes the job with the original lease ID.
+- Exact-head CI pending. Orderly single-process restart only; crash durability and multi-process coordination remain open.
