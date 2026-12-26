@@ -239,3 +239,7 @@ Worker job lease recovery is now covered across an orderly server restart using 
 ## PATCH-091 verification note
 
 Expired lease recovery is now covered across an orderly server restart: the fixture expires the persisted lease while the server is offline, then verifies that polling issues a new lease, rejects the prior lease's result with HTTP 409, and accepts the replacement lease. Exact-head CI is pending. This is deterministic single-process fixture coverage, not crash durability or multi-process coordination.
+
+## PATCH-092 — single-writer data directory protection
+
+[~] Acquire an atomic per-data-directory lock before runtime initialization; reject a second server process without reading/writing the store; release only when the random ownership token matches; wait for lock release before the server close callback. Tests cover lock contention, ownership mismatch, release/reacquire and HTTP startup refusal. A crash may leave a stale lock; automatic stale-lock stealing is intentionally prohibited and requires operator verification before manual cleanup. This does not provide multi-writer coordination, distributed transactions, or network-filesystem guarantees. Exact-head CI pending.
