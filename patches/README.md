@@ -369,3 +369,11 @@ Adds deploy/nginx/abshdy.conf.example, docs/PRODUCTION_DEPLOYMENT.md, and static
 - Exact-head CI pending. See [PATCH-089.md](PATCH-089.md).
 
 - PATCH-090 — adds an HTTP integration regression for a claimed worker lease surviving an orderly server restart, preventing duplicate redelivery and permitting completion with the original lease ID. Exact-head CI pending; no crash/power-loss or multi-process guarantee is claimed.
+
+
+## PATCH-091 — expired worker lease reclaim after restart (candidate)
+
+- Adds a loopback HTTP regression that expires a persisted running lease while the server is stopped, restarts against the same data directory, and verifies a new lease is issued.
+- Rejects the old lease result with HTTP 409 and accepts completion with the replacement lease.
+- Uses deterministic mutation of the isolated temporary store; no crash/power-loss, cross-process, live Ollama, remote worker or physical handset guarantee is claimed.
+- Exact-head CI pending. See [PATCH-091.md](PATCH-091.md).
