@@ -764,3 +764,12 @@ Added a loopback HTTP test that claims a worker job, waits for its short lease t
 - Confirms completed status/result persist and terminal lease metadata is cleared.
 - This covers orderly single-process restart only; it does not prove crash/power-loss durability, multi-process coordination, distributed transactions, or exactly-once inference.
 - Exact-head Node, backup/source packaging, Android and Chromium CI must pass before verification. No live Ollama, remote worker, or physical handset is claimed.
+
+
+## PATCH-091 — expired lease reclaim after restart (candidate; exact-head CI pending)
+
+- Added a loopback HTTP regression that claims a job, stops the server, expires the persisted lease while the server is offline, and starts a fresh server against the same data directory.
+- Confirms the next authenticated poll reclaims the job with a distinct lease ID, rejects the old worker result with HTTP 409, and accepts completion using the replacement lease.
+- The test edits only its isolated temporary fixture store to place expiry deterministically; it does not simulate power loss or prove crash-safe writes.
+- Single-process JSON-store behavior only. Multi-process locking, distributed transactions, exactly-once inference, live Ollama, remote worker and physical handset remain unverified.
+- Exact-head Node, backup/source packaging, Android and Chromium checks are pending.
