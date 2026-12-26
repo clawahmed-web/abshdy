@@ -1231,7 +1231,6 @@ test("refuses a second server process for the same data directory", async () => 
   );
   assert.equal(app.server.listening, true);
 });
-
 test("saved conversations survive a server restart", async () => {
   await new Promise(resolve => app.server.close(resolve));
   app = await startServer({ dataDir, host: "127.0.0.1", port: 0 });
