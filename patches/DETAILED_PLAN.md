@@ -234,3 +234,8 @@ An injectable worker runtime now separates polling, heartbeat, local inference a
 ## PATCH-090 verification note
 
 Worker job lease recovery is now covered across an orderly server restart using the existing persistent JSON store. A still-valid running lease must not be reissued on the next poll, and the original worker may complete with that lease after restart. Exact-head CI is pending. This does not establish crash durability or multi-process locking.
+
+
+## PATCH-091 verification note
+
+Expired lease recovery is now covered across an orderly server restart: the fixture expires the persisted lease while the server is offline, then verifies that polling issues a new lease, rejects the prior lease's result with HTTP 409, and accepts the replacement lease. Exact-head CI is pending. This is deterministic single-process fixture coverage, not crash durability or multi-process coordination.

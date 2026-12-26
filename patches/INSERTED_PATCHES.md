@@ -552,3 +552,11 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 
 - Added a loopback HTTP test that claims a job, restarts the server against the same data directory, confirms the valid lease is not redelivered, and completes the job with the original lease ID.
 - Exact-head CI pending. Orderly single-process restart only; crash durability and multi-process coordination remain open.
+
+
+## PATCH-091 — expired worker lease reclaim after restart (candidate)
+
+- Tests a running job whose persisted lease expires while the server is stopped, then verifies reclaim after restart with a new lease ID.
+- Confirms the stale lease is rejected with HTTP 409 and the replacement lease can complete the job.
+- Deterministic temporary-store fixture only; crash durability, multi-process coordination and exactly-once inference remain unverified.
+- Exact-head CI pending.

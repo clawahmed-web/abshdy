@@ -2612,3 +2612,56 @@ test("worker job lease and completion survive a server restart", async () => {
   assert.equal(completed.leaseWorkerId, undefined);
   assert.equal(completed.leaseExpiresAt, undefined);
 });
+
+
+test("expired worker lease is reclaimed after server restart and rejects the old result", async () => {
+  const deviceHeaders = { Authorization: "Bearer " + deviceToken };
+  const queuedResponse = await jsonRequest("/api/admin/jobs", "POST", {
+    deviceId, model: "local-test", mode: "code", prompt: "expired lease restart reclaim"
+  });
+  assert.equal(queuedResponse.status, 201);
+  const jobId = (await queuedResponse.json()).job.id;
+
+  const firstClaimResponse = await jsonRequest("/api/devices/next", "POST", {}, false, deviceHeaders);
+  assert.equal(firstClaimResponse.status, 200);
+  const firstClaim = await firstClaimResponse.json();
+  assert.equal(firstClaim.job.id, jobId);
+  assert.ok(firstClaim.lease.id);
+
+  await new Promise((resolve, reject) => app.server.close(error => error ? reject(error) : resolve()));
+  const storePath = path.join(dataDir, "store.json");
+  const store = JSON.parse(await readFile(storePath, "utf8"));
+  const persistedJob = store.jobs.find(item => item.id === jobId);
+  assert.equal(persistedJob.status, "running");
+  assert.equal(persistedJob.leaseId, firstClaim.lease.id);
+  persistedJob.leaseExpiresAt = Date.now() - 1000;
+  await writeFile(storePath, JSON.stringify(store, null, 2));
+
+  app = await startServer({ dataDir, host: "127.0.0.1", port: 0 });
+  baseUrl = "http://127.0.0.1:" + app.address.port;
+
+  const reclaimedResponse = await jsonRequest("/api/devices/next", "POST", {}, false, deviceHeaders);
+  assert.equal(reclaimedResponse.status, 200);
+  const reclaimed = await reclaimedResponse.json();
+  assert.equal(reclaimed.job.id, jobId);
+  assert.ok(reclaimed.lease.id);
+  assert.notEqual(reclaimed.lease.id, firstClaim.lease.id);
+
+  const staleResult = await jsonRequest("/api/devices/jobs/" + jobId + "/result", "POST", {
+    leaseId: firstClaim.lease.id, output: "stale result must be rejected"
+  }, false, deviceHeaders);
+  assert.equal(staleResult.status, 409);
+
+  const currentResult = await jsonRequest("/api/devices/jobs/" + jobId + "/result", "POST", {
+    leaseId: reclaimed.lease.id, output: "reclaimed after restart"
+  }, false, deviceHeaders);
+  assert.equal(currentResult.status, 200);
+
+  const finalStore = JSON.parse(await readFile(storePath, "utf8"));
+  const completed = finalStore.jobs.find(item => item.id === jobId);
+  assert.equal(completed.status, "completed");
+  assert.equal(completed.result, "reclaimed after restart");
+  assert.equal(completed.leaseId, undefined);
+  assert.equal(completed.leaseWorkerId, undefined);
+  assert.equal(completed.leaseExpiresAt, undefined);
+});
