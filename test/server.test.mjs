@@ -1224,6 +1224,13 @@ test("reclaims an expired HTTP lease and rejects the previous worker result", as
   assert.equal((await detail.json()).job.status, "completed");
 });
 
+test("refuses a second server process for the same data directory", async () => {
+  await assert.rejects(
+    startServer({ dataDir, host: "127.0.0.1", port: 0 }),
+    error => error.code === "ABSHDY_DATA_DIRECTORY_LOCKED"
+  );
+  assert.equal(app.server.listening, true);
+});
 test("saved conversations survive a server restart", async () => {
   await new Promise(resolve => app.server.close(resolve));
   app = await startServer({ dataDir, host: "127.0.0.1", port: 0 });

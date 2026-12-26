@@ -773,3 +773,11 @@ Added a loopback HTTP test that claims a worker job, waits for its short lease t
 - The test edits only its isolated temporary fixture store to place expiry deterministically; it does not simulate power loss or prove crash-safe writes.
 - Single-process JSON-store behavior only. Multi-process locking, distributed transactions, exactly-once inference, live Ollama, remote worker and physical handset remain unverified.
 - Exact-head Node, backup/source packaging, Android and Chromium checks are pending.
+
+## PATCH-092 — single-writer data directory protection (candidate; exact-head CI pending)
+
+- Server startup now atomically acquires `.abshdy-server.lock` inside the resolved data directory before loading the JSON store. A second process using the same directory fails closed with `ABSHDY_DATA_DIRECTORY_LOCKED`.
+- The lock contains a random ownership token and diagnostic PID/hostname/start-time metadata. Release verifies the token and completes before the `server.close` callback, so orderly restart callers do not race lock cleanup.
+- Tests cover duplicate acquisition, idempotent release, changed-token refusal, and HTTP server startup refusal when another instance already owns the directory.
+- Limitation: single-writer protection only. A hard crash can leave a stale lock; it is never stolen automatically. Operator must verify no process is using the directory before manually removing `.abshdy-server.lock`. No multi-writer transaction, network-filesystem guarantee, crash durability, live Ollama, remote worker or physical handset is claimed.
+- Exact-head Node, backup/source packaging, Android and Chromium checks pending.

@@ -18,6 +18,7 @@ import { localOllamaBase } from "./lib/local-ollama-url.mjs";
 import { isSecureRequest } from "./lib/proxy-security.mjs";
 import { consumeDeviceInvite, revokeDeviceInvite } from "./lib/device-invites.mjs";
 import { claimJobLease, finishJobLease, ownsJobLease, reclaimExpiredJobLeases } from "./lib/worker-job-lease.mjs";
+import { acquireDataDirectoryLock } from "./lib/data-directory-lock.mjs";
 import {
   chooseLocalModelRecommendation, classifyHardwareResources, estimateLocalModelMemoryBudget,
   detectGraphicsProfile, getHardwareResources, getNvidiaVramGb
@@ -2269,12 +2270,27 @@ function currentUser(req, sessions, store, now = Date.now) {
 }
 
 export async function startServer(options = {}) {
-  const app = makeApp(options);
+  const dataDir = options.dataDir || process.env.ABSHDY_DATA_DIR || path.join(HERE, "data");
+  const lock = await acquireDataDirectoryLock(dataDir);
+  const app = makeApp({ ...options, dataDir });
   const host = options.host || process.env.ABSHDY_HOST || "127.0.0.1";
   const port = options.port ?? Number(process.env.PORT || 8787);
-  await new Promise((resolve, reject) => {
-    app.server.once("error", reject);
-    app.server.listen(port, host, resolve);
+  try {
+    await new Promise((resolve, reject) => {
+      const onError = error => reject(error);
+      app.server.once("error", onError);
+      app.server.listen(port, host, () => {
+        app.server.removeListener("error", onError);
+        resolve();
+      });
+    });
+  } catch (error) {
+    await lock.release().catch(() => {});
+    throw error;
+  }
+  const closeServer = app.server.close.bind(app.server);
+  app.server.close = callback => closeServer((...args) => {
+    lock.release().catch(() => false).finally(() => callback?.(...args));
   });
   return { ...app, address: app.server.address() };
 }

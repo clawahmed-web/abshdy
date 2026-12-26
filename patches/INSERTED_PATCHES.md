@@ -560,3 +560,11 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 - Confirms the stale lease is rejected with HTTP 409 and the replacement lease can complete the job.
 - Deterministic temporary-store fixture only; crash durability, multi-process coordination and exactly-once inference remain unverified.
 - Exact-head CI pending.
+
+## PATCH-092 — single-writer data directory protection (candidate)
+
+- Adds an atomic lock directory before loading the store; a second server process sharing the same data directory is rejected.
+- Release verifies a random ownership token; orderly server close waits for release before invoking its callback.
+- Tests cover contention, release/reacquire, idempotence, ownership mismatch and server startup refusal.
+- A hard crash may leave a stale lock. No automatic stealing; an operator must verify the old process is gone before manual cleanup.
+- Exact-head CI pending. No multi-writer/distributed guarantee, live Ollama, remote worker, or physical handset claim.
