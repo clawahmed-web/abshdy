@@ -377,3 +377,11 @@ Adds deploy/nginx/abshdy.conf.example, docs/PRODUCTION_DEPLOYMENT.md, and static
 - Rejects the old lease result with HTTP 409 and accepts completion with the replacement lease.
 - Uses deterministic mutation of the isolated temporary store; no crash/power-loss, cross-process, live Ollama, remote worker or physical handset guarantee is claimed.
 - Exact-head CI pending. See [PATCH-091.md](PATCH-091.md).
+
+## PATCH-092 — single-writer data directory protection (candidate)
+
+- Adds an exclusive lock directory before server startup so only one process can open an Abshdy data directory at a time.
+- A second server fails closed; lock release checks a random owner token and completes before the close callback.
+- Tests cover lock contention, idempotent release, changed-owner refusal, reacquisition, and HTTP server duplicate-start rejection.
+- Crash leftovers are not auto-stolen. Verify no process is using the directory before manually removing `.abshdy-server.lock`.
+- Single-writer guard only; no distributed transaction, multi-writer, network filesystem, crash durability, live worker, or handset claim. Exact-head CI pending. See [PATCH-092.md](PATCH-092.md).
