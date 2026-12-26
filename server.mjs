@@ -2288,15 +2288,11 @@ export async function startServer(options = {}) {
     await lock.release().catch(() => {});
     throw error;
   }
-  let releasePromise = null;
-  app.server.once("close", () => {
-    releasePromise = lock.release().catch(() => false);
+  const closeServer = app.server.close.bind(app.server);
+  app.server.close = callback => closeServer((...args) => {
+    lock.release().catch(() => false).finally(() => callback?.(...args));
   });
-  return {
-    ...app,
-    address: app.server.address(),
-    releaseDataDirectoryLock: async () => releasePromise || lock.release()
-  };
+  return { ...app, address: app.server.address() };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
