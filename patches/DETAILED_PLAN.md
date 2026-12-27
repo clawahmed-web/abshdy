@@ -253,3 +253,11 @@ Expired lease recovery is now covered across an orderly server restart: the fixt
 ## PATCH-094 — incomplete lock metadata failure
 
 [~] Separate atomic lock-directory creation from owner metadata writing. On metadata write failure, preserve the incomplete lock and original error rather than recursively deleting a possibly replaced path. Fault-injection test verifies fail-closed behavior and explicit recovery after operator cleanup. Exact-head CI pending; no automatic stale-lock recovery or multi-writer support.
+
+## PATCH-095 — read-only lock inspection
+
+- Add an operator-facing read-only API to classify lock-path and owner-record state.
+- Reject symlink/non-regular paths as unsafe; never follow or modify them.
+- Redact the ownership token and do not infer process liveness from PID/hostname metadata.
+- Test absent, incomplete, malformed, invalid, valid-record and symlink states.
+- Exact-head CI pending. No automatic stale-lock removal or multi-process guarantee.

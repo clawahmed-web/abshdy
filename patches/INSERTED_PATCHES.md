@@ -584,3 +584,7 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 - Owner metadata write failure preserves the incomplete lock and original error; it is not silently removed.
 - Added fault-injection regression proving second acquisition is rejected until explicit operator cleanup.
 - Exact-head CI pending. No stale-lock auto-recovery, multi-writer, network-filesystem or crash-durability guarantee is claimed.
+
+## PATCH-095 — read-only lock inspection
+
+Adds non-mutating lock diagnostics with token redaction, symlink rejection and no PID-liveness inference. Exact-head CI pending. Does not automatically recover stale or incomplete locks.
