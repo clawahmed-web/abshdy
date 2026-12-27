@@ -1,0 +1,59 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir, rm, symlink, writeFile, stat, readFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { inspectDataDirectoryLock } from "../lib/data-directory-lock-inspection.mjs";
+
+async function fixture(t) {
+  const root = await mkdtemp(path.join(os.tmpdir(), "abshdy-lock-inspect-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  return root;
+}
+
+test("lock inspection reports absent without creating the data directory", async t => {
+  const root = await fixture(t);
+  const dataDir = path.join(root, "missing");
+  assert.equal((await inspectDataDirectoryLock(dataDir)).state, "absent");
+});
+
+test("lock inspection identifies an incomplete lock without modifying it", async t => {
+  const root = await fixture(t);
+  const lockPath = path.join(root, ".abshdy-server.lock");
+  await mkdir(lockPath);
+  assert.equal((await inspectDataDirectoryLock(root)).state, "incomplete");
+  assert.equal((await stat(lockPath)).isDirectory(), true);
+});
+
+test("lock inspection reports malformed owner JSON without exposing or changing it", async t => {
+  const root = await fixture(t);
+  const lockPath = path.join(root, ".abshdy-server.lock");
+  await mkdir(lockPath);
+  const ownerPath = path.join(lockPath, "owner.json");
+  await writeFile(ownerPath, "{broken");
+  assert.equal((await inspectDataDirectoryLock(root)).state, "malformed-owner-record");
+  assert.equal(await readFile(ownerPath, "utf8"), "{broken");
+});
+
+test("lock inspection returns safe metadata but never infers process liveness", async t => {
+  const root = await fixture(t);
+  const lockPath = path.join(root, ".abshdy-server.lock");
+  await mkdir(lockPath);
+  await writeFile(path.join(lockPath, "owner.json"), JSON.stringify({
+    version: 1, token: "0123456789abcdef", pid: 424242,
+    hostname: "fixture-host", startedAt: "2026-12-27T00:00:00.000Z"
+  }));
+  const result = await inspectDataDirectoryLock(root);
+  assert.equal(result.state, "owner-record-present");
+  assert.equal(result.owner.pid, 424242);
+  assert.equal("token" in result.owner, false);
+  assert.equal(result.automaticRecoveryAllowed, false);
+});
+
+test("lock inspection refuses a symlink in place of the lock directory", async t => {
+  const root = await fixture(t);
+  const target = path.join(root, "target");
+  await mkdir(target);
+  await symlink(target, path.join(root, ".abshdy-server.lock"));
+  assert.equal((await inspectDataDirectoryLock(root)).state, "unsafe-lock-path");
+});

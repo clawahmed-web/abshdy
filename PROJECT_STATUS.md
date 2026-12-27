@@ -797,3 +797,7 @@ Added a loopback HTTP test that claims a worker job, waits for its short lease t
 - Preserve an incomplete lock after owner metadata write failure rather than recursively deleting a directory whose ownership may have changed.
 - Add fault-injection coverage: metadata write fails, the lock remains, a second acquisition is rejected, and manual cleanup permits a later acquisition.
 - Exact-head CI pending. Incomplete locks require operator inspection; no automatic stale-lock recovery or multi-writer guarantee is claimed.
+
+## PATCH-095 — read-only lock inspection (candidate; exact-head CI pending)
+
+Added a read-only inspector for the data-directory lock. It distinguishes absent, incomplete, malformed, invalid, unsafe and structurally valid owner records; never exposes the owner token, probes PID liveness, modifies files, or infers staleness. Filesystem tests cover these states and symlink rejection. Exact-head Node/backup/source packaging/Android/Chromium checks are pending. A valid owner record is not proof of a live process; no automatic stale-lock recovery is claimed. See `patches/PATCH-095.md`.

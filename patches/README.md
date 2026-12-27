@@ -400,3 +400,7 @@ Adds deploy/nginx/abshdy.conf.example, docs/PRODUCTION_DEPLOYMENT.md, and static
 - If owner metadata cannot be written, retain the incomplete lock rather than risk deleting a replaced directory.
 - Added fault-injection coverage for fail-closed reacquisition and explicit operator cleanup.
 - Exact-head Node, backup/source packaging, Android and Chromium checks pending. See [PATCH-094.md](PATCH-094.md).
+
+## PATCH-095 — read-only lock inspection (candidate)
+
+Adds a read-only diagnostic that classifies lock metadata without removing it, exposing its token, or guessing whether a PID is alive. Includes filesystem regression tests. Exact-head CI pending; manual operator review remains required for recovery. See [PATCH-095.md](PATCH-095.md).
