@@ -801,3 +801,8 @@ Added a loopback HTTP test that claims a worker job, waits for its short lease t
 ## PATCH-095 — read-only lock inspection (candidate; exact-head CI pending)
 
 Added a read-only inspector for the data-directory lock. It distinguishes absent, incomplete, malformed, invalid, unsafe and structurally valid owner records; never exposes the owner token, probes PID liveness, modifies files, or infers staleness. Filesystem tests cover these states and symlink rejection. Exact-head Node/backup/source packaging/Android/Chromium checks are pending. A valid owner record is not proof of a live process; no automatic stale-lock recovery is claimed. See `patches/PATCH-095.md`.
+
+
+## PATCH-096 — lock owner record safe-open hardening (candidate; exact-head CI pending)
+
+Hardened read-only lock inspection against owner-record symlink substitution and unbounded metadata reads. The inspector opens the owner record without following a final-component symlink where supported, verifies file identity against lstat and the lock directory identity, and rejects records larger than 16 KiB. Added symlinked-owner and oversized-record regressions. This remains advisory inspection only: no PID liveness inference, lock removal, or automatic recovery.
