@@ -392,3 +392,11 @@ Adds deploy/nginx/abshdy.conf.example, docs/PRODUCTION_DEPLOYMENT.md, and static
 - Keep synchronous app construction inside the startup try/catch so initialization errors cannot strand the acquired lock.
 - Added an isolated integration test that reserves a loopback port, expects EADDRINUSE, confirms .abshdy-server.lock was removed, then starts successfully against the same data directory after the port is released.
 - Exact-head Node, backup/source packaging, Android and Chromium checks pending. No crash recovery, stale-lock stealing, multi-writer, network-filesystem, live worker or handset claim. See PATCH-093.md.
+
+
+## PATCH-094 — incomplete lock metadata fails closed (candidate)
+
+- Treat EEXIST from lock-directory creation as contention; preserve other acquisition errors.
+- If owner metadata cannot be written, retain the incomplete lock rather than risk deleting a replaced directory.
+- Added fault-injection coverage for fail-closed reacquisition and explicit operator cleanup.
+- Exact-head Node, backup/source packaging, Android and Chromium checks pending. See [PATCH-094.md](PATCH-094.md).
