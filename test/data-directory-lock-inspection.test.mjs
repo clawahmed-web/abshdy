@@ -57,3 +57,13 @@ test("lock inspection refuses a symlink in place of the lock directory", async t
   await symlink(target, path.join(root, ".abshdy-server.lock"));
   assert.equal((await inspectDataDirectoryLock(root)).state, "unsafe-lock-path");
 });
+
+test("lock inspection classifies structurally invalid owner metadata", async t => {
+  const root = await fixture(t);
+  const lockPath = path.join(root, ".abshdy-server.lock");
+  await mkdir(lockPath);
+  await writeFile(path.join(lockPath, "owner.json"), JSON.stringify({
+    version: 1, token: "short", pid: -1, hostname: "", startedAt: "not-a-date"
+  }));
+  assert.equal((await inspectDataDirectoryLock(root)).state, "invalid-owner-record");
+});
