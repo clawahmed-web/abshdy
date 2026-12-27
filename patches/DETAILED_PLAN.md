@@ -261,3 +261,8 @@ Expired lease recovery is now covered across an orderly server restart: the fixt
 - Redact the ownership token and do not infer process liveness from PID/hostname metadata.
 - Test absent, incomplete, malformed, invalid, valid-record and symlink states.
 - Exact-head CI pending. No automatic stale-lock removal or multi-process guarantee.
+
+
+## PATCH-096 — safe owner-record inspection
+
+[~] Open owner metadata with no-follow semantics where supported, verify opened file identity and lock-directory identity, and enforce a 16 KiB metadata limit. Add regressions for a symlinked owner record and oversized metadata. Exact-head CI pending. Inspection remains read-only; no stale-lock recovery or PID liveness inference.
