@@ -568,3 +568,10 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 - Tests cover contention, release/reacquire, idempotence, ownership mismatch and server startup refusal.
 - A hard crash may leave a stale lock. No automatic stealing; an operator must verify the old process is gone before manual cleanup.
 - Exact-head CI pending. No multi-writer/distributed guarantee, live Ollama, remote worker, or physical handset claim.
+
+
+## PATCH-093 — release single-writer lock after startup failure (candidate)
+
+- Moved makeApp into the startup lock cleanup boundary so a synchronous initialization error also releases the lock.
+- Added a loopback integration test for EADDRINUSE: failed startup must remove its lock, and a later startup must succeed with the same data directory.
+- Exact-head CI pending. This is orderly startup-failure cleanup only; no stale-lock auto-recovery, multi-writer, crash durability, live Ollama, remote worker or physical handset is claimed.
