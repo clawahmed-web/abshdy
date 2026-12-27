@@ -404,3 +404,11 @@ Adds deploy/nginx/abshdy.conf.example, docs/PRODUCTION_DEPLOYMENT.md, and static
 ## PATCH-095 — read-only lock inspection (candidate)
 
 Adds a read-only diagnostic that classifies lock metadata without removing it, exposing its token, or guessing whether a PID is alive. Includes filesystem regression tests. Exact-head CI pending; manual operator review remains required for recovery. See [PATCH-095.md](PATCH-095.md).
+
+
+## PATCH-096 — lock inspection hardening (candidate)
+
+- Reject symlink substitution for owner.json and verify the opened file and lock directory identities before parsing.
+- Bound owner metadata to 16 KiB to avoid unbounded reads.
+- Add filesystem tests for symlinked owner metadata and oversized records.
+- Exact-head CI pending. No lock deletion, stale-owner inference or automatic recovery. See [PATCH-096.md](PATCH-096.md).
