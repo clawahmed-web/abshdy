@@ -385,3 +385,10 @@ Adds deploy/nginx/abshdy.conf.example, docs/PRODUCTION_DEPLOYMENT.md, and static
 - Tests cover lock contention, idempotent release, changed-owner refusal, reacquisition, and HTTP server duplicate-start rejection.
 - Crash leftovers are not auto-stolen. Verify no process is using the directory before manually removing `.abshdy-server.lock`.
 - Single-writer guard only; no distributed transaction, multi-writer, network filesystem, crash durability, live worker, or handset claim. Exact-head CI pending. See [PATCH-092.md](PATCH-092.md).
+
+
+## PATCH-093 — startup lock cleanup regression (candidate)
+
+- Keep synchronous app construction inside the startup try/catch so initialization errors cannot strand the acquired lock.
+- Added an isolated integration test that reserves a loopback port, expects EADDRINUSE, confirms .abshdy-server.lock was removed, then starts successfully against the same data directory after the port is released.
+- Exact-head Node, backup/source packaging, Android and Chromium checks pending. No crash recovery, stale-lock stealing, multi-writer, network-filesystem, live worker or handset claim. See PATCH-093.md.

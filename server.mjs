@@ -2272,10 +2272,12 @@ function currentUser(req, sessions, store, now = Date.now) {
 export async function startServer(options = {}) {
   const dataDir = options.dataDir || process.env.ABSHDY_DATA_DIR || path.join(HERE, "data");
   const lock = await acquireDataDirectoryLock(dataDir);
-  const app = makeApp({ ...options, dataDir });
+  let app;
   const host = options.host || process.env.ABSHDY_HOST || "127.0.0.1";
   const port = options.port ?? Number(process.env.PORT || 8787);
   try {
+    // Keep synchronous app initialization inside the lock cleanup boundary.
+    app = makeApp({ ...options, dataDir });
     await new Promise((resolve, reject) => {
       const onError = error => reject(error);
       app.server.once("error", onError);
