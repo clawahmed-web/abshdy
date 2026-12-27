@@ -781,3 +781,11 @@ Added a loopback HTTP test that claims a worker job, waits for its short lease t
 - Tests cover duplicate acquisition, idempotent release, changed-token refusal, and HTTP server startup refusal when another instance already owns the directory.
 - Limitation: single-writer protection only. A hard crash can leave a stale lock; it is never stolen automatically. Operator must verify no process is using the directory before manually removing `.abshdy-server.lock`. No multi-writer transaction, network-filesystem guarantee, crash durability, live Ollama, remote worker or physical handset is claimed.
 - Exact-head Node, backup/source packaging, Android and Chromium checks pending.
+
+
+## PATCH-093 — startup lock cleanup regression (candidate; exact-head CI pending)
+
+- Moved synchronous makeApp initialization inside the same try/catch that releases the acquired data-directory lock when startup fails.
+- Added an isolated HTTP startup regression: occupy a loopback port, verify startServer fails with EADDRINUSE and removes its lock, then release the port and start successfully using the same directory.
+- This validates orderly listen-failure cleanup only. No crash recovery, stale-lock stealing, multi-writer, network-filesystem, live Ollama, remote worker or physical handset guarantee is claimed.
+- Exact-head Node, backup/source packaging, Android and Chromium checks pending.
