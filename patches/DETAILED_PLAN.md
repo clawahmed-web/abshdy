@@ -243,3 +243,8 @@ Expired lease recovery is now covered across an orderly server restart: the fixt
 ## PATCH-092 — single-writer data directory protection
 
 [~] Acquire an atomic per-data-directory lock before runtime initialization; reject a second server process without reading/writing the store; release only when the random ownership token matches; wait for lock release before the server close callback. Tests cover lock contention, ownership mismatch, release/reacquire and HTTP startup refusal. A crash may leave a stale lock; automatic stale-lock stealing is intentionally prohibited and requires operator verification before manual cleanup. This does not provide multi-writer coordination, distributed transactions, or network-filesystem guarantees. Exact-head CI pending.
+
+
+## PATCH-093 — startup failure lock cleanup
+
+[~] Ensure synchronous application initialization is inside the lock cleanup boundary, and verify a failed listen() releases the data-directory lock so a subsequent server can start with the same directory. Exact-head CI pending. This does not recover stale locks after process crashes and does not add multi-writer support.
