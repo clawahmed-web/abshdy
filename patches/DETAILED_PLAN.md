@@ -248,3 +248,8 @@ Expired lease recovery is now covered across an orderly server restart: the fixt
 ## PATCH-093 — startup failure lock cleanup
 
 [~] Ensure synchronous application initialization is inside the lock cleanup boundary, and verify a failed listen() releases the data-directory lock so a subsequent server can start with the same directory. Exact-head CI pending. This does not recover stale locks after process crashes and does not add multi-writer support.
+
+
+## PATCH-094 — incomplete lock metadata failure
+
+[~] Separate atomic lock-directory creation from owner metadata writing. On metadata write failure, preserve the incomplete lock and original error rather than recursively deleting a possibly replaced path. Fault-injection test verifies fail-closed behavior and explicit recovery after operator cleanup. Exact-head CI pending; no automatic stale-lock recovery or multi-writer support.

@@ -575,3 +575,12 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 - Moved makeApp into the startup lock cleanup boundary so a synchronous initialization error also releases the lock.
 - Added a loopback integration test for EADDRINUSE: failed startup must remove its lock, and a later startup must succeed with the same data directory.
 - Exact-head CI pending. This is orderly startup-failure cleanup only; no stale-lock auto-recovery, multi-writer, crash durability, live Ollama, remote worker or physical handset is claimed.
+
+
+## PATCH-094 — incomplete lock metadata fails closed
+
+- Separated lock directory creation from owner metadata persistence.
+- Only lock-directory EEXIST is translated to ABSHDY_DATA_DIRECTORY_LOCKED.
+- Owner metadata write failure preserves the incomplete lock and original error; it is not silently removed.
+- Added fault-injection regression proving second acquisition is rejected until explicit operator cleanup.
+- Exact-head CI pending. No stale-lock auto-recovery, multi-writer, network-filesystem or crash-durability guarantee is claimed.

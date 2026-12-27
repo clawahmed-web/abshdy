@@ -789,3 +789,11 @@ Added a loopback HTTP test that claims a worker job, waits for its short lease t
 - Added an isolated HTTP startup regression: occupy a loopback port, verify startServer fails with EADDRINUSE and removes its lock, then release the port and start successfully using the same directory.
 - This validates orderly listen-failure cleanup only. No crash recovery, stale-lock stealing, multi-writer, network-filesystem, live Ollama, remote worker or physical handset guarantee is claimed.
 - Exact-head Node, backup/source packaging, Android and Chromium checks pending.
+
+
+## PATCH-094 — incomplete lock metadata fails closed (candidate)
+
+- Separate lock-directory acquisition from owner metadata persistence. Only EEXIST from atomic directory creation means an existing server lock.
+- Preserve an incomplete lock after owner metadata write failure rather than recursively deleting a directory whose ownership may have changed.
+- Add fault-injection coverage: metadata write fails, the lock remains, a second acquisition is rejected, and manual cleanup permits a later acquisition.
+- Exact-head CI pending. Incomplete locks require operator inspection; no automatic stale-lock recovery or multi-writer guarantee is claimed.

@@ -37,3 +37,30 @@ test("a lock owner cannot release a lock whose ownership token changed", async (
     await rm(root, { recursive: true, force: true });
   }
 });
+
+
+test("an incomplete owner record fails closed and is never silently reclaimed", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "abshdy-data-lock-incomplete-"));
+  const dataDir = path.join(root, "data");
+  const writeFailure = Object.assign(new Error("simulated owner metadata write failure"), { code: "EIO" });
+  try {
+    await assert.rejects(
+      acquireDataDirectoryLock(dataDir, {
+        writeOwnerFile: async () => { throw writeFailure; }
+      }),
+      error => error === writeFailure
+    );
+
+    const lockPath = path.join(dataDir, ".abshdy-server.lock");
+    await assert.rejects(readFile(path.join(lockPath, "owner.json"), "utf8"), error => error.code === "ENOENT");
+    await assert.rejects(
+      acquireDataDirectoryLock(dataDir),
+      error => error.code === "ABSHDY_DATA_DIRECTORY_LOCKED"
+    );
+    await rm(lockPath, { recursive: true });
+    const recovered = await acquireDataDirectoryLock(dataDir);
+    assert.equal(await recovered.release(), true);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
