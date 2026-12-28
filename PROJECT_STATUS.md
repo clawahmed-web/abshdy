@@ -1,3 +1,7 @@
+## PATCH-098 — worker signal integration CI repair (candidate; exact-head CI pending)
+
+PATCH-097's exact-head Node job reached test 317, where both spawned-process SIGINT/SIGTERM cases timed out after 8 seconds; the workflow was cancelled. Replaced dynamic source/stdout polling with a dedicated child fixture and IPC readiness/abort acknowledgements, removed the duplicate PATCH-097 boundary test, and strengthened the oversized-record read-only assertion. PATCH-097 Android passed; Node did not. PATCH-098 exact-head CI is required; no local execution is claimed.
+
 ## PATCH-097 — owner metadata byte-limit boundary (candidate; exact-head CI pending)
 
 Added a regression accepting a valid owner record at exactly 16 KiB, complementing PATCH-096's rejection above the limit. No local execution or CI success is claimed.

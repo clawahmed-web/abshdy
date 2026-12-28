@@ -1,3 +1,10 @@
+## PATCH-098 — worker signal integration CI repair
+
+- Fix spawned-process SIGINT/SIGTERM integration tests that timed out in PATCH-097's Node run.
+- Use a dedicated child fixture with IPC readiness and abort acknowledgement, register waits before signal delivery, and guarantee child cleanup.
+- Remove the duplicate exact-16-KiB regression and assert oversized diagnostic reads do not mutate the file.
+- Require exact-head Node, backup/source packaging, Android and Chromium CI. No local execution claimed.
+
 ## PATCH-097 — owner metadata byte-limit boundary
 
 - Verify the owner-record size limit is inclusive: exactly 16 KiB is accepted when structurally valid, while larger records are rejected.

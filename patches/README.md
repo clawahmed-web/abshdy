@@ -1,3 +1,7 @@
+## PATCH-098 — worker signal integration CI repair (candidate; CI pending)
+
+Reworks spawned-process signal tests to use an IPC-controlled fixture after PATCH-097's Node job timed out on both SIGINT and SIGTERM cases. Also removes a duplicated boundary test and asserts oversized diagnostic input remains unchanged. Exact-head CI pending; no local execution claimed.
+
 ## PATCH-097 — owner metadata boundary (candidate; CI pending)
 
 Adds a deterministic exact-16-KiB valid owner-record regression alongside PATCH-096's oversized rejection. Read-only diagnostics and no automatic stale-lock recovery remain unchanged.
