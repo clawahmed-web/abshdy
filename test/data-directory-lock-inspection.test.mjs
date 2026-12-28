@@ -67,3 +67,25 @@ test("lock inspection classifies structurally invalid owner metadata", async t =
   }));
   assert.equal((await inspectDataDirectoryLock(root)).state, "invalid-owner-record");
 });
+
+test("lock inspection rejects a symlinked owner record without reading its target", async t => {
+  const root = await fixture(t);
+  const lockPath = path.join(root, ".abshdy-server.lock");
+  await mkdir(lockPath);
+  const target = path.join(root, "outside-owner.json");
+  await writeFile(target, JSON.stringify({
+    version: 1, token: "0123456789abcdef", pid: 424242,
+    hostname: "outside", startedAt: "2026-12-27T00:00:00.000Z"
+  }));
+  await symlink(target, path.join(lockPath, "owner.json"));
+  assert.equal((await inspectDataDirectoryLock(root)).state, "unsafe-owner-record");
+  assert.equal((await readFile(target, "utf8")).includes("0123456789abcdef"), true);
+});
+
+test("lock inspection rejects oversized owner metadata before parsing", async t => {
+  const root = await fixture(t);
+  const lockPath = path.join(root, ".abshdy-server.lock");
+  await mkdir(lockPath);
+  await writeFile(path.join(lockPath, "owner.json"), " ".repeat(16 * 1024 + 1));
+  assert.equal((await inspectDataDirectoryLock(root)).state, "oversized-owner-record");
+});

@@ -588,3 +588,11 @@ H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, ra
 ## PATCH-095 — read-only lock inspection
 
 Adds non-mutating lock diagnostics with token redaction, symlink rejection and no PID-liveness inference. Exact-head CI pending. Does not automatically recover stale or incomplete locks.
+
+
+## PATCH-096 — safe owner-record inspection
+
+- Hardened the read-only inspector against a symlinked owner record using O_NOFOLLOW where supported and device/inode identity checks.
+- Added a 16 KiB owner-record limit to bound diagnostic reads.
+- Added regression tests for symlinked owner metadata and oversized records.
+- Exact-head CI pending. No automatic stale-lock recovery or PID-liveness inference.
