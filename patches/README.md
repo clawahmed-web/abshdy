@@ -1,3 +1,7 @@
+## PATCH-098-F1 — worker lease restart test reconciliation (candidate; CI pending)
+
+Fixes four exact-head Node failures: stale owner sessions after restart, null-vs-undefined persisted metadata, and a test that incorrectly expected plaintext for an encrypted worker result. Tests now re-authenticate, use nullish assertions for optional fields, and verify authenticated API decryption while preserving encrypted storage. Signal tests passed on PATCH-098; F1 exact-head CI pending.
+
 ## PATCH-098 — worker signal integration CI repair (candidate; CI pending)
 
 Reworks spawned-process signal tests to use an IPC-controlled fixture after PATCH-097's Node job timed out on both SIGINT and SIGTERM cases. Also removes a duplicated boundary test and asserts oversized diagnostic input remains unchanged. Exact-head CI pending; no local execution claimed.

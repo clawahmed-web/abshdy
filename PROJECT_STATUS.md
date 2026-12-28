@@ -1,3 +1,7 @@
+## PATCH-098-F1 — worker lease restart test reconciliation (candidate; exact-head CI pending)
+
+PATCH-098 exact-head Node run completed 334 tests: 328 passed, 4 failed, 2 skipped. Logs confirm two owner-only job-creation requests used a stale in-memory session after server restart (HTTP 401 vs 201); one rollback assertion expected undefined where persisted JSON returned null; and one restart assertion expected plaintext although worker results are encrypted at rest. F1 re-authenticates after restart, uses nullish assertions for optional persisted fields, and verifies encrypted-at-rest plus authorized API decryption. Signal tests 316–320 passed. Exact-head CI pending; no local execution claimed.
+
 ## PATCH-098 — worker signal integration CI repair (candidate; exact-head CI pending)
 
 PATCH-097's exact-head Node job reached test 317, where both spawned-process SIGINT/SIGTERM cases timed out after 8 seconds; the workflow was cancelled. Replaced dynamic source/stdout polling with a dedicated child fixture and IPC readiness/abort acknowledgements, removed the duplicate PATCH-097 boundary test, and strengthened the oversized-record read-only assertion. PATCH-097 Android passed; Node did not. PATCH-098 exact-head CI is required; no local execution is claimed.
