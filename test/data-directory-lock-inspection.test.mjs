@@ -89,3 +89,47 @@ test("lock inspection rejects oversized owner metadata before parsing", async t 
   await writeFile(path.join(lockPath, "owner.json"), " ".repeat(16 * 1024 + 1));
   assert.equal((await inspectDataDirectoryLock(root)).state, "oversized-owner-record");
 });
+
+
+test("lock inspection accepts a valid owner record exactly at the 16 KiB limit", async t => {
+  const root = await fixture(t);
+  const lockPath = path.join(root, ".abshdy-server.lock");
+  await mkdir(lockPath);
+  const owner = {
+    version: 1, token: "0123456789abcdef", pid: 424242,
+    hostname: "fixture-host", startedAt: "2026-12-27T00:00:00.000Z"
+  };
+  const json = JSON.stringify(owner);
+  const limit = 16 * 1024;
+  const paddingBytes = limit - Buffer.byteLength(json, "utf8");
+  assert.ok(paddingBytes >= 0);
+  const record = json + " ".repeat(paddingBytes);
+  assert.equal(Buffer.byteLength(record, "utf8"), limit);
+  await writeFile(path.join(lockPath, "owner.json"), record);
+  const result = await inspectDataDirectoryLock(root);
+  assert.equal(result.state, "owner-record-present");
+  assert.equal(result.owner.pid, owner.pid);
+  assert.equal("token" in result.owner, false);
+});
+
+
+test("lock inspection accepts a valid owner record exactly at the 16 KiB limit", async t => {
+  const root = await fixture(t);
+  const lockPath = path.join(root, ".abshdy-server.lock");
+  await mkdir(lockPath);
+  const owner = {
+    version: 1, token: "0123456789abcdef", pid: 424242,
+    hostname: "fixture-host", startedAt: "2026-12-27T00:00:00.000Z"
+  };
+  const json = JSON.stringify(owner);
+  const limit = 16 * 1024;
+  const paddingBytes = limit - Buffer.byteLength(json, "utf8");
+  assert.ok(paddingBytes >= 0);
+  const record = json + " ".repeat(paddingBytes);
+  assert.equal(Buffer.byteLength(record, "utf8"), limit);
+  await writeFile(path.join(lockPath, "owner.json"), record);
+  const result = await inspectDataDirectoryLock(root);
+  assert.equal(result.state, "owner-record-present");
+  assert.equal(result.owner.pid, owner.pid);
+  assert.equal("token" in result.owner, false);
+});

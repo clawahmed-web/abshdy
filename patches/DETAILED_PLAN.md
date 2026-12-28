@@ -1,3 +1,8 @@
+## PATCH-097 — owner metadata byte-limit boundary
+
+- Verify the owner-record size limit is inclusive: exactly 16 KiB is accepted when structurally valid, while larger records are rejected.
+- Exact-head Node/backup/source packaging/Android/Chromium CI is required. No local execution is claimed.
+
 ## PATCH-087 — worker lease HTTP integration (candidate; exact-head CI pending)
 
 - Wire the lease state machine into the authenticated device polling and result endpoints.

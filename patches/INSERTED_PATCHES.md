@@ -596,3 +596,10 @@ Adds non-mutating lock diagnostics with token redaction, symlink rejection and n
 - Added a 16 KiB owner-record limit to bound diagnostic reads.
 - Added regression tests for symlinked owner metadata and oversized records.
 - Exact-head CI pending. No automatic stale-lock recovery or PID-liveness inference.
+
+
+## Inserted PATCH-097 — exact owner metadata size boundary (2026-12-28)
+
+- Added a deterministic test that pads valid JSON to exactly 16 KiB and confirms the read-only inspector accepts it without exposing the token.
+- Complements PATCH-096's greater-than-16-KiB rejection test and locks in the inclusive boundary.
+- Exact-head GitHub Actions pending; no local test execution claimed. No Android permissions, app-control behavior, lock deletion, PID liveness inference, or automatic recovery changed.

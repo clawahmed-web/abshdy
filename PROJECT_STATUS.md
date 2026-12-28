@@ -1,3 +1,7 @@
+## PATCH-097 — owner metadata byte-limit boundary (candidate; exact-head CI pending)
+
+Added a regression accepting a valid owner record at exactly 16 KiB, complementing PATCH-096's rejection above the limit. No local execution or CI success is claimed.
+
 ## PATCH-087 — scheduler lease integration (candidate; exact-head CI pending)
 
 The HTTP scheduler now issues a bounded lease ID with each job claim, persists ownership/expiry, reclaims expired leases before polling, and requires the current lease ID for result submission. Stale or missing lease IDs are rejected with HTTP 409. The worker carries the lease ID into both success and failure submissions. Claim and completion mutations restore the in-memory job snapshot if persistence fails. This remains a single-process store guarantee; no cross-process transaction/locking is claimed. Exact-head CI is pending; no live Ollama, remote worker, or handset test is claimed.

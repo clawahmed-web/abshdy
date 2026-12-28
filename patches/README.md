@@ -1,3 +1,7 @@
+## PATCH-097 — owner metadata boundary (candidate; CI pending)
+
+Adds a deterministic exact-16-KiB valid owner-record regression alongside PATCH-096's oversized rejection. Read-only diagnostics and no automatic stale-lock recovery remain unchanged.
+
 ## PATCH-087 — worker lease HTTP integration (candidate; CI pending)
 
 The scheduler returns a lease ID and expiry with claimed jobs. Result submission requires that current lease; missing/expired/stale lease IDs receive HTTP 409. Worker success and error paths forward the lease ID. Persistence failures restore the pre-mutation job snapshot. Single-process only; no multi-process guarantee.
