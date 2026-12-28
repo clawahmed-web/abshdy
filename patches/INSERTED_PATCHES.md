@@ -1,3 +1,11 @@
+## PATCH-098 — worker signal integration CI repair (2026-12-28)
+
+- PATCH-097's exact-head Node job reached test 317; both spawned-process SIGINT/SIGTERM tests timed out at 8 seconds and the job was subsequently cancelled. The complete Node suite therefore did not pass.
+- Replaced generated `node -e` source and stdout sentinel polling with a dedicated fixture process using IPC readiness and abort acknowledgements. The parent registers acknowledgements and close waits before sending the OS signal and retains a hard cleanup deadline.
+- Removed the duplicate exact-16-KiB owner-record test found during source review; strengthened the oversized-record test to verify the file remains unchanged after read-only inspection.
+- PATCH-097 Android passed; publish-preview was skipped by branch conditions. PATCH-098 exact-head CI pending. No local test, full worker, live Ollama or handset test is claimed.
+- No Android permission or app-control changes; banking, wallet and payment apps remain excluded; no lock/accessibility bypass.
+
 # Owner instructions — inserted patches
 
 2026-12-03
