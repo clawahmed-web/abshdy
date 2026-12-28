@@ -1195,6 +1195,8 @@ test("reclaims an expired HTTP lease and rejects the previous worker result", as
   await new Promise(resolve => app.server.close(resolve));
   app = await startServer({ dataDir, host: "127.0.0.1", port: 0, workerLeaseMs: 500 });
   baseUrl = "http://127.0.0.1:" + app.address.port;
+  const ownerLogin = await jsonRequest("/api/auth/login", "POST", { password: ownerPassword }, false);
+  assert.equal(ownerLogin.status, 200);
   const deviceHeaders = { Authorization: "Bearer " + deviceToken };
   const queued = await jsonRequest("/api/admin/jobs", "POST", {
     deviceId, model: "local-test", mode: "code", prompt: "lease expiry regression"
@@ -2555,9 +2557,9 @@ test("worker lease claim and completion roll back after persistence failures", a
   const afterFailedClaim = JSON.parse(await readFile(storePath, "utf8"));
   const queued = afterFailedClaim.jobs.find(item => item.id === jobId);
   assert.equal(queued.status, "queued");
-  assert.equal(queued.leaseId, undefined);
-  assert.equal(queued.leaseWorkerId, undefined);
-  assert.equal(queued.leaseExpiresAt, undefined);
+  assert.equal(queued.leaseId ?? undefined, undefined);
+  assert.equal(queued.leaseWorkerId ?? undefined, undefined);
+  assert.equal(queued.leaseExpiresAt ?? undefined, undefined);
 
   const retryClaim = await jsonRequest("/api/devices/next", "POST", {}, false, deviceHeaders);
   assert.equal(retryClaim.status, 200);
@@ -2572,7 +2574,7 @@ test("worker lease claim and completion roll back after persistence failures", a
   const running = afterFailedCompletion.jobs.find(item => item.id === jobId);
   assert.equal(running.status, "running");
   assert.equal(running.leaseId, claimed.lease.id);
-  assert.equal(running.result, undefined);
+  assert.equal(running.result ?? undefined, undefined);
 
   const retryResult = await jsonRequest("/api/devices/jobs/" + jobId + "/result", "POST", {
     leaseId: claimed.lease.id, output: "retry completed"
@@ -2580,7 +2582,7 @@ test("worker lease claim and completion roll back after persistence failures", a
   assert.equal(retryResult.status, 200);
   const completed = JSON.parse(await readFile(storePath, "utf8")).jobs.find(item => item.id === jobId);
   assert.equal(completed.status, "completed");
-  assert.equal(completed.leaseId, undefined);
+  assert.equal(completed.leaseId ?? undefined, undefined);
 });
 
 
@@ -2601,6 +2603,8 @@ test("worker job lease and completion survive a server restart", async () => {
   await new Promise((resolve, reject) => app.server.close(error => error ? reject(error) : resolve()));
   app = await startServer({ dataDir, host: "127.0.0.1", port: 0 });
   baseUrl = "http://127.0.0.1:" + app.address.port;
+  const ownerLogin = await jsonRequest("/api/auth/login", "POST", { password: ownerPassword }, false);
+  assert.equal(ownerLogin.status, 200);
 
   const afterRestartPoll = await jsonRequest("/api/devices/next", "POST", {}, false, deviceHeaders);
   assert.equal(afterRestartPoll.status, 200);
@@ -2614,10 +2618,13 @@ test("worker job lease and completion survive a server restart", async () => {
   const persisted = JSON.parse(await readFile(path.join(dataDir, "store.json"), "utf8"));
   const completed = persisted.jobs.find(item => item.id === jobId);
   assert.equal(completed.status, "completed");
-  assert.equal(completed.result, "completed after restart");
-  assert.equal(completed.leaseId, undefined);
-  assert.equal(completed.leaseWorkerId, undefined);
-  assert.equal(completed.leaseExpiresAt, undefined);
+  assert.ok(completed.result && typeof completed.result === "object");
+  const detailResponse = await request("/api/admin/jobs/" + jobId);
+  assert.equal(detailResponse.status, 200);
+  assert.equal((await detailResponse.json()).job.result, "completed after restart");
+  assert.equal(completed.leaseId ?? undefined, undefined);
+  assert.equal(completed.leaseWorkerId ?? undefined, undefined);
+  assert.equal(completed.leaseExpiresAt ?? undefined, undefined);
 });
 
 
@@ -2668,7 +2675,7 @@ test("expired worker lease is reclaimed after server restart and rejects the old
   const completed = finalStore.jobs.find(item => item.id === jobId);
   assert.equal(completed.status, "completed");
   assert.equal(completed.result, "reclaimed after restart");
-  assert.equal(completed.leaseId, undefined);
-  assert.equal(completed.leaseWorkerId, undefined);
-  assert.equal(completed.leaseExpiresAt, undefined);
+  assert.equal(completed.leaseId ?? undefined, undefined);
+  assert.equal(completed.leaseWorkerId ?? undefined, undefined);
+  assert.equal(completed.leaseExpiresAt ?? undefined, undefined);
 });
