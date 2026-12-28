@@ -1,3 +1,11 @@
+## PATCH-098-F1 — reconcile lease persistence/restart tests
+
+- Re-authenticate owner sessions after every server restart before owner-only API calls; sessions are intentionally in-memory.
+- Assert absent persisted optional fields using nullish semantics where JSON normalization may produce null.
+- Verify worker results remain encrypted at rest and are decrypted only through the authenticated admin detail endpoint.
+- Preserve worker bearer-token authentication, lease ownership, stale-result rejection, and authorization checks.
+- Require exact-head Node, backup/source packaging, Android and Chromium CI. No local execution claimed.
+
 ## PATCH-098 — worker signal integration CI repair
 
 - Fix spawned-process SIGINT/SIGTERM integration tests that timed out in PATCH-097's Node run.
