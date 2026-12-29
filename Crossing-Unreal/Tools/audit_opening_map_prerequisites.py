@@ -21,8 +21,9 @@ def main(argv=None):
     parser.add_argument("--project-root", type=Path, required=True)
     parser.add_argument("--engine-root", type=Path, required=True)
     args = parser.parse_args(argv)
-    print(json.dumps(audit(args.project_root, args.engine_root), indent=2))
-    return 0 if audit(args.project_root, args.engine_root)["ready_for_map_command"] else 2
+    result = audit(args.project_root, args.engine_root)
+    print(json.dumps(result, indent=2))
+    return 0 if result["ready_for_map_command"] else 2
 
 if __name__ == "__main__":
     raise SystemExit(main())
