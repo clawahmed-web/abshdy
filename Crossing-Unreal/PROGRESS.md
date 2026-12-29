@@ -293,3 +293,11 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Tests are committed but NOT RUN. No CI run exists for this branch head. No UE5.9 compile, PIE, map, rigged character or playable Opening Demo is claimed.
 - All changes remain under `Crossing-Unreal/`; no owner-authored campaign text was changed. Fully accepted patches remain 0/100 until engine-level acceptance criteria are met.
 - Resume: run `python -m unittest discover -s Crossing-Unreal/Tools/tests`, then run `python Crossing-Unreal/Tools/Validate-CampaignOpening.py Crossing-Unreal/Design/CampaignOpening.json` and record exact exit codes.
+
+### Verification follow-up — Campaign V2 duplicate-key regression (2026-12-29)
+
+- Retrieved validator, both Campaign V2 test modules, and `Design/CampaignOpening.json` from the exact branch contents.
+- Reconstructed the files in an isolated Python 3.13 scratch workspace and verified Git blob SHA matches for the validator (`614e0b0d...`), existing CampaignOpening tests (`d30e299b...`), new duplicate-key regression tests (`995cb9e3...`), and owner-authored CampaignOpening data (`09882a64...`).
+- Executed `unittest discover` for the two CampaignOpening test modules: 13 passed, 0 failures, 0 errors.
+- Executed the validator CLI against the exact CampaignOpening JSON: exit 0, structural references valid.
+- This is isolated Python validation of exact Git blob contents, not a GitHub Actions run. No Unreal compile/PIE or playable demo acceptance.
