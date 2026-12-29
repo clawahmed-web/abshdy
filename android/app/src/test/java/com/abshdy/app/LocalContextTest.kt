@@ -17,6 +17,10 @@ class LocalContextTest {
     @Test fun noPartialTurnWhenOverBudget() {
         assertTrue(LocalContext.recent(listOf("assistant" to "orphan", "user" to "long", "assistant" to "answer"), maxChars=4).isEmpty())
     }
+    @Test fun defaultWindowKeepsFourNewestCompletePairs() {
+        val history = (1..6).flatMap { listOf("user" to "سؤال$it", "assistant" to "إجابة$it") }
+        assertEquals(history.takeLast(8), LocalContext.recent(history))
+    }
     @Test fun preservesArabicAndEnglishVerbatim() {
         val history = listOf("user" to "أنا اسمي أحمد", "assistant" to "Nice to meet you")
         assertEquals(history, LocalContext.recent(history))
