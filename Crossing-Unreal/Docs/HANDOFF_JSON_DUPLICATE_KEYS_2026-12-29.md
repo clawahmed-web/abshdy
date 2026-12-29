@@ -19,3 +19,13 @@ At repository root run:
 Then:
 `python Crossing-Unreal/Tools/Validate-CampaignOpening.py Crossing-Unreal/Design/CampaignOpening.json`
 Record exit codes and exact HEAD. Keep user-authored CampaignOpening content unchanged.
+
+## Bounded input follow-up — 2026-12-29
+
+- Added a 1 MiB maximum input size check before reading/parsing CampaignOpening JSON.
+- Added a regression test that creates an oversized temporary fixture and expects a ValueError before JSON parsing.
+- Validator commit: 5b8aba9713a79dc12963c968b675b49948ee1104
+- Test commit: 08dd1f0f84630b5ba94319dececb9adb301f8cb6
+- The previous 13-test exact-blob Python validation predates this follow-up. The new test has not yet been run.
+- No Unreal compile, PIE, saved map, rigged human asset or playable Opening Demo is claimed.
+- Resume: run the complete Crossing-Unreal Tools unittest suite and CampaignOpening validator on this exact head; preserve owner-authored campaign data.
