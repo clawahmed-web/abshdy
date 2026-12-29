@@ -41,6 +41,14 @@ class CampaignOpeningTests(unittest.TestCase):
         self.data["nodes"][0]["choices"] = {f"choice{i}": "city" for i in range(65)}
         self.assertTrue(any("choices exceeds limit" in e for e in validate(self.data)))
 
+    def test_rejects_terminal_node_with_next_edge(self):
+        self.data["nodes"][1]["next"] = "farm"
+        self.assertTrue(any("terminal but declares outgoing transitions" in e for e in validate(self.data)))
+
+    def test_rejects_terminal_node_with_choices(self):
+        self.data["nodes"][1]["choices"] = {"continue": "farm"}
+        self.assertTrue(any("terminal but declares outgoing transitions" in e for e in validate(self.data)))
+
 
 if __name__ == "__main__":
     unittest.main()
