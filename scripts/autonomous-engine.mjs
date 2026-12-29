@@ -21,12 +21,16 @@ export function parseLedger(markdown) {
     if (seenIds.has(id)) {
       throw new Error(`Duplicate checklist item ID: ${id}`);
     }
+    const title = match[3].trim();
+    if (!title) {
+      throw new Error(`Missing checklist item title for ID: ${id}`);
+    }
     seenIds.add(id);
     const marker = match[2].toLowerCase();
     items.push({
       id,
       status: marker === 'x' ? 'verified' : marker === '~' ? 'partial' : 'not-started',
-      title: match[3].trim()
+      title
     });
   }
   return items;
