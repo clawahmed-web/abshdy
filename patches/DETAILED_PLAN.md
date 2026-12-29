@@ -1,4 +1,4 @@
-# خريطة Abshdy V120 التفصيلية — 120 بندًا
+## Inserted PATCH-068-ENGINE-L2 — ledger row completeness\n\nReject checklist rows with empty or whitespace-only titles so resume/status output cannot present an item with no actionable description. Preserve existing ID/status semantics. Focused tests and exact-head CI are required; no execution result is claimed before Actions completes.\n\n# خريطة Abshdy V120 التفصيلية — 120 بندًا
 
 هذه خريطة العمل الكاملة، وليست إعلانًا بأن البنود كلها انتهت. الحالة بجانب كل بند مبنية على التنفيذ والتحقق الموجودين فعلًا: [x] متحقق، [~] جزئي أو ينتظر تحققًا، [ ] لم يبدأ. أرقام البنود تقسم نطاق المنتج والاختبار؛ أما ملفات PATCH-NNN.md فهي سجل تسليمات GitHub المتتابعة، وقد يحقق التسليم الواحد أكثر من بند. PATCH-011 أضاف اختبار استعادة آمنًا للأصل؛ ومراجعة إصدار V120 النهائية ما زالت مطلوبة.
 
