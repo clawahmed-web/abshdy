@@ -1813,7 +1813,7 @@ class LocalChatActivity : Activity() {
             return
         }
         if(text.isBlank()) { status.text="اكتب رسالة أولًا / Enter a message"; return }
-        val context = LocalContext.recent(history, maxPairs=2, maxChars=1000)
+        val context = LocalContext.recent(history, maxPairs=4, maxChars=3000)
         history.add("user" to text); persist(); render()
         question.text.clear()
         val run=LocalGenerationRun()

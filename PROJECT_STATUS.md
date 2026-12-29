@@ -1,3 +1,7 @@
+## PATCH-068-R22 — bounded Android local context (candidate CI pending)
+
+Android chat now supplies up to four newest complete user/assistant pairs, capped at 3,000 characters, to each local model conversation instead of the previous two-pair/1,000-character limit. A focused JVM regression covers the default four-pair window. This improves short-term continuity only; it does not add durable semantic memory or change the existing 40-message local preference history. Exact-head CI and handset inference remain pending. See [PATCH-068-R22](patches/PATCH-068-R22.md).
+
 # Abshdy AI V120 project status
 
 ## PATCH-068-H2 — encrypted chat transfer (pending verification)

@@ -1,3 +1,7 @@
+## Latest Android context patch
+
+[PATCH-068-R22](PATCH-068-R22.md) expands the local prompt context to four complete recent turns (up to 3,000 characters) and adds a JVM regression. Exact-head CI and physical-device inference remain pending; durable memory is not implemented by this patch.
+
 # V120 patch sequence — 120 items
 
 The 120 entries are focused completion items. Each actual patch commit adds a PATCH-NNN.md note describing verified work, checks, unfinished items, and the next ID. The list is a plan and progress ledger, not a claim that all 120 patches are done.
