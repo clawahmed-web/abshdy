@@ -3,11 +3,11 @@
 Branch: `work/crossing-json-duplicate-key-guard-20261229`
 Base: `d8894a675acb3eefcf11d50e33cdfaec52fd6bf2`
 Validator commit: `59476f3233a767a1431bd2a5816071fc6f8666de`
-Test commit: `4f3091491db903cd95d3ff84c0004a9514e5a4af`
+Test commit: `c07ff4daccb299263a9ee8245a70d44ed08e7740`
 
 ## Delivered
 - CampaignOpening JSON loading now uses an object-pairs hook that rejects duplicate keys instead of silently accepting the last value.
-- Added a deterministic unit test for duplicate object keys.
+- Added a deterministic regression that feeds duplicate JSON keys through the same `json.loads(..., object_pairs_hook=...)` path used by the CLI.
 - Changes remain entirely under `Crossing-Unreal/`; no campaign story content was changed.
 
 ## Verification boundary
