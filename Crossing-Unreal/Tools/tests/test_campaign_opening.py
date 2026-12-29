@@ -1,5 +1,13 @@
+import importlib.util
+from pathlib import Path
 import unittest
-from validate_campaign_opening import validate
+
+SCRIPT = Path(__file__).parents[1] / "Validate-CampaignOpening.py"
+SPEC = importlib.util.spec_from_file_location("campaign_opening_validator", SCRIPT)
+MODULE = importlib.util.module_from_spec(SPEC)
+assert SPEC and SPEC.loader
+SPEC.loader.exec_module(MODULE)
+validate = MODULE.validate
 
 
 class CampaignOpeningTests(unittest.TestCase):
