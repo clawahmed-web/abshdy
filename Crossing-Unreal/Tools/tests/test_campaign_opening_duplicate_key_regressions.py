@@ -14,6 +14,14 @@ class DuplicateKeyRegressionTests(unittest.TestCase):
     def loads(self, raw):
         return json.loads(raw, object_pairs_hook=MODULE._reject_duplicate_keys)
 
+    def test_rejects_oversized_document_before_reading_json(self):
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "oversized.json"
+            path.write_bytes(b" " * (MODULE.MAX_INPUT_BYTES + 1))
+            with self.assertRaisesRegex(ValueError, "input exceeds limit"):
+                MODULE.load_document(path)
+
     def test_rejects_duplicate_key_in_nested_object(self):
         with self.assertRaisesRegex(ValueError, "duplicate JSON object key: id"):
             self.loads('{"version":2,"nodes":[{"id":"farm","meta":{"id":1,"id":2}}]}')
