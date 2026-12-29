@@ -46,3 +46,9 @@ test('ledger parser rejects zero and unsafe integer identifiers', () => {
     /Invalid checklist item ID: 9007199254740992/
   );
 });
+
+
+test('ledger parser rejects checklist rows with an empty or whitespace-only title', () => {
+  assert.throws(() => parseLedger('1. [ ]'), /Missing checklist item title for ID: 1/);
+  assert.throws(() => parseLedger('2. [~]   '), /Missing checklist item title for ID: 2/);
+});
