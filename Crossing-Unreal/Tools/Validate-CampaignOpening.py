@@ -44,8 +44,8 @@ def validate(data: object) -> list[str]:
         if isinstance(node.get("next"), str):
             targets.append(node["next"])
         for target in targets:
-            if target not in ids:
-                errors.append(f"{node.get('id')}: missing target {target}")
+            if not isinstance(target, str) or target not in ids:
+                errors.append(f"{node.get('id')}: invalid or missing target {target}")
     return errors
 
 def main() -> int:
