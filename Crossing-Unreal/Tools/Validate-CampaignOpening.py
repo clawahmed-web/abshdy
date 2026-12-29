@@ -9,6 +9,15 @@ MAX_NODES = 500
 MAX_CHOICES_PER_NODE = 64
 MAX_ID_LENGTH = 120
 
+MAX_INPUT_BYTES = 1_048_576
+
+
+def load_document(path: Path) -> object:
+    """Read a bounded UTF-8 JSON document and reject duplicate object keys."""
+    if path.stat().st_size > MAX_INPUT_BYTES:
+        raise ValueError(f"input exceeds limit of {MAX_INPUT_BYTES} bytes")
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_reject_duplicate_keys)
+
 
 def validate(data: object) -> list[str]:
     if not isinstance(data, dict):
@@ -76,7 +85,7 @@ def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]
 def main() -> int:
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parents[1] / "Design" / "CampaignOpening.json"
     try:
-        data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_reject_duplicate_keys)
+        data = load_document(path)
     except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
         print(f"ERROR: cannot read valid JSON ({type(exc).__name__})")
         return 2

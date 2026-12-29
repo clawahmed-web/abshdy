@@ -281,3 +281,33 @@ Visual inspection of the eight actual renders rejects the current candidate: the
 
 ## Khaled visual correction loop — real-source Blender CI remains green; candidate still not accepted
 Extended the provisional outfit with a reversible inner-linen insert shaped to the vest's triangular opening and revised the hair shell to reduce its forehead overhang while retaining swept crown/temple strands. Each revision was rebuilt against the actual pinned Rocketbox FBX and seven 4K textures using Blender 4.0.2; the latest full pipeline run 50508570703 succeeded, including eight renders and a real FBX export with all seven maps embedded. Latest source head at this checkpoint: `833d22f34d7c8cc7af1f39f2cf0a9da2aa4e07b0`. Latest evidence artifact 17317129239. Visual inspection of the latest eight renders: the insert now follows the opening better but remains a visible provisional panel; the hair still reads too much like a cap in side profile, and the original short-sleeve source silhouette remains. This is not final character art. Keep `approved=false`, do not import into Unreal or replace the current playable placeholder. Next: replace the cap-like hair shell with a fitted hairstyle and improve torso/sleeve silhouette; rerender all eight views before any promotion. Story and OpeningDemo remain unchanged.
+
+
+## 2026-12-29 — Campaign V2 duplicate-key regression follow-up
+
+- Added nested-object and later-array-item duplicate JSON key regression tests under `Crossing-Unreal/Tools/tests/test_campaign_opening_duplicate_key_regressions.py`.
+- Added a positive case confirming repeated property names in separate objects are valid.
+- Work branch: `work/crossing-campaign-parser-regressions-20261229`; base PR #56 head `21ba22489f2f14b3e091d7aa079eb84529e6abb0`.
+- Test/handoff checkpoint: `2f5367515661a3d050ee1f1456497f4281076bea`.
+- PR #57: https://github.com/clawahmed-web/abshdy/pull/57 (open, draft, unmerged).
+- Tests are committed but NOT RUN. No CI run exists for this branch head. No UE5.9 compile, PIE, map, rigged character or playable Opening Demo is claimed.
+- All changes remain under `Crossing-Unreal/`; no owner-authored campaign text was changed. Fully accepted patches remain 0/100 until engine-level acceptance criteria are met.
+- Resume: run `python -m unittest discover -s Crossing-Unreal/Tools/tests`, then run `python Crossing-Unreal/Tools/Validate-CampaignOpening.py Crossing-Unreal/Design/CampaignOpening.json` and record exact exit codes.
+
+### Verification follow-up — Campaign V2 duplicate-key regression (2026-12-29)
+
+- Retrieved validator, both Campaign V2 test modules, and `Design/CampaignOpening.json` from the exact branch contents.
+- Reconstructed the files in an isolated Python 3.13 scratch workspace and verified Git blob SHA matches for the validator (`614e0b0d...`), existing CampaignOpening tests (`d30e299b...`), new duplicate-key regression tests (`995cb9e3...`), and owner-authored CampaignOpening data (`09882a64...`).
+- Executed `unittest discover` for the two CampaignOpening test modules: 13 passed, 0 failures, 0 errors.
+- Executed the validator CLI against the exact CampaignOpening JSON: exit 0, structural references valid.
+- This is isolated Python validation of exact Git blob contents, not a GitHub Actions run. No Unreal compile/PIE or playable demo acceptance.
+
+ 
+## Campaign V2 parser hardening follow-up — 2026-12-29
+
+- Added a 1 MiB input-file budget to the read-only CampaignOpening validator before UTF-8 read/JSON parsing.
+- Added a regression for oversized temporary input.
+- Validator commit: 5b8aba9713a79dc12963c968b675b49948ee1104.
+- Test commit: 08dd1f0f84630b5ba94319dececb9adb301f8cb6.
+- Prior exact-blob Python validation (13 tests) predates this addition. The new test and current complete suite are NOT RUN.
+- No Unreal build, PIE, final human rig, saved opening map or playable demo is accepted. Accepted patches remain 0/100.

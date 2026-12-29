@@ -19,3 +19,22 @@ At repository root run:
 Then:
 `python Crossing-Unreal/Tools/Validate-CampaignOpening.py Crossing-Unreal/Design/CampaignOpening.json`
 Record exit codes and exact HEAD. Keep user-authored CampaignOpening content unchanged.
+
+## Bounded input follow-up — 2026-12-29
+
+- Added a 1 MiB maximum input size check before reading/parsing CampaignOpening JSON.
+- Added a regression test that creates an oversized temporary fixture and expects a ValueError before JSON parsing.
+- Validator commit: 5b8aba9713a79dc12963c968b675b49948ee1104
+- Test commit: 08dd1f0f84630b5ba94319dececb9adb301f8cb6
+- The previous 13-test exact-blob Python validation predates this follow-up. The new test has not yet been run.
+- No Unreal compile, PIE, saved map, rigged human asset or playable Opening Demo is claimed.
+- Resume: run the complete Crossing-Unreal Tools unittest suite and CampaignOpening validator on this exact head; preserve owner-authored campaign data.
+
+ 
+## Isolated regression execution — 2026-12-29
+
+- Reconstructed the fetched validator and duplicate-key test module in an isolated Python 3.13 workspace and executed the updated regression module.
+- Result: 5 tests passed, 0 failures, 0 errors, exit code 0.
+- This is a local isolated execution of the retrieved source/test content, not a GitHub Actions run or full repository suite.
+- The prior 13-test run covers the earlier module state; this 5-test run specifically includes the new oversized-input case.
+- Exact branch head after the progress/handoff commits: b077ca3f5c359fe918c2400676b29b2f55bb7155.
