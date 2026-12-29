@@ -17,6 +17,10 @@ class CampaignOpeningTests(unittest.TestCase):
             {"id": "city", "ending": True}
         ]}
 
+    def test_rejects_duplicate_json_object_keys(self):
+        with self.assertRaisesRegex(ValueError, "duplicate JSON object key"):
+            MODULE._reject_duplicate_keys([("id", "farm"), ("id", "city")])
+
     def test_accepts_valid_outline(self):
         self.assertEqual(validate(self.data), [])
 
