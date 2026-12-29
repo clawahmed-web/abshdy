@@ -44,6 +44,10 @@ def validate(data: object) -> list[str]:
             errors.append(f"nodes[{i}].next must be a non-empty node id")
         if "ending" in node and not isinstance(node["ending"], bool):
             errors.append(f"nodes[{i}].ending must be boolean")
+        if node.get("ending") is True:
+            has_choices = isinstance(choices, dict) and bool(choices)
+            if has_choices or "next" in node:
+                errors.append(f"nodes[{i}] is terminal but declares outgoing transitions")
     start = data.get("start")
     if not isinstance(start, str) or start not in ids:
         errors.append("start must reference an existing node")
