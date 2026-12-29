@@ -1,3 +1,7 @@
+## PATCH-068-H3 — bounded Android chat-transfer reads
+
+Android's bounded chat-transfer reader now handles transient zero-byte bulk reads with a single-byte fallback, preventing an infinite busy loop while retaining the configured byte ceiling. A deterministic JVM regression test covers the edge case. Exact-SHA CI is pending; no physical-device verification is claimed.
+
 # Abshdy AI V120 project status
 
 ## PATCH-068-H2 — encrypted chat transfer (pending verification)

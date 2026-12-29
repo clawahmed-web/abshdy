@@ -1,3 +1,7 @@
+## Inserted PATCH-068-H3 — bounded transfer stream progress
+
+[~] Prevents a busy loop when an InputStream returns zero from a bulk read, using a single-byte fallback while preserving the size ceiling. Regression coverage added; exact-SHA CI pending. See [PATCH-068-H3.md](PATCH-068-H3.md).
+
 # V120 patch sequence — 120 items
 
 The 120 entries are focused completion items. Each actual patch commit adds a PATCH-NNN.md note describing verified work, checks, unfinished items, and the next ID. The list is a plan and progress ledger, not a claim that all 120 patches are done.
