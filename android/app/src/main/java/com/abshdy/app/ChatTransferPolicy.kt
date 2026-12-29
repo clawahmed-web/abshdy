@@ -16,6 +16,7 @@ internal object ChatTransferPolicy {
         return null
     }
     fun readBounded(input:java.io.InputStream,limit:Int=MAX_BYTES):ByteArray {
+        require(limit in 1..MAX_BYTES) { "Transfer byte limit must be between 1 and MAX_BYTES" }
         val out=java.io.ByteArrayOutputStream()
         val buffer=ByteArray(8192)
         while(true){
