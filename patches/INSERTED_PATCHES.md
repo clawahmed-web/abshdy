@@ -1,3 +1,7 @@
+## PATCH-068-H3 — bounded transfer stream progress
+
+Android chat-transfer bounded reads now guarantee progress when a bulk InputStream read returns zero, without relaxing the 1.5 MB limit. A deterministic JVM regression test covers the behavior. CI on the exact candidate SHA is pending; no physical-device claim is made.
+
 # Owner instructions — inserted patches
 
 2026-12-03

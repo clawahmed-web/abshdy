@@ -21,7 +21,15 @@ internal object ChatTransferPolicy {
         while(true){
             val n=input.read(buffer)
             if(n<0)break
-            if(n==0)continue
+            if(n==0) {
+                // Some InputStreams may temporarily return zero for a non-empty buffer.
+                // Fall back to a single-byte read so the loop cannot spin forever.
+                val one=input.read()
+                if(one<0)break
+                require(out.size()<limit)
+                out.write(one)
+                continue
+            }
             require(out.size()+n<=limit)
             out.write(buffer,0,n)
         }
