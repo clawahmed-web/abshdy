@@ -652,3 +652,8 @@ Continue inserted 3D work before non-3D items. PATCH-065-M will add a local CPU 
 
 
 G6 adds real loopback TLS integration regression using a generated ephemeral test certificate, reference bridge and mock local assistant API. Checks trust rejection, invalid token, capabilities, malformed JSON, extra tool fields, oversize payload, successful text task and expiry. Bridge rejects malformed JSON and rechecks expiry before dispatch. Develop [49675952386](https://github.com/clawahmed-web/abshdy/actions/runs/49675952386) passed Node (257 passed, 2 skipped, 0 failed), both Android builds and unified APK publication. Real loopback TLS fixture test 158 passed. [Chromium 49675952389](https://github.com/clawahmed-web/abshdy/actions/runs/49675952389) and [OCR 49675952318](https://github.com/clawahmed-web/abshdy/actions/runs/49675952318) passed. [Unified release](https://github.com/clawahmed-web/abshdy/releases/tag/preview-ca827b261fec) includes a 397,259,947-byte APK. Physical handset, live Wikipedia and actual third-party assistant compatibility remain unverified; no automatic ChatGPT app integration.
+
+
+## PATCH-068-ENGINE-L1 — candidate; exact-head CI pending
+
+The autonomous engine now rejects duplicate checklist IDs and invalid zero/unsafe-integer IDs rather than silently double-counting progress. Focused regression tests were added. The engine remains a read-only planner/checkpoint/verification tool; generated-code application is disabled. See `patches/PATCH-068-ENGINE-L1.md`. Exact-head focused tests and full Node CI are pending; no local execution is claimed.

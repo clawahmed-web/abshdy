@@ -163,3 +163,8 @@
 118. [ ] مراجعة الإصدار الكامل ودمجه إلى main. لا يدمج قبل الاختبار والموافقة على إصدار V120.
 119. [x] إنشاء ZIP تراكمي وتقرير اختبارات وبصمات. الحالي: checkpoint 011 مع ملف ZIP وبصمة جانبية وبيان داخلي.
 120. [~] مراجعة نهائية للZIP والنسخة الأصلية والفروع وسلامة الملفات. البصمة ومطابقة backup واستعادة مؤقتة تحققت؛ مراجعة إصدار V120 النهائية ما زالت مفتوحة.
+
+
+## PATCH-068-ENGINE-L1 — autonomous ledger integrity
+
+[~] Validate checklist identifiers before calculating progress. Duplicate IDs, zero IDs and unsafe integers now fail closed; regression tests cover all three cases. Exact-head focused and full Node CI pending. This does not enable autonomous code writing or execution.

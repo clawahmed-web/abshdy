@@ -31,3 +31,18 @@ test('next action is extracted from latest patch note without inventing one', ()
   assert.equal(extractNextAction('# Patch\nNext: inspect the candidate and rerun checks.'), 'inspect the candidate and rerun checks.');
   assert.equal(extractNextAction('# Patch\nNo follow-up recorded.'), null);
 });
+
+test('ledger parser rejects duplicate checklist identifiers instead of double-counting progress', () => {
+  assert.throws(
+    () => parseLedger('1. [x] first\n1. [ ] duplicate'),
+    /Duplicate checklist item ID: 1/
+  );
+});
+
+test('ledger parser rejects zero and unsafe integer identifiers', () => {
+  assert.throws(() => parseLedger('0. [x] zero'), /Invalid checklist item ID: 0/);
+  assert.throws(
+    () => parseLedger('9007199254740992. [x] unsafe'),
+    /Invalid checklist item ID: 9007199254740992/
+  );
+});
