@@ -281,3 +281,15 @@ Visual inspection of the eight actual renders rejects the current candidate: the
 
 ## Khaled visual correction loop — real-source Blender CI remains green; candidate still not accepted
 Extended the provisional outfit with a reversible inner-linen insert shaped to the vest's triangular opening and revised the hair shell to reduce its forehead overhang while retaining swept crown/temple strands. Each revision was rebuilt against the actual pinned Rocketbox FBX and seven 4K textures using Blender 4.0.2; the latest full pipeline run 50508570703 succeeded, including eight renders and a real FBX export with all seven maps embedded. Latest source head at this checkpoint: `833d22f34d7c8cc7af1f39f2cf0a9da2aa4e07b0`. Latest evidence artifact 17317129239. Visual inspection of the latest eight renders: the insert now follows the opening better but remains a visible provisional panel; the hair still reads too much like a cap in side profile, and the original short-sleeve source silhouette remains. This is not final character art. Keep `approved=false`, do not import into Unreal or replace the current playable placeholder. Next: replace the cap-like hair shell with a fitted hairstyle and improve torso/sleeve silhouette; rerender all eight views before any promotion. Story and OpeningDemo remain unchanged.
+
+
+## 2026-12-29 — Campaign V2 duplicate-key regression follow-up
+
+- Added nested-object and later-array-item duplicate JSON key regression tests under `Crossing-Unreal/Tools/tests/test_campaign_opening_duplicate_key_regressions.py`.
+- Added a positive case confirming repeated property names in separate objects are valid.
+- Work branch: `work/crossing-campaign-parser-regressions-20261229`; base PR #56 head `21ba22489f2f14b3e091d7aa079eb84529e6abb0`.
+- Test/handoff checkpoint: `2f5367515661a3d050ee1f1456497f4281076bea`.
+- PR #57: https://github.com/clawahmed-web/abshdy/pull/57 (open, draft, unmerged).
+- Tests are committed but NOT RUN. No CI run exists for this branch head. No UE5.9 compile, PIE, map, rigged character or playable Opening Demo is claimed.
+- All changes remain under `Crossing-Unreal/`; no owner-authored campaign text was changed. Fully accepted patches remain 0/100 until engine-level acceptance criteria are met.
+- Resume: run `python -m unittest discover -s Crossing-Unreal/Tools/tests`, then run `python Crossing-Unreal/Tools/Validate-CampaignOpening.py Crossing-Unreal/Design/CampaignOpening.json` and record exact exit codes.
