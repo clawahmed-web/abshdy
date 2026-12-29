@@ -1,3 +1,7 @@
+## PATCH-068-H3 — bounded transfer stream progress
+
+Android chat-transfer bounded reads now guarantee progress when a bulk InputStream read returns zero, without relaxing the 1.5 MB limit. A deterministic JVM regression test covers the behavior. CI on the exact candidate SHA is pending; no physical-device claim is made.
+
 # Owner instructions — inserted patches
 
 2026-12-03
@@ -431,3 +435,7 @@ Manual text chat transfer; candidate CI passed; device QA pending.
 
 ## PATCH-068-H2
 H2 implements encrypted text transfer using AES-256-GCM, random 16-byte salt, random 12-byte nonce, PBKDF2-HMAC-SHA256 at 600,000 iterations and authenticated fixed version header. Shared binary .abchat format; passphrase 12–128 printable ASCII characters for Android/Web consistency, never intentionally persisted or sent. Old plaintext import remains possible after explicit warning. Android merge accepts identical histories or exact prefix extensions only; conflicts leave local history untouched. Web import still creates a new conversation. Independent Python-generated interop vector is tested on both implementations, plus tamper/wrong-passphrase and merge checks. No cloud sync or real handset validation yet. Candidate CI pending.
+
+## PATCH-068-H5 — exact transfer-boundary regressions
+
+Added deterministic Android JVM tests proving that a stream of exactly MAX_BYTES is accepted, MAX_BYTES+1 is rejected, and the single-byte fallback cannot exceed a caller limit after a zero-length bulk read. This extends H3/H4 coverage without changing the 1.5 MB policy. Exact-head CI is required before acceptance; no handset or live peer test is claimed.

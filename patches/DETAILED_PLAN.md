@@ -1,3 +1,7 @@
+## PATCH-068-H3 — bounded transfer stream progress
+
+[~] Android bounded chat-transfer reads now fall back to a single-byte read when a non-empty bulk read returns zero. This prevents a zero-progress loop and retains the maximum-byte check. A deterministic JVM regression test covers the edge case. Exact-SHA CI and handset file-picker verification remain pending.
+
 # خريطة Abshdy V120 التفصيلية — 120 بندًا
 
 هذه خريطة العمل الكاملة، وليست إعلانًا بأن البنود كلها انتهت. الحالة بجانب كل بند مبنية على التنفيذ والتحقق الموجودين فعلًا: [x] متحقق، [~] جزئي أو ينتظر تحققًا، [ ] لم يبدأ. أرقام البنود تقسم نطاق المنتج والاختبار؛ أما ملفات PATCH-NNN.md فهي سجل تسليمات GitHub المتتابعة، وقد يحقق التسليم الواحد أكثر من بند. PATCH-011 أضاف اختبار استعادة آمنًا للأصل؛ ومراجعة إصدار V120 النهائية ما زالت مطلوبة.
@@ -163,3 +167,7 @@
 118. [ ] مراجعة الإصدار الكامل ودمجه إلى main. لا يدمج قبل الاختبار والموافقة على إصدار V120.
 119. [x] إنشاء ZIP تراكمي وتقرير اختبارات وبصمات. الحالي: checkpoint 011 مع ملف ZIP وبصمة جانبية وبيان داخلي.
 120. [~] مراجعة نهائية للZIP والنسخة الأصلية والفروع وسلامة الملفات. البصمة ومطابقة backup واستعادة مؤقتة تحققت؛ مراجعة إصدار V120 النهائية ما زالت مفتوحة.
+
+## PATCH-068-H5 — exact transfer-boundary regressions
+
+Added deterministic Android JVM tests proving that a stream of exactly MAX_BYTES is accepted, MAX_BYTES+1 is rejected, and the single-byte fallback cannot exceed a caller limit after a zero-length bulk read. This extends H3/H4 coverage without changing the 1.5 MB policy. Exact-head CI is required before acceptance; no handset or live peer test is claimed.
