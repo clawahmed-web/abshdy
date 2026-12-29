@@ -11,6 +11,7 @@ internal object MemoryPolicy {
         require(clean.length <= MAX_ITEM_CHARS) { "Memory is too long" }
         val current = existing.map(::normalize).filter(String::isNotEmpty).takeLast(MAX_ITEMS)
         require(current.none { it.equals(clean, ignoreCase = true) }) { "Memory already exists" }
+        require(current.size < MAX_ITEMS) { "Memory item limit reached" }
         require(current.sumOf(String::length) + clean.length <= MAX_TOTAL_CHARS) { "Memory limit reached" }
         return (current + clean).takeLast(MAX_ITEMS)
     }
