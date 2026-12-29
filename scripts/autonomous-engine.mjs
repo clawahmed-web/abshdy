@@ -10,12 +10,21 @@ const STATE_FILE = path.join(STATE_DIR, 'state.json');
 
 export function parseLedger(markdown) {
   const items = [];
+  const seenIds = new Set();
   for (const line of markdown.split(/\r?\n/)) {
     const match = line.match(/^\s*(\d+)\.\s+\[([ x~])\]\s+(.*)$/i);
     if (!match) continue;
+    const id = Number(match[1]);
+    if (!Number.isSafeInteger(id) || id < 1) {
+      throw new Error(`Invalid checklist item ID: ${match[1]}`);
+    }
+    if (seenIds.has(id)) {
+      throw new Error(`Duplicate checklist item ID: ${id}`);
+    }
+    seenIds.add(id);
     const marker = match[2].toLowerCase();
     items.push({
-      id: Number(match[1]),
+      id,
       status: marker === 'x' ? 'verified' : marker === '~' ? 'partial' : 'not-started',
       title: match[3].trim()
     });
