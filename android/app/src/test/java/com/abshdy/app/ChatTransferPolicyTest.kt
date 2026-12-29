@@ -14,6 +14,11 @@ class ChatTransferPolicyTest {
         assertEquals(3,ChatTransferPolicy.readBounded(java.io.ByteArrayInputStream(byteArrayOf(1,2,3))).size)
         assertTrue(runCatching{ChatTransferPolicy.readBounded(java.io.ByteArrayInputStream(ByteArray(ChatTransferPolicy.MAX_BYTES+1)))}.isFailure)
     }
+    @Test fun boundedReadRejectsInvalidCallerLimits(){
+        assertTrue(runCatching{ChatTransferPolicy.readBounded(java.io.ByteArrayInputStream(byteArrayOf()),0)}.isFailure)
+        assertTrue(runCatching{ChatTransferPolicy.readBounded(java.io.ByteArrayInputStream(byteArrayOf()),-1)}.isFailure)
+        assertTrue(runCatching{ChatTransferPolicy.readBounded(java.io.ByteArrayInputStream(byteArrayOf()),ChatTransferPolicy.MAX_BYTES+1)}.isFailure)
+    }
     @Test fun boundedReadMakesProgressWhenBulkReadReturnsZero(){
         val source=object:java.io.InputStream(){
             private val bytes=byteArrayOf(7,8,9)
