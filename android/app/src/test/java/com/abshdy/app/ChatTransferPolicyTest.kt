@@ -51,4 +51,19 @@ class ChatTransferPolicyTest {
             override fun read():Int = if(position++<2) 65 else -1
         }
         assertTrue(runCatching{ChatTransferPolicy.readBounded(source,1)}.isFailure)
+    
+    @Test fun boundedReadAcceptsExactLimitAndRejectsOneByteOver(){
+        val exact=ByteArray(ChatTransferPolicy.MAX_BYTES){(it and 0xff).toByte()}
+        assertArrayEquals(exact,ChatTransferPolicy.readBounded(java.io.ByteArrayInputStream(exact),ChatTransferPolicy.MAX_BYTES))
+        val over=exact+byteArrayOf(42)
+        assertTrue(runCatching{ChatTransferPolicy.readBounded(java.io.ByteArrayInputStream(over),ChatTransferPolicy.MAX_BYTES)}.isFailure)
     }
+    @Test fun zeroReadFallbackCannotCrossLimit(){
+        val source=object:java.io.InputStream(){
+            private var position=0
+            override fun read(buffer:ByteArray,offset:Int,length:Int):Int = 0
+            override fun read():Int = if(position++<2) 65 else -1
+        }
+        assertTrue(runCatching{ChatTransferPolicy.readBounded(source,1)}.isFailure)
+    }
+}
