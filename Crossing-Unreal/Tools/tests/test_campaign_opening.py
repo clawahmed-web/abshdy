@@ -1,6 +1,7 @@
 import unittest
 from validate_campaign_opening import validate
 
+
 class CampaignOpeningTests(unittest.TestCase):
     def setUp(self):
         self.data = {"version": 2, "start": "farm", "nodes": [
@@ -22,6 +23,16 @@ class CampaignOpeningTests(unittest.TestCase):
     def test_rejects_invalid_choice_shape(self):
         self.data["nodes"][0]["choices"] = ["city"]
         self.assertTrue(any("choices must be an object" in e for e in validate(self.data)))
+
+    def test_rejects_excessive_node_count(self):
+        self.data["nodes"] = [{"id": f"n{i}"} for i in range(501)]
+        self.data["start"] = "n0"
+        self.assertTrue(any("nodes exceeds limit" in e for e in validate(self.data)))
+
+    def test_rejects_excessive_choice_count(self):
+        self.data["nodes"][0]["choices"] = {f"choice{i}": "city" for i in range(65)}
+        self.assertTrue(any("choices exceeds limit" in e for e in validate(self.data)))
+
 
 if __name__ == "__main__":
     unittest.main()
