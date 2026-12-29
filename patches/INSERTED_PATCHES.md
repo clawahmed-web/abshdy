@@ -1,3 +1,9 @@
+## PATCH-068-R23 — context budget selection
+
+- Fixes recent-context selection so an oversized newest complete pair does not suppress older complete pairs that fit. Over-budget pairs are skipped, not truncated; output remains chronological and respects pair-count and total-character limits.
+- Adds a JVM regression for an oversized newest pair followed by an older eligible pair.
+- Exact-head CI is pending. No handset inference, durable memory, or external assistant integration is claimed.
+
 # Owner instructions — inserted patches
 
 2026-12-03
