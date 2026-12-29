@@ -1,4 +1,4 @@
-# V120 patch sequence — 120 items
+## Android inserted patch — PATCH-068-R24\n\nManual user-approved encrypted local memory. Entries are bounded and deduplicated, encrypted at rest using Android Keystore AES-GCM, and supplied only as local model context. Clear-all removes ciphertext and key. JVM policy tests added; exact CI and handset Keystore QA pending. No automatic extraction, cloud sync, or peer sharing.\n\n# V120 patch sequence — 120 items
 
 The 120 entries are focused completion items. Each actual patch commit adds a PATCH-NNN.md note describing verified work, checks, unfinished items, and the next ID. The list is a plan and progress ledger, not a claim that all 120 patches are done.
 

@@ -1,4 +1,4 @@
-## PATCH-068-R23 — bounded-context budget selection (candidate CI pending)
+## PATCH-068-R24 — explicit encrypted local memory (candidate CI pending)\n\nAndroid adds a deliberate save/manage action for user-approved memory. Entries are bounded and stored in app-private storage encrypted with an Android Keystore AES-GCM key, then included only as context in local model instructions. No automatic extraction, cloud sync, peer sharing, or bank/wallet/payment interaction. JVM policy tests added; exact-head CI and handset/Keystore validation pending.\n\n## PATCH-068-R23 — bounded-context budget selection (candidate CI pending)
 
 The recent-context selector skips an individually over-budget newest pair and continues looking for older complete pairs that fit the remaining budget. It preserves chronological order, pair integrity, maximum pair count and total character budget. A focused JVM regression covers the case. Exact-head CI pending; no handset inference claimed.
 

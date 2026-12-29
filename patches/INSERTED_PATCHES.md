@@ -1,4 +1,4 @@
-## PATCH-068-R23 — context budget selection
+## PATCH-068-R24 — explicit encrypted local memory (candidate CI pending)\n\n- Manual memory manager; nothing is extracted or saved automatically.\n- Up to 20 entries / 2400 aggregate characters, encrypted in app-private storage with Android Keystore AES-GCM, random nonce and authenticated format header.\n- Saved entries are included only as user-approved context for local inference; never shared with peers or external providers.\n- Clear-all removes ciphertext and the Keystore alias. No new Android permissions, banking/wallet/payment interaction, lock bypass or automatic execution.\n- Exact-head CI and real handset/Keystore validation pending.\n\n## PATCH-068-R23 — context budget selection
 
 - Fixes recent-context selection so an oversized newest complete pair does not suppress older complete pairs that fit. Over-budget pairs are skipped, not truncated; output remains chronological and respects pair-count and total-character limits.
 - Adds a JVM regression for an oversized newest pair followed by an older eligible pair.
