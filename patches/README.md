@@ -1,13 +1,3 @@
-## Latest Android context patch
-
-[PATCH-068-R23](PATCH-068-R23.md) skips a recent complete pair that cannot fit the remaining context budget and continues selecting older complete pairs that do fit. It preserves chronological order, pair integrity and total limits. Exact-head CI pending; no handset inference claimed.
-
-[PATCH-068-R22](PATCH-068-R22.md) expands local prompt context to four complete recent turns (up to 3,000 characters). Exact-head CI [52488926705](https://github.com/clawahmed-web/abshdy/actions/runs/52488926705) passed; physical-device inference and durable semantic memory remain unverified/unimplemented.
-
-## Latest Android context patch
-
-[PATCH-068-R22](PATCH-068-R22.md) expands the local prompt context to four complete recent turns (up to 3,000 characters) and adds a JVM regression. Exact-head CI and physical-device inference remain pending; durable memory is not implemented by this patch.
-
 # V120 patch sequence — 120 items
 
 The 120 entries are focused completion items. Each actual patch commit adds a PATCH-NNN.md note describing verified work, checks, unfinished items, and the next ID. The list is a plan and progress ledger, not a claim that all 120 patches are done.
