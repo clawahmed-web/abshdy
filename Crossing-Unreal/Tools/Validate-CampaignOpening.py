@@ -35,7 +35,8 @@ def validate(data: object) -> list[str]:
             errors.append(f"nodes[{i}].next must be a non-empty node id")
         if "ending" in node and not isinstance(node["ending"], bool):
             errors.append(f"nodes[{i}].ending must be boolean")
-    if data.get("start") not in ids:
+    start = data.get("start")
+    if not isinstance(start, str) or start not in ids:
         errors.append("start must reference an existing node")
     for node in nodes:
         if not isinstance(node, dict):
