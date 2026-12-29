@@ -301,3 +301,13 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Executed `unittest discover` for the two CampaignOpening test modules: 13 passed, 0 failures, 0 errors.
 - Executed the validator CLI against the exact CampaignOpening JSON: exit 0, structural references valid.
 - This is isolated Python validation of exact Git blob contents, not a GitHub Actions run. No Unreal compile/PIE or playable demo acceptance.
+
+ 
+## Campaign V2 parser hardening follow-up — 2026-12-29
+
+- Added a 1 MiB input-file budget to the read-only CampaignOpening validator before UTF-8 read/JSON parsing.
+- Added a regression for oversized temporary input.
+- Validator commit: 5b8aba9713a79dc12963c968b675b49948ee1104.
+- Test commit: 08dd1f0f84630b5ba94319dececb9adb301f8cb6.
+- Prior exact-blob Python validation (13 tests) predates this addition. The new test and current complete suite are NOT RUN.
+- No Unreal build, PIE, final human rig, saved opening map or playable demo is accepted. Accepted patches remain 0/100.
