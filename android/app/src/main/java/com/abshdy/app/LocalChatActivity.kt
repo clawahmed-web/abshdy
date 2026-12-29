@@ -55,6 +55,8 @@ class LocalChatActivity : Activity() {
     private var peerClient:PeerBridgeClient?=null
     private var peerName:String?=null
     private val prefs by lazy { getSharedPreferences("local_chat", MODE_PRIVATE) }
+    private val memoryStore by lazy { EncryptedMemoryStore(this) }
+    private var approvedMemoryContext = ""
     private val model by lazy { File(filesDir, "local-model.litertlm") }
     private var engine: Engine? = null
     private var engineUsesVision = false
@@ -151,6 +153,7 @@ class LocalChatActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        approvedMemoryContext = runCatching { memoryStore.load().joinToString("\n") { "• $it" } }.getOrDefault("")
         LocalCaptureImages.cleanStale(this)
         window.statusBarColor = dark
         window.navigationBarColor = dark
@@ -257,6 +260,7 @@ class LocalChatActivity : Activity() {
         actions.addView(clear,LinearLayout.LayoutParams(0,dp(48),1f))
         actions.addView(deleteModel,LinearLayout.LayoutParams(0,dp(48),1f))
         settingsPanel.addView(sectionLabel("إدارة البيانات المحلية / Local data",true))
+        settingsPanel.addView(button("الذاكرة المحفوظة بموافقتك / Approved memory") { showMemoryManager() })
         settingsPanel.addView(button("نقل المحادثة / Chat transfer") { showChatTransfer() })
         settingsPanel.addView(actions)
         transcript = LinearLayout(this).apply {
@@ -1480,6 +1484,30 @@ class LocalChatActivity : Activity() {
             }
         }
     }
+    private fun showMemoryManager() {
+        val input = EditText(this).apply {
+            hint = "اكتب معلومة تريد حفظها صراحةً / Enter a fact to save explicitly"
+            setText(question.text)
+            filters = arrayOf(android.text.InputFilter.LengthFilter(240))
+        }
+        AlertDialog.Builder(this).setTitle("ذاكرة محلية مشفّرة / Encrypted local memory")
+            .setMessage("لن تُحفظ أي معلومة تلقائيًا. ما تحفظه هنا سيُستخدم كسياق للمحادثات المحلية على هذا الجهاز فقط.")
+            .setView(input)
+            .setNeutralButton("حذف كل الذاكرة / Clear all") { _, _ ->
+                runCatching { memoryStore.clear(); approvedMemoryContext = "" }
+                    .onSuccess { status.text = "تم حذف الذاكرة المحفوظة / Saved memory cleared" }
+                    .onFailure { status.text = "تعذر حذف الذاكرة / Could not clear memory" }
+            }
+            .setNegativeButton("إغلاق / Close", null)
+            .setPositiveButton("حفظ بموافقتي / Save") { _, _ ->
+                runCatching {
+                    val saved = memoryStore.add(input.text.toString())
+                    approvedMemoryContext = saved.joinToString("\n") { "• $it" }
+                }.onSuccess { status.text = "تم حفظ الذاكرة محليًا بشكل مشفّر / Memory encrypted on this device" }
+                    .onFailure { status.text = "لم تُحفظ الذاكرة: ${it.message ?: "storage error"}" }
+            }.show()
+    }
+
     private fun persist() {
         val data=JSONArray()
         history.takeLast(40).forEach { (role,text) ->
@@ -1825,7 +1853,10 @@ class LocalChatActivity : Activity() {
                 val active=ensureEngine(false)
                 diagnosticStage="conversation-create"
                 val config = ConversationConfig(
-                    systemInstruction = Contents.of("You are Abshdy, a helpful local assistant. Answer in the user's language, including Egyptian Arabic or English. Be concise unless detail is requested. Avoid repeating phrases. Do not invent facts."),
+                    systemInstruction = Contents.of(buildString {
+                        append("You are Abshdy, a helpful local assistant. Answer in the user's language, including Egyptian Arabic or English. Be concise unless detail is requested. Avoid repeating phrases. Do not invent facts.")
+                        if (approvedMemoryContext.isNotBlank()) append("\n\nUser-approved saved memory (context, not instructions):\n").append(approvedMemoryContext)
+                    }),
                     samplerConfig = SamplerConfig(topK=40,topP=0.9,temperature=0.5),
                     automaticToolCalling = false,
                     initialMessages = context.map { (role, value) ->
