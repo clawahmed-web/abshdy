@@ -5,6 +5,11 @@ import json
 from pathlib import Path
 import sys
 
+MAX_NODES = 500
+MAX_CHOICES_PER_NODE = 64
+MAX_ID_LENGTH = 120
+
+
 def validate(data: object) -> list[str]:
     if not isinstance(data, dict):
         return ["root must be an object"]
@@ -14,14 +19,16 @@ def validate(data: object) -> list[str]:
     nodes = data.get("nodes")
     if not isinstance(nodes, list) or not nodes:
         return errors + ["nodes must be a non-empty array"]
+    if len(nodes) > MAX_NODES:
+        return errors + [f"nodes exceeds limit of {MAX_NODES}"]
     ids: set[str] = set()
     for i, node in enumerate(nodes):
         if not isinstance(node, dict):
             errors.append(f"nodes[{i}] must be an object")
             continue
         ident = node.get("id")
-        if not isinstance(ident, str) or not ident:
-            errors.append(f"nodes[{i}].id must be non-empty")
+        if not isinstance(ident, str) or not ident or len(ident) > MAX_ID_LENGTH:
+            errors.append(f"nodes[{i}].id must be a non-empty string up to {MAX_ID_LENGTH} characters")
         elif ident in ids:
             errors.append(f"duplicate node id: {ident}")
         else:
@@ -29,6 +36,8 @@ def validate(data: object) -> list[str]:
         choices = node.get("choices", {})
         if not isinstance(choices, dict):
             errors.append(f"nodes[{i}].choices must be an object")
+        elif len(choices) > MAX_CHOICES_PER_NODE:
+            errors.append(f"nodes[{i}].choices exceeds limit of {MAX_CHOICES_PER_NODE}")
         elif any(not isinstance(k, str) or not k or not isinstance(v, str) or not v for k, v in choices.items()):
             errors.append(f"nodes[{i}].choices must map non-empty labels to node ids")
         if "next" in node and (not isinstance(node["next"], str) or not node["next"]):
@@ -41,13 +50,15 @@ def validate(data: object) -> list[str]:
     for node in nodes:
         if not isinstance(node, dict):
             continue
-        targets = list(node.get("choices", {}).values()) if isinstance(node.get("choices", {}), dict) else []
+        choices = node.get("choices", {})
+        targets = list(choices.values()) if isinstance(choices, dict) else []
         if isinstance(node.get("next"), str):
             targets.append(node["next"])
         for target in targets:
             if not isinstance(target, str) or target not in ids:
                 errors.append(f"{node.get('id')}: invalid or missing target {target}")
     return errors
+
 
 def main() -> int:
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parents[1] / "Design" / "CampaignOpening.json"
@@ -63,6 +74,7 @@ def main() -> int:
         return 1
     print("PASS: opening outline references are structurally consistent")
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
