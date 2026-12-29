@@ -167,3 +167,7 @@
 118. [ ] مراجعة الإصدار الكامل ودمجه إلى main. لا يدمج قبل الاختبار والموافقة على إصدار V120.
 119. [x] إنشاء ZIP تراكمي وتقرير اختبارات وبصمات. الحالي: checkpoint 011 مع ملف ZIP وبصمة جانبية وبيان داخلي.
 120. [~] مراجعة نهائية للZIP والنسخة الأصلية والفروع وسلامة الملفات. البصمة ومطابقة backup واستعادة مؤقتة تحققت؛ مراجعة إصدار V120 النهائية ما زالت مفتوحة.
+
+## PATCH-068-H5 — exact transfer-boundary regressions
+
+Added deterministic Android JVM tests proving that a stream of exactly MAX_BYTES is accepted, MAX_BYTES+1 is rejected, and the single-byte fallback cannot exceed a caller limit after a zero-length bulk read. This extends H3/H4 coverage without changing the 1.5 MB policy. Exact-head CI is required before acceptance; no handset or live peer test is claimed.
