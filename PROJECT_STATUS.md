@@ -1,6 +1,10 @@
-## PATCH-068-R22 — bounded Android local context (candidate CI pending)
+## PATCH-068-R23 — bounded-context budget selection (candidate CI pending)
 
-Android chat now supplies up to four newest complete user/assistant pairs, capped at 3,000 characters, to each local model conversation instead of the previous two-pair/1,000-character limit. A focused JVM regression covers the default four-pair window. This improves short-term continuity only; it does not add durable semantic memory or change the existing 40-message local preference history. Exact-head CI and handset inference remain pending. See [PATCH-068-R22](patches/PATCH-068-R22.md).
+The recent-context selector skips an individually over-budget newest pair and continues looking for older complete pairs that fit the remaining budget. It preserves chronological order, pair integrity, maximum pair count and total character budget. A focused JVM regression covers the case. Exact-head CI pending; no handset inference claimed.
+
+## PATCH-068-R22 — bounded Android local context (candidate CI passed)
+
+Android chat supplies up to four newest complete user/assistant pairs, capped at 3,000 characters. Focused JVM regression and exact-head GitHub Actions [52488926705](https://github.com/clawahmed-web/abshdy/actions/runs/52488926705) passed. This is short-term context, not durable semantic memory. Handset inference remains pending. See [PATCH-068-R22](patches/PATCH-068-R22.md).
 
 # Abshdy AI V120 project status
 

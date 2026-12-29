@@ -14,6 +14,15 @@ class LocalContextTest {
         assertEquals(history.takeLast(4), LocalContext.recent(history, maxPairs=2))
         assertEquals(history.takeLast(2), LocalContext.recent(history, maxChars=5))
     }
+    @Test fun skipsOversizedRecentPairAndKeepsOlderPairWithinBudget() {
+        val history = listOf(
+            "user" to "older",
+            "assistant" to "ok",
+            "user" to "this newest pair is too large",
+            "assistant" to "also too large"
+        )
+        assertEquals(listOf("user" to "older", "assistant" to "ok"), LocalContext.recent(history, maxChars=7))
+    }
     @Test fun noPartialTurnWhenOverBudget() {
         assertTrue(LocalContext.recent(listOf("assistant" to "orphan", "user" to "long", "assistant" to "answer"), maxChars=4).isEmpty())
     }

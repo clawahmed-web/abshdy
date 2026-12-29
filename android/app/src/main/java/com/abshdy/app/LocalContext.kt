@@ -21,7 +21,7 @@ internal object LocalContext {
         val selected = mutableListOf<List<Pair<String, String>>>()
         for (pair in pairs.asReversed().take(maxPairs)) {
             val length = pair.sumOf { it.second.length }
-            if (length > remaining) break
+            if (length > remaining) continue
             selected.add(pair)
             remaining -= length
         }
