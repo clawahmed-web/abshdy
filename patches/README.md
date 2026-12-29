@@ -282,3 +282,8 @@ Inserted [PATCH-068-A](PATCH-068-A.md): [~] Android local voice foundation; CI a
 
 
 G6 verification: Develop [49675952386](https://github.com/clawahmed-web/abshdy/actions/runs/49675952386) passed Node (257 passed, 2 skipped, 0 failed), both Android builds and unified APK publication. Real loopback TLS fixture test 158 passed. [Chromium 49675952389](https://github.com/clawahmed-web/abshdy/actions/runs/49675952389) and [OCR 49675952318](https://github.com/clawahmed-web/abshdy/actions/runs/49675952318) passed. [Unified release](https://github.com/clawahmed-web/abshdy/releases/tag/preview-ca827b261fec) includes a 397,259,947-byte APK. Physical handset, live Wikipedia and actual third-party assistant compatibility remain unverified; no automatic ChatGPT app integration.
+
+
+## PATCH-068-ENGINE-L1 — autonomous ledger integrity (candidate)
+
+Rejects duplicate, zero and unsafe-integer checklist IDs so the progress engine cannot silently double-count or accept malformed identifiers. Adds regression tests. Exact-head CI pending; no local execution claimed. See [PATCH-068-ENGINE-L1.md](PATCH-068-ENGINE-L1.md).
