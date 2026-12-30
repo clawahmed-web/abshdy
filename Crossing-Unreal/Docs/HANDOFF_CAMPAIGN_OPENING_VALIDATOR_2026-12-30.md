@@ -15,3 +15,11 @@ Only `Crossing-Unreal/` was changed. The validator reads the user-approved `Desi
 
 ## Resume
 Run `python -m unittest discover -s Crossing-Unreal/Tools/tests` from an exact checkout of this branch, then run the validator directly against `Crossing-Unreal/Design/CampaignOpening.json`. Fix any failures before extending the validator. After data validation, continue the saved OpeningDemo map path with UE5.9 on Windows. Do not mark any patch accepted until engine/runtime evidence exists.
+
+
+## Scheduled audit — 2026-12-30 10:13 Africa/Cairo
+
+- Re-read Crossing-Unreal/AGENTS.md and PROGRESS.md on this work branch. The project contract still prioritizes a visually credible playable farm/canal/desert/city opening and distinguishes source/data checks from Unreal acceptance.
+- PR #62 remains open and targets `crossing-unreal`. Its seven validator tests are recorded, but the two malformed-state tests have not been executed and no exact-head Actions result is recorded.
+- No narrative data was changed in this audit. The next step is to run all seven validator tests against an exact checkout and validate the actual CampaignOpening.json, then proceed to the Windows UE5.9 map/PIE gate when that environment is available.
+- No map, EXE, APK or playable build is claimed.
