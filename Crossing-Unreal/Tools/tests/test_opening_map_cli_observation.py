@@ -1,6 +1,7 @@
 """Regression for consistent single-observation CLI reporting."""
 from contextlib import redirect_stdout
 import io
+import json
 from pathlib import Path
 import tempfile
 import unittest
