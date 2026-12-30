@@ -285,3 +285,13 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 
 ## Campaign Opening data validator — 2026-12-30
 Added a read-only Python validator for the user-approved Design/CampaignOpening.json graph. It checks version/start, unique node IDs, valid next and choice targets, terminal/pending semantics, unresolved-note types and reachability. It does not rewrite, generate or invent narrative text. Five Python unittest cases passed locally against a fixture matching the checked-in graph structure: valid current graph, missing target, duplicate ID, unreachable node and pending continuation. This is source/data validation only; it is not an Unreal compile, saved-map creation or PIE acceptance. See Docs/HANDOFF_CAMPAIGN_OPENING_VALIDATOR_2026-12-30.md.
+
+
+## Campaign Opening validator hardening — 2026-12-30 09:13 Africa/Cairo
+The validator now rejects malformed node-state fields instead of silently accepting them: `ending` must be boolean when present, and `status` is restricted to the currently approved `continuation pending` value. Added two regression cases for a string-valued ending and an unsupported status. Existing owner-authored story data was not modified.
+
+- Source commit: `5e2b5080f88a7a983f34369a8fabdf479da46aab`.
+- Test commit: `5421c2e10bb93c331d2843d6f18fe34cb9f7076b`.
+- Handoff commit: `3e3f8d0e76ed1dad1f8c56c64ed222c01a8f1ca1`.
+- The two new regression cases have not been executed. The earlier five-test isolated fixture result does not cover these additions. No exact-head GitHub Actions run, Unreal compile, map generation or PIE acceptance is claimed.
+- Resume with the seven-test module on an exact branch checkout, then validate the committed `Design/CampaignOpening.json`. Keep all work under `Crossing-Unreal/`.
