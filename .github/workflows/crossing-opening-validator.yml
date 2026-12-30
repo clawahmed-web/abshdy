@@ -1,0 +1,46 @@
+name: Crossing opening graph validator
+
+on:
+  pull_request:
+    branches:
+      - crossing-unreal
+    paths:
+      - "Crossing-Unreal/Design/CampaignOpening.json"
+      - "Crossing-Unreal/Tools/validate_campaign_opening.py"
+      - "Crossing-Unreal/Tools/tests/test_campaign_opening_validation.py"
+      - ".github/workflows/crossing-opening-validator.yml"
+  push:
+    branches:
+      - crossing-unreal
+      - work/crossing-campaign-opening-validator-20261230
+    paths:
+      - "Crossing-Unreal/Design/CampaignOpening.json"
+      - "Crossing-Unreal/Tools/validate_campaign_opening.py"
+      - "Crossing-Unreal/Tools/tests/test_campaign_opening_validation.py"
+      - ".github/workflows/crossing-opening-validator.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  campaign-opening:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact revision
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Run campaign opening regression tests
+        env:
+          PYTHONPATH: Crossing-Unreal/Tools
+        run: |
+          python -m unittest discover \
+            -s Crossing-Unreal/Tools/tests \
+            -p "test_campaign_opening_validation.py" -v
+      - name: Validate committed campaign graph
+        run: |
+          python Crossing-Unreal/Tools/validate_campaign_opening.py \
+            Crossing-Unreal/Design/CampaignOpening.json
