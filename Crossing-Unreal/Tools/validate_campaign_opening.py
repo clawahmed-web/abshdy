@@ -35,6 +35,10 @@ def validate_campaign(data: Any) -> list[str]:
     edges: dict[str, list[str]] = {}
     for node_id, node in by_id.items():
         targets: list[str] = []
+        if "ending" in node and not isinstance(node["ending"], bool):
+            errors.append(f"{node_id}.ending must be a boolean")
+        if "status" in node and node["status"] != "continuation pending":
+            errors.append(f"{node_id}.status has an unsupported value")
         if "next" in node:
             if not isinstance(node["next"], str) or not node["next"]:
                 errors.append(f"{node_id}.next must be a non-empty node id")
