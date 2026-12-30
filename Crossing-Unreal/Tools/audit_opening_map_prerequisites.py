@@ -12,9 +12,16 @@ def audit(project_root: Path, engine_root: Path) -> dict:
         "editor_cmd": engine_root / "Engine" / "Binaries" / "Win64" / "UnrealEditor-Cmd.exe",
         "build_tool": engine_root / "Engine" / "Build" / "BatchFiles" / "Build.bat",
     }
-    results = {name: {"path": str(path), "present": path.is_file()} for name, path in checks.items()}
-    return {"ready_for_map_command": all(item["present"] for item in results.values()),
-            "launch_performed": False, "map_created": False, "checks": results}
+    results = {
+        name: {"path": str(path), "present": path.is_file() and not path.is_symlink()}
+        for name, path in checks.items()
+    }
+    return {
+        "ready_for_map_command": all(item["present"] for item in results.values()),
+        "launch_performed": False,
+        "map_created": False,
+        "checks": results,
+    }
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
