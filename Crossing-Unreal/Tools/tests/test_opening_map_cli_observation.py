@@ -28,9 +28,7 @@ class OpeningMapCliObservationTests(unittest.TestCase):
                     ])
         self.assertEqual(code, 2)
         self.assertEqual(audit_mock.call_count, 1)
-        self.assertIn('"ready_for_map_command": false', output.getvalue())
-        self.assertIn('"launch_performed": false', output.getvalue())
-        self.assertIn('"map_created": false', output.getvalue())
+        self.assertEqual(json.loads(output.getvalue()), expected)
 
 if __name__ == "__main__":
     unittest.main()
