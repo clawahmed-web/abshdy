@@ -296,3 +296,11 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Strengthened `Tools/tests/test_opening_map_cli_observation.py` to parse stdout as JSON and compare the complete object to the one audit snapshot, not only search for three fields.
 - Source commit: `53cfefa7ca838f565109b85f5b93d60c1ece113e`; handoff update commit: `c9f200486afb9c648d430c58f0ec4374726e8dac`.
 - One isolated Python 3.13 run of the fetched tool/test snapshots passed (1 test); this is not a checkout or CI run. Exact-head CI and the full tool suite remain pending. Resume by running the full Crossing-Unreal Python tool suite, then perform Windows UE5.9 preflight and map/PIE acceptance.
+
+
+## OpeningDemo preflight symlink hardening — 2026-12-30
+- The read-only prerequisite audit now requires regular non-symlink files for all five project/engine prerequisites.
+- Source commit: `a0a584a09fa805285abaac18733b3aebba35e553`; regression test commit: `ea07c2aac8bed5d498f25eb8a8800479b21d7b33`.
+- Isolated Python 3.13 execution of the exact source/test contents: 2 tests passed (single-observation CLI and symlinked prerequisite rejection).
+- This was not a repository checkout or GitHub Actions run. Full tool-suite, Windows symlink semantics, Unreal map generation, UE compile and PIE remain pending.
+- Next: run the full tool suite on this branch, then perform read-only preflight on the intended Windows UE5.9 host. No playable-level acceptance is claimed.
