@@ -295,4 +295,4 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 ## OpeningDemo preflight regression follow-up — 2026-12-30
 - Strengthened `Tools/tests/test_opening_map_cli_observation.py` to parse stdout as JSON and compare the complete object to the one audit snapshot, not only search for three fields.
 - Source commit: `53cfefa7ca838f565109b85f5b93d60c1ece113e`; handoff update commit: `c9f200486afb9c648d430c58f0ec4374726e8dac`.
-- No test execution or exact-head CI result is claimed. Resume by running the full Crossing-Unreal Python tool suite, then perform Windows UE5.9 preflight and map/PIE acceptance.
+- One isolated Python 3.13 run of the fetched tool/test snapshots passed (1 test); this is not a checkout or CI run. Exact-head CI and the full tool suite remain pending. Resume by running the full Crossing-Unreal Python tool suite, then perform Windows UE5.9 preflight and map/PIE acceptance.
