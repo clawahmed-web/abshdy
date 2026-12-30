@@ -37,6 +37,16 @@ class CampaignOpeningValidationTests(unittest.TestCase):
         self.assertIn(pending["id"], {n["id"] for n in self.data["nodes"]})
         self.assertEqual(validate_campaign(self.data), [])
 
+    def test_non_boolean_ending_is_rejected(self):
+        data = copy.deepcopy(self.data)
+        data["nodes"][1]["ending"] = "true"
+        self.assertTrue(any(".ending must be a boolean" in e for e in validate_campaign(data)))
+
+    def test_unknown_node_status_is_rejected(self):
+        data = copy.deepcopy(self.data)
+        data["nodes"][-1]["status"] = "complete"
+        self.assertTrue(any(".status has an unsupported value" in e for e in validate_campaign(data)))
+
 
 if __name__ == "__main__":
     unittest.main()
