@@ -295,3 +295,10 @@ The validator now rejects malformed node-state fields instead of silently accept
 - Handoff commit: `3e3f8d0e76ed1dad1f8c56c64ed222c01a8f1ca1`.
 - The two new regression cases have not been executed. The earlier five-test isolated fixture result does not cover these additions. No exact-head GitHub Actions run, Unreal compile, map generation or PIE acceptance is claimed.
 - Resume with the seven-test module on an exact branch checkout, then validate the committed `Design/CampaignOpening.json`. Keep all work under `Crossing-Unreal/`.
+
+
+## Run 23 — nested Campaign JSON parser regression (2026-12-31)
+- New branch: `work/run23-campaign-nested-json-tests-20261231`.
+- Added nested duplicate-key rejection and a positive control for the same property name in separate objects.
+- Exact final SHA: `0cf6d69919abc29b45d30d12df8df027cc54f7a6`.
+- Python suite, Windows wrapper and Unreal acceptance remain pending. All changes are under Crossing-Unreal/; no story data changed.
