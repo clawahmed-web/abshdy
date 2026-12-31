@@ -2676,6 +2676,16 @@ test("expired worker lease is reclaimed after server restart and rejects the old
   assert.equal(completed.status, "completed");
   assert.ok(completed.result && typeof completed.result === "object");
   assert.deepEqual(Object.keys(completed.result).sort(), ["data", "iv", "tag"]);
+  for (const field of ["iv", "tag", "data"]) {
+    assert.equal(typeof completed.result[field], "string");
+    assert.match(completed.result[field], /^[A-Za-z0-9+/]+={0,2}$/);
+  }
+  assert.equal(Buffer.from(completed.result.iv, "base64").length, 12);
+  assert.equal(Buffer.from(completed.result.tag, "base64").length, 16);
+  const encryptedBytes = Buffer.from(completed.result.data, "base64");
+  assert.ok(encryptedBytes.length > 0);
+  assert.equal(encryptedBytes.toString("utf8").includes("reclaimed after restart"), false);
+  assert.notEqual(encryptedBytes.toString("utf8"), JSON.stringify({ output: "reclaimed after restart" }));
   assert.notEqual(JSON.stringify(completed.result), "reclaimed after restart");
   const ownerLogin = await jsonRequest("/api/auth/login", "POST", { password: ownerPassword }, false);
   assert.equal(ownerLogin.status, 200);
