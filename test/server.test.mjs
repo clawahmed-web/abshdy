@@ -2685,6 +2685,7 @@ test("expired worker lease is reclaimed after server restart and rejects the old
   const encryptedBytes = Buffer.from(completed.result.data, "base64");
   assert.ok(encryptedBytes.length > 0);
   assert.equal(encryptedBytes.toString("utf8").includes("reclaimed after restart"), false);
+  assert.notEqual(encryptedBytes.toString("utf8"), JSON.stringify({ output: "reclaimed after restart" }));
   assert.notEqual(JSON.stringify(completed.result), "reclaimed after restart");
   const ownerLogin = await jsonRequest("/api/auth/login", "POST", { password: ownerPassword }, false);
   assert.equal(ownerLogin.status, 200);
