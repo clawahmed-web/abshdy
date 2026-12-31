@@ -30,6 +30,16 @@ class CampaignOpeningValidationTests(unittest.TestCase):
             parse_campaign_json('{"version":2,"\\u0076ersion":2,"start":"farm","nodes":[]}')
 
 
+    def test_nonstandard_numeric_constants_are_rejected(self):
+        for token in ("NaN", "Infinity", "-Infinity"):
+            with self.subTest(token=token):
+                with self.assertRaisesRegex(ValueError, "non-standard JSON numeric constant"):
+                    parse_campaign_json('{"version":2,"start":"farm","nodes":[],"extra":' + token + '}')
+
+    def test_finite_json_numbers_remain_valid(self):
+        parsed = parse_campaign_json('{"version":2,"start":"farm","nodes":[],"score":1.25}')
+        self.assertEqual(parsed["score"], 1.25)
+
     def test_missing_choice_target_is_rejected(self):
         data = copy.deepcopy(self.data)
         data["nodes"][0]["choices"]["approach"] = "missing"
