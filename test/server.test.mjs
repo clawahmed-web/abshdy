@@ -2621,7 +2621,7 @@ test("worker job lease and completion survive a server restart", async () => {
   assert.ok(completed.result && typeof completed.result === "object");
   const detailResponse = await request("/api/admin/jobs/" + jobId);
   assert.equal(detailResponse.status, 200);
-  assert.equal((await detailResponse.json()).job.result, "completed after restart");
+  assert.equal((await detailResponse.json()).job.result.output, "completed after restart");
   assert.equal(completed.leaseId ?? undefined, undefined);
   assert.equal(completed.leaseWorkerId ?? undefined, undefined);
   assert.equal(completed.leaseExpiresAt ?? undefined, undefined);
@@ -2674,7 +2674,14 @@ test("expired worker lease is reclaimed after server restart and rejects the old
   const finalStore = JSON.parse(await readFile(storePath, "utf8"));
   const completed = finalStore.jobs.find(item => item.id === jobId);
   assert.equal(completed.status, "completed");
-  assert.equal(completed.result, "reclaimed after restart");
+  assert.ok(completed.result && typeof completed.result === "object");
+  assert.deepEqual(Object.keys(completed.result).sort(), ["data", "iv", "tag"]);
+  assert.notEqual(JSON.stringify(completed.result), "reclaimed after restart");
+  const ownerLogin = await jsonRequest("/api/auth/login", "POST", { password: ownerPassword }, false);
+  assert.equal(ownerLogin.status, 200);
+  const detailResponse = await request("/api/admin/jobs/" + jobId);
+  assert.equal(detailResponse.status, 200);
+  assert.equal((await detailResponse.json()).job.result.output, "reclaimed after restart");
   assert.equal(completed.leaseId ?? undefined, undefined);
   assert.equal(completed.leaseWorkerId ?? undefined, undefined);
   assert.equal(completed.leaseExpiresAt ?? undefined, undefined);
