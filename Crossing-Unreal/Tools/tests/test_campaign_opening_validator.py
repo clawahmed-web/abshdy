@@ -1,10 +1,11 @@
-import json, unittest
+import json, sys, unittest
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parents[1]))
 from validate_campaign_opening import ValidationError, unique_object, validate
 
 class CampaignOpeningTests(unittest.TestCase):
     def setUp(self):
-        self.data = json.loads(Path(__file__).parents[1].joinpath("Design/CampaignOpening.json").read_text(encoding="utf-8"))
+        self.data = json.loads(Path(__file__).parents[2].joinpath("Design/CampaignOpening.json").read_text(encoding="utf-8"))
 
     def test_current_campaign_structure(self):
         self.assertEqual(validate(self.data), 12)
