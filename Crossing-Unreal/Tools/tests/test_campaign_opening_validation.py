@@ -36,6 +36,12 @@ class CampaignOpeningValidationTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "non-standard JSON numeric constant"):
                     parse_campaign_json('{"version":2,"start":"farm","nodes":[],"extra":' + token + '}')
 
+    def test_overflowing_json_float_is_rejected(self):
+        for token in ("1e999", "-1e999"):
+            with self.subTest(token=token):
+                with self.assertRaisesRegex(ValueError, "outside finite range"):
+                    parse_campaign_json('{"version":2,"start":"farm","nodes":[],"score":' + token + '}')
+
     def test_finite_json_numbers_remain_valid(self):
         parsed = parse_campaign_json('{"version":2,"start":"farm","nodes":[],"score":1.25}')
         self.assertEqual(parsed["score"], 1.25)
