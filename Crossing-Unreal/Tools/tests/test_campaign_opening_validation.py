@@ -47,6 +47,16 @@ class CampaignOpeningValidationTests(unittest.TestCase):
         data["nodes"][-1]["status"] = "complete"
         self.assertTrue(any(".status has an unsupported value" in e for e in validate_campaign(data)))
 
+    def test_non_object_node_is_rejected(self):
+        data = copy.deepcopy(self.data)
+        data["nodes"].append("not-a-node")
+        self.assertTrue(any("must be an object" in e for e in validate_campaign(data)))
+
+    def test_empty_choice_object_is_rejected(self):
+        data = copy.deepcopy(self.data)
+        data["nodes"][0]["choices"] = {}
+        self.assertTrue(any(".choices must be a non-empty object" in e for e in validate_campaign(data)))
+
 
 if __name__ == "__main__":
     unittest.main()
