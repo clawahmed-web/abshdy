@@ -7,6 +7,15 @@ from pathlib import Path
 from typing import Any
 
 
+def reject_duplicate_object_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON object key: {key}")
+        result[key] = value
+    return result
+
+
 def validate_campaign(data: Any) -> list[str]:
     errors: list[str] = []
     if not isinstance(data, dict):
@@ -85,8 +94,8 @@ def main() -> int:
     parser.add_argument("campaign", type=Path)
     args = parser.parse_args()
     try:
-        data = json.loads(args.campaign.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        data = json.loads(args.campaign.read_text(encoding="utf-8"), object_pairs_hook=reject_duplicate_object_keys)
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
         print(f"ERROR: cannot read campaign JSON: {type(exc).__name__}")
         return 2
     errors = validate_campaign(data)
