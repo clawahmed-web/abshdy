@@ -18,6 +18,16 @@ class CampaignOpeningValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate JSON object key: id"):
             json.loads('{"id":"first","id":"second"}', object_pairs_hook=reject_duplicate_object_keys)
 
+    def test_nested_duplicate_json_object_keys_are_rejected(self):
+        payload = '{"nodes":[{"id":"first","meta":{"state":1,"state":2}}]}'
+        with self.assertRaisesRegex(ValueError, "duplicate JSON object key: state"):
+            json.loads(payload, object_pairs_hook=reject_duplicate_object_keys)
+
+    def test_same_key_name_in_distinct_objects_is_allowed(self):
+        payload = '{"nodes":[{"id":"one"},{"id":"two"}]}'
+        parsed = json.loads(payload, object_pairs_hook=reject_duplicate_object_keys)
+        self.assertEqual([node["id"] for node in parsed["nodes"]], ["one", "two"])
+
     def test_current_approved_graph_is_valid(self):
         self.assertEqual(validate_campaign(self.data), [])
 
