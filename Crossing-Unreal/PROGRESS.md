@@ -12,7 +12,7 @@
 
 ## Verification
 - Added regression coverage for positive and negative float overflow.
-- Exact-head GitHub Actions lookup for `acd8621c31e1d1763ffae5f799b365c85d44f33a`: no run returned at handoff time.
+- Added a focused campaign JSON validation workflow. The initial workflow run failed because Tools was not on Python's import path; after adding `PYTHONPATH=Tools`, exact head `04ff6608db8e90c72dfbee982d847c6a2086bb92` passed run 53057419618.
 - No local Python suite, PowerShell wrapper, Unreal compile, map build, PIE, Windows package or Android package is claimed.
 
 ## Resume
