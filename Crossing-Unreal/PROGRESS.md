@@ -295,3 +295,14 @@ The validator now rejects malformed node-state fields instead of silently accept
 - Handoff commit: `3e3f8d0e76ed1dad1f8c56c64ed222c01a8f1ca1`.
 - The two new regression cases have not been executed. The earlier five-test isolated fixture result does not cover these additions. No exact-head GitHub Actions run, Unreal compile, map generation or PIE acceptance is claimed.
 - Resume with the seven-test module on an exact branch checkout, then validate the committed `Design/CampaignOpening.json`. Keep all work under `Crossing-Unreal/`.
+
+
+## Campaign Opening strict JSON numeric tokens — 2027-01-01
+Added a strict parse-constant guard so Python's permissive JSON decoder rejects NaN, Infinity and -Infinity tokens, which are not valid JSON numeric values. Added regression cases for all three tokens and a finite-number control. The user-authored CampaignOpening.json and narrative content are unchanged.
+
+- Branch: `work/crossing-reject-nonstandard-json-numbers-20270101`
+- Source commit: see exact branch history; source/test commits are recorded below.
+- Test commit: see exact branch history; source/test commits are recorded below.
+- Exact-head Python suite and Unreal/Windows execution: not yet run.
+- Existing duplicate-key and escaped-equivalent-key checks are preserved.
+- Resume by running the full Crossing tools unittest suite and the PowerShell wrapper on Windows PowerShell 5.1 and PowerShell 7. Do not claim Unreal build/PIE acceptance.
