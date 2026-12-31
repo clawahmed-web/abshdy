@@ -301,8 +301,8 @@ The validator now rejects malformed node-state fields instead of silently accept
 Added a strict parse-constant guard so Python's permissive JSON decoder rejects NaN, Infinity and -Infinity tokens, which are not valid JSON numeric values. Added regression cases for all three tokens and a finite-number control. The user-authored CampaignOpening.json and narrative content are unchanged.
 
 - Branch: `work/crossing-reject-nonstandard-json-numbers-20270101`
-- Source commit: see exact branch history; source/test commits are recorded below.
-- Test commit: see exact branch history; source/test commits are recorded below.
+- Source commits: `a161eabd4f4207d4785cdca83983013712151e9b` (parse-constant guard) and `74eab96a12af283d108396eee030b1ed54b6b54b` (typed CLI error handling).
+- Test commit: `1c9da4921128ee65a43f36615090374fbd7cc6f5`.
 - Exact-head Python suite and Unreal/Windows execution: not yet run.
 - Existing duplicate-key and escaped-equivalent-key checks are preserved.
 - Resume by running the full Crossing tools unittest suite and the PowerShell wrapper on Windows PowerShell 5.1 and PowerShell 7. Do not claim Unreal build/PIE acceptance.
