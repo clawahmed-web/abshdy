@@ -21,9 +21,18 @@ def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
+def _reject_nonstandard_constant(value: str) -> None:
+    """Reject NaN and Infinity tokens accepted by Python but not by JSON."""
+    raise ValueError(f"non-standard JSON numeric constant: {value}")
+
+
 def parse_campaign_json(source: str) -> Any:
-    """Parse JSON while rejecting duplicate keys at every object depth."""
-    return json.loads(source, object_pairs_hook=_unique_object)
+    """Parse strict JSON while rejecting duplicate keys and non-finite tokens."""
+    return json.loads(
+        source,
+        object_pairs_hook=_unique_object,
+        parse_constant=_reject_nonstandard_constant,
+    )
 
 def validate_campaign(data: Any) -> list[str]:
     errors: list[str] = []
