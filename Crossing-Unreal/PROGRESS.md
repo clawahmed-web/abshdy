@@ -12,7 +12,7 @@
 
 ## Verification
 - Added regression coverage for positive and negative float overflow.
-- Added a focused campaign JSON validation workflow. The initial workflow run failed because Tools was not on Python's import path; after adding `PYTHONPATH=Tools`, exact head `04ff6608db8e90c72dfbee982d847c6a2086bb92` passed run 53057419618.
+- A temporary focused GitHub Actions workflow was used to execute the campaign JSON tests; it exposed a missing Tools import path, which was fixed with `PYTHONPATH=Tools`. Exact source/test head `04ff6608db8e90c72dfbee982d847c6a2086bb92` passed run 53057419618. The temporary workflow file was then removed so all persistent Crossing changes remain under `Crossing-Unreal/`.
 - No local Python suite, PowerShell wrapper, Unreal compile, map build, PIE, Windows package or Android package is claimed.
 
 ## Resume
