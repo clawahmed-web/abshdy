@@ -3,6 +3,12 @@ import copy
 import json
 from pathlib import Path
 import unittest
+import contextlib
+import io
+import tempfile
+from unittest.mock import patch
+
+from validate_campaign_opening import main
 
 from validate_campaign_opening import reject_duplicate_object_keys, validate_campaign
 
@@ -60,6 +66,26 @@ class CampaignOpeningValidationTests(unittest.TestCase):
         data = copy.deepcopy(self.data)
         data["nodes"][-1]["status"] = "complete"
         self.assertTrue(any(".status has an unsupported value" in e for e in validate_campaign(data)))
+
+    def test_cli_accepts_current_campaign_and_reports_node_count(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "campaign.json"
+            path.write_text(json.dumps(self.data), encoding="utf-8")
+            output = io.StringIO()
+            with patch("sys.argv", ["validate_campaign_opening.py", str(path)]), contextlib.redirect_stdout(output):
+                code = main()
+            self.assertEqual(code, 0)
+            self.assertIn(f"valid ({len(self.data['nodes'])} nodes)", output.getvalue())
+
+    def test_cli_rejects_duplicate_json_keys_without_story_mutation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "campaign.json"
+            path.write_text('{"version":2,"version":2,"start":"x","nodes":[]}', encoding="utf-8")
+            output = io.StringIO()
+            with patch("sys.argv", ["validate_campaign_opening.py", str(path)]), contextlib.redirect_stdout(output):
+                code = main()
+            self.assertEqual(code, 2)
+            self.assertIn("duplicate JSON object key", output.getvalue())
 
 
 if __name__ == "__main__":
