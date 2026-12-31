@@ -281,3 +281,10 @@ Visual inspection of the eight actual renders rejects the current candidate: the
 
 ## Khaled visual correction loop — real-source Blender CI remains green; candidate still not accepted
 Extended the provisional outfit with a reversible inner-linen insert shaped to the vest's triangular opening and revised the hair shell to reduce its forehead overhang while retaining swept crown/temple strands. Each revision was rebuilt against the actual pinned Rocketbox FBX and seven 4K textures using Blender 4.0.2; the latest full pipeline run 50508570703 succeeded, including eight renders and a real FBX export with all seven maps embedded. Latest source head at this checkpoint: `833d22f34d7c8cc7af1f39f2cf0a9da2aa4e07b0`. Latest evidence artifact 17317129239. Visual inspection of the latest eight renders: the insert now follows the opening better but remains a visible provisional panel; the hair still reads too much like a cap in side profile, and the original short-sleeve source silhouette remains. This is not final character art. Keep `approved=false`, do not import into Unreal or replace the current playable placeholder. Next: replace the cap-like hair shell with a fitted hairstyle and improve torso/sleeve silhouette; rerender all eight views before any promotion. Story and OpeningDemo remain unchanged.
+
+
+## Graph validation checkpoint — 2026-12-29
+
+Added `Tools/validate_chapter_graph.py` and `Tests/test_chapter_graph_validator.py` to validate the legacy declarative ChapterGraph without writing story content. Checks cover unique IDs, chapter bounds, choice target integrity, ending-label parity, terminal endings, and start-node reachability. Checkpoint: [GRAPH_VALIDATION_CHECKPOINT_20261229.md](Docs/GRAPH_VALIDATION_CHECKPOINT_20261229.md).
+
+No Python test execution or Unreal build/PIE was performed in this GitHub-only operation. No playable level, authored opening map, rigged human asset, EXE or APK is claimed. Next: run the Python tests on the exact branch SHA, then inspect CampaignOpening.json, DimensionCampaign.json and OPENING_DEMO.md and prioritize the farm/canal opening and replaceable human character.
