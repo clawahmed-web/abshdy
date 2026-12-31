@@ -7,6 +7,24 @@ from pathlib import Path
 from typing import Any
 
 
+
+class DuplicateJsonKeyError(ValueError):
+    """Raised when campaign JSON contains an ambiguous duplicate object key."""
+
+
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise DuplicateJsonKeyError(f"duplicate JSON object key: {key}")
+        result[key] = value
+    return result
+
+
+def parse_campaign_json(source: str) -> Any:
+    """Parse JSON while rejecting duplicate keys at every object depth."""
+    return json.loads(source, object_pairs_hook=_unique_object)
+
 def validate_campaign(data: Any) -> list[str]:
     errors: list[str] = []
     if not isinstance(data, dict):
@@ -85,8 +103,8 @@ def main() -> int:
     parser.add_argument("campaign", type=Path)
     args = parser.parse_args()
     try:
-        data = json.loads(args.campaign.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        data = parse_campaign_json(args.campaign.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, DuplicateJsonKeyError) as exc:
         print(f"ERROR: cannot read campaign JSON: {type(exc).__name__}")
         return 2
     errors = validate_campaign(data)

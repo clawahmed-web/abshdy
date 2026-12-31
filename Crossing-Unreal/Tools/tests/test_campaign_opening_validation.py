@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import unittest
 
-from validate_campaign_opening import validate_campaign
+from validate_campaign_opening import parse_campaign_json, validate_campaign
 
 DATA = Path(__file__).parents[2] / "Design" / "CampaignOpening.json"
 
@@ -16,6 +16,14 @@ class CampaignOpeningValidationTests(unittest.TestCase):
 
     def test_current_approved_graph_is_valid(self):
         self.assertEqual(validate_campaign(self.data), [])
+
+    def test_duplicate_top_level_json_key_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "duplicate JSON object key: version"):
+            parse_campaign_json('{"version":2,"version":2,"start":"farm","nodes":[]}')
+
+    def test_duplicate_nested_json_key_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "duplicate JSON object key: id"):
+            parse_campaign_json('{"version":2,"start":"farm","nodes":[{"id":"farm","meta":{"id":"one","id":"two"}}]}')
 
     def test_missing_choice_target_is_rejected(self):
         data = copy.deepcopy(self.data)
