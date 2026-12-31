@@ -281,3 +281,12 @@ Visual inspection of the eight actual renders rejects the current candidate: the
 
 ## Khaled visual correction loop — real-source Blender CI remains green; candidate still not accepted
 Extended the provisional outfit with a reversible inner-linen insert shaped to the vest's triangular opening and revised the hair shell to reduce its forehead overhang while retaining swept crown/temple strands. Each revision was rebuilt against the actual pinned Rocketbox FBX and seven 4K textures using Blender 4.0.2; the latest full pipeline run 50508570703 succeeded, including eight renders and a real FBX export with all seven maps embedded. Latest source head at this checkpoint: `833d22f34d7c8cc7af1f39f2cf0a9da2aa4e07b0`. Latest evidence artifact 17317129239. Visual inspection of the latest eight renders: the insert now follows the opening better but remains a visible provisional panel; the hair still reads too much like a cap in side profile, and the original short-sleeve source silhouette remains. This is not final character art. Keep `approved=false`, do not import into Unreal or replace the current playable placeholder. Next: replace the cap-like hair shell with a fitted hairstyle and improve torso/sleeve silhouette; rerender all eight views before any promotion. Story and OpeningDemo remain unchanged.
+
+
+## Opening preview orchestration verification — 2026-12-29
+
+- Existing `Tools/opening_preview.py` and `Tools/test_opening_preview.py` were retrieved from `crossing-unreal` and executed from exact fetched source contents in an isolated Python 3.13 workspace.
+- Result: 3 tests passed, 0 failures, exit code 0 (plan shape, success receipt, fail-fast receipt).
+- This does not run Unreal, PowerShell, Blender, map generation, PIE, visual QA, or packaging.
+- Exact source blobs and environment limitations are recorded in `Docs/HANDOFF_OPENING_PREVIEW_VERIFICATION_2026-12-29.md`.
+- The opening remains source-prototype status; no saved map or playable acceptance is claimed.
