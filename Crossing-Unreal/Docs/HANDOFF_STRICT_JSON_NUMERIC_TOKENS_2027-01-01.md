@@ -13,7 +13,7 @@ Only `Crossing-Unreal/` changed. No owner-authored narrative, dialogue, choice t
 - Preserve ordinary finite JSON number parsing.
 
 ## Exact commits
-- Source: `a161eabd4f4207d4785cdca83983013712151e9b`
+- Source: `a161eabd4f4207d4785cdca83983013712151e9b` and CLI catch hardening `74eab96a12af283d108396eee030b1ed54b6b54b`
 - Tests: `1c9da4921128ee65a43f36615090374fbd7cc6f5`
 - Progress: `67a2ddae96d3e9410a301bd0c6bb41e7e911fef9`
 
