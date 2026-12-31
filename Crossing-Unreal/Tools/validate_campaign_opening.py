@@ -21,9 +21,22 @@ def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
+class NonStandardJsonConstantError(ValueError):
+    """Raised when Python-only NaN/Infinity tokens appear in JSON input."""
+
+
+def _reject_nonstandard_constant(value: str) -> None:
+    """Reject NaN and Infinity tokens accepted by Python but not by JSON."""
+    raise NonStandardJsonConstantError(f"non-standard JSON numeric constant: {value}")
+
+
 def parse_campaign_json(source: str) -> Any:
-    """Parse JSON while rejecting duplicate keys at every object depth."""
-    return json.loads(source, object_pairs_hook=_unique_object)
+    """Parse strict JSON while rejecting duplicate keys and non-finite tokens."""
+    return json.loads(
+        source,
+        object_pairs_hook=_unique_object,
+        parse_constant=_reject_nonstandard_constant,
+    )
 
 def validate_campaign(data: Any) -> list[str]:
     errors: list[str] = []
@@ -104,7 +117,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         data = parse_campaign_json(args.campaign.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError, DuplicateJsonKeyError) as exc:
+    except (OSError, json.JSONDecodeError, DuplicateJsonKeyError, NonStandardJsonConstantError) as exc:
         print(f"ERROR: cannot read campaign JSON: {type(exc).__name__}")
         return 2
     errors = validate_campaign(data)
