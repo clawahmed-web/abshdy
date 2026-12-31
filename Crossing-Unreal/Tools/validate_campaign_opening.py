@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -30,12 +31,21 @@ def _reject_nonstandard_constant(value: str) -> None:
     raise NonStandardJsonConstantError(f"non-standard JSON numeric constant: {value}")
 
 
+def _parse_finite_float(value: str) -> float:
+    """Reject syntactically valid JSON numbers that overflow Python float."""
+    parsed = float(value)
+    if not math.isfinite(parsed):
+        raise NonStandardJsonConstantError(f"JSON number is outside finite range: {value}")
+    return parsed
+
+
 def parse_campaign_json(source: str) -> Any:
     """Parse strict JSON while rejecting duplicate keys and non-finite tokens."""
     return json.loads(
         source,
         object_pairs_hook=_unique_object,
         parse_constant=_reject_nonstandard_constant,
+        parse_float=_parse_finite_float,
     )
 
 def validate_campaign(data: Any) -> list[str]:
