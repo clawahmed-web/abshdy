@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import unittest
 
-from validate_campaign_opening import validate_campaign
+from validate_campaign_opening import reject_duplicate_object_keys, validate_campaign
 
 DATA = Path(__file__).parents[2] / "Design" / "CampaignOpening.json"
 
@@ -13,6 +13,10 @@ class CampaignOpeningValidationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = json.loads(DATA.read_text(encoding="utf-8"))
+
+    def test_duplicate_json_object_keys_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "duplicate JSON object key: id"):
+            json.loads('{"id":"first","id":"second"}', object_pairs_hook=reject_duplicate_object_keys)
 
     def test_current_approved_graph_is_valid(self):
         self.assertEqual(validate_campaign(self.data), [])
