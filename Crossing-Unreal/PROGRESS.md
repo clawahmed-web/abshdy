@@ -281,3 +281,14 @@ Visual inspection of the eight actual renders rejects the current candidate: the
 
 ## Khaled visual correction loop — real-source Blender CI remains green; candidate still not accepted
 Extended the provisional outfit with a reversible inner-linen insert shaped to the vest's triangular opening and revised the hair shell to reduce its forehead overhang while retaining swept crown/temple strands. Each revision was rebuilt against the actual pinned Rocketbox FBX and seven 4K textures using Blender 4.0.2; the latest full pipeline run 50508570703 succeeded, including eight renders and a real FBX export with all seven maps embedded. Latest source head at this checkpoint: `833d22f34d7c8cc7af1f39f2cf0a9da2aa4e07b0`. Latest evidence artifact 17317129239. Visual inspection of the latest eight renders: the insert now follows the opening better but remains a visible provisional panel; the hair still reads too much like a cap in side profile, and the original short-sleeve source silhouette remains. This is not final character art. Keep `approved=false`, do not import into Unreal or replace the current playable placeholder. Next: replace the cap-like hair shell with a fitted hairstyle and improve torso/sleeve silhouette; rerender all eight views before any promotion. Story and OpeningDemo remain unchanged.
+
+
+## Run 28 — Campaign validator integrated on crossing-unreal base
+- Base branch exact SHA: `9f030c3c55eea914f639a7aebba9e411220f3301`.
+- Added the Campaign V2 validator, PowerShell runner and regression tests from the reviewed PR #62 implementation into this isolated branch under `Crossing-Unreal/Tools/`.
+- Hardened JSON loading with a duplicate-object-key hook, including nested objects; repeated key names in separate objects remain valid.
+- Added regression coverage for nested duplicate rejection and separate-object acceptance.
+- No story data, dialogue, events or ChapterGraph content was edited.
+- Tests and PowerShell runner were not executed in this run; no Unreal build or PIE was run.
+- Next: run `python -m unittest discover -s Crossing-Unreal/Tools/tests -p test_campaign_opening_validation.py -v`, then run the PowerShell wrapper on Windows. Resolve failures before any Opening Demo expansion.
+- Acceptance remains 0/100 until runtime/build evidence is recorded.
