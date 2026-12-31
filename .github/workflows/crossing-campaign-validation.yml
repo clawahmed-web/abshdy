@@ -29,4 +29,6 @@ jobs:
           python-version: '3.12'
       - name: Run Crossing campaign validation regressions
         working-directory: Crossing-Unreal
+        env:
+          PYTHONPATH: Tools
         run: python -m unittest discover -s Tools/tests -p 'test_*.py' -v
