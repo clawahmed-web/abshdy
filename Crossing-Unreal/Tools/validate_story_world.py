@@ -6,6 +6,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON object key: " + key)
+        result[key] = value
+    return result
+
+
+def load_graph_text(source):
+    """Parse untrusted graph JSON while rejecting duplicate keys at every depth."""
+    return json.loads(source, object_pairs_hook=_unique_object)
+
+
 def validate(graph, world):
     if not isinstance(graph, dict):
         raise ValueError('Chapter graph root must be an object')
@@ -92,6 +107,8 @@ def validate(graph, world):
     return {'paths': count, 'endings': sorted(endings), 'nodes': len(nodes),
             'planned_locations': len(scenes)}
 
+
 if __name__ == '__main__':
-    print(json.dumps(validate(json.loads((ROOT / 'Design/ChapterGraph.json').read_text(encoding='utf-8')),
-                              (ROOT / 'Docs/WORLD_PLAN.md').read_text(encoding='utf-8')), indent=2))
+    graph_path = ROOT / 'Design' / 'ChapterGraph.json'
+    print(json.dumps(validate(load_graph_text(graph_path.read_text(encoding='utf-8')),
+                              (ROOT / 'Docs' / 'WORLD_PLAN.md').read_text(encoding='utf-8')), indent=2))
