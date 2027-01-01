@@ -391,3 +391,16 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Source/test commits: `36ffcfc566e701b62444b5662bed1e936585b006`, `b9230d257b435164380218251bc53c77e513a9b9`, `4a0f95c41ae7a8fe44bbbdd13e5f90225960dcbb`.
 - Tests have not been run from a real checkout in this session; no nested GitHub Actions workflow is available for Crossing-Unreal. UE compile/PIE and packaged build remain unclaimed.
 - Resume: run focused CLI and full Tools unittest suites, then verify the positive 69-location gate. Narrative and assets unchanged.
+
+
+## Excessive ChapterGraph JSON nesting — verified CI (2027-01-01)
+- Branch: `work/crossing-json-depth-cli-guard-20270101`; PR #88 remains open, draft and unmerged, stacked on PR #85.
+- Loader and CLI tests now use 10,000-level nested JSON because Python 3.12 accepted the earlier 2,000-level fixture. The guard correctly converts the resulting parser `RecursionError` to a concise validation failure.
+- Root workflow: `.github/workflows/crossing-validator-tests.yml`; a nested workflow under `Crossing-Unreal/.github` is not discovered by GitHub Actions.
+- Final PR run [53151363662](https://github.com/clawahmed-web/abshdy/actions/runs/53151363662) passed: 5 loader tests, 6 CLI tests, and the positive 69-location acceptance gate (13 nodes, 24 paths, 5 endings).
+- No Unreal compile/PIE, playable level, EXE or APK is claimed. Narrative and assets remain unchanged.
+
+## Resume — next validator patch
+- Start from PR #88 head `f5ff28166dff9351d5b3e71e23676ff058b5aa2a`.
+- Next useful repository-only hardening candidate: enforce a documented maximum ChapterGraph JSON input byte size before parsing and test oversized input through both loader and CLI. Preserve the existing positive 69-location gate.
+- Keep work inside `Crossing-Unreal/` except its repository-root CI workflow. Do not modify story content or assets.
