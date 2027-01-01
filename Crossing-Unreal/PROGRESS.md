@@ -326,3 +326,10 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Handoff: `Docs/HANDOFF_2027-01-01_VALIDATOR_CLI.md`.
 - CLI and unittest execution remain pending; no passing test or Unreal runtime acceptance is claimed.
 - All changes remain inside `Crossing-Unreal/`; no narrative content was added or changed.
+
+
+## Validator strict JSON constants checkpoint — 2027-01-01
+- load_graph_text now rejects non-standard JSON numeric constants NaN, Infinity and -Infinity as well as duplicate keys.
+- Added regression cases in Tools/test_validate_story_world_json.py.
+- Handoff: Docs/HANDOFF_2027-01-01_STRICT_JSON_CONSTANTS.md.
+- Exact-head Python tests and CLI remain unrun in this environment; no acceptance claim. Unreal Build/PIE remains unrun.
