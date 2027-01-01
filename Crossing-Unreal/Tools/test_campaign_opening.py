@@ -49,6 +49,11 @@ class CampaignOpeningValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(CampaignValidationError, "invalid Unicode"):
             load_campaign_text(chr(0xD800))
 
+    def test_rejects_excessively_nested_json_without_leaking_recursion_error(self):
+        source = '{"version":2,"status":"outline","start":"a","nodes":[{"id":"a","ending":true}],"unresolved":' + "[" * 65 + '"nested"' + "]" * 65 + "}"
+        with self.assertRaisesRegex(CampaignValidationError, "nesting"):
+            load_campaign_text(source)
+
     def test_rejects_unknown_root_and_node_fields(self):
         root_extra = {"version": 2, "status": "outline", "start": "a",
                       "nodes": [{"id": "a", "ending": True}], "script": "not allowed"}
