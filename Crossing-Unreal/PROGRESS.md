@@ -348,3 +348,12 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - The new failure-path test passed in an isolated Python harness using the fetched CLI and validator source. This is one focused test, not a full checkout or combined suite.
 - No GitHub Actions run is available for this nested `Crossing-Unreal` workflow path. No Unreal Build/PIE, playable level or executable is claimed. No narrative content changed.
 - PR [#82](https://github.com/clawahmed-web/abshdy/pull/82) is open and unmerged.
+
+
+## Validator CLI duplicate-key failure regression — 2027-01-01
+- Extended `Tools/test_run_story_world_validation.py` with a malformed ChapterGraph fixture containing a duplicate root-level JSON key. The CLI must return 1, produce no stdout, print the concise duplicate-key validation error, and avoid a traceback.
+- Added `-S` to the test's child Python invocations so site-installed startup hooks cannot contaminate captured CLI stderr. This keeps the no-traceback assertion focused on the CLI process and its standard-library-only validator.
+- Test commit: `cc8a891a51e91a12ad54b5d009b060d0e4ba7629`; subprocess isolation correction: `60f0d1ebf06c3851c19252b855105ddcef4ecd53`.
+- Two negative CLI tests passed in an isolated harness using the fetched runner/validator/test logic. This is not a full Git checkout or full Tools suite. The positive 69-location test and all other Crossing tests were not run in that harness.
+- No GitHub Actions run is available for this nested project path. No Unreal Build/PIE, playable level, EXE or APK is claimed. No narrative content changed.
+- PR [#82](https://github.com/clawahmed-web/abshdy/pull/82) remains open and unmerged.
