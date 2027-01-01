@@ -9,6 +9,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from validate_story_world import MAX_CHAPTER_GRAPH_BYTES
+
 
 class StoryWorldValidationCliTests(unittest.TestCase):
     def test_cli_emits_json_report_with_all_planned_locations(self):
@@ -162,6 +164,40 @@ class StoryWorldValidationCliTests(unittest.TestCase):
             self.assertIn("Crossing validation failed:", completed.stderr)
             self.assertNotIn("Traceback", completed.stderr)
 
+
+    def test_cli_rejects_oversized_graph_before_json_parsing(self):
+        source_root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "Crossing-Unreal"
+            tools_dir = root / "Tools"
+            design_dir = root / "Design"
+            docs_dir = root / "Docs"
+            tools_dir.mkdir(parents=True)
+            design_dir.mkdir()
+            docs_dir.mkdir()
+            shutil.copyfile(
+                source_root / "Tools" / "run_story_world_validation.py",
+                tools_dir / "run_story_world_validation.py",
+            )
+            shutil.copyfile(
+                source_root / "Tools" / "validate_story_world.py",
+                tools_dir / "validate_story_world.py",
+            )
+            (design_dir / "ChapterGraph.json").write_bytes(
+                b" " * (MAX_CHAPTER_GRAPH_BYTES + 1)
+            )
+            (docs_dir / "WORLD_PLAN.md").write_text("", encoding="utf-8")
+            completed = subprocess.run(
+                [sys.executable, "-S", str(tools_dir / "run_story_world_validation.py")],
+                cwd=root,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(completed.returncode, 1)
+            self.assertEqual(completed.stdout, "")
+            self.assertIn("ChapterGraph JSON exceeds the 1000000-byte limit", completed.stderr)
+            self.assertNotIn("Traceback", completed.stderr)
 
     def test_cli_rejects_excessively_nested_json_without_traceback(self):
         source_root = Path(__file__).resolve().parents[1]

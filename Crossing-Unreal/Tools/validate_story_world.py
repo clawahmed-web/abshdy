@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+MAX_CHAPTER_GRAPH_BYTES = 1_000_000
 
 
 def _unique_object(pairs):
@@ -21,7 +22,17 @@ def _reject_nonstandard_constant(value):
 
 
 def load_graph_text(source):
-    """Reject duplicate keys and non-standard numeric constants in ChapterGraph JSON."""
+    """Load bounded ChapterGraph JSON with strict keys and numeric constants."""
+    if not isinstance(source, str):
+        raise ValueError("ChapterGraph JSON must be text")
+    try:
+        source_size = len(source.encode("utf-8"))
+    except UnicodeEncodeError as exc:
+        raise ValueError("ChapterGraph JSON is not valid UTF-8 text") from exc
+    if source_size > MAX_CHAPTER_GRAPH_BYTES:
+        raise ValueError(
+            f"ChapterGraph JSON exceeds the {MAX_CHAPTER_GRAPH_BYTES}-byte limit"
+        )
     try:
         return json.loads(source, object_pairs_hook=_unique_object,
                           parse_constant=_reject_nonstandard_constant)

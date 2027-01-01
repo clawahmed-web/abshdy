@@ -404,3 +404,12 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Start from PR #88 head `f5ff28166dff9351d5b3e71e23676ff058b5aa2a`.
 - Next useful repository-only hardening candidate: enforce a documented maximum ChapterGraph JSON input byte size before parsing and test oversized input through both loader and CLI. Preserve the existing positive 69-location gate.
 - Keep work inside `Crossing-Unreal/` except its repository-root CI workflow. Do not modify story content or assets.
+
+
+## ChapterGraph JSON byte limit — Patch continuation (2027-01-01)
+- Branch: `work/crossing-json-byte-limit-20270101`; stacked on the depth-guard PR #88 branch.
+- Added a 1,000,000-byte UTF-8 input ceiling, enforced in the loader and checked against file size by the CLI before reading.
+- Added loader boundary coverage (exactly 1,000,000 bytes accepted; 1,000,001 rejected) and an oversized CLI file regression.
+- Commits: loader `f370fabf6203f49e535982e447607c387beec003`; CLI pre-read guard `25d54d1ada9e78780d232fc0b25915e705d3503f`; loader test `b6b3ccf223ccc8f66f2159e83616d5ed2d98564f`; CLI test `967368620cbe081fc600a00de646928acef8171e`; handoff `4b6a01802b598a5ad1e832a33b56ad941ec4feda`.
+- Exact-head CI pending. No pass claimed.
+- Narrative and assets unchanged; no Unreal compile/PIE or packaged build claimed.
