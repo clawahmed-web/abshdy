@@ -6,8 +6,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON object key: " + key)
+        result[key] = value
+    return result
+
+
+def load_graph_text(source):
+    """Reject duplicate keys in untrusted ChapterGraph JSON at every depth."""
+    return json.loads(source, object_pairs_hook=_unique_object)
+
+
 def validate(graph, world):
-    scenes = re.findall(r'\(([A-Za-z][A-Za-z0-9]*)\)', world.split('## Deferred')[0])
+    scenes = re.findall(r'\\(([A-Za-z][A-Za-z0-9]*)\\)', world.split('## Deferred')[0])
     nodes = {n['id']: n for n in graph['nodes']}
     if len(nodes) != len(graph['nodes']) or len(scenes) != len(set(scenes)):
         raise ValueError('Duplicate node or scene')
@@ -39,6 +54,8 @@ def validate(graph, world):
     return {'paths': count, 'endings': sorted(endings), 'nodes': len(nodes),
             'planned_locations': len(scenes)}
 
+
 if __name__ == '__main__':
-    print(json.dumps(validate(json.loads((ROOT / 'Design/ChapterGraph.json').read_text(encoding='utf-8')),
-                              (ROOT / 'Docs/WORLD_PLAN.md').read_text(encoding='utf-8')), indent=2))
+    graph_path = ROOT / 'Design' / 'ChapterGraph.json'
+    graph = load_graph_text(graph_path.read_text(encoding='utf-8'))
+    print(json.dumps(validate(graph, (ROOT / 'Docs' / 'WORLD_PLAN.md').read_text(encoding='utf-8')), indent=2))
