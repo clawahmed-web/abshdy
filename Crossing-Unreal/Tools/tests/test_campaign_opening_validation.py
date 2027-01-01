@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import unittest
 
-from validate_campaign_opening import CampaignJsonSizeError, MAX_CAMPAIGN_JSON_BYTES, parse_campaign_json, validate_campaign
+from validate_campaign_opening import CampaignJsonEncodingError, CampaignJsonSizeError, MAX_CAMPAIGN_JSON_BYTES, parse_campaign_json, validate_campaign
 
 DATA = Path(__file__).parents[2] / "Design" / "CampaignOpening.json"
 
@@ -50,6 +50,10 @@ class CampaignOpeningValidationTests(unittest.TestCase):
         source = '{"payload":"' + ('x' * MAX_CAMPAIGN_JSON_BYTES) + '"}'
         with self.assertRaisesRegex(CampaignJsonSizeError, "exceeds"):
             parse_campaign_json(source)
+
+    def test_unpaired_surrogate_text_is_rejected_as_invalid_unicode(self):
+        with self.assertRaises(CampaignJsonEncodingError):
+            parse_campaign_json('{"payload":"\ud800"}')
 
     def test_multibyte_utf8_campaign_size_is_bounded_by_bytes(self):
         source = '{"payload":"' + ('é' * (MAX_CAMPAIGN_JSON_BYTES // 2 + 1)) + '"}'
