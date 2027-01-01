@@ -1,0 +1,56 @@
+import json
+import unittest
+from pathlib import Path
+
+from validate_campaign_opening import CampaignValidationError, load_campaign_text, validate_campaign
+
+
+class CampaignOpeningValidationTests(unittest.TestCase):
+    def test_current_approved_outline_is_structurally_valid(self):
+        path = Path(__file__).resolve().parents[1] / "Design" / "CampaignOpening.json"
+        counts = load_campaign_text(path.read_text(encoding="utf-8"))
+        self.assertEqual(counts["nodes"], 12)
+        self.assertEqual(counts["endings"], 1)
+        self.assertGreater(counts["pending"], 0)
+
+    def test_rejects_duplicate_ids_and_dangling_edges(self):
+        duplicate = {"version": 2, "status": "outline", "start": "a",
+                     "nodes": [{"id": "a", "ending": True}, {"id": "a", "ending": True}]}
+        with self.assertRaisesRegex(CampaignValidationError, "duplicate campaign node id"):
+            validate_campaign(duplicate)
+        dangling = {"version": 2, "status": "outline", "start": "a",
+                    "nodes": [{"id": "a", "next": "missing"}, {"id": "end", "ending": True}]}
+        with self.assertRaisesRegex(CampaignValidationError, "references missing node"):
+            validate_campaign(dangling)
+
+    def test_rejects_invalid_choice_shape_and_missing_start(self):
+        malformed = {"version": 2, "status": "outline", "start": "missing",
+                     "nodes": [{"id": "a", "choices": ["bad"]}, {"id": "end", "ending": True}]}
+        with self.assertRaises(CampaignValidationError):
+            validate_campaign(malformed)
+
+    def test_allows_explicit_pending_continuations_without_inventing_content(self):
+        campaign = {"version": 2, "status": "approved outline", "start": "a",
+                    "nodes": [{"id": "a", "next": "pending"},
+                              {"id": "pending", "status": "continuation pending"},
+                              {"id": "end", "ending": True}]}
+        counts = validate_campaign(campaign)
+        self.assertEqual(counts["pending"], 1)
+
+    def test_rejects_duplicate_json_keys_and_nonstandard_numbers(self):
+        for source in ('{"version":2,"version":2}', '{"version":2,"x":NaN}'):
+            with self.subTest(source=source), self.assertRaises(CampaignValidationError):
+                load_campaign_text(source)
+
+    def test_rejects_boolean_version_and_outgoing_ending_edges(self):
+        for campaign in (
+            {"version": True, "status": "x", "start": "a", "nodes": [{"id": "a", "ending": True}]},
+            {"version": 2, "status": "x", "start": "a",
+             "nodes": [{"id": "a", "ending": True, "next": "b"}, {"id": "b", "ending": True}]},
+        ):
+            with self.subTest(campaign=campaign), self.assertRaises(CampaignValidationError):
+                validate_campaign(campaign)
+
+
+if __name__ == "__main__":
+    unittest.main()
