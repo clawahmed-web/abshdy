@@ -333,3 +333,9 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Added regression cases in Tools/test_validate_story_world_json.py.
 - Handoff: Docs/HANDOFF_2027-01-01_STRICT_JSON_CONSTANTS.md.
 - Exact-head Python tests and CLI remain unrun in this environment; no acceptance claim. Unreal Build/PIE remains unrun.
+
+
+## Validator CLI regression — 2027-01-01
+- Added `Tools/test_run_story_world_validation.py` to exercise the CLI against the repository's existing ChapterGraph and World Plan, asserting JSON output, 13 graph nodes, five endings, positive path count and exactly 69 planned locations.
+- The CLI and existing JSON loader tests were executed in an isolated temporary harness reconstructed from exact GitHub file contents at prior CLI HEAD `37809451f4a6540c01fae04135827945ecebd3db`: CLI exit 0 with 69 planned locations; JSON loader suite 4/4 passed. The managed container could not clone GitHub due DNS, so this is not a repository checkout or GitHub Actions run. No Unreal build/PIE was run.
+- No narrative content changed. All new repository files remain inside `Crossing-Unreal/`.
