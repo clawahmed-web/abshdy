@@ -289,3 +289,10 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Source SHA: `ec9ce4a009867cc42101a31b6043589da5620cd0`; test SHA: `095541b4dc511316fa7356b7f27ac90af34821ae`.
 - Tests were not executed. A direct clone attempt failed because github.com DNS resolution was unavailable; the existing in-repository workflow is not a Python ChapterGraph validator. No CI, Unreal compile, map generation or PIE result is claimed.
 - No narrative content, dialogue, choices, campaign events or locations were changed. Work is based directly on `crossing-unreal` and remains inside `Crossing-Unreal/`.
+
+
+## Validator follow-up — world location extraction (2027-01-01)
+- Inspection found the location regex was over-escaped and therefore looked for literal backslashes before parentheses, while `Docs/WORLD_PLAN.md` uses ordinary `(LocationId)` tokens.
+- Corrected the regex in `Tools/validate_story_world.py` and extended the existing ChapterGraph regression to assert all 69 planned location identifiers are extracted.
+- Source fix commit: `24f696ca3ef3693846412e411ca4c3d2b0e520d0`; regression commit: pending; no test or CI execution is claimed.
+- Resume: run the validator unit test and CLI against the checked-in graph; fix any graph/data mismatch before continuing Opening Demo systems. All work remains within Crossing-Unreal/; no narrative content changed.
