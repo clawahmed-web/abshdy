@@ -37,3 +37,21 @@ internal class NetworkModePolicy(private val available:Boolean) {
     fun allows(serviceEnabled:Boolean):Boolean = available && online && serviceEnabled
     val label:String get()=if(!available)"Offline (no Internet permission)" else if(online)"Online tools enabled" else "Offline (local chat)"
 }
+
+/** Short bilingual copy shared by the compact dialog and screen-reader summary. */
+internal object NetworkModeUiPolicy {
+    fun dialogExplanation(online:Boolean):String =
+        (if(online) "Online tools are available only after separate service opt-in."
+         else "Offline: chat and the local model continue to work on this device.") +
+        "\n" +
+        "المحادثة والنموذج محليان في الوضعين. أدوات الإنترنت تحتاج تفعيلًا منفصلًا."
+
+    fun dashboardDescription(available:Boolean,online:Boolean):String = when {
+        !available -> "Network mode: offline; this build has no Internet permission. وضع عدم الاتصال؛ لا يوجد إذن إنترنت."
+        online -> "Network mode: online tools available; each service still needs separate opt-in. أدوات الإنترنت متاحة، وكل خدمة تحتاج تفعيلًا منفصلًا."
+        else -> "Network mode: offline; local chat remains available. وضع عدم الاتصال؛ المحادثة المحلية متاحة."
+    }
+
+    const val offlineStatus = "Offline — تم إلغاء الاتصال المباشر / Direct network disabled"
+    const val onlineStatus = "Online tools enabled — المحادثة لا تزال محلية"
+}

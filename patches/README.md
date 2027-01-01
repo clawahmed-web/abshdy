@@ -1,4 +1,4 @@
-## PATCH-099 — offline/online transition tests (candidate; exact-head CI pending)
+## PATCH-100 — accessible bilingual network-mode status (candidate; exact-head CI pending)\n\nAdds concise bilingual network-mode dialog copy and explicit screen-reader descriptions for unavailable, offline and online-tools states. The dashboard exposes the network state separately from visual text; the dialog retains scrollable message behavior on small screens. Two JVM tests cover copy and state descriptions. TalkBack, font scaling, RTL and physical narrow-screen review remain open. See [PATCH-100.md](PATCH-100.md).\n\n## PATCH-099 — offline/online transition tests (exact-head CI verified)
 
 Adds a testable master-mode transition that clears the direct-web and peer-bridge grants on Offline selection, then proves returning Online does not silently restore them. The actual Offline button uses the same transition helper and retains active request cancellation/peer disconnect. Six JVM tests cover unavailable builds, independent grants, session reset and labels. Exact-head Android CI pending; no emulator or physical handset QA claimed.
 
@@ -208,8 +208,8 @@ Inserted [PATCH-068-A](PATCH-068-A.md): [~] Android local voice foundation; CI a
 96. [ ] Android emulator smoke test.
 97. [ ] Physical-device HTTPS test.
 98. [~] PWA manifest and shell cache.
-99. [~] Offline/online behavior tests; six JVM policy cases added in PATCH-099, exact-head CI pending.
-100. [ ] Accessibility and small-screen QA.
+99. [x] Offline/online behavior tests; six JVM policy cases passed in exact-head CI run 53165673953, including strict no-INTERNET and unified APK checks.
+100. [~] Bilingual network-mode copy and screen-reader descriptions added with JVM coverage in PATCH-100; TalkBack, font scaling, RTL and physical small-screen QA remain.
 
 ## Testing, docs, packaging, and sync (101–120)
 

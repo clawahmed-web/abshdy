@@ -68,4 +68,27 @@ class NetworkModePolicyTest {
         available.select(true)
         assertEquals("Online tools enabled",available.label)
     }
+    @Test fun dialogCopyIsCompactBilingualAndExplainsLocalChat() {
+        val offline=NetworkModeUiPolicy.dialogExplanation(false)
+        val online=NetworkModeUiPolicy.dialogExplanation(true)
+        assertTrue(offline.contains("Offline"))
+        assertTrue(offline.contains("المحادثة"))
+        assertTrue(online.contains("separate service opt-in"))
+        assertTrue(online.contains("المحادثة"))
+        assertTrue(offline.length < 220)
+        assertTrue(online.length < 220)
+    }
+
+    @Test fun dashboardAccessibilityDescriptionDistinguishesNetworkStates() {
+        val unavailable=NetworkModeUiPolicy.dashboardDescription(false,false)
+        val offline=NetworkModeUiPolicy.dashboardDescription(true,false)
+        val online=NetworkModeUiPolicy.dashboardDescription(true,true)
+        assertTrue(unavailable.contains("no Internet permission"))
+        assertTrue(offline.contains("local chat remains available"))
+        assertTrue(online.contains("separate opt-in"))
+        assertTrue(unavailable.contains("لا يوجد إذن إنترنت"))
+        assertTrue(offline.contains("المحادثة المحلية متاحة"))
+        assertTrue(online.contains("تفعيلًا منفصلًا"))
+    }
+
 }

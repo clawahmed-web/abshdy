@@ -544,8 +544,7 @@ class LocalChatActivity : Activity() {
     private fun showNetworkMode() {
         if(!BuildConfig.DIRECT_WEB_AVAILABLE)return
         AlertDialog.Builder(this).setTitle("وضع الاتصال / Connection mode")
-            .setMessage((if(networkMode.online)"Online tools enabled" else "Offline — local chat")+
-                "\n\nالمحادثة والنموذج يعملان محليًا في الوضعين. أدوات ويكيبيديا وربط المساعدين تحتاج تفعيلًا إضافيًا وتأكيد كل طلب. فتح المتصفح والتطبيقات الأخرى يدويًا منفصل عن هذا المفتاح. / Local chat in both modes; direct tools require separate consent. External app/browser handoff is separate.")
+            .setMessage(networkMode.label+"\n\n"+NetworkModeUiPolicy.dialogExplanation(networkMode.online))
             .setNegativeButton("إلغاء / Cancel",null)
             .setNeutralButton("Offline"){_,_->
                 val selection=networkMode.selectWithServiceGrants(
@@ -558,11 +557,11 @@ class LocalChatActivity : Activity() {
                     .putBoolean("peer_bridge_enabled",selection.peerBridgeEnabled)
                     .apply()
                 directWikiClient?.cancel();disconnectPeer()
-                status.text="Offline — تم إلغاء الاتصال المباشر / Direct network disabled";refreshDashboard()
+                status.text=NetworkModeUiPolicy.offlineStatus;refreshDashboard()
             }
             .setPositiveButton("Online tools"){_,_->
                 networkMode.select(true)
-                status.text="Online tools enabled — المحادثة لا تزال محلية";refreshDashboard()
+                status.text=NetworkModeUiPolicy.onlineStatus;refreshDashboard()
                 showIntegrationSettings()
             }.show()
     }
@@ -1080,6 +1079,7 @@ class LocalChatActivity : Activity() {
         if(!::dashboardState.isInitialized)return
         val current=AvatarPolicy.state(busy,inference,voicePhase)
         dashboardState.text="الحالة / State: "+current.label+"\n"+networkMode.label
+        dashboardState.contentDescription=NetworkModeUiPolicy.dashboardDescription(BuildConfig.DIRECT_WEB_AVAILABLE,networkMode.online)
         dashboardModel.text=DashboardPolicy.readiness(model.isFile,isRecommendedTextOnlyModel()).label
         dashboardMessages.text="رسائل الجلسة المحلية / Local messages: "+history.size.coerceAtMost(40)
         val allowed=DashboardPolicy.canOfferVision(model.isFile,isRecommendedTextOnlyModel(),busy)
