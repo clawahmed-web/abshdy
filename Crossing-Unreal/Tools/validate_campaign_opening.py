@@ -121,6 +121,8 @@ def load_campaign_text(source: str) -> dict[str, int]:
                                   CampaignValidationError(f"non-standard JSON constant: {value}")))
     except json.JSONDecodeError as exc:
         raise CampaignValidationError(f"invalid campaign JSON: {exc.msg}") from exc
+    except RecursionError as exc:
+        raise CampaignValidationError("campaign JSON nesting exceeds the parser limit") from exc
     return validate_campaign(campaign)
 
 
