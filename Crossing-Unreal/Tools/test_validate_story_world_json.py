@@ -17,6 +17,12 @@ class ChapterGraphJsonTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Duplicate JSON object key"):
                     load_graph_text(source)
 
+    def test_rejects_non_object_json_roots(self):
+        for source in ("null", "[]", '"chapter-graph"', "1", "true"):
+            with self.subTest(source=source):
+                with self.assertRaisesRegex(ValueError, "ChapterGraph JSON root must be an object"):
+                    load_graph_text(source)
+
     def test_accepts_unique_keys(self):
         self.assertEqual(load_graph_text('{"start":"arrival","nodes":[]}'),
                          {"start": "arrival", "nodes": []})
