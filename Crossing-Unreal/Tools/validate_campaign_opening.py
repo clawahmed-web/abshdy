@@ -9,6 +9,13 @@ from typing import Any
 
 
 
+MAX_CAMPAIGN_JSON_BYTES = 1_000_000
+
+
+class CampaignJsonSizeError(ValueError):
+    """Raised when campaign input exceeds the bounded parser budget."""
+
+
 class DuplicateJsonKeyError(ValueError):
     """Raised when campaign JSON contains an ambiguous duplicate object key."""
 
@@ -40,7 +47,11 @@ def _parse_finite_float(value: str) -> float:
 
 
 def parse_campaign_json(source: str) -> Any:
-    """Parse strict JSON while rejecting duplicate keys and non-finite tokens."""
+    """Parse strict bounded JSON while rejecting ambiguous and non-finite input."""
+    if not isinstance(source, str):
+        raise TypeError("campaign JSON source must be text")
+    if len(source.encode("utf-8")) > MAX_CAMPAIGN_JSON_BYTES:
+        raise CampaignJsonSizeError(f"campaign JSON exceeds {MAX_CAMPAIGN_JSON_BYTES} bytes")
     return json.loads(
         source,
         object_pairs_hook=_unique_object,
@@ -127,7 +138,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         data = parse_campaign_json(args.campaign.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError, DuplicateJsonKeyError, NonStandardJsonConstantError) as exc:
+    except (OSError, json.JSONDecodeError, DuplicateJsonKeyError, NonStandardJsonConstantError, CampaignJsonSizeError) as exc:
         print(f"ERROR: cannot read campaign JSON: {type(exc).__name__}")
         return 2
     errors = validate_campaign(data)
