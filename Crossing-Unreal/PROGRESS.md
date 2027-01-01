@@ -288,3 +288,10 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Added six regressions covering current outline, duplicate IDs/JSON keys, dangling edges, invalid choices, pending continuations, boolean version and non-standard JSON numbers.
 - Narrative, dialogue, events, choice meaning, assets and other repositories were not modified.
 - Implementation commit: `5700c9664120730144d314e2a4530c3caf917cb5`. The six tests are committed but NOT RUN in this session; run commands are in `Docs/HANDOFF_2027-01-01_CAMPAIGN_OPENING_VALIDATOR.md`. Unreal compile/PIE and packaged builds remain untested.
+
+
+## Campaign validator boundary regressions (candidate; CI pending)
+- Added coverage for oversized campaign text, invalid Unicode surrogates, and unsupported root/node fields.
+- No story or dialogue content changed.
+- Exact-head campaign-outline workflow pending. Unreal compile/PIE/package acceptance remains unverified.
+- See `Docs/HANDOFF_2027-01-01_CAMPAIGN_VALIDATOR_BOUNDARY_TESTS.md`.
