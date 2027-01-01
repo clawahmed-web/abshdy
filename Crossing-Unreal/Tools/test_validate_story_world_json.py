@@ -28,6 +28,7 @@ class ChapterGraphJsonTests(unittest.TestCase):
         result = validate(graph, world)
         self.assertEqual(result["endings"], sorted(graph["endingLabels"]))
         self.assertGreater(result["paths"], 0)
+        self.assertEqual(result["planned_locations"], 69)
 
 
 if __name__ == "__main__":
