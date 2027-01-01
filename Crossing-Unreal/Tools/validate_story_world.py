@@ -34,10 +34,13 @@ def load_graph_text(source):
             f"ChapterGraph JSON exceeds the {MAX_CHAPTER_GRAPH_BYTES}-byte limit"
         )
     try:
-        return json.loads(source, object_pairs_hook=_unique_object,
-                          parse_constant=_reject_nonstandard_constant)
+        graph = json.loads(source, object_pairs_hook=_unique_object,
+                           parse_constant=_reject_nonstandard_constant)
     except RecursionError as exc:
         raise ValueError("ChapterGraph JSON nesting exceeds the supported limit") from exc
+    if not isinstance(graph, dict):
+        raise ValueError("ChapterGraph JSON root must be an object")
+    return graph
 
 
 def validate(graph, world):
