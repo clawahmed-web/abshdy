@@ -446,4 +446,5 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Direct malformed-shape tests and CLI no-traceback regression added.
 - Implementation: `1ec1140f6c8cc4e713271f158c7bbd765c5e9931`; direct tests: `a17b33be63ddfd1f4934aad459fae5c5e641c40a`, `3f7900a43487442c9eae9ce7fff75d0357810c47`; CLI test: `012235e57e27c10e86be04f8fb6437fe90cae1f1`.
 - Handoff: `Docs/HANDOFF_2027-01-01_VALIDATOR_DOCUMENT_SHAPE.md` (commit `0c12fea0afb2bf3e9934c04c4ae84b2629afc9e9`).
-- Exact-head validator CI pending. Narrative and assets unchanged; no Unreal compile/PIE or packaged build claimed.
+- Exact-head validator push CI [run 53161034911](https://github.com/clawahmed-web/abshdy/actions/runs/53161034911) passed on code/test commit `012235e57e27c10e86be04f8fb6437fe90cae1f1`: 11 validator tests and 9 CLI tests passed; the 69-location acceptance gate passed (13 nodes, 24 paths, 5 endings).
+- Narrative and assets unchanged; no Unreal compile/PIE or packaged build claimed.
