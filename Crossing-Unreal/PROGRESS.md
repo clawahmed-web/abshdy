@@ -374,3 +374,12 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - The new case passed in an isolated harness using fetched CLI/validator logic: exit 1, empty stdout, concise validation error, no traceback. This is not a full checkout or full Tools suite.
 - Handoff: `Docs/HANDOFF_2027-01-01_VALIDATOR_CLI_MALFORMED_JSON.md`.
 - No narrative or asset content changed. No Unreal Build/PIE, playable level, EXE or APK is claimed.
+
+
+## Validator CLI invalid UTF-8 failure regression — 2027-01-01
+- Added a negative CLI test with invalid UTF-8 bytes in ChapterGraph.json.
+- Requires exit 1, empty stdout, concise `Crossing validation failed:` stderr and no traceback.
+- Test commit: `f98acf171f6c71a089ce1852a57be28212afe9a1`.
+- Exact full Tools suite remains unrun from a real checkout; no nested GitHub Actions run is available. No Unreal Build/PIE, playable level, EXE or APK claimed.
+- Handoff: `Docs/HANDOFF_2027-01-01_VALIDATOR_CLI_INVALID_UTF8.md`.
+- No narrative or asset content changed; all work remains inside Crossing-Unreal/.
