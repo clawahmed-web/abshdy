@@ -436,3 +436,6 @@ Adds a read-only diagnostic that classifies lock metadata without removing it, e
 - Bound owner metadata to 16 KiB to avoid unbounded reads.
 - Add filesystem tests for symlinked owner metadata and oversized records.
 - Exact-head CI pending. No lock deletion, stale-owner inference or automatic recovery. See [PATCH-096.md](PATCH-096.md).
+
+
+- **PATCH-102:** Extend the browser QA smoke suite with keyboard focus visibility and a 280px narrow-phone viewport. See [PATCH-102](PATCH-102.md).
