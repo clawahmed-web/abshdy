@@ -22,3 +22,13 @@
 4. Keep all implementation under Crossing-Unreal/ and leave story writing to the user.
 
 Do not merge stacked PRs independently or without explicit approval.
+
+## Current checkpoint — bounded campaign JSON input
+- Branch: `work/crossing-campaign-input-size-bound-20270101`
+- Exact source/test SHA: `502d16bafa6ebc4e20aef4f20fde7a9aca206d2f`
+- `parse_campaign_json` now rejects UTF-8 input larger than 1,000,000 bytes before decoding; the budget is byte-based, not character-count based.
+- Added regressions for oversized ASCII and multibyte UTF-8 input.
+- No CampaignOpening graph, chapter graph, world, dialogue, or narrative content changed.
+- No Actions run is configured/returned for this exact head. Tests were not executed in this run. Unreal compile/PIE and playable Opening Demo remain unverified.
+
+Resume: run `PYTHONPATH=Tools python -m unittest discover -s Tools/tests -p 'test_campaign_opening_validation.py'` from `Crossing-Unreal/`; fix failures before continuing Opening Demo map/asset preflight. PR [#70](https://github.com/clawahmed-web/abshdy/pull/70) is stacked on PR #69 and remains unmerged.
