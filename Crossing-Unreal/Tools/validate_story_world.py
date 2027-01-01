@@ -16,9 +16,14 @@ def _unique_object(pairs):
     return result
 
 
+def _reject_nonstandard_constant(value):
+    raise ValueError("Non-standard JSON numeric constant: " + value)
+
+
 def load_graph_text(source):
-    """Reject duplicate keys in untrusted ChapterGraph JSON at every depth."""
-    return json.loads(source, object_pairs_hook=_unique_object)
+    """Reject duplicate keys and non-standard numeric constants in ChapterGraph JSON."""
+    return json.loads(source, object_pairs_hook=_unique_object,
+                      parse_constant=_reject_nonstandard_constant)
 
 
 def validate(graph, world):
