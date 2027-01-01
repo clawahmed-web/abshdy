@@ -289,3 +289,25 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Source SHA: `ec9ce4a009867cc42101a31b6043589da5620cd0`; test SHA: `095541b4dc511316fa7356b7f27ac90af34821ae`.
 - Tests were not executed. A direct clone attempt failed because github.com DNS resolution was unavailable; the existing in-repository workflow is not a Python ChapterGraph validator. No CI, Unreal compile, map generation or PIE result is claimed.
 - No narrative content, dialogue, choices, campaign events or locations were changed. Work is based directly on `crossing-unreal` and remains inside `Crossing-Unreal/`.
+
+
+## Validator follow-up — world location extraction (2027-01-01)
+- Inspection found the location regex was over-escaped and therefore looked for literal backslashes before parentheses, while `Docs/WORLD_PLAN.md` uses ordinary `(LocationId)` tokens.
+- Corrected the regex in `Tools/validate_story_world.py` and extended the existing ChapterGraph regression to assert all 69 planned location identifiers are extracted.
+- Source fix commit: `24f696ca3ef3693846412e411ca4c3d2b0e520d0`; regression commit: pending; no test or CI execution is claimed.
+- Resume: run the validator unit test and CLI against the checked-in graph; fix any graph/data mismatch before continuing Opening Demo systems. All work remains within Crossing-Unreal/; no narrative content changed.
+
+
+## Validator workflow execution checkpoint — 2027-01-01
+- Updated `Crossing-Unreal/.github/workflows/validator-tests.yml` to include push events for `work/crossing-*` branches, retaining PR path filters and manual dispatch.
+- Workflow commit: `e1206ee7977ea113402da7c4f65179db68c83613`.
+- GitHub Actions lookup for that exact push SHA returned no run. Do not treat the workflow as executed; check Actions after this commit and, if no run appears, use the workflow dispatch UI once the workflow is available on a dispatchable branch.
+- Existing world regex correction and 69-location regression remain unexecuted. No narrative data changed; no Unreal build/PIE or playable demo claim.
+
+
+## Validator execution gate — 2027-01-01
+- Current source branch before this handoff: `0df153120e807a3aeb0bf6caac7fc1f637177d07`.
+- The location-regex correction and 69-location regression are committed but remain unexecuted on this SHA.
+- `Crossing-Unreal/.github/workflows/validator-tests.yml` is nested and therefore is not discovered by GitHub Actions. A repository-root workflow would violate the current Crossing-Unreal-only scope; no CI pass is claimed.
+- Handoff: `Docs/HANDOFF_2027-01-01_VALIDATOR_EXECUTION_GATE.md` (commit `b40087db4569bd05785dace6d275b45702a0db5b`).
+- Resume by running the documented Python unittest and validator CLI, recording exact SHA and output. No Unreal build/PIE/playable demo claim.
