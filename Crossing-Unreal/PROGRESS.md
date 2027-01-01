@@ -383,3 +383,11 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Exact full Tools suite remains unrun from a real checkout; no nested GitHub Actions run is available. No Unreal Build/PIE, playable level, EXE or APK claimed.
 - Handoff: `Docs/HANDOFF_2027-01-01_VALIDATOR_CLI_INVALID_UTF8.md`.
 - No narrative or asset content changed; all work remains inside Crossing-Unreal/.
+
+
+## Validator CLI — excessive JSON nesting guard (2027-01-01)
+- ChapterGraph JSON parsing now converts parser RecursionError from deeply nested input into a concise validation error handled by the existing CLI failure path.
+- Added direct loader and CLI regressions requiring exit code 1, empty stdout, the concise validation prefix/message, and no traceback.
+- Source/test commits: `36ffcfc566e701b62444b5662bed1e936585b006`, `b9230d257b435164380218251bc53c77e513a9b9`, `4a0f95c41ae7a8fe44bbbdd13e5f90225960dcbb`.
+- Tests have not been run from a real checkout in this session; no nested GitHub Actions workflow is available for Crossing-Unreal. UE compile/PIE and packaged build remain unclaimed.
+- Resume: run focused CLI and full Tools unittest suites, then verify the positive 69-location gate. Narrative and assets unchanged.
