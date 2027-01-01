@@ -15,7 +15,7 @@ class StoryWorldValidationCliTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         runner = root / "Tools" / "run_story_world_validation.py"
         completed = subprocess.run(
-            [sys.executable, str(runner)],
+            [sys.executable, "-S", str(runner)],
             cwd=root,
             capture_output=True,
             text=True,
@@ -51,7 +51,7 @@ class StoryWorldValidationCliTests(unittest.TestCase):
             )
             (docs_dir / "WORLD_PLAN.md").write_text("", encoding="utf-8")
             completed = subprocess.run(
-                [sys.executable, str(tools_dir / "run_story_world_validation.py")],
+                [sys.executable, "-S", str(tools_dir / "run_story_world_validation.py")],
                 cwd=root,
                 capture_output=True,
                 text=True,
@@ -85,7 +85,7 @@ class StoryWorldValidationCliTests(unittest.TestCase):
                 design_dir / "ChapterGraph.json",
             )
             completed = subprocess.run(
-                [sys.executable, str(tools_dir / "run_story_world_validation.py")],
+                [sys.executable, "-S", str(tools_dir / "run_story_world_validation.py")],
                 cwd=root,
                 capture_output=True,
                 text=True,
