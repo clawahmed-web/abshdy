@@ -14,3 +14,9 @@ Run the focused Python test with `python -S -m unittest Crossing-Unreal/Tools/te
 
 ## Resume
 Run the complete Crossing Python tool/test suite where available, then resume the opening-demo technical work without authoring story scenes or dialogue. Unreal Engine availability and visual playtest remain unverified.
+
+## Verification update
+- Ran an isolated Python CLI harness using the same validator and runner logic at the new malformed constant case.
+- Observed exit code 1, empty stdout, and stderr: `Crossing validation failed: Non-standard JSON numeric constant: NaN`; no traceback.
+- This is an isolated harness, not a full checkout or full project test suite. No nested GitHub Actions run was returned.
+- Final documentation head is tracked by the branch; Unreal remains unbuilt and the opening demo is not claimed playable.
