@@ -1,0 +1,34 @@
+"""Duplicate-key safety checks for the current ChapterGraph JSON loader."""
+import unittest
+from pathlib import Path
+
+from validate_story_world import load_graph_text, validate
+
+
+class ChapterGraphJsonTests(unittest.TestCase):
+    def test_rejects_duplicate_keys_at_root_and_nested_depths(self):
+        sources = (
+            '{"version":1,"version":2}',
+            '{"nodes":[{"id":"arrival","id":"other"}]}',
+            '{"metadata":{"flags":{"safe":true,"safe":false}}}',
+        )
+        for source in sources:
+            with self.subTest(source=source):
+                with self.assertRaisesRegex(ValueError, "Duplicate JSON object key"):
+                    load_graph_text(source)
+
+    def test_accepts_unique_keys(self):
+        self.assertEqual(load_graph_text('{"start":"arrival","nodes":[]}'),
+                         {"start": "arrival", "nodes": []})
+
+    def test_existing_chapter_graph_still_parses_and_validates(self):
+        root = Path(__file__).resolve().parents[1]
+        graph = load_graph_text((root / "Design" / "ChapterGraph.json").read_text(encoding="utf-8"))
+        world = (root / "Docs" / "WORLD_PLAN.md").read_text(encoding="utf-8")
+        result = validate(graph, world)
+        self.assertEqual(result["endings"], sorted(graph["endingLabels"]))
+        self.assertGreater(result["paths"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
