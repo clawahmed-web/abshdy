@@ -281,3 +281,12 @@ Visual inspection of the eight actual renders rejects the current candidate: the
 
 ## Khaled visual correction loop — real-source Blender CI remains green; candidate still not accepted
 Extended the provisional outfit with a reversible inner-linen insert shaped to the vest's triangular opening and revised the hair shell to reduce its forehead overhang while retaining swept crown/temple strands. Each revision was rebuilt against the actual pinned Rocketbox FBX and seven 4K textures using Blender 4.0.2; the latest full pipeline run 50508570703 succeeded, including eight renders and a real FBX export with all seven maps embedded. Latest source head at this checkpoint: `833d22f34d7c8cc7af1f39f2cf0a9da2aa4e07b0`. Latest evidence artifact 17317129239. Visual inspection of the latest eight renders: the insert now follows the opening better but remains a visible provisional panel; the hair still reads too much like a cap in side profile, and the original short-sleeve source silhouette remains. This is not final character art. Keep `approved=false`, do not import into Unreal or replace the current playable placeholder. Next: replace the cap-like hair shell with a fitted hairstyle and improve torso/sleeve silhouette; rerender all eight views before any promotion. Story and OpeningDemo remain unchanged.
+
+
+## 2027-01-01 continuation handoff
+- Added `Docs/HANDOFF_2027-01-01_opening-demo-continuation.md` on a separate documentation branch created from `crossing-unreal`.
+- Reconciled the current opening-demo acceptance boundary: the recorded user Windows screenshot confirms a prior Development preview, but does not identify its exact source SHA or prove full movement, route, save/reload, or packaged acceptance.
+- The latest Khaled review remains unapproved because torso coverage and hair silhouette are still defective. No promotion/import is authorized by the existing evidence.
+- No gameplay source, narrative content, assets, or Unreal project files changed in this documentation checkpoint. No Unreal build, PIE, Blender, or Windows runtime test was run.
+- Next: identify the exact SHA of the last user-confirmed Windows build, preserve it as rollback baseline, then execute a focused movement/camera/canal-home/F5-F9 acceptance pass on Windows UE5.9. Continue character visual correction separately and preserve `approved=false`.
+- Handoff commit: `e2c2e6ed3c4ba0ab7cb555eaa4c3af4e9c8d51d1`.
