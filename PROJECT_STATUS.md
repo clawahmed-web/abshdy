@@ -1,3 +1,7 @@
+## PATCH-068-R2 — local voice diagnostics (CI verified)
+
+R2 extends the R1 local report with TextToSpeech initialization outcome, installed offline Arabic/English voice availability, selected voice locale, active recognizer state, and compact last recognition/speech issue codes. No transcript, audio, credentials, or automatic network transmission is included. Exact-head GitHub Actions run [53146180198](https://github.com/clawahmed-web/abshdy/actions/runs/53146180198) passed on `35a5d8aec2449d77b424e0791774cac420b18d1f`: Node tests and Android debug/unified preview build/test passed. Preview publication was skipped because this branch is not develop. No physical handset, STT, or TTS playback is claimed. R1's reported basic chat/voice failures remain unresolved pending the copied diagnostics report from the failing handset.
+
 ## PATCH-068-R2 — local voice diagnostics (CI pending)
 
 R2 extends the R1 local report with TextToSpeech initialization outcome, installed offline Arabic/English voice availability, selected voice locale, active recognizer state, and compact last recognition/speech issue codes. No transcript, audio, credentials, or automatic network transmission is included. Source reviewed; exact-head CI pending. No physical handset, STT, or TTS playback is claimed. R1's reported basic chat/voice failures remain unresolved pending the copied report from the failing handset.
