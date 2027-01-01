@@ -381,3 +381,8 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Handoff: `Docs/HANDOFF_2027-01-01_NONSTANDARD_JSON_CLI.md`.
 - No narrative content changed. No Unreal build/PIE or playable opening demo is claimed.
 - Resume: run the complete Python tool/test suite; then continue only with technical opening-demo systems and preserve the user-authored story.
+
+### Verification update — non-standard JSON CLI regression
+- Isolated Python harness passed the NaN rejection contract: exit 1, empty stdout, concise stderr, no traceback.
+- This is not a full checkout or full Crossing test-suite result; no nested GitHub Actions run was available.
+- No Unreal build/PIE or playable demo is claimed.
