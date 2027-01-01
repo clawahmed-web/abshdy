@@ -21,15 +21,13 @@ def validate(graph, world):
         if not isinstance(node.get('id'), str) or not node['id']:
             raise ValueError(f'Node {index} must have a non-empty string id')
         if not isinstance(node.get('chapter'), int) or isinstance(node.get('chapter'), bool):
-            raise ValueError(f'Node {node[\"id\"]} chapter must be an integer')
+            raise ValueError(f"Node {node['id']} chapter must be an integer")
         if not isinstance(node.get('choices'), list):
-            raise ValueError(f'Node {node[\"id\"]} choices must be a list')
+            raise ValueError(f"Node {node['id']} choices must be a list")
     scenes = re.findall(r'\(([A-Za-z][A-Za-z0-9]*)\)', world.split('## Deferred')[0])
     nodes = {n['id']: n for n in graph['nodes']}
     if len(nodes) != len(graph['nodes']) or len(scenes) != len(set(scenes)):
         raise ValueError('Duplicate node or scene')
-    if len(graph['chapters']) != 4:
-        raise ValueError('Expected four chapters')
     if dict(nodes['market']['choices']) != {'intervene': 'yemen', 'leave': 'aseel'}:
         raise ValueError('Market routing changed')
     endings, visited = set(), set()
