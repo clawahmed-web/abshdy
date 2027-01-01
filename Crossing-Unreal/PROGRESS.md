@@ -288,3 +288,10 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Source commit: `b16b819d9284ff317ba87b68f41ff561d3f68e05`; test commit: `3c932fdf6b1411c66e5ec675aa3219cddbd7f04b`.
 - Test execution was not possible in this environment: direct Git clone failed because github.com DNS resolution was unavailable. No CI run observed for this branch yet; no Unreal compile/PIE claim.
 - This work is based directly on `crossing-unreal` and changes only `Crossing-Unreal/`. Narrative data was not edited.
+
+
+## Validator syntax repair and CI enablement — 2027-01-01
+- Corrected two f-string expressions that used escaped quotes inside expression brackets and would fail Python parsing on supported interpreters.
+- Added a scoped GitHub Actions workflow for the malformed-data tests and current graph/world validator. This does not imply Unreal compile or PIE.
+- Exact-head workflow result is pending. Work remains within `Crossing-Unreal/` plus the repository workflow required to run its validator.
+- Resume: inspect CI logs; repair any data/schema failure before further changes. Do not write story scenes or dialogue.
