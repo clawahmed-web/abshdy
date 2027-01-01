@@ -182,7 +182,7 @@ class StoryWorldValidationCliTests(unittest.TestCase):
                 tools_dir / "validate_story_world.py",
             )
             (design_dir / "ChapterGraph.json").write_text(
-                "[" * 2000 + "0" + "]" * 2000, encoding="utf-8"
+                "[" * 10000 + "0" + "]" * 10000, encoding="utf-8"
             )
             (docs_dir / "WORLD_PLAN.md").write_text("", encoding="utf-8")
             completed = subprocess.run(
