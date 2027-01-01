@@ -303,3 +303,11 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Added regressions for malformed choice pairs, missing targets, invalid start and missing scenes, plus a contract test against the existing user-authored ChapterGraph and WORLD_PLAN.
 - No story data, dialogue, choices or events were authored or changed. The legacy graph remains a preserved prototype; Campaign V2 remains the approved narrative direction.
 - Source and test commits are recorded in the handoff. No local Python or Unreal execution is claimed; this branch has no permitted in-scope CI workflow. Run the documented unittest command before accepting the change.
+
+
+## ChapterGraph duplicate-key rejection — 2027-01-01
+- Added a strict JSON object-pairs hook to the ChapterGraph loader. Duplicate keys are rejected at the root and at any nested object instead of being silently overwritten by the standard JSON parser.
+- Added regression cases for duplicate root, node-object and nested metadata keys, plus a unique-key control.
+- Source commit: `da791aa96f661d8c98c35fc8b9d75a87a1a2f279`; regression commit: `f2add6b80d022a45fa4e2ca199621b51777c9d0d`.
+- Tests were not executed in this run. The permitted scope is limited to `Crossing-Unreal/`; the existing repository workflow is a Blender smoke workflow and does not run this Python data validator. No CI, Unreal compile, map generation or PIE result is claimed.
+- No user-authored story content, dialogue, choices, campaign events or world locations were changed.
