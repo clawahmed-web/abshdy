@@ -439,3 +439,11 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Handoff: `Docs/HANDOFF_2027-01-01_VALIDATOR_OBJECT_ROOT.md` (commit `05d78fd35001efbc952485cd1c2bbb2836af29fe`).
 - Exact-head root validator CI [run 53160171198](https://github.com/clawahmed-web/abshdy/actions/runs/53160171198) passed on code/test SHA `63cd1f21870316ef5cc5c6d1e71e858326aaeb09`: loader and CLI regression suites passed, and the 69-location acceptance gate passed (13 nodes, 24 paths, 5 endings).
 - Narrative and assets unchanged; no Unreal compile/PIE or packaged build claimed.
+
+
+## ChapterGraph document-shape validation — 2027-01-01
+- Added fail-closed checks for the ChapterGraph root fields and node/choice shapes, with focused ValueError messages.
+- Direct malformed-shape tests and CLI no-traceback regression added.
+- Implementation: `1ec1140f6c8cc4e713271f158c7bbd765c5e9931`; direct tests: `a17b33be63ddfd1f4934aad459fae5c5e641c40a`, `3f7900a43487442c9eae9ce7fff75d0357810c47`; CLI test: `012235e57e27c10e86be04f8fb6437fe90cae1f1`.
+- Handoff: `Docs/HANDOFF_2027-01-01_VALIDATOR_DOCUMENT_SHAPE.md` (commit `0c12fea0afb2bf3e9934c04c4ae84b2629afc9e9`).
+- Exact-head validator CI pending. Narrative and assets unchanged; no Unreal compile/PIE or packaged build claimed.
