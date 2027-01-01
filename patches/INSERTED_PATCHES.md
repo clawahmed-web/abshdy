@@ -1,3 +1,7 @@
+## PATCH-068-R2 — local voice diagnostics
+
+- Extends the R1 diagnostics report with local TTS initialization, installed offline Arabic/English voice availability, selected locale, recognizer activity, and compact recognition/speech issue codes. No transcript/audio/credential capture or automatic transmission. Exact-head CI and physical handset verification are pending; basic chat/voice failure remains unresolved pending owner-provided diagnostics.
+
 # Owner instructions — inserted patches
 
 2026-12-03

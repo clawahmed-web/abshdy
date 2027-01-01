@@ -1,3 +1,11 @@
+## PATCH-068-R2 — local voice diagnostics
+
+Adds local-only voice readiness and failure details to the copyable diagnostics report: TTS initialization, installed offline Arabic/English voices, selected locale, active recognizer, and last recognition/speech issue. No chat/audio content or credentials are included. Exact-head run [53146180198](https://github.com/clawahmed-web/abshdy/actions/runs/53146180198) passed Node tests and Android debug/unified preview build/test. Physical handset and actual speech behavior remain unverified.
+
+## PATCH-068-R2 — local voice diagnostics
+
+Adds local-only voice readiness and failure details to the copyable diagnostics report: TTS initialization, installed offline Arabic/English voices, selected locale, active recognizer, and last recognition/speech issue. No chat/audio content or credentials are included. CI and physical handset verification remain pending.
+
 # Changelog
 
 ## PATCH-068-H2 — encrypted chat transfer (pending verification)

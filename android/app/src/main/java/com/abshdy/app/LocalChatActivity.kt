@@ -1281,7 +1281,7 @@ class LocalChatActivity : Activity() {
             "Microphone granted: "+micGranted,"On-device STT available: "+stt,
             "Stage: "+diagnosticStage,"Error class: "+diagnosticError,
             "First output ms: "+diagnosticFirstMs,"Total ms: "+diagnosticTotalMs,
-            "Busy: "+busy).joinToString("\n")
+            "Busy: "+busy, *voice.diagnostics().toTypedArray()).joinToString("\n")
         AlertDialog.Builder(this).setTitle("تقرير محلي — بدون محتوى المحادثات / Local diagnostics")
             .setMessage(report).setNegativeButton("إغلاق / Close",null)
             .setPositiveButton("نسخ / Copy"){_,_->
