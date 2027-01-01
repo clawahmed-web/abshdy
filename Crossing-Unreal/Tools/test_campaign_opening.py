@@ -54,6 +54,13 @@ class CampaignOpeningValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(CampaignValidationError, "nesting"):
             load_campaign_text(source)
 
+    def test_brackets_and_escaped_quotes_inside_strings_do_not_count_as_nesting(self):
+        campaign = {"version": 2, "status": "outline", "start": "a",
+                    "nodes": [{"id": "a", "ending": True}],
+                    "unresolved": ['text with ' + ('[{(' * 100) + ' and an escaped quote: " still text']}
+        counts = validate_campaign(campaign)
+        self.assertEqual(counts["nodes"], 1)
+
     def test_rejects_unknown_root_and_node_fields(self):
         root_extra = {"version": 2, "status": "outline", "start": "a",
                       "nodes": [{"id": "a", "ending": True}], "script": "not allowed"}
