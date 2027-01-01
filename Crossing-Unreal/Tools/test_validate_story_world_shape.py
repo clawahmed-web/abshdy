@@ -19,6 +19,27 @@ class StoryWorldShapeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Node 0 must be an object"):
             validate({"chapters": [1, 2, 3, 4], "nodes": [None]}, "")
 
+    def test_rejects_malformed_choice_pairs_and_missing_targets(self):
+        base = {"start": "arrival", "endingLabels": {"end": "End"},
+                "chapters": [1, 2, 3, 4],
+                "nodes": [{"id": "arrival", "chapter": 1, "scene": "CityGate",
+                           "choices": [["go", "missing"]]}]}
+        with self.assertRaisesRegex(ValueError, "target does not exist"):
+            validate(base, "(CityGate)")
+        base["nodes"][0]["choices"] = ["not-a-pair"]
+        with self.assertRaisesRegex(ValueError, "must be a pair"):
+            validate(base, "(CityGate)")
+
+    def test_rejects_missing_scene_and_invalid_start(self):
+        base = {"start": "missing", "endingLabels": {"end": "End"},
+                "chapters": [1, 2, 3, 4],
+                "nodes": [{"id": "arrival", "chapter": 1, "choices": [["go", "arrival"]]}]}
+        with self.assertRaisesRegex(ValueError, "Start node does not exist"):
+            validate(base, "")
+        base["start"] = "arrival"
+        with self.assertRaisesRegex(ValueError, "Missing scene"):
+            validate(base, "")
+
     def test_rejects_invalid_chapter_and_choices_types(self):
         base = {"chapters": [1, 2, 3, 4], "nodes": [{"id": "arrival", "chapter": True, "choices": []}]}
         with self.assertRaisesRegex(ValueError, "chapter must be an integer"):
