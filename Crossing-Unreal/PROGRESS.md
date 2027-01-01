@@ -304,3 +304,6 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 
 
 - First CI run failed because the nested JSON fixture used an array as the root, so the validator correctly rejected it at the root-schema check before recursion handling. Updated the fixture to use a valid campaign object with the deeply nested data in `unresolved`; exact-head rerun pending.
+
+
+- Added a deterministic pre-parse JSON depth guard (maximum 64 structural levels) with string/escape-aware scanning; this avoids relying on interpreter-specific recursion thresholds. The regression now uses 65 nested levels under a valid campaign root. Exact-head CI pending.
