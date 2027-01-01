@@ -878,3 +878,9 @@ G6 adds real loopback TLS integration regression using a generated ephemeral tes
 
 - Connect SIGINT/SIGTERM from the worker CLI to the runtime AbortSignal so cancellation follows the existing heartbeat cleanup path.
 - Add isolated tests for signal mapping, idempotent listener cleanup and invalid dependencies. OS-level signal delivery and live worker execution remain unverified.
+
+
+## PATCH-102 — browser focus and narrow viewport verification
+- Extended the existing Playwright/Chromium browser QA to assert visible keyboard focus after Tab navigation.
+- Added 280px to the horizontal-overflow and screenshot viewport sweep (existing 768/390/320 widths retained).
+- Reuses the pinned browser runner and loopback-only fixture. Exact-head browser QA pending.
