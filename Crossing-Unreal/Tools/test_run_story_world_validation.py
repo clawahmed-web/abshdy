@@ -197,5 +197,28 @@ class StoryWorldValidationCliTests(unittest.TestCase):
             self.assertIn("ChapterGraph JSON nesting exceeds the supported limit", completed.stderr)
             self.assertNotIn("Traceback", completed.stderr)
 
+    def test_cli_rejects_non_object_graph_root_without_traceback(self):
+        source_root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "Crossing-Unreal"
+            tools_dir = root / "Tools"
+            design_dir = root / "Design"
+            docs_dir = root / "Docs"
+            tools_dir.mkdir(parents=True)
+            design_dir.mkdir()
+            docs_dir.mkdir()
+            shutil.copyfile(source_root / "Tools" / "run_story_world_validation.py", tools_dir / "run_story_world_validation.py")
+            shutil.copyfile(source_root / "Tools" / "validate_story_world.py", tools_dir / "validate_story_world.py")
+            (design_dir / "ChapterGraph.json").write_text("[]", encoding="utf-8")
+            (docs_dir / "WORLD_PLAN.md").write_text("", encoding="utf-8")
+            completed = subprocess.run(
+                [sys.executable, "-S", str(tools_dir / "run_story_world_validation.py")],
+                cwd=root, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(completed.returncode, 1)
+            self.assertEqual(completed.stdout, "")
+            self.assertIn("ChapterGraph root must be a JSON object", completed.stderr)
+            self.assertNotIn("Traceback", completed.stderr)
+
 if __name__ == "__main__":
     unittest.main()
