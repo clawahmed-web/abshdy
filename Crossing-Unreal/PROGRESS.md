@@ -366,3 +366,11 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Two negative CLI tests passed in an isolated harness using fetched runner/validator/test logic. This is not a full Git checkout or full Tools suite; the positive 69-location test and other Crossing tests were not run in that harness.
 - No GitHub Actions run is available for this nested project path. No Unreal Build/PIE, playable level, EXE or APK is claimed. No narrative content changed.
 - PR [#82](https://github.com/clawahmed-web/abshdy/pull/82) remains open and unmerged.
+
+
+## Validator CLI malformed JSON failure regression — 2027-01-01
+- Added a negative CLI test for syntactically malformed ChapterGraph JSON. It requires exit 1, empty stdout, a concise `Crossing validation failed:` stderr prefix, and no traceback.
+- Test commit: `85008b501c17eaea512d4f8796b3670078282500`; portability correction: `9e1ba608ce76a17d2b441d610ff3cf12558801cf`.
+- The new case passed in an isolated harness using fetched CLI/validator logic: exit 1, empty stdout, concise validation error, no traceback. This is not a full checkout or full Tools suite.
+- Handoff: `Docs/HANDOFF_2027-01-01_VALIDATOR_CLI_MALFORMED_JSON.md`.
+- No narrative or asset content changed. No Unreal Build/PIE, playable level, EXE or APK is claimed.
