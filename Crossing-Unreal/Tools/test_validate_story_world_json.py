@@ -37,6 +37,17 @@ class ChapterGraphJsonTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exceeds the 1000000-byte limit"):
             load_graph_text(exact_limit + " ")
 
+    def test_counts_multibyte_utf8_characters_toward_byte_limit(self):
+        prefix = '{"label":"'
+        suffix = '"}'
+        remaining = MAX_CHAPTER_GRAPH_BYTES - len((prefix + suffix).encode("utf-8"))
+        self.assertEqual(remaining % 2, 0)
+        exact_limit = prefix + "é" * (remaining // 2) + suffix
+        self.assertEqual(len(exact_limit.encode("utf-8")), MAX_CHAPTER_GRAPH_BYTES)
+        self.assertEqual(load_graph_text(exact_limit), {"label": "é" * (remaining // 2)})
+        with self.assertRaisesRegex(ValueError, "exceeds the 1000000-byte limit"):
+            load_graph_text(exact_limit + " ")
+
     def test_rejects_excessively_nested_json_as_validation_error(self):
         source = "[" * 10000 + "0" + "]" * 10000
         with self.assertRaisesRegex(ValueError, "JSON nesting exceeds the supported limit"):
