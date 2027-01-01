@@ -830,3 +830,9 @@ Added a read-only inspector for the data-directory lock. It distinguishes absent
 ## PATCH-096 — lock owner record safe-open hardening (candidate; exact-head CI pending)
 
 Hardened read-only lock inspection against owner-record symlink substitution and unbounded metadata reads. The inspector opens the owner record without following a final-component symlink where supported, verifies file identity against lstat and the lock directory identity, and rejects records larger than 16 KiB. Added symlinked-owner and oversized-record regressions. This remains advisory inspection only: no PID liveness inference, lock removal, or automatic recovery.
+
+
+## PATCH-102 — browser focus and narrow viewport checks
+- Added real Chromium keyboard-focus visibility assertion and 280px narrow viewport overflow/screenshot coverage.
+- Existing Playwright 1.51.1 CI setup and local loopback model fixture are reused; no external model endpoint is contacted.
+- Exact-head CI pending; manual visual review not claimed.
