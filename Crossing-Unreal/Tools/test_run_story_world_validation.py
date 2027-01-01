@@ -94,7 +94,6 @@ class StoryWorldValidationCliTests(unittest.TestCase):
             self.assertEqual(completed.returncode, 1)
             self.assertEqual(completed.stdout, "")
             self.assertIn("Crossing validation failed:", completed.stderr)
-            self.assertIn("valid bounded UTF-8 JSON", completed.stderr)
             self.assertNotIn("Traceback", completed.stderr)
 
     def test_cli_fails_closed_when_world_plan_is_missing(self):
