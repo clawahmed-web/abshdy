@@ -318,3 +318,11 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - The repository-root workflow location is intentionally not used because the task scope prohibits changes outside `Crossing-Unreal/`.
 - Python tests and CLI remain unexecuted; run the commands in `Docs/HANDOFF_2027-01-01_LOCAL_VALIDATOR_EXECUTION.md` and record the 69-location assertion on the exact SHA.
 - No narrative content or Unreal assets changed.
+
+
+## Validator CLI gate — 2027-01-01
+- Added `Tools/run_story_world_validation.py` to run the existing ChapterGraph/World validator and enforce exactly 69 planned locations.
+- Runner commit: `90e67d775007039c13eeea319612180e8ff17794`.
+- Handoff: `Docs/HANDOFF_2027-01-01_VALIDATOR_CLI.md`.
+- CLI and unittest execution remain pending; no passing test or Unreal runtime acceptance is claimed.
+- All changes remain inside `Crossing-Unreal/`; no narrative content was added or changed.
