@@ -62,7 +62,7 @@ def validate(graph, world):
             choice_ids.add(choice_id)
             if destination not in node_ids:
                 raise ValueError(f'Node {node_id} choice target does not exist: ' + destination)
-    scenes = re.findall(r'\\(([A-Za-z][A-Za-z0-9]*)\\)', world.split('## Deferred')[0])
+    scenes = re.findall(r'\(([A-Za-z][A-Za-z0-9]*)\)', world.split('## Deferred')[0])
     nodes = {n['id']: n for n in graph['nodes']}
     if len(scenes) != len(set(scenes)):
         raise ValueError('Duplicate scene')
