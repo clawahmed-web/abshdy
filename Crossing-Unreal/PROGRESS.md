@@ -422,3 +422,12 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Handoff: `Docs/HANDOFF_2027-01-01_VALIDATOR_UTF8_BYTE_BOUNDARY.md` (`f6cc40862ee47af1829efbe2e13cf54b32b8961d`).
 - Exact-head CI pending. No pass claimed until the root workflow completes.
 - Narrative and assets unchanged. No Unreal compile/PIE or packaged build claimed.
+
+
+## ChapterGraph loader invalid-Unicode boundary tests — 2027-01-01
+- Added direct loader regressions for a Python string containing an unpaired Unicode surrogate and for non-text values (`None`, bytes, integer).
+- The tests verify the existing loader rejects malformed inputs with concise `ValueError` messages before JSON parsing.
+- Test commit: `fadcc5e3ac1f8f9595980c14e72114266ffbb554`.
+- Handoff: `Docs/HANDOFF_2027-01-01_VALIDATOR_INVALID_UNICODE_TEXT.md` (`723ccc5f101a7c888c9ab5d593fb272c4b72467d`).
+- Exact-head CI pending; no pass claimed.
+- Narrative and assets unchanged; no Unreal compile/PIE or packaged build claimed.
