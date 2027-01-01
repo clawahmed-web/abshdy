@@ -25,3 +25,10 @@ No narrative content or story data was changed.
 
 ## Resume
 A real repository checkout is still required to run `python -m unittest discover -s Crossing-Unreal/Tools -p 'test_*.py' -v` against the entire tool suite and the CLI against the real checked-out graph/world-plan data. Then proceed to Opening Demo only after that gate passes. Preserve the user's authorship: do not invent story scenes, dialogue, or events. Keep all changes inside `Crossing-Unreal/`.
+
+
+## Follow-up — duplicate graph key failure regression
+- Added a second negative CLI test for duplicate keys in `ChapterGraph.json`.
+- Test and subprocess isolation commits: `cc8a891a51e91a12ad54b5d009b060d0e4ba7629`, `60f0d1ebf06c3851c19252b855105ddcef4ecd53`.
+- Two negative tests passed in an isolated harness. The full Tools suite and positive 69-location test remain unrun in that harness.
+- `python -S` is used for the child CLI process to prevent site startup hooks from polluting stderr assertions.
