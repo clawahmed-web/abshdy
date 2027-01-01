@@ -43,7 +43,47 @@ def load_graph_text(source):
     return graph
 
 
+def _validate_graph_document_shape(graph):
+    """Reject malformed ChapterGraph container and node shapes predictably."""
+    if not isinstance(graph, dict):
+        raise ValueError("ChapterGraph root must be an object")
+    if graph.get("version") != 1 or isinstance(graph.get("version"), bool):
+        raise ValueError("ChapterGraph version must be 1")
+    if not isinstance(graph.get("start"), str) or not graph["start"]:
+        raise ValueError("ChapterGraph start must be a non-empty string")
+    if not isinstance(graph.get("chapters"), list):
+        raise ValueError("ChapterGraph chapters must be an array")
+    if not isinstance(graph.get("endingLabels"), dict):
+        raise ValueError("ChapterGraph endingLabels must be an object")
+    nodes = graph.get("nodes")
+    if not isinstance(nodes, list):
+        raise ValueError("ChapterGraph nodes must be an array")
+    for index, node in enumerate(nodes):
+        prefix = f"ChapterGraph nodes[{index}]"
+        if not isinstance(node, dict):
+            raise ValueError(prefix + " must be an object")
+        if not isinstance(node.get("id"), str) or not node["id"]:
+            raise ValueError(prefix + ".id must be a non-empty string")
+        chapter = node.get("chapter")
+        if not isinstance(chapter, int) or isinstance(chapter, bool):
+            raise ValueError(prefix + ".chapter must be an integer")
+        choices = node.get("choices")
+        if not isinstance(choices, list):
+            raise ValueError(prefix + ".choices must be an array")
+        if "ending" in node and not isinstance(node["ending"], bool):
+            raise ValueError(prefix + ".ending must be a boolean")
+        if not node.get("ending") and (not isinstance(node.get("scene"), str) or not node["scene"]):
+            raise ValueError(prefix + ".scene must be a non-empty string")
+        for choice_index, choice in enumerate(choices):
+            if (not isinstance(choice, (list, tuple)) or len(choice) != 2 or
+                    not all(isinstance(part, str) and part for part in choice)):
+                raise ValueError(
+                    f"{prefix}.choices[{choice_index}] must contain non-empty string key and destination"
+                )
+
+
 def validate(graph, world):
+    _validate_graph_document_shape(graph)
     scenes = re.findall(r'\(([A-Za-z][A-Za-z0-9]*)\)', world.split('## Deferred')[0])
     nodes = {n['id']: n for n in graph['nodes']}
     if len(nodes) != len(graph['nodes']) or len(scenes) != len(set(scenes)):
