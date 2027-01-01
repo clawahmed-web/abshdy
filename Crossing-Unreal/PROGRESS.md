@@ -311,3 +311,10 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - `Crossing-Unreal/.github/workflows/validator-tests.yml` is nested and therefore is not discovered by GitHub Actions. A repository-root workflow would violate the current Crossing-Unreal-only scope; no CI pass is claimed.
 - Handoff: `Docs/HANDOFF_2027-01-01_VALIDATOR_EXECUTION_GATE.md` (commit `b40087db4569bd05785dace6d275b45702a0db5b`).
 - Resume by running the documented Python unittest and validator CLI, recording exact SHA and output. No Unreal build/PIE/playable demo claim.
+
+
+## Validator local execution handoff — 2027-01-01
+- Added a precise local execution handoff because GitHub Actions does not discover workflow files nested under `Crossing-Unreal/.github/workflows/`.
+- The repository-root workflow location is intentionally not used because the task scope prohibits changes outside `Crossing-Unreal/`.
+- Python tests and CLI remain unexecuted; run the commands in `Docs/HANDOFF_2027-01-01_LOCAL_VALIDATOR_EXECUTION.md` and record the 69-location assertion on the exact SHA.
+- No narrative content or Unreal assets changed.
