@@ -1,6 +1,14 @@
-## PATCH-100 — accessible bilingual network-mode status (candidate; exact-head CI pending)\n\nAdds concise bilingual network-mode dialog copy and explicit screen-reader descriptions for unavailable, offline and online-tools states. The dashboard exposes the network state separately from visual text; the dialog retains scrollable message behavior on small screens. Two JVM tests cover copy and state descriptions. TalkBack, font scaling, RTL and physical narrow-screen review remain open. See [PATCH-100.md](PATCH-100.md).\n\n## PATCH-099 — offline/online transition tests (exact-head CI verified)
+## PATCH-101 — responsive shell and accessibility contracts (candidate; exact-head CI pending)
 
-Adds a testable master-mode transition that clears the direct-web and peer-bridge grants on Offline selection, then proves returning Online does not silently restore them. The actual Offline button uses the same transition helper and retains active request cancellation/peer disconnect. Six JVM tests cover unavailable builds, independent grants, session reset and labels. Exact-head Android CI pending; no emulator or physical handset QA claimed.
+Adds Node source-level contracts for the device-width viewport, semantic shell landmarks, visible keyboard focus, tablet/phone/narrow-phone breakpoints, reduced-motion handling, dialog semantics and live status regions. Does not claim browser rendering or manual device QA. See [PATCH-101.md](PATCH-101.md).
+
+## PATCH-100 — accessible bilingual network-mode status (exact-head CI verified)
+
+Adds concise bilingual network-mode dialog copy and explicit screen-reader descriptions for unavailable, offline and online-tools states. The dashboard exposes the network state separately from visual text; the dialog retains scrollable message behavior on small screens. Two JVM tests cover copy and state descriptions. TalkBack, font scaling, RTL and physical narrow-screen review remain open. See [PATCH-100.md](PATCH-100.md).
+
+## PATCH-099 — offline/online transition tests (exact-head CI verified)
+
+Adds a testable master-mode transition that clears the direct-web and peer-bridge grants on Offline selection, then proves returning Online does not silently restore them. The actual Offline button uses the same transition helper and retains active request cancellation/peer disconnect. Six JVM tests cover unavailable builds, independent grants, session reset and labels. Exact-head Android CI run 53167216181 passed Node and Android preview builds, including APK checks. No physical handset QA claimed.
 
 ## PATCH-098-F1 — worker lease restart test reconciliation (candidate; CI pending)
 
