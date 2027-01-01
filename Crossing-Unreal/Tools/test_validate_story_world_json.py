@@ -21,6 +21,12 @@ class ChapterGraphJsonTests(unittest.TestCase):
         self.assertEqual(load_graph_text('{"start":"arrival","nodes":[]}'),
                          {"start": "arrival", "nodes": []})
 
+    def test_rejects_nonstandard_json_numeric_constants(self):
+        for source in ('{"value":NaN}', '{"value":Infinity}', '{"value":-Infinity}'):
+            with self.subTest(source=source):
+                with self.assertRaisesRegex(ValueError, "Non-standard JSON numeric constant"):
+                    load_graph_text(source)
+
     def test_existing_chapter_graph_still_parses_and_validates(self):
         root = Path(__file__).resolve().parents[1]
         graph = load_graph_text((root / "Design" / "ChapterGraph.json").read_text(encoding="utf-8"))
