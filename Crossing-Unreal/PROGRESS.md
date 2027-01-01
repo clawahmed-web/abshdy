@@ -437,4 +437,5 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - `load_graph_text` now rejects syntactically valid JSON whose root is not an object, including arrays, null, booleans, numbers and strings.
 - Loader implementation commit: `013aed54d36d7fe74105cc2e146296f87f9a23f4`; direct regression commit: `63cd1f21870316ef5cc5c6d1e71e858326aaeb09`.
 - Handoff: `Docs/HANDOFF_2027-01-01_VALIDATOR_OBJECT_ROOT.md` (commit `05d78fd35001efbc952485cd1c2bbb2836af29fe`).
-- Exact-head root validator CI pending. Narrative and assets unchanged; no Unreal compile/PIE or packaged build claimed.
+- Exact-head root validator CI [run 53160171198](https://github.com/clawahmed-web/abshdy/actions/runs/53160171198) passed on code/test SHA `63cd1f21870316ef5cc5c6d1e71e858326aaeb09`: loader and CLI regression suites passed, and the 69-location acceptance gate passed (13 nodes, 24 paths, 5 endings).
+- Narrative and assets unchanged; no Unreal compile/PIE or packaged build claimed.
