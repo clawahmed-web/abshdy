@@ -5,6 +5,16 @@ from validate_story_world import validate
 
 
 class StoryWorldShapeTests(unittest.TestCase):
+    def test_current_user_authored_graph_matches_world_plan(self):
+        import json
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        graph = json.loads((root / "Design" / "ChapterGraph.json").read_text(encoding="utf-8"))
+        world = (root / "Docs" / "WORLD_PLAN.md").read_text(encoding="utf-8")
+        result = validate(graph, world)
+        self.assertEqual(result["endings"], sorted(graph["endingLabels"]))
+        self.assertGreater(result["paths"], 0)
+
     def test_rejects_non_object_graph_root(self):
         with self.assertRaisesRegex(ValueError, "root must be an object"):
             validate([], "")
@@ -41,7 +51,7 @@ class StoryWorldShapeTests(unittest.TestCase):
             validate(base, "")
 
     def test_rejects_invalid_chapter_and_choices_types(self):
-        base = {"chapters": [1, 2, 3, 4], "nodes": [{"id": "arrival", "chapter": True, "choices": []}]}
+        base = {"start": "arrival", "endingLabels": {"end": "End"}, "chapters": [1, 2, 3, 4], "nodes": [{"id": "arrival", "chapter": True, "choices": []}]}
         with self.assertRaisesRegex(ValueError, "chapter must be an integer"):
             validate(base, "")
         base["nodes"][0]["chapter"] = 1
