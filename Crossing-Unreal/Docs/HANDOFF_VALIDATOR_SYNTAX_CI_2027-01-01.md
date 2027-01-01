@@ -11,3 +11,5 @@ Workflow commit: `4bd2077c2f49b9013e52e3e3717ceef9511e1470`
 Exact-head CI pending. No local test execution, Unreal compile, PIE, EXE, APK or playable-level claim.
 
 Resume: inspect workflow logs and repair any validator/data failures before continuing the Opening Demo.
+
+Verification update: PR workflow [53074070909](https://github.com/clawahmed-web/abshdy/actions/runs/53074070909) passed both malformed-data regressions and the current legacy ChapterGraph/World Plan validator. This validates the validator path only, not Campaign V2 opening runtime, Unreal compile, PIE or playable demo.
