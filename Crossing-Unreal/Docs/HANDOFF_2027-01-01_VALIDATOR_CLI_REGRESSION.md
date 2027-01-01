@@ -12,3 +12,5 @@ Commits:
 - Progress: 4c2f09bc6b245fcf36df7869f3bacc2ec7565cb4
 
 Resume: run `python -m unittest discover -s Crossing-Unreal/Tools -p 'test_*.py' -v` in a real checkout; then run `python Crossing-Unreal/Tools/run_story_world_validation.py`. Fix any discrepancy before Opening Demo work. Do not alter story text or move workflow files outside `Crossing-Unreal/`.
+
+Final test file commit: 9a027f1a3cc566756c1dc1f994b5a5aa1d976fa0. Combined test evidence was produced against the same fetched validator, CLI and data content. Progress update: d6543fe955b219cb74738f90943f27d44e2dd3bb.
