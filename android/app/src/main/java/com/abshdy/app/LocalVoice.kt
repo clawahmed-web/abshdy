@@ -153,6 +153,7 @@ internal class LocalVoice(
                     return
                 }
             }
+            lastSpeechIssue = "request_accepted"
             status("تم طلب قراءة الرد بالصوت المحلي. / Offline speech requested.")
         } catch (e: Exception) {
             lastSpeechIssue = "speak_exception:${e.javaClass.simpleName}"
