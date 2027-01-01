@@ -32,3 +32,9 @@ Do not merge stacked PRs independently or without explicit approval.
 - No Actions run is configured/returned for this exact head. Tests were not executed in this run. Unreal compile/PIE and playable Opening Demo remain unverified.
 
 Resume: run `PYTHONPATH=Tools python -m unittest discover -s Tools/tests -p 'test_campaign_opening_validation.py'` from `Crossing-Unreal/`; fix failures before continuing Opening Demo map/asset preflight. PR [#70](https://github.com/clawahmed-web/abshdy/pull/70) is stacked on PR #69 and remains unmerged.
+
+## Campaign parser UTF-8 scalar guard
+- Added strict UTF-8 encoding validation before byte-budget comparison. Python strings containing unpaired surrogate code points now raise a stable `CampaignJsonEncodingError` rather than leaking a raw `UnicodeEncodeError`.
+- Added a regression for an unpaired surrogate. Campaign/story/world data remains unchanged.
+- Exact-head Actions validation is pending; no test or Unreal compile/PIE result is claimed until CI reports it.
+- Resume: inspect exact SHA CI; if green, continue Opening Demo asset/map preflight without authoring narrative content.
