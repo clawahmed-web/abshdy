@@ -16,6 +16,10 @@ class CampaignJsonSizeError(ValueError):
     """Raised when campaign input exceeds the bounded parser budget."""
 
 
+class CampaignJsonEncodingError(ValueError):
+    """Raised when input text cannot be represented as valid UTF-8."""
+
+
 class DuplicateJsonKeyError(ValueError):
     """Raised when campaign JSON contains an ambiguous duplicate object key."""
 
@@ -50,7 +54,11 @@ def parse_campaign_json(source: str) -> Any:
     """Parse strict bounded JSON while rejecting ambiguous and non-finite input."""
     if not isinstance(source, str):
         raise TypeError("campaign JSON source must be text")
-    if len(source.encode("utf-8")) > MAX_CAMPAIGN_JSON_BYTES:
+    try:
+        source_bytes = source.encode("utf-8", errors="strict")
+    except UnicodeEncodeError as exc:
+        raise CampaignJsonEncodingError("campaign JSON source contains invalid Unicode text") from exc
+    if len(source_bytes) > MAX_CAMPAIGN_JSON_BYTES:
         raise CampaignJsonSizeError(f"campaign JSON exceeds {MAX_CAMPAIGN_JSON_BYTES} bytes")
     return json.loads(
         source,
@@ -138,7 +146,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         data = parse_campaign_json(args.campaign.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError, DuplicateJsonKeyError, NonStandardJsonConstantError, CampaignJsonSizeError) as exc:
+    except (OSError, json.JSONDecodeError, DuplicateJsonKeyError, NonStandardJsonConstantError, CampaignJsonSizeError, CampaignJsonEncodingError) as exc:
         print(f"ERROR: cannot read campaign JSON: {type(exc).__name__}")
         return 2
     errors = validate_campaign(data)
