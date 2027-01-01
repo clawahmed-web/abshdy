@@ -1,4 +1,14 @@
-## Unreleased — PATCH-100\n\n- Add concise bilingual network-mode dialog copy and explicit screen-reader descriptions for unavailable, offline and online-tools states.\n- Add JVM coverage for the three accessibility descriptions and compact bilingual explanation. TalkBack, font scaling, RTL and physical small-screen review remain open.\n\n## PATCH-099 — exact-head CI verified
+## Unreleased — PATCH-101
+
+- Add source-level Node contracts for viewport metadata, semantic shell landmarks, keyboard-visible focus, responsive breakpoints, reduced-motion handling, dialog semantics and live status regions.
+- Browser-driven visual QA is not claimed; exact-head Node CI is pending.
+
+## PATCH-100 — exact-head CI verified
+
+- Add concise bilingual network-mode dialog copy and explicit screen-reader descriptions for unavailable, offline and online-tools states.
+- Add JVM coverage for the three accessibility descriptions and compact bilingual explanation. TalkBack, font scaling, RTL and physical small-screen review remain open. Exact-head run 53167216181 passed Node and Android preview jobs.
+
+## PATCH-099 — exact-head CI verified
 
 - Add a shared offline/online transition result for Android's master network gate and independent direct-web/peer grants.
 - Offline selection clears both service grants; returning online does not silently re-enable them. The actual Offline button now uses this policy before persisting the cleared state.
