@@ -22,7 +22,7 @@ def load_graph_text(source):
 
 
 def validate(graph, world):
-    scenes = re.findall(r'\\(([A-Za-z][A-Za-z0-9]*)\\)', world.split('## Deferred')[0])
+    scenes = re.findall(r'\(([A-Za-z][A-Za-z0-9]*)\)', world.split('## Deferred')[0])
     nodes = {n['id']: n for n in graph['nodes']}
     if len(nodes) != len(graph['nodes']) or len(scenes) != len(set(scenes)):
         raise ValueError('Duplicate node or scene')
