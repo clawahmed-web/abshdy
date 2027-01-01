@@ -1,6 +1,15 @@
 name: Crossing validator regression tests
 
 on:
+  push:
+    branches:
+      - 'work/crossing-*'
+    paths:
+      - 'Crossing-Unreal/Tools/validate_story_world.py'
+      - 'Crossing-Unreal/Tools/test_validate_story_world_json.py'
+      - 'Crossing-Unreal/Docs/WORLD_PLAN.md'
+      - 'Crossing-Unreal/Design/ChapterGraph.json'
+      - 'Crossing-Unreal/.github/workflows/validator-tests.yml'
   pull_request:
     paths:
       - 'Crossing-Unreal/Tools/validate_story_world.py'
