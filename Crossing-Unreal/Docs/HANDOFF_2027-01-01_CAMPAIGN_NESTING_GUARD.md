@@ -11,3 +11,8 @@
 
 ## Next
 - Add the nesting-boundary result to the campaign preflight handoff after exact-head CI passes.
+
+
+## Test fixture correction
+- The first CI run showed the original nested array was parsed successfully but failed the campaign-root schema check before exercising recursion handling.
+- Updated the fixture to keep a valid campaign root and place the nested structure under the allowed `unresolved` field, so parser depth is reached before semantic validation. Exact-head rerun pending.
