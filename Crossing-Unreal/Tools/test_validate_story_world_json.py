@@ -28,7 +28,7 @@ class ChapterGraphJsonTests(unittest.TestCase):
                     load_graph_text(source)
 
     def test_rejects_excessively_nested_json_as_validation_error(self):
-        source = "[" * 2000 + "0" + "]" * 2000
+        source = "[" * 10000 + "0" + "]" * 10000
         with self.assertRaisesRegex(ValueError, "JSON nesting exceeds the supported limit"):
             load_graph_text(source)
 
