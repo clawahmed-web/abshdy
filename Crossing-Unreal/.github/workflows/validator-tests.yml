@@ -6,14 +6,18 @@ on:
       - 'work/crossing-*'
     paths:
       - 'Crossing-Unreal/Tools/validate_story_world.py'
+      - 'Crossing-Unreal/Tools/run_story_world_validation.py'
       - 'Crossing-Unreal/Tools/test_validate_story_world_json.py'
+      - 'Crossing-Unreal/Tools/test_run_story_world_validation.py'
       - 'Crossing-Unreal/Docs/WORLD_PLAN.md'
       - 'Crossing-Unreal/Design/ChapterGraph.json'
       - 'Crossing-Unreal/.github/workflows/validator-tests.yml'
   pull_request:
     paths:
       - 'Crossing-Unreal/Tools/validate_story_world.py'
+      - 'Crossing-Unreal/Tools/run_story_world_validation.py'
       - 'Crossing-Unreal/Tools/test_validate_story_world_json.py'
+      - 'Crossing-Unreal/Tools/test_run_story_world_validation.py'
       - 'Crossing-Unreal/Docs/WORLD_PLAN.md'
       - 'Crossing-Unreal/Design/ChapterGraph.json'
       - 'Crossing-Unreal/.github/workflows/validator-tests.yml'
@@ -31,7 +35,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Run ChapterGraph and world validator regressions
-        run: python -m unittest Crossing-Unreal/Tools/test_validate_story_world_json.py -v
-      - name: Run world validator CLI
-        run: python Crossing-Unreal/Tools/validate_story_world.py
+      - name: Run ChapterGraph loader and CLI regression tests
+        run: |
+          python -m unittest Crossing-Unreal/Tools/test_validate_story_world_json.py -v
+          python -m unittest Crossing-Unreal/Tools/test_run_story_world_validation.py -v
+      - name: Run the 69-location acceptance gate
+        run: python Crossing-Unreal/Tools/run_story_world_validation.py

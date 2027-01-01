@@ -27,6 +27,11 @@ class ChapterGraphJsonTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Non-standard JSON numeric constant"):
                     load_graph_text(source)
 
+    def test_rejects_excessively_nested_json_as_validation_error(self):
+        source = "[" * 10000 + "0" + "]" * 10000
+        with self.assertRaisesRegex(ValueError, "JSON nesting exceeds the supported limit"):
+            load_graph_text(source)
+
     def test_existing_chapter_graph_still_parses_and_validates(self):
         root = Path(__file__).resolve().parents[1]
         graph = load_graph_text((root / "Design" / "ChapterGraph.json").read_text(encoding="utf-8"))
