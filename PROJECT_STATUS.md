@@ -1,3 +1,7 @@
+## PATCH-099 — offline/online transition and grant-reset tests (candidate; exact-head CI pending)
+
+Added a pure network-mode transition result used by the actual Android Offline action. It clears direct-web and peer-bridge grants together with the master gate; selecting Online later does not restore either grant. The no-INTERNET build remains fail-closed. Expanded JVM policy coverage from three to six tests: unavailable build, fresh-session offline state, independent service grants, offline-to-online grant reset, and mode labels. Exact-head GitHub Actions is pending; no local Gradle, emulator, physical handset, or live provider test is claimed. See `patches/PATCH-099.md`.
+
 ## PATCH-098-F1 — worker lease restart test reconciliation (candidate; exact-head CI pending)
 
 PATCH-098 exact-head Node run completed 334 tests: 328 passed, 4 failed, 2 skipped. Logs confirm two owner-only job-creation requests used a stale in-memory session after server restart (HTTP 401 vs 201); one rollback assertion expected undefined where persisted JSON returned null; and one restart assertion expected plaintext although worker results are encrypted at rest. F1 re-authenticates after restart, uses nullish assertions for optional persisted fields, and verifies encrypted-at-rest plus authorized API decryption. Signal tests 316–320 passed. Exact-head CI pending; no local execution claimed.
