@@ -47,7 +47,7 @@ class CampaignOpeningValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(CampaignValidationError, "byte limit"):
             load_campaign_text(" " * (1_000_001))
         with self.assertRaisesRegex(CampaignValidationError, "invalid Unicode"):
-            load_campaign_text("\\ud800")
+            load_campaign_text(chr(0xD800))
 
     def test_rejects_unknown_root_and_node_fields(self):
         root_extra = {"version": 2, "status": "outline", "start": "a",
