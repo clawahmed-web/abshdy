@@ -10,6 +10,7 @@ Only `Crossing-Unreal/` on `crossing-unreal`. The validator reads the approved `
 - Added six tests, including validation of the current campaign outline.
 
 ## Verification
+- Validator and regression implementation commit: `5700c9664120730144d314e2a4530c3caf917cb5`.
 - Run command: `python Crossing-Unreal/Tools/validate_campaign_opening.py`.
 - Test command: `python -m unittest discover -s Crossing-Unreal/Tools -p "test_campaign_opening.py"`.
 - Engine, map generation, Blender, Windows PowerShell wrapper, Unreal compile/PIE and packaged builds are not part of this check and remain unverified.
