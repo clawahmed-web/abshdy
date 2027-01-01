@@ -22,8 +22,11 @@ def _reject_nonstandard_constant(value):
 
 def load_graph_text(source):
     """Reject duplicate keys and non-standard numeric constants in ChapterGraph JSON."""
-    return json.loads(source, object_pairs_hook=_unique_object,
-                      parse_constant=_reject_nonstandard_constant)
+    try:
+        return json.loads(source, object_pairs_hook=_unique_object,
+                          parse_constant=_reject_nonstandard_constant)
+    except RecursionError as exc:
+        raise ValueError("ChapterGraph JSON nesting exceeds the supported limit") from exc
 
 
 def validate(graph, world):
