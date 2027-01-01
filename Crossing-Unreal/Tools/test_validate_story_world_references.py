@@ -34,6 +34,20 @@ class StoryWorldReferenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Unknown choice destination'):
             VALIDATOR.validate(graph, self.world)
 
+    def test_malformed_choice_entry_is_reported_as_value_error(self):
+        graph = copy.deepcopy(self.graph)
+        node = next(item for item in graph['nodes'] if item['id'] != 'market' and item.get('choices'))
+        node['choices'][0] = ['malformed-entry']
+        with self.assertRaisesRegex(ValueError, 'Invalid choice entry'):
+            VALIDATOR.validate(graph, self.world)
+
+    def test_duplicate_choice_labels_are_rejected(self):
+        graph = copy.deepcopy(self.graph)
+        node = next(item for item in graph['nodes'] if item['id'] != 'market' and len(item.get('choices', [])) > 1)
+        node['choices'][1][0] = node['choices'][0][0]
+        with self.assertRaisesRegex(ValueError, 'Duplicate choice'):
+            VALIDATOR.validate(graph, self.world)
+
 
 if __name__ == '__main__':
     unittest.main()
