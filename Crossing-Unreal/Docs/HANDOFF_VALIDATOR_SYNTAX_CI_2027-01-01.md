@@ -13,3 +13,5 @@ Exact-head CI pending. No local test execution, Unreal compile, PIE, EXE, APK or
 Resume: inspect workflow logs and repair any validator/data failures before continuing the Opening Demo.
 
 Verification update: PR workflow [53074070909](https://github.com/clawahmed-web/abshdy/actions/runs/53074070909) passed both malformed-data regressions and the current legacy ChapterGraph/World Plan validator. This validates the validator path only, not Campaign V2 opening runtime, Unreal compile, PIE or playable demo.
+
+Scope correction: the temporary workflow file at repository root was removed in commit `0dbe4eb1dc3d14f4b67f8a549737f00d10c03853` because this task restricts Crossing changes to `Crossing-Unreal/` only. The successful validator run occurred before that scope cleanup, on the same validator/test source content. No workflow file remains in the final PR diff. Subsequent validation must use an existing permitted runner or a local Python environment.
