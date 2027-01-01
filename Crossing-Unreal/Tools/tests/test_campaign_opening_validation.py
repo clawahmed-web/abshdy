@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import unittest
 
-from validate_campaign_opening import parse_campaign_json, validate_campaign
+from validate_campaign_opening import CampaignJsonSizeError, MAX_CAMPAIGN_JSON_BYTES, parse_campaign_json, validate_campaign
 
 DATA = Path(__file__).parents[2] / "Design" / "CampaignOpening.json"
 
@@ -45,6 +45,16 @@ class CampaignOpeningValidationTests(unittest.TestCase):
     def test_finite_json_numbers_remain_valid(self):
         parsed = parse_campaign_json('{"version":2,"start":"farm","nodes":[],"score":1.25}')
         self.assertEqual(parsed["score"], 1.25)
+
+    def test_oversized_campaign_json_is_rejected_before_parsing(self):
+        source = '{"payload":"' + ('x' * MAX_CAMPAIGN_JSON_BYTES) + '"}'
+        with self.assertRaisesRegex(CampaignJsonSizeError, "exceeds"):
+            parse_campaign_json(source)
+
+    def test_multibyte_utf8_campaign_size_is_bounded_by_bytes(self):
+        source = '{"payload":"' + ('é' * (MAX_CAMPAIGN_JSON_BYTES // 2 + 1)) + '"}'
+        with self.assertRaises(CampaignJsonSizeError):
+            parse_campaign_json(source)
 
     def test_missing_choice_target_is_rejected(self):
         data = copy.deepcopy(self.data)
