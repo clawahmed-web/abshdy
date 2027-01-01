@@ -339,3 +339,12 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Added `Tools/test_run_story_world_validation.py` to exercise the CLI against the repository's existing ChapterGraph and World Plan, asserting JSON output, 13 graph nodes, five endings, positive path count and exactly 69 planned locations.
 - The CLI and existing JSON loader tests were executed in an isolated temporary harness reconstructed from exact GitHub file contents at prior CLI HEAD `37809451f4a6540c01fae04135827945ecebd3db`: CLI exit 0 with 69 planned locations; JSON loader suite 4/4 passed. The managed container could not clone GitHub due DNS, so this is not a repository checkout or GitHub Actions run. No Unreal build/PIE was run.
 - No narrative content changed. All new repository files remain inside `Crossing-Unreal/`.
+
+
+## Validator CLI failure regression — 2027-01-01
+- Added a negative CLI regression that reconstructs a temporary project layout with ChapterGraph present and WORLD_PLAN.md missing.
+- The test requires exit code 1, empty stdout, a concise `Crossing validation failed:` stderr message, and no traceback.
+- New regression commit: `5b87e9498d04e8203fe7a6642e54ee265df61b44`.
+- The new failure-path test passed in an isolated Python harness using the fetched CLI and validator source. This is one focused test, not a full checkout or combined suite.
+- No GitHub Actions run is available for this nested `Crossing-Unreal` workflow path. No Unreal Build/PIE, playable level or executable is claimed. No narrative content changed.
+- PR [#82](https://github.com/clawahmed-web/abshdy/pull/82) is open and unmerged.
