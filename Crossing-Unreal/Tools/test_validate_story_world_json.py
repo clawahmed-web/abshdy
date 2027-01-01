@@ -2,7 +2,7 @@
 import unittest
 from pathlib import Path
 
-from validate_story_world import load_graph_text, validate
+from validate_story_world import MAX_CHAPTER_GRAPH_BYTES, load_graph_text, validate
 
 
 class ChapterGraphJsonTests(unittest.TestCase):
@@ -26,6 +26,16 @@ class ChapterGraphJsonTests(unittest.TestCase):
             with self.subTest(source=source):
                 with self.assertRaisesRegex(ValueError, "Non-standard JSON numeric constant"):
                     load_graph_text(source)
+
+    def test_enforces_utf8_byte_limit_at_exact_boundary(self):
+        valid_json = '{"ok":true}'
+        exact_limit = valid_json + " " * (
+            MAX_CHAPTER_GRAPH_BYTES - len(valid_json.encode("utf-8"))
+        )
+        self.assertEqual(len(exact_limit.encode("utf-8")), MAX_CHAPTER_GRAPH_BYTES)
+        self.assertEqual(load_graph_text(exact_limit), {"ok": True})
+        with self.assertRaisesRegex(ValueError, "exceeds the 1000000-byte limit"):
+            load_graph_text(exact_limit + " ")
 
     def test_rejects_excessively_nested_json_as_validation_error(self):
         source = "[" * 10000 + "0" + "]" * 10000
