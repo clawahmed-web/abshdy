@@ -1,6 +1,14 @@
-## PATCH-100 — accessible bilingual network-mode status (candidate; exact-head CI pending)\n\nAdded concise bilingual dialog copy, explicit screen-reader descriptions for unavailable/offline/online-tools states, and centralized status text. Two JVM tests cover copy and accessibility state mapping. Exact-head CI is pending; no TalkBack, font-scale, RTL, or physical small-screen QA is claimed. See `patches/PATCH-100.md`.\n\n## PATCH-099 — offline/online transition and grant-reset tests (exact-head CI verified)
+## PATCH-101 — responsive shell and accessibility contracts (candidate; CI pending)
 
-Added a pure network-mode transition result used by the actual Android Offline action. It clears direct-web and peer-bridge grants together with the master gate; selecting Online later does not restore either grant. The no-INTERNET build remains fail-closed. Expanded JVM policy coverage from three to six tests: unavailable build, fresh-session offline state, independent service grants, offline-to-online grant reset, and mode labels. Exact-head GitHub Actions is pending; no local Gradle, emulator, physical handset, or live provider test is claimed. See `patches/PATCH-099.md`.
+Added source-level Node contracts for viewport metadata, semantic shell landmarks, keyboard-visible focus, tablet/phone/narrow-phone breakpoints, reduced-motion behavior, dialog semantics and live status regions. Exact-head Node CI pending. This is not browser automation or visual QA; manual browser, RTL, font-scaling and physical-device checks remain open. See `patches/PATCH-101.md`.
+
+## PATCH-100 — accessible bilingual network-mode status (exact-head CI verified)
+
+Added concise bilingual dialog copy, explicit screen-reader descriptions for unavailable/offline/online-tools states, and centralized status text. Two JVM tests cover copy and accessibility state mapping. Exact-head run 53167216181 passed Node and Android preview builds; no TalkBack, font-scale, RTL, or physical small-screen QA is claimed. See `patches/PATCH-100.md`.
+
+## PATCH-099 — offline/online transition and grant-reset tests (exact-head CI verified)
+
+Added a pure network-mode transition result used by the actual Android Offline action. It clears direct-web and peer-bridge grants together with the master gate; selecting Online later does not restore either grant. The no-INTERNET build remains fail-closed. Expanded JVM policy coverage from three to six tests: unavailable build, fresh-session offline state, independent service grants, offline-to-online grant reset, and mode labels. Exact-head GitHub Actions run 53165673953 passed Node and Android builds and checks; no physical handset or live provider test is claimed. See `patches/PATCH-099.md`.
 
 ## PATCH-098-F1 — worker lease restart test reconciliation (candidate; exact-head CI pending)
 
