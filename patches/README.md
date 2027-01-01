@@ -1,3 +1,7 @@
+## PATCH-099 — offline/online transition tests (candidate; exact-head CI pending)
+
+Adds a testable master-mode transition that clears the direct-web and peer-bridge grants on Offline selection, then proves returning Online does not silently restore them. The actual Offline button uses the same transition helper and retains active request cancellation/peer disconnect. Six JVM tests cover unavailable builds, independent grants, session reset and labels. Exact-head Android CI pending; no emulator or physical handset QA claimed.
+
 ## PATCH-098-F1 — worker lease restart test reconciliation (candidate; CI pending)
 
 Fixes four exact-head Node failures: stale owner sessions after restart, null-vs-undefined persisted metadata, and a test that incorrectly expected plaintext for an encrypted worker result. Tests now re-authenticate, use nullish assertions for optional fields, and verify authenticated API decryption while preserving encrypted storage. Signal tests passed on PATCH-098; F1 exact-head CI pending.
@@ -204,7 +208,7 @@ Inserted [PATCH-068-A](PATCH-068-A.md): [~] Android local voice foundation; CI a
 96. [ ] Android emulator smoke test.
 97. [ ] Physical-device HTTPS test.
 98. [~] PWA manifest and shell cache.
-99. [ ] Offline/online behavior tests.
+99. [~] Offline/online behavior tests; six JVM policy cases added in PATCH-099, exact-head CI pending.
 100. [ ] Accessibility and small-screen QA.
 
 ## Testing, docs, packaging, and sync (101–120)
