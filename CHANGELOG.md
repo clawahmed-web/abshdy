@@ -1,9 +1,9 @@
-## Unreleased — PATCH-099
+## Unreleased — PATCH-100\n\n- Add concise bilingual network-mode dialog copy and explicit screen-reader descriptions for unavailable, offline and online-tools states.\n- Add JVM coverage for the three accessibility descriptions and compact bilingual explanation. TalkBack, font scaling, RTL and physical small-screen review remain open.\n\n## PATCH-099 — exact-head CI verified
 
 - Add a shared offline/online transition result for Android's master network gate and independent direct-web/peer grants.
 - Offline selection clears both service grants; returning online does not silently re-enable them. The actual Offline button now uses this policy before persisting the cleared state.
 - Expand network-mode JVM tests from three to six, including no-INTERNET fail-closed behavior, independent grants, session reset and labels.
-- Android exact-head CI and physical-device QA remain pending.
+- Exact-head GitHub Actions run 53165673953 passed Node tests, Android debug/unified APK builds, JVM and connected-unit test tasks, model and manifest permission checks. Physical-device QA remains open.
 
 ## Unreleased — PATCH-080
 
