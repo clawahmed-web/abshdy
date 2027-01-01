@@ -296,3 +296,10 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Exact-head workflow result is pending. Work remains within `Crossing-Unreal/` plus the repository workflow required to run its validator.
 - Resume: inspect CI logs; repair any data/schema failure before further changes. Do not write story scenes or dialogue.
 - Exact-head PR workflow [run 53074070909](https://github.com/clawahmed-web/abshdy/actions/runs/53074070909) completed successfully: malformed-data regressions and current ChapterGraph/World Plan validation both passed. This is Python data validation only; no Unreal build/PIE or Opening Demo acceptance.
+
+
+## Validator integrity increment — 2027-01-01
+- Added fail-closed validation for a non-empty start node, ending-label mapping, unique node IDs, scene IDs, non-empty scene references, two-item choice pairs, unique choice IDs and existing choice destinations.
+- Added regressions for malformed choice pairs, missing targets, invalid start and missing scenes, plus a contract test against the existing user-authored ChapterGraph and WORLD_PLAN.
+- No story data, dialogue, choices or events were authored or changed. The legacy graph remains a preserved prototype; Campaign V2 remains the approved narrative direction.
+- Source and test commits are recorded in the handoff. No local Python or Unreal execution is claimed; this branch has no permitted in-scope CI workflow. Run the documented unittest command before accepting the change.
