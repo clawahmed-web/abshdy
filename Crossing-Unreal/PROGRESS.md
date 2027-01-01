@@ -301,3 +301,6 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Convert excessive JSON parser nesting (RecursionError) into a stable CampaignValidationError so malformed input fails closed.
 - Add a 2,000-level nested JSON regression.
 - No campaign story content changed. Exact-head Python 3.12 CI pending; Unreal compile/PIE/package remains unverified.
+
+
+- First CI run failed because the nested JSON fixture used an array as the root, so the validator correctly rejected it at the root-schema check before recursion handling. Updated the fixture to use a valid campaign object with the deeply nested data in `unresolved`; exact-head rerun pending.
