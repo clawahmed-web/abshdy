@@ -1,3 +1,10 @@
+## Unreleased — PATCH-099
+
+- Add a shared offline/online transition result for Android's master network gate and independent direct-web/peer grants.
+- Offline selection clears both service grants; returning online does not silently re-enable them. The actual Offline button now uses this policy before persisting the cleared state.
+- Expand network-mode JVM tests from three to six, including no-INTERNET fail-closed behavior, independent grants, session reset and labels.
+- Android exact-head CI and physical-device QA remain pending.
+
 ## Unreleased — PATCH-080
 
 - Add a same-host Nginx TLS termination example that keeps Abshdy bound to loopback, overwrites forwarded headers, and preserves streamed responses.
