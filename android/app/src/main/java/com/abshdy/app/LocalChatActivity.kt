@@ -548,8 +548,15 @@ class LocalChatActivity : Activity() {
                 "\n\nالمحادثة والنموذج يعملان محليًا في الوضعين. أدوات ويكيبيديا وربط المساعدين تحتاج تفعيلًا إضافيًا وتأكيد كل طلب. فتح المتصفح والتطبيقات الأخرى يدويًا منفصل عن هذا المفتاح. / Local chat in both modes; direct tools require separate consent. External app/browser handoff is separate.")
             .setNegativeButton("إلغاء / Cancel",null)
             .setNeutralButton("Offline"){_,_->
-                networkMode.select(false)
-                prefs.edit().putBoolean("direct_web_enabled",false).putBoolean("peer_bridge_enabled",false).apply()
+                val selection=networkMode.selectWithServiceGrants(
+                    false,
+                    prefs.getBoolean("direct_web_enabled",false),
+                    prefs.getBoolean("peer_bridge_enabled",false)
+                )
+                prefs.edit()
+                    .putBoolean("direct_web_enabled",selection.directWebEnabled)
+                    .putBoolean("peer_bridge_enabled",selection.peerBridgeEnabled)
+                    .apply()
                 directWikiClient?.cancel();disconnectPeer()
                 status.text="Offline — تم إلغاء الاتصال المباشر / Direct network disabled";refreshDashboard()
             }
