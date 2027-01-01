@@ -307,3 +307,10 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 
 
 - Added a deterministic pre-parse JSON depth guard (maximum 64 structural levels) with string/escape-aware scanning; this avoids relying on interpreter-specific recursion thresholds. The regression now uses 65 nested levels under a valid campaign root. Exact-head CI pending.
+
+
+## Campaign JSON depth string-boundary regression — 2027-01-01
+- Added a regression proving bracket-like characters and quote characters inside JSON string values do not increase structural nesting depth.
+- The test exercises the campaign loader through the existing validator contract; no narrative, dialogue, choices, or approved outline content changed.
+- Exact-head Python 3.12 CI pending. Unreal compile, map generation, PIE, and packaged builds remain unverified.
+- Resume from `f79a75c9915950aaa271b10cda545c484270b754`; inspect exact-head CI before extending the validator.
