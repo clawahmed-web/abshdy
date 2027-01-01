@@ -42,6 +42,22 @@ class CampaignOpeningValidationTests(unittest.TestCase):
             with self.subTest(source=source), self.assertRaises(CampaignValidationError):
                 load_campaign_text(source)
 
+
+    def test_rejects_oversized_and_invalid_unicode_sources(self):
+        with self.assertRaisesRegex(CampaignValidationError, "byte limit"):
+            load_campaign_text(" " * (1_000_001))
+        with self.assertRaisesRegex(CampaignValidationError, "invalid Unicode"):
+            load_campaign_text("\\ud800")
+
+    def test_rejects_unknown_root_and_node_fields(self):
+        root_extra = {"version": 2, "status": "outline", "start": "a",
+                      "nodes": [{"id": "a", "ending": True}], "script": "not allowed"}
+        node_extra = {"version": 2, "status": "outline", "start": "a",
+                      "nodes": [{"id": "a", "ending": True, "execute": "not allowed"}]}
+        for campaign in (root_extra, node_extra):
+            with self.subTest(campaign=campaign), self.assertRaises(CampaignValidationError):
+                validate_campaign(campaign)
+
     def test_rejects_boolean_version_and_outgoing_ending_edges(self):
         for campaign in (
             {"version": True, "status": "x", "start": "a", "nodes": [{"id": "a", "ending": True}]},
