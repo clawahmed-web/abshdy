@@ -431,3 +431,10 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Handoff: `Docs/HANDOFF_2027-01-01_VALIDATOR_INVALID_UNICODE_TEXT.md` (`723ccc5f101a7c888c9ab5d593fb272c4b72467d`).
 - Exact-head CI pending; no pass claimed.
 - Narrative and assets unchanged; no Unreal compile/PIE or packaged build claimed.
+
+
+## ChapterGraph JSON object-root validation — 2027-01-01
+- `load_graph_text` now rejects syntactically valid JSON whose root is not an object, including arrays, null, booleans, numbers and strings.
+- Loader implementation commit: `013aed54d36d7fe74105cc2e146296f87f9a23f4`; direct regression commit: `63cd1f21870316ef5cc5c6d1e71e858326aaeb09`.
+- Handoff: `Docs/HANDOFF_2027-01-01_VALIDATOR_OBJECT_ROOT.md` (commit `05d78fd35001efbc952485cd1c2bbb2836af29fe`).
+- Exact-head root validator CI pending. Narrative and assets unchanged; no Unreal compile/PIE or packaged build claimed.
