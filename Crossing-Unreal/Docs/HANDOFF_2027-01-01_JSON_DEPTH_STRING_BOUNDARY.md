@@ -11,7 +11,7 @@ Progress commit: `f59a1ba1281340548818973e7dd0b90db7367d23`
 - No campaign narrative, dialogue, choice, or approved outline data changed.
 
 ## Verification
-- Exact-head Python 3.12 CI is pending for the test commit. The following documentation-only commit records the resume point.
+- Exact-head Python 3.12 campaign validator CI passed on test SHA `f79a75c9915950aaa271b10cda545c484270b754` (run [53171173145](https://github.com/clawahmed-web/abshdy/actions/runs/53171173145)). The final documentation handoff commit follows the tested source SHA.
 - No Unreal compile, PIE, map generation, or packaged build is claimed.
 
 ## Resume
