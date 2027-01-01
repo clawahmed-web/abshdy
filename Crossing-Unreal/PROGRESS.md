@@ -296,3 +296,10 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Corrected the regex in `Tools/validate_story_world.py` and extended the existing ChapterGraph regression to assert all 69 planned location identifiers are extracted.
 - Source fix commit: `24f696ca3ef3693846412e411ca4c3d2b0e520d0`; regression commit: pending; no test or CI execution is claimed.
 - Resume: run the validator unit test and CLI against the checked-in graph; fix any graph/data mismatch before continuing Opening Demo systems. All work remains within Crossing-Unreal/; no narrative content changed.
+
+
+## Validator workflow execution checkpoint — 2027-01-01
+- Updated `Crossing-Unreal/.github/workflows/validator-tests.yml` to include push events for `work/crossing-*` branches, retaining PR path filters and manual dispatch.
+- Workflow commit: `e1206ee7977ea113402da7c4f65179db68c83613`.
+- GitHub Actions lookup for that exact push SHA returned no run. Do not treat the workflow as executed; check Actions after this commit and, if no run appears, use the workflow dispatch UI once the workflow is available on a dispatchable branch.
+- Existing world regex correction and 69-location regression remain unexecuted. No narrative data changed; no Unreal build/PIE or playable demo claim.
