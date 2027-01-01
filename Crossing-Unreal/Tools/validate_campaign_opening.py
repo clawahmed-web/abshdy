@@ -106,6 +106,29 @@ def validate_campaign(campaign: Any) -> dict[str, int]:
             "pending": pending_count, "unresolved": len(unresolved)}
 
 
+def _check_json_nesting(source: str, maximum: int = 64) -> None:
+    depth = 0
+    in_string = False
+    escaped = False
+    for character in source:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif character == "\\\\":
+                escaped = True
+            elif character == '"':
+                in_string = False
+            continue
+        if character == '"':
+            in_string = True
+        elif character in "[{":
+            depth += 1
+            if depth > maximum:
+                raise CampaignValidationError("campaign JSON nesting exceeds the supported depth")
+        elif character in "]}":
+            depth = max(0, depth - 1)
+
+
 def load_campaign_text(source: str) -> dict[str, int]:
     if not isinstance(source, str):
         raise CampaignValidationError("campaign source must be text")
@@ -115,6 +138,7 @@ def load_campaign_text(source: str) -> dict[str, int]:
         raise CampaignValidationError("campaign source contains invalid Unicode") from exc
     if len(encoded) > MAX_CAMPAIGN_BYTES:
         raise CampaignValidationError("campaign source exceeds the byte limit")
+    _check_json_nesting(source)
     try:
         campaign = json.loads(source, object_pairs_hook=_unique_object,
                               parse_constant=lambda value: (_ for _ in ()).throw(
