@@ -18,3 +18,9 @@
 
 ## Next
 - PATCH-100: accessibility and small-screen QA for the Android connection-mode controls and bilingual status.
+
+## Commit trail
+- Policy: `2baf1998caa8e75094f7911ccfa330976bd98b5f`.
+- Six-test suite: `41e9342313f3fde61b88030677f289988b674b87`.
+- Actual Android Offline action wiring: `44ee456066d7cdd0546b62ad09ae81883d874b18`.
+- Patch index, changelog, project status and this note are tracked in subsequent branch commits.
