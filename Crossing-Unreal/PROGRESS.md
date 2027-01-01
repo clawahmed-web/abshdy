@@ -281,3 +281,11 @@ Visual inspection of the eight actual renders rejects the current candidate: the
 
 ## Khaled visual correction loop — real-source Blender CI remains green; candidate still not accepted
 Extended the provisional outfit with a reversible inner-linen insert shaped to the vest's triangular opening and revised the hair shell to reduce its forehead overhang while retaining swept crown/temple strands. Each revision was rebuilt against the actual pinned Rocketbox FBX and seven 4K textures using Blender 4.0.2; the latest full pipeline run 50508570703 succeeded, including eight renders and a real FBX export with all seven maps embedded. Latest source head at this checkpoint: `833d22f34d7c8cc7af1f39f2cf0a9da2aa4e07b0`. Latest evidence artifact 17317129239. Visual inspection of the latest eight renders: the insert now follows the opening better but remains a visible provisional panel; the hair still reads too much like a cap in side profile, and the original short-sleeve source silhouette remains. This is not final character art. Keep `approved=false`, do not import into Unreal or replace the current playable placeholder. Next: replace the cap-like hair shell with a fitted hairstyle and improve torso/sleeve silhouette; rerender all eight views before any promotion. Story and OpeningDemo remain unchanged.
+
+
+## ChapterGraph duplicate-key rejection — 2027-01-01
+- Added `load_graph_text` with a JSON `object_pairs_hook` that rejects duplicate keys at root and nested object levels. The command-line validator now uses the strict loader for the existing ChapterGraph file.
+- Added `Tools/test_validate_story_world_json.py` covering duplicate root, nested node and deeper metadata keys, unique-key acceptance, and validation of the existing user-authored graph/world plan.
+- Source SHA: `ec9ce4a009867cc42101a31b6043589da5620cd0`; test SHA: `095541b4dc511316fa7356b7f27ac90af34821ae`.
+- Tests were not executed. A direct clone attempt failed because github.com DNS resolution was unavailable; the existing in-repository workflow is not a Python ChapterGraph validator. No CI, Unreal compile, map generation or PIE result is claimed.
+- No narrative content, dialogue, choices, campaign events or locations were changed. Work is based directly on `crossing-unreal` and remains inside `Crossing-Unreal/`.
