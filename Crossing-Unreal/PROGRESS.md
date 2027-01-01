@@ -413,3 +413,12 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Commits: loader `f370fabf6203f49e535982e447607c387beec003`; CLI pre-read guard `25d54d1ada9e78780d232fc0b25915e705d3503f`; loader test `b6b3ccf223ccc8f66f2159e83616d5ed2d98564f`; CLI test `967368620cbe081fc600a00de646928acef8171e`; handoff `4b6a01802b598a5ad1e832a33b56ad941ec4feda`.
 - Exact-head CI pending. No pass claimed.
 - Narrative and assets unchanged; no Unreal compile/PIE or packaged build claimed.
+
+
+## ChapterGraph UTF-8 byte-boundary regression — 2027-01-01
+- Added a loader case with a valid JSON payload exactly 1,000,000 UTF-8 bytes using multibyte `é` characters; one extra byte is rejected.
+- Added a CLI regression with 500,000 multibyte characters to prove the pre-read file-size guard measures bytes, not Unicode code points.
+- Test commits: loader `abbca39687c5b10e2ec61fc833a1ff340173993e`; CLI `4913ef1401ea5834c07e3e3338c1345743d2cf41`.
+- Handoff: `Docs/HANDOFF_2027-01-01_VALIDATOR_UTF8_BYTE_BOUNDARY.md` (`f6cc40862ee47af1829efbe2e13cf54b32b8961d`).
+- Exact-head CI pending. No pass claimed until the root workflow completes.
+- Narrative and assets unchanged. No Unreal compile/PIE or packaged build claimed.
