@@ -7,12 +7,27 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 def validate(graph, world):
+    if not isinstance(graph, dict):
+        raise ValueError('Chapter graph root must be an object')
+    chapters = graph.get('chapters')
+    raw_nodes = graph.get('nodes')
+    if not isinstance(chapters, list) or len(chapters) != 4:
+        raise ValueError('Expected four chapters')
+    if not isinstance(raw_nodes, list) or not raw_nodes:
+        raise ValueError('Chapter graph nodes must be a non-empty list')
+    for index, node in enumerate(raw_nodes):
+        if not isinstance(node, dict):
+            raise ValueError(f'Node {index} must be an object')
+        if not isinstance(node.get('id'), str) or not node['id']:
+            raise ValueError(f'Node {index} must have a non-empty string id')
+        if not isinstance(node.get('chapter'), int) or isinstance(node.get('chapter'), bool):
+            raise ValueError(f"Node {node['id']} chapter must be an integer")
+        if not isinstance(node.get('choices'), list):
+            raise ValueError(f"Node {node['id']} choices must be a list")
     scenes = re.findall(r'\(([A-Za-z][A-Za-z0-9]*)\)', world.split('## Deferred')[0])
     nodes = {n['id']: n for n in graph['nodes']}
     if len(nodes) != len(graph['nodes']) or len(scenes) != len(set(scenes)):
         raise ValueError('Duplicate node or scene')
-    if len(graph['chapters']) != 4:
-        raise ValueError('Expected four chapters')
     if dict(nodes['market']['choices']) != {'intervene': 'yemen', 'leave': 'aseel'}:
         raise ValueError('Market routing changed')
     endings, visited = set(), set()

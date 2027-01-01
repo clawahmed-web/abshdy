@@ -281,3 +281,18 @@ Visual inspection of the eight actual renders rejects the current candidate: the
 
 ## Khaled visual correction loop — real-source Blender CI remains green; candidate still not accepted
 Extended the provisional outfit with a reversible inner-linen insert shaped to the vest's triangular opening and revised the hair shell to reduce its forehead overhang while retaining swept crown/temple strands. Each revision was rebuilt against the actual pinned Rocketbox FBX and seven 4K textures using Blender 4.0.2; the latest full pipeline run 50508570703 succeeded, including eight renders and a real FBX export with all seven maps embedded. Latest source head at this checkpoint: `833d22f34d7c8cc7af1f39f2cf0a9da2aa4e07b0`. Latest evidence artifact 17317129239. Visual inspection of the latest eight renders: the insert now follows the opening better but remains a visible provisional panel; the hair still reads too much like a cap in side profile, and the original short-sleeve source silhouette remains. This is not final character art. Keep `approved=false`, do not import into Unreal or replace the current playable placeholder. Next: replace the cap-like hair shell with a fitted hairstyle and improve torso/sleeve silhouette; rerender all eight views before any promotion. Story and OpeningDemo remain unchanged.
+
+## Chapter/world validator shape guard — 2027-01-01
+- Added explicit input-shape checks before traversing the user-authored chapter graph: graph object, four-chapter list, non-empty node list, node object/id, integer chapter (excluding bool), and list-valued choices.
+- Added malformed-root, missing/empty-node, non-object-node, invalid-chapter and invalid-choices regressions.
+- Source commit: `b16b819d9284ff317ba87b68f41ff561d3f68e05`; test commit: `3c932fdf6b1411c66e5ec675aa3219cddbd7f04b`.
+- Test execution was not possible in this environment: direct Git clone failed because github.com DNS resolution was unavailable. No CI run observed for this branch yet; no Unreal compile/PIE claim.
+- This work is based directly on `crossing-unreal` and changes only `Crossing-Unreal/`. Narrative data was not edited.
+
+
+## Validator syntax repair and CI enablement — 2027-01-01
+- Corrected two f-string expressions that used escaped quotes inside expression brackets and would fail Python parsing on supported interpreters.
+- Added a scoped GitHub Actions workflow for the malformed-data tests and current graph/world validator. This does not imply Unreal compile or PIE.
+- Exact-head workflow result is pending. Work remains within `Crossing-Unreal/` plus the repository workflow required to run its validator.
+- Resume: inspect CI logs; repair any data/schema failure before further changes. Do not write story scenes or dialogue.
+- Exact-head PR workflow [run 53074070909](https://github.com/clawahmed-web/abshdy/actions/runs/53074070909) completed successfully: malformed-data regressions and current ChapterGraph/World Plan validation both passed. This is Python data validation only; no Unreal build/PIE or Opening Demo acceptance.
