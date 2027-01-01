@@ -391,3 +391,11 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Source/test commits: `36ffcfc566e701b62444b5662bed1e936585b006`, `b9230d257b435164380218251bc53c77e513a9b9`, `4a0f95c41ae7a8fe44bbbdd13e5f90225960dcbb`.
 - Tests have not been run from a real checkout in this session; no nested GitHub Actions workflow is available for Crossing-Unreal. UE compile/PIE and packaged build remain unclaimed.
 - Resume: run focused CLI and full Tools unittest suites, then verify the positive 69-location gate. Narrative and assets unchanged.
+
+
+## ChapterGraph root-shape guard (2027-01-01)
+- `validate()` now rejects any parsed ChapterGraph root that is not a JSON object with the concise error `ChapterGraph root must be a JSON object`.
+- Added a CLI regression using a valid JSON array root; it requires exit code 1, empty stdout and no traceback.
+- Source commit: `3f3e8ab615e83855bfdf4bcc0de4b08dcd7d8f40`; test commit: `f3200b5a42ae0e29aec7b812af7c6df137a2596d`.
+- No nested Crossing GitHub Actions workflow is available; tests were not run from a real checkout in this session. No Unreal compile/PIE, playable level, EXE or APK is claimed.
+- Narrative, dialogue and asset content unchanged. Resume by running the focused CLI test and full `Crossing-Unreal/Tools` suite on the exact head.
