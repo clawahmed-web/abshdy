@@ -374,3 +374,10 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - The new case passed in an isolated harness using fetched CLI/validator logic: exit 1, empty stdout, concise validation error, no traceback. This is not a full checkout or full Tools suite.
 - Handoff: `Docs/HANDOFF_2027-01-01_VALIDATOR_CLI_MALFORMED_JSON.md`.
 - No narrative or asset content changed. No Unreal Build/PIE, playable level, EXE or APK is claimed.
+
+## CLI validation hardening — non-standard JSON numeric constant (2027-01-01)
+- Added a regression for ChapterGraph JSON containing `NaN`; the standalone CLI must fail with exit code 1, empty stdout, a concise stderr validation message, and no traceback.
+- Test commit: `23a7dad970735781e6bb86d8faffa0ee9bf4985d`.
+- Handoff: `Docs/HANDOFF_2027-01-01_NONSTANDARD_JSON_CLI.md`.
+- No narrative content changed. No Unreal build/PIE or playable opening demo is claimed.
+- Resume: run the complete Python tool/test suite; then continue only with technical opening-demo systems and preserve the user-authored story.
