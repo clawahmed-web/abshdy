@@ -23,6 +23,42 @@ class ChapterGraphJsonTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "ChapterGraph JSON root must be an object"):
                     load_graph_text(source)
 
+    def test_validate_rejects_malformed_graph_document_shapes(self):
+        base = {
+            "version": 1,
+            "start": "arrival",
+            "chapters": [],
+            "endingLabels": {},
+            "nodes": [{
+                "id": "arrival",
+                "chapter": 1,
+                "scene": "CityGate",
+                "choices": [["finish", "ending"]],
+            }],
+        }
+        cases = (
+            ("nodes must be an array", {"nodes": "not-an-array"}),
+            ("nodes[0] must be an object", {"nodes": ["not-an-object"]}),
+            ("nodes[0].chapter must be an integer", {"nodes": [{
+                "id": "arrival", "chapter": "1", "scene": "CityGate", "choices": []
+            }]}),
+            ("nodes[0].choices must be an array", {"nodes": [{
+                "id": "arrival", "chapter": 1, "scene": "CityGate", "choices": "finish"
+            }]}),
+            ("nodes[0].scene must be a non-empty string", {"nodes": [{
+                "id": "arrival", "chapter": 1, "scene": None, "choices": []
+            }]}),
+            ("nodes[0].choices[0] must contain non-empty string key and destination", {"nodes": [{
+                "id": "arrival", "chapter": 1, "scene": "CityGate", "choices": [["finish", None]]
+            }]}),
+        )
+        for expected, replacement in cases:
+            graph = dict(base)
+            graph.update(replacement)
+            with self.subTest(expected=expected):
+                with self.assertRaisesRegex(ValueError, expected.replace("[", r"\\[").replace("]", r"\\]")):
+                    validate(graph, "")
+
     def test_accepts_unique_keys(self):
         self.assertEqual(load_graph_text('{"start":"arrival","nodes":[]}'),
                          {"start": "arrival", "nodes": []})
