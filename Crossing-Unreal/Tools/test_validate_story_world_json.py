@@ -56,7 +56,7 @@ class ChapterGraphJsonTests(unittest.TestCase):
             graph = dict(base)
             graph.update(replacement)
             with self.subTest(expected=expected):
-                with self.assertRaisesRegex(ValueError, expected.replace("[", r"\\[").replace("]", r"\\]")):
+                with self.assertRaisesRegex(ValueError, expected.replace("[", r"\[").replace("]", r"\]")):
                     validate(graph, "")
 
     def test_accepts_unique_keys(self):
