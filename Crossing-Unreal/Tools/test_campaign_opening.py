@@ -50,7 +50,7 @@ class CampaignOpeningValidationTests(unittest.TestCase):
             load_campaign_text(chr(0xD800))
 
     def test_rejects_excessively_nested_json_without_leaking_recursion_error(self):
-        source = "[" * 2000 + "0" + "]" * 2000
+        source = '{"version":2,"status":"outline","start":"a","nodes":[{"id":"a","ending":true}],"unresolved":' + "[" * 2000 + '"nested"' + "]" * 2000 + "}"
         with self.assertRaisesRegex(CampaignValidationError, "nesting"):
             load_campaign_text(source)
 
