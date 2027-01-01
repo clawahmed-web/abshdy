@@ -58,6 +58,10 @@ try {
   assert.equal(await page.locator("#workspace-character").inputValue(),"cat");
   assert.equal(await page.locator("#workspace-palette").inputValue(),"violet");
   assert.equal(await page.locator("#workspace-motion").isChecked(),false);
+  await page.keyboard.press("Tab");
+  const keyboardFocus=await page.evaluate(()=>({tag:document.activeElement?.tagName,outlineStyle:getComputedStyle(document.activeElement).outlineStyle,outlineWidth:getComputedStyle(document.activeElement).outlineWidth}));
+  assert.notEqual(keyboardFocus.outlineStyle,"none","Keyboard focus must have a visible outline");
+  assert.notEqual(keyboardFocus.outlineWidth,"0px","Keyboard focus outline must have non-zero width");
   await page.screenshot({path:path.join(evidence,"home-desktop.png"),fullPage:true});
   await page.locator('[data-workspace-target="chat"]').first().click();
   await page.locator("#view-chat").waitFor({state:"visible"});
@@ -73,7 +77,7 @@ try {
   await page.locator('[data-workspace-target="studio"]').click();
   await page.locator("#view-studio").waitFor({state:"visible"});
   await page.locator('[data-view="home"]').click();
-  for(const width of [768,390,320]){
+  for(const width of [768,390,320,280]){
     await page.setViewportSize({width,height:844});
     assert(await page.locator("#sign-out").isVisible());
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
