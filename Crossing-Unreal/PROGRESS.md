@@ -281,3 +281,12 @@ Visual inspection of the eight actual renders rejects the current candidate: the
 
 ## Khaled visual correction loop — real-source Blender CI remains green; candidate still not accepted
 Extended the provisional outfit with a reversible inner-linen insert shaped to the vest's triangular opening and revised the hair shell to reduce its forehead overhang while retaining swept crown/temple strands. Each revision was rebuilt against the actual pinned Rocketbox FBX and seven 4K textures using Blender 4.0.2; the latest full pipeline run 50508570703 succeeded, including eight renders and a real FBX export with all seven maps embedded. Latest source head at this checkpoint: `833d22f34d7c8cc7af1f39f2cf0a9da2aa4e07b0`. Latest evidence artifact 17317129239. Visual inspection of the latest eight renders: the insert now follows the opening better but remains a visible provisional panel; the hair still reads too much like a cap in side profile, and the original short-sleeve source silhouette remains. This is not final character art. Keep `approved=false`, do not import into Unreal or replace the current playable placeholder. Next: replace the cap-like hair shell with a fitted hairstyle and improve torso/sleeve silhouette; rerender all eight views before any promotion. Story and OpeningDemo remain unchanged.
+
+
+## Story-world reference guard — 2027-01-02
+
+Added pre-traversal checks in `Tools/validate_story_world.py` so an unknown start node, malformed choice entry, or dangling choice destination is rejected with a stable `ValueError` before graph traversal. Added `Tools/test_validate_story_world_references.py` with valid-graph, unknown-start, and dangling-destination cases.
+
+Commits: validator `be3263e38c6bb2c6b16dcfd6a61cf8378b6c22e3`; tests `bad9ec8140eefee94df3aaf680b20274b9559f06`.
+
+Verification limitation: targeted logic was exercised with a synthetic fixture in the task execution environment; the repository's actual Python test file and GitHub Actions have not yet been run on the final branch SHA. Unreal compile/PIE remains NOT RUN. This does not change patch acceptance count.
