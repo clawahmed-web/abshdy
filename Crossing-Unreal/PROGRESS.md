@@ -295,3 +295,4 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Added a scoped GitHub Actions workflow for the malformed-data tests and current graph/world validator. This does not imply Unreal compile or PIE.
 - Exact-head workflow result is pending. Work remains within `Crossing-Unreal/` plus the repository workflow required to run its validator.
 - Resume: inspect CI logs; repair any data/schema failure before further changes. Do not write story scenes or dialogue.
+- Exact-head PR workflow [run 53074070909](https://github.com/clawahmed-web/abshdy/actions/runs/53074070909) completed successfully: malformed-data regressions and current ChapterGraph/World Plan validation both passed. This is Python data validation only; no Unreal build/PIE or Opening Demo acceptance.
