@@ -14,7 +14,8 @@ def validate(graph, world):
         raise ValueError('Duplicate node or scene')
     if len(graph['chapters']) != 4:
         raise ValueError('Expected four chapters')
-    if graph.get('start') not in nodes:
+    start = graph.get('start')
+    if not isinstance(start, str) or not start.strip() or start not in nodes:
         raise ValueError('Unknown start node')
     if 'market' not in nodes or dict(nodes['market']['choices']) != {'intervene': 'yemen', 'leave': 'aseel'}:
         raise ValueError('Market routing changed')
