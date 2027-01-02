@@ -20,15 +20,19 @@ def validate(graph, world):
         raise ValueError('Market routing changed')
 
     # Reject malformed or dangling references before traversal, so bad data
-    # produces a stable validation error rather than an incidental KeyError.
+    # produces stable validation errors rather than incidental TypeError/KeyError.
     for node_id, node in nodes.items():
         if not isinstance(node.get('choices'), list):
             raise ValueError('Invalid choices: ' + node_id)
         for choice in node['choices']:
             if not isinstance(choice, (list, tuple)) or len(choice) != 2:
                 raise ValueError('Invalid choice entry: ' + node_id)
-            if choice[1] not in nodes:
-                raise ValueError('Unknown choice destination: ' + str(choice[1]))
+            label, destination = choice
+            if (not isinstance(label, str) or not label.strip() or
+                    not isinstance(destination, str) or not destination.strip()):
+                raise ValueError('Invalid choice entry: ' + node_id)
+            if destination not in nodes:
+                raise ValueError('Unknown choice destination: ' + str(destination))
 
     endings, visited = set(), set()
 
