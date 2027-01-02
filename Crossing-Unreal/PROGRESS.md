@@ -281,3 +281,30 @@ Visual inspection of the eight actual renders rejects the current candidate: the
 
 ## Khaled visual correction loop — real-source Blender CI remains green; candidate still not accepted
 Extended the provisional outfit with a reversible inner-linen insert shaped to the vest's triangular opening and revised the hair shell to reduce its forehead overhang while retaining swept crown/temple strands. Each revision was rebuilt against the actual pinned Rocketbox FBX and seven 4K textures using Blender 4.0.2; the latest full pipeline run 50508570703 succeeded, including eight renders and a real FBX export with all seven maps embedded. Latest source head at this checkpoint: `833d22f34d7c8cc7af1f39f2cf0a9da2aa4e07b0`. Latest evidence artifact 17317129239. Visual inspection of the latest eight renders: the insert now follows the opening better but remains a visible provisional panel; the hair still reads too much like a cap in side profile, and the original short-sleeve source silhouette remains. This is not final character art. Keep `approved=false`, do not import into Unreal or replace the current playable placeholder. Next: replace the cap-like hair shell with a fitted hairstyle and improve torso/sleeve silhouette; rerender all eight views before any promotion. Story and OpeningDemo remain unchanged.
+
+
+## Story-world reference guard — 2027-01-02
+
+Added pre-traversal checks in `Tools/validate_story_world.py` so an unknown start node, malformed choice entry, or dangling choice destination is rejected with a stable `ValueError` before graph traversal. Added `Tools/test_validate_story_world_references.py` with valid-graph, unknown-start, and dangling-destination cases.
+
+Commits: validator `be3263e38c6bb2c6b16dcfd6a61cf8378b6c22e3`; tests `bad9ec8140eefee94df3aaf680b20274b9559f06`.
+
+Verification limitation: targeted logic was exercised with a synthetic fixture in the task execution environment; the repository's actual Python test file and GitHub Actions have not yet been run on the final branch SHA. Unreal compile/PIE remains NOT RUN. This does not change patch acceptance count.
+
+
+## Story-world reference guard follow-up — typed choice references (2027-01-02)
+
+A second malformed-input gap was identified: choice label and destination values were not type-checked before dictionary membership and traversal. An unhashable list destination/label could raise an incidental `TypeError` instead of the validator's stable `ValueError`. Added pre-traversal checks requiring both fields to be non-empty strings. Added regressions for a non-string destination and non-string label. Existing valid graph, unknown start, dangling destination, malformed tuple shape and duplicate label tests remain.
+
+Commits: validator `9d9788e18e664755030e60e6bea6b7dbef8ec840`; tests `048bc528b58ff65843db30d0a160582e884cc8ed`; handoff `7b8c99e646392e9d7f8886dc0292d96f72f3e60e`.
+
+Local verification: seven tests passed in an isolated Python workspace populated from fetched branch content and the full fetched ChapterGraph/WORLD_PLAN fixture text. This is not GitHub Actions or byte-for-byte checkout evidence. Unreal compile/PIE remains NOT RUN. No story content changed.
+
+
+## Story-world start-reference type guard — 2027-01-02
+
+A further malformed-input gap was closed before graph traversal: a non-string or blank `start` value (for example, an unhashable list) could reach dictionary membership and raise an incidental `TypeError`. The validator now requires the start reference to be a non-empty string before checking that it exists in the node map. Added a regression for a list-valued start reference.
+
+Commits: validator `c2622d178221517716180244b31754380dfc9e0f`; test `dc4db5c4de3e9b4ed8023dc9a06b2c59f536de36`.
+
+Verification: the updated eight-test suite has not yet been run on a repository checkout or GitHub Actions. The container could not resolve GitHub for a checkout, and the current PR branch has no applicable workflow run. Do not claim this latest change is CI-verified. Unreal compile/PIE remains NOT RUN. No story content changed.
