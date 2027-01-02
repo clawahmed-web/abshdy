@@ -17,8 +17,11 @@ Expanded `Tools/test_validate_story_world_references.py` with two additional reg
 
 The existing tests for approved graph, unknown start and dangling destination remain.
 
-## Verification
-A separate local synthetic-fixture check exercised a copied validator body and passed one valid graph plus four negative cases. This was not execution of the repository test file and is not a CI result. No GitHub Actions run was returned for the PR head at the time of this handoff. Unreal Engine compile and PIE were not run.
+## Verification — local Python regression
+- Executed `python -m unittest /tmp/crossing-check/Tools/test_validate_story_world_references.py -v` using a temporary working copy populated from the branch files.
+- Result: 5 tests passed (approved graph, unknown start, dangling destination, malformed choice entry, duplicate choice labels).
+- The fetched validator blob (`cccf6a19d3f57cb4fc3a89f11481e456f4c9ad47`), test blob (`e8e36f212af62d9c06988ab25cff14cb29cc216b`), and WORLD_PLAN blob (`89bc674ffe269efbe3fbf48b5c5caa203208b53e`) were verified byte-for-byte against their Git blob SHAs in the temporary copy. ChapterGraph.json was recreated from the fetched source data for this run; byte identity of that JSON file was not verified.
+- This is a local Python run, not GitHub Actions. No CI run was returned for the PR head. Unreal Engine compile and PIE were not run.
 
 ## Resume
 1. Run `python -m unittest Crossing-Unreal/Tools/test_validate_story_world_references.py` from repository root in an available Python environment.
