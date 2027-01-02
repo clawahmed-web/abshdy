@@ -299,3 +299,5 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Test commit: `ca0235f8ec848b9ee6001bcd6610d13fe9d3cbe8`.
 - No story scenes, dialogue, choices, or events were authored. No Unreal compile, PIE, Windows EXE, Android APK or playable-level acceptance is claimed.
 - Exact-head Python test/CI result is pending; do not count these tests as passed until executed.
+
+- Focused local Python harness against the updated validator logic accepted the baseline and rejected all seven malformed-input cases using a synthetic graph fixture. This is not the repository's full unittest suite or canonical ChapterGraph fixture.
