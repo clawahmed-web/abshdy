@@ -28,6 +28,12 @@ class StoryWorldReferenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Unknown start node'):
             VALIDATOR.validate(graph, self.world)
 
+    def test_non_string_start_is_reported_as_value_error(self):
+        graph = copy.deepcopy(self.graph)
+        graph['start'] = []
+        with self.assertRaisesRegex(ValueError, 'Unknown start node'):
+            VALIDATOR.validate(graph, self.world)
+
     def test_dangling_choice_destination_is_reported_as_value_error(self):
         graph = copy.deepcopy(self.graph)
         graph['nodes'][0]['choices'][0][1] = 'missing-destination'
