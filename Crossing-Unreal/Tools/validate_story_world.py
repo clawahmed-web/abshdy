@@ -46,6 +46,20 @@ def validate(graph, world):
     nodes = {n['id']: n for n in graph['nodes']}
     if len(nodes) != len(graph['nodes']) or len(scenes) != len(set(scenes)):
         raise ValueError('Duplicate node or scene')
+    start = graph.get('start')
+    if not isinstance(start, str) or not start or start not in nodes:
+        raise ValueError('Invalid graph start node')
+    ending_labels = graph.get('endingLabels')
+    if not isinstance(ending_labels, dict) or any(
+            not isinstance(key, str) or not key or not isinstance(value, str) or not value.strip()
+            for key, value in ending_labels.items()):
+        raise ValueError('Invalid ending labels')
+    for node in nodes.values():
+        for _, destination in node['choices']:
+            if destination not in nodes:
+                raise ValueError('Unknown choice destination: ' + destination)
+    if 'market' not in nodes:
+        raise ValueError('Missing market node')
     if dict(nodes['market']['choices']) != {'intervene': 'yemen', 'leave': 'aseel'}:
         raise ValueError('Market routing changed')
     endings, visited = set(), set()
@@ -66,7 +80,7 @@ def validate(graph, world):
         if len(dict(n['choices'])) != len(n['choices']):
             raise ValueError('Duplicate choice')
         return sum(walk(dest, trail + (node_id,)) for _, dest in n['choices'])
-    count = walk(graph['start'])
+    count = walk(start)
     if visited != set(nodes) or endings != set(graph['endingLabels']) or len(endings) != 5:
         raise ValueError('Unreachable nodes or ending mismatch')
     return {'paths': count, 'endings': sorted(endings), 'nodes': len(nodes),
