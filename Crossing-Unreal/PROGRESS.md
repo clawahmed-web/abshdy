@@ -290,3 +290,12 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Handoff commit: `90eb355834c3a648d600595c54f5974c5f81435d`.
 - PR #104 is Draft. Four new input-shape tests are added but have not yet been executed; no CI run is configured/observed for this branch.
 - No story content changed. No Unreal compile, PIE, EXE, APK or playable-level acceptance.
+
+
+## Validator scalar-shape hardening — 2027-01-02
+- Extended the data-only ChapterGraph validator to reject non-integer/bool chapter numbers, malformed chapter labels, whitespace-padded or blank node IDs, non-string scene values, and non-boolean ending flags before graph traversal.
+- Added seven focused regressions in `Crossing-Unreal/Tools/test_story_world_input_shapes.py`.
+- Validator commit: `868958abc811410397b936d6759e1002b44c0a5c`.
+- Test commit: `ca0235f8ec848b9ee6001bcd6610d13fe9d3cbe8`.
+- No story scenes, dialogue, choices, or events were authored. No Unreal compile, PIE, Windows EXE, Android APK or playable-level acceptance is claimed.
+- Exact-head Python test/CI result is pending; do not count these tests as passed until executed.
