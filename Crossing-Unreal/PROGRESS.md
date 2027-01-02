@@ -290,3 +290,12 @@ Added pre-traversal checks in `Tools/validate_story_world.py` so an unknown star
 Commits: validator `be3263e38c6bb2c6b16dcfd6a61cf8378b6c22e3`; tests `bad9ec8140eefee94df3aaf680b20274b9559f06`.
 
 Verification limitation: targeted logic was exercised with a synthetic fixture in the task execution environment; the repository's actual Python test file and GitHub Actions have not yet been run on the final branch SHA. Unreal compile/PIE remains NOT RUN. This does not change patch acceptance count.
+
+
+## Story-world reference guard follow-up — typed choice references (2027-01-02)
+
+A second malformed-input gap was identified: choice label and destination values were not type-checked before dictionary membership and traversal. An unhashable list destination/label could raise an incidental `TypeError` instead of the validator's stable `ValueError`. Added pre-traversal checks requiring both fields to be non-empty strings. Added regressions for a non-string destination and non-string label. Existing valid graph, unknown start, dangling destination, malformed tuple shape and duplicate label tests remain.
+
+Commits: validator `9d9788e18e664755030e60e6bea6b7dbef8ec840`; tests `048bc528b58ff65843db30d0a160582e884cc8ed`; handoff `7b8c99e646392e9d7f8886dc0292d96f72f3e60e`.
+
+Local verification: seven tests passed in an isolated Python workspace populated from fetched branch content and the full fetched ChapterGraph/WORLD_PLAN fixture text. This is not GitHub Actions or byte-for-byte checkout evidence. Unreal compile/PIE remains NOT RUN. No story content changed.
