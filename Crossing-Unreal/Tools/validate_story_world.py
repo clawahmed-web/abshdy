@@ -7,6 +7,26 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 def validate(graph, world):
+    if not isinstance(graph, dict):
+        raise ValueError('Graph must be an object')
+    if not isinstance(world, str):
+        raise ValueError('World plan must be text')
+    raw_nodes = graph.get('nodes')
+    if not isinstance(raw_nodes, list):
+        raise ValueError('Graph nodes must be a list')
+    if not isinstance(graph.get('chapters'), list):
+        raise ValueError('Graph chapters must be a list')
+    for node in raw_nodes:
+        if not isinstance(node, dict) or not isinstance(node.get('id'), str) or not node['id']:
+            raise ValueError('Node IDs must be non-empty strings')
+        choices = node.get('choices')
+        if not isinstance(choices, list):
+            raise ValueError('Node choices must be a list')
+        for choice in choices:
+            if (not isinstance(choice, (list, tuple)) or len(choice) != 2 or
+                    not isinstance(choice[0], str) or not choice[0] or
+                    not isinstance(choice[1], str) or not choice[1]):
+                raise ValueError('Choice labels and destinations must be non-empty strings')
     scenes = re.findall(r'\(([A-Za-z][A-Za-z0-9]*)\)', world.split('## Deferred')[0])
     nodes = {n['id']: n for n in graph['nodes']}
     if len(nodes) != len(graph['nodes']) or len(scenes) != len(set(scenes)):
