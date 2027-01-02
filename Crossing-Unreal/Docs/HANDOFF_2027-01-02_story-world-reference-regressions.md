@@ -30,3 +30,13 @@ Existing checks remain for approved graph, unknown start, dangling destination, 
 1. Obtain a repository checkout-capable runner or a workflow with scope authorization to run the exact branch test file and publish exact-SHA CI evidence.
 2. Continue Opening Demo integration by identifying existing player/camera/interaction/save sources; do not author narrative content.
 3. Do not promote Khaled art or any other candidate without the established visual and Unreal acceptance gates.
+
+
+## Follow-up — malformed start reference
+
+- Validator commit: `c2622d178221517716180244b31754380dfc9e0f`.
+- Regression commit: `dc4db5c4de3e9b4ed8023dc9a06b2c59f536de36`.
+- The validator now rejects blank/non-string start references with the same stable `ValueError: Unknown start node` contract before dictionary membership.
+- Added a regression where `graph['start']` is a list.
+- The updated suite contains eight tests, but this latest eight-test revision has not been executed on a repository checkout or GitHub Actions. A container checkout attempt failed because DNS/network access to GitHub was unavailable; the branch has no matching workflow run. Do not claim the latest change is verified.
+- Scope remains `Crossing-Unreal/` only. No story, dialogue, scene, or event content changed. Unreal compile/PIE remains NOT RUN.
