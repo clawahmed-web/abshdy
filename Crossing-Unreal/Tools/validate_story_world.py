@@ -14,11 +14,26 @@ def validate(graph, world):
     raw_nodes = graph.get('nodes')
     if not isinstance(raw_nodes, list):
         raise ValueError('Graph nodes must be a list')
-    if not isinstance(graph.get('chapters'), list):
+    chapters = graph.get('chapters')
+    if not isinstance(chapters, list):
         raise ValueError('Graph chapters must be a list')
+    if len(chapters) != 4:
+        raise ValueError('Expected four chapters')
+    if any(not isinstance(label, str) or not label.strip() for label in chapters):
+        raise ValueError('Chapter labels must be non-empty strings')
     for node in raw_nodes:
-        if not isinstance(node, dict) or not isinstance(node.get('id'), str) or not node['id']:
+        if not isinstance(node, dict) or not isinstance(node.get('id'), str) or not node['id'].strip():
             raise ValueError('Node IDs must be non-empty strings')
+        if node['id'] != node['id'].strip():
+            raise ValueError('Node IDs must not contain surrounding whitespace')
+        chapter = node.get('chapter')
+        if type(chapter) is not int or not 1 <= chapter <= 4:
+            raise ValueError('Invalid chapter')
+        ending = node.get('ending', False)
+        if type(ending) is not bool:
+            raise ValueError('Invalid ending flag')
+        if not ending and (not isinstance(node.get('scene'), str) or not node['scene'].strip()):
+            raise ValueError('Invalid scene')
         choices = node.get('choices')
         if not isinstance(choices, list):
             raise ValueError('Node choices must be a list')
@@ -31,8 +46,6 @@ def validate(graph, world):
     nodes = {n['id']: n for n in graph['nodes']}
     if len(nodes) != len(graph['nodes']) or len(scenes) != len(set(scenes)):
         raise ValueError('Duplicate node or scene')
-    if len(graph['chapters']) != 4:
-        raise ValueError('Expected four chapters')
     if dict(nodes['market']['choices']) != {'intervene': 'yemen', 'leave': 'aseel'}:
         raise ValueError('Market routing changed')
     endings, visited = set(), set()
