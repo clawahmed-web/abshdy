@@ -301,3 +301,13 @@ Extended the provisional outfit with a reversible inner-linen insert shaped to t
 - Exact-head Python test/CI result is pending; do not count these tests as passed until executed.
 
 - Focused local Python harness against the updated validator logic accepted the baseline and rejected all seven malformed-input cases using a synthetic graph fixture. This is not the repository's full unittest suite or canonical ChapterGraph fixture.
+
+
+## Validator graph-reference hardening — 2027-01-02
+- Added explicit validation for the graph start node, ending-label mapping, required market node, and every choice destination before traversal.
+- Added three regressions: unknown start, unknown destination, malformed ending labels.
+- Validator commit: `ff58fd372df84f86c65be7b3656f255b82c74641`.
+- Regression commit: `49769502be31e7705248b49aee246b478245102f`.
+- These changes are committed on the work branch. Exact-head test/CI has not yet run; do not mark this increment accepted until Python tests execute against the canonical ChapterGraph and WORLD_PLAN.
+- No narrative content, dialogue, scenes, or events changed. No Unreal compile, PIE, EXE, APK, or playable-level acceptance is claimed.
+- Resume: run `python -m unittest` for all `test_story_world*.py` modules and `python Tools/validate_story_world.py` from `Crossing-Unreal/` on the exact final SHA; fix failures before adding features.
