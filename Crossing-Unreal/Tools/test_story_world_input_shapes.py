@@ -74,6 +74,24 @@ class StoryWorldInputShapeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Invalid ending flag"):
             validate(graph, self.world)
 
+    def test_rejects_unknown_start_node(self):
+        graph = json.loads(json.dumps(self.graph))
+        graph["start"] = "missing"
+        with self.assertRaisesRegex(ValueError, "Invalid graph start node"):
+            validate(graph, self.world)
+
+    def test_rejects_unknown_choice_destination(self):
+        graph = json.loads(json.dumps(self.graph))
+        graph["nodes"][0]["choices"][0][1] = "missing"
+        with self.assertRaisesRegex(ValueError, "Unknown choice destination"):
+            validate(graph, self.world)
+
+    def test_rejects_malformed_ending_labels(self):
+        graph = json.loads(json.dumps(self.graph))
+        graph["endingLabels"] = []
+        with self.assertRaisesRegex(ValueError, "Invalid ending labels"):
+            validate(graph, self.world)
+
 
 if __name__ == "__main__":
     unittest.main()
