@@ -31,6 +31,49 @@ class StoryWorldInputShapeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Choice labels and destinations"):
             validate(graph, self.world)
 
+    def test_rejects_boolean_chapter_number(self):
+        graph = json.loads(json.dumps(self.graph))
+        graph["nodes"][0]["chapter"] = True
+        with self.assertRaisesRegex(ValueError, "Invalid chapter"):
+            validate(graph, self.world)
+
+    def test_rejects_float_chapter_number(self):
+        graph = json.loads(json.dumps(self.graph))
+        graph["nodes"][0]["chapter"] = 1.0
+        with self.assertRaisesRegex(ValueError, "Invalid chapter"):
+            validate(graph, self.world)
+
+    def test_rejects_non_string_chapter_label(self):
+        graph = json.loads(json.dumps(self.graph))
+        graph["chapters"][0] = 1
+        with self.assertRaisesRegex(ValueError, "Chapter labels"):
+            validate(graph, self.world)
+
+    def test_rejects_whitespace_only_node_id(self):
+        graph = json.loads(json.dumps(self.graph))
+        graph["nodes"][0]["id"] = "   "
+        with self.assertRaisesRegex(ValueError, "Node IDs"):
+            validate(graph, self.world)
+
+    def test_rejects_surrounding_whitespace_in_node_id(self):
+        graph = json.loads(json.dumps(self.graph))
+        graph["nodes"][0]["id"] = " arrival "
+        with self.assertRaisesRegex(ValueError, "surrounding whitespace"):
+            validate(graph, self.world)
+
+    def test_rejects_non_string_scene(self):
+        graph = json.loads(json.dumps(self.graph))
+        graph["nodes"][0]["scene"] = []
+        with self.assertRaisesRegex(ValueError, "Invalid scene"):
+            validate(graph, self.world)
+
+    def test_rejects_non_boolean_ending_flag(self):
+        graph = json.loads(json.dumps(self.graph))
+        ending = next(node for node in graph["nodes"] if node.get("ending"))
+        ending["ending"] = "true"
+        with self.assertRaisesRegex(ValueError, "Invalid ending flag"):
+            validate(graph, self.world)
+
 
 if __name__ == "__main__":
     unittest.main()
