@@ -299,3 +299,12 @@ A second malformed-input gap was identified: choice label and destination values
 Commits: validator `9d9788e18e664755030e60e6bea6b7dbef8ec840`; tests `048bc528b58ff65843db30d0a160582e884cc8ed`; handoff `7b8c99e646392e9d7f8886dc0292d96f72f3e60e`.
 
 Local verification: seven tests passed in an isolated Python workspace populated from fetched branch content and the full fetched ChapterGraph/WORLD_PLAN fixture text. This is not GitHub Actions or byte-for-byte checkout evidence. Unreal compile/PIE remains NOT RUN. No story content changed.
+
+
+## Story-world start-reference type guard — 2027-01-02
+
+A further malformed-input gap was closed before graph traversal: a non-string or blank `start` value (for example, an unhashable list) could reach dictionary membership and raise an incidental `TypeError`. The validator now requires the start reference to be a non-empty string before checking that it exists in the node map. Added a regression for a list-valued start reference.
+
+Commits: validator `c2622d178221517716180244b31754380dfc9e0f`; test `dc4db5c4de3e9b4ed8023dc9a06b2c59f536de36`.
+
+Verification: the updated eight-test suite has not yet been run on a repository checkout or GitHub Actions. The container could not resolve GitHub for a checkout, and the current PR branch has no applicable workflow run. Do not claim this latest change is CI-verified. Unreal compile/PIE remains NOT RUN. No story content changed.
