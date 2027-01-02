@@ -281,3 +281,12 @@ Visual inspection of the eight actual renders rejects the current candidate: the
 
 ## Khaled visual correction loop — real-source Blender CI remains green; candidate still not accepted
 Extended the provisional outfit with a reversible inner-linen insert shaped to the vest's triangular opening and revised the hair shell to reduce its forehead overhang while retaining swept crown/temple strands. Each revision was rebuilt against the actual pinned Rocketbox FBX and seven 4K textures using Blender 4.0.2; the latest full pipeline run 50508570703 succeeded, including eight renders and a real FBX export with all seven maps embedded. Latest source head at this checkpoint: `833d22f34d7c8cc7af1f39f2cf0a9da2aa4e07b0`. Latest evidence artifact 17317129239. Visual inspection of the latest eight renders: the insert now follows the opening better but remains a visible provisional panel; the hair still reads too much like a cap in side profile, and the original short-sleeve source silhouette remains. This is not final character art. Keep `approved=false`, do not import into Unreal or replace the current playable placeholder. Next: replace the cap-like hair shell with a fitted hairstyle and improve torso/sleeve silhouette; rerender all eight views before any promotion. Story and OpeningDemo remain unchanged.
+
+
+## Validator input-shape guard — 2027-01-02
+- Branch from `crossing-unreal` SHA `9f030c3c55eea914f639a7aebba9e411220f3301`.
+- Validator change: `e0055299cd50e434b1e62ec78b7694919cdfe087`.
+- Regression tests: `298aea13a718fc70f2351d9d4bf9d42f34accb7d`.
+- Handoff commit: `90eb355834c3a648d600595c54f5974c5f81435d`.
+- PR #104 is Draft. Four new input-shape tests are added but have not yet been executed; no CI run is configured/observed for this branch.
+- No story content changed. No Unreal compile, PIE, EXE, APK or playable-level acceptance.
